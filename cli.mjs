@@ -117,8 +117,9 @@ import {
 } from './src/core/pricingCatalog.ts';
 import { prepareOutreachForLeadOrDeal } from './src/agency/omnichannelOutreach.ts';
 import {
-  buildMultiPageWebsiteWithWebStudio,
-  buildQrMicroAppWithWebStudio,
+  buildCreativeWebsiteWithAi,
+  buildMultiPageWebsiteWithAi,
+  buildQrMicroAppWithAi,
   listDesignDnaCatalog,
   QR_MICRO_APP_TYPES,
   slugifyServiceName,
@@ -2019,8 +2020,113 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         return;
       }
 
+      if (sub === 'build-ai') {
+        let rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        const noAi = rest.includes('--no-ai');
+        rest = rest.filter((token) => token !== '--json' && token !== '--no-ai');
+        const takeFlag = (flag) => {
+          const parsed = extractFlagValue(rest, flag);
+          rest = parsed.remaining;
+          return parsed.value;
+        };
+        const company = (takeFlag('--company') || '').trim();
+        const niche = (takeFlag('--niche') || '').trim();
+        const city = (takeFlag('--city') || '').trim() || null;
+        const owner = (takeFlag('--owner') || '').trim() || null;
+        const qual = (takeFlag('--qual') || '').trim() || null;
+        const whatsapp = (takeFlag('--whatsapp') || '').trim() || null;
+        const servicesRaw = (takeFlag('--services') || '').trim();
+        const styleOverride = (takeFlag('--style') || '').trim() || undefined;
+        const outFlag = (takeFlag('--out') || '').trim();
+
+        if (!company || !niche) {
+          throw new Error(
+            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--out "<file.html>"] [--no-ai] [--json]',
+          );
+        }
+
+        const services = servicesRaw
+          ? servicesRaw
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+        const companySlug = slugifyServiceName(company);
+        const outFile = path.resolve(outFlag || path.join('output', `${companySlug}-ai.html`));
+
+        const result = await buildCreativeWebsiteWithAi({
+          deal: {
+            dealId: `studio-ai-${companySlug}`,
+            clientName: company,
+            niche,
+            revisionCount: 0,
+          },
+          clientBrief: {
+            business_name: company,
+            owner_name: owner,
+            owner_qualification: qual,
+            city_address: city,
+            whatsapp_number: whatsapp,
+            services,
+          },
+          styleOverride,
+          mode: 'final',
+          noAi,
+          env,
+          fetchImpl: runtimeDeps.fetchImpl,
+          aiGenerator: runtimeDeps.aiGenerator,
+        });
+
+        fs.mkdirSync(path.dirname(outFile), { recursive: true });
+        fs.writeFileSync(outFile, result.html, 'utf8');
+
+        const engineLabel =
+          result.creativeEngine === 'LIVE_AI'
+            ? `LIVE_AI (${result.aiCreative?.providerUsed || 'gemini'} / ${result.aiCreative?.modelUsed || 'default'})`
+            : `TEMPLATE_FALLBACK (${result.aiCreative?.fallbackReason || 'offline'})`;
+
+        if (jsonMode) {
+          console.log(
+            JSON.stringify(
+              {
+                ok: result.qa.passed,
+                businessName: result.copySpec.businessName,
+                niche: result.copySpec.niche,
+                designDnaId: result.designDna?.id || null,
+                motion3D: result.designDna?.motion3D || null,
+                creativeEngine: result.creativeEngine,
+                providerUsed: result.aiCreative?.providerUsed || 'template_fallback',
+                modelUsed: result.aiCreative?.modelUsed || 'boutique_template',
+                fallbackReason: result.aiCreative?.fallbackReason || null,
+                outputFile: outFile,
+                qaScore: result.qa.score,
+                qaPassed: result.qa.passed,
+              },
+              null,
+              2,
+            ),
+          );
+        } else {
+          console.log(`=== CorpOS Web Studio AI Creative Build Complete ===`);
+          console.log(`Business:        ${result.copySpec.businessName} (${result.copySpec.niche})`);
+          console.log(`Creative Engine: ${engineLabel}`);
+          console.log(`Design DNA:      ${result.designDna?.id || 'DEFAULT'} (${result.designDna?.inspirationName || 'Studio'} · ${result.designDna?.motion3D || 'ambient_aurora'})`);
+          console.log(`Output File:     ${outFile}`);
+          console.log(
+            `Zoya QA:         ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
+          );
+        }
+        if (!result.qa.passed) {
+          process.exitCode = 1;
+        }
+        return;
+      }
+
       if (sub === 'build-qr-app') {
         let rest = positionalArgs.slice(1);
+        const noAi = rest.includes('--no-ai');
+        rest = rest.filter((token) => token !== '--no-ai');
         const takeFlag = (flag) => {
           const parsed = extractFlagValue(rest, flag);
           rest = parsed.remaining;
@@ -2038,7 +2144,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
         if (!appType || !company || !QR_MICRO_APP_TYPES.includes(appType)) {
           throw new Error(
-            `Usage: node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"]`,
+            `Usage: node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]`,
           );
         }
 
@@ -2050,7 +2156,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const outDir = path.resolve(outFlag || path.join('output', `${companySlug}-${appType}`));
         const signingSecret = env.CORPOS_QR_SIGNING_SECRET || undefined;
 
-        const result = buildQrMicroAppWithWebStudio({
+        const result = await buildQrMicroAppWithAi({
           appType,
           deal: {
             dealId: `studio-qr-${companySlug}`,
@@ -2068,6 +2174,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           signingSecret,
           baseUrl,
           styleOverride,
+          noAi,
+          env,
+          fetchImpl: runtimeDeps.fetchImpl,
+          aiGenerator: runtimeDeps.aiGenerator,
         });
 
         fs.mkdirSync(outDir, { recursive: true });
@@ -2075,15 +2185,21 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           fs.writeFileSync(path.join(outDir, filename), content, 'utf8');
         }
 
+        const engineLabel =
+          result.creativeEngine === 'LIVE_AI'
+            ? `LIVE_AI (${result.aiCreative?.providerUsed || 'gemini'} / ${result.aiCreative?.modelUsed || 'default'})`
+            : `TEMPLATE_FALLBACK (${result.aiCreative?.fallbackReason || 'offline'})`;
+
         console.log(`=== CorpOS Web Studio QR Micro-App Build Complete ===`);
-        console.log(`App Type:     ${result.appType} (${result.archetypeLabel})`);
-        console.log(`Design DNA:   ${result.designDna?.id || 'DEFAULT'} (${result.designDna?.inspirationName || 'Studio'} · ${result.designDna?.motion3D || 'glass_cube'})`);
-        console.log(`Business:     ${result.businessName} (${result.city})`);
-        console.log(`Output Dir:   ${outDir}`);
-        console.log(`Files Built:  ${result.manifest.length} (${result.manifest.join(', ')})`);
-        console.log(`Signed QRs:   ${result.signedTokens.length} tamper-proof token(s)`);
+        console.log(`App Type:        ${result.appType} (${result.archetypeLabel})`);
+        console.log(`Creative Engine: ${engineLabel}`);
+        console.log(`Design DNA:      ${result.designDna?.id || 'DEFAULT'} (${result.designDna?.inspirationName || 'Studio'} · ${result.designDna?.motion3D || 'ambient_aurora'})`);
+        console.log(`Business:        ${result.businessName} (${result.city})`);
+        console.log(`Output Dir:      ${outDir}`);
+        console.log(`Files Built:     ${result.manifest.length} (${result.manifest.join(', ')})`);
+        console.log(`Signed QRs:      ${result.signedTokens.length} tamper-proof token(s)`);
         console.log(
-          `Zoya QA:      ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
+          `Zoya QA:         ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
         );
         if (!result.qa.passed) {
           process.exitCode = 1;
@@ -2093,10 +2209,12 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
       if (sub !== 'build-multipage') {
         throw new Error(
-          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--out "<dir>"]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
+          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
         );
       }
       let rest = positionalArgs.slice(1);
+      const noAi = rest.includes('--no-ai');
+      rest = rest.filter((token) => token !== '--no-ai');
       const takeFlag = (flag) => {
         const parsed = extractFlagValue(rest, flag);
         rest = parsed.remaining;
@@ -2114,7 +2232,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
       if (!company || !niche) {
         throw new Error(
-          'Usage: node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--style <dna_id>] [--out "<dir>"]',
+          'Usage: node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--style <dna_id>] [--out "<dir>"] [--no-ai]',
         );
       }
 
@@ -2127,7 +2245,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       const companySlug = slugifyServiceName(company);
       const outDir = path.resolve(outFlag || path.join('output', `${companySlug}-multipage`));
 
-      const result = buildMultiPageWebsiteWithWebStudio({
+      const result = await buildMultiPageWebsiteWithAi({
         deal: {
           dealId: `studio-${companySlug}`,
           clientName: company,
@@ -2144,6 +2262,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         },
         styleOverride,
         mode: 'final',
+        noAi,
+        env,
+        fetchImpl: runtimeDeps.fetchImpl,
+        aiGenerator: runtimeDeps.aiGenerator,
       });
 
       fs.mkdirSync(outDir, { recursive: true });
@@ -2151,13 +2273,19 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         fs.writeFileSync(path.join(outDir, filename), html, 'utf8');
       }
 
+      const engineLabel =
+        result.creativeEngine === 'LIVE_AI'
+          ? `LIVE_AI (${result.aiCreative?.providerUsed || 'gemini'} / ${result.aiCreative?.modelUsed || 'default'})`
+          : `TEMPLATE_FALLBACK (${result.aiCreative?.fallbackReason || 'offline'})`;
+
       console.log(`=== CorpOS Web Studio Multi-Page Build Complete ===`);
-      console.log(`Business:     ${result.copySpec.businessName} (${result.copySpec.niche})`);
-      console.log(`Design DNA:   ${result.designDna?.id || 'WAYAN_STRUCTURED_10P'} (${result.designDna?.inspirationName || 'Wayan'} · ${result.designDna?.motion3D || 'stacking_cards'})`);
-      console.log(`Output Dir:   ${outDir}`);
-      console.log(`Pages Built:  ${result.pageCount} (${result.manifest.join(', ')})`);
+      console.log(`Business:        ${result.copySpec.businessName} (${result.copySpec.niche})`);
+      console.log(`Creative Engine: ${engineLabel}`);
+      console.log(`Design DNA:      ${result.designDna?.id || 'WAYAN_STRUCTURED_10P'} (${result.designDna?.inspirationName || 'Wayan'} · ${result.designDna?.motion3D || 'stacking_cards'})`);
+      console.log(`Output Dir:      ${outDir}`);
+      console.log(`Pages Built:     ${result.pageCount} (${result.manifest.join(', ')})`);
       console.log(
-        `Zoya QA:      ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
+        `Zoya QA:         ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
       );
       if (!result.qa.passed) {
         process.exitCode = 1;

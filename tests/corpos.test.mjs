@@ -1,5 +1,5 @@
 /**
- * CorpOS v4.16.0 Automated Security & Architecture Test Suite (148 Tests)
+ * CorpOS v4.17.0 Automated Security & Architecture Test Suite (150 Tests)
  * Runner: `node --test tests/corpos.test.mjs`
  */
 
@@ -176,17 +176,23 @@ import {
 } from '../src/agency/omnichannelOutreach.ts';
 import {
   auditWebsiteHtml,
+  buildCreativeDesignPrompt,
+  buildCreativeWebsiteWithAi,
   buildGoogleReviewQrCard,
+  buildMultiPageWebsiteWithAi,
   buildMultiPageWebsiteWithWebStudio,
+  buildQrMicroAppWithAi,
   buildQrMicroAppWithWebStudio,
   buildWebsiteQrStandee,
   buildWebsiteWithWebStudio,
+  generateAiCreativeHtml,
   QR_MICRO_APP_TYPES,
   runAditiUxBlueprint,
   runDevanshRohanBuild,
   runExecutableHtmlQa,
   runMeeraCopyEngine,
   slugifyServiceName,
+  validateAiCreativeHtmlCandidate,
   verifyMicroAppSignedToken,
 } from '../src/agency/web-studio.mjs';
 import {
@@ -16050,6 +16056,360 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
     'Follow-up email body must embed ?niche=realestate deep-link',
   );
 });
+
+// ============================================================================
+// Part 13 (v4.17.0) Tests 149–150: Niche-True Motion & Default-On AI Creative Web Designer
+// ============================================================================
+
+test('149. Part 13 Niche-True Motion Fix & Default-On AI Creative Engine (aiCreativeEngine.ts): verifies ALTHEA_CLINICAL_3D & all non-tech niches have ZERO glass_cube square boxes (using ambient_aurora / editorial_parallax / kinetic_tilt / blueprint_grid / architectural_reveal), verifies Gemini 429 -> OpenRouter -> Groq automatic failover via mocked fetch, rejects broken/XSS AI HTML via Zoya QA gate, and guarantees zero API key leakage', async () => {
+  // 1. Audit all 24 Design DNAs: glass_cube ONLY allowed on agency_studio
+  for (const dna of DESIGN_DNA_CATALOG) {
+    if (dna.archetype !== 'agency_studio') {
+      assert.notEqual(
+        dna.motion3D,
+        'glass_cube',
+        `Non-tech Design DNA ${dna.id} (${dna.archetype}) must NEVER use glass_cube`,
+      );
+      const snippet = renderCreative3DStageSnippet(dna);
+      assert.equal(
+        /dna-3d-cube|dna-cube-face|data-motion-3d="glass_cube"/i.test(snippet),
+        false,
+        `Rendered stage snippet for ${dna.id} must NEVER emit 3D cube boxes`,
+      );
+      assert.match(snippet, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
+      assert.match(snippet, /navigator\.deviceMemory/i);
+    }
+  }
+
+  // Verify exact niche-authentic motion modes
+  assert.equal(selectDesignDna({ styleOverride: 'ALTHEA_CLINICAL_3D' }).motion3D, 'ambient_aurora');
+  assert.equal(selectDesignDna({ styleOverride: 'DENTALO_CONVERSION' }).motion3D, 'ambient_aurora');
+  assert.equal(selectDesignDna({ styleOverride: 'DENTISTRY_TRUST_FEE' }).motion3D, 'ambient_aurora');
+  assert.equal(selectDesignDna({ styleOverride: 'MENUMAISON_STICKY' }).motion3D, 'editorial_parallax');
+  assert.equal(selectDesignDna({ styleOverride: 'OBSIIDIAN_DARK_DINE' }).motion3D, 'editorial_parallax');
+  assert.equal(selectDesignDna({ styleOverride: 'FIT_3D_KINETIC' }).motion3D, 'kinetic_tilt');
+  assert.equal(selectDesignDna({ styleOverride: 'BEAUTY_SPA_LUXURY' }).motion3D, 'kinetic_tilt');
+  assert.equal(selectDesignDna({ styleOverride: 'COURSETAKE_CURRICULUM' }).motion3D, 'stacking_cards');
+  assert.equal(selectDesignDna({ styleOverride: 'PLATO_ACADEMY_CLEAN' }).motion3D, 'stacking_cards');
+  assert.equal(selectDesignDna({ styleOverride: 'DATUM_BLUEPRINT_GRID' }).motion3D, 'blueprint_grid');
+  assert.equal(selectDesignDna({ styleOverride: 'MOULD_PRECISION_SPEC' }).motion3D, 'blueprint_grid');
+  assert.equal(selectDesignDna({ styleOverride: 'FORMA_ARCHITECTURAL' }).motion3D, 'architectural_reveal');
+  assert.equal(selectDesignDna({ styleOverride: 'ARDEN_LUXURY_VILLA' }).motion3D, 'architectural_reveal');
+
+  const altheaDna = selectDesignDna({ styleOverride: 'ALTHEA_CLINICAL_3D' });
+  const altheaSnippet = renderCreative3DStageSnippet(altheaDna);
+  assert.match(altheaSnippet, /data-motion-3d="ambient_aurora"/);
+  assert.match(altheaSnippet, /dna-aurora-orb/);
+  assert.match(altheaSnippet, /IntersectionObserver/);
+
+  // 2. Verify Hermetic Test Guard: CORPOS_HERMETIC_TEST=1 without injected fetch/generator makes ZERO live network calls
+  const hermeticRes = await generateAiCreativeHtml({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    dna: altheaDna,
+    env: {
+      CORPOS_HERMETIC_TEST: '1',
+      CORPOS_GEMINI_KEY: 'AIzaSyFakeTestKeyForHermeticGuardCheck0001',
+    },
+  });
+  assert.equal(hermeticRes.usedLiveAi, false);
+  assert.equal(hermeticRes.providerUsed, 'template_fallback');
+  assert.equal(hermeticRes.html, null);
+  assert.equal(hermeticRes.fallbackReason, 'HERMETIC_TEST_MODE');
+
+  // 3. Build a clean, Zoya 100/100 HTML candidate to return from Groq after Gemini 429 & OpenRouter XSS rejection
+  const validBase = buildWebsiteWithWebStudio({
+    deal: { dealId: 'p13-valid-ref', clientName: 'Althea Dental Care', niche: 'Dental Clinic' },
+    clientBrief: {
+      business_name: 'Althea Dental Care',
+      owner_name: 'Dr. Aditi Deshmukh',
+      owner_qualification: 'BDS, MDS',
+      city_address: 'Pimpri, Pune',
+      services: ['Painless Root Canal', 'Dental Implants', 'Smile Alignment', 'Pediatric Care'],
+    },
+    styleOverride: 'ALTHEA_CLINICAL_3D',
+    mode: 'final',
+  });
+  assert.equal(validBase.qa.score, 100);
+  const groqCreativeHtml = validBase.html.replace(
+    '</head>',
+    '  <meta name="x-ai-creative-marker" content="groq-live-ai-passed" />\n</head>',
+  );
+
+  const fakeGeminiKey = 'AIzaSyTestGeminiSecret1234567890ABCD';
+  const fakeOpenRouterKey = 'sk-or-v1-testopenroutersecret9876543210';
+  const fakeGroqKey = 'gsk_testgroqsecret11223344556677889900';
+
+  const calls = [];
+  const mockedFetch = async (url, init) => {
+    const urlStr = String(url);
+    calls.push({ url: urlStr, headers: init?.headers || {} });
+
+    // Provider #1 Gemini -> HTTP 429 rate-limit
+    if (urlStr.includes('generativelanguage.googleapis.com')) {
+      return new Response(JSON.stringify({ error: { message: `Rate limit for ${fakeGeminiKey}` } }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Provider #2 OpenRouter -> returns malicious XSS + untrusted script HTML (MUST BE REJECTED!)
+    if (urlStr.includes('openrouter.ai')) {
+      const badHtml =
+        '```html\n<!DOCTYPE html><html><head><title>Bad</title><script src="https://evil.example/xss.js"></script></head><body><a href="javascript:alert(1)">Click</a></body></html>\n```';
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: badHtml } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // Provider #3 Groq -> returns clean fenced HTML passing Zoya 100/100 QA
+    if (urlStr.includes('api.groq.com')) {
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '```html\n' + groqCreativeHtml + '\n```' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    throw new Error(`Unexpected URL: ${urlStr}`);
+  };
+
+  const failoverRes = await generateAiCreativeHtml({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Pimpri, Pune',
+    owner: 'Dr. Aditi Deshmukh',
+    qual: 'BDS, MDS',
+    services: ['Painless Root Canal', 'Dental Implants', 'Smile Alignment', 'Pediatric Care'],
+    dna: altheaDna,
+    env: {
+      CORPOS_GEMINI_KEY: fakeGeminiKey,
+      CORPOS_OPENROUTER_KEY: fakeOpenRouterKey,
+      CORPOS_GROQ_KEY: fakeGroqKey,
+    },
+    fetchImpl: mockedFetch,
+    qaValidator: (html) => runExecutableHtmlQa(html, { mode: 'final', ownerName: 'Dr. Aditi Deshmukh' }),
+  });
+
+  assert.equal(calls.length, 3, 'Must attempt exact failover order: Gemini -> OpenRouter -> Groq');
+  assert.ok(calls[0].url.includes('generativelanguage.googleapis.com'));
+  assert.ok(calls[1].url.includes('openrouter.ai'));
+  assert.ok(calls[2].url.includes('api.groq.com'));
+
+  assert.equal(failoverRes.usedLiveAi, true);
+  assert.equal(failoverRes.providerUsed, 'groq');
+  assert.equal(failoverRes.modelUsed, 'llama-3.3-70b-versatile');
+  assert.ok((failoverRes.qaScore || 0) >= 90);
+  assert.ok(failoverRes.html?.includes('groq-live-ai-passed'));
+  assert.equal(failoverRes.attempts?.length, 3);
+  assert.equal(failoverRes.attempts?.[0].ok, false);
+  assert.equal(failoverRes.attempts?.[1].ok, false);
+  assert.equal(failoverRes.attempts?.[2].ok, true);
+
+  // Zero API key leakage in HTML or attempts/reasons
+  const serializedResult = JSON.stringify(failoverRes);
+  assert.equal(serializedResult.includes(fakeGeminiKey), false, 'Gemini key must NEVER leak');
+  assert.equal(serializedResult.includes(fakeOpenRouterKey), false, 'OpenRouter key must NEVER leak');
+  assert.equal(serializedResult.includes(fakeGroqKey), false, 'Groq key must NEVER leak');
+  assert.equal(scanForSecrets(failoverRes.html || '').clean, true);
+
+  // 4. Direct security gate checks: reject XSS, leaked key, and forbidden glass_cube on clinic
+  const xssCheck = validateAiCreativeHtmlCandidate(
+    '<!DOCTYPE html><html><head><title>X</title></head><body><button onclick="alert(1)">Bad</button></body></html>',
+    { dna: altheaDna },
+  );
+  assert.equal(xssCheck.ok, false);
+  assert.ok(xssCheck.reasons.includes('INLINE_EVENT_HANDLER_BLOCKED'));
+
+  const cubeCheck = validateAiCreativeHtmlCandidate(
+    '<!DOCTYPE html><html><head><title>Clinic</title></head><body><div class="dna-3d-cube"></div></body></html>',
+    { dna: altheaDna },
+  );
+  assert.equal(cubeCheck.ok, false);
+  assert.ok(cubeCheck.reasons.includes('FORBIDDEN_GLASS_CUBE_ON_NON_TECH_NICHE'));
+
+  const promptText = buildCreativeDesignPrompt({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Pimpri, Pune',
+    dna: altheaDna,
+  });
+  assert.match(promptText, /Althea Dental Care/);
+  assert.match(promptText, /ambient_aurora/);
+  assert.match(promptText, /FORBIDDEN: rotating 3D square cubes/i);
+});
+
+test('150. Part 13 Default-On AI Creative Builder & CLI Integration: verifies buildCreativeWebsiteWithAi() runs AI Creative by default when key/generator is available, honors --no-ai / offline fallback cleanly to Niche-True template passing Zoya 100/100 QA, and verifies CLI studio build-ai and studio build-multipage --no-ai execute hermetically', async () => {
+  // 1. Default-On Live AI via injected aiGenerator
+  const referenceHotel = buildWebsiteWithWebStudio({
+    deal: { dealId: 'p13-hotel-ref', clientName: 'Spice Courtyard', niche: 'Family Restaurant' },
+    clientBrief: {
+      business_name: 'Spice Courtyard',
+      city_address: 'Kothrud, Pune',
+      services: ['Signature Thali', 'Tandoor Platter', 'Chef Biryani', 'Family Dining'],
+    },
+    styleOverride: 'OBSIIDIAN_DARK_DINE',
+    mode: 'final',
+  });
+  const aiTaggedHtml = referenceHotel.html.replace(
+    '</head>',
+    '  <meta name="x-corpos-live-ai" content="default-on-creative-ok" />\n</head>',
+  );
+
+  let generatorCalls = 0;
+  const liveAiBuild = await buildCreativeWebsiteWithAi({
+    deal: { dealId: 'p13-hotel-ai', clientName: 'Spice Courtyard', niche: 'Family Restaurant' },
+    clientBrief: {
+      business_name: 'Spice Courtyard',
+      city_address: 'Kothrud, Pune',
+      services: ['Signature Thali', 'Tandoor Platter', 'Chef Biryani', 'Family Dining'],
+    },
+    styleOverride: 'OBSIIDIAN_DARK_DINE',
+    mode: 'final',
+    aiGenerator: async (_prompt, meta) => {
+      generatorCalls += 1;
+      assert.equal(meta.provider, 'gemini');
+      return aiTaggedHtml;
+    },
+  });
+  assert.equal(generatorCalls, 1, 'buildCreativeWebsiteWithAi must run AI Creative by default when generator is available');
+  assert.equal(liveAiBuild.creativeEngine, 'LIVE_AI');
+  assert.equal(liveAiBuild.aiCreative.usedLiveAi, true);
+  assert.equal(liveAiBuild.aiCreative.providerUsed, 'gemini');
+  assert.equal(liveAiBuild.designDna.motion3D, 'editorial_parallax');
+  assert.ok(liveAiBuild.html.includes('default-on-creative-ok'));
+  assert.equal(liveAiBuild.qa.passed, true);
+  assert.equal(liveAiBuild.qa.score, 100);
+  assert.equal(/dna-3d-cube|dna-cube-face/i.test(liveAiBuild.html), false);
+
+  // 2. Explicit noAi: true (--no-ai) skips AI generator completely and delivers 100/100 Niche-True template
+  let skippedCalls = 0;
+  const noAiBuild = await buildCreativeWebsiteWithAi({
+    deal: { dealId: 'p13-clinic-noai', clientName: 'Althea Dental Care', niche: 'Dental Clinic' },
+    clientBrief: {
+      business_name: 'Althea Dental Care',
+      owner_name: 'Dr. Sneha Joshi',
+      owner_qualification: 'BDS, MDS',
+      city_address: 'Baner, Pune',
+      services: ['Painless Root Canal', 'Dental Implants', 'Teeth Whitening', 'Clear Aligners'],
+    },
+    styleOverride: 'ALTHEA_CLINICAL_3D',
+    mode: 'final',
+    noAi: true,
+    aiGenerator: async () => {
+      skippedCalls += 1;
+      return aiTaggedHtml;
+    },
+  });
+  assert.equal(skippedCalls, 0, 'noAi: true must never invoke AI generator');
+  assert.equal(noAiBuild.creativeEngine, 'TEMPLATE_FALLBACK');
+  assert.equal(noAiBuild.aiCreative.usedLiveAi, false);
+  assert.equal(noAiBuild.aiCreative.fallbackReason, 'NO_AI_OPT_OUT');
+  assert.equal(noAiBuild.designDna.motion3D, 'ambient_aurora');
+  assert.equal(/dna-3d-cube|dna-cube-face/i.test(noAiBuild.html), false);
+  assert.equal(noAiBuild.qa.passed, true);
+  assert.equal(noAiBuild.qa.score, 100);
+
+  // 3. Multi-page & QR Micro-App default-on async wrappers honor offline/hermetic fallback cleanly
+  const multiFallback = await buildMultiPageWebsiteWithAi({
+    deal: { dealId: 'p13-multi-fb', clientName: 'Apex Science Academy', niche: 'JEE Coaching Academy' },
+    clientBrief: {
+      business_name: 'Apex Science Academy',
+      city_address: 'FC Road, Pune',
+      services: ['JEE Foundation', 'NEET Biology', 'MHT-CET Crash', 'Board Mastery'],
+    },
+    env: { CORPOS_HERMETIC_TEST: '1' },
+  });
+  assert.equal(multiFallback.creativeEngine, 'TEMPLATE_FALLBACK');
+  assert.ok(multiFallback.pageCount >= 10);
+  assert.equal(multiFallback.qa.passed, true);
+  assert.equal(multiFallback.qa.score, 100);
+
+  const qrFallback = await buildQrMicroAppWithAi({
+    appType: 'clinic_qr_token',
+    deal: { dealId: 'p13-qr-fb', clientName: 'Althea Dental', city: 'Pune' },
+    clientBrief: { business_name: 'Althea Dental', city_address: 'Pimpri, Pune' },
+    styleOverride: 'ALTHEA_CLINICAL_3D',
+    signingSecret: 'hermetic-p13-qr-secret',
+    noAi: true,
+  });
+  assert.equal(qrFallback.creativeEngine, 'TEMPLATE_FALLBACK');
+  assert.equal(qrFallback.designDna.motion3D, 'ambient_aurora');
+  assert.equal(/dna-3d-cube|dna-cube-face/i.test(qrFallback.html), false);
+  assert.equal(qrFallback.qa.passed, true);
+  assert.equal(qrFallback.qa.score, 100);
+
+  // 4. Hermetic CLI tests: `studio build-ai` & `studio build-multipage --no-ai`
+  const { dir, dbPath } = makeTempDbPath('part13-ai-cli');
+  try {
+    const cliEnv = { ...process.env, CORPOS_DB_PATH: dbPath, CORPOS_HERMETIC_TEST: '1' };
+    const aiOutFile = path.join(dir, 'althea-ai.html');
+    const cliAi = spawnSync(
+      process.execPath,
+      [
+        path.resolve(process.cwd(), 'cli.mjs'),
+        'studio',
+        'build-ai',
+        '--company',
+        'Althea Dental Care',
+        '--niche',
+        'Dental Clinic',
+        '--city',
+        'Pimpri, Pune',
+        '--services',
+        'Painless Root Canal,Dental Implants,Teeth Whitening,Clear Aligners',
+        '--style',
+        'ALTHEA_CLINICAL_3D',
+        '--out',
+        aiOutFile,
+        '--json',
+      ],
+      { encoding: 'utf8', env: cliEnv },
+    );
+    assert.equal(cliAi.status, 0, `CLI studio build-ai failed: ${cliAi.stderr}`);
+    const parsedAi = JSON.parse(cliAi.stdout);
+    assert.equal(parsedAi.ok, true);
+    assert.equal(parsedAi.creativeEngine, 'TEMPLATE_FALLBACK');
+    assert.equal(parsedAi.fallbackReason, 'HERMETIC_TEST_MODE');
+    assert.equal(parsedAi.designDnaId, 'ALTHEA_CLINICAL_3D');
+    assert.equal(parsedAi.motion3D, 'ambient_aurora');
+    assert.equal(parsedAi.qaScore, 100);
+    assert.equal(fs.existsSync(aiOutFile), true);
+    const writtenHtml = fs.readFileSync(aiOutFile, 'utf8');
+    assert.equal(/dna-3d-cube|dna-cube-face/i.test(writtenHtml), false);
+
+    const mpOutDir = path.join(dir, 'mp-site');
+    const cliMp = spawnSync(
+      process.execPath,
+      [
+        path.resolve(process.cwd(), 'cli.mjs'),
+        'studio',
+        'build-multipage',
+        '--company',
+        'Spice Courtyard',
+        '--niche',
+        'Family Restaurant',
+        '--city',
+        'Kothrud, Pune',
+        '--services',
+        'Thali,Biryani,Tandoor,Catering',
+        '--out',
+        mpOutDir,
+        '--no-ai',
+      ],
+      { encoding: 'utf8', env: cliEnv },
+    );
+    assert.equal(cliMp.status, 0, `CLI studio build-multipage --no-ai failed: ${cliMp.stderr}`);
+    assert.match(cliMp.stdout, /Creative Engine:\s*TEMPLATE_FALLBACK/);
+    assert.match(cliMp.stdout, /Zoya QA:\s*100\/100 \(PASSED\)/);
+    assert.equal(fs.existsSync(path.join(mpOutDir, 'index.html')), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 
 
 

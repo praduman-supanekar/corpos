@@ -21,10 +21,14 @@ export type DesignDnaThemeMode = 'light' | 'dark' | 'hybrid';
 
 export type DesignDnaMotion3D =
   | 'glass_cube'
-  | 'floating_orbs'
-  | 'tilt_cards'
+  | 'ambient_aurora'
+  | 'editorial_parallax'
+  | 'kinetic_tilt'
   | 'stacking_cards'
   | 'blueprint_grid'
+  | 'architectural_reveal'
+  | 'floating_orbs'
+  | 'tilt_cards'
   | 'kinetic_spin';
 
 export interface DesignDnaPalette {
@@ -136,9 +140,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#C2410C',
       accentGlow: 'rgba(194, 65, 12, 0.20)',
     },
-    motion3D: 'stacking_cards',
+    motion3D: 'editorial_parallax',
     autoLiteMobileFallback: true,
-    tagline: 'Warm culinary paper texture with tactile stacked dish cards and fast INR ordering.',
+    tagline: 'Warm culinary paper texture with editorial parallax dish lift and fast INR ordering.',
   },
   {
     id: 'LATTE_WARM_EDITORIAL',
@@ -155,9 +159,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#9A3412',
       accentGlow: 'rgba(154, 52, 18, 0.22)',
     },
-    motion3D: 'tilt_cards',
+    motion3D: 'editorial_parallax',
     autoLiteMobileFallback: true,
-    tagline: 'Artisanal cafe editorial layout with espresso ink and responsive 3D tilt menu tiles.',
+    tagline: 'Artisanal cafe editorial layout with espresso ink and warm parallax menu cards.',
   },
   {
     id: 'OBSIIDIAN_DARK_DINE',
@@ -174,9 +178,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#D97706',
       accentGlow: 'rgba(217, 119, 6, 0.28)',
     },
-    motion3D: 'floating_orbs',
+    motion3D: 'editorial_parallax',
     autoLiteMobileFallback: true,
-    tagline: 'Candlelit fine-dining dark canvas with amber glow accents and warm serif display.',
+    tagline: 'Candlelit fine-dining dark canvas with amber glow accents and editorial hover lift.',
   },
 
   // 3. Clinic / Lab QR Token Pass (3)
@@ -195,9 +199,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#0F766E',
       accentGlow: 'rgba(15, 118, 110, 0.20)',
     },
-    motion3D: 'glass_cube',
+    motion3D: 'ambient_aurora',
     autoLiteMobileFallback: true,
-    tagline: 'Calm surgical-teal clinical clarity with luminous glass depth and instant token pass.',
+    tagline: 'Calm surgical-teal clinical clarity with soft ambient aurora light orbs and instant token pass.',
   },
   {
     id: 'DENTALO_CONVERSION',
@@ -214,9 +218,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#0284C7',
       accentGlow: 'rgba(2, 132, 199, 0.20)',
     },
-    motion3D: 'tilt_cards',
+    motion3D: 'ambient_aurora',
     autoLiteMobileFallback: true,
-    tagline: 'Crisp dental booking deck with sky-blue trust cues and 3D interactive treatment cards.',
+    tagline: 'Crisp dental booking deck with sky-blue aurora glow and gentle glassmorphism treatment cards.',
   },
   {
     id: 'DENTISTRY_TRUST_FEE',
@@ -233,9 +237,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#047857',
       accentGlow: 'rgba(4, 120, 87, 0.18)',
     },
-    motion3D: 'stacking_cards',
+    motion3D: 'ambient_aurora',
     autoLiteMobileFallback: true,
-    tagline: 'Transparent OPD fee-first architecture with calm emerald credentials and stacked steps.',
+    tagline: 'Transparent OPD fee-first architecture with calm emerald aurora ambiance and trust cues.',
   },
 
   // 4. Salon / Spa / Gym / Turf QR Booking (3)
@@ -254,9 +258,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#10B981',
       accentGlow: 'rgba(16, 185, 129, 0.30)',
     },
-    motion3D: 'kinetic_spin',
+    motion3D: 'kinetic_tilt',
     autoLiteMobileFallback: true,
-    tagline: 'High-energy athletic studio dark mode with rotating kinetic rings and instant slot lock.',
+    tagline: 'High-energy athletic studio dark mode with kinetic typography reveal and 3D tilt slot cards.',
   },
   {
     id: 'FITNEX_DARK_BOLD',
@@ -273,9 +277,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#F97316',
       accentGlow: 'rgba(249, 115, 22, 0.30)',
     },
-    motion3D: 'tilt_cards',
+    motion3D: 'kinetic_tilt',
     autoLiteMobileFallback: true,
-    tagline: 'Bold strength-and-turf carbon aesthetic with electric orange highlight tilt cards.',
+    tagline: 'Bold strength-and-turf carbon aesthetic with electric orange kinetic tilt cards.',
   },
   {
     id: 'BEAUTY_SPA_LUXURY',
@@ -292,9 +296,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#9D174D',
       accentGlow: 'rgba(157, 23, 77, 0.18)',
     },
-    motion3D: 'floating_orbs',
+    motion3D: 'kinetic_tilt',
     autoLiteMobileFallback: true,
-    tagline: 'Soft rose-quartz luxury salon aesthetic with floating silk orbs and bridal rate cards.',
+    tagline: 'Soft rose-quartz luxury salon aesthetic with smooth kinetic tilt bridal rate cards.',
   },
 
   // 5. Coaching Class QR Admission (3)
@@ -332,9 +336,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#1D4ED8',
       accentGlow: 'rgba(29, 78, 216, 0.20)',
     },
-    motion3D: 'tilt_cards',
+    motion3D: 'stacking_cards',
     autoLiteMobileFallback: true,
-    tagline: 'Results-driven institute showcase with royal blue distinction and 3D topper cards.',
+    tagline: 'Results-driven institute showcase with royal blue distinction and stacking curriculum cards.',
   },
   {
     id: 'PLATO_ACADEMY_CLEAN',
@@ -351,9 +355,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#0F766E',
       accentGlow: 'rgba(15, 118, 110, 0.20)',
     },
-    motion3D: 'glass_cube',
+    motion3D: 'stacking_cards',
     autoLiteMobileFallback: true,
-    tagline: 'Classic academic editorial layout with clean glass prism accent and demo pass CTA.',
+    tagline: 'Classic academic editorial layout with smooth stacking syllabus cards and demo pass CTA.',
   },
 
   // 6. MIDC / Wholesale QR Digital Catalog (3)
@@ -410,9 +414,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#2563EB',
       accentGlow: 'rgba(37, 99, 235, 0.20)',
     },
-    motion3D: 'tilt_cards',
+    motion3D: 'blueprint_grid',
     autoLiteMobileFallback: true,
-    tagline: 'Clean metallurgical specification catalog with crisp tabular tolerances and 3D cards.',
+    tagline: 'Clean metallurgical specification catalog with architectural hairline blueprint grid.',
   },
 
   // 7. Real Estate QR Property Showcase (3)
@@ -431,9 +435,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#0F766E',
       accentGlow: 'rgba(15, 118, 110, 0.20)',
     },
-    motion3D: 'glass_cube',
+    motion3D: 'architectural_reveal',
     autoLiteMobileFallback: true,
-    tagline: 'Architectural gallery aesthetic with warm travertine tone and 3D glass elevation block.',
+    tagline: 'Architectural gallery aesthetic with warm travertine tone and wide-frame editorial reveal.',
   },
   {
     id: 'ARDEN_LUXURY_VILLA',
@@ -450,9 +454,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#D4AF37',
       accentGlow: 'rgba(212, 175, 55, 0.28)',
     },
-    motion3D: 'floating_orbs',
+    motion3D: 'architectural_reveal',
     autoLiteMobileFallback: true,
-    tagline: 'Champagne-gold luxury residences dark canvas with ambient floating depth highlights.',
+    tagline: 'Champagne-gold luxury residences dark canvas with smooth architectural elevation reveal.',
   },
   {
     id: 'AURVEN_RESORT_LIGHT',
@@ -469,9 +473,9 @@ export const DESIGN_DNA_CATALOG: readonly DesignDnaStyle[] = Object.freeze([
       accent: '#047857',
       accentGlow: 'rgba(4, 120, 87, 0.18)',
     },
-    motion3D: 'stacking_cards',
+    motion3D: 'architectural_reveal',
     autoLiteMobileFallback: true,
-    tagline: 'Sunlit resort & plotted development layout with botanical emerald and stacked floorplans.',
+    tagline: 'Sunlit resort & plotted development layout with botanical emerald architectural reveal.',
   },
 
   // 8. Multi-Page Business Website (3)
@@ -747,8 +751,16 @@ function escapeAttr(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function renderMotionVisualMarkup(dna: DesignDnaStyle): string {
-  switch (dna.motion3D) {
+function resolveEffectiveMotion(dna: DesignDnaStyle): DesignDnaMotion3D {
+  // STRICT RULE: glass_cube is ONLY permitted on Tech / Creative Agency archetypes
+  if (dna.motion3D === 'glass_cube' && dna.archetype !== 'agency_studio') {
+    return 'ambient_aurora';
+  }
+  return dna.motion3D;
+}
+
+function renderMotionVisualMarkup(dna: DesignDnaStyle, motion: DesignDnaMotion3D): string {
+  switch (motion) {
     case 'glass_cube':
       return `
       <div class="dna-3d-cube" aria-hidden="true">
@@ -758,6 +770,36 @@ function renderMotionVisualMarkup(dna: DesignDnaStyle): string {
         <div class="dna-cube-face dna-cube-left"></div>
         <div class="dna-cube-face dna-cube-top"></div>
         <div class="dna-cube-face dna-cube-bottom"></div>
+      </div>`;
+    case 'ambient_aurora':
+      return `
+      <div class="dna-aurora-stage" aria-hidden="true">
+        <span class="dna-aurora-orb dna-aurora-orb-1"></span>
+        <span class="dna-aurora-orb dna-aurora-orb-2"></span>
+        <span class="dna-aurora-halo"></span>
+      </div>`;
+    case 'editorial_parallax':
+      return `
+      <div class="dna-editorial-stage" aria-hidden="true">
+        <span class="dna-editorial-sheet dna-editorial-back"></span>
+        <span class="dna-editorial-sheet dna-editorial-front">
+          <span class="dna-editorial-rule"></span>
+          <span class="dna-editorial-rule dna-editorial-rule-sm"></span>
+        </span>
+      </div>`;
+    case 'kinetic_tilt':
+      return `
+      <div class="dna-kinetic-tilt" aria-hidden="true">
+        <span class="dna-kinetic-sheen"></span>
+        <span class="dna-kinetic-bar dna-kinetic-bar-a"></span>
+        <span class="dna-kinetic-bar dna-kinetic-bar-b"></span>
+      </div>`;
+    case 'architectural_reveal':
+      return `
+      <div class="dna-arch-reveal" aria-hidden="true">
+        <span class="dna-arch-frame"></span>
+        <span class="dna-arch-horizon"></span>
+        <span class="dna-arch-pillar"></span>
       </div>`;
     case 'floating_orbs':
       return `
@@ -802,13 +844,48 @@ function renderMotionVisualMarkup(dna: DesignDnaStyle): string {
  * with `perspective: 1000px`, `transform-style: preserve-3d`, `@media (prefers-reduced-motion: reduce)`,
  * and a low-memory Auto-Lite guard (`navigator.deviceMemory <= 2`) so budget phones stay 60fps.
  *
+ * Niche-True Motion Rule (Part 13): `glass_cube` CSS/markup is emitted ONLY for `agency_studio`.
+ * Non-tech niches use domain-authentic motion (`ambient_aurora`, `editorial_parallax`, `kinetic_tilt`,
+ * `stacking_cards`, `blueprint_grid`, `architectural_reveal`).
+ *
  * Uses strictly `addEventListener` (zero inline `onclick=`/`onerror=` attributes) and passes
  * Zoya's `new Function()` JS syntax check cleanly.
  */
 export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): string {
   const dna = dnaInput && dnaInput.id ? dnaInput : DESIGN_DNA_CATALOG[0];
   const p = dna.palette;
-  const visualMarkup = renderMotionVisualMarkup(dna);
+  const effectiveMotion = resolveEffectiveMotion(dna);
+  const visualMarkup = renderMotionVisualMarkup(dna, effectiveMotion);
+  const cubeCss =
+    effectiveMotion === 'glass_cube'
+      ? `
+  .dna-3d-cube {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    transform-style: preserve-3d;
+    transform: rotateX(-20deg) rotateY(32deg);
+    animation: dnaSpinCube 14s linear infinite;
+  }
+  .dna-cube-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    border: 1.5px solid var(--dna-accent);
+    background: linear-gradient(135deg, var(--dna-accent-glow), rgba(255, 255, 255, 0.25));
+  }
+  .dna-cube-front { transform: translateZ(23px); }
+  .dna-cube-back { transform: rotateY(180deg) translateZ(23px); }
+  .dna-cube-right { transform: rotateY(90deg) translateZ(23px); }
+  .dna-cube-left { transform: rotateY(-90deg) translateZ(23px); }
+  .dna-cube-top { transform: rotateX(90deg) translateZ(23px); }
+  .dna-cube-bottom { transform: rotateX(-90deg) translateZ(23px); }
+  @keyframes dnaSpinCube {
+    from { transform: rotateX(-20deg) rotateY(0deg); }
+    to { transform: rotateX(-20deg) rotateY(360deg); }
+  }
+  .dna-auto-lite .dna-3d-cube { animation: none !important; }`
+      : '';
 
   return `<style data-dna-style="${escapeAttr(dna.id)}">
   :root {
@@ -833,6 +910,11 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
     color: var(--dna-ink);
     perspective: 1000px;
     overflow: hidden;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+  }
+  .dna-3d-stage:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 36px -24px var(--dna-accent-glow);
   }
   .dna-3d-meta {
     display: grid;
@@ -853,34 +935,151 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
   }
   .dna-3d-viewport {
     flex: 0 0 auto;
-    width: 92px;
-    height: 92px;
+    width: 96px;
+    height: 84px;
     display: grid;
     place-items: center;
     perspective: 1000px;
     transform-style: preserve-3d;
-  }
-  .dna-3d-cube {
+    transition: transform 220ms ease;
+  }${cubeCss}
+  .dna-aurora-stage {
     position: relative;
+    width: 86px;
+    height: 76px;
+    border-radius: 999px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  .dna-aurora-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(8px);
+    animation: dnaAuroraDrift 7s ease-in-out infinite;
+  }
+  .dna-aurora-orb-1 {
+    width: 56px;
+    height: 56px;
+    top: 4px;
+    left: 6px;
+    background: radial-gradient(circle at 35% 35%, var(--dna-accent), transparent 72%);
+    opacity: 0.72;
+  }
+  .dna-aurora-orb-2 {
     width: 46px;
     height: 46px;
-    transform-style: preserve-3d;
-    transform: rotateX(-20deg) rotateY(32deg);
-    animation: dnaSpinCube 14s linear infinite;
+    bottom: 2px;
+    right: 6px;
+    background: radial-gradient(circle at 50% 50%, var(--dna-accent-glow), transparent 74%);
+    animation-delay: -3.2s;
   }
-  .dna-cube-face {
+  .dna-aurora-halo {
+    position: absolute;
+    inset: 14px;
+    border-radius: 999px;
+    border: 1px solid var(--dna-accent-glow);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 70%);
+  }
+  .dna-editorial-stage {
+    position: relative;
+    width: 82px;
+    height: 62px;
+    transform-style: preserve-3d;
+  }
+  .dna-editorial-sheet {
     position: absolute;
     inset: 0;
-    border-radius: 8px;
-    border: 1.5px solid var(--dna-accent);
-    background: linear-gradient(135deg, var(--dna-accent-glow), rgba(255, 255, 255, 0.25));
+    border-radius: 12px;
+    border: 1px solid var(--dna-accent-glow);
+    transition: transform 260ms ease;
   }
-  .dna-cube-front { transform: translateZ(23px); }
-  .dna-cube-back { transform: rotateY(180deg) translateZ(23px); }
-  .dna-cube-right { transform: rotateY(90deg) translateZ(23px); }
-  .dna-cube-left { transform: rotateY(-90deg) translateZ(23px); }
-  .dna-cube-top { transform: rotateX(90deg) translateZ(23px); }
-  .dna-cube-bottom { transform: rotateX(-90deg) translateZ(23px); }
+  .dna-editorial-back {
+    background: var(--dna-accent-glow);
+    transform: translate3d(6px, 6px, -8px);
+    opacity: 0.65;
+  }
+  .dna-editorial-front {
+    background: var(--dna-surface);
+    border-color: var(--dna-accent);
+    padding: 12px 10px;
+    display: grid;
+    align-content: center;
+    gap: 7px;
+    transform: translateZ(10px);
+    box-shadow: 0 10px 22px -14px var(--dna-accent-glow);
+  }
+  .dna-editorial-rule {
+    display: block;
+    height: 4px;
+    width: 78%;
+    border-radius: 999px;
+    background: var(--dna-accent);
+  }
+  .dna-editorial-rule-sm { width: 46%; opacity: 0.55; }
+  .dna-kinetic-tilt {
+    position: relative;
+    width: 82px;
+    height: 58px;
+    border-radius: 14px;
+    border: 1.5px solid var(--dna-accent);
+    background: linear-gradient(125deg, var(--dna-accent-glow), var(--dna-surface));
+    transform-style: preserve-3d;
+    transform: rotateX(10deg) rotateY(-12deg);
+    padding: 12px 10px;
+    display: grid;
+    align-content: center;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .dna-kinetic-sheen {
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    animation: dnaKineticSheen 5.5s ease-in-out infinite;
+  }
+  .dna-kinetic-bar {
+    display: block;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--dna-accent);
+  }
+  .dna-kinetic-bar-a { width: 84%; }
+  .dna-kinetic-bar-b { width: 54%; opacity: 0.65; }
+  .dna-arch-reveal {
+    position: relative;
+    width: 86px;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px solid var(--dna-accent);
+    background: linear-gradient(180deg, var(--dna-accent-glow) 0%, var(--dna-surface) 75%);
+    transform-style: preserve-3d;
+    overflow: hidden;
+  }
+  .dna-arch-frame {
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--dna-accent-glow);
+    border-radius: 6px;
+  }
+  .dna-arch-horizon {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 14px;
+    height: 2px;
+    background: var(--dna-accent);
+    opacity: 0.8;
+  }
+  .dna-arch-pillar {
+    position: absolute;
+    left: 24px;
+    bottom: 14px;
+    width: 24px;
+    height: 26px;
+    border: 1.5px solid var(--dna-accent);
+    border-bottom: none;
+    background: var(--dna-surface);
+  }
   .dna-3d-orbs {
     position: relative;
     width: 76px;
@@ -977,9 +1176,13 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
   }
   .dna-tilt-line-lg { width: 82%; }
   .dna-tilt-line-sm { width: 52%; opacity: 0.6; }
-  @keyframes dnaSpinCube {
-    from { transform: rotateX(-20deg) rotateY(0deg); }
-    to { transform: rotateX(-20deg) rotateY(360deg); }
+  @keyframes dnaAuroraDrift {
+    0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+    50% { transform: translate3d(5px, -6px, 8px) scale(1.06); }
+  }
+  @keyframes dnaKineticSheen {
+    0%, 100% { transform: translateX(-45%); }
+    50% { transform: translateX(45%); }
   }
   @keyframes dnaFloatOrb {
     0%, 100% { transform: translateY(0px) translateZ(0px); }
@@ -989,7 +1192,8 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
     from { transform: rotateX(62deg) rotateZ(0deg); }
     to { transform: rotateX(62deg) rotateZ(360deg); }
   }
-  .dna-auto-lite .dna-3d-cube,
+  .dna-auto-lite .dna-aurora-orb,
+  .dna-auto-lite .dna-kinetic-sheen,
   .dna-auto-lite .dna-orb,
   .dna-auto-lite .dna-ring {
     animation: none !important;
@@ -1002,7 +1206,7 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
     }
   }
 </style>
-<div class="dna-3d-stage" data-design-dna="${escapeAttr(dna.id)}" data-motion-3d="${escapeAttr(dna.motion3D)}" data-auto-lite-mobile="true">
+<div class="dna-3d-stage" data-design-dna="${escapeAttr(dna.id)}" data-motion-3d="${escapeAttr(effectiveMotion)}" data-auto-lite-mobile="true">
   <div class="dna-3d-meta">
     <span class="dna-3d-kicker">Design DNA &middot; ${escapeAttr(dna.inspirationName)} (${escapeAttr(dna.themeMode)})</span>
     <span class="dna-3d-caption">${escapeAttr(dna.tagline)}</span>
@@ -1027,14 +1231,25 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
     stage.addEventListener('pointermove', function (ev) {
       var rect = stage.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      var rx = ((ev.clientY - rect.top) / rect.height - 0.5) * -14;
-      var ry = ((ev.clientX - rect.left) / rect.width - 0.5) * 14;
+      var rx = ((ev.clientY - rect.top) / rect.height - 0.5) * -12;
+      var ry = ((ev.clientX - rect.left) / rect.width - 0.5) * 12;
       vp.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
     });
     stage.addEventListener('pointerleave', function () {
       vp.style.transform = '';
     });
   });
+  if (!lowMem && !reduced && typeof window !== 'undefined' && typeof window.IntersectionObserver === 'function') {
+    var io = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    stages.forEach(function (s) { io.observe(s); });
+  }
 })();
 </script>`;
 }

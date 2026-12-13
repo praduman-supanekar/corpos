@@ -18,6 +18,8 @@ import type {
   RevisionNote,
 } from '../core/types.ts';
 import {
+  buildCreativeWebsiteWithAi,
+  buildMultiPageWebsiteWithAi,
   buildWebsiteWithWebStudio,
   escapeHtml as webStudioEscapeHtml,
   runExecutableHtmlQa,
@@ -38,7 +40,12 @@ export interface WebStudioStageEvent {
   payload: Record<string, unknown>;
 }
 
-export { buildWebsiteWithWebStudio, runExecutableHtmlQa };
+export {
+  buildCreativeWebsiteWithAi,
+  buildMultiPageWebsiteWithAi,
+  buildWebsiteWithWebStudio,
+  runExecutableHtmlQa,
+};
 
 export function escapeHtml(input: string): string {
   return webStudioEscapeHtml(input);
@@ -144,6 +151,10 @@ export async function generateAndPersistDeliverableWebsites(
     outputDir?: string;
     whatsappPhone?: string | null;
     dealEvents?: DealEvent[];
+    noAi?: boolean;
+    env?: Record<string, string | undefined>;
+    fetchImpl?: typeof fetch;
+    aiGenerator?: (prompt: string, meta: { provider: string; model: string }) => Promise<string>;
   },
 ): Promise<{
   previewHtml: string;
@@ -153,6 +164,7 @@ export async function generateAndPersistDeliverableWebsites(
   finalQa: WebStudioQaReport;
   repairPasses: number;
   stageEvents: WebStudioStageEvent[];
+  creativeEngine?: 'LIVE_AI' | 'TEMPLATE_FALLBACK';
 }> {
   const revCount = Math.max(0, Math.round(Number(deal.revisionCount || 0)));
   const effectivePhone = options?.whatsappPhone ?? deal.clientBrief?.whatsapp_number ?? null;
@@ -165,13 +177,17 @@ export async function generateAndPersistDeliverableWebsites(
     mode: 'preview',
     whatsappPhone: effectivePhone,
   });
-  const finalBuild = buildWebsiteWithWebStudio({
+  const finalBuild = await buildCreativeWebsiteWithAi({
     deal,
     clientBrief: deal.clientBrief ?? null,
     revisionNotes: deal.revisionNotes ?? [],
     dealEvents: options?.dealEvents ?? [],
     mode: 'final',
     whatsappPhone: effectivePhone,
+    noAi: options?.noAi === true,
+    env: options?.env,
+    fetchImpl: options?.fetchImpl,
+    aiGenerator: options?.aiGenerator,
   });
 
   const previewHtml = previewBuild.html;

@@ -26,6 +26,12 @@ import {
   renderCreative3DStageSnippet,
   selectDesignDna,
 } from './designDnaCatalog.ts';
+import {
+  buildCreativeDesignPrompt,
+  generateAiCreativeHtml,
+  stripHtmlMarkdownFences,
+  validateAiCreativeHtmlCandidate,
+} from './aiCreativeEngine.ts';
 
 export {
   DESIGN_DNA_ARCHETYPES,
@@ -33,6 +39,10 @@ export {
   listDesignDnaCatalog,
   renderCreative3DStageSnippet,
   selectDesignDna,
+  buildCreativeDesignPrompt,
+  generateAiCreativeHtml,
+  stripHtmlMarkdownFences,
+  validateAiCreativeHtmlCandidate,
 };
 
 /**
@@ -7103,5 +7113,308 @@ export function buildQrMicroAppWithWebStudio({
     runExecutableHtmlQa,
   });
 }
+
+/**
+ * CorpOS v4.17.0 — Default-On Live Free AI Creative Single-Page Builder.
+ *
+ * Automatically invokes `generateAiCreativeHtml()` (Gemini -> OpenRouter -> Groq) whenever
+ * any free API key is configured (or `aiGenerator` is injected) and `noAi !== true`.
+ * Validates AI HTML through Zoya's Executable QA Gate (`score >= 90`) and seamlessly falls
+ * back to the Niche-True Boutique Template (`buildWebsiteWithWebStudio`) when offline,
+ * rate-limited, hermetic, or opted out via `--no-ai`.
+ *
+ * @param {any} [options]
+ */
+export async function buildCreativeWebsiteWithAi(options = {}) {
+  const {
+    deal = {},
+    clientBrief = null,
+    revisionNotes = [],
+    dealEvents = [],
+    mode = 'final',
+    whatsappPhone = null,
+    serviceId = null,
+    styleOverride = null,
+    pageRole = 'landing',
+    customRequirements = [],
+    extractedMenuItems = [],
+    noAi = false,
+    env = undefined,
+    fetchImpl = undefined,
+    aiGenerator = undefined,
+    onStageEvent = null,
+  } = options;
+  const baseBuild = buildWebsiteWithWebStudio({
+    deal,
+    clientBrief,
+    revisionNotes,
+    dealEvents,
+    mode,
+    whatsappPhone,
+    serviceId,
+    styleOverride,
+    onStageEvent,
+  });
+
+  const company = baseBuild.copySpec?.businessName || clientBrief?.business_name || deal?.clientName || 'Local Business';
+  const niche = baseBuild.copySpec?.niche || deal?.niche || 'Local Business';
+  const city = clientBrief?.city_address || deal?.city || null;
+  const owner = clientBrief?.owner_name || null;
+  const qual = clientBrief?.owner_qualification || null;
+  const whatsapp = whatsappPhone || clientBrief?.whatsapp_number || deal?.whatsappPhone || null;
+  const services = Array.isArray(clientBrief?.services) && clientBrief.services.length > 0
+    ? clientBrief.services
+    : (baseBuild.copySpec?.services || []).map((s) => s.title);
+
+  // Preview mode requires an explicit review banner; run Live AI on final/landing/home builds
+  const aiResult = await generateAiCreativeHtml({
+    company,
+    niche,
+    city,
+    owner,
+    qual,
+    whatsapp,
+    services,
+    dna: baseBuild.designDna,
+    pageRole,
+    customRequirements,
+    extractedMenuItems,
+    noAi: noAi === true,
+    env,
+    fetchImpl,
+    aiGenerator,
+    qaValidator: (candidateHtml) =>
+      runExecutableHtmlQa(candidateHtml, {
+        mode,
+        whatsappNumber: whatsapp,
+        ownerName: owner,
+        blockedRawImageUrls: clientBrief?.blocked_raw_image_urls || [],
+      }),
+  });
+
+  if (aiResult.usedLiveAi && aiResult.html) {
+    const qa = runExecutableHtmlQa(aiResult.html, {
+      mode,
+      whatsappNumber: whatsapp,
+      ownerName: owner,
+      blockedRawImageUrls: clientBrief?.blocked_raw_image_urls || [],
+    });
+    if (qa.passed && qa.score >= 90) {
+      const aiStageEvent = {
+        agentId: 'eng-frontend',
+        eventType: 'AI_CREATIVE_BUILT',
+        payload: {
+          provider: aiResult.providerUsed,
+          model: aiResult.modelUsed,
+          qaScore: qa.score,
+          designDnaId: baseBuild.designDna?.id || null,
+        },
+      };
+      if (typeof onStageEvent === 'function') {
+        onStageEvent(aiStageEvent);
+      }
+      return {
+        ...baseBuild,
+        html: aiResult.html,
+        qa,
+        creativeEngine: 'LIVE_AI',
+        aiCreative: aiResult,
+        stageEvents: [...(baseBuild.stageEvents || []), aiStageEvent],
+      };
+    }
+  }
+
+  return {
+    ...baseBuild,
+    creativeEngine: 'TEMPLATE_FALLBACK',
+    aiCreative: aiResult,
+  };
+}
+
+export const buildCreativeWebsiteAsync = buildCreativeWebsiteWithAi;
+
+/**
+ * CorpOS v4.17.0 — Default-On Live Free AI Creative Multi-Page Builder (10–15 pages).
+ * Builds all interlinked pages deterministically, then upgrades `index.html` with Live Free AI
+ * Creative Design when keys/generator are available and Zoya QA >= 90 passes.
+ *
+ * @param {any} [options]
+ */
+export async function buildMultiPageWebsiteWithAi(options = {}) {
+  const {
+    deal = {},
+    clientBrief = null,
+    revisionNotes = [],
+    dealEvents = [],
+    mode = 'final',
+    whatsappPhone = null,
+    styleOverride = null,
+    customRequirements = [],
+    noAi = false,
+    env = undefined,
+    fetchImpl = undefined,
+    aiGenerator = undefined,
+    onStageEvent = null,
+  } = options;
+  const baseMulti = buildMultiPageWebsiteWithWebStudio({
+    deal,
+    clientBrief,
+    revisionNotes,
+    dealEvents,
+    mode,
+    whatsappPhone,
+    styleOverride,
+    onStageEvent,
+  });
+
+  const company = baseMulti.copySpec?.businessName || clientBrief?.business_name || deal?.clientName || 'Local Business';
+  const niche = baseMulti.copySpec?.niche || deal?.niche || 'Local Business';
+  const city = clientBrief?.city_address || deal?.city || null;
+  const owner = clientBrief?.owner_name || null;
+  const qual = clientBrief?.owner_qualification || null;
+  const whatsapp = whatsappPhone || clientBrief?.whatsapp_number || deal?.whatsappPhone || null;
+  const services = Array.isArray(clientBrief?.services) && clientBrief.services.length > 0
+    ? clientBrief.services
+    : (baseMulti.copySpec?.services || []).map((s) => s.title);
+
+  const aiResult = await generateAiCreativeHtml({
+    company,
+    niche,
+    city,
+    owner,
+    qual,
+    whatsapp,
+    services,
+    dna: baseMulti.designDna,
+    pageRole: 'home',
+    customRequirements,
+    noAi: noAi === true,
+    env,
+    fetchImpl,
+    aiGenerator,
+    qaValidator: (candidateHtml) =>
+      runExecutableHtmlQa(candidateHtml, {
+        mode,
+        whatsappNumber: whatsapp,
+        ownerName: owner,
+        blockedRawImageUrls: clientBrief?.blocked_raw_image_urls || [],
+      }),
+  });
+
+  if (aiResult.usedLiveAi && aiResult.html) {
+    const homeQa = runExecutableHtmlQa(aiResult.html, {
+      mode,
+      whatsappNumber: whatsapp,
+      ownerName: owner,
+      blockedRawImageUrls: clientBrief?.blocked_raw_image_urls || [],
+    });
+    if (homeQa.passed && homeQa.score >= 90) {
+      return {
+        ...baseMulti,
+        pages: {
+          ...baseMulti.pages,
+          'index.html': aiResult.html,
+        },
+        qa: homeQa,
+        creativeEngine: 'LIVE_AI',
+        aiCreative: aiResult,
+      };
+    }
+  }
+
+  return {
+    ...baseMulti,
+    creativeEngine: 'TEMPLATE_FALLBACK',
+    aiCreative: aiResult,
+  };
+}
+
+export const buildMultiPageWebsiteAsync = buildMultiPageWebsiteWithAi;
+
+/**
+ * CorpOS v4.17.0 — Default-On Live Free AI Creative QR Micro-App Builder.
+ * Runs Live Free AI Creative Mode by default when free keys/generator are available,
+ * preserving tamper-proof standee, table QR sheet, and `_headers`, and degrading seamlessly
+ * to the Niche-True tamper-proof QR bundle whenever offline/hermetic/noAi.
+ *
+ * @param {any} [options]
+ */
+export async function buildQrMicroAppWithAi(options = {}) {
+  const {
+    appType,
+    deal = {},
+    clientBrief = {},
+    items = [],
+    slotCount,
+    signingSecret,
+    baseUrl,
+    styleOverride = null,
+    customRequirements = [],
+    noAi = false,
+    env = undefined,
+    fetchImpl = undefined,
+    aiGenerator = undefined,
+  } = options;
+  const baseQr = buildQrMicroAppWithWebStudio({
+    appType,
+    deal,
+    clientBrief,
+    items,
+    slotCount,
+    signingSecret,
+    baseUrl,
+    styleOverride,
+  });
+
+  const aiResult = await generateAiCreativeHtml({
+    company: baseQr.businessName,
+    niche: baseQr.archetypeLabel || appType,
+    city: baseQr.city,
+    owner: clientBrief?.owner_name || null,
+    whatsapp: clientBrief?.whatsapp_number || deal?.whatsappPhone || null,
+    dna: baseQr.designDna,
+    pageRole: 'qr_app',
+    customRequirements,
+    extractedMenuItems: Array.isArray(items) ? items : [],
+    noAi: noAi === true,
+    env,
+    fetchImpl,
+    aiGenerator,
+    qaValidator: (candidateHtml) =>
+      runExecutableHtmlQa(candidateHtml, {
+        mode: 'final',
+        whatsappNumber: clientBrief?.whatsapp_number || deal?.whatsappPhone || null,
+        ownerName: clientBrief?.owner_name || null,
+      }),
+  });
+
+  if (aiResult.usedLiveAi && aiResult.html) {
+    const qa = runExecutableHtmlQa(aiResult.html, {
+      mode: 'final',
+      whatsappNumber: clientBrief?.whatsapp_number || deal?.whatsappPhone || null,
+      ownerName: clientBrief?.owner_name || null,
+    });
+    if (qa.passed && qa.score >= 90) {
+      return {
+        ...baseQr,
+        html: aiResult.html,
+        files: {
+          ...baseQr.files,
+          'index.html': aiResult.html,
+        },
+        qa,
+        creativeEngine: 'LIVE_AI',
+        aiCreative: aiResult,
+      };
+    }
+  }
+
+  return {
+    ...baseQr,
+    creativeEngine: 'TEMPLATE_FALLBACK',
+    aiCreative: aiResult,
+  };
+}
+
 
 
