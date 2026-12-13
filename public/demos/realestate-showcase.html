@@ -200,13 +200,24 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
       .arch-card { transform: none !important; }
     }
+    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
   </style>
 </head>
 <body>
   <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
     <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html">&larr; Back to Studio</a>
-      <a class="studio-cta-link" href="../agency.html?niche=realestate#inquiry">Get This For Your Business &rarr;</a>
+      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
+      <div class="studio-bar-right">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="studio-cta-link" href="../agency.html?niche=realestate#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
+      </div>
     </div>
   </div>
 
@@ -214,10 +225,10 @@
     <div class="container topbar-inner">
       <a class="brand-title" href="#top">Skyline Greens</a>
       <nav id="nav-links" class="nav-links" aria-label="Property navigation">
-        <a href="#floorplans">Floor Plans</a>
-        <a href="#emi-calculator">EMI Calculator</a>
-        <a href="#visit">Site Visit</a>
-        <a href="#leader">Developer</a>
+        <a href="#floorplans" data-i18n="nav_1">Floor Plans</a>
+        <a href="#emi-calculator" data-i18n="nav_2">EMI Calculator</a>
+        <a href="#visit" data-i18n="nav_3">Site Visit</a>
+        <a href="#leader" data-i18n="nav_4">Developer</a>
       </nav>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
     </div>
@@ -228,13 +239,13 @@
       <div class="container hero-grid">
         <div>
           <p class="kicker">Forma Architectural Editorial Demo &middot; Wakad, Pune</p>
-          <h1>2 &amp; 3 BHK Garden Residences With Live Home Loan EMI Desk.</h1>
-          <p class="hero-sub">
+          <h1 data-i18n="hero_title">2 &amp; 3 BHK Garden Residences With Live Home Loan EMI Desk.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
             Buyers scan your hoarding or site-office QR to compare carpet areas, inspect floor configurations, and calculate exact monthly bank EMIs on their phone.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#emi-calculator">Calculate Monthly EMI</a>
-            <a class="btn btn-outline" href="#floorplans">Compare 2/3 BHK</a>
+            <a class="btn btn-primary" href="#emi-calculator" data-i18n="cta_primary">Calculate Monthly EMI</a>
+            <a class="btn btn-outline" href="#floorplans" data-i18n="cta_secondary">Compare 2/3 BHK</a>
           </div>
         </div>
         <div class="arch-stage">
@@ -599,6 +610,81 @@
     });
 
     computeEmi();
+  })();
+  </script>
+  <script>
+  (function () {
+    var DICT = {
+      en: {
+        back_studio: '\u2190 Back to Studio',
+        get_for_biz: 'Get This For Your Business \u2192',
+        nav_1: 'Floor Plans',
+        nav_2: 'EMI Calculator',
+        nav_3: 'Site Visit',
+        nav_4: 'Developer',
+        hero_title: '2 & 3 BHK Garden Residences With Live Home Loan EMI Desk.',
+        hero_sub: 'Buyers scan your hoarding or site-office QR to compare carpet areas, inspect floor configurations, and calculate exact monthly bank EMIs on their phone.',
+        cta_primary: 'Calculate Monthly EMI',
+        cta_secondary: 'Compare 2/3 BHK'
+      },
+      mr: {
+        back_studio: '\u2190 स्टुडिओकडे परत',
+        get_for_biz: 'तुमच्या प्रोजेक्टसाठी घ्या \u2192',
+        nav_1: 'फ्लोअर प्लॅन्स',
+        nav_2: 'EMI कॅल्क्युलेटर',
+        nav_3: 'साईट व्हिजिट',
+        nav_4: 'बिल्डर',
+        hero_title: '२ आणि ३ BHK गार्डन घरे — लाइव्ह होम लोन EMI डेस्कसह.',
+        hero_sub: 'ग्राहक तुमच्या होर्डिंग किंवा साईट ऑफिसवरील QR स्कॅन करून कार्पेट एरिया, फ्लोअर प्लॅन आणि मासिक EMI थेट फोनवर तपासू शकतात.',
+        cta_primary: 'मासिक EMI मोजा',
+        cta_secondary: '२/३ BHK तुलना पहा'
+      },
+      hi: {
+        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
+        get_for_biz: 'अपने प्रोजेक्ट के लिए लें \u2192',
+        nav_1: 'फ्लोर प्लान',
+        nav_2: 'EMI कैलकुलेटर',
+        nav_3: 'साइट विज़िट',
+        nav_4: 'डेवलपर',
+        hero_title: '2 और 3 BHK गार्डन रेज़िडेंस — लाइव होम लोन EMI डेस्क के साथ।',
+        hero_sub: 'खरीदार होर्डिंग या साइट ऑफिस का QR स्कैन करके कारपेट एरिया, फ्लोर प्लान और सही मासिक बैंक EMI तुरंत फोन पर देख सकते हैं।',
+        cta_primary: 'मासिक EMI कैलकुलेट करें',
+        cta_secondary: '2/3 BHK तुलना देखें'
+      }
+    };
+    function applyLang(code) {
+      var lang = DICT[code] ? code : 'en';
+      var d = DICT[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        var hi = h.indexOf('#');
+        var hash = hi >= 0 ? h.slice(hi) : '';
+        var base = hi >= 0 ? h.slice(0, hi) : h;
+        var qi = base.indexOf('?');
+        var p = qi >= 0 ? base.slice(0, qi) : base;
+        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
+        sp.set('lang', lang);
+        a.setAttribute('href', p + '?' + sp.toString() + hash);
+      });
+      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
+    });
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      var sv = '';
+      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
+      applyLang(qp || sv || 'en');
+    } catch (_e) {}
   })();
   </script>
 </body>

@@ -127,6 +127,11 @@ import {
 } from './src/agency/web-studio.mjs';
 import { buildAiCreativeWebsite } from './src/agency/aiCreativeEngine.ts';
 import { SIGNATURE_ENGINES } from './src/agency/signatureEngines.ts';
+import {
+  attachCloudflareCustomDomain,
+  buildClientDomainSetupGuide,
+  checkDomainAvailability,
+} from './src/agency/customDomainManager.ts';
 import { classifyAndExtractPhoto } from './src/agency/visionExtractor.ts';
 import { ingestClientPhotoAsset } from './src/agency/clientOnboarding.ts';
 import {
@@ -2102,6 +2107,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const scrollOverride = (takeFlag('--scroll') || '').trim() || undefined;
         const geometryOverride = (takeFlag('--geometry') || '').trim() || undefined;
         const effectFlag = (takeFlag('--effect') || '').trim() || undefined;
+        const model3dUrl = (takeFlag('--model-3d') || '').trim() || undefined;
+        const splineUrl = (takeFlag('--spline') || '').trim() || undefined;
+        const videoHeroUrl = (takeFlag('--video-hero') || '').trim() || undefined;
         const maxRetriesFlag = (takeFlag('--max-retries') || '').trim();
         const maxRetries =
           maxRetriesFlag && Number.isFinite(Number(maxRetriesFlag))
@@ -2111,7 +2119,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
         if (!company || !niche) {
           throw new Error(
-            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai] [--json]',
+            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--model-3d <glb_url>] [--spline <spline_url>] [--video-hero <video_url>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai] [--json]',
           );
         }
 
@@ -2124,11 +2132,14 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const companySlug = slugifyServiceName(company);
         const outFile = path.resolve(outFlag || path.join('output', `${companySlug}-ai.html`));
 
-        // Preserve Part 13 hermetic guard test compatibility when CORPOS_HERMETIC_TEST=1 with no injected transport and no Part 15 flags
+        // Preserve Part 13 hermetic guard test compatibility when CORPOS_HERMETIC_TEST=1 with no injected transport and no Part 15/16 flags
         const isLegacyHermeticCheck =
           env.CORPOS_HERMETIC_TEST === '1' &&
           !noAi &&
           !effectFlag &&
+          !model3dUrl &&
+          !splineUrl &&
+          !videoHeroUrl &&
           !maxRetriesFlag &&
           typeof runtimeDeps.fetchImpl !== 'function' &&
           typeof runtimeDeps.aiGenerator !== 'function';
@@ -2209,6 +2220,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           scrollOverride,
           geometryOverride,
           effect: effectFlag,
+          model3dUrl,
+          splineUrl,
+          videoHeroUrl,
           maxRetries,
           strictProQuality: true,
           noAi,
@@ -2481,6 +2495,111 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         process.exitCode = 1;
       }
       return;
+    }
+
+    if (cmd === 'domain') {
+      const sub = (positionalArgs[0] || '').toLowerCase();
+      let rest = positionalArgs.slice(1);
+      const jsonMode = rest.includes('--json');
+      const liveMode = rest.includes('--live');
+      rest = rest.filter((token) => token !== '--json' && token !== '--live');
+
+      const takeFlag = (flag) => {
+        const parsed = extractFlagValue(rest, flag);
+        rest = parsed.remaining;
+        return parsed.value;
+      };
+
+      if (sub === 'check') {
+        const domainArg = (takeFlag('--domain') || rest[0] || '').trim();
+        if (!domainArg) {
+          throw new Error('Usage: node cli.mjs domain check <domain> [--json]');
+        }
+        const result = await checkDomainAvailability(domainArg, runtimeDeps.fetchImpl);
+        if (jsonMode) {
+          console.log(JSON.stringify(result, null, 2));
+        } else {
+          console.log(`=== CorpOS Custom Domain Check (${result.domain}) ===`);
+          console.log(`Status:   ${result.status}`);
+          if (result.registrar) console.log(`Registrar: ${result.registrar}`);
+          if (result.rdapEndpoint) console.log(`RDAP:     ${result.rdapEndpoint}`);
+          console.log(`Details:  ${result.message}`);
+        }
+        if (result.status === 'INVALID') process.exitCode = 1;
+        return;
+      }
+
+      if (sub === 'attach') {
+        const projectName = (takeFlag('--project') || '').trim();
+        const domainArg = (takeFlag('--domain') || '').trim();
+        if (!projectName || !domainArg) {
+          throw new Error(
+            'Usage: node cli.mjs domain attach --project <cf_project> --domain <domain> [--live] [--json]',
+          );
+        }
+        const result = await attachCloudflareCustomDomain({
+          projectName,
+          domain: domainArg,
+          live: liveMode,
+          env,
+          fetchImpl: runtimeDeps.fetchImpl,
+        });
+        if (jsonMode) {
+          console.log(JSON.stringify(result, null, 2));
+        } else {
+          console.log(`=== CorpOS Cloudflare Custom Domain Attach (${result.mode}) ===`);
+          console.log(`Project:  ${result.projectName} (${result.pagesHostname})`);
+          console.log(`Domain:   ${result.domain}`);
+          console.log(`Status:   ${result.cloudflareStatus}`);
+          console.log(`CNAME ->  ${result.cnameTarget}`);
+          console.log(`Details:  ${result.message}`);
+        }
+        if (!result.ok) process.exitCode = 1;
+        return;
+      }
+
+      if (sub === 'guide') {
+        const domainArg = (takeFlag('--domain') || '').trim();
+        const projectArg = (takeFlag('--project') || '').trim();
+        const ownerEmail = (takeFlag('--owner-email') || '').trim() || undefined;
+        const businessName = (takeFlag('--business') || '').trim() || undefined;
+        if (!domainArg || !projectArg) {
+          throw new Error(
+            'Usage: node cli.mjs domain guide --domain <domain> --project <cf_project> [--owner-email <email>] [--business "<name>"] [--json]',
+          );
+        }
+        const pagesHostname = projectArg.endsWith('.pages.dev')
+          ? projectArg
+          : `${projectArg}.pages.dev`;
+        const guide = buildClientDomainSetupGuide({
+          domain: domainArg,
+          pagesHostname,
+          ownerEmail,
+          businessName,
+        });
+        if (jsonMode) {
+          console.log(
+            JSON.stringify(
+              {
+                ok: true,
+                domain: domainArg,
+                pagesHostname,
+                ownerEmail: ownerEmail || 'praduman.studio@gmail.com',
+                guide,
+              },
+              null,
+              2,
+            ),
+          );
+        } else {
+          console.log(guide);
+        }
+        return;
+      }
+
+      throw new Error(
+        `Usage:\n  node cli.mjs domain check <domain> [--json]\n  node cli.mjs domain attach --project <cf_project> --domain <domain> [--live] [--json]\n  node cli.mjs domain guide --domain <domain> --project <cf_project>`,
+      );
     }
 
     if (cmd === 'vision') {

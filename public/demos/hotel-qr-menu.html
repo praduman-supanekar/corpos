@@ -86,6 +86,10 @@
       white-space: nowrap;
     }
     .studio-cta-link:hover { background: #059669; color: #FFFFFF; }
+    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
 
     /* Brand Header */
     .topbar {
@@ -539,8 +543,15 @@
 <body>
   <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
     <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html">&larr; Back to Studio</a>
-      <a class="studio-cta-link" href="../agency.html?niche=hotel#inquiry">Get This For Your Business &rarr;</a>
+      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
+      <div class="studio-bar-right">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="studio-cta-link" href="../agency.html?niche=hotel#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
+      </div>
     </div>
   </div>
 
@@ -548,10 +559,10 @@
     <div class="container topbar-inner">
       <a class="brand-title" href="#top">Spice Courtyard</a>
       <nav id="nav-links" class="nav-links" aria-label="Restaurant sections">
-        <a href="#menu">Menu</a>
-        <a href="#cart">Table Order</a>
-        <a href="#leader">Kitchen</a>
-        <a href="#faq">FAQ</a>
+        <a href="#menu" data-i18n="nav_1">Menu</a>
+        <a href="#cart" data-i18n="nav_2">Table Order</a>
+        <a href="#leader" data-i18n="nav_3">Kitchen</a>
+        <a href="#faq" data-i18n="nav_4">FAQ</a>
       </nav>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
     </div>
@@ -562,13 +573,13 @@
       <div class="container hero-grid">
         <div>
           <p class="kicker">OBSIIDIAN Fine-Dine QR Demo &middot; Baner, Pune</p>
-          <h1>Scan, Filter &amp; Order Straight From Your Table.</h1>
-          <p class="hero-sub">
+          <h1 data-i18n="hero_title">Scan, Filter &amp; Order Straight From Your Table.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
             Zero app downloads and zero paper menu reprints. Guests browse live Veg &amp; Non-Veg dishes with instant INR totals tied to their signed table QR.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#menu">Browse Live Menu</a>
-            <a class="btn btn-outline" href="#cart">View Table Cart</a>
+            <a class="btn btn-gold" href="#menu" data-i18n="cta_primary">Browse Live Menu</a>
+            <a class="btn btn-outline" href="#cart" data-i18n="cta_secondary">View Table Cart</a>
           </div>
         </div>
 
@@ -943,6 +954,81 @@
     });
 
     renderCart();
+  })();
+  </script>
+  <script>
+  (function () {
+    var DICT = {
+      en: {
+        back_studio: '\u2190 Back to Studio',
+        get_for_biz: 'Get This For Your Business \u2192',
+        nav_1: 'Menu',
+        nav_2: 'Table Order',
+        nav_3: 'Kitchen',
+        nav_4: 'FAQ',
+        hero_title: 'Scan, Filter & Order Straight From Your Table.',
+        hero_sub: 'Zero app downloads and zero paper menu reprints. Guests browse live Veg & Non-Veg dishes with instant INR totals tied to their signed table QR.',
+        cta_primary: 'Browse Live Menu',
+        cta_secondary: 'View Table Cart'
+      },
+      mr: {
+        back_studio: '\u2190 स्टुडिओकडे परत',
+        get_for_biz: 'तुमच्या व्यवसायासाठी घ्या \u2192',
+        nav_1: 'मेनू',
+        nav_2: 'टेबल ऑर्डर',
+        nav_3: 'किचन',
+        nav_4: 'प्रश्नोत्तरे',
+        hero_title: 'थेट तुमच्या टेबलवरून स्कॅन करा, निवडा आणि ऑर्डर करा.',
+        hero_sub: 'कोणतेही अ‍ॅप डाउनलोड नाही आणि पेपर मेनू छपाईचा खर्च नाही. व्हेज/नॉन-व्हेज पदार्थ त्वरित टेबल QR वरून ऑर्डर करा.',
+        cta_primary: 'लाइव्ह मेनू पहा',
+        cta_secondary: 'टेबल कार्ट पहा'
+      },
+      hi: {
+        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
+        get_for_biz: 'अपने बिज़नेस के लिए लें \u2192',
+        nav_1: 'मेनू',
+        nav_2: 'टेबल ऑर्डर',
+        nav_3: 'किचन',
+        nav_4: 'सवाल-जवाब',
+        hero_title: 'सीधे अपनी टेबल से स्कैन करें, चुनें और ऑर्डर करें।',
+        hero_sub: 'कोई ऐप डाउनलोड नहीं और पेपर मेनू छपाई का खर्च नहीं। लाइव वेज/नॉन-वेज डिश और तुरंत बिल टेबल QR से देखें।',
+        cta_primary: 'लाइव मेनू देखें',
+        cta_secondary: 'टेबल कार्ट देखें'
+      }
+    };
+    function applyLang(code) {
+      var lang = DICT[code] ? code : 'en';
+      var d = DICT[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        var hi = h.indexOf('#');
+        var hash = hi >= 0 ? h.slice(hi) : '';
+        var base = hi >= 0 ? h.slice(0, hi) : h;
+        var qi = base.indexOf('?');
+        var p = qi >= 0 ? base.slice(0, qi) : base;
+        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
+        sp.set('lang', lang);
+        a.setAttribute('href', p + '?' + sp.toString() + hash);
+      });
+      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
+    });
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      var sv = '';
+      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
+      applyLang(qp || sv || 'en');
+    } catch (_e) {}
   })();
   </script>
 </body>

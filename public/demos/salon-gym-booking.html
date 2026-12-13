@@ -65,6 +65,10 @@
       border-radius: var(--radius-pill); background: var(--mint); color: #052E16;
       font-weight: 700; text-decoration: none; white-space: nowrap;
     }
+    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
 
     .topbar { background: rgba(9, 11, 14, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
@@ -225,8 +229,15 @@
 <body>
   <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
     <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html">&larr; Back to Studio</a>
-      <a class="studio-cta-link" href="../agency.html?niche=salon#inquiry">Get This For Your Business &rarr;</a>
+      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
+      <div class="studio-bar-right">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="studio-cta-link" href="../agency.html?niche=salon#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
+      </div>
     </div>
   </div>
 
@@ -234,10 +245,10 @@
     <div class="container topbar-inner">
       <a class="brand-title" href="#top">IronPulse Studio</a>
       <nav id="nav-links" class="nav-links" aria-label="Studio navigation">
-        <a href="#rates">Rate Card</a>
-        <a href="#slots">Slot Booking</a>
-        <a href="#leader">Coaches</a>
-        <a href="#faq">FAQ</a>
+        <a href="#rates" data-i18n="nav_1">Rate Card</a>
+        <a href="#slots" data-i18n="nav_2">Slot Booking</a>
+        <a href="#leader" data-i18n="nav_3">Coaches</a>
+        <a href="#faq" data-i18n="nav_4">FAQ</a>
       </nav>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
     </div>
@@ -248,13 +259,13 @@
       <div class="container hero-grid">
         <div>
           <p class="kicker">Fit 3D Kinetic Demo &middot; Wakad, Pune</p>
-          <h1>Lock Your Batch, Trainer &amp; Grooming Slot in 10 Seconds.</h1>
-          <p class="hero-sub">
+          <h1 data-i18n="hero_title">Lock Your Batch, Trainer &amp; Grooming Slot in 10 Seconds.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
             Built for high-energy gyms, unisex salons, and sports turfs: interactive membership &amp; service rate cards paired with real-time slot reservations.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-accent" href="#slots">Reserve Live Slot</a>
-            <a class="btn btn-outline" href="#rates">Explore Rate Card</a>
+            <a class="btn btn-accent" href="#slots" data-i18n="cta_primary">Reserve Live Slot</a>
+            <a class="btn btn-outline" href="#rates" data-i18n="cta_secondary">Explore Rate Card</a>
           </div>
         </div>
         <div class="kinetic-stage">
@@ -562,6 +573,81 @@
         if (icon) icon.textContent = expanded ? '+' : '\u2212';
       });
     });
+  })();
+  </script>
+  <script>
+  (function () {
+    var DICT = {
+      en: {
+        back_studio: '\u2190 Back to Studio',
+        get_for_biz: 'Get This For Your Business \u2192',
+        nav_1: 'Rate Card',
+        nav_2: 'Slot Booking',
+        nav_3: 'Coaches',
+        nav_4: 'FAQ',
+        hero_title: 'Lock Your Batch, Trainer & Grooming Slot in 10 Seconds.',
+        hero_sub: 'Built for high-energy gyms, unisex salons, and sports turfs: interactive membership & service rate cards paired with real-time slot reservations.',
+        cta_primary: 'Reserve Live Slot',
+        cta_secondary: 'Explore Rate Card'
+      },
+      mr: {
+        back_studio: '\u2190 स्टुडिओकडे परत',
+        get_for_biz: 'तुमच्या जिम/सलूनसाठी घ्या \u2192',
+        nav_1: 'दरपत्रक',
+        nav_2: 'स्लॉट बुकिंग',
+        nav_3: 'ट्रेनर्स',
+        nav_4: 'प्रश्नोत्तरे',
+        hero_title: '१० सेकंदांत तुमची बॅच, ट्रेनर आणि ग्रूमिंग स्लॉट बुक करा.',
+        hero_sub: 'जिम, युनिसेक्स सलून आणि स्पोर्ट्स टर्फसाठी इंटरअ‍ॅक्टिव्ह मेंबरशिप रेट कार्ड व थेट स्लॉट बुकिंग.',
+        cta_primary: 'स्लॉट बुक करा',
+        cta_secondary: 'दरपत्रक पहा'
+      },
+      hi: {
+        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
+        get_for_biz: 'अपने जिम/सलून के लिए लें \u2192',
+        nav_1: 'रेट कार्ड',
+        nav_2: 'स्लॉट बुकिंग',
+        nav_3: 'कोच',
+        nav_4: 'सवाल-जवाब',
+        hero_title: '10 सेकंड में अपना बैच, ट्रेनर और ग्रूमिंग स्लॉट बुक करें।',
+        hero_sub: 'जिम, यूनिसेक्स सलून और स्पोर्ट्स टर्फ के लिए लाइव मेंबरशिप रेट कार्ड और तुरंत स्लॉट बुकिंग।',
+        cta_primary: 'लाइव स्लॉट बुक करें',
+        cta_secondary: 'रेट कार्ड देखें'
+      }
+    };
+    function applyLang(code) {
+      var lang = DICT[code] ? code : 'en';
+      var d = DICT[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        var hi = h.indexOf('#');
+        var hash = hi >= 0 ? h.slice(hi) : '';
+        var base = hi >= 0 ? h.slice(0, hi) : h;
+        var qi = base.indexOf('?');
+        var p = qi >= 0 ? base.slice(0, qi) : base;
+        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
+        sp.set('lang', lang);
+        a.setAttribute('href', p + '?' + sp.toString() + hash);
+      });
+      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
+    });
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      var sv = '';
+      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
+      applyLang(qp || sv || 'en');
+    } catch (_e) {}
   })();
   </script>
 </body>

@@ -174,13 +174,24 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
       .blueprint-card { transform: none !important; }
     }
+    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
   </style>
 </head>
 <body>
   <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
     <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html">&larr; Back to Studio</a>
-      <a class="studio-cta-link" href="../agency.html?niche=midc#inquiry">Get This For Your Business &rarr;</a>
+      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
+      <div class="studio-bar-right">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="studio-cta-link" href="../agency.html?niche=midc#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
+      </div>
     </div>
   </div>
 
@@ -188,10 +199,10 @@
     <div class="container topbar-inner">
       <a class="brand-title" href="#top">Bhosari Precision Components</a>
       <nav id="nav-links" class="nav-links" aria-label="Catalog navigation">
-        <a href="#specs">Spec Table</a>
-        <a href="#catalog">SKUs</a>
-        <a href="#rfq">Bulk RFQ Cart</a>
-        <a href="#leader">Quality</a>
+        <a href="#specs" data-i18n="nav_1">Spec Table</a>
+        <a href="#catalog" data-i18n="nav_2">SKUs</a>
+        <a href="#rfq" data-i18n="nav_3">Bulk RFQ Cart</a>
+        <a href="#leader" data-i18n="nav_4">Quality</a>
       </nav>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
     </div>
@@ -202,13 +213,13 @@
       <div class="container hero-grid">
         <div>
           <p class="kicker">Datum Technical Blueprint Demo &middot; Bhosari MIDC, Pune</p>
-          <h1>Precision CNC Catalog &amp; Multi-SKU Bulk Quote Cart.</h1>
-          <p class="hero-sub">
+          <h1 data-i18n="hero_title">Precision CNC Catalog &amp; Multi-SKU Bulk Quote Cart.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
             Replace bulky printed trade-fair catalogs with a QR-accessible industrial spec sheet where OEM buyers select MOQ lots and submit structured RFQs in seconds.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#catalog">Build Bulk Quote</a>
-            <a class="btn btn-outline" href="#specs">View Spec Matrix</a>
+            <a class="btn btn-primary" href="#catalog" data-i18n="cta_primary">Build Bulk Quote</a>
+            <a class="btn btn-outline" href="#specs" data-i18n="cta_secondary">View Spec Matrix</a>
           </div>
         </div>
         <div class="blueprint-stage">
@@ -531,6 +542,81 @@
     });
 
     renderRfq();
+  })();
+  </script>
+  <script>
+  (function () {
+    var DICT = {
+      en: {
+        back_studio: '\u2190 Back to Studio',
+        get_for_biz: 'Get This For Your Business \u2192',
+        nav_1: 'Spec Table',
+        nav_2: 'SKUs',
+        nav_3: 'Bulk RFQ Cart',
+        nav_4: 'Quality',
+        hero_title: 'Precision CNC Catalog & Multi-SKU Bulk Quote Cart.',
+        hero_sub: 'Replace bulky printed trade-fair catalogs with a QR-accessible industrial spec sheet where OEM buyers select MOQ lots and submit structured RFQs in seconds.',
+        cta_primary: 'Build Bulk Quote',
+        cta_secondary: 'View Spec Matrix'
+      },
+      mr: {
+        back_studio: '\u2190 स्टुडिओकडे परत',
+        get_for_biz: 'तुमच्या वर्कशॉपसाठी घ्या \u2192',
+        nav_1: 'स्पेक टेबल',
+        nav_2: 'प्रॉडक्ट्स',
+        nav_3: 'बल्क RFQ कार्ट',
+        nav_4: 'गुणवत्ता',
+        hero_title: 'प्रिसिजन CNC कॅटलॉग आणि मल्टी-SKU बल्क कोटेशन कार्ट.',
+        hero_sub: 'छापील कॅटलॉगऐवजी डिजिटल QR कॅटलॉग द्या — OEM ग्राहक थेट MOQ निवडून काही सेकंदांत RFQ पाठवू शकतात.',
+        cta_primary: 'बल्क कोटेशन तयार करा',
+        cta_secondary: 'स्पेक मॅट्रिक्स पहा'
+      },
+      hi: {
+        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
+        get_for_biz: 'अपनी फैक्ट्री के लिए लें \u2192',
+        nav_1: 'स्पेक टेबल',
+        nav_2: 'प्रोडक्ट्स',
+        nav_3: 'बल्क RFQ कार्ट',
+        nav_4: 'क्वालिटी',
+        hero_title: 'प्रिसिजन CNC कैटलॉग और मल्टी-SKU बल्क कोटेशन कार्ट।',
+        hero_sub: 'प्रिंटेड कैटलॉग की जगह डिजिटल QR स्पेक शीट दें जहां OEM खरीदार तुरंत MOQ चुनकर RFQ भेज सकें।',
+        cta_primary: 'बल्क कोट बनाएं',
+        cta_secondary: 'स्पेक मैट्रिक्स देखें'
+      }
+    };
+    function applyLang(code) {
+      var lang = DICT[code] ? code : 'en';
+      var d = DICT[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        var hi = h.indexOf('#');
+        var hash = hi >= 0 ? h.slice(hi) : '';
+        var base = hi >= 0 ? h.slice(0, hi) : h;
+        var qi = base.indexOf('?');
+        var p = qi >= 0 ? base.slice(0, qi) : base;
+        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
+        sp.set('lang', lang);
+        a.setAttribute('href', p + '?' + sp.toString() + hash);
+      });
+      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
+    });
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      var sv = '';
+      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
+      applyLang(qp || sv || 'en');
+    } catch (_e) {}
   })();
   </script>
 </body>

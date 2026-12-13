@@ -1,5 +1,5 @@
 /**
- * CorpOS v4.18.0 Automated Security & Architecture Test Suite (152 Tests)
+ * CorpOS v4.20.0 Automated Security & Architecture Test Suite (161 Tests)
  * Runner: `node --test tests/corpos.test.mjs`
  */
 
@@ -201,13 +201,25 @@ import {
   auditProVisualCraft,
   buildAiCreativeWebsite,
   extractOpenAiCompatibleContent,
+  runZoyaHostileCritic,
+  runZoyaLayer1HardFails,
 } from '../src/agency/aiCreativeEngine.ts';
 import {
+  LENIS_CDN,
+  MODEL_VIEWER_CDN,
   SIGNATURE_ENGINES,
+  ST_PAGE_FLIP_CDN,
   buildSignatureEngineBundle,
   injectSignatureEngineIntoHtml,
   selectSignatureEngineForBrief,
 } from '../src/agency/signatureEngines.ts';
+import {
+  attachCloudflareCustomDomain,
+  buildClientDomainSetupGuide,
+  checkDomainAvailability,
+  validateDomainName,
+} from '../src/agency/customDomainManager.ts';
+import { generateManagedHostingSecurityHeaders as generateShieldHeaders } from '../src/agency/securityShield.ts';
 import {
   GEOMETRY_SYSTEMS_2027,
   MICRO_FX_2027,
@@ -16844,13 +16856,15 @@ test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mo
 });
 
 test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: rejects sub-95 Attempt 1, feeds Zoya critique defects into Attempt 2, injects Signature Engine, and passes >= 95/100 with attemptsUsed === 2', async () => {
-  // Verify exact frontier free model ladder ordering
+  // Verify exact 5-model Gemini + OpenRouter + Groq free ladder ordering
   assert.equal(PRO_CREATIVE_MODEL_LADDER[0].provider, 'gemini');
   assert.equal(PRO_CREATIVE_MODEL_LADDER[0].model, 'gemini-4-hydrogen');
   assert.equal(PRO_CREATIVE_MODEL_LADDER[1].model, 'gemini-3.8-flash');
-  assert.equal(PRO_CREATIVE_MODEL_LADDER[2].model, 'gemini-3.5-flash-lite');
-  assert.equal(PRO_CREATIVE_MODEL_LADDER[3].provider, 'openrouter');
-  assert.equal(PRO_CREATIVE_MODEL_LADDER[4].provider, 'groq');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[2].model, 'gemini-3.6-flash');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[3].model, 'gemini-3.5-flash-lite');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[4].model, 'gemini-3.1-flash-lite');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[5].provider, 'openrouter');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[6].provider, 'groq');
 
   const sub95Html = `<!DOCTYPE html>
 <html lang="en">
@@ -16945,6 +16959,21 @@ test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: 
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     }
+    // Layer 2 Independent Hostile Critic (gemini-3.5-flash-lite)
+    if (attempt1Done && u.includes('gemini-3.5-flash-lite')) {
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: JSON.stringify({ score: 97, verdict: 'PASS', defects: [] }) }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
     throw new Error(`Unexpected ladder fetch URL: ${u}`);
   };
 
@@ -16953,7 +16982,11 @@ test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: 
     niche: 'Real Estate Builder',
     city: 'Baner, Pune',
     whatsapp: '919822334455',
-    services: ['2 BHK Signature Residences', '3 BHK Sky Villa', 'Rooftop Infinity Pool'],
+    services: [
+      '2 BHK Signature Residences (₹1.15Cr)',
+      '3 BHK Sky Villa (₹1.68Cr)',
+      'Rooftop Infinity Pool',
+    ],
     effect: 'STICKY_CURTAIN_ISOMETRIC_25D',
     maxRetries: 3,
     env: { CORPOS_GEMINI_KEY: 'AIzaSyFakeTestHydrogenLadderKey00001' },
@@ -16970,7 +17003,11 @@ test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: 
   assert.ok(res.zoyaScore >= 95, `Expected Zoya Pro Craft score >= 95, got ${res.zoyaScore}`);
   assert.ok(res.html?.includes('data-signature-engine="STICKY_CURTAIN_ISOMETRIC_25D"'));
   assert.ok(res.html?.includes('<polygon'));
-  assert.equal(calledUrls.length, 3, 'Expected: Attempt 1 hydrogen(429) -> 3.8-flash(sub-95), Attempt 2 hydrogen(pass)');
+  assert.equal(
+    calledUrls.length,
+    4,
+    'Expected: Attempt 1 hydrogen(429) -> 3.8-flash(sub-95), Attempt 2 hydrogen(pass) -> Layer 2 critic(3.5-flash-lite PASS)',
+  );
 
   // Direct auditProVisualCraft check confirms sub-95 HTML fails bar
   const subAudit = auditProVisualCraft(sub95Html, {
@@ -17067,6 +17104,459 @@ test('156. Part 15 CLI studio engines --json: returns all 6 Signature Engines wi
   assert.match(cliText.stdout, /STICKY_CURTAIN_ISOMETRIC_25D/);
   assert.match(cliText.stdout, /PORTAL_IRIS_ORBIT_STAGE/);
 });
+
+test('157. Part 16 Real StPageFlip Full-Book Mode + <model-viewer> 3D + Spline + Lenis Scroll-Video + Clean Mount Replacement', () => {
+  const restaurantBrief = {
+    company: 'Royal Maratha Dining',
+    niche: 'Restaurant',
+    city: 'Kothrud, Pune',
+    whatsapp: '919822001122',
+    services: ['Special Misal Pav (₹140)', 'Shahi Mutton Thali (₹480)', 'Table Booking'],
+    fullBookMode: true,
+  };
+
+  // 1. Real StPageFlip Full-Book Mode with zero invented prices & clean mount replacement
+  const bookBundle = buildSignatureEngineBundle('PAGE_FLIP_3D_BOOK', restaurantBrief);
+  assert.equal(bookBundle.fullBookMode, true);
+  const noisyShell = `<!DOCTYPE html><html><head><title>Old</title></head><body><header><h1>Clutter Header</h1></header><div class="wrapper p-6" id="corpos-signature-mount" data-placeholder="true"><div class="inner-fallback">Loading book...</div></div><footer>Clutter Footer</footer></body></html>`;
+  const fullBookHtml = injectSignatureEngineIntoHtml(noisyShell, bookBundle);
+
+  assert.ok(fullBookHtml.includes(ST_PAGE_FLIP_CDN), 'Must embed real page-flip@2.0.7 CDN');
+  assert.match(fullBookHtml, /new\s+window\.St\.PageFlip\s*\(/, 'Must initialize real St.PageFlip');
+  assert.match(fullBookHtml, /data-density="hard"/, 'Must include embossed hard covers');
+  assert.match(fullBookHtml, /clickEventForward:\s*true/, 'Must enable clickEventForward for dish order taps');
+  assert.equal(
+    fullBookHtml.includes('id="corpos-signature-mount"'),
+    false,
+    'Mount div with arbitrary attributes/nested fallback content must be completely replaced',
+  );
+  assert.equal(
+    (fullBookHtml.match(/data-signature-engine="PAGE_FLIP_3D_BOOK"/g) || []).length,
+    1,
+    'Must never render duplicate signature engine mounts',
+  );
+  // Zero invented prices for unpriced service ("Table Booking" must NOT invent ₹620)
+  assert.ok(fullBookHtml.includes('₹140'));
+  assert.ok(fullBookHtml.includes('₹480'));
+  const bookLayer1 = runZoyaLayer1HardFails(fullBookHtml, restaurantBrief, {
+    engineId: 'PAGE_FLIP_3D_BOOK',
+    fullBookMode: true,
+  });
+  assert.equal(
+    bookLayer1.passed,
+    true,
+    `Full-Book HTML must pass Layer 1 with 0 hard-fails, got: ${bookLayer1.hardFails.join(', ')} (${bookLayer1.details.join('; ')})`,
+  );
+
+  // 2. Clean mount replacement on non-full-book engine with attributes + nested inner divs
+  const mediaBrief = {
+    company: 'Skyline 3D Towers',
+    niche: 'Real Estate Builder',
+    city: 'Baner, Pune',
+    services: ['3 BHK Sky Villa (₹1.65Cr)', 'Private Site Tour'],
+    model3dUrl: 'https://assets.example.com/models/skyline-tower.glb',
+    splineUrl: 'https://my.spline.design/skyline-tower-3d-demo/',
+    videoHeroUrl: 'https://cdn.example.com/reels/skyline-walkthrough.mp4',
+  };
+  const mediaBundle = buildSignatureEngineBundle('STICKY_CURTAIN_ISOMETRIC_25D', mediaBrief);
+  const realEstateShell = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Skyline 3D Towers</title><style>:root{--corpos-bg:#0b1020;}@media(max-width:768px){body{padding:0;}}</style></head><body><header><h1>Skyline 3D Towers Baner</h1></header><div class="mount-box" id="corpos-signature-mount" data-role="stage"><div><span>Fallback</span></div></div><main><section id="services">3 BHK Sky Villa ₹1.65Cr Private Site Tour</section><section id="contact"><form><button type="submit">Book</button></form></section></main></body></html>`;
+  const mountedMedia = injectSignatureEngineIntoHtml(realEstateShell, mediaBundle);
+
+  assert.equal(mountedMedia.includes('id="corpos-signature-mount"'), false);
+  assert.ok(mountedMedia.includes(MODEL_VIEWER_CDN), 'Must load Google @google/model-viewer@4.4.0');
+  assert.match(mountedMedia, /<model-viewer\b[^>]*camera-controls[^>]*auto-rotate[^>]*ar[^>]*shadow-intensity="1"/i);
+  assert.ok(mountedMedia.includes('https://my.spline.design/skyline-tower-3d-demo/'), 'Must embed Spline 3D iframe');
+  assert.ok(mountedMedia.includes(LENIS_CDN), 'Must load Lenis@1.3.30 for Apple scroll-scrubbed video');
+  assert.match(mountedMedia, /<video\b[^>]*id="sig-scroll-video"/i);
+  assert.ok(mountedMedia.includes('data-scroll-video-hero="lenis"'));
+  assert.ok(mountedMedia.includes('https://cdn.example.com/reels/skyline-walkthrough.mp4'));
+});
+
+test('158. Part 16 2-Layer Strict Zoya QA Police: Layer 1 zero-tolerance hard-fails + Layer 2 Independent Hostile LLM Critic (>= 95 required)', async () => {
+  const brief = {
+    company: 'Royal Maratha Dining',
+    niche: 'Restaurant',
+    city: 'Pune',
+    services: ['Misal Pav (₹120)', 'Table Booking'],
+  };
+
+  // (a) Unreplaced corpos-signature-mount
+  const unreplacedRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><body><div id="corpos-signature-mount"></div></body></html>',
+    brief,
+  );
+  assert.equal(unreplacedRes.passed, false);
+  assert.ok(unreplacedRes.hardFails.includes('DUPLICATE_OR_UNREPLACED_MOUNT'));
+
+  // (b) Broken internal #contact anchor
+  const brokenAnchorRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><body><a href="#contact">Contact Us</a><section id="menu">Menu</section></body></html>',
+    brief,
+  );
+  assert.equal(brokenAnchorRes.passed, false);
+  assert.ok(brokenAnchorRes.hardFails.includes('BROKEN_INTERNAL_ANCHOR'));
+  assert.ok(brokenAnchorRes.brokenAnchors.includes('#contact'));
+
+  // (c) Hallucinated ₹620 price (only ₹120 and ₹0 are allowed)
+  const hallucinatedPriceRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><body><section id="menu">Misal Pav ₹120 · Table Booking ₹620 · Total ₹0</section></body></html>',
+    brief,
+  );
+  assert.equal(hallucinatedPriceRes.passed, false);
+  assert.ok(hallucinatedPriceRes.hardFails.includes('HALLUCINATED_INR_PRICE'));
+  assert.ok(hallucinatedPriceRes.hallucinatedPrices.includes('₹620'));
+
+  // (d) Full-Book clutter (<header>/<footer> outside #corpos-signature-stage in PAGE_FLIP_3D_BOOK)
+  const clutterRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><body><header>Generic Header</header><section id="corpos-signature-stage" data-signature-engine="PAGE_FLIP_3D_BOOK">Book</section><footer>Generic Footer</footer></body></html>',
+    brief,
+    { engineId: 'PAGE_FLIP_3D_BOOK', fullBookMode: true },
+  );
+  assert.equal(clutterRes.passed, false);
+  assert.ok(clutterRes.hardFails.includes('FULL_BOOK_CLUTTER_DETECTED'));
+
+  // Layer 2 Independent Hostile Critic: Attempt 1 fails with score 82 -> triggers retry -> Attempt 2 scores 97 PASS
+  const cleanShell = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Dental Care — Baner, Pune</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --corpos-bg: #0B1020; --corpos-surface: #131A2E; --corpos-accent: #0EA5E9; --corpos-text: #F8FAFC; --corpos-muted: #94A3B8; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media (max-width: 768px) { .wrap { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Apex Dental Care — Baner, Pune</h1>
+    <a href="#contact">Book Slot</a>
+  </header>
+  <div id="corpos-signature-mount"></div>
+  <main>
+    <section id="services"><h3>Root Canal ₹3,500</h3><h3>Dental Implants ₹18,000</h3></section>
+    <section id="contact"><form id="bk-form"><input required /><button type="submit">Book Appointment</button></form></section>
+  </main>
+  <script>(function(){var f=document.getElementById('bk-form');if(f)f.addEventListener('submit',function(e){e.preventDefault();});})();</script>
+</body>
+</html>`;
+
+  let criticCalls = 0;
+  const criticRetryResult = await buildAiCreativeWebsite({
+    company: 'Apex Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Baner, Pune',
+    services: ['Root Canal (₹3,500)', 'Dental Implants (₹18,000)'],
+    effect: 'STICKY_CURTAIN_ISOMETRIC_25D',
+    maxRetries: 3,
+    aiGenerator: async () => cleanShell,
+    criticGenerator: async (_prompt, meta) => {
+      criticCalls += 1;
+      if (meta.attempt === 1) {
+        return JSON.stringify({
+          score: 82,
+          verdict: 'FAIL',
+          defects: ['HERO_CONTRAST_NEEDS_STRONGER_HIERARCHY'],
+        });
+      }
+      return JSON.stringify({
+        score: 97,
+        verdict: 'PASS',
+        defects: [],
+      });
+    },
+  });
+
+  assert.equal(criticCalls, 2, 'Layer 2 critic must reject Attempt 1 (82) and pass Attempt 2 (97)');
+  assert.equal(criticRetryResult.ok, true);
+  assert.equal(criticRetryResult.status, 'PASSED_PRO_BAR');
+  assert.equal(criticRetryResult.attemptsUsed, 2);
+  assert.ok(criticRetryResult.zoyaScore >= 95);
+  assert.equal(criticRetryResult.criticResult?.verdict, 'PASS');
+
+  // If Layer 2 critic always scores < 95 across all 3 retries, build MUST reject with BUILD_REJECTED_BELOW_PRO_BAR
+  const alwaysFailCritic = await buildAiCreativeWebsite({
+    company: 'Apex Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Baner, Pune',
+    services: ['Root Canal (₹3,500)', 'Dental Implants (₹18,000)'],
+    effect: 'STICKY_CURTAIN_ISOMETRIC_25D',
+    maxRetries: 3,
+    strictProQuality: true,
+    aiGenerator: async () => cleanShell,
+    criticGenerator: async () =>
+      JSON.stringify({ score: 84, verdict: 'FAIL', defects: ['INSUFFICIENT_EDITORIAL_POLISH'] }),
+  });
+  assert.equal(alwaysFailCritic.ok, false);
+  assert.equal(alwaysFailCritic.status, 'BUILD_REJECTED_BELOW_PRO_BAR');
+  assert.equal(alwaysFailCritic.html, null);
+  assert.equal(alwaysFailCritic.attemptsUsed, 3);
+
+  // Direct runZoyaHostileCritic sanity test
+  const directCritic = await runZoyaHostileCritic(cleanShell, brief, {
+    criticGenerator: async () => ({ score: 96, verdict: 'PASS', defects: [] }),
+  });
+  assert.equal(directCritic.verdict, 'PASS');
+  assert.equal(directCritic.score, 96);
+});
+
+test('159. Part 16 Exact 5-Model Gemini Free Ladder: gemini-4-hydrogen -> gemini-3.8-flash -> gemini-3.6-flash -> gemini-3.5-flash-lite -> gemini-3.1-flash-lite failover on 429', async () => {
+  const expectedGeminiOrder = [
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+  ];
+  assert.deepEqual(
+    PRO_CREATIVE_MODEL_LADDER.slice(0, 5).map((s) => s.model),
+    expectedGeminiOrder,
+  );
+
+  const validProHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhosari Precision Works — Pune</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root { --corpos-bg: #0B1020; --corpos-surface: #131A2E; --corpos-accent: #38BDF8; --corpos-text: #F8FAFC; --corpos-muted: #94A3B8; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media (max-width: 768px) { main { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <header><h1>Bhosari Precision Works — Pune</h1><a href="#contact">Request Quote</a></header>
+  <div id="corpos-signature-mount"></div>
+  <main>
+    <section id="services"><h3>CNC Turning ₹850</h3><h3>VMC Machining ₹1,450</h3></section>
+    <section id="contact"><form id="rfq-f"><input required /><button type="submit">Submit RFQ</button></form></section>
+  </main>
+  <script>(function(){var f=document.getElementById('rfq-f');if(f)f.addEventListener('submit',function(e){e.preventDefault();});})();</script>
+</body>
+</html>`;
+
+  const attemptedModels = [];
+  const mocked5ModelFetch = async (url) => {
+    const u = String(url);
+    const match = u.match(/\/models\/([^:]+):generateContent/);
+    const modelName = match ? decodeURIComponent(match[1]) : 'unknown';
+
+    // First 4 Gemini models return HTTP 429 -> must cascade down to 5th model (gemini-3.1-flash-lite)
+    if (
+      modelName === 'gemini-4-hydrogen' ||
+      modelName === 'gemini-3.8-flash' ||
+      modelName === 'gemini-3.6-flash' ||
+      (modelName === 'gemini-3.5-flash-lite' && !attemptedModels.includes('gemini-3.1-flash-lite'))
+    ) {
+      attemptedModels.push(modelName);
+      return new Response(JSON.stringify({ error: { message: '429 RESOURCE_EXHAUSTED' } }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (modelName === 'gemini-3.1-flash-lite') {
+      attemptedModels.push(modelName);
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: validProHtml }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    throw new Error(`Unexpected model URL in 5-model ladder test: ${u}`);
+  };
+
+  const res = await buildAiCreativeWebsite({
+    company: 'Bhosari Precision Works',
+    niche: 'MIDC Factory',
+    city: 'Pune',
+    services: ['CNC Turning (₹850)', 'VMC Machining (₹1,450)'],
+    effect: 'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+    maxRetries: 1,
+    env: { CORPOS_GEMINI_KEY: 'AIzaSyFakeTest5ModelLadderKey00001' },
+    fetchImpl: mocked5ModelFetch,
+    criticGenerator: async () => ({ score: 96, verdict: 'PASS', defects: [] }),
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.model, 'gemini-3.1-flash-lite');
+  assert.deepEqual(attemptedModels, expectedGeminiOrder);
+});
+
+test('160. Part 16 Cloudflare Custom Domain Auto-Connect, Free RDAP Availability Check & Bilingual Client Setup Guide', async () => {
+  // 1. SSRF & domain validation guard
+  assert.equal(validateDomainName('127.0.0.1').valid, false);
+  assert.equal(validateDomainName('localhost').valid, false);
+  assert.equal(validateDomainName('http://evil.com/path').valid, false);
+  assert.equal(validateDomainName('royalmaratha.in').valid, true);
+  assert.equal(validateDomainName('skylinecrest.com').valid, true);
+
+  // 2. Mocked free RDAP lookups: HTTP 404 => AVAILABLE (.in via NIXI), HTTP 200 => TAKEN (.com via Verisign)
+  const rdapUrls = [];
+  const mockedRdapFetch = async (url) => {
+    const u = String(url);
+    rdapUrls.push(u);
+    if (u.includes('rdap.nixiregistry.in') && u.includes('royalmaratha.in')) {
+      return new Response(JSON.stringify({ errorCode: 404 }), { status: 404 });
+    }
+    if (u.includes('rdap.verisign.com') && u.includes('takenbrand.com')) {
+      return new Response(
+        JSON.stringify({
+          ldhName: 'takenbrand.com',
+          entities: [
+            {
+              roles: ['registrar'],
+              vcardArray: ['vcard', [['fn', {}, 'text', 'GoDaddy.com, LLC']]],
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response('{}', { status: 500 });
+  };
+
+  const avail = await checkDomainAvailability('royalmaratha.in', mockedRdapFetch);
+  assert.equal(avail.ok, true);
+  assert.equal(avail.status, 'AVAILABLE');
+  assert.equal(avail.httpStatus, 404);
+  assert.ok(avail.rdapEndpoint?.includes('rdap.nixiregistry.in'));
+
+  const taken = await checkDomainAvailability('takenbrand.com', mockedRdapFetch);
+  assert.equal(taken.ok, true);
+  assert.equal(taken.status, 'TAKEN');
+  assert.equal(taken.httpStatus, 200);
+  assert.equal(taken.registrar, 'GoDaddy.com, LLC');
+  assert.ok(taken.rdapEndpoint?.includes('rdap.verisign.com'));
+
+  // 3. Mocked Cloudflare Pages custom domain attach using env-only credentials (ZERO tokens in SQLite)
+  let capturedCfUrl = '';
+  let capturedCfAuth = '';
+  let capturedCfBody = '';
+  const fakeCfToken = 'cf_secret_test_token_never_persisted_98765';
+  const cfAttach = await attachCloudflareCustomDomain({
+    projectName: 'royal-maratha',
+    domain: 'royalmaratha.in',
+    live: true,
+    env: {
+      CORPOS_CF_ACCOUNT_ID: 'acc_test_123456',
+      CORPOS_CF_TOKEN: fakeCfToken,
+    },
+    fetchImpl: async (url, init) => {
+      capturedCfUrl = String(url);
+      capturedCfAuth = String(init?.headers?.Authorization || init?.headers?.authorization || '');
+      capturedCfBody = String(init?.body || '');
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: { name: 'royalmaratha.in', status: 'pending' },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    },
+  });
+  assert.equal(cfAttach.ok, true);
+  assert.equal(cfAttach.mode, 'LIVE');
+  assert.equal(cfAttach.pagesHostname, 'royal-maratha.pages.dev');
+  assert.equal(
+    capturedCfUrl,
+    'https://api.cloudflare.com/client/v4/accounts/acc_test_123456/pages/projects/royal-maratha/domains',
+  );
+  assert.equal(capturedCfAuth, `Bearer ${fakeCfToken}`);
+  assert.equal(JSON.parse(capturedCfBody).name, 'royalmaratha.in');
+  assert.equal(JSON.stringify(cfAttach).includes(fakeCfToken), false, 'API token must never echo back');
+
+  // 4. Bilingual Marathi + English CNAME + Delegate Access + We-Buy-For-You guide
+  const guide = buildClientDomainSetupGuide({
+    domain: 'royalmaratha.in',
+    pagesHostname: 'royal-maratha.pages.dev',
+  });
+  assert.match(guide, /CNAME/i);
+  assert.match(guide, /royal-maratha\.pages\.dev/);
+  assert.match(guide, /GoDaddy|BigRock|Hostinger/i);
+  assert.match(guide, /praduman\.studio@gmail\.com/);
+  assert.match(guide, /Delegate Access/i);
+  assert.match(guide, /100% advance UPI/i);
+  assert.match(guide, /नमस्कार/);
+
+  // 5. CLI `domain guide` and `domain check` hermetic smoke verification
+  const cliGuide = spawnSync(
+    process.execPath,
+    [
+      path.resolve(process.cwd(), 'cli.mjs'),
+      'domain',
+      'guide',
+      '--domain',
+      'royalmaratha.in',
+      '--project',
+      'royal-maratha',
+    ],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliGuide.status, 0, `CLI domain guide failed: ${cliGuide.stderr}`);
+  assert.match(cliGuide.stdout, /royal-maratha\.pages\.dev/);
+  assert.match(cliGuide.stdout, /praduman\.studio@gmail\.com/);
+
+  const cliCheckInvalid = spawnSync(
+    process.execPath,
+    [path.resolve(process.cwd(), 'cli.mjs'), 'domain', 'check', '127.0.0.1', '--json'],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliCheckInvalid.status, 1, 'Invalid/SSRF domain must exit non-zero');
+  const invalidParsed = JSON.parse(cliCheckInvalid.stdout);
+  assert.equal(invalidParsed.status, 'INVALID');
+});
+
+test('161. Part 16 Trilingual EN | मराठी | हिंदी Switcher across agency.html & 6 demos (Zoya 100/100 QA) + Updated CSP _headers', () => {
+  const targets = [
+    path.resolve(process.cwd(), 'public/agency.html'),
+    path.resolve(process.cwd(), 'public/demos/hotel-qr-menu.html'),
+    path.resolve(process.cwd(), 'public/demos/clinic-qr-token.html'),
+    path.resolve(process.cwd(), 'public/demos/salon-gym-booking.html'),
+    path.resolve(process.cwd(), 'public/demos/coaching-admission.html'),
+    path.resolve(process.cwd(), 'public/demos/midc-catalog.html'),
+    path.resolve(process.cwd(), 'public/demos/realestate-showcase.html'),
+  ];
+
+  for (const filePath of targets) {
+    const html = fs.readFileSync(filePath, 'utf8');
+    const rel = path.relative(process.cwd(), filePath);
+
+    assert.ok(html.includes('data-lang-btn="en"'), `${rel} missing EN button`);
+    assert.ok(html.includes('data-lang-btn="mr"') && html.includes('मराठी'), `${rel} missing Marathi button`);
+    assert.ok(html.includes('data-lang-btn="hi"') && html.includes('हिंदी'), `${rel} missing Hindi button`);
+    assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
+    assert.match(html, /params\.set\(['"]lang['"]|sp\.set\(['"]lang['"]/, `${rel} missing ?lang= propagation`);
+    assert.match(html, /localStorage\.setItem\(['"]corpos_lang['"]/, `${rel} missing safe localStorage persistence`);
+    assert.equal(/\sonclick\s*=/i.test(html), false, `${rel} must have zero inline onclick= handlers`);
+
+    const qa = runExecutableHtmlQa(html, { mode: 'final' });
+    assert.equal(
+      qa.passed,
+      true,
+      `${rel} failed Zoya Executable QA (${qa.score}/100): ${qa.defects.join(', ')}`,
+    );
+    assert.equal(qa.score, 100, `${rel} must keep Zoya 100/100 score, got ${qa.score}`);
+  }
+
+  // Verify updated Cloudflare Pages CSP _headers from both securityShield.ts and core/security.ts
+  const headersFromShield = generateShieldHeaders();
+  const headersFromCore = generateManagedHostingSecurityHeaders();
+  assert.equal(headersFromShield, headersFromCore);
+  assert.match(headersFromShield, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(headersFromShield, /https:\/\/unpkg\.com/);
+  assert.match(headersFromShield, /https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(headersFromShield, /https:\/\/my\.spline\.design/);
+  assert.match(headersFromShield, /blob:/);
+  assert.match(headersFromShield, /data:/);
+});
+
 
 
 

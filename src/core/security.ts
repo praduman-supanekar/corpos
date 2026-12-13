@@ -995,18 +995,20 @@ export function generateManagedHostingSecurityHeaders(
         .filter((h) => /^https:\/\/[a-z0-9.-]+$/i.test(h))
     : [];
 
-  const imgSrc = ['\'self\'', 'https:', 'data:', ...extraImg].join(' ');
+  const imgSrc = ["'self'", 'https:', 'data:', 'blob:', ...extraImg].join(' ');
   const frameSrc = allowYouTube
-    ? 'https://www.youtube-nocookie.com https://www.youtube.com'
-    : '\'none\'';
+    ? 'https://www.youtube-nocookie.com https://www.youtube.com https://my.spline.design https://prod.spline.design'
+    : 'https://my.spline.design https://prod.spline.design';
 
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tailwindcss.com",
+    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     `img-src ${imgSrc}`,
-    "media-src 'self' https:",
+    "media-src 'self' https: blob: data:",
+    "connect-src 'self' https: blob: data:",
+    "worker-src 'self' blob:",
     `frame-src ${frameSrc}`,
     "object-src 'none'",
     "base-uri 'self'",

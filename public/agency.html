@@ -120,6 +120,31 @@
     .nav-links a:hover,
     .nav-links a:focus-visible { color: var(--ink); }
     .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .lang-pill-btn {
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .lang-pill-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
     .nav-toggle {
       display: none;
       min-width: 44px;
@@ -1120,13 +1145,18 @@
     <div class="container topbar-inner">
       <a class="brand-wordmark" href="#top"><span class="brand-dot" aria-hidden="true"></span>CorpOS Digital Studio</a>
       <nav id="nav-links" class="nav-links" aria-label="Primary navigation">
-        <a href="#demos">Demos</a>
-        <a href="#rate-card">Pricing</a>
-        <a href="#plans">Plans</a>
-        <a href="#faq">FAQ</a>
+        <a href="#demos" data-i18n="nav_demos">Demos</a>
+        <a href="#rate-card" data-i18n="nav_pricing">Pricing</a>
+        <a href="#plans" data-i18n="nav_plans">Plans</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
       <div class="topbar-actions">
-        <a class="btn btn-primary topbar-cta" href="#inquiry">Get Free Preview</a>
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="btn btn-primary topbar-cta" href="#inquiry" data-i18n="nav_cta">Get Free Preview</a>
         <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
       </div>
     </div>
@@ -1136,21 +1166,21 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="kicker-line">41-Agent Digital Studio &middot; Zero Upfront Risk</p>
-          <h1>Websites &amp; QR Apps that <strong>bring clients.</strong></h1>
-          <p class="hero-price-headline">Starting Just &#8377;499 Setup + &#8377;299/mo</p>
-          <p class="hero-lead">
+          <p class="kicker-line" data-i18n="hero_kicker">41-Agent Digital Studio &middot; Zero Upfront Risk</p>
+          <h1 data-i18n="hero_title">Websites &amp; QR Apps that <strong>bring clients.</strong></h1>
+          <p class="hero-price-headline" data-i18n="hero_price">Starting Just &#8377;499 Setup + &#8377;299/mo</p>
+          <p class="hero-lead" data-i18n="hero_lead">
             <strong>Just &#8377;10/day for live managed HTTPS hosting, security shield, and quick updates.</strong>
             Review your custom live preview on your phone first &mdash; pay only if you love it.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#inquiry">Request Free Live Preview</a>
-            <a class="btn btn-secondary" href="#demos">Explore 01&ndash;06 Demos</a>
+            <a class="btn btn-primary" href="#inquiry" data-i18n="hero_cta_primary">Request Free Live Preview</a>
+            <a class="btn btn-secondary" href="#demos" data-i18n="hero_cta_secondary">Explore 01&ndash;06 Demos</a>
           </div>
           <div class="niche-picker-box" id="quick-niche-picker" aria-label="Pick Your Business — Instant Preview">
             <div class="niche-picker-head">
-              <span class="niche-picker-title">Pick Your Business &mdash; Instant Preview</span>
-              <span class="niche-picker-hint">Tap your category for live demo &amp; rate</span>
+              <span class="niche-picker-title" data-i18n="picker_title">Pick Your Business &mdash; Instant Preview</span>
+              <span class="niche-picker-hint" data-i18n="picker_hint">Tap your category for live demo &amp; rate</span>
             </div>
             <div class="niche-chip-grid" role="group" aria-label="Quick business niche picker">
               <button type="button" class="niche-chip" data-niche-chip="hotel" aria-pressed="false">&#127869;&#65039; Hotel / Cafe</button>
@@ -1754,9 +1784,9 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="kicker-line">Safe Callback &amp; Preview Desk</p>
-            <h2 class="contact-hero-title">Got an idea? <strong>Let's talk</strong></h2>
-            <p class="section-sub">Leave your business details below. Our studio reviews every request privately and sends your custom live preview link directly to you.</p>
+            <p class="kicker-line" data-i18n="inq_kicker">Safe Callback &amp; Preview Desk</p>
+            <h2 class="contact-hero-title" data-i18n="inq_title">Got an idea? <strong>Let's talk</strong></h2>
+            <p class="section-sub" data-i18n="inq_sub">Leave your business details below. Our studio reviews every request privately and sends your custom live preview link directly to you.</p>
           </div>
         </div>
 
@@ -1765,17 +1795,17 @@
             <form id="agency-inquiry-form" data-lead-endpoint="" novalidate>
               <div class="form-grid">
                 <label class="field">
-                  <span>Business Name &amp; City</span>
+                  <span data-i18n="inq_label_business">Business Name &amp; City</span>
                   <input type="text" id="inq-business" name="business" placeholder="e.g., Arogya Dental, Pune" required />
                 </label>
 
                 <label class="field">
-                  <span>Your Phone or Email (For Callback)</span>
+                  <span data-i18n="inq_label_contact">Your Phone or Email (For Callback)</span>
                   <input type="text" id="inq-contact" name="contact" placeholder="e.g., dr.rohan@clinic.in or your callback number" required />
                 </label>
 
                 <label class="field">
-                  <span>Choose Service</span>
+                  <span data-i18n="inq_label_service">Choose Service</span>
                   <select id="inq-service" name="serviceId" required>
                     <option value="boutique_website">Boutique Single-Page Website + QR</option>
                     <option value="multipage_website">Multi-Page Website (10–15 Pages) + QR</option>
@@ -1794,7 +1824,7 @@
                 </label>
 
                 <label class="field">
-                  <span>Delivery Plan</span>
+                  <span data-i18n="inq_label_plan">Delivery Plan</span>
                   <select id="inq-plan" name="deliveryPlan" required>
                     <option value="managed_live">Managed Live + Monthly Care (Best Value)</option>
                     <option value="file_handoff">One-Time HTML File Only (&#8377;0/mo)</option>
@@ -1802,14 +1832,14 @@
                 </label>
 
                 <label class="field field--full">
-                  <span>Optional Note (Design Vibe, Tables, or Custom Request)</span>
+                  <span data-i18n="inq_label_note">Optional Note (Design Vibe, Tables, or Custom Request)</span>
                   <input type="text" id="inq-note" name="note" placeholder="e.g., 14 tables for QR menu, dark fine-dine look, or bilingual menu" />
                 </label>
               </div>
 
               <p id="inq-error" class="form-error" role="alert" hidden></p>
 
-              <button type="submit" class="btn btn-primary btn-block">Request Free Live Preview &amp; Callback</button>
+              <button type="submit" class="btn btn-primary btn-block" data-i18n="inq_submit">Request Free Live Preview &amp; Callback</button>
 
               <div id="inq-result" class="inquiry-result" aria-live="polite" hidden>
                 <strong id="inq-result-title">Callback &amp; Preview Brief Ready!</strong>
@@ -2411,12 +2441,140 @@
 
     updateCardsForPlan('managed_live');
 
-    // Smart URL Deep-Link Handler (?niche=hotel|clinic|salon|coaching|midc|realestate|website)
+    // Trilingual EN | मराठी | हिंदी Switcher with ?lang= propagation & safe localStorage
+    var I18N = {
+      en: {
+        nav_demos: 'Demos',
+        nav_pricing: 'Pricing',
+        nav_plans: 'Plans',
+        nav_faq: 'FAQ',
+        nav_cta: 'Get Free Preview',
+        hero_kicker: '41-Agent Digital Studio \u00B7 Zero Upfront Risk',
+        hero_title: 'Websites & QR Apps that bring clients.',
+        hero_price: 'Starting Just \u20B9499 Setup + \u20B9299/mo',
+        hero_lead: 'Just \u20B910/day for live managed HTTPS hosting, security shield, and quick updates. Review your custom live preview on your phone first — pay only if you love it.',
+        hero_cta_primary: 'Request Free Live Preview',
+        hero_cta_secondary: 'Explore 01\u201306 Demos',
+        picker_title: 'Pick Your Business — Instant Preview',
+        picker_hint: 'Tap your category for live demo & rate',
+        inq_kicker: 'Safe Callback & Preview Desk',
+        inq_title: "Got an idea? Let's talk",
+        inq_sub: 'Leave your business details below. Our studio reviews every request privately and sends your custom live preview link directly to you.',
+        inq_label_business: 'Business Name & City',
+        inq_label_contact: 'Your Phone or Email (For Callback)',
+        inq_label_service: 'Choose Service',
+        inq_label_plan: 'Delivery Plan',
+        inq_label_note: 'Optional Note (Design Vibe, Tables, or Custom Request)',
+        inq_submit: 'Request Free Live Preview & Callback'
+      },
+      mr: {
+        nav_demos: 'डेमो पहा',
+        nav_pricing: 'दरपत्रक',
+        nav_plans: 'प्लॅन्स',
+        nav_faq: 'प्रश्नोत्तरे',
+        nav_cta: 'मोफत प्रिव्ह्यू घ्या',
+        hero_kicker: '41-एजंट डिजिटल स्टुडिओ \u00B7 कोणताही आगाऊ धोका नाही',
+        hero_title: 'व्यवसायासाठी ग्राहक आणणाऱ्या वेबसाइट्स व QR अ‍ॅप्स.',
+        hero_price: 'फक्त \u20B9499 सेटअप + \u20B9299/महिना पासून',
+        hero_lead: 'दररोज फक्त \u20B910 मध्ये Live HTTPS होस्टिंग, सुरक्षा आणि झटपट अपडेट्स. आधी तुमच्या फोनवर मोफत Live प्रिव्ह्यू पहा — आवडल्यावरच पेमेंट करा.',
+        hero_cta_primary: 'मोफत Live प्रिव्ह्यू मागवा',
+        hero_cta_secondary: '01\u201306 Live डेमो पहा',
+        picker_title: 'तुमचा व्यवसाय निवडा — झटपट डेमो पहा',
+        picker_hint: 'तुमच्या व्यवसायानुसार Live डेमो व दर पहा',
+        inq_kicker: 'सुरक्षित कॉलबॅक व प्रिव्ह्यू डेस्क',
+        inq_title: 'वेबसाइट बनवायची आहे? चला बोलूया',
+        inq_sub: 'तुमच्या व्यवसायाची माहिती खाली भरा. आमचा स्टुडिओ तुमच्यासाठी खास मोफत Live प्रिव्ह्यू लिंक थेट पाठवेल.',
+        inq_label_business: 'व्यवसायाचे नाव व शहर',
+        inq_label_contact: 'तुमचा फोन किंवा ईमेल (कॉलबॅकसाठी)',
+        inq_label_service: 'सेवा निवडा',
+        inq_label_plan: 'डिलिव्हरी प्लॅन',
+        inq_label_note: 'अतिरिक्त टीप (डिझाइन, टेबल्स किंवा विशेष विनंती)',
+        inq_submit: 'मोफत Live प्रिव्ह्यू व कॉलबॅक मागवा'
+      },
+      hi: {
+        nav_demos: 'डेमो देखें',
+        nav_pricing: 'कीमतें',
+        nav_plans: 'प्लान्स',
+        nav_faq: 'सवाल-जवाब',
+        nav_cta: 'फ्री प्रिव्यू पाएं',
+        hero_kicker: '41-एजेंट डिजिटल स्टूडियो \u00B7 जीरो अपफ्रंट रिस्क',
+        hero_title: 'वेबसाइट और QR ऐप्स जो आपके लिए ग्राहक लाएं।',
+        hero_price: 'सिर्फ \u20B9499 सेटअप + \u20B9299/माह से शुरू',
+        hero_lead: 'सिर्फ \u20B910/दिन में लाइव HTTPS होस्टिंग, सिक्योरिटी शील्ड और फास्ट अपडेट्स। पहले अपने फोन पर फ्री लाइव प्रिव्यू देखें — पसंद आने पर ही पेमेंट करें।',
+        hero_cta_primary: 'फ्री लाइव प्रिव्यू मंगवाएं',
+        hero_cta_secondary: '01\u201306 लाइव डेमो देखें',
+        picker_title: 'अपना बिज़नेस चुनें — तुरंत प्रिव्यू देखें',
+        picker_hint: 'अपनी कैटेगरी टैप करें और लाइव डेमो व रेट देखें',
+        inq_kicker: 'सेफ कॉलबैक और प्रिव्यू डेस्क',
+        inq_title: 'वेबसाइट बनवानी है? आइए बात करें',
+        inq_sub: 'नीचे अपने बिज़नेस की जानकारी दें। हमारा स्टूडियो आपको कस्टम लाइव प्रिव्यू लिंक सीधे भेजेगा।',
+        inq_label_business: 'बिज़नेस का नाम और शहर',
+        inq_label_contact: 'आपका फोन या ईमेल (कॉलबैक के लिए)',
+        inq_label_service: 'सर्विस चुनें',
+        inq_label_plan: 'डिलीवरी प्लान',
+        inq_label_note: 'अतिरिक्त नोट (डिज़ाइन, टेबल्स या कस्टम रिक्वेस्ट)',
+        inq_submit: 'फ्री लाइव प्रिव्यू और कॉलबैक रिक्वेस्ट करें'
+      }
+    };
+
+    function syncDemoLinksWithLang(lang) {
+      document.querySelectorAll('a[href*="./demos/"]').forEach(function (anchor) {
+        var href = anchor.getAttribute('href') || '';
+        if (!href) return;
+        var hashIdx = href.indexOf('#');
+        var hashPart = hashIdx >= 0 ? href.slice(hashIdx) : '';
+        var basePart = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+        var qIdx = basePart.indexOf('?');
+        var pathOnly = qIdx >= 0 ? basePart.slice(0, qIdx) : basePart;
+        var params = new URLSearchParams(qIdx >= 0 ? basePart.slice(qIdx + 1) : '');
+        params.set('lang', lang);
+        anchor.setAttribute('href', pathOnly + '?' + params.toString() + hashPart);
+      });
+    }
+
+    function applyLanguage(langCode) {
+      var lang = I18N[langCode] ? langCode : 'en';
+      var dict = I18N[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        if (key && dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      syncDemoLinksWithLang(lang);
+      try {
+        localStorage.setItem('corpos_lang', lang);
+      } catch (_storageErr) {
+        // Ignore restricted storage contexts
+      }
+    }
+
+    document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyLanguage(btn.getAttribute('data-lang-btn') || 'en');
+      });
+    });
+
+    // Smart URL Deep-Link Handler (?niche=... & ?lang=en|mr|hi)
     try {
       var urlParams = new URLSearchParams(window.location.search);
       var deepNiche = urlParams.get('niche');
       if (deepNiche) {
         applyNicheSelection(deepNiche);
+      }
+      var savedLang = '';
+      try {
+        savedLang = localStorage.getItem('corpos_lang') || '';
+      } catch (_lsErr) {
+        savedLang = '';
+      }
+      var initialLang = urlParams.get('lang') || savedLang || 'en';
+      if (I18N[initialLang]) {
+        applyLanguage(initialLang);
       }
     } catch (_err) {
       // Ignore invalid URLSearchParams environments

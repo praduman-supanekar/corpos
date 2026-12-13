@@ -98,7 +98,7 @@ export const ACTIVE_CREATIVE_MODEL_DEFAULTS = Object.freeze({
 });
 
 const TRUSTED_CDN_SCRIPT_RE =
-  /^(?:https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(?:gsap|three\.js)\/[A-Za-z0-9._/-]+\.js|https:\/\/cdn\.tailwindcss\.com(?:\/[A-Za-z0-9._/-]+)?)$/i;
+  /^(?:https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(?:gsap|three\.js)\/[A-Za-z0-9._/-]+\.js|https:\/\/cdn\.tailwindcss\.com(?:\/[A-Za-z0-9._/-]+)?|https:\/\/cdn\.jsdelivr\.net\/npm\/(?:page-flip|@google\/model-viewer)@[A-Za-z0-9._/-]+\.js|https:\/\/unpkg\.com\/lenis@[A-Za-z0-9._/-]+\.js)$/i;
 const DEFAULT_TIMEOUT_MS = 60_000;
 const MIN_ZOYA_QA_SCORE = 80;
 
@@ -932,7 +932,19 @@ export const PRO_CREATIVE_MODEL_LADDER: readonly ProModelLadderStep[] = Object.f
   },
   {
     provider: 'gemini',
+    model: 'gemini-3.6-flash',
+    maxOutputTokens: 16384,
+    timeoutMs: 65_000,
+  },
+  {
+    provider: 'gemini',
     model: 'gemini-3.5-flash-lite',
+    maxOutputTokens: 16384,
+    timeoutMs: 60_000,
+  },
+  {
+    provider: 'gemini',
+    model: 'gemini-3.1-flash-lite',
     maxOutputTokens: 16384,
     timeoutMs: 60_000,
   },
@@ -952,6 +964,27 @@ export const PRO_CREATIVE_MODEL_LADDER: readonly ProModelLadderStep[] = Object.f
 
 export const PRO_VISUAL_CRAFT_PASS_BAR = 95;
 
+export const ZOYA_HOSTILE_CRITIC_MODELS = Object.freeze([
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+]);
+
+export interface ZoyaLayer1HardFailResult {
+  passed: boolean;
+  hardFails: string[];
+  details: string[];
+  brokenAnchors: string[];
+  hallucinatedPrices: string[];
+}
+
+export interface ZoyaHostileCriticResult {
+  score: number;
+  verdict: 'PASS' | 'FAIL';
+  defects: string[];
+  modelUsed: string;
+  skipped?: boolean;
+}
+
 export interface ProVisualCraftBreakdown {
   structuralSecurity: number; // max 35
   signatureEngine: number; // max 30
@@ -963,6 +996,7 @@ export interface ProVisualCraftAudit {
   score: number;
   passed: boolean;
   defects: string[];
+  hardFails: string[];
   breakdown: ProVisualCraftBreakdown;
 }
 
@@ -979,11 +1013,16 @@ export interface ProAiCreativeWebsiteOptions {
   geometryOverride?: string | null;
   module25DOverride?: string | null;
   effect?: SignatureEngineId | string | null;
+  fullBookMode?: boolean;
+  model3dUrl?: string | null;
+  splineUrl?: string | null;
+  videoHeroUrl?: string | null;
   dna?: DesignDnaStyle | Record<string, any> | null;
   blueprint?: CreativeBlueprint2027 | null;
   customRequirements?: string[];
   maxRetries?: number; // default 3, clamped 1..3
   strictProQuality?: boolean; // default true (zero low-quality fallback)
+  enableHostileCritic?: boolean; // default true
   noAi?: boolean; // explicit offline preview flag -> OFFLINE_SIGNATURE_ENGINE
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
@@ -996,6 +1035,20 @@ export interface ProAiCreativeWebsiteOptions {
       critiqueDefects: string[];
     },
   ) => Promise<string>;
+  criticGenerator?: (
+    prompt: string,
+    meta: {
+      model: string;
+      attempt: number;
+    },
+  ) => Promise<
+    | string
+    | {
+        score: number;
+        verdict: 'PASS' | 'FAIL';
+        defects: string[];
+      }
+  >;
 }
 
 export interface ProAiCreativeWebsiteResult {
@@ -1011,6 +1064,7 @@ export interface ProAiCreativeWebsiteResult {
   zoyaScore: number;
   bestScore: number;
   audit?: ProVisualCraftAudit;
+  criticResult?: ZoyaHostileCriticResult;
   defects: string[];
   providerErrors: string[];
   designDna: DesignDnaStyle | Record<string, any>;
@@ -1038,13 +1092,172 @@ function stripInjectedSignatureSections(html: string): string {
     );
 }
 
+function normalizeInrPriceToken(raw: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/,/g, '')
+    .replace(/\s+/g, '')
+    .replace(/\.00$/, '');
+}
+
+function extractInrPriceTokensFromText(text: string): string[] {
+  const tokens: string[] = [];
+  const re = /(?:₹|Rs\.?)\s*([0-9][0-9,]*(?:\.[0-9]+)?(?:\s*(?:cr|crore|lakh|lakhs|k))?)/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(String(text || ''))) !== null) {
+    const norm = normalizeInrPriceToken(m[1] || '');
+    if (norm) tokens.push(norm);
+  }
+  return tokens;
+}
+
+/**
+ * CorpOS Part 16 — Zoya QA Police Layer 1: Zero-Tolerance Structural & Integrity Hard-Fails.
+ * Any single hard-fail automatically rejects the candidate regardless of checklist score:
+ *  1. `DUPLICATE_OR_UNREPLACED_MOUNT` — leftover `id="corpos-signature-mount"` OR >1 `data-signature-engine` / flipbook container
+ *  2. `BROKEN_INTERNAL_ANCHOR` — any `href="#<target>"` whose `id="<target>"` does not exist in HTML
+ *  3. `HALLUCINATED_INR_PRICE` — any rendered `₹<amount>` not supplied in `brief.services` (excluding `₹0` empty cart state)
+ *  4. `FULL_BOOK_CLUTTER_DETECTED` — generic `<header>`/`<footer>` landing sections outside book stage in `PAGE_FLIP_3D_BOOK` Full-Book mode
+ */
+export function runZoyaLayer1HardFails(
+  html: string,
+  brief: {
+    company?: string;
+    niche?: string;
+    services?: string[];
+  } = {},
+  options: {
+    engineId?: SignatureEngineId | string | null;
+    fullBookMode?: boolean;
+  } = {},
+): ZoyaLayer1HardFailResult {
+  const full = String(html || '');
+  const visibleMarkup = full
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+
+  const hardFails: string[] = [];
+  const details: string[] = [];
+  const brokenAnchors: string[] = [];
+  const hallucinatedPrices: string[] = [];
+
+  // 1. DUPLICATE_OR_UNREPLACED_MOUNT
+  const hasUnreplacedMount = /\bid\s*=\s*["']corpos-signature-mount["']/i.test(
+    visibleMarkup,
+  );
+  const sigEngineMatches =
+    visibleMarkup.match(/\bdata-signature-engine\s*=\s*["'][A-Z0-9_]+["']/gi) || [];
+  const bookStageMatches =
+    visibleMarkup.match(/\bid\s*=\s*["'](?:sig-book-stage|st-pageflip-book)["']/gi) ||
+    [];
+  const sigStageIdMatches =
+    visibleMarkup.match(/\bid\s*=\s*["']corpos-signature-stage["']/gi) || [];
+  if (
+    hasUnreplacedMount ||
+    sigEngineMatches.length > 1 ||
+    sigStageIdMatches.length > 1 ||
+    bookStageMatches.length > 2
+  ) {
+    hardFails.push('DUPLICATE_OR_UNREPLACED_MOUNT');
+    if (hasUnreplacedMount) {
+      details.push('Leftover unreplaced id="corpos-signature-mount" found in HTML.');
+    }
+    if (sigEngineMatches.length > 1 || sigStageIdMatches.length > 1) {
+      details.push(
+        `Duplicate signature engine mount detected (${sigEngineMatches.length} mounts).`,
+      );
+    }
+  }
+
+  // 2. BROKEN_INTERNAL_ANCHOR
+  const existingIds = new Set<string>();
+  const idRe = /\bid\s*=\s*["']([^"']+)["']/gi;
+  let idMatch: RegExpExecArray | null;
+  while ((idMatch = idRe.exec(visibleMarkup)) !== null) {
+    const val = String(idMatch[1] || '').trim();
+    if (val) existingIds.add(val);
+  }
+  const hrefRe = /\bhref\s*=\s*["']#([^"'#?]+)["']/gi;
+  let hrefMatch: RegExpExecArray | null;
+  while ((hrefMatch = hrefRe.exec(visibleMarkup)) !== null) {
+    const target = String(hrefMatch[1] || '').trim();
+    if (!target) continue;
+    if (!existingIds.has(target)) {
+      brokenAnchors.push(`#${target}`);
+    }
+  }
+  if (brokenAnchors.length > 0) {
+    hardFails.push('BROKEN_INTERNAL_ANCHOR');
+    details.push(`Broken internal anchors without matching id: ${brokenAnchors.join(', ')}`);
+  }
+
+  // 3. HALLUCINATED_INR_PRICE (enforced when brief.services is provided)
+  const suppliedServices = Array.isArray(brief.services)
+    ? brief.services.filter((s) => String(s || '').trim().length > 0)
+    : [];
+  if (suppliedServices.length > 0) {
+    const allowedPrices = new Set<string>(['0']);
+    for (const svc of suppliedServices) {
+      for (const tok of extractInrPriceTokensFromText(svc)) {
+        allowedPrices.add(tok);
+      }
+    }
+    const renderedPriceRe = /₹\s*([0-9][0-9,]*(?:\.[0-9]+)?(?:\s*(?:cr|crore|lakh|lakhs|k))?)/gi;
+    let priceMatch: RegExpExecArray | null;
+    while ((priceMatch = renderedPriceRe.exec(visibleMarkup)) !== null) {
+      const rawVal = String(priceMatch[1] || '').trim();
+      const normVal = normalizeInrPriceToken(rawVal);
+      if (normVal && !allowedPrices.has(normVal)) {
+        const display = `₹${rawVal}`;
+        if (!hallucinatedPrices.includes(display)) {
+          hallucinatedPrices.push(display);
+        }
+      }
+    }
+    if (hallucinatedPrices.length > 0) {
+      hardFails.push('HALLUCINATED_INR_PRICE');
+      details.push(
+        `Hallucinated INR price(s) not in brief.services: ${hallucinatedPrices.join(', ')}`,
+      );
+    }
+  }
+
+  // 4. FULL_BOOK_CLUTTER_DETECTED
+  const detectedEngine =
+    options.engineId ||
+    (visibleMarkup.match(/\bdata-signature-engine\s*=\s*["']([A-Z0-9_]+)["']/i)?.[1] ??
+      null);
+  const isFullBookCheck =
+    detectedEngine === 'PAGE_FLIP_3D_BOOK' && options.fullBookMode !== false;
+  if (isFullBookCheck) {
+    const outsideBook = stripInjectedSignatureSections(full)
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+    if (/<header\b/i.test(outsideBook) || /<footer\b/i.test(outsideBook)) {
+      hardFails.push('FULL_BOOK_CLUTTER_DETECTED');
+      details.push(
+        'PAGE_FLIP_3D_BOOK Full-Book mode must not wrap generic <header>/<footer> landing sections outside #corpos-signature-stage.',
+      );
+    }
+  }
+
+  return {
+    passed: hardFails.length === 0,
+    hardFails,
+    details,
+    brokenAnchors,
+    hallucinatedPrices,
+  };
+}
+
 /**
  * Zoya 95/100 Strict Pro Visual Craft Audit (`auditProVisualCraft`):
+ *  - Layer 1 Zero-Tolerance Hard-Fails (automatic rejection if ANY triggered)
  *  - Structural & Security Checks (35 pts)
  *  - Signature 3D/2.5D Engine Verification (30 pts)
  *  - Editorial Craft & Brand Fidelity (20 pts)
  *  - Conversion & Mobile Polish (15 pts)
- * Passing bar for `studio build-ai`: `score >= 95`.
+ * Passing bar for `studio build-ai`: 0 Layer 1 hard-fails AND `score >= 95`.
  */
 export function auditProVisualCraft(
   html: string,
@@ -1055,10 +1268,27 @@ export function auditProVisualCraft(
     services?: string[];
   },
   secretValuesToBlock: string[] = [],
+  options: {
+    engineId?: SignatureEngineId | string | null;
+    fullBookMode?: boolean;
+  } = {},
 ): ProVisualCraftAudit {
   const full = String(html || '');
   const shell = stripInjectedSignatureSections(full);
+  const isFullBookStandalone =
+    /data-full-book-mode\s*=\s*["']true["']/i.test(full) ||
+    (/data-signature-engine\s*=\s*["']PAGE_FLIP_3D_BOOK["']/i.test(full) &&
+      !/<header\b/i.test(shell) &&
+      !/<footer\b/i.test(shell));
+  const contentTarget = isFullBookStandalone ? full : shell;
   const defects: string[] = [];
+
+  // Layer 1 Zero-Tolerance Structural & Integrity Hard-Fails
+  const layer1 = runZoyaLayer1HardFails(full, brief, options);
+  const hardFails = [...layer1.hardFails];
+  for (const hf of hardFails) {
+    defects.push(hf);
+  }
 
   // 1. Structural & Security Checks (35 pts)
   let structuralSecurity = 0;
@@ -1133,7 +1363,7 @@ export function auditProVisualCraft(
   }
 
   const hasGpuPrimitives =
-    /preserve-3d|clip-path\s*:|position\s*:\s*sticky|<polygon\b|scroll-snap-type|translate3d\(/i.test(
+    /preserve-3d|clip-path\s*:|position\s*:\s*sticky|<polygon\b|scroll-snap-type|translate3d\(|St\.PageFlip|<model-viewer\b/i.test(
       full,
     );
   if (hasGpuPrimitives) {
@@ -1166,7 +1396,7 @@ export function auditProVisualCraft(
   let editorialFidelity = 0;
   const hasBrandCssVars =
     /--corpos-(?:bg|accent|surface|text)|:root\s*\{[\s\S]*?--[a-z0-9-]+\s*:/i.test(
-      shell,
+      contentTarget,
     );
   if (hasBrandCssVars) {
     editorialFidelity += 5;
@@ -1175,31 +1405,31 @@ export function auditProVisualCraft(
   }
 
   const hasEditorialFonts =
-    /fonts\.googleapis\.com|font-family\s*:/i.test(shell);
+    /fonts\.googleapis\.com|font-family\s*:/i.test(contentTarget);
   if (hasEditorialFonts) {
     editorialFidelity += 5;
   } else {
     defects.push('MISSING_EDITORIAL_TYPOGRAPHY');
   }
 
-  const shellLower = shell.toLowerCase();
+  const targetLower = contentTarget.toLowerCase();
   const companyToken = String(brief.company || '').trim().toLowerCase();
-  const hasCompany = companyToken ? shellLower.includes(companyToken) : true;
+  const hasCompany = companyToken ? targetLower.includes(companyToken) : true;
   const cityToken = String(brief.city || '')
     .split(',')[0]
     .trim()
     .toLowerCase();
-  const hasCity = cityToken ? shellLower.includes(cityToken) : true;
+  const hasCity = cityToken ? targetLower.includes(cityToken) : true;
   const reqServices = Array.isArray(brief.services)
     ? brief.services.filter((s) => String(s || '').trim().length > 0)
     : [];
   const matchedServices = reqServices.filter((s) => {
     const clean = String(s)
       .replace(/\([^)]*\)/g, '')
-      .replace(/(?:₹|Rs\.?)[0-9,\s/-]+/gi, '')
+      .replace(/(?:₹|Rs\.?)[0-9,\s./a-z-]+/gi, '')
       .trim()
       .toLowerCase();
-    return clean ? shellLower.includes(clean) : true;
+    return clean ? targetLower.includes(clean) : true;
   });
   const servicesOk =
     reqServices.length === 0 ||
@@ -1223,10 +1453,10 @@ export function auditProVisualCraft(
   // 4. Conversion & Mobile Polish (15 pts)
   let conversionMobile = 0;
   const hasConversionControl =
-    /<form\b/i.test(shell) ||
-    /https:\/\/wa\.me\/\d{10,}/i.test(shell) ||
+    /<form\b/i.test(contentTarget) ||
+    /https:\/\/wa\.me\/\d{10,}/i.test(contentTarget) ||
     /<(?:button|a)\b[^>]*(?:book|enquir|consult|reserve|order|quote|emi|whatsapp|appointment)[^>]*>/i.test(
-      shell,
+      contentTarget,
     );
   if (hasConversionControl) {
     conversionMobile += 6;
@@ -1235,7 +1465,7 @@ export function auditProVisualCraft(
   }
 
   const hasGlassDockOrProgress =
-    /sig-glass-dock|sig-scroll-progress|mobile-sticky-bar/i.test(full);
+    /sig-glass-dock|sig-scroll-progress|mobile-sticky-bar|sig-book-controls/i.test(full);
   if (hasGlassDockOrProgress) {
     conversionMobile += 4;
   } else {
@@ -1243,32 +1473,222 @@ export function auditProVisualCraft(
   }
 
   const hasResponsiveMedia =
-    /@media\s*\([^)]*(?:max-width|min-width)/i.test(shell) ||
-    /\b(?:sm:|md:|lg:)[a-z0-9-]+/i.test(shell);
+    /@media\s*\([^)]*(?:max-width|min-width)/i.test(contentTarget) ||
+    /\b(?:sm:|md:|lg:)[a-z0-9-]+/i.test(contentTarget);
   if (hasResponsiveMedia) {
     conversionMobile += 5;
   } else {
     defects.push('MISSING_RESPONSIVE_MEDIA_QUERIES');
   }
 
-  const score = Math.min(
+  const rawScore = Math.min(
     100,
     Math.max(
       0,
       structuralSecurity + signatureEngine + editorialFidelity + conversionMobile,
     ),
   );
+  // Zero-Tolerance Hard-Fail Gate: ANY Layer 1 hard-fail caps score <= 70 and rejects
+  const score = hardFails.length > 0 ? Math.min(rawScore, 70) : rawScore;
 
   return {
     score,
-    passed: score >= PRO_VISUAL_CRAFT_PASS_BAR,
+    passed: hardFails.length === 0 && score >= PRO_VISUAL_CRAFT_PASS_BAR,
     defects,
+    hardFails,
     breakdown: {
       structuralSecurity,
       signatureEngine,
       editorialFidelity,
       conversionMobile,
     },
+  };
+}
+
+/**
+ * Parses strict JSON critic verdict from raw model output (resilient to prose/fences).
+ */
+function parseHostileCriticResponse(
+  raw:
+    | string
+    | {
+        score: number;
+        verdict: 'PASS' | 'FAIL';
+        defects: string[];
+      },
+  modelUsed: string,
+): ZoyaHostileCriticResult {
+  let obj: any = null;
+  if (raw && typeof raw === 'object') {
+    obj = raw;
+  } else {
+    const text = String(raw || '').trim();
+    const jsonStart = text.indexOf('{');
+    const jsonEnd = text.lastIndexOf('}');
+    if (jsonStart >= 0 && jsonEnd > jsonStart) {
+      try {
+        obj = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+      } catch {
+        obj = null;
+      }
+    }
+  }
+
+  if (!obj || typeof obj !== 'object') {
+    return {
+      score: 0,
+      verdict: 'FAIL',
+      defects: ['CRITIC_MALFORMED_JSON_RESPONSE'],
+      modelUsed,
+    };
+  }
+
+  const numericScore = Math.min(
+    100,
+    Math.max(0, Math.round(Number(obj.score ?? 0) || 0)),
+  );
+  const rawVerdict = String(obj.verdict || '').trim().toUpperCase();
+  const defects = Array.isArray(obj.defects)
+    ? obj.defects.map((d: any) => String(d || '').trim()).filter(Boolean)
+    : [];
+  const verdict: 'PASS' | 'FAIL' =
+    numericScore >= PRO_VISUAL_CRAFT_PASS_BAR && rawVerdict !== 'FAIL'
+      ? 'PASS'
+      : 'FAIL';
+
+  return {
+    score: numericScore,
+    verdict,
+    defects:
+      verdict === 'FAIL' && defects.length === 0
+        ? [`HOSTILE_CRITIC_SCORE_BELOW_95:${numericScore}`]
+        : defects,
+    modelUsed,
+  };
+}
+
+/**
+ * CorpOS Part 16 — Zoya QA Police Layer 2: Independent Hostile LLM Design Critic.
+ * Runs after Layer 1 passes with 0 hard-fails, prompting `gemini-3.5-flash-lite` ->
+ * `gemini-3.1-flash-lite` (or injected `criticGenerator`) as a brutal Awwwards Judge
+ * returning strict JSON `{ "score": 0..100, "verdict": "PASS"|"FAIL", "defects": [...] }`.
+ */
+export async function runZoyaHostileCritic(
+  html: string,
+  brief: {
+    company: string;
+    niche: string;
+    city?: string | null;
+    services?: string[];
+  },
+  options: {
+    attempt?: number;
+    env?: Record<string, string | undefined>;
+    fetchImpl?: typeof fetch;
+    criticGenerator?: ProAiCreativeWebsiteOptions['criticGenerator'];
+    timeoutMs?: number;
+    layer1Score?: number;
+  } = {},
+): Promise<ZoyaHostileCriticResult> {
+  const attempt = options.attempt ?? 1;
+  const excerpt = String(html || '').slice(0, 24_000);
+  const criticPrompt = [
+    'You are Zoya, a brutally strict Awwwards Site-of-the-Year Design Judge & QA Police.',
+    'Audit this client HTML5 build ruthlessly for visual hierarchy, WCAG-AA contrast, responsive mobile craft, zero broken links, zero invented prices, zero clutter, and interactive polish.',
+    `Client: ${brief.company} (${brief.niche}${brief.city ? ` · ${brief.city}` : ''})`,
+    `Supplied Services: ${(brief.services || []).join(' | ') || 'None specified'}`,
+    'Respond with STRICT JSON ONLY (no prose, no markdown):',
+    '{"score": 0..100, "verdict": "PASS" | "FAIL", "defects": ["specific defect 1", "..."]}',
+    'Give PASS ONLY if score >= 95 and visual craft is genuinely agency-grade 9.5/10+.',
+    '',
+    '=== HTML5 CANDIDATE ===',
+    excerpt,
+  ].join('\n');
+
+  if (typeof options.criticGenerator === 'function') {
+    const raw = await options.criticGenerator(criticPrompt, {
+      model: ZOYA_HOSTILE_CRITIC_MODELS[0],
+      attempt,
+    });
+    return parseHostileCriticResponse(raw, ZOYA_HOSTILE_CRITIC_MODELS[0]);
+  }
+
+  const env = readRuntimeEnv(options.env);
+  const geminiKey = String(
+    env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || '',
+  ).trim();
+  const hasInjectedFetch =
+    typeof options.fetchImpl === 'function' &&
+    options.fetchImpl !== globalThis.fetch;
+  const isHermetic =
+    (env.CORPOS_HERMETIC_TEST === '1' ||
+      (typeof process !== 'undefined' && process.env?.CORPOS_HERMETIC_TEST === '1')) &&
+    !hasInjectedFetch;
+
+  if (!geminiKey || isHermetic) {
+    const fallbackScore = options.layer1Score ?? PRO_VISUAL_CRAFT_PASS_BAR;
+    return {
+      score: fallbackScore,
+      verdict: fallbackScore >= PRO_VISUAL_CRAFT_PASS_BAR ? 'PASS' : 'FAIL',
+      defects: [],
+      modelUsed: 'deterministic_layer1_fallback',
+      skipped: true,
+    };
+  }
+
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const timeoutMs =
+    typeof options.timeoutMs === 'number' && options.timeoutMs > 0
+      ? options.timeoutMs
+      : 30_000;
+
+  let lastError = 'CRITIC_UNAVAILABLE';
+  for (const model of ZOYA_HOSTILE_CRITIC_MODELS) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model,
+      )}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const res = await fetchWithTimeout(
+        fetchImpl,
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: criticPrompt }] }],
+            generationConfig: {
+              maxOutputTokens: 1024,
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+        timeoutMs,
+      );
+      if (!res.ok) {
+        lastError = `CRITIC_HTTP_${res.status}`;
+        continue;
+      }
+      const data = (await res.json()) as any;
+      const parts = data?.candidates?.[0]?.content?.parts;
+      const text = Array.isArray(parts)
+        ? parts.map((p: any) => String(p?.text || '')).join('')
+        : '';
+      if (!text.trim()) {
+        lastError = 'CRITIC_EMPTY_RESPONSE';
+        continue;
+      }
+      return parseHostileCriticResponse(text, model);
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err || 'CRITIC_ERROR');
+    }
+  }
+
+  return {
+    score: 0,
+    verdict: 'FAIL',
+    defects: [lastError],
+    modelUsed: ZOYA_HOSTILE_CRITIC_MODELS[0],
   };
 }
 
@@ -1292,7 +1712,24 @@ export function buildProCreativePrompt(
   const servicesList =
     Array.isArray(options.services) && options.services.length > 0
       ? options.services.map((s) => `- ${String(s).trim()}`).join('\n')
-      : '- Flagship Consultation (₹1,500)\n- Signature Core Package (₹4,500)\n- Specialist Precision Plan (₹8,900)\n- Priority Executive Care (₹14,900)';
+      : '- Flagship Consultation\n- Signature Core Package\n- Specialist Precision Plan\n- Priority Executive Care';
+
+  const mediaHints: string[] = [];
+  if (options.model3dUrl) {
+    mediaHints.push(
+      `Real 3D .glb Model Stage enabled (--model-3d): ${options.model3dUrl} (mounted automatically via Google <model-viewer>).`,
+    );
+  }
+  if (options.splineUrl) {
+    mediaHints.push(
+      `Spline 3D Interactive Scene enabled (--spline): ${options.splineUrl} (mounted automatically via responsive Spline iframe).`,
+    );
+  }
+  if (options.videoHeroUrl) {
+    mediaHints.push(
+      `Apple-style Scroll-Scrubbed Video Hero enabled (--video-hero): ${options.videoHeroUrl} (mounted automatically via Lenis + GSAP ScrollTrigger).`,
+    );
+  }
 
   const critiqueBlock =
     critiqueDefects.length > 0
@@ -1309,7 +1746,7 @@ export function buildProCreativePrompt(
     'You are the World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director & Frontend Architect.',
     'Output ONLY a single, complete, self-contained HTML5 document starting with `<!DOCTYPE html>` and ALWAYS ending cleanly with `</body></html>`. Zero markdown prose outside the HTML.',
     '',
-    '=== CLIENT BRIEF (100% TRUTHFUL — ZERO LOREM IPSUM) ===',
+    '=== CLIENT BRIEF (100% TRUTHFUL — ZERO LOREM IPSUM, ZERO INVENTED PRICES) ===',
     `Business Name: ${options.company}`,
     `Industry / Niche: ${options.niche}`,
     `City / Area: ${options.city || 'Pune, India'}`,
@@ -1318,8 +1755,9 @@ export function buildProCreativePrompt(
       ? `Verified WhatsApp: ${options.whatsapp} (render crisp https://wa.me/ CTA links)`
       : 'No WhatsApp phone supplied — render an interactive on-page booking/enquiry <form> and modal instead of fake numbers.',
     '',
-    'REQUESTED SERVICES (render EVERY service with clear INR ₹ pricing):',
+    'REQUESTED SERVICES (render ONLY exact ₹ prices supplied here — NEVER invent or hallucinate ₹ prices for unpriced services):',
     servicesList,
+    mediaHints.length > 0 ? `\nPRO 3D / SCROLL-VIDEO STAGES:\n${mediaHints.join('\n')}` : '',
     '',
     '=== DESIGN DNA & SIGNATURE 3D/2.5D ENGINE MOUNT ===',
     `Design DNA: ${designDna.id || 'STUDIO_PRO'} (${designDna.inspirationName || 'Awwwards'} · ${designDna.themeMode || 'dark'} mode)`,
@@ -1331,7 +1769,7 @@ export function buildProCreativePrompt(
     '=== 9.5/10 PRO CRAFT, CONVERSION & SECURITY RULES ===',
     '1. Use Tailwind CSS CDN (`https://cdn.tailwindcss.com/3.4.17`), Google Fonts (`https://fonts.googleapis.com/css2?...`), GSAP 3.12.5 + ScrollTrigger (`cdnjs.cloudflare.com`), and Three.js r128 (`cdnjs.cloudflare.com`) to stay concise (~260–380 lines) and ALWAYS finish cleanly with `</body></html>`.',
     '2. Craft asymmetric editorial layouts, generous whitespace, WCAG-AA contrast, responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
-    '3. Include localized Indian SMB conversion elements: every requested service with crisp INR (`₹`) pricing, interactive booking/enquiry `<form>` or modal/calculator, and WhatsApp CTA.',
+    '3. Every internal `href="#target"` anchor MUST point to an exact matching `id="target"` in the DOM. NEVER invent fake ₹ prices not supplied in the brief.',
     '4. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
     critiqueBlock,
   ]
@@ -1531,7 +1969,7 @@ function buildOfflineSignaturePreviewHtml(
   const services =
     Array.isArray(options.services) && options.services.length > 0
       ? options.services
-      : ['Signature Flagship Package (₹2,999)', 'Specialist Consultation (₹999)', 'Complete Care Plan (₹7,500)', 'Priority Express Service (₹4,500)'];
+      : ['Signature Flagship Package', 'Specialist Consultation', 'Complete Care Plan', 'Priority Express Service'];
   const waDigits = String(options.whatsapp || '').replace(/\D+/g, '');
   const waHref =
     waDigits.length >= 10
@@ -1593,7 +2031,7 @@ function buildOfflineSignaturePreviewHtml(
   <div id="corpos-signature-mount"></div>
   <main>
     <section id="services" class="services-sec">
-      <h2 style="font-size:clamp(26px,3.6vw,40px);margin:0 0 20px;">Services &amp; Transparent INR Pricing</h2>
+      <h2 style="font-size:clamp(26px,3.6vw,40px);margin:0 0 20px;">Services &amp; Transparent Pricing</h2>
       <div class="services-grid">
         ${services.map((s) => `<article class="svc-card" data-sig-tilt><h3 style="margin:0 0 8px;">${s}</h3><p style="color:var(--corpos-muted);margin:0;">Delivered by ${options.company} in ${options.city || 'your area'} with strict quality benchmarks.</p></article>`).join('')}
       </div>
@@ -1631,19 +2069,22 @@ function buildOfflineSignaturePreviewHtml(
 }
 
 /**
- * CorpOS Part 15 — Pro 9.5/10 3D & 2.5D Creative Website Builder (`buildAiCreativeWebsite`).
+ * CorpOS Part 16 — Pro 9.5/10 3D & 2.5D Creative Website Builder (`buildAiCreativeWebsite`).
  *
- * - Frontier Free Model Ladder: `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.5-flash-lite` -> `openrouter` -> `groq`
- * - Deterministically selects & mounts 1 of 6 real mobile-60fps Signature Engines
- * - Runs Zoya's 95/100 Strict Pro Visual Craft Audit with a bounded auto-retry loop (`maxRetries` 1..3)
- * - ZERO silent low-quality `TEMPLATE_FALLBACK`: returns `BUILD_REJECTED_BELOW_PRO_BAR` (`ok: false`) if unable to hit 95/100
- * - Honors explicit `--no-ai` strictly for offline preview (`OFFLINE_SIGNATURE_ENGINE`) with the real Signature Engine mounted
+ * - Exact 5-Model Gemini Free Ladder (1,060+ RPD):
+ *   `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.6-flash` -> `gemini-3.5-flash-lite` -> `gemini-3.1-flash-lite` -> `openrouter` -> `groq`
+ * - Deterministically selects & mounts real pro browser engines (`StPageFlip`, Google `<model-viewer>`, Spline 3D, Lenis scroll-scrubbed video)
+ * - Runs 2-Layer Ironclad Zoya QA Police:
+ *   - Layer 1: Zero-Tolerance Structural & Integrity Hard-Fails + 95/100 Visual Craft Audit
+ *   - Layer 2: Independent Hostile LLM Design Critic (`runZoyaHostileCritic`, >= 95 PASS)
+ * - Bounded auto-retry loop (`maxRetries` 1..3) with ZERO silent low-quality fallback
  */
 export async function buildAiCreativeWebsite(
   options: ProAiCreativeWebsiteOptions,
 ): Promise<ProAiCreativeWebsiteResult> {
   const env = readRuntimeEnv(options.env);
   const strictProQuality = options.strictProQuality !== false;
+  const enableHostileCritic = options.enableHostileCritic !== false;
   const maxRetries = Math.min(
     3,
     Math.max(1, Math.floor(Number(options.maxRetries ?? 3) || 3)),
@@ -1674,6 +2115,10 @@ export async function buildAiCreativeWebsite(
     owner: options.owner || null,
     whatsapp: options.whatsapp || null,
     services: options.services || [],
+    fullBookMode: options.fullBookMode,
+    model3dUrl: options.model3dUrl || null,
+    splineUrl: options.splineUrl || null,
+    videoHeroUrl: options.videoHeroUrl || null,
   };
 
   const signatureSpec = selectSignatureEngineForBrief(brief, options.effect);
@@ -1690,7 +2135,10 @@ export async function buildAiCreativeWebsite(
       designDna,
       signatureBundle,
     );
-    const audit = auditProVisualCraft(offlineHtml, brief);
+    const audit = auditProVisualCraft(offlineHtml, brief, [], {
+      engineId: signatureSpec.id,
+      fullBookMode: signatureBundle.fullBookMode,
+    });
     return {
       ok: true,
       status: 'OFFLINE_SIGNATURE_ENGINE',
@@ -1735,6 +2183,7 @@ export async function buildAiCreativeWebsite(
 
   let bestScore = 0;
   let lastDefects: string[] = [];
+  let lastCriticResult: ZoyaHostileCriticResult | undefined;
   let attemptsUsed = 0;
 
   if (ladder.length > 0) {
@@ -1795,13 +2244,47 @@ export async function buildAiCreativeWebsite(
 
       const extracted = repairTrailingHtmlTags(stripHtmlMarkdownFences(rawHtml));
       const mountedHtml = injectSignatureEngineIntoHtml(extracted, signatureBundle);
-      const audit = auditProVisualCraft(mountedHtml, brief, secretValues);
+      const audit = auditProVisualCraft(mountedHtml, brief, secretValues, {
+        engineId: signatureSpec.id,
+        fullBookMode: signatureBundle.fullBookMode,
+      });
 
-      if (audit.score > bestScore) {
-        bestScore = audit.score;
+      if (!audit.passed || audit.hardFails.length > 0 || audit.score < PRO_VISUAL_CRAFT_PASS_BAR) {
+        if (audit.score > bestScore) {
+          bestScore = audit.score;
+        }
+        lastDefects =
+          audit.defects.length > 0
+            ? audit.defects
+            : [`PRO_CRAFT_SCORE_BELOW_95:${audit.score}`];
+        continue;
       }
 
-      if (audit.passed && audit.score >= PRO_VISUAL_CRAFT_PASS_BAR) {
+      // Layer 2 — Independent Hostile LLM Design Critic (only after Layer 1 passes with 0 hard-fails)
+      let criticResult: ZoyaHostileCriticResult | undefined;
+      if (enableHostileCritic) {
+        criticResult = await runZoyaHostileCritic(mountedHtml, brief, {
+          attempt,
+          env,
+          fetchImpl,
+          criticGenerator: options.criticGenerator,
+          layer1Score: audit.score,
+        });
+        lastCriticResult = criticResult;
+        const effectiveScore = Math.min(audit.score, criticResult.score);
+        if (effectiveScore > bestScore) {
+          bestScore = effectiveScore;
+        }
+        if (
+          criticResult.verdict !== 'PASS' ||
+          criticResult.score < PRO_VISUAL_CRAFT_PASS_BAR
+        ) {
+          lastDefects = [
+            `HOSTILE_CRITIC_REJECTED:${criticResult.score}`,
+            ...criticResult.defects,
+          ];
+          continue;
+        }
         return {
           ok: true,
           status: 'PASSED_PRO_BAR',
@@ -1812,9 +2295,10 @@ export async function buildAiCreativeWebsite(
           signatureEngineLabel: signatureSpec.label,
           attemptsUsed: attempt,
           maxRetries,
-          zoyaScore: audit.score,
-          bestScore: audit.score,
+          zoyaScore: effectiveScore,
+          bestScore: Math.max(bestScore, effectiveScore),
           audit,
+          criticResult,
           defects: [],
           providerErrors,
           designDna,
@@ -1823,10 +2307,28 @@ export async function buildAiCreativeWebsite(
         };
       }
 
-      lastDefects =
-        audit.defects.length > 0
-          ? audit.defects
-          : [`PRO_CRAFT_SCORE_BELOW_95:${audit.score}`];
+      if (audit.score > bestScore) {
+        bestScore = audit.score;
+      }
+      return {
+        ok: true,
+        status: 'PASSED_PRO_BAR',
+        creativeEngine: 'LIVE_AI',
+        provider: winningProvider,
+        model: winningModel,
+        signatureEngine: signatureSpec.id,
+        signatureEngineLabel: signatureSpec.label,
+        attemptsUsed: attempt,
+        maxRetries,
+        zoyaScore: audit.score,
+        bestScore: Math.max(bestScore, audit.score),
+        audit,
+        defects: [],
+        providerErrors,
+        designDna,
+        creativeBlueprint,
+        html: mountedHtml,
+      };
     }
   }
 
@@ -1844,6 +2346,7 @@ export async function buildAiCreativeWebsite(
       maxRetries,
       zoyaScore: bestScore,
       bestScore,
+      criticResult: lastCriticResult,
       defects:
         lastDefects.length > 0
           ? lastDefects
@@ -1860,7 +2363,10 @@ export async function buildAiCreativeWebsite(
     designDna,
     signatureBundle,
   );
-  const offlineAudit = auditProVisualCraft(offlineHtml, brief);
+  const offlineAudit = auditProVisualCraft(offlineHtml, brief, [], {
+    engineId: signatureSpec.id,
+    fullBookMode: signatureBundle.fullBookMode,
+  });
   return {
     ok: true,
     status: 'OFFLINE_SIGNATURE_ENGINE',

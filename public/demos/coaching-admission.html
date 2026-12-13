@@ -193,13 +193,24 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
       .merit-card { transform: none !important; }
     }
+    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
   </style>
 </head>
 <body>
   <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
     <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html">&larr; Back to Studio</a>
-      <a class="studio-cta-link" href="../agency.html?niche=coaching#inquiry">Get This For Your Business &rarr;</a>
+      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
+      <div class="studio-bar-right">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+        </div>
+        <a class="studio-cta-link" href="../agency.html?niche=coaching#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
+      </div>
     </div>
   </div>
 
@@ -207,10 +218,10 @@
     <div class="container topbar-inner">
       <a class="brand-title" href="#top">Apex Science Academy</a>
       <nav id="nav-links" class="nav-links" aria-label="Academy navigation">
-        <a href="#syllabus">Syllabus</a>
-        <a href="#batches">Batches</a>
-        <a href="#leader">Toppers</a>
-        <a href="#demo-pass">Demo Pass</a>
+        <a href="#syllabus" data-i18n="nav_1">Syllabus</a>
+        <a href="#batches" data-i18n="nav_2">Batches</a>
+        <a href="#leader" data-i18n="nav_3">Toppers</a>
+        <a href="#demo-pass" data-i18n="nav_4">Demo Pass</a>
       </nav>
       <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
     </div>
@@ -221,13 +232,13 @@
       <div class="container hero-grid">
         <div>
           <p class="kicker">CourseTake Academic Demo &middot; Kothrud, Pune</p>
-          <h1>Interactive 6-Module Syllabus &amp; Instant Free Demo Class Pass.</h1>
-          <p class="hero-sub">
+          <h1 data-i18n="hero_title">Interactive 6-Module Syllabus &amp; Instant Free Demo Class Pass.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
             Parents and students scan your admission brochure QR to explore the full 11th&ndash;12th MHT-CET / JEE / NEET roadmap, verify topper scores, and claim a Free Demo Pass.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#demo-pass">Claim Free Demo Pass</a>
-            <a class="btn btn-secondary" href="#syllabus">Explore 6 Modules</a>
+            <a class="btn btn-primary" href="#demo-pass" data-i18n="cta_primary">Claim Free Demo Pass</a>
+            <a class="btn btn-secondary" href="#syllabus" data-i18n="cta_secondary">Explore 6 Modules</a>
           </div>
         </div>
         <div class="merit-stage">
@@ -560,6 +571,81 @@
         if (icon) icon.textContent = expanded ? '+' : '\u2212';
       });
     });
+  })();
+  </script>
+  <script>
+  (function () {
+    var DICT = {
+      en: {
+        back_studio: '\u2190 Back to Studio',
+        get_for_biz: 'Get This For Your Business \u2192',
+        nav_1: 'Syllabus',
+        nav_2: 'Batches',
+        nav_3: 'Toppers',
+        nav_4: 'Demo Pass',
+        hero_title: 'Interactive 6-Module Syllabus & Instant Free Demo Class Pass.',
+        hero_sub: 'Parents and students scan your admission brochure QR to explore the full 11th\u201312th MHT-CET / JEE / NEET roadmap, verify topper scores, and claim a Free Demo Pass.',
+        cta_primary: 'Claim Free Demo Pass',
+        cta_secondary: 'Explore 6 Modules'
+      },
+      mr: {
+        back_studio: '\u2190 स्टुडिओकडे परत',
+        get_for_biz: 'तुमच्या क्लाससाठी घ्या \u2192',
+        nav_1: 'अभ्यासक्रम',
+        nav_2: 'बॅचेस',
+        nav_3: 'टॉपर्स',
+        nav_4: 'डेमो पास',
+        hero_title: 'इंटरअ‍ॅक्टिव्ह ६-मॉड्यूल अभ्यासक्रम आणि मोफत डेमो क्लास पास.',
+        hero_sub: 'पालक व विद्यार्थी QR स्कॅन करून ११वी-१२वी MHT-CET / JEE / NEET अभ्यासक्रम, टॉपर्स निकाल व मोफत डेमो पास मिळवू शकतात.',
+        cta_primary: 'मोफत डेमो पास घ्या',
+        cta_secondary: '६ मॉड्यूल्स पहा'
+      },
+      hi: {
+        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
+        get_for_biz: 'अपनी कोचिंग के लिए लें \u2192',
+        nav_1: 'सिलेबस',
+        nav_2: 'बैच',
+        nav_3: 'टॉपर्स',
+        nav_4: 'डेमो पास',
+        hero_title: 'इंटरैक्टिव 6-मॉड्यूल सिलेबस और तुरंत फ्री डेमो क्लास पास।',
+        hero_sub: 'छात्र और अभिभावक QR स्कैन करके 11वीं-12वीं MHT-CET / JEE / NEET रोडमैप और टॉपर रिजल्ट देखकर फ्री डेमो पास पा सकते हैं।',
+        cta_primary: 'फ्री डेमो पास पाएं',
+        cta_secondary: '6 मॉड्यूल देखें'
+      }
+    };
+    function applyLang(code) {
+      var lang = DICT[code] ? code : 'en';
+      var d = DICT[lang];
+      document.documentElement.setAttribute('lang', lang);
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        if (k && d[k]) el.textContent = d[k];
+      });
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+      });
+      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
+        var h = a.getAttribute('href') || '';
+        var hi = h.indexOf('#');
+        var hash = hi >= 0 ? h.slice(hi) : '';
+        var base = hi >= 0 ? h.slice(0, hi) : h;
+        var qi = base.indexOf('?');
+        var p = qi >= 0 ? base.slice(0, qi) : base;
+        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
+        sp.set('lang', lang);
+        a.setAttribute('href', p + '?' + sp.toString() + hash);
+      });
+      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
+    });
+    try {
+      var qp = new URLSearchParams(window.location.search).get('lang');
+      var sv = '';
+      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
+      applyLang(qp || sv || 'en');
+    } catch (_e) {}
   })();
   </script>
 </body>
