@@ -68,6 +68,8 @@ export interface AutoMediaPack {
   videoSource: 'explicit' | 'pixabay' | 'none';
   videoAttribution: string | null;
   warnings: string[];
+  notes: string[];
+  summary: string;
 }
 
 export interface BuildAutoMediaPackOptions {
@@ -164,7 +166,10 @@ export async function generateCloudflareFluxImage(
 ): Promise<FluxImageGenerationResult> {
   const accountId = String(options.accountId || '').trim();
   const apiToken = String(options.apiToken || '').trim();
-  const prompt = String(options.prompt || '').trim();
+  const cleanPrompt = String(options.prompt || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 2000);
   const steps = Math.min(8, Math.max(1, Math.floor(Number(options.steps ?? 4) || 4)));
   const timeoutMs =
     typeof options.timeoutMs === 'number' && options.timeoutMs > 0
@@ -175,7 +180,7 @@ export async function generateCloudflareFluxImage(
   if (!accountId || !apiToken) {
     return { ok: false, error: 'CF_AI_CREDENTIALS_MISSING' };
   }
-  if (!prompt) {
+  if (!cleanPrompt) {
     return { ok: false, error: 'EMPTY_IMAGE_PROMPT' };
   }
   if (typeof fetchImpl !== 'function') {
@@ -187,6 +192,7 @@ export async function generateCloudflareFluxImage(
   )}/ai/run/${CLOUDFLARE_FLUX_MODEL}`;
 
   try {
+    // Cloudflare Workers AI @cf/black-forest-labs/flux-1-schnell strictly accepts ONLY { prompt, steps }
     const res = await fetchWithTimeout(
       fetchImpl,
       endpoint,
@@ -197,15 +203,15 @@ export async function generateCloudflareFluxImage(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          prompt,
-          num_steps: steps,
+          prompt: cleanPrompt,
+          steps,
         }),
       },
       timeoutMs,
     );
 
     if (!res.ok) {
-      return { ok: false, error: `CF_FLUX_HTTP_${res.status}` };
+      return { ok: false, error: `Flux HTTP ${res.status}` };
     }
 
     const contentType = String(res.headers?.get?.('content-type') || '').toLowerCase();
@@ -306,7 +312,7 @@ export async function fetchPixabayNicheVideo(
       timeoutMs,
     );
     if (!res.ok) {
-      return { ok: false, error: `PIXABAY_HTTP_${res.status}` };
+      return { ok: false, error: `Pixabay HTTP ${res.status}` };
     }
 
     const data = (await res.json()) as any;
@@ -394,6 +400,13 @@ export async function buildAutoMediaPack(
   options: BuildAutoMediaPackOptions,
 ): Promise<AutoMediaPack> {
   const warnings: string[] = [];
+  const notes: string[] = [];
+  const pushUniqueNote = (note: string) => {
+    const trimmed = String(note || '').trim();
+    if (trimmed && !notes.includes(trimmed)) {
+      notes.push(trimmed);
+    }
+  };
   const clientSlots = normalizeClientPhotos(options.clientPhotos);
   const explicitVideo = sanitizeVideoUrlCandidate(options.brief.videoHeroUrl);
 
@@ -407,9 +420,12 @@ export async function buildAutoMediaPack(
     videoSource: explicitVideo ? 'explicit' : 'none',
     videoAttribution: null,
     warnings,
+    notes,
+    summary: '',
   };
 
   if (options.disableMedia === true) {
+    pack.summary = formatAutoMediaSummary(pack);
     return pack;
   }
 
@@ -424,6 +440,7 @@ export async function buildAutoMediaPack(
     !hasInjectedFetch;
 
   if (isHermetic) {
+    pack.summary = formatAutoMediaSummary(pack);
     return pack;
   }
 
@@ -476,7 +493,10 @@ export async function buildAutoMediaPack(
         pack[key] = res.dataUri;
         pack.generatedImageCount += 1;
       } else if (res.error) {
-        warnings.push(`${key}: ${redactSecret(res.error, [cfToken, cfAccountId])}`);
+        const safeErr = redactSecret(res.error, [cfToken, cfAccountId]);
+        warnings.push(`${key}: ${safeErr}`);
+        const shortNote = /^Flux\b/i.test(safeErr) ? safeErr : `Flux ${safeErr}`;
+        pushUniqueNote(shortNote);
       }
     }
   }
@@ -493,16 +513,21 @@ export async function buildAutoMediaPack(
       pack.videoSource = 'pixabay';
       pack.videoAttribution = videoRes.attribution || 'Video via Pixabay';
     } else if (videoRes.error) {
-      warnings.push(`video: ${redactSecret(videoRes.error, [pixabayKey])}`);
+      const safeErr = redactSecret(videoRes.error, [pixabayKey]);
+      warnings.push(`video: ${safeErr}`);
+      const shortNote = /^Pixabay\b/i.test(safeErr) ? safeErr : `Pixabay ${safeErr}`;
+      pushUniqueNote(shortNote);
     }
   }
 
+  pack.summary = formatAutoMediaSummary(pack);
   return pack;
 }
 
 /**
  * Formats a concise human-readable summary of an AutoMediaPack for CLI output
- * and Creative Director prompt context (e.g. "3 Flux AI Images + 1 Pixabay HD Video").
+ * and Creative Director prompt context (e.g. "3 Flux AI Images + 1 Pixabay HD Video",
+ * or diagnostic failure note like "Procedural SVG & 3D Studio (Flux HTTP 400)").
  */
 export function formatAutoMediaSummary(pack: AutoMediaPack | null | undefined): string {
   if (!pack) return 'Procedural SVG & 3D Studio (offline)';
@@ -524,8 +549,17 @@ export function formatAutoMediaSummary(pack: AutoMediaPack | null | undefined): 
         : '1 Custom Hero Video',
     );
   }
-  return parts.length > 0
-    ? parts.join(' + ')
-    : 'Procedural SVG & 3D Studio (offline / --no-media)';
+  const diagNotes = Array.isArray(pack.notes)
+    ? pack.notes.map((n) => String(n || '').trim()).filter(Boolean)
+    : [];
+  if (parts.length > 0) {
+    return diagNotes.length > 0
+      ? `${parts.join(' + ')} (${diagNotes.join('; ')})`
+      : parts.join(' + ');
+  }
+  if (diagNotes.length > 0) {
+    return `Procedural SVG & 3D Studio (${diagNotes.join('; ')})`;
+  }
+  return 'Procedural SVG & 3D Studio (offline / --no-media)';
 }
 

@@ -17958,7 +17958,12 @@ test('166. Part 17 Auto Media Engine (Cloudflare Flux AI Images + Pixabay HD Vid
   assert.equal(singleFlux.ok, true);
   assert.ok(singleFlux.dataUri && singleFlux.dataUri.startsWith('data:image/png;base64,'));
   assert.equal(fluxCalls[0].auth, `Bearer ${fakeCfToken}`);
-  assert.equal(fluxCalls[0].body.num_steps, 4);
+  assert.deepEqual(Object.keys(fluxCalls[0].body).sort(), ['prompt', 'steps']);
+  assert.equal(fluxCalls[0].body.prompt, 'luxury brass lantern dining table');
+  assert.equal(fluxCalls[0].body.steps, 4);
+  assert.equal('num_steps' in fluxCalls[0].body, false, 'Must NEVER send num_steps to Cloudflare flux-1-schnell');
+  assert.equal('width' in fluxCalls[0].body, false, 'Must NEVER send width to Cloudflare flux-1-schnell');
+  assert.equal('height' in fluxCalls[0].body, false, 'Must NEVER send height to Cloudflare flux-1-schnell');
 
   const singleVideo = await fetchPixabayNicheVideo({
     query: 'luxury fine dining candle light',
@@ -17967,6 +17972,35 @@ test('166. Part 17 Auto Media Engine (Cloudflare Flux AI Images + Pixabay HD Vid
   });
   assert.equal(singleVideo.ok, true);
   assert.equal(singleVideo.videoUrl, mockVideoUrl);
+
+  // 1b. Non-OK Flux/Pixabay HTTP errors must surface diagnostic notes & summary (never misleading offline / --no-media)
+  const diagPick = selectNicheStyleVariant({ company: 'Hotel Royal Maratha', niche: 'Restaurant' });
+  const errorPack = await buildAutoMediaPack({
+    brief: { company: 'Hotel Royal Maratha', niche: 'Restaurant' },
+    playbook: diagPick.playbook,
+    variant: diagPick.variant,
+    env: {
+      CORPOS_CF_ACCOUNT_ID: fakeAccountId,
+      CORPOS_CF_TOKEN: fakeCfToken,
+      CORPOS_PIXABAY_KEY: fakePixabayKey,
+    },
+    fetchImpl: async (url) => {
+      const u = String(url);
+      if (u.includes(CLOUDFLARE_FLUX_MODEL)) {
+        return new Response(JSON.stringify({ success: false, errors: [{ message: 'Bad schema' }] }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('Rate limited', { status: 429 });
+    },
+  });
+  assert.equal(errorPack.generatedImageCount, 0);
+  assert.ok(errorPack.notes.includes('Flux HTTP 400'), `Expected Flux HTTP 400 in notes: ${errorPack.notes.join(', ')}`);
+  assert.ok(errorPack.notes.includes('Pixabay HTTP 429'), `Expected Pixabay HTTP 429 in notes: ${errorPack.notes.join(', ')}`);
+  assert.match(errorPack.summary, /Flux HTTP 400/);
+  assert.match(errorPack.summary, /Pixabay HTTP 429/);
+  assert.doesNotMatch(errorPack.summary, /offline \/ --no-media/i);
 
   // 2. Full end-to-end Pro build with Auto Media Pack -> embeds Flux cover/feature/ambiance + Pixabay video
   fluxCalls.length = 0;
