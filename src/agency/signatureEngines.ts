@@ -293,16 +293,39 @@ export function selectSignatureEngineForBrief(
   );
 }
 
+function isLightHexBg(hex?: string): boolean {
+  const m = String(hex || '').trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return false;
+  const r = parseInt(m[1].slice(0, 2), 16);
+  const g = parseInt(m[1].slice(2, 4), 16);
+  const b = parseInt(m[1].slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 >= 0.72;
+}
+
 function resolvePaletteVars(designDna?: Partial<DesignDnaStyle> | Record<string, any> | null) {
   const p = (designDna && (designDna as any).palette) || {};
+  const bg = p.bg || '#0B1020';
+  const isLight = (designDna as any)?.themeMode === 'light' || isLightHexBg(bg);
+  const rawMuted = String(p.muted || '').trim();
+  const lowerMuted = rawMuted.toLowerCase();
+  const muted =
+    lowerMuted === '#57534e' ||
+    (isLight &&
+      (!rawMuted ||
+        lowerMuted === '#94a3b8' ||
+        lowerMuted === '#64748b' ||
+        lowerMuted === '#78716c' ||
+        lowerMuted === '#475569'))
+      ? '#3F3A36'
+      : rawMuted || (isLight ? '#3F3A36' : '#94A3B8');
   return {
-    bg: p.bg || '#0B1020',
+    bg,
     surface: p.surface || '#131A2E',
     accent: p.accent || '#0EA5E9',
     text: p.ink || p.text || '#F8FAFC',
-    muted: p.muted || '#94A3B8',
+    muted,
     glow: p.accentGlow || 'rgba(14, 165, 233, 0.28)',
-    isLight: (designDna as any)?.themeMode === 'light',
+    isLight,
     displayFont: (designDna as any)?.displayFont || 'Fraunces',
     bodyFont: (designDna as any)?.bodyFont || 'Plus Jakarta Sans',
     dnaId: (designDna as any)?.id || 'STUDIO_PRO',
