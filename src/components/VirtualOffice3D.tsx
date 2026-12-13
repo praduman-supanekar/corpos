@@ -29,6 +29,7 @@ import {
   VedIncomingCallOverlay,
   type IncomingVedCallEvent,
 } from './office3d/VedIncomingCallOverlay.tsx';
+import type { VedIncomingGreetingHandoff } from './office3d/vedSpeechFallback.ts';
 import {
   buildDesk3DLayout,
   deriveScrumState3D,
@@ -187,6 +188,8 @@ export function VirtualOffice3D({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [delegatedAgentId, setDelegatedAgentId] = useState<string | null>(null);
   const [vedLiveListenSignal, setVedLiveListenSignal] = useState(0);
+  const [vedIncomingHandoff, setVedIncomingHandoff] =
+    useState<VedIncomingGreetingHandoff | null>(null);
   const delegatedAgentIdRef = useRef<string | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -1678,6 +1681,7 @@ export function VirtualOffice3D({
           kernelConfig={kernelConfig}
           fullScreen={fullScreen}
           liveListenSignal={vedLiveListenSignal}
+          incomingHandoff={vedIncomingHandoff}
           onDelegatedAgentChange={setDelegatedAgentId}
           onRingTest={onTriggerVedRingTest}
           onFocusAgent={(agentId) => {
@@ -1686,14 +1690,18 @@ export function VirtualOffice3D({
           }}
         />
 
-        {/* Ved Proactive Incoming Call Overlay (zero backdrop-blur over WebGL) */}
+        {/* Ved Proactive Incoming Call Overlay */}
         <VedIncomingCallOverlay
           incomingCall={incomingVedCall ?? null}
           kernelConfig={kernelConfig}
           onDismiss={() => onDismissIncomingVedCall?.()}
-          onAcceptedStartListening={() =>
-            setVedLiveListenSignal((seq) => seq + 1)
-          }
+          onAcceptedStartListening={(handoff) => {
+            if (handoff) {
+              setVedIncomingHandoff(handoff);
+            } else {
+              setVedLiveListenSignal((seq) => seq + 1);
+            }
+          }}
         />
       </div>
 

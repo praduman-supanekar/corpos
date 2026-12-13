@@ -121,13 +121,20 @@ import {
   detectVedSpokenLanguage,
   enforceMaleVedVoice,
   generateEdgeTtsSecMsGec,
+  pcm24kToWavBuffer,
+  resolveGeminiTtsVoice,
+  resolveSarvamSpeaker,
   resolveVedVoiceName,
   synthesizeVedSpeech,
   VED_DEFAULT_VOICES,
+  VED_GEMINI_DEFAULT_VOICE,
+  VED_SARVAM_DEFAULT_SPEAKER,
 } from '../src/agency/vedVoice.ts';
 import {
   selectMaleSpeechSynthesisVoice,
-  VED_MALE_FALLBACK_PITCH,
+  speakWithMaleBrowserFallback,
+  VED_AUDIO_UNAVAILABLE_STATUS,
+  VED_BROWSER_SPEECH_FALLBACK_DISABLED,
 } from '../src/components/office3d/vedSpeechFallback.ts';
 import {
   buildNightlyScheduleTelegramCard,
@@ -21603,17 +21610,14 @@ test('190. Part 24: 5-Specialist Web Studio Squad (<= 4 LLM Calls, 95+ Zoya QA) 
     'Meera Copywriter must strip banned AI-slop clichés',
   );
 
-  // 3. Verify PWA manifest & Samsung One UI VedIncomingCallOverlay tactile >=48px button contract
+  // 3. Verify PWA manifest & Part 27 calm obsidian VedIncomingCallOverlay tactile >=48px button contract
   const overlaySrc = fs.readFileSync(
     path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
     'utf8',
   );
-  assert.match(overlaySrc, /#0B101B/);
-  assert.match(overlaySrc, /#131E2E/);
-  assert.match(overlaySrc, /#080B12/);
+  assert.match(overlaySrc, /#06080c/i);
   assert.match(overlaySrc, /#2ECC71/);
   assert.match(overlaySrc, /#E74C3C/);
-  assert.match(overlaySrc, /Quick Reply \/ Busy/);
   assert.match(overlaySrc, /min-h-\[48px\]/);
 
   const manifestRaw = JSON.parse(
@@ -21852,7 +21856,7 @@ test('192. Part 24B: Local Server POST /api/ved/call/end (Bearer Auth, Decision 
       storage.readAuditLogFromDisk().some((entry) => entry.eventType === 'VED_CALL_ENDED'),
     );
 
-    // Static contract checks for Samsung One UI Active Call + Incoming Call + /ved-call route + .env.example
+    // Static contract checks for Minimal Obsidian Incoming Call + /ved-call route + .env.example
     const overlaySrc = fs.readFileSync(
       path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
       'utf8',
@@ -21860,20 +21864,8 @@ test('192. Part 24B: Local Server POST /api/ved/call/end (Bearer Auth, Decision 
     assert.match(overlaySrc, /Incoming call…/);
     assert.match(overlaySrc, /Chief of Staff/);
     assert.match(overlaySrc, /· CorpOS/);
-    assert.match(overlaySrc, /onPointerDown/);
-    assert.match(overlaySrc, /onPointerMove/);
-    assert.match(overlaySrc, /onPointerUp/);
-    assert.match(overlaySrc, /Busy right now — keep pending/);
-    assert.match(overlaySrc, /In college — call me in 1 hour/);
-    assert.match(overlaySrc, /Call me at 7:30 PM/);
-    assert.match(overlaySrc, /backdrop-blur-\[16px\]/);
-    assert.match(overlaySrc, /grid-cols-3/);
-    assert.match(overlaySrc, />Mute</);
-    assert.match(overlaySrc, />Transcript</);
-    assert.match(overlaySrc, />Speaker</);
-    assert.match(overlaySrc, />Approve ✓</);
-    assert.match(overlaySrc, />Pending ⏸</);
-    assert.match(overlaySrc, />Reject ✕</);
+    assert.match(overlaySrc, /\/api\/ved\/call\/accept/);
+    assert.match(overlaySrc, /\/api\/ved\/call\/busy/);
     assert.match(overlaySrc, /\/api\/ved\/call\/end/);
 
     const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
@@ -22114,8 +22106,9 @@ test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zer
   assert.match(capturedUrl, /Sec-MS-GEC=[A-F0-9]{64}/);
   assert.match(capturedUrl, /Sec-MS-GEC-Version=1-/);
 
-  // 2. Strict male-only browser SpeechSynthesis voice selector + pitch 0.78
-  assert.equal(VED_MALE_FALLBACK_PITCH, 0.78);
+  // 2. Strict male-only browser SpeechSynthesis voice selector + Part 27 disabled robotic fallback
+  assert.equal(VED_BROWSER_SPEECH_FALLBACK_DISABLED, true);
+  assert.equal(VED_AUDIO_UNAVAILABLE_STATUS, 'ऑडिओ लोड झाला नाही — खाली उत्तर वाचा');
   const mockBrowserVoices = [
     { name: 'Microsoft Aarohi Online (Natural) - Marathi (India)', lang: 'mr-IN' },
     { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN' },
@@ -22149,7 +22142,7 @@ test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zer
     null,
   );
 
-  // 3. VedVoiceOrb.tsx contract: zero fake fallback transcript, offline banner, male fallback & Ring Test button
+  // 3. VedVoiceOrb.tsx contract: zero fake fallback transcript, offline banner, shared WAV audio & Ring Test button
   const orbSrc = fs.readFileSync(
     path.resolve('src/components/office3d/VedVoiceOrb.tsx'),
     'utf8',
@@ -22157,7 +22150,7 @@ test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zer
   assert.doesNotMatch(orbSrc, /liveCaption\.trim\(\)\s*\|\|\s*'आज काय झालं\?'/);
   assert.doesNotMatch(orbSrc, /runBrowserSandboxVed/);
   assert.match(orbSrc, /Server offline — start node cli\.mjs serve/);
-  assert.match(orbSrc, /speakWithMaleBrowserFallback/);
+  assert.match(orbSrc, /playVedServerAudio/);
   assert.match(orbSrc, /📞 Ring Test/);
   assert.match(orbSrc, /ved-ring-test-btn/);
 
@@ -22166,12 +22159,293 @@ test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zer
     path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
     'utf8',
   );
-  assert.match(overlaySrc, /speakWithMaleBrowserFallback/);
+  assert.match(overlaySrc, /playVedServerAudio/);
+  assert.match(overlaySrc, /unlockSharedVedAudio/);
 
   const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
   assert.match(appSrc, /ved_call/);
   assert.match(appSrc, /#ved-call/);
   assert.match(appSrc, /triggerVedRingTest/);
 });
+
+test('196. Part 27 — Tier 1 Sarvam AI bulbul:v3 (shubh, mr-IN) returns audio/wav over /api/ved/voice and leaks ZERO CORPOS_SARVAM_KEY', async () => {
+  const { dir, dbPath } = makeTempDbPath('t196-sarvam-tts');
+  const storage = new SqliteStorageAdapter(dbPath);
+  let serverInstance = null;
+  const fakeSarvamSecret = 'sarvam_live_secret_9876543210_never_leak';
+  const fakeWav = pcm24kToWavBuffer(Buffer.alloc(96, 0x11));
+  const capturedCalls = [];
+
+  const mockFetch = async (url, init = {}) => {
+    const urlStr = String(url);
+    capturedCalls.push({
+      url: urlStr,
+      headers: init.headers || {},
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : init.body,
+    });
+    if (urlStr === 'https://api.sarvam.ai/text-to-speech') {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          request_id: 'req-sarvam-t196',
+          audios: [fakeWav.toString('base64')],
+        }),
+      };
+    }
+    throw new Error(`Unexpected fetch URL in hermetic test: ${urlStr}`);
+  };
+
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+    const ownerToken = 'corpos-owner-t196-token';
+
+    // Male-only speaker validation rejects female names
+    assert.equal(resolveSarvamSpeaker({ CORPOS_SARVAM_SPEAKER: 'priya' }), VED_SARVAM_DEFAULT_SPEAKER);
+    assert.equal(resolveSarvamSpeaker({ CORPOS_SARVAM_SPEAKER: 'aditya' }), 'aditya');
+
+    // Direct unit check on synthesizeVedSpeech with CORPOS_SARVAM_KEY
+    const directRes = await synthesizeVedSpeech({
+      text: 'नमस्कार साहेब, आजचे नवीन लीड्स तयार आहेत.',
+      language: 'mr-IN',
+      env: { CORPOS_SARVAM_KEY: fakeSarvamSecret },
+      fetchImpl: mockFetch,
+    });
+    assert.equal(directRes.ok, true);
+    assert.equal(directRes.provider, 'sarvam');
+    assert.equal(directRes.mimeType, 'audio/wav');
+    assert.equal(directRes.audioMime, 'audio/wav');
+    assert.equal(directRes.voiceName, 'shubh');
+    assert.equal(directRes.voiceUsed, 'shubh');
+    assert.equal(directRes.fallbackToBrowserTts, false);
+    assert.equal(directRes.audioBase64, fakeWav.toString('base64'));
+
+    assert.equal(capturedCalls.length, 1);
+    assert.equal(capturedCalls[0].url, 'https://api.sarvam.ai/text-to-speech');
+    assert.equal(capturedCalls[0].headers['api-subscription-key'], fakeSarvamSecret);
+    assert.equal(capturedCalls[0].body.model, 'bulbul:v3');
+    assert.equal(capturedCalls[0].body.speaker, 'shubh');
+    assert.equal(capturedCalls[0].body.language_code, 'mr-IN');
+
+    // Full /api/ved/voice HTTP integration check + zero secret leakage
+    serverInstance = createLocalControlServer({
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken,
+      storage,
+      orchestrator: orch,
+      meetings,
+      vedOptions: {
+        env: {
+          CORPOS_OWNER_TOKEN: ownerToken,
+          CORPOS_SARVAM_KEY: fakeSarvamSecret,
+        },
+        fetchImpl: mockFetch,
+      },
+    });
+    const bound = await serverInstance.start();
+    const voiceResp = await fetch(`http://${bound.host}:${bound.port}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+      },
+      body: JSON.stringify({
+        text: `आज काय झालं? ${fakeSarvamSecret}`,
+        sessionId: 't196-sarvam-session',
+      }),
+    });
+    assert.equal(voiceResp.status, 200);
+    const voiceText = await voiceResp.text();
+    assert.equal(voiceText.includes(fakeSarvamSecret), false, 'CORPOS_SARVAM_KEY must NEVER appear in API response');
+
+    const voiceJson = JSON.parse(voiceText);
+    assert.equal(voiceJson.ok, true);
+    assert.equal(voiceJson.provider, 'sarvam');
+    assert.equal(voiceJson.mimeType, 'audio/wav');
+    assert.equal(voiceJson.voiceName, 'shubh');
+    assert.equal(voiceJson.audioBase64, fakeWav.toString('base64'));
+
+    // Verify SQLite audit log & raw DB contain zero Sarvam key leakage
+    const auditDump = JSON.stringify(storage.readAuditLogFromDisk());
+    assert.equal(auditDump.includes(fakeSarvamSecret), false, 'CORPOS_SARVAM_KEY must NEVER appear in audit logs');
+  } finally {
+    if (serverInstance) await serverInstance.stop();
+    clearVedSession('t196-sarvam-session');
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('197. Part 27 — Tier 2 Gemini Native TTS (gemini-2.5-flash-preview-tts, Orus) builds valid 44-byte 24kHz RIFF/WAVE header & falls back cleanly when Sarvam absent/failing', async () => {
+  const fakeGeminiSecret = 'AIzaSyTestGeminiTtsKey_987654321_NeverLeak';
+  const rawPcm = Buffer.alloc(160);
+  for (let i = 0; i < 80; i += 1) {
+    rawPcm.writeInt16LE(Math.round(Math.sin(i * 0.25) * 12000), i * 2);
+  }
+
+  // 1. Direct pcm24kToWavBuffer 44-byte RIFF/WAVE header verification
+  const wav = pcm24kToWavBuffer(rawPcm);
+  assert.equal(wav.length, 44 + rawPcm.length);
+  assert.equal(wav.subarray(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(wav.readUInt32LE(4), 36 + rawPcm.length);
+  assert.equal(wav.subarray(8, 12).toString('ascii'), 'WAVE');
+  assert.equal(wav.subarray(12, 16).toString('ascii'), 'fmt ');
+  assert.equal(wav.readUInt32LE(16), 16);
+  assert.equal(wav.readUInt16LE(20), 1); // PCM
+  assert.equal(wav.readUInt16LE(22), 1); // Mono
+  assert.equal(wav.readUInt32LE(24), 24000); // 24kHz sample rate
+  assert.equal(wav.readUInt32LE(28), 48000); // ByteRate = 24000 * 1 * 2
+  assert.equal(wav.readUInt16LE(32), 2); // BlockAlign
+  assert.equal(wav.readUInt16LE(34), 16); // BitsPerSample
+  assert.equal(wav.subarray(36, 40).toString('ascii'), 'data');
+  assert.equal(wav.readUInt32LE(40), rawPcm.length);
+  assert.equal(wav.subarray(44).equals(rawPcm), true);
+
+  // 2. Male-only Gemini voice enforcement rejects female voices (Kore, Aoede, Leda)
+  assert.equal(resolveGeminiTtsVoice({ CORPOS_GEMINI_TTS_VOICE: 'Kore' }), VED_GEMINI_DEFAULT_VOICE);
+  assert.equal(resolveGeminiTtsVoice({ CORPOS_GEMINI_TTS_VOICE: 'Aoede' }), 'Orus');
+  assert.equal(resolveGeminiTtsVoice({ CORPOS_GEMINI_TTS_VOICE: 'Charon' }), 'Charon');
+
+  // 3. Automatic Tier 2 activation when CORPOS_SARVAM_KEY is absent
+  const requests = [];
+  const geminiMockFetch = async (url, init = {}) => {
+    const urlStr = String(url);
+    requests.push({
+      url: urlStr,
+      headers: init.headers || {},
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : init.body,
+    });
+    if (urlStr.includes('api.sarvam.ai')) {
+      return { ok: false, status: 503, json: async () => ({ error: 'sarvam_down' }) };
+    }
+    if (urlStr.includes('gemini-2.5-flash-preview-tts:generateContent')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: 'audio/L16;codec=pcm;rate=24000',
+                      data: rawPcm.toString('base64'),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+      };
+    }
+    throw new Error(`Unexpected URL: ${urlStr}`);
+  };
+
+  const geminiOnlyRes = await synthesizeVedSpeech({
+    text: 'साहेब, आजचे सर्व क्लायंट अपडेट्स तयार आहेत.',
+    language: 'mr-IN',
+    env: { CORPOS_GEMINI_KEY: fakeGeminiSecret },
+    fetchImpl: geminiMockFetch,
+  });
+  assert.equal(geminiOnlyRes.ok, true);
+  assert.equal(geminiOnlyRes.provider, 'gemini-tts');
+  assert.equal(geminiOnlyRes.mimeType, 'audio/wav');
+  assert.equal(geminiOnlyRes.audioMime, 'audio/wav');
+  assert.equal(geminiOnlyRes.voiceName, 'Orus');
+  assert.equal(geminiOnlyRes.voiceUsed, 'Orus');
+  assert.equal(geminiOnlyRes.fallbackToBrowserTts, false);
+
+  const decodedWav = Buffer.from(geminiOnlyRes.audioBase64, 'base64');
+  assert.equal(decodedWav.subarray(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(decodedWav.subarray(8, 12).toString('ascii'), 'WAVE');
+  assert.equal(decodedWav.readUInt32LE(24), 24000);
+
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].headers['x-goog-api-key'], fakeGeminiSecret);
+  assert.equal(
+    requests[0].body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,
+    'Orus',
+  );
+
+  // 4. Automatic waterfall from failing Tier 1 Sarvam -> Tier 2 Gemini Native TTS
+  const waterfallRes = await synthesizeVedSpeech({
+    text: 'Waterfall fallback check.',
+    language: 'en-IN',
+    env: {
+      CORPOS_SARVAM_KEY: 'sarvam_failing_key_123456',
+      CORPOS_GEMINI_KEY: fakeGeminiSecret,
+    },
+    fetchImpl: geminiMockFetch,
+  });
+  assert.equal(waterfallRes.ok, true);
+  assert.equal(waterfallRes.provider, 'gemini-tts');
+  assert.equal(waterfallRes.voiceName, 'Orus');
+
+  // 5. Network failure error scrubbing never leaks CORPOS_GEMINI_KEY
+  const errorRes = await synthesizeVedSpeech({
+    text: 'Error scrubbing test',
+    language: 'en-IN',
+    env: { CORPOS_GEMINI_KEY: fakeGeminiSecret },
+    fetchImpl: async () => {
+      throw new Error(`network fail with ${fakeGeminiSecret}`);
+    },
+  });
+  assert.equal(errorRes.ok, false);
+  assert.equal(errorRes.fallbackToBrowserTts, false);
+  assert.equal(String(errorRes.error || '').includes(fakeGeminiSecret), false);
+});
+
+test('198. Part 27 — Minimal Full-Screen Gemini-Live Voice UI, Zero Robotic Browser TTS & Env Contract', () => {
+  // 1. speakWithMaleBrowserFallback is a silent no-op (never invokes robotic speechSynthesis.speak)
+  let completed = false;
+  const spoke = speakWithMaleBrowserFallback('Test', 'mr-IN', () => {
+    completed = true;
+  });
+  assert.equal(spoke, false);
+  assert.equal(completed, true);
+
+  const fallbackSrc = fs.readFileSync(
+    path.resolve('src/components/office3d/vedSpeechFallback.ts'),
+    'utf8',
+  );
+  assert.doesNotMatch(fallbackSrc, /speechSynthesis\.speak\(/);
+  assert.doesNotMatch(fallbackSrc, /0\.78/);
+  assert.match(fallbackSrc, /ऑडिओ लोड झाला नाही — खाली उत्तर वाचा/);
+  assert.match(fallbackSrc, /unlockSharedVedAudio/);
+  assert.match(fallbackSrc, /playVedServerAudio/);
+
+  // 2. VedVoiceOrb.tsx — Full-screen #06080c Gemini-Live canvas, zero backdrop-blur, AnalyserNode, 3-button dock
+  const orbSrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedVoiceOrb.tsx'),
+    'utf8',
+  );
+  assert.match(orbSrc, /#06080c/i);
+  assert.match(orbSrc, /fixed inset-0 z-50/);
+  assert.match(orbSrc, /AnalyserNode|createAnalyser/);
+  assert.match(orbSrc, /cubic-bezier\(0\.23,\s*1,\s*0\.32,\s*1\)/);
+  assert.doesNotMatch(orbSrc, /backdrop-blur|backdropFilter/);
+  assert.doesNotMatch(orbSrc, /speechSynthesis\.speak\(/);
+
+  // 3. VedIncomingCallOverlay.tsx — Matching obsidian #06080c with ONLY Answer (#2ECC71) & Decline (#E74C3C)
+  const overlaySrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
+    'utf8',
+  );
+  assert.match(overlaySrc, /#06080c/i);
+  assert.match(overlaySrc, /#2ECC71/);
+  assert.match(overlaySrc, /#E74C3C/);
+  assert.doesNotMatch(overlaySrc, /speechSynthesis\.speak\(/);
+
+  // 4. .env.example includes CORPOS_SARVAM_KEY= while preserving CORPOS_VED_VOICE=mr-IN-ManoharNeural
+  const envExample = fs.readFileSync(path.resolve('.env.example'), 'utf8');
+  assert.match(envExample, /^CORPOS_SARVAM_KEY=/m);
+  assert.match(envExample, /^CORPOS_VED_VOICE=mr-IN-ManoharNeural/m);
+});
+
 
 
