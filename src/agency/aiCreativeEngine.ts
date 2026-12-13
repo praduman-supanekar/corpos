@@ -25,6 +25,13 @@ import {
   type CreativeBlueprint2027,
 } from './creativeMatrix2027.ts';
 import { selectDesignDna, type DesignDnaStyle } from './designDnaCatalog.ts';
+import {
+  buildSignatureEngineBundle,
+  injectSignatureEngineIntoHtml,
+  selectSignatureEngineForBrief,
+  type SignatureEngineId,
+  type SignatureEngineSpec,
+} from './signatureEngines.ts';
 
 export type AiCreativeProviderId =
   | 'gemini'
@@ -897,3 +904,981 @@ export async function generateAiCreativeHtml(
     attempts,
   };
 }
+
+// ============================================================================
+// CorpOS v4.19.0 — Part 15: Pro 3D/2.5D Signature Web Studio + gemini-4-hydrogen
+// Ladder + Zoya 95/100 Strict Visual Craft Gate + Bounded Auto-Retry (Max 3)
+// ============================================================================
+
+export interface ProModelLadderStep {
+  provider: 'gemini' | 'openrouter' | 'groq';
+  model: string;
+  maxOutputTokens: number;
+  timeoutMs: number;
+}
+
+export const PRO_CREATIVE_MODEL_LADDER: readonly ProModelLadderStep[] = Object.freeze([
+  {
+    provider: 'gemini',
+    model: 'gemini-4-hydrogen',
+    maxOutputTokens: 16384,
+    timeoutMs: 75_000,
+  },
+  {
+    provider: 'gemini',
+    model: 'gemini-3.8-flash',
+    maxOutputTokens: 16384,
+    timeoutMs: 65_000,
+  },
+  {
+    provider: 'gemini',
+    model: 'gemini-3.5-flash-lite',
+    maxOutputTokens: 16384,
+    timeoutMs: 60_000,
+  },
+  {
+    provider: 'openrouter',
+    model: 'openrouter/free',
+    maxOutputTokens: 8192,
+    timeoutMs: 60_000,
+  },
+  {
+    provider: 'groq',
+    model: DEFAULT_PROVIDER_MODELS.groq_free,
+    maxOutputTokens: 8192,
+    timeoutMs: 60_000,
+  },
+]);
+
+export const PRO_VISUAL_CRAFT_PASS_BAR = 95;
+
+export interface ProVisualCraftBreakdown {
+  structuralSecurity: number; // max 35
+  signatureEngine: number; // max 30
+  editorialFidelity: number; // max 20
+  conversionMobile: number; // max 15
+}
+
+export interface ProVisualCraftAudit {
+  score: number;
+  passed: boolean;
+  defects: string[];
+  breakdown: ProVisualCraftBreakdown;
+}
+
+export interface ProAiCreativeWebsiteOptions {
+  company: string;
+  niche: string;
+  city?: string | null;
+  owner?: string | null;
+  qual?: string | null;
+  whatsapp?: string | null;
+  services?: string[];
+  styleOverride?: string | null;
+  scrollOverride?: string | null;
+  geometryOverride?: string | null;
+  module25DOverride?: string | null;
+  effect?: SignatureEngineId | string | null;
+  dna?: DesignDnaStyle | Record<string, any> | null;
+  blueprint?: CreativeBlueprint2027 | null;
+  customRequirements?: string[];
+  maxRetries?: number; // default 3, clamped 1..3
+  strictProQuality?: boolean; // default true (zero low-quality fallback)
+  noAi?: boolean; // explicit offline preview flag -> OFFLINE_SIGNATURE_ENGINE
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  aiGenerator?: (
+    prompt: string,
+    meta: {
+      provider: string;
+      model: string;
+      attempt: number;
+      critiqueDefects: string[];
+    },
+  ) => Promise<string>;
+}
+
+export interface ProAiCreativeWebsiteResult {
+  ok: boolean;
+  status: 'PASSED_PRO_BAR' | 'OFFLINE_SIGNATURE_ENGINE' | 'BUILD_REJECTED_BELOW_PRO_BAR';
+  creativeEngine: 'LIVE_AI' | 'OFFLINE_SIGNATURE_ENGINE' | 'REJECTED';
+  provider: 'gemini' | 'openrouter' | 'groq' | null;
+  model: string | null;
+  signatureEngine: SignatureEngineId;
+  signatureEngineLabel: string;
+  attemptsUsed: number;
+  maxRetries: number;
+  zoyaScore: number;
+  bestScore: number;
+  audit?: ProVisualCraftAudit;
+  defects: string[];
+  providerErrors: string[];
+  designDna: DesignDnaStyle | Record<string, any>;
+  creativeBlueprint: CreativeBlueprint2027;
+  html: string | null;
+}
+
+/**
+ * Strips injected Signature Engine sections/styles/scripts so Zoya can audit
+ * the LLM-authored page shell independently of injected engine assets.
+ */
+function stripInjectedSignatureSections(html: string): string {
+  return String(html || '')
+    .replace(
+      /<style\b[^>]*data-signature-engine-css=[^>]*>[\s\S]*?<\/style>/gi,
+      '',
+    )
+    .replace(
+      /<section\b[^>]*id=["']corpos-signature-stage["'][^>]*>[\s\S]*?<\/section>/gi,
+      '',
+    )
+    .replace(
+      /<script\b[^>]*data-signature-engine-js=[^>]*>[\s\S]*?<\/script>/gi,
+      '',
+    );
+}
+
+/**
+ * Zoya 95/100 Strict Pro Visual Craft Audit (`auditProVisualCraft`):
+ *  - Structural & Security Checks (35 pts)
+ *  - Signature 3D/2.5D Engine Verification (30 pts)
+ *  - Editorial Craft & Brand Fidelity (20 pts)
+ *  - Conversion & Mobile Polish (15 pts)
+ * Passing bar for `studio build-ai`: `score >= 95`.
+ */
+export function auditProVisualCraft(
+  html: string,
+  brief: {
+    company: string;
+    niche: string;
+    city?: string | null;
+    services?: string[];
+  },
+  secretValuesToBlock: string[] = [],
+): ProVisualCraftAudit {
+  const full = String(html || '');
+  const shell = stripInjectedSignatureSections(full);
+  const defects: string[] = [];
+
+  // 1. Structural & Security Checks (35 pts)
+  let structuralSecurity = 0;
+
+  const hasValidEnvelope =
+    /^<!doctype\s+html\b/i.test(full.trim()) && /<\/html>\s*$/i.test(full.trim());
+  if (hasValidEnvelope) {
+    structuralSecurity += 10;
+  } else {
+    defects.push('MISSING_VALID_HTML5_ENVELOPE');
+  }
+
+  const hasViewport = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.test(full);
+  if (hasViewport) {
+    structuralSecurity += 7;
+  } else {
+    defects.push('MISSING_VIEWPORT_META');
+  }
+
+  const htmlNoScripts = full.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+  const hasJsUri = /javascript:/i.test(htmlNoScripts);
+  const hasDangerousSink =
+    /\beval\s*\(/i.test(full) ||
+    /\bdocument\.write\s*\(/i.test(full) ||
+    /<script\b[^>]*>\s*(?:alert|prompt|confirm)\s*\(/i.test(full) ||
+    /\sonerror\s*=/i.test(htmlNoScripts) ||
+    /CORPOS_[A-Z0-9_]*KEY/i.test(full);
+  const hasLeakedRawSecret = secretValuesToBlock.some(
+    (s) => s && s.length >= 8 && full.includes(s),
+  );
+  const secretScan = scanForSecrets(full);
+  if (!hasJsUri && !hasDangerousSink && !hasLeakedRawSecret && secretScan.clean) {
+    structuralSecurity += 10;
+  } else {
+    defects.push('SECURITY_XSS_OR_SECRET_VIOLATION');
+  }
+
+  const openScripts = (full.match(/<script\b/gi) || []).length;
+  const closeScripts = (full.match(/<\/script>/gi) || []).length;
+  const openStyles = (full.match(/<style\b/gi) || []).length;
+  const closeStyles = (full.match(/<\/style>/gi) || []).length;
+  let scriptsCompile = openScripts === closeScripts && openStyles === closeStyles;
+  if (scriptsCompile) {
+    const inlineScripts = [
+      ...full.matchAll(/<script(?![^>]*application\/ld\+json)(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi),
+    ];
+    for (const m of inlineScripts) {
+      const code = (m[1] || '').trim();
+      if (!code) continue;
+      try {
+        // eslint-disable-next-line no-new-func
+        new Function(code);
+      } catch {
+        scriptsCompile = false;
+        break;
+      }
+    }
+  }
+  if (scriptsCompile) {
+    structuralSecurity += 8;
+  } else {
+    defects.push('UNBALANCED_OR_BROKEN_SCRIPT_STYLE');
+  }
+
+  // 2. Signature 3D/2.5D Engine Verification (30 pts)
+  let signatureEngine = 0;
+  const hasSignatureMount = /data-signature-engine=["'][A-Z0-9_]+["']/i.test(full);
+  if (hasSignatureMount) {
+    signatureEngine += 10;
+  } else {
+    defects.push('MISSING_SIGNATURE_ENGINE_MOUNT');
+  }
+
+  const hasGpuPrimitives =
+    /preserve-3d|clip-path\s*:|position\s*:\s*sticky|<polygon\b|scroll-snap-type|translate3d\(/i.test(
+      full,
+    );
+  if (hasGpuPrimitives) {
+    signatureEngine += 10;
+  } else {
+    defects.push('MISSING_GPU_3D_OR_SCROLL_PRIMITIVES');
+  }
+
+  const hasInteractiveListeners = /addEventListener\s*\(/i.test(full);
+  if (hasInteractiveListeners) {
+    signatureEngine += 6;
+  } else {
+    defects.push('MISSING_INTERACTIVE_JS_LISTENERS');
+  }
+
+  const hasLazyPlaceholderBox =
+    /id=["']building-graphic["'][^>]*>\s*(?:<div\b[^>]*>\s*<\/div>\s*)+<\/div>/i.test(
+      shell,
+    ) ||
+    /class=["'][^"']*placeholder-box[^"']*["'][^>]*>\s*(?:<div\b[^>]*>\s*<\/div>\s*)*<\/div>/i.test(
+      shell,
+    );
+  if (!hasLazyPlaceholderBox) {
+    signatureEngine += 4;
+  } else {
+    defects.push('LAZY_STATIC_PLACEHOLDER_BOX_DETECTED');
+  }
+
+  // 3. Editorial Craft & Brand Fidelity (20 pts)
+  let editorialFidelity = 0;
+  const hasBrandCssVars =
+    /--corpos-(?:bg|accent|surface|text)|:root\s*\{[\s\S]*?--[a-z0-9-]+\s*:/i.test(
+      shell,
+    );
+  if (hasBrandCssVars) {
+    editorialFidelity += 5;
+  } else {
+    defects.push('MISSING_BRAND_CSS_VARIABLES');
+  }
+
+  const hasEditorialFonts =
+    /fonts\.googleapis\.com|font-family\s*:/i.test(shell);
+  if (hasEditorialFonts) {
+    editorialFidelity += 5;
+  } else {
+    defects.push('MISSING_EDITORIAL_TYPOGRAPHY');
+  }
+
+  const shellLower = shell.toLowerCase();
+  const companyToken = String(brief.company || '').trim().toLowerCase();
+  const hasCompany = companyToken ? shellLower.includes(companyToken) : true;
+  const cityToken = String(brief.city || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const hasCity = cityToken ? shellLower.includes(cityToken) : true;
+  const reqServices = Array.isArray(brief.services)
+    ? brief.services.filter((s) => String(s || '').trim().length > 0)
+    : [];
+  const matchedServices = reqServices.filter((s) => {
+    const clean = String(s)
+      .replace(/\([^)]*\)/g, '')
+      .replace(/(?:₹|Rs\.?)[0-9,\s/-]+/gi, '')
+      .trim()
+      .toLowerCase();
+    return clean ? shellLower.includes(clean) : true;
+  });
+  const servicesOk =
+    reqServices.length === 0 ||
+    matchedServices.length >= Math.max(1, Math.ceil(reqServices.length * 0.5));
+  if (hasCompany && hasCity && servicesOk) {
+    editorialFidelity += 6;
+  } else {
+    defects.push('MISSING_CLIENT_BRAND_OR_SERVICES');
+  }
+
+  const hasLoremOrFiller =
+    /\blorem\s+ipsum\b|\bdolor\s+sit\s+amet\b|\[INSERT\s+[^\]]+\]|\bTBD\b/i.test(
+      full,
+    );
+  if (!hasLoremOrFiller) {
+    editorialFidelity += 4;
+  } else {
+    defects.push('LOREM_IPSUM_OR_PLACEHOLDER_TEXT_DETECTED');
+  }
+
+  // 4. Conversion & Mobile Polish (15 pts)
+  let conversionMobile = 0;
+  const hasConversionControl =
+    /<form\b/i.test(shell) ||
+    /https:\/\/wa\.me\/\d{10,}/i.test(shell) ||
+    /<(?:button|a)\b[^>]*(?:book|enquir|consult|reserve|order|quote|emi|whatsapp|appointment)[^>]*>/i.test(
+      shell,
+    );
+  if (hasConversionControl) {
+    conversionMobile += 6;
+  } else {
+    defects.push('MISSING_CONVERSION_CTA_OR_BOOKING');
+  }
+
+  const hasGlassDockOrProgress =
+    /sig-glass-dock|sig-scroll-progress|mobile-sticky-bar/i.test(full);
+  if (hasGlassDockOrProgress) {
+    conversionMobile += 4;
+  } else {
+    defects.push('MISSING_GLASS_DOCK_OR_SCROLL_PROGRESS');
+  }
+
+  const hasResponsiveMedia =
+    /@media\s*\([^)]*(?:max-width|min-width)/i.test(shell) ||
+    /\b(?:sm:|md:|lg:)[a-z0-9-]+/i.test(shell);
+  if (hasResponsiveMedia) {
+    conversionMobile += 5;
+  } else {
+    defects.push('MISSING_RESPONSIVE_MEDIA_QUERIES');
+  }
+
+  const score = Math.min(
+    100,
+    Math.max(
+      0,
+      structuralSecurity + signatureEngine + editorialFidelity + conversionMobile,
+    ),
+  );
+
+  return {
+    score,
+    passed: score >= PRO_VISUAL_CRAFT_PASS_BAR,
+    defects,
+    breakdown: {
+      structuralSecurity,
+      signatureEngine,
+      editorialFidelity,
+      conversionMobile,
+    },
+  };
+}
+
+/**
+ * World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director System & Task Prompt.
+ * Injects Zoya's exact `critiqueDefects` on Attempt 2/3 to regenerate from scratch.
+ */
+export function buildProCreativePrompt(
+  options: ProAiCreativeWebsiteOptions,
+  designDna: DesignDnaStyle | Record<string, any>,
+  signatureEngine: SignatureEngineSpec,
+  critiqueDefects: string[] = [],
+): string {
+  const palette = designDna.palette || {
+    bg: '#0B1020',
+    surface: '#131A2E',
+    ink: '#F8FAFC',
+    muted: '#94A3B8',
+    accent: '#0EA5E9',
+  };
+  const servicesList =
+    Array.isArray(options.services) && options.services.length > 0
+      ? options.services.map((s) => `- ${String(s).trim()}`).join('\n')
+      : '- Flagship Consultation (₹1,500)\n- Signature Core Package (₹4,500)\n- Specialist Precision Plan (₹8,900)\n- Priority Executive Care (₹14,900)';
+
+  const critiqueBlock =
+    critiqueDefects.length > 0
+      ? [
+          '',
+          '=== ZOYA QA CRITIQUE (MANDATORY REBUILD FROM SCRATCH) ===',
+          'Your previous attempt scored below the 95/100 Pro Visual Craft Bar and was REJECTED.',
+          'Fix EVERY SINGLE ONE of these exact defects in your fresh HTML5 build:',
+          ...critiqueDefects.map((d, i) => `${i + 1}. ${d}`),
+        ].join('\n')
+      : '';
+
+  return [
+    'You are the World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director & Frontend Architect.',
+    'Output ONLY a single, complete, self-contained HTML5 document starting with `<!DOCTYPE html>` and ALWAYS ending cleanly with `</body></html>`. Zero markdown prose outside the HTML.',
+    '',
+    '=== CLIENT BRIEF (100% TRUTHFUL — ZERO LOREM IPSUM) ===',
+    `Business Name: ${options.company}`,
+    `Industry / Niche: ${options.niche}`,
+    `City / Area: ${options.city || 'Pune, India'}`,
+    `Owner / Lead Specialist: ${options.owner || 'Dedicated Specialist Team'}${options.qual ? ` (${options.qual})` : ''}`,
+    options.whatsapp
+      ? `Verified WhatsApp: ${options.whatsapp} (render crisp https://wa.me/ CTA links)`
+      : 'No WhatsApp phone supplied — render an interactive on-page booking/enquiry <form> and modal instead of fake numbers.',
+    '',
+    'REQUESTED SERVICES (render EVERY service with clear INR ₹ pricing):',
+    servicesList,
+    '',
+    '=== DESIGN DNA & SIGNATURE 3D/2.5D ENGINE MOUNT ===',
+    `Design DNA: ${designDna.id || 'STUDIO_PRO'} (${designDna.inspirationName || 'Awwwards'} · ${designDna.themeMode || 'dark'} mode)`,
+    `Paired Google Fonts: "${designDna.displayFont || 'Fraunces'}" (display headings) + "${designDna.bodyFont || 'Plus Jakarta Sans'}" (body).`,
+    `Define exact CSS custom properties inside :root: --corpos-bg: ${palette.bg}; --corpos-surface: ${palette.surface}; --corpos-accent: ${palette.accent}; --corpos-text: ${palette.ink || '#F8FAFC'}; --corpos-muted: ${palette.muted};`,
+    `Selected 60fps Signature Engine: ${signatureEngine.id} (${signatureEngine.label}).`,
+    'MANDATORY MOUNT POINT: Place `<div id="corpos-signature-mount"></div>` directly after your Hero `<header>` / opening `<section>` so the interactive 3D/2.5D Signature Engine locks in seamlessly.',
+    '',
+    '=== 9.5/10 PRO CRAFT, CONVERSION & SECURITY RULES ===',
+    '1. Use Tailwind CSS CDN (`https://cdn.tailwindcss.com/3.4.17`), Google Fonts (`https://fonts.googleapis.com/css2?...`), GSAP 3.12.5 + ScrollTrigger (`cdnjs.cloudflare.com`), and Three.js r128 (`cdnjs.cloudflare.com`) to stay concise (~260–380 lines) and ALWAYS finish cleanly with `</body></html>`.',
+    '2. Craft asymmetric editorial layouts, generous whitespace, WCAG-AA contrast, responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
+    '3. Include localized Indian SMB conversion elements: every requested service with crisp INR (`₹`) pricing, interactive booking/enquiry `<form>` or modal/calculator, and WhatsApp CTA.',
+    '4. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
+    critiqueBlock,
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
+}
+
+function resolveProCreativeLadder(
+  env: Record<string, string | undefined>,
+  hasInjectedGenerator: boolean,
+): Array<ProModelLadderStep & { apiKey: string }> {
+  const geminiKey = String(
+    env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || '',
+  ).trim();
+  const openrouterKey = String(
+    env.CORPOS_OPENROUTER_KEY || env.CORPOS_OPENROUTER_API_KEY || '',
+  ).trim();
+  const groqKey = String(
+    env.CORPOS_GROQ_KEY || env.CORPOS_GROQ_API_KEY || '',
+  ).trim();
+
+  const customOverride = String(env.CORPOS_CREATIVE_MODEL || '').trim();
+  const openrouterOverride = String(
+    env.CORPOS_CREATIVE_OPENROUTER_MODEL || env.CORPOS_OPENROUTER_MODEL || '',
+  ).trim();
+  const groqOverride = String(
+    env.CORPOS_CREATIVE_GROQ_MODEL || env.CORPOS_GROQ_MODEL || '',
+  ).trim();
+
+  const keyFor = (provider: 'gemini' | 'openrouter' | 'groq') =>
+    provider === 'gemini'
+      ? geminiKey
+      : provider === 'openrouter'
+        ? openrouterKey
+        : groqKey;
+
+  const ladder: Array<ProModelLadderStep & { apiKey: string }> = [];
+
+  if (customOverride) {
+    const inferredProvider: 'gemini' | 'openrouter' | 'groq' = customOverride.includes(
+      '/',
+    )
+      ? openrouterKey || hasInjectedGenerator
+        ? 'openrouter'
+        : 'groq'
+      : 'gemini';
+    const k = keyFor(inferredProvider);
+    if (k || hasInjectedGenerator) {
+      ladder.push({
+        provider: inferredProvider,
+        model: customOverride,
+        maxOutputTokens: inferredProvider === 'gemini' ? 16384 : 8192,
+        timeoutMs: inferredProvider === 'gemini' ? 75_000 : 60_000,
+        apiKey: k,
+      });
+    }
+  }
+
+  for (const step of PRO_CREATIVE_MODEL_LADDER) {
+    const model =
+      step.provider === 'openrouter' && openrouterOverride
+        ? openrouterOverride
+        : step.provider === 'groq' && groqOverride
+          ? groqOverride
+          : step.model;
+    const apiKey = keyFor(step.provider);
+    if (!apiKey && !hasInjectedGenerator) continue;
+    if (ladder.some((s) => s.provider === step.provider && s.model === model)) {
+      continue;
+    }
+    ladder.push({
+      provider: step.provider,
+      model,
+      maxOutputTokens: step.maxOutputTokens,
+      timeoutMs: step.timeoutMs,
+      apiKey,
+    });
+  }
+
+  return ladder;
+}
+
+async function invokeProLadderStep(
+  step: ProModelLadderStep & { apiKey: string },
+  prompt: string,
+  fetchImpl: typeof fetch,
+): Promise<string> {
+  if (step.provider === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      step.model,
+    )}:generateContent?key=${encodeURIComponent(step.apiKey)}`;
+
+    const buildPayload = (withThinkingBudget: boolean) =>
+      JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: withThinkingBudget
+          ? {
+              maxOutputTokens: step.maxOutputTokens,
+              temperature: 0.7,
+              thinkingConfig: { thinkingBudget: 0 },
+            }
+          : {
+              maxOutputTokens: step.maxOutputTokens,
+              temperature: 0.7,
+            },
+      });
+
+    let res = await fetchWithTimeout(
+      fetchImpl,
+      url,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: buildPayload(true),
+      },
+      step.timeoutMs,
+    );
+    if (res.status === 400) {
+      res = await fetchWithTimeout(
+        fetchImpl,
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: buildPayload(false),
+        },
+        step.timeoutMs,
+      );
+    }
+    if (!res.ok) {
+      throw new Error(`HTTP_${res.status}`);
+    }
+    const data = (await res.json()) as any;
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const text = Array.isArray(parts)
+      ? parts.map((p: any) => String(p?.text || '')).join('')
+      : '';
+    if (!text.trim()) throw new Error('EMPTY_RESPONSE');
+    return text;
+  }
+
+  const endpoint =
+    step.provider === 'openrouter'
+      ? 'https://openrouter.ai/api/v1/chat/completions'
+      : 'https://api.groq.com/openai/v1/chat/completions';
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${step.apiKey}`,
+  };
+  if (step.provider === 'openrouter') {
+    headers['HTTP-Referer'] = 'https://pancham2008.github.io/corpos/';
+    headers['X-Title'] = 'CorpOS Creative Web Studio';
+  }
+  const res = await fetchWithTimeout(
+    fetchImpl,
+    endpoint,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: step.model,
+        temperature: 0.7,
+        max_tokens: step.maxOutputTokens,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are the World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director & Frontend Architect. Output ONLY a complete, valid HTML5 document starting with <!DOCTYPE html> and ALWAYS ending with </body></html>.',
+          },
+          { role: 'user', content: prompt },
+        ],
+      }),
+    },
+    step.timeoutMs,
+  );
+  if (!res.ok) {
+    throw new Error(`HTTP_${res.status}`);
+  }
+  const data = (await res.json()) as any;
+  const text = extractOpenAiCompatibleContent(data);
+  if (!text.trim()) throw new Error('EMPTY_RESPONSE');
+  return text;
+}
+
+function buildOfflineSignaturePreviewHtml(
+  options: ProAiCreativeWebsiteOptions,
+  designDna: DesignDnaStyle | Record<string, any>,
+  signatureBundle: ReturnType<typeof buildSignatureEngineBundle>,
+): string {
+  const palette = designDna.palette || {
+    bg: '#0B1020',
+    surface: '#131A2E',
+    ink: '#F8FAFC',
+    muted: '#94A3B8',
+    accent: '#0EA5E9',
+  };
+  const services =
+    Array.isArray(options.services) && options.services.length > 0
+      ? options.services
+      : ['Signature Flagship Package (₹2,999)', 'Specialist Consultation (₹999)', 'Complete Care Plan (₹7,500)', 'Priority Express Service (₹4,500)'];
+  const waDigits = String(options.whatsapp || '').replace(/\D+/g, '');
+  const waHref =
+    waDigits.length >= 10
+      ? `https://wa.me/${waDigits.length === 10 ? `91${waDigits}` : waDigits}?text=${encodeURIComponent(`Hello ${options.company}, I would like to book a consultation.`)}`
+      : '#contact';
+
+  const baseHtml = `<!DOCTYPE html>
+<html lang="en" data-design-dna="${designDna.id || 'STUDIO_PRO'}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${options.company} — ${options.niche}${options.city ? ` in ${options.city}` : ''}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <style>
+    :root {
+      --corpos-bg: ${palette.bg};
+      --corpos-surface: ${palette.surface};
+      --corpos-accent: ${palette.accent};
+      --corpos-text: ${palette.ink || '#F8FAFC'};
+      --corpos-muted: ${palette.muted};
+      --font-heading: 'Fraunces', serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--corpos-bg); color: var(--corpos-text); line-height: 1.6; }
+    h1, h2, h3 { font-family: var(--font-heading); }
+    header { padding: 72px 20px 56px; max-width: 1120px; margin: 0 auto; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center; }
+    .hero-cta { display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--corpos-accent); color: #FFF; font-weight: 700; text-decoration: none; }
+    .services-sec, .contact-sec { max-width: 1120px; margin: 0 auto; padding: 64px 20px; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .svc-card { padding: 24px; border-radius: 20px; background: var(--corpos-surface); border: 1px solid rgba(148,163,184,0.22); }
+    .booking-form { display: grid; gap: 14px; max-width: 560px; padding: 28px; border-radius: 22px; background: var(--corpos-surface); border: 1px solid rgba(148,163,184,0.22); }
+    .booking-form input, .booking-form select { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.3); background: var(--corpos-bg); color: var(--corpos-text); }
+    .booking-form button { padding: 14px 20px; border-radius: 12px; border: none; background: var(--corpos-accent); color: #FFF; font-weight: 700; cursor: pointer; }
+    @media (max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero-grid">
+      <div>
+        <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">${options.niche}${options.city ? ` · ${options.city}` : ''}</span>
+        <h1 class="sig-kinetic-heading" style="font-size:clamp(34px,5vw,58px);line-height:1.08;margin:12px 0 16px;">${options.company}</h1>
+        <p style="color:var(--corpos-muted);font-size:17px;max-width:560px;margin:0 0 26px;">Bespoke ${options.niche} care and studio craft led by ${options.owner || 'our dedicated specialist team'} in ${options.city || 'India'} with transparent INR pricing.</p>
+        <a class="hero-cta" href="${waHref}">Book Priority Appointment →</a>
+      </div>
+      <div data-sig-tilt class="svc-card">
+        <strong style="color:var(--corpos-accent);font-size:12px;letter-spacing:0.12em;">VERIFIED STUDIO STANDARD</strong>
+        <h2 style="margin:10px 0;">Transparent INR Plans</h2>
+        <p style="color:var(--corpos-muted);margin:0;">Direct booking, instant confirmation, and interactive 3D/2.5D experience built for mobile Chrome.</p>
+      </div>
+    </div>
+  </header>
+  <div id="corpos-signature-mount"></div>
+  <main>
+    <section id="services" class="services-sec">
+      <h2 style="font-size:clamp(26px,3.6vw,40px);margin:0 0 20px;">Services &amp; Transparent INR Pricing</h2>
+      <div class="services-grid">
+        ${services.map((s) => `<article class="svc-card" data-sig-tilt><h3 style="margin:0 0 8px;">${s}</h3><p style="color:var(--corpos-muted);margin:0;">Delivered by ${options.company} in ${options.city || 'your area'} with strict quality benchmarks.</p></article>`).join('')}
+      </div>
+    </section>
+    <section id="contact" class="contact-sec">
+      <h2 style="font-size:clamp(26px,3.6vw,38px);margin:0 0 18px;">Book Your Slot</h2>
+      <form class="booking-form" id="offline-booking-form">
+        <input type="text" name="name" placeholder="Your Full Name" required />
+        <input type="tel" name="phone" placeholder="WhatsApp / Mobile Number" required />
+        <select name="service">${services.map((s) => `<option value="${s}">${s}</option>`).join('')}</select>
+        <button type="submit">Confirm Appointment Request</button>
+        <p id="offline-form-status" style="margin:0;font-size:13px;color:var(--corpos-accent);"></p>
+      </form>
+    </section>
+  </main>
+  <footer style="padding:36px 20px 88px;text-align:center;color:var(--corpos-muted);border-top:1px solid rgba(148,163,184,0.2);">
+    © ${new Date().getFullYear()} ${options.company}${options.city ? ` · ${options.city}` : ''}
+  </footer>
+  <script>
+    (function () {
+      var form = document.getElementById('offline-booking-form');
+      var status = document.getElementById('offline-form-status');
+      if (form && status) {
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          status.textContent = 'Request received! Our team will confirm your slot shortly.';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>`;
+
+  return injectSignatureEngineIntoHtml(baseHtml, signatureBundle);
+}
+
+/**
+ * CorpOS Part 15 — Pro 9.5/10 3D & 2.5D Creative Website Builder (`buildAiCreativeWebsite`).
+ *
+ * - Frontier Free Model Ladder: `gemini-4-hydrogen` -> `gemini-3.8-flash` -> `gemini-3.5-flash-lite` -> `openrouter` -> `groq`
+ * - Deterministically selects & mounts 1 of 6 real mobile-60fps Signature Engines
+ * - Runs Zoya's 95/100 Strict Pro Visual Craft Audit with a bounded auto-retry loop (`maxRetries` 1..3)
+ * - ZERO silent low-quality `TEMPLATE_FALLBACK`: returns `BUILD_REJECTED_BELOW_PRO_BAR` (`ok: false`) if unable to hit 95/100
+ * - Honors explicit `--no-ai` strictly for offline preview (`OFFLINE_SIGNATURE_ENGINE`) with the real Signature Engine mounted
+ */
+export async function buildAiCreativeWebsite(
+  options: ProAiCreativeWebsiteOptions,
+): Promise<ProAiCreativeWebsiteResult> {
+  const env = readRuntimeEnv(options.env);
+  const strictProQuality = options.strictProQuality !== false;
+  const maxRetries = Math.min(
+    3,
+    Math.max(1, Math.floor(Number(options.maxRetries ?? 3) || 3)),
+  );
+
+  const designDna =
+    options.dna && (options.dna as any).id
+      ? options.dna
+      : selectDesignDna({
+          niche: options.niche,
+          styleOverride: options.styleOverride || undefined,
+        });
+
+  const creativeBlueprint =
+    options.blueprint ||
+    composeCreativeBlueprint({
+      company: options.company,
+      niche: options.niche,
+      scrollOverride: options.scrollOverride,
+      geometryOverride: options.geometryOverride,
+      module25DOverride: options.module25DOverride,
+    });
+
+  const brief = {
+    company: options.company,
+    niche: options.niche,
+    city: options.city || null,
+    owner: options.owner || null,
+    whatsapp: options.whatsapp || null,
+    services: options.services || [],
+  };
+
+  const signatureSpec = selectSignatureEngineForBrief(brief, options.effect);
+  const signatureBundle = buildSignatureEngineBundle(
+    signatureSpec.id,
+    brief,
+    designDna,
+  );
+
+  // Explicit --no-ai offline signature preview mode
+  if (options.noAi === true) {
+    const offlineHtml = buildOfflineSignaturePreviewHtml(
+      options,
+      designDna,
+      signatureBundle,
+    );
+    const audit = auditProVisualCraft(offlineHtml, brief);
+    return {
+      ok: true,
+      status: 'OFFLINE_SIGNATURE_ENGINE',
+      creativeEngine: 'OFFLINE_SIGNATURE_ENGINE',
+      provider: null,
+      model: null,
+      signatureEngine: signatureSpec.id,
+      signatureEngineLabel: signatureSpec.label,
+      attemptsUsed: 0,
+      maxRetries,
+      zoyaScore: audit.score,
+      bestScore: audit.score,
+      audit,
+      defects: audit.defects,
+      providerErrors: [],
+      designDna,
+      creativeBlueprint,
+      html: offlineHtml,
+    };
+  }
+
+  const hasInjectedTransport =
+    typeof options.aiGenerator === 'function' ||
+    (typeof options.fetchImpl === 'function' && options.fetchImpl !== globalThis.fetch);
+  const isHermetic =
+    (env.CORPOS_HERMETIC_TEST === '1' ||
+      (typeof process !== 'undefined' && process.env?.CORPOS_HERMETIC_TEST === '1')) &&
+    !hasInjectedTransport;
+
+  const ladder = isHermetic
+    ? []
+    : resolveProCreativeLadder(env, typeof options.aiGenerator === 'function');
+  const secretValues = ladder.map((s) => s.apiKey).filter(Boolean);
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+
+  const providerErrors: string[] = [];
+  if (isHermetic) {
+    providerErrors.push('HERMETIC_TEST_MODE_NO_LIVE_NETWORK');
+  } else if (ladder.length === 0) {
+    providerErrors.push('NO_FREE_API_KEYS_CONFIGURED');
+  }
+
+  let bestScore = 0;
+  let lastDefects: string[] = [];
+  let attemptsUsed = 0;
+
+  if (ladder.length > 0) {
+    for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
+      attemptsUsed = attempt;
+      const prompt = buildProCreativePrompt(
+        options,
+        designDna,
+        signatureSpec,
+        lastDefects,
+      );
+
+      let rawHtml: string | null = null;
+      let winningProvider: 'gemini' | 'openrouter' | 'groq' | null = null;
+      let winningModel: string | null = null;
+
+      for (const step of ladder) {
+        try {
+          let candidate: string;
+          if (typeof options.aiGenerator === 'function') {
+            candidate = await options.aiGenerator(prompt, {
+              provider: step.provider,
+              model: step.model,
+              attempt,
+              critiqueDefects: [...lastDefects],
+            });
+          } else {
+            if (typeof fetchImpl !== 'function') {
+              throw new Error('FETCH_UNAVAILABLE');
+            }
+            candidate = await invokeProLadderStep(step, prompt, fetchImpl);
+          }
+
+          if (candidate && candidate.trim()) {
+            rawHtml = candidate;
+            winningProvider = step.provider;
+            winningModel = step.model;
+            break;
+          }
+          providerErrors.push(
+            `attempt=${attempt} ${step.provider}/${step.model}: EMPTY_RESPONSE`,
+          );
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err || 'ERROR');
+          providerErrors.push(
+            redactKeys(
+              `attempt=${attempt} ${step.provider}/${step.model}: ${msg}`,
+              secretValues,
+            ),
+          );
+        }
+      }
+
+      if (!rawHtml || !winningProvider || !winningModel) {
+        lastDefects = ['ALL_LADDER_MODELS_FAILED_ON_ATTEMPT'];
+        continue;
+      }
+
+      const extracted = repairTrailingHtmlTags(stripHtmlMarkdownFences(rawHtml));
+      const mountedHtml = injectSignatureEngineIntoHtml(extracted, signatureBundle);
+      const audit = auditProVisualCraft(mountedHtml, brief, secretValues);
+
+      if (audit.score > bestScore) {
+        bestScore = audit.score;
+      }
+
+      if (audit.passed && audit.score >= PRO_VISUAL_CRAFT_PASS_BAR) {
+        return {
+          ok: true,
+          status: 'PASSED_PRO_BAR',
+          creativeEngine: 'LIVE_AI',
+          provider: winningProvider,
+          model: winningModel,
+          signatureEngine: signatureSpec.id,
+          signatureEngineLabel: signatureSpec.label,
+          attemptsUsed: attempt,
+          maxRetries,
+          zoyaScore: audit.score,
+          bestScore: audit.score,
+          audit,
+          defects: [],
+          providerErrors,
+          designDna,
+          creativeBlueprint,
+          html: mountedHtml,
+        };
+      }
+
+      lastDefects =
+        audit.defects.length > 0
+          ? audit.defects
+          : [`PRO_CRAFT_SCORE_BELOW_95:${audit.score}`];
+    }
+  }
+
+  // Zero Low-Quality Fallback when strictProQuality is enabled (default for studio build-ai)
+  if (strictProQuality) {
+    return {
+      ok: false,
+      status: 'BUILD_REJECTED_BELOW_PRO_BAR',
+      creativeEngine: 'REJECTED',
+      provider: null,
+      model: null,
+      signatureEngine: signatureSpec.id,
+      signatureEngineLabel: signatureSpec.label,
+      attemptsUsed,
+      maxRetries,
+      zoyaScore: bestScore,
+      bestScore,
+      defects:
+        lastDefects.length > 0
+          ? lastDefects
+          : ['NO_CANDIDATE_PASSED_ZOYA_95_PRO_BAR'],
+      providerErrors,
+      designDna,
+      creativeBlueprint,
+      html: null,
+    };
+  }
+
+  const offlineHtml = buildOfflineSignaturePreviewHtml(
+    options,
+    designDna,
+    signatureBundle,
+  );
+  const offlineAudit = auditProVisualCraft(offlineHtml, brief);
+  return {
+    ok: true,
+    status: 'OFFLINE_SIGNATURE_ENGINE',
+    creativeEngine: 'OFFLINE_SIGNATURE_ENGINE',
+    provider: null,
+    model: null,
+    signatureEngine: signatureSpec.id,
+    signatureEngineLabel: signatureSpec.label,
+    attemptsUsed,
+    maxRetries,
+    zoyaScore: offlineAudit.score,
+    bestScore: Math.max(bestScore, offlineAudit.score),
+    audit: offlineAudit,
+    defects: offlineAudit.defects,
+    providerErrors,
+    designDna,
+    creativeBlueprint,
+    html: offlineHtml,
+  };
+}
+

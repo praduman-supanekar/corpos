@@ -197,8 +197,17 @@ import {
 } from '../src/agency/web-studio.mjs';
 import {
   ACTIVE_CREATIVE_MODEL_DEFAULTS,
+  PRO_CREATIVE_MODEL_LADDER,
+  auditProVisualCraft,
+  buildAiCreativeWebsite,
   extractOpenAiCompatibleContent,
 } from '../src/agency/aiCreativeEngine.ts';
+import {
+  SIGNATURE_ENGINES,
+  buildSignatureEngineBundle,
+  injectSignatureEngineIntoHtml,
+  selectSignatureEngineForBrief,
+} from '../src/agency/signatureEngines.ts';
 import {
   GEOMETRY_SYSTEMS_2027,
   MICRO_FX_2027,
@@ -16741,6 +16750,324 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ============================================================================
+// Part 15 (v4.19.0) Tests 153–156: Pro 3D/2.5D Signature Engines,
+// gemini-4-hydrogen Ladder, Zoya 95+ Bounded Auto-Retry & Zero Low-Quality Fallback
+// ============================================================================
+
+test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mobile-60fps engines render real CSS 3D / clip-path / sticky / isometric SVG polygons + interactive JS and selectSignatureEngineForBrief rotates distinct engines within the same niche', () => {
+  assert.equal(SIGNATURE_ENGINES.length, 6, 'Must ship exactly 6 Signature Engines');
+  const expectedIds = [
+    'PAGE_FLIP_3D_BOOK',
+    'DIAGONAL_SPLIT_SCISSORS',
+    'STICKY_CURTAIN_ISOMETRIC_25D',
+    'HORIZONTAL_CINEMA_REEL',
+    'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+    'PORTAL_IRIS_ORBIT_STAGE',
+  ];
+
+  const brief = {
+    company: 'Apex Crown Residences',
+    niche: 'Real Estate Builder',
+    city: 'Baner, Pune',
+    owner: 'Vikram Kulkarni',
+    whatsapp: '919822334455',
+    services: ['2 BHK Signature (₹1.15Cr)', '3 BHK Sky Villa (₹1.68Cr)', 'Penthouse Deck (₹2.40Cr)', 'Clubhouse & Pool'],
+  };
+
+  for (const id of expectedIds) {
+    const spec = SIGNATURE_ENGINES.find((e) => e.id === id);
+    assert.ok(spec, `Missing Signature Engine ${id}`);
+    assert.equal(spec.mobile60fps, true);
+    assert.ok(spec.idealNiches.length >= 2);
+
+    const bundle = buildSignatureEngineBundle(id, brief);
+    assert.equal(bundle.engineId, id);
+    assert.ok(bundle.css.length > 100);
+    assert.ok(bundle.html.length > 100);
+    assert.ok(bundle.script.includes('addEventListener'));
+    assert.ok(bundle.microDelightsCss.includes('prefers-reduced-motion'));
+    assert.ok(bundle.microDelightsCss.includes('.sig-scroll-progress'));
+    assert.ok(bundle.microDelightsCss.includes('.sig-glass-dock'));
+
+    const shell = '<!DOCTYPE html><html><head><title>Demo</title></head><body><header><h1>Hero</h1></header><div id="corpos-signature-mount"></div></body></html>';
+    const mounted = injectSignatureEngineIntoHtml(shell, bundle);
+    assert.ok(mounted.includes(`data-signature-engine="${id}"`));
+    assert.equal(mounted.includes('id="corpos-signature-mount"'), false, 'Mount placeholder must be replaced');
+
+    // Verify genuine 3D / 2.5D / scroll primitive per engine
+    if (id === 'PAGE_FLIP_3D_BOOK') {
+      assert.match(mounted, /perspective:\s*1800px/i);
+      assert.match(mounted, /preserve-3d/i);
+      assert.match(mounted, /backface-visibility:\s*hidden/i);
+      assert.match(mounted, /touchstart/i);
+    } else if (id === 'DIAGONAL_SPLIT_SCISSORS') {
+      assert.match(mounted, /clip-path:\s*polygon/i);
+      assert.match(mounted, /sig-split-lens/i);
+    } else if (id === 'STICKY_CURTAIN_ISOMETRIC_25D') {
+      assert.match(mounted, /position:\s*sticky/i);
+      assert.match(mounted, /<svg\b[^>]*viewBox="0 0 640 420"/i);
+      assert.match(mounted, /<polygon\b/i);
+    } else if (id === 'HORIZONTAL_CINEMA_REEL') {
+      assert.match(mounted, /scroll-snap-type:\s*x mandatory/i);
+      assert.match(mounted, /sig-reel-track/i);
+    } else if (id === 'SPLIT_PARTS_MAGNETIC_ASSEMBLY') {
+      assert.match(mounted, /translate3d\(/i);
+      assert.match(mounted, /sig-cad-toggle/i);
+    } else if (id === 'PORTAL_IRIS_ORBIT_STAGE') {
+      assert.match(mounted, /clip-path:\s*circle\(/i);
+      assert.match(mounted, /IcosahedronGeometry/i);
+    }
+  }
+
+  // Explicit --effect override always wins
+  const explicit = selectSignatureEngineForBrief(brief, 'PAGE_FLIP_3D_BOOK');
+  assert.equal(explicit.id, 'PAGE_FLIP_3D_BOOK');
+
+  // Niche rotation: distinct companies in the same niche rotate across curated engines
+  const pickedSet = new Set();
+  for (const name of [
+    'Althea Dental Care',
+    'SmileCraft Studio',
+    'Pearl Implant Center',
+    'Aura Ortho Clinic',
+    'Zenith Dental Hub',
+    'Radiant Smile Care',
+  ]) {
+    pickedSet.add(selectSignatureEngineForBrief({ company: name, niche: 'Dental Clinic' }).id);
+  }
+  assert.ok(
+    pickedSet.size >= 2,
+    `Expected competing clinics to rotate across >= 2 Signature Engines, got: ${[...pickedSet].join(', ')}`,
+  );
+});
+
+test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: rejects sub-95 Attempt 1, feeds Zoya critique defects into Attempt 2, injects Signature Engine, and passes >= 95/100 with attemptsUsed === 2', async () => {
+  // Verify exact frontier free model ladder ordering
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[0].provider, 'gemini');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[0].model, 'gemini-4-hydrogen');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[1].model, 'gemini-3.8-flash');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[2].model, 'gemini-3.5-flash-lite');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[3].provider, 'openrouter');
+  assert.equal(PRO_CREATIVE_MODEL_LADDER[4].provider, 'groq');
+
+  const sub95Html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draft</title>
+</head>
+<body>
+  <header><h1>Draft Page</h1></header>
+  <div id="corpos-signature-mount"></div>
+  <div id="building-graphic"><div></div><div></div></div>
+  <p>Lorem ipsum dolor sit amet placeholder copy.</p>
+</body>
+</html>`;
+
+  const pro95PlusHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyline Crest Residences — Baner, Pune</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --corpos-bg: #0B1020; --corpos-surface: #131A2E; --corpos-accent: #0EA5E9; --corpos-text: #F8FAFC; --corpos-muted: #94A3B8; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--corpos-bg); color: var(--corpos-text); }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Skyline Crest Residences — Baner, Pune</h1>
+    <p>Luxury RERA-verified residences crafted for modern Pune families.</p>
+    <a href="https://wa.me/919822334455?text=Hello">WhatsApp Floor Plan</a>
+  </header>
+  <div id="corpos-signature-mount"></div>
+  <main>
+    <section id="services">
+      <h2>Residences &amp; INR Pricing</h2>
+      <article><h3>2 BHK Signature Residences</h3><p>₹1.15Cr Onwards</p></article>
+      <article><h3>3 BHK Sky Villa</h3><p>₹1.68Cr Onwards</p></article>
+      <article><h3>Rooftop Infinity Pool</h3><p>Private Club Access</p></article>
+    </section>
+    <section id="contact">
+      <form id="site-visit-form"><input name="name" required /><button type="submit">Book Site Visit</button></form>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var f = document.getElementById('site-visit-form');
+      if (f) f.addEventListener('submit', function (e) { e.preventDefault(); });
+    })();
+  </script>
+</body>
+</html>`;
+
+  const calledUrls = [];
+  const promptBodies = [];
+  let attempt1Done = false;
+
+  const mockedLadderFetch = async (url, init) => {
+    const u = String(url);
+    calledUrls.push(u);
+    const bodyText = String(init?.body || '');
+    promptBodies.push(bodyText);
+
+    // Attempt 1: gemini-4-hydrogen rate-limited (429) -> fails over to gemini-3.8-flash -> returns sub-95 HTML
+    if (!attempt1Done && u.includes('gemini-4-hydrogen')) {
+      return new Response(JSON.stringify({ error: { message: '429 rate limit' } }), {
+        status: 429,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (!attempt1Done && u.includes('gemini-3.8-flash')) {
+      attempt1Done = true;
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: '```html\n' + sub95Html + '\n```' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    // Attempt 2: gemini-4-hydrogen receives Zoya's critique defects and returns 100/100 high-craft HTML
+    if (attempt1Done && u.includes('gemini-4-hydrogen')) {
+      assert.match(bodyText, /ZOYA QA CRITIQUE/i, 'Attempt 2 prompt must include Zoya critique');
+      assert.match(bodyText, /LOREM_IPSUM_OR_PLACEHOLDER_TEXT_DETECTED/);
+      assert.match(bodyText, /LAZY_STATIC_PLACEHOLDER_BOX_DETECTED/);
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: pro95PlusHtml }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected ladder fetch URL: ${u}`);
+  };
+
+  const res = await buildAiCreativeWebsite({
+    company: 'Skyline Crest Residences',
+    niche: 'Real Estate Builder',
+    city: 'Baner, Pune',
+    whatsapp: '919822334455',
+    services: ['2 BHK Signature Residences', '3 BHK Sky Villa', 'Rooftop Infinity Pool'],
+    effect: 'STICKY_CURTAIN_ISOMETRIC_25D',
+    maxRetries: 3,
+    env: { CORPOS_GEMINI_KEY: 'AIzaSyFakeTestHydrogenLadderKey00001' },
+    fetchImpl: mockedLadderFetch,
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.status, 'PASSED_PRO_BAR');
+  assert.equal(res.creativeEngine, 'LIVE_AI');
+  assert.equal(res.provider, 'gemini');
+  assert.equal(res.model, 'gemini-4-hydrogen');
+  assert.equal(res.signatureEngine, 'STICKY_CURTAIN_ISOMETRIC_25D');
+  assert.equal(res.attemptsUsed, 2, 'Must fail Attempt 1 and pass on Attempt 2');
+  assert.ok(res.zoyaScore >= 95, `Expected Zoya Pro Craft score >= 95, got ${res.zoyaScore}`);
+  assert.ok(res.html?.includes('data-signature-engine="STICKY_CURTAIN_ISOMETRIC_25D"'));
+  assert.ok(res.html?.includes('<polygon'));
+  assert.equal(calledUrls.length, 3, 'Expected: Attempt 1 hydrogen(429) -> 3.8-flash(sub-95), Attempt 2 hydrogen(pass)');
+
+  // Direct auditProVisualCraft check confirms sub-95 HTML fails bar
+  const subAudit = auditProVisualCraft(sub95Html, {
+    company: 'Skyline Crest Residences',
+    niche: 'Real Estate Builder',
+    city: 'Baner, Pune',
+  });
+  assert.equal(subAudit.passed, false);
+  assert.ok(subAudit.score < 95);
+});
+
+test('155. Part 15 Zero Low-Quality Fallback enforcement: refuses TEMPLATE_FALLBACK when all 3 attempts stay below 95/100 and returns BUILD_REJECTED_BELOW_PRO_BAR with ok === false', async () => {
+  const flatLowQualityHtml =
+    '<!DOCTYPE html><html><head><title>Flat</title></head><body><div id="building-graphic"><div></div></div><p>Lorem ipsum TBD</p></body></html>';
+
+  let calls = 0;
+  const rejected = await buildAiCreativeWebsite({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Pimpri, Pune',
+    services: ['Root Canal', 'Dental Implants'],
+    maxRetries: 3,
+    strictProQuality: true,
+    aiGenerator: async () => {
+      calls += 1;
+      return flatLowQualityHtml;
+    },
+  });
+
+  assert.equal(calls, 3, 'Must execute bounded max 3 retry attempts');
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.status, 'BUILD_REJECTED_BELOW_PRO_BAR');
+  assert.notEqual(rejected.creativeEngine, 'TEMPLATE_FALLBACK');
+  assert.equal(rejected.creativeEngine, 'REJECTED');
+  assert.equal(rejected.html, null, 'Must never emit low-quality HTML on rejection');
+  assert.equal(rejected.attemptsUsed, 3);
+  assert.ok(rejected.bestScore < 95);
+  assert.ok(rejected.defects.length > 0);
+
+  // Explicit --no-ai offline preview mounts real Signature Engine cleanly as OFFLINE_SIGNATURE_ENGINE
+  const offlinePreview = await buildAiCreativeWebsite({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    city: 'Pimpri, Pune',
+    services: ['Root Canal (₹3,500)', 'Dental Implants (₹18,000)'],
+    noAi: true,
+  });
+  assert.equal(offlinePreview.ok, true);
+  assert.equal(offlinePreview.status, 'OFFLINE_SIGNATURE_ENGINE');
+  assert.equal(offlinePreview.creativeEngine, 'OFFLINE_SIGNATURE_ENGINE');
+  assert.ok(offlinePreview.zoyaScore >= 95);
+  assert.ok(offlinePreview.html?.includes('data-signature-engine='));
+});
+
+test('156. Part 15 CLI studio engines --json: returns all 6 Signature Engines with valid metadata hermetically', () => {
+  const cliJson = spawnSync(
+    process.execPath,
+    [path.resolve(process.cwd(), 'cli.mjs'), 'studio', 'engines', '--json'],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliJson.status, 0, `CLI studio engines --json failed: ${cliJson.stderr}`);
+  const parsed = JSON.parse(cliJson.stdout);
+  assert.equal(parsed.count, 6);
+  assert.equal(Array.isArray(parsed.engines), true);
+  assert.equal(parsed.engines.length, 6);
+
+  const ids = parsed.engines.map((e) => e.id);
+  for (const expectedId of [
+    'PAGE_FLIP_3D_BOOK',
+    'DIAGONAL_SPLIT_SCISSORS',
+    'STICKY_CURTAIN_ISOMETRIC_25D',
+    'HORIZONTAL_CINEMA_REEL',
+    'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+    'PORTAL_IRIS_ORBIT_STAGE',
+  ]) {
+    assert.ok(ids.includes(expectedId), `CLI JSON missing engine ${expectedId}`);
+  }
+  for (const eng of parsed.engines) {
+    assert.equal(typeof eng.label, 'string');
+    assert.equal(typeof eng.category, 'string');
+    assert.equal(Array.isArray(eng.idealNiches), true);
+    assert.equal(eng.mobile60fps, true);
+    assert.ok(eng.description.length > 20);
+  }
+
+  // Human-readable CLI view also succeeds cleanly
+  const cliText = spawnSync(
+    process.execPath,
+    [path.resolve(process.cwd(), 'cli.mjs'), 'studio', 'engines'],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliText.status, 0, `CLI studio engines failed: ${cliText.stderr}`);
+  assert.match(cliText.stdout, /PAGE_FLIP_3D_BOOK/);
+  assert.match(cliText.stdout, /STICKY_CURTAIN_ISOMETRIC_25D/);
+  assert.match(cliText.stdout, /PORTAL_IRIS_ORBIT_STAGE/);
+});
+
 
 
 
