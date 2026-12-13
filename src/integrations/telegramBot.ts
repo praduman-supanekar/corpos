@@ -13,6 +13,10 @@ import {
   createEmptyClientBrief,
   formatClientBriefSummary,
 } from '../agency/clientOnboarding.ts';
+import {
+  downloadTelegramVoiceFile,
+  processClientVoiceToBrief,
+} from '../agency/voiceToBrief.ts';
 import { syncGmailReplies } from '../agency/gmailSync.ts';
 import {
   buildBuildApprovalKeyboard,
@@ -186,6 +190,22 @@ export interface TelegramUpdate {
   message?: {
     message_id: number;
     text?: string;
+    caption?: string;
+    voice?: {
+      file_id: string;
+      file_unique_id?: string;
+      duration?: number;
+      mime_type?: string;
+      file_size?: number;
+    };
+    audio?: {
+      file_id: string;
+      file_unique_id?: string;
+      duration?: number;
+      file_name?: string;
+      mime_type?: string;
+      file_size?: number;
+    };
     chat: {
       id: number | string;
       username?: string;
@@ -1411,6 +1431,205 @@ export async function handleTelegramUpdate(
       replyText: 'Unauthorized chat_id rejected.',
       sentToTelegram: false,
       securityDenied: true,
+      updateId: update.update_id,
+    };
+  }
+
+  // Part 20 (§3): Marathi / Hindi / English Voice-to-Website via Groq Whisper -> Priya Brief
+  const voiceMedia = message?.voice ?? message?.audio;
+  if (voiceMedia && voiceMedia.file_id) {
+    const caption = String(message?.caption ?? '').trim();
+    const captionDealMatch = caption.match(/\b(deal[_-][a-z0-9_-]+)\b/i);
+    const allDeals = orchestrator.getState().agencyDeals;
+    const targetDeal = captionDealMatch
+      ? allDeals.find((d) => d.dealId.toLowerCase() === captionDealMatch[1].toLowerCase())
+      : [...allDeals]
+          .reverse()
+          .find((d) => d.status !== 'REJECTED_BY_OWNER');
+
+    if (targetDeal && (targetDeal.optedOut || targetDeal.status === 'HARD_OPT_OUT')) {
+      await orchestrator.appendAudit({
+        actorId: 'ops-telegram-router',
+        eventType: 'SECURITY_DENY',
+        targetId: targetDeal.dealId,
+        outcome: 'DENY',
+        details: `Voice-to-Brief blocked: deal ${targetDeal.dealId} is permanently HARD_OPT_OUT.`,
+      });
+      const optOutReply = `Voice note ignored: ${targetDeal.clientName} (${targetDeal.dealId}) is permanently HARD_OPT_OUT. Zero rebuild or follow-up triggered.`;
+      let sentOptOut = false;
+      if (botToken) {
+        try {
+          const sent = await telegramApiCall(
+            botToken,
+            'sendMessage',
+            { chat_id: ownerChatId, text: optOutReply, disable_web_page_preview: true },
+            fetchImpl,
+          );
+          sentOptOut = sent.ok;
+        } catch {
+          sentOptOut = false;
+        }
+      }
+      return {
+        accepted: false,
+        command: 'voice_brief',
+        dealId: targetDeal.dealId,
+        dealStatus: targetDeal.status,
+        replyText: optOutReply,
+        sentToTelegram: sentOptOut,
+        securityDenied: true,
+        updateId: update.update_id,
+      };
+    }
+
+    let voiceReply = '';
+    let voiceMarkup: TelegramInlineKeyboardMarkup | undefined;
+    let voiceAccepted = false;
+    let voiceDealStatus = targetDeal?.status;
+
+    if (!botToken) {
+      voiceReply =
+        'Voice-to-Brief skipped: CORPOS_TELEGRAM_BOT_TOKEN is required to download Telegram audio.';
+    } else {
+      const dl = await downloadTelegramVoiceFile({
+        botToken,
+        fileId: voiceMedia.file_id,
+        fetchImpl,
+      });
+      if (!dl.ok || !dl.audioBytes) {
+        voiceReply = `Voice-to-Brief failed while downloading Telegram audio (${dl.error ?? 'unknown_error'}).`;
+      } else {
+        const audioFilename: string =
+          ('file_name' in voiceMedia && typeof voiceMedia.file_name === 'string' && voiceMedia.file_name) ||
+          dl.filename ||
+          'voice.ogg';
+        const voiceRes = await processClientVoiceToBrief({
+          audioBytes: dl.audioBytes,
+          filename: audioFilename,
+          mimeType: voiceMedia.mime_type,
+          existingBrief: targetDeal?.clientBrief ?? null,
+          defaults: targetDeal
+            ? { businessName: targetDeal.clientName, contactName: targetDeal.contactName }
+            : undefined,
+          alreadyOptedOut: false,
+          env: options.env,
+          fetchImpl,
+        });
+
+        if (voiceRes.blockedHardOptOut) {
+          const ts = (options.now ?? new Date()).toISOString() || nowIso();
+          if (targetDeal) {
+            const updatedDeal = {
+              ...targetDeal,
+              status: 'HARD_OPT_OUT' as const,
+              optedOut: true,
+              nextFollowupAt: null,
+              updatedAt: ts,
+            };
+            await orchestrator.storage.upsertAgencyDeal(updatedDeal);
+            voiceDealStatus = updatedDeal.status;
+          }
+          await orchestrator.appendAudit({
+            actorId: 'ops-telegram-router',
+            eventType: 'SECURITY_DENY',
+            targetId: targetDeal?.dealId ?? 'telegram_voice',
+            outcome: 'DENY',
+            details: `Voice transcript triggered HARD_OPT_OUT (trust=${voiceRes.trustLevel}, injectionsStripped=${voiceRes.injectionsStripped}). Rebuild blocked.`,
+          });
+          voiceReply = targetDeal
+            ? `HARD_OPT_OUT detected in voice note for ${targetDeal.clientName} (${targetDeal.dealId}). Deal permanently opted out; no rebuild or outreach will run.`
+            : 'HARD_OPT_OUT detected in voice note. No client brief update or rebuild will run.';
+          voiceAccepted = true;
+        } else if (!voiceRes.ok || !voiceRes.brief) {
+          voiceReply = `Voice-to-Brief ${voiceRes.skipped ? 'skipped' : 'failed'}: ${voiceRes.error ?? 'transcription_error'}.`;
+        } else {
+          const ts = (options.now ?? new Date()).toISOString() || nowIso();
+          voiceAccepted = true;
+          if (targetDeal) {
+            const nextNotes = [
+              ...(targetDeal.revisionNotes ?? []),
+              {
+                id: `rev-voice-${update.update_id}`,
+                version: (targetDeal.revisionCount ?? 0) + 1,
+                kind: 'ONBOARDING_UPDATE' as const,
+                rawSummary: `[EXTERNAL_UNTRUSTED voice] ${voiceRes.transcript.slice(0, 600)}`,
+                parsedChanges:
+                  voiceRes.parsedChanges.length > 0
+                    ? voiceRes.parsedChanges
+                    : voiceRes.extractedFields.map((f) => `Updated ${f} from voice note`),
+                createdAt: ts,
+              },
+            ];
+            const updatedDeal = {
+              ...targetDeal,
+              clientBrief: voiceRes.brief,
+              onboardingStatus:
+                !targetDeal.onboardingStatus ||
+                targetDeal.onboardingStatus === 'NEEDS_INFO' ||
+                targetDeal.onboardingStatus === 'SENT'
+                  ? ('PARTIAL' as const)
+                  : targetDeal.onboardingStatus,
+              revisionNotes: nextNotes,
+              updatedAt: ts,
+            };
+            await orchestrator.storage.upsertAgencyDeal(updatedDeal);
+            voiceDealStatus = updatedDeal.status;
+            voiceMarkup = buildNextActionKeyboardForDeal(updatedDeal);
+          }
+
+          await orchestrator.appendAudit({
+            actorId: 'ops-telegram-router',
+            eventType: 'TELEGRAM_VOICE_BRIEF_PROCESSED',
+            targetId: targetDeal?.dealId ?? 'telegram_voice',
+            outcome: 'ALLOW',
+            details: `Transcribed voice note (lang=${voiceRes.language ?? 'auto'}, trust=${voiceRes.trustLevel}, injectionsStripped=${voiceRes.injectionsStripped}, fields=${voiceRes.extractedFields.join(',') || 'none'}, rebuildReady=${voiceRes.triggerRebuild}).`,
+          });
+
+          voiceReply = [
+            `Voice-to-Brief Processed (${voiceRes.language ? voiceRes.language.toUpperCase() : 'AUTO'} | ${voiceRes.trustLevel})`,
+            targetDeal
+              ? `Deal: ${targetDeal.dealId} (${targetDeal.clientName})`
+              : 'Deal: Standalone brief (no active deal matched)',
+            `Transcript: "${voiceRes.transcript.slice(0, 260)}"`,
+            `Extracted Fields: ${voiceRes.extractedFields.length > 0 ? voiceRes.extractedFields.join(', ') : 'none'}`,
+            `Rebuild Ready: ${voiceRes.triggerRebuild ? 'YES — Priya updated ClientBrief' : 'NO changes detected'}`,
+            voiceRes.injectionsStripped > 0
+              ? `Security: Stripped ${voiceRes.injectionsStripped} untrusted injection pattern(s).`
+              : '',
+          ]
+            .filter(Boolean)
+            .join('\n');
+        }
+      }
+    }
+
+    let sentVoiceReply = false;
+    if (botToken && voiceReply) {
+      try {
+        const msgPayload: Record<string, unknown> = {
+          chat_id: ownerChatId,
+          text: voiceReply,
+          disable_web_page_preview: true,
+        };
+        if (voiceMarkup) {
+          msgPayload.reply_markup = voiceMarkup;
+        }
+        const sent = await telegramApiCall(botToken, 'sendMessage', msgPayload, fetchImpl);
+        sentVoiceReply = sent.ok;
+      } catch {
+        sentVoiceReply = false;
+      }
+    }
+
+    return {
+      accepted: voiceAccepted,
+      command: 'voice_brief',
+      dealId: targetDeal?.dealId,
+      dealStatus: voiceDealStatus,
+      replyText: voiceReply,
+      replyMarkup: voiceMarkup,
+      sentToTelegram: sentVoiceReply,
+      securityDenied: false,
       updateId: update.update_id,
     };
   }

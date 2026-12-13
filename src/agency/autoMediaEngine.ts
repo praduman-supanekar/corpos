@@ -17,6 +17,7 @@ import type {
   NicheCraftPlaybook,
   NicheStyleVariant,
 } from './nicheCraftPlaybooks.ts';
+import { uploadMediaToCloudflareR2 } from './r2MediaHosting.ts';
 
 export const CLOUDFLARE_FLUX_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export const PIXABAY_VIDEOS_ENDPOINT = 'https://pixabay.com/api/videos/';
@@ -65,6 +66,7 @@ export interface AutoMediaPack {
   backgroundVideoUrl: string | null;
   generatedImageCount: number;
   clientPhotoCount: number;
+  r2UploadedCount?: number;
   videoSource: 'explicit' | 'pixabay' | 'none';
   videoAttribution: string | null;
   warnings: string[];
@@ -417,6 +419,7 @@ export async function buildAutoMediaPack(
     backgroundVideoUrl: explicitVideo,
     generatedImageCount: 0,
     clientPhotoCount: clientSlots.count,
+    r2UploadedCount: 0,
     videoSource: explicitVideo ? 'explicit' : 'none',
     videoAttribution: null,
     warnings,
@@ -488,10 +491,26 @@ export async function buildAutoMediaPack(
       }),
     );
 
+    const companySlug = String(options.brief.company || 'site')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'site';
+
     for (const { key, res } of results) {
       if (res.ok && res.dataUri) {
-        pack[key] = res.dataUri;
+        const ext = res.mimeType === 'image/png' ? 'png' : 'jpg';
+        const r2Res = await uploadMediaToCloudflareR2({
+          dataUri: res.dataUri,
+          objectKey: `media/${companySlug}/${key}.${ext}`,
+          env,
+          fetchImpl,
+        });
+        pack[key] = r2Res.url || res.dataUri;
         pack.generatedImageCount += 1;
+        if (r2Res.uploadedToR2) {
+          pack.r2UploadedCount = (pack.r2UploadedCount || 0) + 1;
+        }
       } else if (res.error) {
         const safeErr = redactSecret(res.error, [cfToken, cfAccountId]);
         warnings.push(`${key}: ${safeErr}`);

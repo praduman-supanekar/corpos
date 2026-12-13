@@ -1020,7 +1020,7 @@ export function generateManagedHostingSecurityHeaders(
     `frame-src ${frameSrc}`,
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://wa.me",
+    "form-action 'self' https://wa.me https://api.web3forms.com",
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
   ].join('; ');

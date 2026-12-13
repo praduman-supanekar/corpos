@@ -454,6 +454,9 @@ export type AuditEventType =
   | 'CONNECTION_TESTED'
   | 'TELEGRAM_COMMAND'
   | 'TELEGRAM_ALERT'
+  | 'TELEGRAM_VOICE_BRIEF_PROCESSED'
+  | 'CARE_REPORT_PENDING_OWNER_APPROVAL'
+  | 'CARE_REPORT_DISPATCHED'
   | 'RESEARCH_FETCH'
   | 'CODE_PATCH_COMMITTED'
   | 'RECOVERY_ROLLBACK'
@@ -1237,6 +1240,7 @@ export interface ClientBrief {
   map_url?: string | null;
   selected_addons?: string[];
   custom_requirements?: string[];
+  form_access_key?: string | null;
   special_requests: string[];
   missing_fields: string[];
   brief_complete: boolean;
@@ -1562,6 +1566,7 @@ export interface WebsiteAuditResult {
   qualifiedForOwnerQueue: boolean;
   painPointHook: string;
   structuredAudit?: StructuredWebsiteAudit;
+  pageSpeed?: Record<string, unknown> | null;
   injectionsStripped: number;
   bytesRead: number;
   trustLevel: 'EXTERNAL_UNTRUSTED';

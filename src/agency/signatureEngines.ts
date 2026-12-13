@@ -25,6 +25,11 @@ import {
   type FeatureHighlightItem,
   type PricedServiceItem,
 } from './websiteQualityContract.ts';
+import {
+  WEB3FORMS_SUBMIT_ENDPOINT,
+  buildWeb3FormsHiddenFieldsHtml,
+  sanitizeWeb3FormsAccessKey,
+} from './r2MediaHosting.ts';
 
 export type SignatureEngineId =
   | 'EDITORIAL_SPLIT_ATELIER'
@@ -68,6 +73,8 @@ export interface SignatureEngineBrief {
   variant?: NicheStyleVariant | null;
   /** Optional Auto Media Pack (Flux AI images / client photos + Pixabay HD video) */
   mediaPack?: Partial<AutoMediaPack> | null;
+  /** Optional public-safe Web3Forms access key for live static form delivery */
+  formAccessKey?: string | null;
 }
 
 export interface SignatureEngineBundle {
@@ -2680,7 +2687,19 @@ function buildStandaloneArchitecturalDocument(
             : ''
         }
       </div>
-      <form class="sig-contact-form sig-reveal" id="sig-reservation-form">
+      <form class="sig-contact-form sig-reveal" id="sig-reservation-form"${
+        sanitizeWeb3FormsAccessKey(brief.formAccessKey)
+          ? ` action="${WEB3FORMS_SUBMIT_ENDPOINT}" method="POST"`
+          : ''
+      }>
+        ${
+          sanitizeWeb3FormsAccessKey(brief.formAccessKey)
+            ? buildWeb3FormsHiddenFieldsHtml(
+                sanitizeWeb3FormsAccessKey(brief.formAccessKey)!,
+                `${brief.company} — ${isDining ? 'Table Reservation' : 'Private Enquiry'}`,
+              )
+            : ''
+        }
         <input type="text" name="name" placeholder="Full Name" required />
         <input type="tel" name="phone" placeholder="WhatsApp / Telephone" required />
         <select name="service" aria-label="Select offering">
@@ -2705,6 +2724,24 @@ function buildStandaloneArchitecturalDocument(
       if (form && status) {
         form.addEventListener('submit', function (ev) {
           ev.preventDefault();
+          var actionUrl = form.getAttribute('action') || '';
+          if (actionUrl && actionUrl.indexOf('web3forms.com') !== -1 && typeof window.fetch === 'function') {
+            status.textContent = 'SENDING REQUEST...';
+            window.fetch(actionUrl, {
+              method: 'POST',
+              body: new FormData(form),
+              headers: { Accept: 'application/json' }
+            })
+              .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP_' + r.status)); })
+              .then(function () {
+                form.reset();
+                status.textContent = 'REQUEST SENT — OUR FRONT DESK WILL CONFIRM SHORTLY.';
+              })
+              .catch(function () {
+                status.textContent = 'REQUEST RECORDED — PLEASE CONFIRM DIRECTLY VIA WHATSAPP IF URGENT.';
+              });
+            return;
+          }
           status.textContent = 'REQUEST RECEIVED — OUR FRONT DESK WILL CONFIRM SHORTLY.';
         });
       }

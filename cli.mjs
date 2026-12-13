@@ -144,6 +144,11 @@ import {
   formatUnexpectedQuestionTelegramCard,
 } from './src/agency/smartClientBrain.ts';
 import { deployDirectoryToCloudflarePages } from './src/integrations/cloudflarePages.ts';
+import { inspectGeneratedHtmlVisually } from './src/agency/browserVisionQa.ts';
+import { auditUrlPageSpeed } from './src/agency/pageSpeedAuditor.ts';
+import { processClientVoiceToBrief } from './src/agency/voiceToBrief.ts';
+import { readUrlWithJinaReader } from './src/agency/jinaReaderClient.ts';
+import { generateMonthlyClientCareReport } from './src/agency/clientCareReporter.ts';
 import {
   approveSopUpgrade,
   listSopUpgradeProposals,
@@ -229,6 +234,7 @@ Usage:
   node cli.mjs telegram poll
   node cli.mjs telegram watch [--once]
   node cli.mjs research "<query>" [--source auto|tavily|github|rss] [--url <feedUrl>]
+  node cli.mjs research read <url> [--json]
   node cli.mjs github issues <owner/repo>
   node cli.mjs github runs <owner/repo>
   node cli.mjs agency discover "<city>" "<category>"
@@ -245,6 +251,8 @@ Usage:
   node cli.mjs pipeline analytics
   node cli.mjs pipeline action <deal_id> <lead_approve|lead_reject|onboarding_send|build_approve|work_approve|pay_confirm|pay_wait|followup_due|followup_approve|objection_send|revision_feedback_send|revision_approve>
   node cli.mjs vision scan --file <path> [--deal <deal_id>] [--source-url <url>] [--mock-category <category>] [--json]
+  node cli.mjs voice transcribe <audio_file> [--lang <code>] [--json]
+  node cli.mjs care report [--deal <id>] [--url <url>] [--json]
   node cli.mjs client reply-brain --message "<text>" [--service <service_id>] [--deal <deal_id>] [--json]
   node cli.mjs samples list
   node cli.mjs samples add "<title>" "<niche>" "<demo_url>" [--summary "<text>"] [--outcomes "<text>"]
@@ -256,6 +264,8 @@ Usage:
   node cli.mjs marketing list
   node cli.mjs marketing draft "<campaign>" "<title>"
   node cli.mjs audit verify
+  node cli.mjs audit pagespeed <url> [--strategy mobile|desktop] [--json]
+  node cli.mjs studio visual-qa <html_file> [--json]
   node cli.mjs backup [output.enc]
   node cli.mjs scan [licenses|secrets] [relativePath]
   node cli.mjs serve [--port 4317]
@@ -866,6 +876,39 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'research') {
+      if ((positionalArgs[0] || '').toLowerCase() === 'read') {
+        const rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        const targetUrl = rest.filter((t) => !t.startsWith('--'))[0] || '';
+        if (!targetUrl) {
+          throw new Error('Usage: node cli.mjs research read <url> [--json]');
+        }
+        const res = await readUrlWithJinaReader(targetUrl, { env, fetchImpl });
+        if (jsonMode) {
+          console.log(JSON.stringify(res, null, 2));
+          if (!res.ok && !res.skipped) process.exitCode = 1;
+          return;
+        }
+        console.log('=== CorpOS Clean Web Reader (Jina r.jina.ai) ===');
+        console.log(`URL:          ${res.url}`);
+        console.log(`Trust Level:  ${res.trustLevel}`);
+        console.log(`Auth Mode:    ${res.usedApiKey ? 'CORPOS_JINA_KEY' : 'Keyless (20 RPM)'}`);
+        if (res.ssrfBlocked) {
+          console.log(`Status:       SSRF_BLOCKED (${res.ssrfReason})`);
+          process.exitCode = 1;
+          return;
+        }
+        if (!res.ok) {
+          console.log(`Status:       ${res.skipped ? 'SKIPPED' : 'FAILED'} (${res.error || 'unknown'})`);
+          if (!res.skipped) process.exitCode = 1;
+          return;
+        }
+        console.log(`Bytes Read:   ${res.bytesRead} (truncated=${res.truncated}, injectionsStripped=${res.injectionsStripped})`);
+        console.log('--- Markdown ---');
+        console.log(res.markdown.slice(0, 2000));
+        return;
+      }
+
       const { value: sourceRaw, remaining: afterSource } = extractFlagValue(
         positionalArgs,
         '--source',
@@ -1073,6 +1116,46 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
       console.log(JSON.stringify(chain, null, 2));
       if (!chain.valid) process.exit(2);
+      return;
+    }
+
+    if (cmd === 'audit' && (positionalArgs[0] || '').toLowerCase() === 'pagespeed') {
+      let rest = positionalArgs.slice(1);
+      const jsonMode = rest.includes('--json');
+      rest = rest.filter((t) => t !== '--json');
+      const stratParsed = extractFlagValue(rest, '--strategy');
+      const strategy = stratParsed.value === 'desktop' ? 'desktop' : 'mobile';
+      const targetUrl = stratParsed.remaining.filter((t) => !t.startsWith('--'))[0] || '';
+      if (!targetUrl) {
+        throw new Error('Usage: node cli.mjs audit pagespeed <url> [--strategy mobile|desktop] [--json]');
+      }
+      const ps = await auditUrlPageSpeed(targetUrl, { strategy, env, fetchImpl });
+      if (jsonMode) {
+        console.log(JSON.stringify(ps, null, 2));
+        if (ps.ssrfBlocked) process.exitCode = 1;
+        return;
+      }
+      console.log(`=== CorpOS Google PageSpeed / Lighthouse Proof (${ps.strategy.toUpperCase()}) ===`);
+      console.log(`URL:            ${ps.url}`);
+      if (ps.ssrfBlocked) {
+        console.log(`Status:         SSRF_BLOCKED (${ps.ssrfReason})`);
+        process.exitCode = 1;
+        return;
+      }
+      if (!ps.available) {
+        console.log(`Status:         UNAVAILABLE (0 scores fabricated) — ${ps.error || 'offline'}`);
+        return;
+      }
+      console.log(`Performance:    ${ps.performanceScore ?? 'N/A'}/100`);
+      console.log(`SEO:            ${ps.seoScore ?? 'N/A'}/100`);
+      console.log(`Accessibility:  ${ps.accessibilityScore ?? 'N/A'}/100`);
+      console.log(`LCP:            ${ps.lcpSeconds !== null ? `${ps.lcpSeconds}s` : 'N/A'}`);
+      if (ps.topIssues.length > 0) {
+        console.log('Top Issues:');
+        for (const issue of ps.topIssues) {
+          console.log(`  - ${issue.title}${issue.displayValue ? ` (${issue.displayValue})` : ''}`);
+        }
+      }
       return;
     }
 
@@ -1970,6 +2053,46 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
     if (cmd === 'studio') {
       const sub = (positionalArgs[0] || '').toLowerCase();
+      if (sub === 'visual-qa') {
+        const rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        const htmlFile = rest.filter((t) => !t.startsWith('--'))[0] || '';
+        if (!htmlFile) {
+          throw new Error('Usage: node cli.mjs studio visual-qa <html_file> [--json]');
+        }
+        const resolvedHtmlPath = path.resolve(htmlFile);
+        if (!fs.existsSync(resolvedHtmlPath)) {
+          throw new Error(`HTML file not found: ${resolvedHtmlPath}`);
+        }
+        const htmlContent = fs.readFileSync(resolvedHtmlPath, 'utf8');
+        const qa = await inspectGeneratedHtmlVisually(htmlContent, {
+          env,
+          fetchImpl,
+        });
+        if (jsonMode) {
+          console.log(JSON.stringify(qa, null, 2));
+          if (qa.status !== 'VISUAL_QA_SKIPPED' && !qa.passed) process.exitCode = 1;
+          return;
+        }
+        console.log('=== CorpOS Zoya Real Browser Vision QA (390x844 Mobile) ===');
+        console.log(`File:          ${resolvedHtmlPath}`);
+        console.log(`Status:        ${qa.status}${qa.modelUsed ? ` (${qa.modelUsed})` : ''}`);
+        if (qa.status === 'VISUAL_QA_SKIPPED') {
+          console.log(`Note:          ${qa.reason || 'Skipped gracefully (offline or missing Cloudflare/Gemini credentials)'}`);
+          return;
+        }
+        console.log(`Visual Score:  ${qa.score ?? 0}/100 (${qa.passed ? 'PASSED' : 'REJECTED'})`);
+        console.log(`Screenshot:    ${qa.screenshotBytes} bytes`);
+        if (qa.summary) console.log(`Summary:       ${qa.summary}`);
+        if (qa.defects.length > 0) {
+          console.log('Visual Defects:');
+          for (const d of qa.defects) {
+            console.log(`  - ${d}`);
+          }
+        }
+        if (!qa.passed) process.exitCode = 1;
+        return;
+      }
       if (sub === 'styles') {
         let rest = positionalArgs.slice(1);
         const jsonMode = rest.includes('--json');
@@ -2512,7 +2635,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
       if (sub !== 'build-multipage') {
         throw new Error(
-          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio engines [--json]\n  node cli.mjs studio matrix [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
+          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio engines [--json]\n  node cli.mjs studio matrix [--json]\n  node cli.mjs studio visual-qa <html_file> [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
         );
       }
       let rest = positionalArgs.slice(1);
@@ -3097,6 +3220,118 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       } finally {
         process.removeListener('SIGINT', onSignal);
         process.removeListener('SIGTERM', onSignal);
+      }
+      return;
+    }
+
+    if (cmd === 'voice') {
+      const sub = (positionalArgs[0] || '').toLowerCase();
+      if (sub !== 'transcribe') {
+        throw new Error('Usage: node cli.mjs voice transcribe <audio_file> [--lang <code>] [--json]');
+      }
+      let rest = positionalArgs.slice(1);
+      const jsonMode = rest.includes('--json');
+      rest = rest.filter((t) => t !== '--json');
+      const langParsed = extractFlagValue(rest, '--lang');
+      const audioFile = langParsed.remaining.filter((t) => !t.startsWith('--'))[0] || '';
+      if (!audioFile) {
+        throw new Error('Usage: node cli.mjs voice transcribe <audio_file> [--lang <code>] [--json]');
+      }
+      const res = await processClientVoiceToBrief({
+        filePath: audioFile,
+        language: langParsed.value || undefined,
+        env,
+        fetchImpl,
+      });
+      if (jsonMode) {
+        console.log(JSON.stringify(res, null, 2));
+        if (!res.ok && !res.skipped) process.exitCode = 1;
+        return;
+      }
+      console.log('=== CorpOS Voice-to-Brief (Groq Whisper + Priya) ===');
+      console.log(`Trust Level:     ${res.trustLevel}`);
+      console.log(`Language:        ${res.language || 'auto'}`);
+      if (!res.ok) {
+        console.log(`Status:          ${res.skipped ? 'SKIPPED' : 'FAILED'} (${res.error || 'unknown'})`);
+        if (!res.skipped) process.exitCode = 1;
+        return;
+      }
+      if (res.blockedHardOptOut) {
+        console.log('Status:          HARD_OPT_OUT DETECTED (no brief update or rebuild allowed)');
+      } else {
+        console.log(`Transcript:      ${res.transcript}`);
+        console.log(`Extracted:       ${res.extractedFields.join(', ') || 'none'}`);
+        console.log(`Rebuild Ready:   ${res.triggerRebuild ? 'YES' : 'NO'}`);
+      }
+      console.log(`Injections Cut:  ${res.injectionsStripped}`);
+      return;
+    }
+
+    if (cmd === 'care') {
+      const sub = (positionalArgs[0] || '').toLowerCase();
+      if (sub !== 'report') {
+        throw new Error('Usage: node cli.mjs care report [--deal <id>] [--url <url>] [--json]');
+      }
+      let rest = positionalArgs.slice(1);
+      const jsonMode = rest.includes('--json');
+      rest = rest.filter((t) => t !== '--json');
+      const dealParsed = extractFlagValue(rest, '--deal');
+      const urlParsed = extractFlagValue(dealParsed.remaining, '--url');
+      const dealIdArg = (dealParsed.value || '').trim();
+      const urlOverride = (urlParsed.value || '').trim() || undefined;
+
+      const deals = orchestrator.getState().agencyDeals;
+      const targetDeals = dealIdArg
+        ? deals.filter((d) => d.dealId === dealIdArg)
+        : deals.filter(
+            (d) =>
+              d.status === 'DELIVERED_AND_PAID' ||
+              Boolean(d.hostedUrl || d.liveDemoUrl || d.previewUrl),
+          );
+
+      if (dealIdArg && targetDeals.length === 0) {
+        throw new Error(`Deal not found: ${dealIdArg}`);
+      }
+
+      const reports = [];
+      for (const deal of targetDeals) {
+        const rep = await generateMonthlyClientCareReport({
+          deal,
+          siteUrl: urlOverride,
+          env,
+          fetchImpl,
+        });
+        reports.push(rep);
+      }
+
+      if (jsonMode) {
+        console.log(
+          JSON.stringify(
+            {
+              count: reports.length,
+              requiresOwnerApproval: true,
+              reports,
+            },
+            null,
+            2,
+          ),
+        );
+        return;
+      }
+
+      console.log(`=== CorpOS Autopilot Monthly Client Care Reports (${reports.length}) ===`);
+      if (reports.length === 0) {
+        console.log('No active Managed Care / hosted deals found. Pass --deal <id> to target a specific deal.');
+        return;
+      }
+      for (const r of reports) {
+        console.log(`\n[${r.dealId}] ${r.clientName} (${r.monthLabel}) — ${r.healthStatus}`);
+        console.log(`  Site URL:   ${r.siteUrl || '(none)'}`);
+        console.log(`  Opt-Out:    ${r.blockedHardOptOut ? 'HARD_OPT_OUT (BLOCKED)' : 'Active'} | ASI09 Gate: Owner approval required before send`);
+        console.log('  English Summary:');
+        for (const b of r.summaryBulletsEn) console.log(`    - ${b}`);
+        console.log('  Marathi Summary:');
+        for (const b of r.summaryBulletsMr) console.log(`    - ${b}`);
       }
       return;
     }

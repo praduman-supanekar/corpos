@@ -53,6 +53,10 @@ import {
   searchYoutubeMonid,
   stripAcademyPromptInjections,
 } from '../integrations/monidClient.ts';
+import {
+  readUrlWithJinaReader,
+  type JinaReaderOptions,
+} from './jinaReaderClient.ts';
 
 export interface AcademySourceOverrideInput {
   sourceType?: 'youtube' | 'reddit';
@@ -1545,3 +1549,50 @@ export async function rollbackSopUpgrade(
     message: `↩️ Rolled back ${targetAgent.name} (${targetAgent.id}) to SOP ${rolledBackProposal.fromVersion} (reverted ${rolledBackProposal.toVersion}).`,
   };
 }
+
+/**
+ * Karan (`academy-scout`) high-signal Jina Reader web fallback for scouting modern
+ * articles/guides cleanly (SSRF-guarded, 50 KB capped, double prompt-injection stripped,
+ * and strictly tagged `EXTERNAL_UNTRUSTED`).
+ */
+export async function scoutWebArticleWithJina(
+  url: string,
+  options: JinaReaderOptions = {},
+): Promise<{
+  ok: boolean;
+  source: AcademySourceOverrideInput | null;
+  trustLevel: 'EXTERNAL_UNTRUSTED';
+  ssrfBlocked: boolean;
+  injectionsStripped: number;
+  error?: string;
+}> {
+  const res = await readUrlWithJinaReader(url, options);
+  if (!res.ok) {
+    return {
+      ok: false,
+      source: null,
+      trustLevel: 'EXTERNAL_UNTRUSTED',
+      ssrfBlocked: res.ssrfBlocked,
+      injectionsStripped: res.injectionsStripped,
+      error: res.error,
+    };
+  }
+  const academyCleaned = stripAcademyPromptInjections(res.markdown);
+  const content = academyCleaned.text.trim();
+  return {
+    ok: content.length > 0,
+    source:
+      content.length > 0
+        ? {
+            sourceType: 'reddit',
+            title: res.title || res.url,
+            sourceUrl: res.url,
+            content,
+          }
+        : null,
+    trustLevel: 'EXTERNAL_UNTRUSTED',
+    ssrfBlocked: false,
+    injectionsStripped: res.injectionsStripped + academyCleaned.injectionsStripped,
+  };
+}
+

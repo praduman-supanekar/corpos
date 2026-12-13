@@ -43,6 +43,10 @@ import {
   buildStructuredAuditJson,
 } from '../agency/websiteAuditor.ts';
 import {
+  formatPageSpeedProofSnippet,
+  type PageSpeedAuditResult,
+} from '../agency/pageSpeedAuditor.ts';
+import {
   PUBLIC_AGENCY_SHOWCASE_URL,
   buildTargetedAgencyShowcaseUrl,
 } from '../agency/omnichannelOutreach.ts';
@@ -791,12 +795,18 @@ export function draftHumanToneOutreach(input: {
   contactPhone?: string | null;
   sampleProject?: SampleProject | null;
   companyBrain?: CompanyBrainEntry[];
+  pageSpeedBefore?: PageSpeedAuditResult | null;
+  pageSpeedAfter?: PageSpeedAuditResult | null;
   isFollowUp?: boolean;
   followupNumber?: number;
 }): HumanOutreachDraft {
   const firstName = firstNameOf(input.contactName);
   const client = String(input.clientName || 'your team').trim();
   const niche = String(input.niche || 'digital operations').trim().toLowerCase();
+  const verifiedSpeedProof = formatPageSpeedProofSnippet(
+    input.pageSpeedBefore,
+    input.pageSpeedAfter,
+  );
   const brainEntries = input.companyBrain || [];
   const brainContext = buildCompanyBrainContext(
     brainEntries,
@@ -809,11 +819,12 @@ export function draftHumanToneOutreach(input: {
   const targetedDemoUrl = buildTargetedAgencyShowcaseUrl(input.niche);
   const hasNicheDeepLink = targetedDemoUrl !== PUBLIC_AGENCY_SHOWCASE_URL;
 
+  const speedTail = verifiedSpeedProof ? ` ${verifiedSpeedProof}` : '';
   const whatsappMessage = input.sampleProject
     ? hasRealSampleUrl
-      ? `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows (recent example: ${input.sampleProject.title} ${input.sampleProject.demoUrl}${hasNicheDeepLink ? ` | Live ${niche} demo: ${targetedDemoUrl}` : ''}). Want a quick preview idea for ${client}?`
-      : `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows (like our recent ${input.sampleProject.title} build). Live demo: ${targetedDemoUrl} — want a quick preview idea for ${client}?`
-    : `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows with zero monthly SaaS overhead. Live demo: ${targetedDemoUrl} — open to a quick preview idea for ${client}?`;
+      ? `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows (recent example: ${input.sampleProject.title} ${input.sampleProject.demoUrl}${hasNicheDeepLink ? ` | Live ${niche} demo: ${targetedDemoUrl}` : ''}).${speedTail} Want a quick preview idea for ${client}?`
+      : `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows (like our recent ${input.sampleProject.title} build). Live demo: ${targetedDemoUrl}.${speedTail} Want a quick preview idea for ${client}?`
+    : `Hi ${firstName}, noticed ${client} in ${niche} - we build fast mobile websites + WhatsApp booking flows with zero monthly SaaS overhead.${speedTail} Live demo: ${targetedDemoUrl} — open to a quick preview idea for ${client}?`;
   const waMeLink = buildWaMeLink(input.contactPhone, whatsappMessage);
   const linkedinDm = `Hi ${firstName} - saw ${client}'s setup in ${niche}. ${
     input.painPoint ? `${input.painPoint.slice(0, 95)} ` : ''
@@ -875,9 +886,12 @@ export function draftHumanToneOutreach(input: {
     };
   }
 
-  const observation =
+  const baseObservation =
     String(input.observation || '').trim() ||
     `I was looking through ${client}'s online presence in ${niche} and noticed visitors on mobile still have to jump through extra steps before they can reach your team.`;
+  const observation = verifiedSpeedProof
+    ? `${baseObservation} ${verifiedSpeedProof}`
+    : baseObservation;
   const painPoint =
     String(input.painPoint || '').trim() ||
     `In ${niche}, even small friction in intake or follow-up quietly drops warm inquiries before a conversation ever starts.`;

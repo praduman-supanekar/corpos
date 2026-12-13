@@ -49,6 +49,13 @@ import {
   WEBSITE_CRAFT_CONTRACT,
   auditWebsiteQualityContract,
 } from './websiteQualityContract.ts';
+import {
+  inspectGeneratedHtmlVisually,
+  type BrowserViewport,
+  type VisualQaDefectReport,
+  type VisualQaInspectionResult,
+} from './browserVisionQa.ts';
+import { resolveClientFormAccessKey } from './r2MediaHosting.ts';
 
 export type AiCreativeProviderId =
   | 'gemini'
@@ -1052,6 +1059,8 @@ export interface ProAiCreativeWebsiteOptions {
   noAi?: boolean; // explicit offline preview flag -> OFFLINE_SIGNATURE_ENGINE
   noMedia?: boolean; // opt out of Flux AI images & Pixabay ambient video
   clientPhotos?: AutoMediaClientPhotos | string[] | null;
+  formAccessKey?: string | null;
+  enableVisualQa?: boolean; // default true (degrades cleanly to VISUAL_QA_SKIPPED when CF/Gemini keys unset)
   playbook?: NicheCraftPlaybook | null;
   styleVariant?: NicheStyleVariant | null;
   env?: Record<string, string | undefined>;
@@ -1079,6 +1088,12 @@ export interface ProAiCreativeWebsiteOptions {
         defects: string[];
       }
   >;
+  visionInspector?: (input: {
+    screenshotBase64: string;
+    mimeType: string;
+    viewport: BrowserViewport;
+    prompt: string;
+  }) => Promise<string | VisualQaDefectReport>;
 }
 
 export interface ProAiCreativeWebsiteResult {
@@ -1095,6 +1110,7 @@ export interface ProAiCreativeWebsiteResult {
   bestScore: number;
   audit?: ProVisualCraftAudit;
   criticResult?: ZoyaHostileCriticResult;
+  visualQa?: VisualQaInspectionResult;
   defects: string[];
   providerErrors: string[];
   designDna: DesignDnaStyle | Record<string, any>;
@@ -2302,6 +2318,11 @@ export async function buildAiCreativeWebsite(
       module25DOverride: options.module25DOverride,
     });
 
+  const resolvedFormKey = resolveClientFormAccessKey({
+    formAccessKey: options.formAccessKey,
+    env,
+  });
+
   const brief = {
     company: options.company,
     niche: options.niche,
@@ -2313,6 +2334,7 @@ export async function buildAiCreativeWebsite(
     model3dUrl: options.model3dUrl || null,
     splineUrl: options.splineUrl || null,
     videoHeroUrl: options.videoHeroUrl || null,
+    formAccessKey: resolvedFormKey,
   };
 
   const resolvedPlaybook = selectNicheStyleVariant(
@@ -2414,9 +2436,11 @@ export async function buildAiCreativeWebsite(
     providerErrors.push('NO_FREE_API_KEYS_CONFIGURED');
   }
 
+  const enableVisualQa = options.enableVisualQa !== false;
   let bestScore = 0;
   let lastDefects: string[] = [];
   let lastCriticResult: ZoyaHostileCriticResult | undefined;
+  let lastVisualQa: VisualQaInspectionResult | undefined;
   let attemptsUsed = 0;
 
   if (ladder.length > 0) {
@@ -2526,33 +2550,35 @@ export async function buildAiCreativeWebsite(
           ];
           continue;
         }
-        return {
-          ok: true,
-          status: 'PASSED_PRO_BAR',
-          creativeEngine: 'LIVE_AI',
-          provider: winningProvider,
-          model: winningModel,
-          signatureEngine: signatureSpec.id,
-          signatureEngineLabel: signatureSpec.label,
-          attemptsUsed: attempt,
-          maxRetries,
-          zoyaScore: effectiveScore,
-          bestScore: Math.max(bestScore, effectiveScore),
-          audit,
-          criticResult,
-          defects: [],
-          providerErrors,
-          designDna,
-          creativeBlueprint,
-          playbook,
-          styleVariant,
-          mediaPack,
-          html: mountedHtml,
-        };
       }
 
-      if (audit.score > bestScore) {
-        bestScore = audit.score;
+      // Layer 3 — Real Browser Eyes & Visual Self-Healing QA (Cloudflare Browser Rendering + Gemini Vision)
+      let visualQa: VisualQaInspectionResult | undefined;
+      if (enableVisualQa) {
+        visualQa = await inspectGeneratedHtmlVisually(mountedHtml, {
+          company: brief.company,
+          niche: brief.niche,
+          env,
+          fetchImpl,
+          visionInspector: options.visionInspector,
+        });
+        lastVisualQa = visualQa;
+        if (visualQa.status === 'FAILED' && !visualQa.passed) {
+          lastDefects = [
+            `VISUAL_QA_REJECTED:${visualQa.score ?? 0}`,
+            ...(visualQa.defects.length > 0
+              ? visualQa.defects
+              : [visualQa.summary || 'Visual mobile layout defect detected']),
+          ];
+          continue;
+        }
+      }
+
+      const finalScore = criticResult
+        ? Math.min(audit.score, criticResult.score)
+        : audit.score;
+      if (finalScore > bestScore) {
+        bestScore = finalScore;
       }
       return {
         ok: true,
@@ -2564,9 +2590,11 @@ export async function buildAiCreativeWebsite(
         signatureEngineLabel: signatureSpec.label,
         attemptsUsed: attempt,
         maxRetries,
-        zoyaScore: audit.score,
-        bestScore: Math.max(bestScore, audit.score),
+        zoyaScore: finalScore,
+        bestScore: Math.max(bestScore, finalScore),
         audit,
+        ...(criticResult ? { criticResult } : {}),
+        ...(visualQa ? { visualQa } : {}),
         defects: [],
         providerErrors,
         designDna,
@@ -2594,6 +2622,7 @@ export async function buildAiCreativeWebsite(
       zoyaScore: bestScore,
       bestScore,
       criticResult: lastCriticResult,
+      ...(lastVisualQa ? { visualQa: lastVisualQa } : {}),
       defects:
         lastDefects.length > 0
           ? lastDefects

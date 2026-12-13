@@ -22,6 +22,11 @@ import type {
   StructuredWebsiteAudit,
   WebsiteAuditResult,
 } from '../core/types.ts';
+import {
+  auditUrlPageSpeed,
+  formatPageSpeedProofSnippet,
+  type PageSpeedAuditResult,
+} from './pageSpeedAuditor.ts';
 
 export const WEBSITE_AUDIT_TIMEOUT_MS = 8000;
 export const WEBSITE_AUDIT_MAX_BYTES = 50 * 1024; // 50 KB
@@ -50,6 +55,8 @@ export interface AuditWebsiteOptions {
   timeoutMs?: number;
   maxBytes?: number;
   now?: Date;
+  includePageSpeed?: boolean;
+  env?: Record<string, string | undefined>;
 }
 
 /**
@@ -885,13 +892,36 @@ export async function auditProspectWebsite(
   fitScore = Math.max(0, Math.min(100, fitScore));
 
   const qualifiedForOwnerQueue = fitScore >= WEBSITE_AUDIT_FIT_THRESHOLD;
-  const painPointHook = buildPainPointHook({
-    hasWebsite: true,
-    hasHttps,
-    hasMobileViewport,
-    hasWhatsAppOrBookingCta,
-    reachable: true,
-  });
+  let pageSpeedResult: PageSpeedAuditResult | null = null;
+  if (options?.includePageSpeed === true) {
+    pageSpeedResult = await auditUrlPageSpeed(currentUrl, {
+      strategy: 'mobile',
+      env: options?.env,
+      fetchImpl,
+      timeoutMs: Math.max(timeoutMs, 15_000),
+      now: options?.now,
+    });
+  }
+
+  const speedSnippet =
+    pageSpeedResult && pageSpeedResult.available
+      ? formatPageSpeedProofSnippet(pageSpeedResult)
+      : '';
+  const painPointHook = speedSnippet
+    ? `${buildPainPointHook({
+        hasWebsite: true,
+        hasHttps,
+        hasMobileViewport,
+        hasWhatsAppOrBookingCta,
+        reachable: true,
+      })} ${speedSnippet}`
+    : buildPainPointHook({
+        hasWebsite: true,
+        hasHttps,
+        hasMobileViewport,
+        hasWhatsAppOrBookingCta,
+        reachable: true,
+      });
 
   const result: WebsiteAuditResult = {
     url: currentUrl,
@@ -915,6 +945,7 @@ export async function auditProspectWebsite(
       reachable: true,
       ...staticSeo,
     }),
+    ...(pageSpeedResult ? { pageSpeed: pageSpeedResult as unknown as Record<string, unknown> } : {}),
     injectionsStripped,
     bytesRead,
     trustLevel: 'EXTERNAL_UNTRUSTED',

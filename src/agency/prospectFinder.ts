@@ -21,6 +21,11 @@ import { nowIso } from '../core/crypto.ts';
 import type { CorpOSOrchestrator } from '../core/orchestrator.ts';
 import type { DiscoveredProspect, ProspectDiscoveryReport } from '../core/types.ts';
 import { assertSsrfSafeUrl, sanitizeUntrustedHtml } from './websiteAuditor.ts';
+import {
+  readUrlWithJinaReader,
+  type JinaReaderOptions,
+  type JinaReaderResult,
+} from './jinaReaderClient.ts';
 
 export const OSM_USER_AGENT = 'CorpOS/2.0 (+local-first-crm)';
 
@@ -734,3 +739,16 @@ export async function scanPublicDemandFeed(
     fetchedAt,
   };
 }
+
+/**
+ * Raghav (`sales-prospector`) Jina Reader web fallback for reading modern JS-heavy
+ * prospect websites cleanly (SSRF-guarded, 50 KB capped, prompt-injection stripped,
+ * tagged `EXTERNAL_UNTRUSTED`).
+ */
+export async function readProspectWebsiteWithJina(
+  url: string,
+  options: JinaReaderOptions = {},
+): Promise<JinaReaderResult> {
+  return readUrlWithJinaReader(url, options);
+}
+
