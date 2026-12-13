@@ -81,121 +81,21 @@ import {
   testIntegrationHealth,
 } from './src/integrations/connectionCenter.ts';
 import {
-  listFailedWorkflowRuns,
-  listRepoIssues,
-  parseRepoSlug,
-} from './src/integrations/githubClient.ts';
-import {
-  addSampleProject,
-  discoverAgencyLead,
-  dispatchFollowupsDueAlerts,
-  formatPipelineAnalyticsSummary,
-  getPipelineAnalytics,
-  handleOwnerDealAction,
-  listAgencyDeals,
-  listSampleProjects,
-  processClientReply,
-} from './src/business/agencyPipeline.ts';
-import { handleVedCommand } from './src/agency/vedAgent.ts';
-import { resolveVedVoiceName, VED_DEFAULT_VOICES } from './src/agency/vedVoice.ts';
-import {
-  applyFounderVoiceScheduleRule,
-  ensureDailyMorningCheckIn,
-  listVedCallSchedules,
-} from './src/agency/vedCallScheduler.ts';
-import { getDailyQuotaStatus } from './src/agency/dailyQuotaGovernor.ts';
-import {
-  createInvoiceDraft,
-  runAgencyWorkflow,
-  runMediaWorkflow,
-} from './src/business/studioOps.ts';
-import {
   listCompanyBrain,
   setCompanyBrainEntry,
 } from './src/core/companyBrain.ts';
-import { discoverProspectsFromMap } from './src/agency/prospectFinder.ts';
-import { auditProspectWebsite } from './src/agency/websiteAuditor.ts';
-import { generateMondayDigest } from './src/agency/mondayDigest.ts';
-import { syncGmailReplies } from './src/agency/gmailSync.ts';
-import { runAgencyLoop, runCloudPulse } from './src/agency/runAgency.ts';
 import {
   evaluateNegotiationOffer,
   formatInr,
   formatPricingRateCard,
   getPricingService,
 } from './src/core/pricingCatalog.ts';
-import { prepareOutreachForLeadOrDeal } from './src/agency/omnichannelOutreach.ts';
-import {
-  buildCreativeWebsiteWithAi,
-  buildMultiPageWebsiteWithAi,
-  buildQrMicroAppWithAi,
-  getCreativeMatrixSummary,
-  listDesignDnaCatalog,
-  QR_MICRO_APP_TYPES,
-  slugifyServiceName,
-} from './src/agency/web-studio.mjs';
-import { buildAiCreativeWebsite } from './src/agency/aiCreativeEngine.ts';
-import { SIGNATURE_ENGINES } from './src/agency/signatureEngines.ts';
-import {
-  NICHE_CRAFT_PLAYBOOKS,
-  resolveNichePlaybook,
-} from './src/agency/nicheCraftPlaybooks.ts';
-import { CRAFT_SKILLS_PACK } from './src/agency/craftDesignSkills.ts';
-import { formatAutoMediaSummary } from './src/agency/autoMediaEngine.ts';
-import {
-  attachCloudflareCustomDomain,
-  buildClientDomainSetupGuide,
-  checkDomainAvailability,
-} from './src/agency/customDomainManager.ts';
-import { classifyAndExtractPhoto } from './src/agency/visionExtractor.ts';
-import { ingestClientPhotoAsset } from './src/agency/clientOnboarding.ts';
-import {
-  answerClientMessage,
-  formatUnexpectedQuestionTelegramCard,
-} from './src/agency/smartClientBrain.ts';
-import { deployDirectoryToCloudflarePages } from './src/integrations/cloudflarePages.ts';
-import { inspectGeneratedHtmlVisually } from './src/agency/browserVisionQa.ts';
-import { auditUrlPageSpeed } from './src/agency/pageSpeedAuditor.ts';
-import { processClientVoiceToBrief } from './src/agency/voiceToBrief.ts';
-import { readUrlWithJinaReader } from './src/agency/jinaReaderClient.ts';
-import { generateMonthlyClientCareReport } from './src/agency/clientCareReporter.ts';
-import { discoverLocalLeads } from './src/agency/prospectorProviders.ts';
-import { enrichAndPersistLocalLeads } from './src/agency/contactEnricher.ts';
-import {
-  approveSopUpgrade,
-  listSopUpgradeProposals,
-  rejectSopUpgrade,
-  rollbackSopUpgrade,
-  runAcademyTrainingCycle,
-} from './src/agency/trainingAcademy.ts';
-import {
-  formatAcademyScheduleCard,
-  getAcademyScheduleStatus,
-  runNextAcademyRotation,
-} from './src/agency/academySchedule.ts';
 import {
   collectAuthSystemHealth,
   formatAuthHealthReport,
   formatSelfHealingSummary,
   runSelfHealingCycle,
 } from './src/core/selfHealing.ts';
-import { drainEdgeEvents } from './src/integrations/edgeDrainClient.ts';
-import {
-  hasGmailAuthConfig,
-  sendAuthorizedEmail,
-} from './src/integrations/gmailClient.ts';
-import { runLiveCitedResearch } from './src/integrations/researchEngine.ts';
-import {
-  pollTelegramUpdates,
-  testTelegramBot,
-  watchTelegramLoop,
-} from './src/integrations/telegramBot.ts';
-import { fetchChannelStats } from './src/integrations/youtubeClient.ts';
-import { createLocalControlServer } from './src/server/localServer.mjs';
-import {
-  scanWorkspaceLicenses,
-  scanWorkspaceSecrets,
-} from './src/tools/workspaceScanner.mjs';
 
 function resolveDbPath(override, env = process.env) {
   return (
@@ -388,6 +288,7 @@ async function runCliTick(
   forceDue = true,
   runtimeOpts = {},
 ) {
+  const { scanWorkspaceSecrets } = await import('./src/tools/workspaceScanner.mjs');
   const tickResult = await runAutonomousTick(orchestrator, meetings, {
     forceDue,
     onSecurityScan: () => {
@@ -413,11 +314,13 @@ async function runCliTick(
 
   const env = runtimeOpts.env ?? process.env;
   const fetchImpl = runtimeOpts.fetchImpl;
+  const { hasGmailAuthConfig } = await import('./src/integrations/gmailClient.ts');
   const hasGmailToken = hasGmailAuthConfig(env);
   const offlineBlocked = env.CORPOS_OFFLINE_ONLY === '1' && !runtimeOpts.hasInjectedFetch;
 
   let gmailReplySync = null;
   if (!tickResult.haltedByKillSwitch && hasGmailToken && !offlineBlocked) {
+    const { syncGmailReplies } = await import('./src/agency/gmailSync.ts');
     gmailReplySync = await syncGmailReplies(orchestrator, {
       env,
       fetchImpl,
@@ -801,6 +704,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'telegram') {
+      const { pollTelegramUpdates, testTelegramBot, watchTelegramLoop } = await import(
+        './src/integrations/telegramBot.ts'
+      );
       const sub = positionalArgs[0] || 'test';
       if (sub === 'test') {
         const res = await testTelegramBot({
@@ -897,6 +803,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         if (!targetUrl) {
           throw new Error('Usage: node cli.mjs research read <url> [--json]');
         }
+        const { readUrlWithJinaReader } = await import('./src/agency/jinaReaderClient.ts');
         const res = await readUrlWithJinaReader(targetUrl, { env, fetchImpl });
         if (jsonMode) {
           console.log(JSON.stringify(res, null, 2));
@@ -952,6 +859,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         console.log(`Citations:    0 (network disabled in hermetic offline mode; 0 fabricated URLs)`);
         return;
       }
+      const { runLiveCitedResearch } = await import('./src/integrations/researchEngine.ts');
       const brief = await runLiveCitedResearch(orchestrator, query, {
         source,
         rssUrl: rssUrl || undefined,
@@ -984,6 +892,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         console.error('Error: Usage: node cli.mjs github [issues|runs] <owner/repo>');
         process.exit(1);
       }
+      const { listFailedWorkflowRuns, listRepoIssues, parseRepoSlug } = await import(
+        './src/integrations/githubClient.ts'
+      );
       const { owner, repo } = parseRepoSlug(slug);
       if (offlineFlag && !runtimeDeps.fetchImpl) {
         console.log(`=== CorpOS GitHub ${sub.toUpperCase()} (${owner}/${repo}) — Hermetic Offline Mode ===`);
@@ -1143,6 +1054,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (!targetUrl) {
         throw new Error('Usage: node cli.mjs audit pagespeed <url> [--strategy mobile|desktop] [--json]');
       }
+      const { auditUrlPageSpeed } = await import('./src/agency/pageSpeedAuditor.ts');
       const ps = await auditUrlPageSpeed(targetUrl, { strategy, env, fetchImpl });
       if (jsonMode) {
         console.log(JSON.stringify(ps, null, 2));
@@ -1201,6 +1113,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'scan') {
+      const { scanWorkspaceLicenses, scanWorkspaceSecrets } = await import(
+        './src/tools/workspaceScanner.mjs'
+      );
       const mode = positionalArgs[0] === 'secrets' ? 'secrets' : 'licenses';
       const relTarget = positionalArgs[1] || (mode === 'licenses' ? 'package.json' : '.');
       if (mode === 'licenses') {
@@ -1238,6 +1153,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             'Usage: node cli.mjs agency discover "<city>" "<category>"',
           );
         }
+        const { discoverProspectsFromMap } = await import('./src/agency/prospectFinder.ts');
         const report = await discoverProspectsFromMap(orchestrator, {
           city,
           category,
@@ -1261,6 +1177,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
       if (sub === 'audit') {
         const targetUrl = positionalArgs[1] === 'NO_WEBSITE' ? '' : positionalArgs[1] || '';
+        const { auditProspectWebsite } = await import('./src/agency/websiteAuditor.ts');
         const result = await auditProspectWebsite(orchestrator, targetUrl, {
           fetchImpl,
         });
@@ -1314,6 +1231,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
 
       if (sub === 'digest') {
+        const { generateMondayDigest } = await import('./src/agency/mondayDigest.ts');
         const report = await generateMondayDigest(orchestrator, {
           env,
           fetchImpl,
@@ -1334,6 +1252,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             'Usage: node cli.mjs agency lead "<company>" "<contact>" [--consent]',
           );
         }
+        const { runAgencyWorkflow } = await import('./src/business/studioOps.ts');
         const report = await runAgencyWorkflow(orchestrator, {
           companyName,
           contactName,
@@ -1371,6 +1290,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const existingLead = storage
           .getState()
           .crmLeads.find((l) => l.leadId === leadRef);
+        const { createInvoiceDraft } = await import('./src/business/studioOps.ts');
         const { invoice, financialLockVerified } = await createInvoiceDraft(
           orchestrator,
           {
@@ -1397,6 +1317,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'pipeline') {
+      const {
+        discoverAgencyLead,
+        dispatchFollowupsDueAlerts,
+        formatPipelineAnalyticsSummary,
+        getPipelineAnalytics,
+        handleOwnerDealAction,
+        listAgencyDeals,
+        processClientReply,
+      } = await import('./src/business/agencyPipeline.ts');
       const sub = (positionalArgs[0] || 'list').toLowerCase();
       if (sub === 'list') {
         const deals = listAgencyDeals(orchestrator);
@@ -1533,6 +1462,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
               city = 'Pune';
             }
           }
+          const [{ discoverLocalLeads }, { enrichAndPersistLocalLeads }] = await Promise.all([
+            import('./src/agency/prospectorProviders.ts'),
+            import('./src/agency/contactEnricher.ts'),
+          ]);
           const discovery = await discoverLocalLeads({
             niche,
             city,
@@ -1610,6 +1543,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
 
       if (sub === 'sync-replies') {
+        const { syncGmailReplies } = await import('./src/agency/gmailSync.ts');
         const report = await syncGmailReplies(orchestrator, {
           env,
           fetchImpl,
@@ -1740,6 +1674,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'samples') {
+      const { addSampleProject, listSampleProjects } = await import(
+        './src/business/agencyPipeline.ts'
+      );
       const sub = (positionalArgs[0] || 'list').toLowerCase();
       if (sub === 'list') {
         const samples = listSampleProjects(orchestrator);
@@ -1801,6 +1738,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (!topic) {
         throw new Error('Usage: node cli.mjs media plan "<topic>"');
       }
+      const { runMediaWorkflow } = await import('./src/business/studioOps.ts');
       const report = await runMediaWorkflow(orchestrator, {
         topic,
         runResearch: Boolean(fetchImpl),
@@ -1824,6 +1762,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (sub !== 'test' || !toEmail) {
         throw new Error('Usage: node cli.mjs gmail test <to_email> [--live]');
       }
+      const { sendAuthorizedEmail } = await import('./src/integrations/gmailClient.ts');
       const res = await sendAuthorizedEmail(
         orchestrator,
         {
@@ -1855,6 +1794,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (sub !== 'stats') {
         throw new Error('Usage: node cli.mjs youtube stats');
       }
+      const { fetchChannelStats } = await import('./src/integrations/youtubeClient.ts');
       const stats = await fetchChannelStats(orchestrator, {
         env,
         fetchImpl,
@@ -1924,6 +1864,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (sub !== 'drain') {
         throw new Error('Usage: node cli.mjs edge drain');
       }
+      const { drainEdgeEvents } = await import('./src/integrations/edgeDrainClient.ts');
       const report = await drainEdgeEvents(orchestrator, meetings, {
         env,
         fetchImpl,
@@ -1967,6 +1908,23 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'academy') {
+      const [
+        {
+          approveSopUpgrade,
+          listSopUpgradeProposals,
+          rejectSopUpgrade,
+          rollbackSopUpgrade,
+          runAcademyTrainingCycle,
+        },
+        {
+          formatAcademyScheduleCard,
+          getAcademyScheduleStatus,
+          runNextAcademyRotation,
+        },
+      ] = await Promise.all([
+        import('./src/agency/trainingAcademy.ts'),
+        import('./src/agency/academySchedule.ts'),
+      ]);
       const sub = (positionalArgs[0] || 'list').toLowerCase();
       if (sub === 'schedule') {
         const status = getAcademyScheduleStatus(orchestrator, { env });
@@ -2124,6 +2082,11 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     if (cmd === 'ved') {
       const subCmd = (positionalArgs[0] || '').toLowerCase();
       if (subCmd === 'schedule') {
+        const {
+          applyFounderVoiceScheduleRule,
+          ensureDailyMorningCheckIn,
+          listVedCallSchedules,
+        } = await import('./src/agency/vedCallScheduler.ts');
         const rest = positionalArgs.slice(1);
         const asJson = rest.includes('--json');
         const { value: dateFlag, remaining: afterDate } = extractFlagValue(
@@ -2182,6 +2145,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       const { value: langFlag } = extractFlagValue(positionalArgs, '--lang');
       const { value: sessionFlag } = extractFlagValue(positionalArgs, '--session');
 
+      const [{ handleVedCommand }, { resolveVedVoiceName, VED_DEFAULT_VOICES }] = await Promise.all([
+        import('./src/agency/vedAgent.ts'),
+        import('./src/agency/vedVoice.ts'),
+      ]);
       const res = await handleVedCommand({
         orchestrator,
         transcript: transcript || 'status',
@@ -2218,6 +2185,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         throw new Error('Usage: node cli.mjs quota status [--json]');
       }
       const asJson = positionalArgs.includes('--json');
+      const { getDailyQuotaStatus } = await import('./src/agency/dailyQuotaGovernor.ts');
       const snapshot = getDailyQuotaStatus(storage);
       if (asJson) {
         console.log(JSON.stringify(snapshot, null, 2));
@@ -2262,6 +2230,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           'Usage: node cli.mjs outreach prepare <lead_or_deal_id> [--send-telegram]',
         );
       }
+      const { prepareOutreachForLeadOrDeal } = await import('./src/agency/omnichannelOutreach.ts');
       const outRes = await prepareOutreachForLeadOrDeal(
         orchestrator,
         leadOrDealId,
@@ -2308,6 +2277,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           throw new Error(`HTML file not found: ${resolvedHtmlPath}`);
         }
         const htmlContent = fs.readFileSync(resolvedHtmlPath, 'utf8');
+        const { inspectGeneratedHtmlVisually } = await import('./src/agency/browserVisionQa.ts');
         const qa = await inspectGeneratedHtmlVisually(htmlContent, {
           env,
           fetchImpl,
@@ -2342,6 +2312,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         rest = rest.filter((token) => token !== '--json');
         const parsedSvc = extractFlagValue(rest, '--service');
         const serviceFilter = (parsedSvc.value || '').trim() || undefined;
+        const { listDesignDnaCatalog } = await import('./src/agency/web-studio.mjs');
         const styles = listDesignDnaCatalog(serviceFilter);
 
         if (jsonMode) {
@@ -2361,6 +2332,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
       if (sub === 'matrix') {
         const jsonMode = positionalArgs.slice(1).includes('--json');
+        const { getCreativeMatrixSummary } = await import('./src/agency/web-studio.mjs');
         const summary = getCreativeMatrixSummary();
         if (jsonMode) {
           console.log(JSON.stringify(summary, null, 2));
@@ -2389,6 +2361,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
       if (sub === 'engines') {
         const jsonMode = positionalArgs.slice(1).includes('--json');
+        const { SIGNATURE_ENGINES } = await import('./src/agency/signatureEngines.ts');
         if (jsonMode) {
           console.log(
             JSON.stringify(
@@ -2423,6 +2396,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         rest = rest.filter((token) => token !== '--json');
         const nicheParsed = extractFlagValue(rest, '--niche');
         const nicheFilter = (nicheParsed.value || '').trim();
+        const { NICHE_CRAFT_PLAYBOOKS, resolveNichePlaybook } = await import(
+          './src/agency/nicheCraftPlaybooks.ts'
+        );
 
         const selectedPlaybooks = nicheFilter
           ? [resolveNichePlaybook(nicheFilter)]
@@ -2468,6 +2444,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (sub === 'craft-skills') {
         const rest = positionalArgs.slice(1);
         const jsonMode = rest.includes('--json');
+        const { CRAFT_SKILLS_PACK } = await import('./src/agency/craftDesignSkills.ts');
         if (jsonMode) {
           console.log(JSON.stringify(CRAFT_SKILLS_PACK, null, 2));
           return;
@@ -2509,6 +2486,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           );
         }
 
+        const { deployDirectoryToCloudflarePages } = await import(
+          './src/integrations/cloudflarePages.ts'
+        );
         const deployResult = await deployDirectoryToCloudflarePages({
           dirPath: dirArg,
           projectSlug,
@@ -2578,6 +2558,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
               .map((s) => s.trim())
               .filter(Boolean)
           : [];
+        const [
+          { buildCreativeWebsiteWithAi, slugifyServiceName },
+          { buildAiCreativeWebsite },
+          { formatAutoMediaSummary },
+        ] = await Promise.all([
+          import('./src/agency/web-studio.mjs'),
+          import('./src/agency/aiCreativeEngine.ts'),
+          import('./src/agency/autoMediaEngine.ts'),
+        ]);
         const companySlug = slugifyServiceName(company);
         const outFile = path.resolve(outFlag || path.join('output', `${companySlug}-ai.html`));
 
@@ -2820,6 +2809,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
 
       if (sub === 'build-qr-app') {
+        const { buildQrMicroAppWithAi, QR_MICRO_APP_TYPES, slugifyServiceName } = await import(
+          './src/agency/web-studio.mjs'
+        );
         let rest = positionalArgs.slice(1);
         const noAi = rest.includes('--no-ai');
         rest = rest.filter((token) => token !== '--no-ai');
@@ -2904,6 +2896,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       }
 
       if (sub !== 'build-multipage') {
+        const { QR_MICRO_APP_TYPES } = await import('./src/agency/web-studio.mjs');
         throw new Error(
           `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio engines [--json]\n  node cli.mjs studio matrix [--json]\n  node cli.mjs studio visual-qa <html_file> [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
         );
@@ -2940,6 +2933,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             .map((s) => s.trim())
             .filter(Boolean)
         : [];
+      const { buildMultiPageWebsiteWithAi, slugifyServiceName } = await import(
+        './src/agency/web-studio.mjs'
+      );
       const companySlug = slugifyServiceName(company);
       const outDir = path.resolve(outFlag || path.join('output', `${companySlug}-multipage`));
 
@@ -2998,6 +2994,11 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'domain') {
+      const {
+        attachCloudflareCustomDomain,
+        buildClientDomainSetupGuide,
+        checkDomainAvailability,
+      } = await import('./src/agency/customDomainManager.ts');
       const sub = (positionalArgs[0] || '').toLowerCase();
       let rest = positionalArgs.slice(1);
       const jsonMode = rest.includes('--json');
@@ -3146,6 +3147,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       let extraction;
       let ingestion = null;
       if (dealId) {
+        const { ingestClientPhotoAsset } = await import('./src/agency/clientOnboarding.ts');
         ingestion = await ingestClientPhotoAsset({
           ...scanOpts,
           dealId,
@@ -3154,6 +3156,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         });
         extraction = ingestion.extraction;
       } else {
+        const { classifyAndExtractPhoto } = await import('./src/agency/visionExtractor.ts');
         extraction = await classifyAndExtractPhoto(scanOpts);
       }
 
@@ -3249,6 +3252,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         );
       }
 
+      const {
+        answerClientMessage,
+        formatUnexpectedQuestionTelegramCard,
+      } = await import('./src/agency/smartClientBrain.ts');
       const brainRes = await answerClientMessage({
         message,
         serviceId,
@@ -3462,6 +3469,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         );
       }
       try {
+        const { runAgencyLoop, runCloudPulse } = await import('./src/agency/runAgency.ts');
         const res = once
           ? await runCloudPulse(orchestrator, meetings, {
               env,
@@ -3507,6 +3515,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       if (!audioFile) {
         throw new Error('Usage: node cli.mjs voice transcribe <audio_file> [--lang <code>] [--json]');
       }
+      const { processClientVoiceToBrief } = await import('./src/agency/voiceToBrief.ts');
       const res = await processClientVoiceToBrief({
         filePath: audioFile,
         language: langParsed.value || undefined,
@@ -3563,6 +3572,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         throw new Error(`Deal not found: ${dealIdArg}`);
       }
 
+      const { generateMonthlyClientCareReport } = await import(
+        './src/agency/clientCareReporter.ts'
+      );
       const reports = [];
       for (const deal of targetDeals) {
         const rep = await generateMonthlyClientCareReport({
@@ -3608,6 +3620,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
     if (cmd === 'serve') {
       const port = parsePortArg(positionalArgs);
+      const { createLocalControlServer } = await import('./src/server/localServer.mjs');
       const controlServer = createLocalControlServer({
         storage,
         orchestrator,

@@ -34,12 +34,10 @@ import type {
   Task,
 } from '../core/types.ts';
 import { getPipelineAnalytics } from '../business/agencyPipeline.ts';
-import {
-  discoverLocalLeads,
-  type LocalDiscoveredLead,
-  type WaterfallDiscoveryResult,
+import type {
+  LocalDiscoveredLead,
+  WaterfallDiscoveryResult,
 } from './prospectorProviders.ts';
-import { buildCreativeWebsiteWithAi } from './web-studio.mjs';
 import { sanitizeVoiceTranscript } from './voiceToBrief.ts';
 import { detectVedSpokenLanguage, type VedSpokenLanguage } from './vedVoice.ts';
 import {
@@ -1058,7 +1056,7 @@ export async function handleVedCommand(
           city: geoParams.city,
           limit: 8,
         })
-      : await discoverLocalLeads({
+      : await (await import('./prospectorProviders.ts')).discoverLocalLeads({
           niche: geoParams.niche,
           city: geoParams.city,
           limit: 8,
@@ -1133,6 +1131,7 @@ export async function handleVedCommand(
     if (input.websiteBuilderImpl) {
       buildOut = await input.websiteBuilderImpl(buildParams);
     } else {
+      const { buildCreativeWebsiteWithAi } = await import('./web-studio.mjs');
       const studioRes = (await buildCreativeWebsiteWithAi({
         businessName: buildParams.businessName,
         niche: buildParams.niche || 'Local Business',

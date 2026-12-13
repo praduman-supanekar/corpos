@@ -17,14 +17,6 @@ import type {
   InvoiceRecord,
   RevisionNote,
 } from '../core/types.ts';
-import {
-  buildCreativeWebsiteWithAi,
-  buildMultiPageWebsiteWithAi,
-  buildWebsiteWithWebStudio,
-  escapeHtml as webStudioEscapeHtml,
-  runExecutableHtmlQa,
-} from './web-studio.mjs';
-
 export interface WebStudioQaReport {
   passed: boolean;
   score: number;
@@ -40,15 +32,13 @@ export interface WebStudioStageEvent {
   payload: Record<string, unknown>;
 }
 
-export {
-  buildCreativeWebsiteWithAi,
-  buildMultiPageWebsiteWithAi,
-  buildWebsiteWithWebStudio,
-  runExecutableHtmlQa,
-};
-
 export function escapeHtml(input: string): string {
-  return webStudioEscapeHtml(input);
+  return String(input ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function formatInrAmount(amountInr: number): string {
@@ -115,13 +105,14 @@ export type DeliverableDealInput = Pick<
  * Generates an agency-grade, self-contained, responsive HTML5 website via the 4-Agent
  * MetaGPT SOP Web Studio (Aditi -> Meera -> Devansh & Rohan -> Zoya Executable QA).
  */
-export function generateClientWebsiteHtml(input: {
+export async function generateClientWebsiteHtml(input: {
   deal: DeliverableDealInput;
   variant: 'preview' | 'final';
   whatsappPhone?: string | null;
   studioName?: string;
   dealEvents?: DealEvent[];
-}): string {
+}): Promise<string> {
+  const { buildWebsiteWithWebStudio } = await import('./web-studio.mjs');
   const built = buildWebsiteWithWebStudio({
     deal: input.deal,
     clientBrief: input.deal.clientBrief ?? null,
@@ -169,6 +160,9 @@ export async function generateAndPersistDeliverableWebsites(
   const revCount = Math.max(0, Math.round(Number(deal.revisionCount || 0)));
   const effectivePhone = options?.whatsappPhone ?? deal.clientBrief?.whatsapp_number ?? null;
 
+  const { buildCreativeWebsiteWithAi, buildWebsiteWithWebStudio } = await import(
+    './web-studio.mjs'
+  );
   const previewBuild = buildWebsiteWithWebStudio({
     deal,
     clientBrief: deal.clientBrief ?? null,
@@ -336,7 +330,7 @@ export async function loadOrGenerateDeliverableHtml(
 
   return {
     filename,
-    content: generateClientWebsiteHtml({
+    content: await generateClientWebsiteHtml({
       deal,
       variant,
       whatsappPhone: options?.whatsappPhone ?? deal.clientBrief?.whatsapp_number ?? null,

@@ -45,6 +45,39 @@ export default defineConfig(() => {
         'three/addons/postprocessing/UnrealBloomPass.js',
       ],
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const normalized = id.replace(/\\/g, '/');
+            if (normalized.includes('/node_modules/three/')) {
+              return 'three-vendor';
+            }
+            if (
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/scheduler/')
+            ) {
+              return 'react-vendor';
+            }
+            if (
+              normalized.includes('/node_modules/lucide-react/') ||
+              normalized.includes('/node_modules/motion/') ||
+              normalized.includes('/node_modules/framer-motion/')
+            ) {
+              return 'ui-vendor';
+            }
+            if (normalized.includes('/src/core/')) {
+              return 'corpos-core';
+            }
+            if (normalized.includes('/src/business/')) {
+              return 'agency-pipeline';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',

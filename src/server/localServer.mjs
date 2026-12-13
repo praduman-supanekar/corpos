@@ -14,49 +14,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { computeOperationalBiReport, runDataQualityAudit } from '../core/analytics.ts';
 import { updatePolicyRule } from '../core/policyEngine.ts';
-import { runProactiveDiscoveryCycle } from '../core/proactiveCeo.ts';
 import { CORE_DEPARTMENTS } from '../core/registry.ts';
 import { runAutonomousTick, setScheduledJobEnabled } from '../core/scheduler.ts';
 import { evaluateOwaspMatrix, verifyAuditChain } from '../core/security.ts';
 import { ToolExecutionEngine } from '../core/toolEngine.ts';
-import { runWatchdogSweep } from '../core/watchdog.ts';
-import {
-  createInvoiceDraft,
-  runAgencyWorkflow,
-  runMediaWorkflow,
-} from '../business/studioOps.ts';
 import {
   getConnectionSnapshots,
   testAllIntegrations,
   testIntegrationHealth,
 } from '../integrations/connectionCenter.ts';
-import {
-  createPullRequest,
-  listFailedWorkflowRuns,
-  listRepoIssues,
-  parseRepoSlug,
-} from '../integrations/githubClient.ts';
-import { sendAuthorizedEmail } from '../integrations/gmailClient.ts';
-import { runLiveCitedResearch } from '../integrations/researchEngine.ts';
-import { fetchChannelStats } from '../integrations/youtubeClient.ts';
-import {
-  confirmVedAction,
-  handleVedCommand,
-  redactVedSecrets,
-} from '../agency/vedAgent.ts';
-import { synthesizeVedSpeech, transcribeVedAudio } from '../agency/vedVoice.ts';
-import {
-  acceptVedCall,
-  completeVedCall,
-  deferVedCallAsBusy,
-  ensureDailyMorningCheckIn,
-  evaluateDueVedCalls,
-  formatExecutiveCallBrief,
-  listVedCallSchedules,
-  scheduleVedProactiveCall,
-} from '../agency/vedCallScheduler.ts';
-import { getDailyQuotaStatus } from '../agency/dailyQuotaGovernor.ts';
-import { sendVedIncomingCallTelegramAlert } from '../integrations/telegramBot.ts';
 
 const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_BODY_BYTES = 256 * 1024;
@@ -788,6 +754,7 @@ export function createLocalControlServer(options) {
           body.source === 'rss'
             ? body.source
             : 'auto';
+        const { runLiveCitedResearch } = await import('../integrations/researchEngine.ts');
         const brief = await runLiveCitedResearch(orchestrator, query, {
           source,
           rssUrl: typeof body.rssUrl === 'string' ? body.rssUrl.trim() : undefined,
@@ -804,6 +771,7 @@ export function createLocalControlServer(options) {
       // GET /api/github/issues?repo=owner/repo
       if (req.method === 'GET' && pathname === '/api/github/issues') {
         const slug = url.searchParams.get('repo') || '';
+        const { listRepoIssues, parseRepoSlug } = await import('../integrations/githubClient.ts');
         const { owner, repo } = parseRepoSlug(slug);
         const result = await listRepoIssues(owner, repo);
         sendJson(req, res, 200, result);
@@ -813,6 +781,7 @@ export function createLocalControlServer(options) {
       // GET /api/github/runs?repo=owner/repo
       if (req.method === 'GET' && pathname === '/api/github/runs') {
         const slug = url.searchParams.get('repo') || '';
+        const { listFailedWorkflowRuns, parseRepoSlug } = await import('../integrations/githubClient.ts');
         const { owner, repo } = parseRepoSlug(slug);
         const result = await listFailedWorkflowRuns(owner, repo);
         sendJson(req, res, 200, result);
@@ -822,6 +791,7 @@ export function createLocalControlServer(options) {
       // POST /api/github/pr
       if (req.method === 'POST' && pathname === '/api/github/pr') {
         const body = await readJsonBody(req);
+        const { createPullRequest, parseRepoSlug } = await import('../integrations/githubClient.ts');
         const { owner, repo } = parseRepoSlug(String(body.repo || ''));
         const outcome = await createPullRequest(orchestrator, {
           owner,
@@ -849,6 +819,7 @@ export function createLocalControlServer(options) {
             : undefined;
         const maxAutoTasks =
           body.maxAutoTasks !== undefined ? Number(body.maxAutoTasks) : 5;
+        const { runProactiveDiscoveryCycle } = await import('../core/proactiveCeo.ts');
         const report = await runProactiveDiscoveryCycle(orchestrator, {
           repo,
           maxAutoTasks,
@@ -873,6 +844,7 @@ export function createLocalControlServer(options) {
           body.maxTaskRetries !== undefined
             ? Number(body.maxTaskRetries)
             : undefined;
+        const { runWatchdogSweep } = await import('../core/watchdog.ts');
         const report = await runWatchdogSweep(orchestrator, {
           stalledThresholdMs,
           maxTaskRetries,
@@ -895,6 +867,7 @@ export function createLocalControlServer(options) {
       // POST /api/agency/workflow
       if (req.method === 'POST' && pathname === '/api/agency/workflow') {
         const body = await readJsonBody(req);
+        const { runAgencyWorkflow } = await import('../business/studioOps.ts');
         const report = await runAgencyWorkflow(orchestrator, {
           leadId: typeof body.leadId === 'string' ? body.leadId : undefined,
           companyName: String(body.companyName || ''),
@@ -924,6 +897,7 @@ export function createLocalControlServer(options) {
       // POST /api/agency/invoice
       if (req.method === 'POST' && pathname === '/api/agency/invoice') {
         const body = await readJsonBody(req);
+        const { createInvoiceDraft } = await import('../business/studioOps.ts');
         const result = await createInvoiceDraft(orchestrator, {
           leadId: typeof body.leadId === 'string' ? body.leadId : null,
           clientName: String(body.clientName || ''),
@@ -942,6 +916,7 @@ export function createLocalControlServer(options) {
       // POST /api/media/plan
       if (req.method === 'POST' && pathname === '/api/media/plan') {
         const body = await readJsonBody(req);
+        const { runMediaWorkflow } = await import('../business/studioOps.ts');
         const report = await runMediaWorkflow(orchestrator, {
           topic: String(body.topic || ''),
           campaign:
@@ -959,6 +934,7 @@ export function createLocalControlServer(options) {
       // POST /api/gmail/send
       if (req.method === 'POST' && pathname === '/api/gmail/send') {
         const body = await readJsonBody(req);
+        const { sendAuthorizedEmail } = await import('../integrations/gmailClient.ts');
         const result = await sendAuthorizedEmail(orchestrator, {
           to: String(body.to || ''),
           subject: String(body.subject || ''),
@@ -980,6 +956,7 @@ export function createLocalControlServer(options) {
 
       // GET /api/youtube/stats
       if (req.method === 'GET' && pathname === '/api/youtube/stats') {
+        const { fetchChannelStats } = await import('../integrations/youtubeClient.ts');
         const stats = await fetchChannelStats(orchestrator);
         sendJson(req, res, 200, { stats });
         return;
@@ -1032,6 +1009,7 @@ export function createLocalControlServer(options) {
 
         let transcript = textInput;
         let sttError = null;
+        const { synthesizeVedSpeech, transcribeVedAudio } = await import('../agency/vedVoice.ts');
         if (!transcript && (audioBytes || audioBase64)) {
           const sttRes = await transcribeVedAudio({
             audioBytes: audioBytes || undefined,
@@ -1058,6 +1036,7 @@ export function createLocalControlServer(options) {
           return;
         }
 
+        const { handleVedCommand, redactVedSecrets } = await import('../agency/vedAgent.ts');
         const vedRes = await handleVedCommand({
           orchestrator,
           transcript,
@@ -1121,6 +1100,10 @@ export function createLocalControlServer(options) {
           return;
         }
 
+        const [{ confirmVedAction, redactVedSecrets }, { synthesizeVedSpeech }] = await Promise.all([
+          import('../agency/vedAgent.ts'),
+          import('../agency/vedVoice.ts'),
+        ]);
         const confirmRes = await confirmVedAction({
           orchestrator,
           approvalId,
@@ -1157,6 +1140,9 @@ export function createLocalControlServer(options) {
       // GET /api/ved/schedule (Part 24 — Exact IST Call Schedule & Quiet Windows)
       if (req.method === 'GET' && pathname === '/api/ved/schedule') {
         const dateParam = url.searchParams.get('date') || undefined;
+        const { ensureDailyMorningCheckIn, listVedCallSchedules } = await import(
+          '../agency/vedCallScheduler.ts'
+        );
         const morning = ensureDailyMorningCheckIn(storage);
         const listRes = listVedCallSchedules(storage, {
           dateIst: dateParam,
@@ -1181,6 +1167,12 @@ export function createLocalControlServer(options) {
           typeof body.nowIso === 'string' && !Number.isNaN(Date.parse(body.nowIso))
             ? new Date(body.nowIso)
             : new Date();
+
+        const {
+          evaluateDueVedCalls,
+          formatExecutiveCallBrief,
+          scheduleVedProactiveCall,
+        } = await import('../agency/vedCallScheduler.ts');
 
         let ringingCall = null;
         const explicitTopic =
@@ -1262,6 +1254,9 @@ export function createLocalControlServer(options) {
           (vedEnv.CORPOS_TELEGRAM_BOT_TOKEN || vedEnv.CORPOS_TELEGRAM_TOKEN) &&
           vedEnv.CORPOS_TELEGRAM_CHAT_ID
         ) {
+          const { sendVedIncomingCallTelegramAlert } = await import(
+            '../integrations/telegramBot.ts'
+          );
           const tgRes = await sendVedIncomingCallTelegramAlert({
             call: ringingCall,
             env: vedEnv,
@@ -1292,6 +1287,15 @@ export function createLocalControlServer(options) {
           sendJson(req, res, 400, { error: 'callId is required.' });
           return;
         }
+        const [
+          { acceptVedCall, formatExecutiveCallBrief },
+          { synthesizeVedSpeech },
+          { redactVedSecrets },
+        ] = await Promise.all([
+          import('../agency/vedCallScheduler.ts'),
+          import('../agency/vedVoice.ts'),
+          import('../agency/vedAgent.ts'),
+        ]);
         const acceptRes = acceptVedCall(storage, callId);
         if (!acceptRes.ok || !acceptRes.call) {
           sendJson(req, res, 404, { ok: false, error: `Call "${callId}" not found.` });
@@ -1338,6 +1342,7 @@ export function createLocalControlServer(options) {
           typeof body.nowIso === 'string' && !Number.isNaN(Date.parse(body.nowIso))
             ? new Date(body.nowIso)
             : new Date();
+        const { deferVedCallAsBusy } = await import('../agency/vedCallScheduler.ts');
         const deferRes = deferVedCallAsBusy(storage, callId, {
           now: nowRef,
           nextCallTimeIst:
@@ -1373,6 +1378,10 @@ export function createLocalControlServer(options) {
           sendJson(req, res, 400, { error: 'callId is required.' });
           return;
         }
+        const [{ completeVedCall, deferVedCallAsBusy }, { redactVedSecrets }] = await Promise.all([
+          import('../agency/vedCallScheduler.ts'),
+          import('../agency/vedAgent.ts'),
+        ]);
         const rawDecision = String(body.decision || 'COMPLETED').trim().toUpperCase();
         const allowedDecisions = new Set(['APPROVE', 'PENDING', 'REJECT', 'COMPLETED']);
         const decision = allowedDecisions.has(rawDecision) ? rawDecision : 'COMPLETED';
@@ -1427,6 +1436,7 @@ export function createLocalControlServer(options) {
 
       // GET /api/quota/status (Part 24 — Daily 70/30 Quota Governor Status)
       if (req.method === 'GET' && pathname === '/api/quota/status') {
+        const { getDailyQuotaStatus } = await import('../agency/dailyQuotaGovernor.ts');
         const status = getDailyQuotaStatus(storage);
         sendJson(req, res, 200, {
           ok: true,
