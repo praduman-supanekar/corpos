@@ -74,6 +74,31 @@ function isOriginAllowed(origin) {
   return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
+function isLoopbackRemoteAddress(remoteAddress) {
+  if (typeof remoteAddress !== 'string') return false;
+  return (
+    remoteAddress === '127.0.0.1' ||
+    remoteAddress === '::1' ||
+    remoteAddress === '::ffff:127.0.0.1'
+  );
+}
+
+function isTrustedLoopbackVedProxyRequest(req, pathname) {
+  const isVedOrSseRoute =
+    pathname === '/api/events/stream' || pathname.startsWith('/api/ved/');
+  if (!isVedOrSseRoute) return false;
+  if (!isLoopbackRemoteAddress(req.socket?.remoteAddress || '')) return false;
+
+  // Never bypass if an Authorization header was explicitly supplied (invalid tokens must 401)
+  if (req.headers.authorization) return false;
+
+  const isViteProxy = String(req.headers['x-corpos-local-proxy'] || '').trim() === '1';
+  const origin = String(req.headers.origin || '').trim();
+  const isLoopbackFrontendOrigin =
+    /^http:\/\/(localhost|127\.0\.0\.1):(3000|4173|5173|4317)$/.test(origin);
+  return isViteProxy || isLoopbackFrontendOrigin;
+}
+
 function timingSafeTokenEqual(expected, provided) {
   if (typeof expected !== 'string' || typeof provided !== 'string') return false;
   const expectedHash = crypto.createHash('sha256').update(expected, 'utf8').digest();
@@ -309,7 +334,12 @@ export function createLocalControlServer(options) {
     const authHeader = req.headers.authorization || '';
     const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
     const providedToken = match ? match[1].trim() : '';
-    if (!providedToken || !timingSafeTokenEqual(ownerToken, providedToken)) {
+    const hasValidBearer = Boolean(
+      providedToken && timingSafeTokenEqual(ownerToken, providedToken),
+    );
+    const hasTrustedLocalProxy =
+      !authHeader.trim() && isTrustedLoopbackVedProxyRequest(req, pathname);
+    if (!hasValidBearer && !hasTrustedLocalProxy) {
       sendJson(req, res, 401, {
         error: 'Unauthorized: valid Owner Bearer token required.',
       });
@@ -1153,7 +1183,14 @@ export function createLocalControlServer(options) {
             : new Date();
 
         let ringingCall = null;
-        if (typeof body.topicBrief === 'string' && body.topicBrief.trim()) {
+        const explicitTopic =
+          typeof body.topicBrief === 'string' && body.topicBrief.trim()
+            ? body.topicBrief.trim()
+            : '';
+        const isInstantTrigger =
+          Boolean(explicitTopic) || body.instant === true || body.testRing === true;
+
+        if (isInstantTrigger) {
           const callType =
             body.callType === 'MORNING_CHECKIN' ||
             body.callType === 'EXACT_CALLBACK' ||
@@ -1161,13 +1198,17 @@ export function createLocalControlServer(options) {
             body.callType === 'EOD_REPORT'
               ? body.callType
               : 'URGENT_ALERT';
+          const fallbackBrief =
+            body.language === 'en-IN'
+              ? 'Boss, Ved is on the line with your live CorpOS brief. Approve, keep pending, or reject?'
+              : 'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?';
           const { schedule: created } = scheduleVedProactiveCall(storage, {
             callType,
             scheduledTimeIst:
               typeof body.scheduledTimeIst === 'string' && body.scheduledTimeIst.trim()
                 ? body.scheduledTimeIst.trim()
                 : undefined,
-            topicBrief: body.topicBrief.trim(),
+            topicBrief: explicitTopic || fallbackBrief,
             now: nowRef,
           });
           if (storage.db && typeof storage.db.prepare === 'function') {
@@ -1192,7 +1233,14 @@ export function createLocalControlServer(options) {
         }
 
         const brief = formatExecutiveCallBrief(ringingCall.topicBrief).brief;
-        const spokenLanguage = /[\u0900-\u097F]/.test(brief) ? 'mr-IN' : 'en-IN';
+        const spokenLanguage =
+          body.spokenLanguage === 'mr-IN' ||
+          body.spokenLanguage === 'hi-IN' ||
+          body.spokenLanguage === 'en-IN'
+            ? body.spokenLanguage
+            : /[\u0900-\u097F]/.test(brief)
+              ? 'mr-IN'
+              : 'en-IN';
         const ssePayload = {
           callId: ringingCall.id,
           callType: ringingCall.callType,
@@ -1229,6 +1277,7 @@ export function createLocalControlServer(options) {
           brief,
           spokenLanguage,
           telegramNotified,
+          sseSubscribers: sseClients.size,
         });
         return;
       }

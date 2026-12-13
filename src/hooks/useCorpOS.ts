@@ -117,6 +117,7 @@ export interface CorpOSController {
   lastWatchdogReport: WatchdogSweepReport | null;
   incomingVedCall: IncomingVedCallEvent | null;
   dismissIncomingVedCall: () => void;
+  triggerVedRingTest: () => Promise<void>;
   setAutonomyLevel: (level: AutonomyLevel) => Promise<void>;
   toggleKillSwitch: (reason?: string) => Promise<void>;
   setAgentStatus: (agentId: string, status: AgentStatus) => Promise<void>;
@@ -329,14 +330,17 @@ export function useCorpOS(): CorpOSController {
       const abort = new AbortController();
       sseAbortRef.current = abort;
       const cleanBase = baseUrl.replace(/\/$/, '');
+      const headers: Record<string, string> = {
+        Accept: 'text/event-stream',
+      };
+      if (bearerToken) {
+        headers.Authorization = `Bearer ${bearerToken}`;
+      }
 
       (async () => {
         try {
           const resp = await fetch(`${cleanBase}/api/events/stream`, {
-            headers: {
-              Authorization: `Bearer ${bearerToken}`,
-              Accept: 'text/event-stream',
-            },
+            headers,
             signal: abort.signal,
           });
           if (!resp.ok || !resp.body) return;
@@ -350,7 +354,7 @@ export function useCorpOS(): CorpOSController {
             const blocks = buffer.split('\n\n');
             buffer = blocks.pop() ?? '';
             for (const block of blocks) {
-              if (block.includes('event: state_updated')) {
+              if (block.includes('event: state_updated') && bearerToken) {
                 await fetchKernelOverview(cleanBase, bearerToken);
               } else if (block.includes('event: ved_incoming_call')) {
                 const dataLine = block
@@ -393,12 +397,92 @@ export function useCorpOS(): CorpOSController {
             }
           }
         } catch {
-          // Stream closed or aborted cleanly
+          // Stream closed or server offline — fail silently
         }
       })();
     },
     [fetchKernelOverview, stopSseStream],
   );
+
+  const triggerVedRingTest = useCallback(async () => {
+    const kcfg = kernelConfigRef.current;
+    const isConnected =
+      kcfg.mode === 'termux_kernel' && Boolean(kcfg.baseUrl) && Boolean(kcfg.bearerToken);
+    const url = isConnected
+      ? `${kcfg.baseUrl.replace(/\/$/, '')}/api/ved/call/trigger`
+      : '/api/ved/call/trigger';
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(isConnected ? { Authorization: `Bearer ${kcfg.bearerToken}` } : {}),
+    };
+
+    const nowIst = new Date().toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Kolkata',
+    });
+
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          instant: true,
+          testRing: true,
+          callType: 'URGENT_ALERT',
+          notifyTelegram: false,
+          topicBrief:
+            'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+        }),
+      });
+      if (resp.ok) {
+        const data = (await resp.json().catch(() => ({}))) as {
+          call?: {
+            id?: string;
+            callType?: string;
+            scheduledTimeIst?: string;
+            scheduleDateIst?: string;
+            status?: string;
+          };
+          brief?: string;
+          spokenLanguage?: 'mr-IN' | 'hi-IN' | 'en-IN';
+        };
+        if (data.call?.id) {
+          setIncomingVedCall({
+            callId: data.call.id,
+            callType: data.call.callType || 'URGENT_ALERT',
+            scheduledTimeIst: data.call.scheduledTimeIst || nowIst,
+            scheduleDateIst: data.call.scheduleDateIst,
+            callerName: 'Ved',
+            callerRole: 'Chief of Staff',
+            topicBrief:
+              data.brief ||
+              'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+            spokenLanguage: data.spokenLanguage || 'mr-IN',
+            status: data.call.status || 'RINGING',
+            ringingAt: new Date().toISOString(),
+          });
+          return;
+        }
+      }
+    } catch {
+      // Server offline — still open Samsung One UI Call preview immediately
+    }
+
+    setIncomingVedCall({
+      callId: `ved-ring-test-${Date.now()}`,
+      callType: 'URGENT_ALERT',
+      scheduledTimeIst: nowIst,
+      callerName: 'Ved',
+      callerRole: 'Chief of Staff',
+      topicBrief:
+        'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+      spokenLanguage: 'mr-IN',
+      status: 'RINGING',
+      ringingAt: new Date().toISOString(),
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -418,6 +502,16 @@ export function useCorpOS(): CorpOSController {
       if (!active) return;
       await syncSnapshot();
       setReady(true);
+
+      // Quietly subscribe to same-origin proxied SSE `/api/events/stream` on local dev hosts
+      // so `POST /api/ved/call/trigger` immediately opens VedIncomingCallOverlay live.
+      if (
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1')
+      ) {
+        startSseStream('', '');
+      }
     })().catch((err) => {
       if (active) {
         setError(err instanceof Error ? err.message : String(err));
@@ -428,7 +522,7 @@ export function useCorpOS(): CorpOSController {
       active = false;
       stopSseStream();
     };
-  }, [syncSnapshot, stopSseStream]);
+  }, [syncSnapshot, startSseStream, stopSseStream]);
 
   const kernelFetchJson = useCallback(
     async <T,>(
@@ -1537,6 +1631,7 @@ export function useCorpOS(): CorpOSController {
     lastWatchdogReport,
     incomingVedCall,
     dismissIncomingVedCall: () => setIncomingVedCall(null),
+    triggerVedRingTest,
     setAutonomyLevel,
     toggleKillSwitch,
     setAgentStatus,

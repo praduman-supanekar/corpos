@@ -76,6 +76,8 @@ export interface VirtualOffice3DProps {
   /** Live proactive incoming call pushed from Local Control Server SSE */
   incomingVedCall?: IncomingVedCallEvent | null;
   onDismissIncomingVedCall?: () => void;
+  /** 1-tap founder preview & live SSE trigger for Samsung One UI Call screen */
+  onTriggerVedRingTest?: () => void | Promise<void>;
 }
 
 type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'soc';
@@ -180,6 +182,7 @@ export function VirtualOffice3D({
   kernelConfig,
   incomingVedCall = null,
   onDismissIncomingVedCall,
+  onTriggerVedRingTest,
 }: VirtualOffice3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [delegatedAgentId, setDelegatedAgentId] = useState<string | null>(null);
@@ -1676,6 +1679,7 @@ export function VirtualOffice3D({
           fullScreen={fullScreen}
           liveListenSignal={vedLiveListenSignal}
           onDelegatedAgentChange={setDelegatedAgentId}
+          onRingTest={onTriggerVedRingTest}
           onFocusAgent={(agentId) => {
             setAutoTour(false);
             triggerAgentFocusRef.current?.(agentId);

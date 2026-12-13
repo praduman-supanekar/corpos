@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Mic,
   MicOff,
+  PhoneCall,
   Radio,
   Send,
   ShieldAlert,
@@ -14,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { KernelConnectionConfig, PersistedCorpState } from '../../core/types.ts';
+import { speakWithMaleBrowserFallback } from './vedSpeechFallback.ts';
 
 export type VedVoiceLanguageChoice = 'auto' | 'mr-IN' | 'hi-IN' | 'en-IN';
 export type VedVoicePhase = 'idle' | 'listening' | 'delegating' | 'speaking';
@@ -41,6 +43,8 @@ export interface VedVoiceOrbProps {
   onFocusAgent?: (agentId: string) => void;
   /** Incrementing signal triggered when CEO accepts an incoming Ved proactive call */
   liveListenSignal?: number;
+  /** 1-tap founder preview & live SSE trigger for Samsung One UI Incoming Call screen */
+  onRingTest?: () => void | Promise<void>;
 }
 
 interface VedServerResponse {
@@ -68,178 +72,12 @@ const LANGUAGE_OPTIONS: ReadonlyArray<{ id: VedVoiceLanguageChoice; label: strin
 ];
 
 const QUICK_PROMPTS: ReadonlyArray<{ label: string; text: string }> = [
-  { label: 'आज काय झालं?', text: 'आज काय झालं?' },
+  { label: 'Daily Brief', text: 'आज काय झालं?' },
   { label: 'Delhi Clinics', text: 'दिल्लीमध्ये Dental Clinics शोध' },
   { label: 'Approvals', text: 'Pending approvals सांग' },
 ];
 
-function detectClientLang(
-  text: string,
-  choice: VedVoiceLanguageChoice,
-): 'mr-IN' | 'hi-IN' | 'en-IN' {
-  if (choice !== 'auto') return choice;
-  if (/[\u0900-\u097F]/.test(text)) {
-    if (/(काय|झालं|शोध|साठी|बनव|सांग|मध्ये|आहे|पहिल्या|तयार)/.test(text)) {
-      return 'mr-IN';
-    }
-    return 'hi-IN';
-  }
-  return 'en-IN';
-}
 
-/**
- * Pure client-side fallback when Termux Local Control Server (127.0.0.1:4317)
- * is not connected yet (e.g., standalone GitHub Pages preview).
- */
-function runBrowserSandboxVed(
-  text: string,
-  state: PersistedCorpState,
-  langChoice: VedVoiceLanguageChoice,
-  sessionId: string,
-): VedServerResponse {
-  const spokenLanguage = detectClientLang(text, langChoice);
-  const lower = text.toLowerCase();
-
-  // High-risk gate check (never auto-executes)
-  if (
-    /\b(send\s+email|send\s+whatsapp|delete|drop|transfer|pay|refund|disable\s+security)\b/i.test(
-      lower,
-    ) ||
-    /(पाठव|हटव|डिलीट|पैसे|भेज)/u.test(text)
-  ) {
-    const approvalId = `ved-local-${Date.now().toString(36)}`;
-    const prompt =
-      spokenLanguage === 'mr-IN'
-        ? `पुष्टी करा: ${text}`
-        : spokenLanguage === 'hi-IN'
-          ? `कन्फर्म करें: ${text}`
-          : `Confirm CEO action: ${text}`;
-    return {
-      ok: true,
-      transcript: text,
-      replyText:
-        spokenLanguage === 'mr-IN'
-          ? `ही उच्च-जोखमीची कृती आहे म्हणून मी ती थांबवली आहे. पुढे जाण्यासाठी Confirm किंवा Cancel दाबा.`
-          : spokenLanguage === 'hi-IN'
-            ? `यह हाई-रिस्क एक्शन है, इसलिए मैंने इसे रोका है। आगे बढ़ने के लिए Confirm या Cancel चुनें।`
-            : `This is a high-risk action, so I paused before executing. Tap Confirm to authorize or Cancel to abort.`,
-      spokenLanguage,
-      audioBase64: null,
-      audioMime: 'audio/mpeg',
-      fallbackToBrowserTts: true,
-      delegatedAgentId: 'sales-copywriter',
-      delegatedAgentName: 'Meera',
-      requiresConfirmation: true,
-      approvalId,
-      prompt,
-      sessionId,
-    };
-  }
-
-  // Geo lead discovery delegation -> Raghav
-  if (/(शोध|ढूंढ|find|discover|prospect|clinics?|gyms?|hotels?)/iu.test(text)) {
-    return {
-      ok: true,
-      transcript: text,
-      replyText:
-        spokenLanguage === 'mr-IN'
-          ? `राघवला लीड शोधण्याचे काम दिले आहे. लोकल सर्व्हर जोडल्यावर थेट नकाशावरील लीड्स SQLite मध्ये जमा होतील.`
-          : spokenLanguage === 'hi-IN'
-            ? `राघव को लीड्स खोजने का काम सौंप दिया गया है। टर्मक्स सर्वर जुड़ते ही लाइव लीड्स सेव हो जाएंगे।`
-            : `Delegated geo lead discovery to Raghav. Connect the local Termux server to persist live map prospects directly into SQLite.`,
-      spokenLanguage,
-      audioBase64: null,
-      audioMime: 'audio/mpeg',
-      fallbackToBrowserTts: true,
-      delegatedAgentId: 'sales-prospector',
-      delegatedAgentName: 'Raghav',
-      requiresConfirmation: false,
-      approvalId: null,
-      prompt: null,
-      sessionId,
-    };
-  }
-
-  // Website build delegation -> Devansh + Zoya
-  if (/(साईट|वेबसाइट|website|build\s+site|banav)/iu.test(text)) {
-    return {
-      ok: true,
-      transcript: text,
-      replyText:
-        spokenLanguage === 'mr-IN'
-          ? `देवांश आणि झोया यांना नवीन वेबसाईट प्रिव्ह्यू तयार करण्याचे काम दिले आहे.`
-          : spokenLanguage === 'hi-IN'
-            ? `देवांश और ज़ोया को नई वेबसाइट प्रीव्यू बनाने का काम दे दिया गया है।`
-            : `Delegated the website build preview to Devansh and Zoya for design and security QA.`,
-      spokenLanguage,
-      audioBase64: null,
-      audioMime: 'audio/mpeg',
-      fallbackToBrowserTts: true,
-      delegatedAgentId: 'eng-frontend',
-      delegatedAgentName: 'Devansh',
-      requiresConfirmation: false,
-      approvalId: null,
-      prompt: null,
-      sessionId,
-    };
-  }
-
-  // Pending approvals
-  if (/(approvals?|अप्रूव्हल|अप्रूवल)/iu.test(text)) {
-    const pending = state.approvals.filter((a) => a.status === 'PENDING');
-    return {
-      ok: true,
-      transcript: text,
-      replyText:
-        spokenLanguage === 'mr-IN'
-          ? `सध्या ${pending.length} पेंडिंग अप्रूव्हल्स तुमच्या मंजुरीसाठी प्रतीक्षेत आहेत.`
-          : spokenLanguage === 'hi-IN'
-            ? `अभी ${pending.length} पेंडिंग अप्रूवल्स आपकी मंज़ूरी के लिए रुके हैं।`
-            : `You currently have ${pending.length} pending approvals awaiting CEO review.`,
-      spokenLanguage,
-      audioBase64: null,
-      audioMime: 'audio/mpeg',
-      fallbackToBrowserTts: true,
-      delegatedAgentId: 'ops-chief-of-staff',
-      delegatedAgentName: 'Ved',
-      requiresConfirmation: false,
-      approvalId: null,
-      prompt: null,
-      sessionId,
-    };
-  }
-
-  // Daily briefing -> Rajesh & Aryan
-  const activeDeals = state.agencyDeals.filter(
-    (d) =>
-      d.status !== 'DELIVERED_AND_PAID' &&
-      d.status !== 'HARD_OPT_OUT' &&
-      d.status !== 'REJECTED_BY_OWNER',
-  ).length;
-  const pendingApprovals = state.approvals.filter((a) => a.status === 'PENDING').length;
-  const activeAgents = state.agents.filter((a) => a.status === 'ACTIVE').length;
-
-  return {
-    ok: true,
-    transcript: text,
-    replyText:
-      spokenLanguage === 'mr-IN'
-        ? `सध्या ${activeDeals} सक्रिय डील्स पाइपलाइनमध्ये आहेत आणि ${pendingApprovals} पेंडिंग अप्रूव्हल्स आहेत. सर्व ${activeAgents} एजंट्स सुरळीत कार्यरत आहेत.`
-        : spokenLanguage === 'hi-IN'
-          ? `अभी ${activeDeals} सक्रिय डील्स पाइपलाइन में हैं और ${pendingApprovals} पेंडिंग अप्रूवल्स हैं। सभी ${activeAgents} एजेंट्स सक्रिय हैं।`
-          : `You have ${activeDeals} active deals in the pipeline and ${pendingApprovals} pending approvals. All ${activeAgents} specialists are healthy and ready.`,
-    spokenLanguage,
-    audioBase64: null,
-    audioMime: 'audio/mpeg',
-    fallbackToBrowserTts: true,
-    delegatedAgentId: 'sales-director',
-    delegatedAgentName: 'Rajesh',
-    requiresConfirmation: false,
-    approvalId: null,
-    prompt: null,
-    sessionId,
-  };
-}
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -254,13 +92,15 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+const SERVER_OFFLINE_MESSAGE = 'Server offline — start node cli.mjs serve';
+
 export function VedVoiceOrb({
-  state,
   kernelConfig,
   fullScreen = false,
   onDelegatedAgentChange,
   onFocusAgent,
   liveListenSignal = 0,
+  onRingTest,
 }: VedVoiceOrbProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(true);
@@ -278,6 +118,7 @@ export function VedVoiceOrb({
 
   const sessionIdRef = useRef<string>(`web-live-${Math.random().toString(36).slice(2, 8)}`);
   const liveModeRef = useRef(liveMode);
+  const liveCaptionRef = useRef<string>('');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -372,6 +213,32 @@ export function VedVoiceOrb({
     [onDelegatedAgentChange, onFocusAgent],
   );
 
+  const resolveVedApiRequest = useCallback(
+    (endpoint: string): { url: string; headers: Record<string, string> } => {
+      const hasKernel =
+        kernelConfig?.mode === 'termux_kernel' &&
+        Boolean(kernelConfig.baseUrl) &&
+        Boolean(kernelConfig.bearerToken);
+      if (hasKernel && kernelConfig) {
+        return {
+          url: `${kernelConfig.baseUrl.replace(/\/$/, '')}${endpoint}`,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${kernelConfig.bearerToken}`,
+          },
+        };
+      }
+      // Same-origin Vite proxy (`/api` -> `http://127.0.0.1:4317`)
+      return {
+        url: endpoint,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      };
+    },
+    [kernelConfig],
+  );
+
   const speakResponseAloud = useCallback(
     (
       replyText: string,
@@ -393,45 +260,19 @@ export function VedVoiceOrb({
           };
           audio.onerror = () => {
             activeAudioRef.current = null;
-            // Fallback to browser SpeechSynthesis if audio element fails
-            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-              const utter = new SpeechSynthesisUtterance(replyText);
-              utter.lang = spokenLanguage;
-              utter.onend = onComplete;
-              utter.onerror = onComplete;
-              window.speechSynthesis.speak(utter);
-            } else {
-              onComplete();
-            }
+            // Strict male-only browser SpeechSynthesis fallback (pitch = 0.78)
+            speakWithMaleBrowserFallback(replyText, spokenLanguage, onComplete);
           };
           void audio.play().catch(() => {
             audio.onerror?.(new Event('error'));
           });
           return;
         } catch {
-          // Fall through to SpeechSynthesis
+          // Fall through to male-only browser SpeechSynthesis
         }
       }
 
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          const utter = new SpeechSynthesisUtterance(replyText);
-          utter.lang = spokenLanguage;
-          const voices = window.speechSynthesis.getVoices?.() ?? [];
-          const preferred =
-            voices.find((v) => v.lang.toLowerCase() === spokenLanguage.toLowerCase()) ||
-            voices.find((v) => v.lang.toLowerCase().startsWith(spokenLanguage.slice(0, 2)));
-          if (preferred) utter.voice = preferred;
-          utter.onend = onComplete;
-          utter.onerror = onComplete;
-          window.speechSynthesis.speak(utter);
-          return;
-        } catch {
-          // fall through
-        }
-      }
-
-      onComplete();
+      speakWithMaleBrowserFallback(replyText, spokenLanguage, onComplete);
     },
     [stopPlayback],
   );
@@ -439,55 +280,85 @@ export function VedVoiceOrb({
   const startListeningRef = useRef<() => Promise<void>>(async () => {});
 
   const dispatchCommand = useCallback(
-    async (payload: { text?: string; audioBase64?: string; audioMime?: string }) => {
+    async (payload: {
+      text?: string;
+      audioBase64?: string;
+      audioMime?: string;
+      backupTranscript?: string;
+    }) => {
       setErrorMsg(null);
       setPhase('delegating');
       setDelegatingTo('Ved');
 
-      try {
-        let data: VedServerResponse;
-        const hasKernel =
-          kernelConfig?.mode === 'termux_kernel' &&
-          Boolean(kernelConfig.baseUrl) &&
-          Boolean(kernelConfig.bearerToken);
+      const { url, headers } = resolveVedApiRequest('/api/ved/voice');
 
-        if (hasKernel) {
-          const res = await fetch(
-            `${kernelConfig!.baseUrl.replace(/\/$/, '')}/api/ved/voice`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${kernelConfig!.bearerToken}`,
-              },
-              body: JSON.stringify({
-                text: payload.text,
-                audioBase64: payload.audioBase64,
-                audioMime: payload.audioMime || 'audio/webm',
-                filename: 'ved-live.webm',
-                sessionId: sessionIdRef.current,
-                language,
-              }),
-            },
-          );
-          if (!res.ok) {
-            const errJson = (await res.json().catch(() => ({}))) as { error?: string };
-            throw new Error(errJson.error || `Ved server error (${res.status})`);
-          }
-          data = (await res.json()) as VedServerResponse;
-        } else {
-          const fallbackText =
-            payload.text?.trim() ||
-            liveCaption.trim() ||
-            'आज काय झालं?';
-          data = runBrowserSandboxVed(
-            fallbackText,
-            state,
-            language,
-            sessionIdRef.current,
-          );
+      const postToVedVoice = async (body: Record<string, unknown>) => {
+        let res: Response;
+        try {
+          res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body),
+          });
+        } catch {
+          throw new Error(SERVER_OFFLINE_MESSAGE);
         }
 
+        if (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504) {
+          throw new Error(SERVER_OFFLINE_MESSAGE);
+        }
+
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          const err = new Error(errJson.error || `Ved server error (${res.status})`) as Error & {
+            status?: number;
+          };
+          err.status = res.status;
+          throw err;
+        }
+
+        return (await res.json()) as VedServerResponse;
+      };
+
+      try {
+        let data: VedServerResponse;
+        const backupText = (payload.backupTranscript || liveCaptionRef.current || '').trim();
+
+        try {
+          data = await postToVedVoice({
+            text: payload.text?.trim() || undefined,
+            audioBase64: payload.audioBase64,
+            audioMime: payload.audioMime || 'audio/webm',
+            filename: 'ved-live.webm',
+            sessionId: sessionIdRef.current,
+            language,
+          });
+        } catch (primaryErr) {
+          const status = (primaryErr as { status?: number })?.status;
+          // If audio upload STT failed (e.g. Groq Whisper unavailable) and browser SpeechRecognition
+          // captured a real transcript, retry with that genuine backup transcript (never a fake string).
+          if (
+            payload.audioBase64 &&
+            !payload.text?.trim() &&
+            backupText &&
+            status &&
+            status >= 400 &&
+            status < 500 &&
+            status !== 401 &&
+            status !== 404
+          ) {
+            data = await postToVedVoice({
+              text: backupText,
+              sessionId: sessionIdRef.current,
+              language,
+            });
+          } else {
+            throw primaryErr;
+          }
+        }
+
+        liveCaptionRef.current = '';
+        setLiveCaption('');
         setDelegatingTo(data.delegatedAgentName || 'Ved');
         highlightDelegatedAgent(data.delegatedAgentId || null);
 
@@ -500,7 +371,7 @@ export function VedVoiceOrb({
           {
             id: `ceo-${Date.now()}`,
             role: 'ceo',
-            text: data.transcript || payload.text || '(voice)',
+            text: data.transcript || payload.text || backupText || '(voice)',
             timestamp: nowLabel,
           },
           {
@@ -537,12 +408,14 @@ export function VedVoiceOrb({
           },
         );
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Unable to reach Ved.');
+        setErrorMsg(
+          err instanceof Error && err.message ? err.message : SERVER_OFFLINE_MESSAGE,
+        );
         setPhase('idle');
         setDelegatingTo(null);
       }
     },
-    [kernelConfig, language, liveCaption, state, highlightDelegatedAgent, speakResponseAloud],
+    [language, resolveVedApiRequest, highlightDelegatedAgent, speakResponseAloud],
   );
 
   const stopRecordingAndSend = useCallback(() => {
@@ -557,6 +430,7 @@ export function VedVoiceOrb({
 
   const startListening = useCallback(async () => {
     setErrorMsg(null);
+    liveCaptionRef.current = '';
     setLiveCaption('');
     stopPlayback();
 
@@ -593,12 +467,17 @@ export function VedVoiceOrb({
 
       recorder.onstop = async () => {
         stopRecordingHardware();
+        const capturedCaption = liveCaptionRef.current.trim();
         const blob = new Blob(chunksRef.current, {
           type: recorder.mimeType || 'audio/webm',
         });
         chunksRef.current = [];
         if (blob.size < 256) {
-          setPhase('idle');
+          if (capturedCaption) {
+            await dispatchCommand({ text: capturedCaption });
+          } else {
+            setPhase('idle');
+          }
           return;
         }
         try {
@@ -606,13 +485,19 @@ export function VedVoiceOrb({
           await dispatchCommand({
             audioBase64,
             audioMime: blob.type || 'audio/webm',
+            backupTranscript: capturedCaption || undefined,
           });
         } catch {
-          setPhase('idle');
+          if (capturedCaption) {
+            await dispatchCommand({ text: capturedCaption });
+          } else {
+            setErrorMsg('Unable to capture voice audio. Please try again.');
+            setPhase('idle');
+          }
         }
       };
 
-      // Optional live browser SpeechRecognition caption preview
+      // Live browser SpeechRecognition capture (mr-IN / hi-IN / en-IN) as real-time caption & STT backup
       const SpeechRecCtor = (
         window as unknown as {
           SpeechRecognition?: new () => {
@@ -648,8 +533,16 @@ export function VedVoiceOrb({
           sr.lang = language === 'auto' ? 'mr-IN' : language;
           sr.interimResults = true;
           sr.onresult = (ev) => {
-            const latest = ev.results?.[ev.results.length - 1]?.[0]?.transcript;
-            if (latest) setLiveCaption(latest);
+            const parts: string[] = [];
+            for (let i = 0; i < (ev.results?.length || 0); i += 1) {
+              const part = ev.results[i]?.[0]?.transcript;
+              if (part) parts.push(part);
+            }
+            const combined = parts.join(' ').trim();
+            if (combined) {
+              liveCaptionRef.current = combined;
+              setLiveCaption(combined);
+            }
           };
           sr.start();
           speechRecRef.current = sr;
@@ -725,70 +618,48 @@ export function VedVoiceOrb({
       const target = pendingConfirmation;
       setPendingConfirmation(null);
 
-      const hasKernel =
-        kernelConfig?.mode === 'termux_kernel' &&
-        Boolean(kernelConfig.baseUrl) &&
-        Boolean(kernelConfig.bearerToken);
+      const { url, headers } = resolveVedApiRequest('/api/ved/confirm');
 
       try {
-        if (hasKernel) {
-          const res = await fetch(
-            `${kernelConfig!.baseUrl.replace(/\/$/, '')}/api/ved/confirm`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${kernelConfig!.bearerToken}`,
-              },
-              body: JSON.stringify({
-                approvalId: target.approvalId,
-                decision,
-                sessionId: sessionIdRef.current,
-              }),
-            },
-          );
-          const data = (await res.json()) as {
-            replyText?: string;
-            spokenLanguage?: 'mr-IN' | 'hi-IN' | 'en-IN';
-            audioBase64?: string | null;
-            audioMime?: string;
-          };
-          const reply =
-            data.replyText ||
-            (decision === 'CONFIRM' ? 'Action confirmed.' : 'Action cancelled.');
-          setTurns((prev) => [
-            ...prev.slice(-12),
-            {
-              id: `confirm-${Date.now()}`,
-              role: 'ved',
-              text: reply,
-              delegatedAgentName: target.delegatedAgentName,
-              timestamp: new Date().toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-            },
-          ]);
-          speakResponseAloud(
-            reply,
-            data.spokenLanguage || 'en-IN',
-            data.audioBase64 || null,
-            data.audioMime || 'audio/mpeg',
-            () => setPhase('idle'),
-          );
-          return;
+        let res: Response;
+        try {
+          res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              approvalId: target.approvalId,
+              decision,
+              sessionId: sessionIdRef.current,
+            }),
+          });
+        } catch {
+          throw new Error(SERVER_OFFLINE_MESSAGE);
         }
 
-        const localReply =
-          decision === 'CONFIRM'
-            ? `Confirmed: ${target.prompt}`
-            : `Cancelled: ${target.prompt}`;
+        if (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504) {
+          throw new Error(SERVER_OFFLINE_MESSAGE);
+        }
+
+        const data = (await res.json().catch(() => ({}))) as {
+          replyText?: string;
+          spokenLanguage?: 'mr-IN' | 'hi-IN' | 'en-IN';
+          audioBase64?: string | null;
+          audioMime?: string;
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(data.error || `Confirmation failed (${res.status})`);
+        }
+
+        const reply =
+          data.replyText ||
+          (decision === 'CONFIRM' ? 'Action confirmed.' : 'Action cancelled.');
         setTurns((prev) => [
           ...prev.slice(-12),
           {
             id: `confirm-${Date.now()}`,
             role: 'ved',
-            text: localReply,
+            text: reply,
             delegatedAgentName: target.delegatedAgentName,
             timestamp: new Date().toLocaleTimeString([], {
               hour: '2-digit',
@@ -796,16 +667,20 @@ export function VedVoiceOrb({
             }),
           },
         ]);
-        speakResponseAloud(localReply, 'en-IN', null, 'audio/mpeg', () =>
-          setPhase('idle'),
+        speakResponseAloud(
+          reply,
+          data.spokenLanguage || 'en-IN',
+          data.audioBase64 || null,
+          data.audioMime || 'audio/mpeg',
+          () => setPhase('idle'),
         );
       } catch (err) {
         setErrorMsg(
-          err instanceof Error ? err.message : 'Confirmation failed.',
+          err instanceof Error && err.message ? err.message : SERVER_OFFLINE_MESSAGE,
         );
       }
     },
-    [kernelConfig, pendingConfirmation, speakResponseAloud],
+    [pendingConfirmation, resolveVedApiRequest, speakResponseAloud],
   );
 
   const handleSubmitText = (e: React.FormEvent) => {
@@ -868,6 +743,18 @@ export function VedVoiceOrb({
               <p className="truncate text-[11px] text-slate-300">{statusLabel}</p>
             </div>
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                data-testid="ved-ring-test-btn"
+                onClick={() => {
+                  void onRingTest?.();
+                }}
+                title="Preview & test Samsung One UI Incoming Call screen"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
+              >
+                <PhoneCall className="h-3 w-3" />
+                <span>📞 Ring Test</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {

@@ -54,6 +54,30 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      proxy: {
+        '/api': {
+          target: process.env.CORPOS_LOCAL_SERVER_URL || 'http://127.0.0.1:4317',
+          changeOrigin: false,
+          ws: false,
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              proxyReq.setHeader('X-CorpOS-Local-Proxy', '1');
+              const ownerToken = process.env.CORPOS_OWNER_TOKEN;
+              if (ownerToken && !proxyReq.getHeader('authorization')) {
+                proxyReq.setHeader('Authorization', `Bearer ${ownerToken}`);
+              }
+            });
+            proxy.on('proxyRes', (proxyRes) => {
+              const ct = String(proxyRes.headers['content-type'] || '').toLowerCase();
+              if (ct.includes('text/event-stream')) {
+                proxyRes.headers['cache-control'] = 'no-cache, no-transform';
+                proxyRes.headers['x-accel-buffering'] = 'no';
+                proxyRes.headers['connection'] = 'keep-alive';
+              }
+            });
+          },
+        },
+      },
     },
   };
 });

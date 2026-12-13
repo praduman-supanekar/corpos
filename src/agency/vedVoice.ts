@@ -28,9 +28,55 @@ export const VED_DEFAULT_VOICES: Readonly<Record<VedSpokenLanguage, string>> = O
   'en-IN': 'en-IN-PrabhatNeural',
 });
 
+export const VED_ALLOWED_MALE_NEURAL_VOICES: ReadonlySet<string> = new Set([
+  'mr-IN-ManoharNeural',
+  'hi-IN-MadhurNeural',
+  'en-IN-PrabhatNeural',
+]);
+
+const FEMALE_NEURAL_VOICE_PATTERN =
+  /(aarohi|swara|neerja|kavya|ananya|heera|kalpana|shruti|sapna|sobhana|pallavi|tanishaa|female|zira|aria|jenny|sonia|natasha|samantha)/i;
+
 const EDGE_TTS_TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 const EDGE_TTS_WSS_BASE =
   'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1';
+const EDGE_TTS_WIN_EPOCH_SECONDS = 11644473600;
+const EDGE_TTS_SEC_MS_GEC_VERSION = '1-130.0.2849.68';
+
+/**
+ * Generates the Microsoft Edge Neural TTS `Sec-MS-GEC` SHA-256 anti-abuse token
+ * (5-minute quantized Windows FILETIME ticks + TrustedClientToken).
+ */
+export function generateEdgeTtsSecMsGec(nowMs = Date.now()): string {
+  let ticks = Math.floor(nowMs / 1000) + EDGE_TTS_WIN_EPOCH_SECONDS;
+  ticks -= ticks % 300;
+  const ticks100ns = BigInt(ticks) * 10000000n;
+  return crypto
+    .createHash('sha256')
+    .update(`${ticks100ns.toString()}${EDGE_TTS_TRUSTED_CLIENT_TOKEN}`, 'ascii')
+    .digest('hex')
+    .toUpperCase();
+}
+
+/**
+ * Strictly enforces male-only Indian neural voices for Ved synthesis
+ * (mr-IN-ManoharNeural, hi-IN-MadhurNeural, en-IN-PrabhatNeural).
+ * Rejects any female or non-male voice override so Ved NEVER speaks with a female voice.
+ */
+export function enforceMaleVedVoice(
+  candidateVoice: string | null | undefined,
+  language: VedSpokenLanguage,
+): string {
+  const cleaned = String(candidateVoice || '').trim();
+  if (
+    cleaned &&
+    VED_ALLOWED_MALE_NEURAL_VOICES.has(cleaned) &&
+    !FEMALE_NEURAL_VOICE_PATTERN.test(cleaned)
+  ) {
+    return cleaned;
+  }
+  return VED_DEFAULT_VOICES[language];
+}
 
 export interface VedWebSocketLike {
   binaryType?: string;
@@ -293,7 +339,9 @@ export async function synthesizeVedSpeech(
 ): Promise<VedSpeechSynthesisResult> {
   const env = readRuntimeEnv(options.env);
   const language = detectVedSpokenLanguage(options.text, options.language);
-  const voiceUsed = resolveVedVoiceName(language, env, options.voiceOverride);
+  // Strictly enforce male-only Indian neural voices (Manohar / Madhur / Prabhat)
+  const resolvedVoice = resolveVedVoiceName(language, env, options.voiceOverride);
+  const voiceUsed = enforceMaleVedVoice(resolvedVoice, language);
   const spoken = cleanTextForSpeech(options.text);
 
   const fallback = (error?: string): VedSpeechSynthesisResult => ({
@@ -364,7 +412,12 @@ export async function synthesizeVedSpeech(
 
   const requestId = crypto.randomBytes(16).toString('hex');
   const connectionId = crypto.randomBytes(16).toString('hex');
-  const url = `${EDGE_TTS_WSS_BASE}?TrustedClientToken=${EDGE_TTS_TRUSTED_CLIENT_TOKEN}&ConnectionId=${connectionId}`;
+  const secMsGec = generateEdgeTtsSecMsGec();
+  const url =
+    `${EDGE_TTS_WSS_BASE}?TrustedClientToken=${EDGE_TTS_TRUSTED_CLIENT_TOKEN}` +
+    `&Sec-MS-GEC=${secMsGec}` +
+    `&Sec-MS-GEC-Version=${EDGE_TTS_SEC_MS_GEC_VERSION}` +
+    `&ConnectionId=${connectionId}`;
   const timeoutMs = Math.max(1500, Math.min(20000, options.timeoutMs ?? 8000));
 
   return new Promise<VedSpeechSynthesisResult>((resolve) => {

@@ -119,10 +119,16 @@ import {
 import {
   buildEdgeTtsSsml,
   detectVedSpokenLanguage,
+  enforceMaleVedVoice,
+  generateEdgeTtsSecMsGec,
   resolveVedVoiceName,
   synthesizeVedSpeech,
   VED_DEFAULT_VOICES,
 } from '../src/agency/vedVoice.ts';
+import {
+  selectMaleSpeechSynthesisVoice,
+  VED_MALE_FALLBACK_PITCH,
+} from '../src/components/office3d/vedSpeechFallback.ts';
 import {
   buildNightlyScheduleTelegramCard,
   enqueueOrDispatchOwnerAlert,
@@ -21934,4 +21940,238 @@ test('193. Part 25 — Flagship 3D Architectural Redesign of public/agency.html 
   assert.equal(craft.passed, true, `Part 23 Craft Design Skills must pass: ${JSON.stringify(craft.hardFails)}`);
   assert.equal(craft.score, 100, `Part 23 Craft Design Skills score must be 100/100, got ${craft.score} (${JSON.stringify(craft.warnings)})`);
 });
+
+test('194. Part 26 — Vite /api proxy (SSE no-buffering), loopback Ved proxy auth preserving 401 security, and instant POST /api/ved/call/trigger SSE broadcast', async () => {
+  // 1. Verify vite.config.ts configures /api -> 127.0.0.1:4317 proxy with SSE no-buffering
+  const viteCfg = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
+  assert.match(viteCfg, /proxy:\s*\{/);
+  assert.match(viteCfg, /'\/api':\s*\{/);
+  assert.match(viteCfg, /http:\/\/127\.0\.0\.1:4317/);
+  assert.match(viteCfg, /x-accel-buffering/i);
+  assert.match(viteCfg, /X-CorpOS-Local-Proxy/);
+  assert.match(viteCfg, /base:\s*'\.\/'/);
+
+  // 2. Verify localServer.mjs loopback proxy auth + strict 401 protection + instant Ring Test SSE trigger
+  const { dir, dbPath } = makeTempDbPath('t194-ved-proxy-ring-trigger');
+  const storage = new SqliteStorageAdapter(dbPath);
+  let serverInstance = null;
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+    const ownerToken = 'corpos-owner-t194-secret-token';
+    const fakeMp3 = Buffer.from([0x49, 0x44, 0x33, 0x04, 0xaa, 0xbb]);
+
+    serverInstance = createLocalControlServer({
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken,
+      storage,
+      orchestrator: orch,
+      meetings,
+      vedOptions: {
+        env: { CORPOS_OWNER_TOKEN: ownerToken },
+        ttsSynthesizer: async () => ({ audioBytes: fakeMp3, audioMime: 'audio/mpeg' }),
+      },
+    });
+    const bound = await serverInstance.start();
+    const baseUrl = `http://${bound.host}:${bound.port}`;
+
+    // Direct unauthenticated request (no proxy header, no Vite origin) MUST still 401
+    const directUnauth = await fetch(`${baseUrl}/api/ved/call/trigger`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ instant: true }),
+    });
+    assert.equal(directUnauth.status, 401);
+
+    // Invalid Bearer token MUST still 401 even when X-CorpOS-Local-Proxy is set
+    const badBearer = await fetch(`${baseUrl}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer invalid-wrong-token',
+        'X-CorpOS-Local-Proxy': '1',
+      },
+      body: JSON.stringify({ text: 'status' }),
+    });
+    assert.equal(badBearer.status, 401);
+
+    // Non-Ved route (e.g. /api/overview) MUST still require Bearer token even with X-CorpOS-Local-Proxy
+    const nonVedProxy = await fetch(`${baseUrl}/api/overview`, {
+      headers: { 'X-CorpOS-Local-Proxy': '1' },
+    });
+    assert.equal(nonVedProxy.status, 401);
+
+    // Open SSE stream over loopback Vite proxy header (no manual token required in browser UI)
+    const sseAbort = new AbortController();
+    let sseBuf = '';
+    const ssePromise = fetch(`${baseUrl}/api/events/stream`, {
+      headers: {
+        Accept: 'text/event-stream',
+        'X-CorpOS-Local-Proxy': '1',
+      },
+      signal: sseAbort.signal,
+    })
+      .then(async (resp) => {
+        assert.equal(resp.status, 200);
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuf += dec.decode(value, { stream: true });
+          if (sseBuf.includes('event: ved_incoming_call')) break;
+        }
+      })
+      .catch(() => {});
+
+    await new Promise((r) => setTimeout(r, 40));
+
+    // Instant Ring Test trigger via loopback Vite proxy broadcasts SSE `ved_incoming_call` immediately
+    const triggerRes = await fetch(`${baseUrl}/api/ved/call/trigger`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CorpOS-Local-Proxy': '1',
+      },
+      body: JSON.stringify({ instant: true, testRing: true, notifyTelegram: false }),
+    });
+    assert.equal(triggerRes.status, 200);
+    const triggerJson = await triggerRes.json();
+    assert.equal(triggerJson.ok, true);
+    assert.equal(triggerJson.ringing, true);
+    assert.ok(triggerJson.call?.id);
+    assert.equal(triggerJson.call.status, 'RINGING');
+    assert.ok(triggerJson.sseSubscribers >= 1);
+
+    await Promise.race([ssePromise, new Promise((r) => setTimeout(r, 600))]);
+    sseAbort.abort();
+    assert.match(sseBuf, /event: ved_incoming_call/);
+    assert.ok(sseBuf.includes(triggerJson.call.id));
+
+    // Proxied POST /api/ved/voice works out-of-the-box and returns male neural voice MP3
+    const voiceRes = await fetch(`${baseUrl}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CorpOS-Local-Proxy': '1',
+      },
+      body: JSON.stringify({ text: 'Pending approvals status', sessionId: 't194-proxy-voice' }),
+    });
+    assert.equal(voiceRes.status, 200);
+    const voiceJson = await voiceRes.json();
+    assert.equal(voiceJson.ok, true);
+    assert.equal(voiceJson.voiceUsed, 'en-IN-PrabhatNeural');
+    assert.equal(voiceJson.audioBase64, fakeMp3.toString('base64'));
+  } finally {
+    if (serverInstance) {
+      await serverInstance.stop();
+    }
+    clearVedSession('t194-proxy-voice');
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zero fake transcript fallback, offline error banner, Ring Test UI & ?ved_call=1/#ved-call auto-open', async () => {
+  // 1. Male-only Edge Neural TTS enforcement (blocks female overrides like Aarohi / Swara / Neerja)
+  assert.equal(enforceMaleVedVoice('mr-IN-AarohiNeural', 'mr-IN'), 'mr-IN-ManoharNeural');
+  assert.equal(enforceMaleVedVoice('hi-IN-SwaraNeural', 'hi-IN'), 'hi-IN-MadhurNeural');
+  assert.equal(enforceMaleVedVoice('en-IN-NeerjaNeural', 'en-IN'), 'en-IN-PrabhatNeural');
+  assert.equal(enforceMaleVedVoice('mr-IN-ManoharNeural', 'mr-IN'), 'mr-IN-ManoharNeural');
+  assert.equal(enforceMaleVedVoice('hi-IN-MadhurNeural', 'hi-IN'), 'hi-IN-MadhurNeural');
+  assert.equal(enforceMaleVedVoice('en-IN-PrabhatNeural', 'en-IN'), 'en-IN-PrabhatNeural');
+
+  // Verify Sec-MS-GEC token format & synthesizeVedSpeech strictly overrides female voiceOverride
+  const secMsGec = generateEdgeTtsSecMsGec(1700000000000);
+  assert.match(secMsGec, /^[A-F0-9]{64}$/);
+
+  let capturedUrl = '';
+  let capturedVoice = '';
+  const maleEnforcedRes = await synthesizeVedSpeech({
+    text: 'आजचे नवीन लीड्स तयार आहेत.',
+    language: 'mr-IN',
+    voiceOverride: 'mr-IN-AarohiNeural',
+    env: { CORPOS_VED_VOICE: 'mr-IN-AarohiNeural' },
+    ttsSynthesizer: async ({ voice }) => {
+      capturedVoice = voice;
+      return { audioBytes: new Uint8Array([0x49, 0x44, 0x33, 0x03]), audioMime: 'audio/mpeg' };
+    },
+  });
+  assert.equal(maleEnforcedRes.ok, true);
+  assert.equal(maleEnforcedRes.voiceUsed, 'mr-IN-ManoharNeural');
+  assert.equal(capturedVoice, 'mr-IN-ManoharNeural');
+
+  await synthesizeVedSpeech({
+    text: 'Check Sec-MS-GEC URL',
+    language: 'en-IN',
+    wsFactory: (url) => {
+      capturedUrl = url;
+      throw new Error('hermetic_stop');
+    },
+  });
+  assert.match(capturedUrl, /Sec-MS-GEC=[A-F0-9]{64}/);
+  assert.match(capturedUrl, /Sec-MS-GEC-Version=1-/);
+
+  // 2. Strict male-only browser SpeechSynthesis voice selector + pitch 0.78
+  assert.equal(VED_MALE_FALLBACK_PITCH, 0.78);
+  const mockBrowserVoices = [
+    { name: 'Microsoft Aarohi Online (Natural) - Marathi (India)', lang: 'mr-IN' },
+    { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN' },
+    { name: 'Microsoft Neerja Online (Natural) - English (India)', lang: 'en-IN' },
+    { name: 'Google UK English Female', lang: 'en-GB' },
+    { name: 'Microsoft Manohar Online (Natural) - Marathi (India)', lang: 'mr-IN' },
+    { name: 'Microsoft Madhur Online (Natural) - Hindi (India)', lang: 'hi-IN' },
+    { name: 'Rishi', lang: 'en-IN' },
+  ];
+  assert.equal(
+    selectMaleSpeechSynthesisVoice(mockBrowserVoices, 'mr-IN')?.name,
+    'Microsoft Manohar Online (Natural) - Marathi (India)',
+  );
+  assert.equal(
+    selectMaleSpeechSynthesisVoice(mockBrowserVoices, 'hi-IN')?.name,
+    'Microsoft Madhur Online (Natural) - Hindi (India)',
+  );
+  assert.equal(
+    selectMaleSpeechSynthesisVoice(mockBrowserVoices, 'en-IN')?.name,
+    'Rishi',
+  );
+  // If only female voices exist, returns null (never picks a female voice)
+  assert.equal(
+    selectMaleSpeechSynthesisVoice(
+      [
+        { name: 'Microsoft Aarohi', lang: 'mr-IN' },
+        { name: 'Samantha', lang: 'en-US' },
+      ],
+      'mr-IN',
+    ),
+    null,
+  );
+
+  // 3. VedVoiceOrb.tsx contract: zero fake fallback transcript, offline banner, male fallback & Ring Test button
+  const orbSrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedVoiceOrb.tsx'),
+    'utf8',
+  );
+  assert.doesNotMatch(orbSrc, /liveCaption\.trim\(\)\s*\|\|\s*'आज काय झालं\?'/);
+  assert.doesNotMatch(orbSrc, /runBrowserSandboxVed/);
+  assert.match(orbSrc, /Server offline — start node cli\.mjs serve/);
+  assert.match(orbSrc, /speakWithMaleBrowserFallback/);
+  assert.match(orbSrc, /📞 Ring Test/);
+  assert.match(orbSrc, /ved-ring-test-btn/);
+
+  // 4. VedIncomingCallOverlay.tsx & App.tsx contracts
+  const overlaySrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
+    'utf8',
+  );
+  assert.match(overlaySrc, /speakWithMaleBrowserFallback/);
+
+  const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+  assert.match(appSrc, /ved_call/);
+  assert.match(appSrc, /#ved-call/);
+  assert.match(appSrc, /triggerVedRingTest/);
+});
+
 

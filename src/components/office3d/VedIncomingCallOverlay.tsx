@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { KernelConnectionConfig } from '../../core/types.ts';
+import { speakWithMaleBrowserFallback } from './vedSpeechFallback.ts';
 
 export interface IncomingVedCallEvent {
   callId: string;
@@ -198,17 +199,34 @@ export function VedIncomingCallOverlay({
 
   const postKernelCallEndpoint = useCallback(
     async (endpoint: string, payload: Record<string, unknown>) => {
-      if (!isKernelConnected || !kernelConfig) return null;
-      const cleanBase = kernelConfig.baseUrl.replace(/\/$/, '');
-      const resp = await fetch(`${cleanBase}${endpoint}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${kernelConfig.bearerToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-      return resp.json().catch(() => ({}));
+      try {
+        if (isKernelConnected && kernelConfig) {
+          const cleanBase = kernelConfig.baseUrl.replace(/\/$/, '');
+          const resp = await fetch(`${cleanBase}${endpoint}`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${kernelConfig.bearerToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) return null;
+          return resp.json().catch(() => ({}));
+        }
+
+        // Same-origin Vite proxy (`/api` -> `http://127.0.0.1:4317`)
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) return null;
+        return resp.json().catch(() => ({}));
+      } catch {
+        return null;
+      }
     },
     [isKernelConnected, kernelConfig],
   );
@@ -333,27 +351,24 @@ export function VedIncomingCallOverlay({
           activeBriefAudioRef.current = audio;
           setIsVedSpeaking(true);
           audio.onended = onSpeechDone;
-          audio.onerror = onSpeechDone;
-          void audio.play().catch(onSpeechDone);
+          audio.onerror = () => {
+            activeBriefAudioRef.current = null;
+            speakWithMaleBrowserFallback(briefText, spokenLanguage || 'en-IN', onSpeechDone);
+          };
+          void audio.play().catch(() => {
+            activeBriefAudioRef.current = null;
+            speakWithMaleBrowserFallback(briefText, spokenLanguage || 'en-IN', onSpeechDone);
+          });
           return;
         } catch {
-          // fall through to browser speechSynthesis
+          // fall through to strict male browser speechSynthesis
         }
       }
 
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          const utter = new SpeechSynthesisUtterance(briefText);
-          utter.lang = spokenLanguage || 'en-IN';
-          utter.rate = 1.02;
-          setIsVedSpeaking(true);
-          utter.onend = onSpeechDone;
-          utter.onerror = onSpeechDone;
-          window.speechSynthesis.speak(utter);
-          return;
-        } catch {
-          // fall through
-        }
+        setIsVedSpeaking(true);
+        speakWithMaleBrowserFallback(briefText, spokenLanguage || 'en-IN', onSpeechDone);
+        return;
       }
       onSpeechDone();
     },

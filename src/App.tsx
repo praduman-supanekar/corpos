@@ -156,7 +156,10 @@ function resolveStandaloneVedCallFromUrl(): IncomingVedCallEvent | null {
 
     const isVedCallRoute =
       pathname.endsWith('/ved-call') ||
+      hash === '#ved-call' ||
+      hash.startsWith('#ved-call?') ||
       hash.startsWith('#/ved-call') ||
+      searchParams.get('ved_call') === '1' ||
       searchParams.get('vedCall') === '1';
 
     if (!isVedCallRoute) return null;
@@ -210,6 +213,16 @@ export default function App() {
     seq: number;
   } | null>(null);
   const corp = useCorpOS();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleHashChange = () => {
+      const next = resolveStandaloneVedCallFromUrl();
+      if (next) setStandaloneVedCall(next);
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   useEffect(() => {
     if (!standaloneVedCall || typeof window === 'undefined') return;
@@ -356,6 +369,7 @@ export default function App() {
                 kernelConfig={corp.kernelConfig}
                 incomingVedCall={corp.incomingVedCall}
                 onDismissIncomingVedCall={corp.dismissIncomingVedCall}
+                onTriggerVedRingTest={corp.triggerVedRingTest}
                 onSelectAgent={setHqSelectedAgentId}
                 onFallbackTo2D={() => setHqViewMode('2d')}
               />
