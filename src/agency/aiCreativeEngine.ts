@@ -5,7 +5,7 @@
  * Automatically runs a 3-provider ₹0/month failover chain on every website build whenever
  * any free API key is present in `process.env` (or an `aiGenerator` is injected):
  *   1. Gemini (`CORPOS_GEMINI_KEY` / `CORPOS_GEMINI_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.gemini_free` with `GEMINI_FALLBACK_MODEL` 404 retry
- *   2. OpenRouter (`CORPOS_OPENROUTER_KEY` / `CORPOS_OPENROUTER_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.openrouter_free`
+ *   2. OpenRouter (`CORPOS_OPENROUTER_KEY` / `CORPOS_OPENROUTER_API_KEY`) — defaults to `process.env.CORPOS_OPENROUTER_MODEL || 'openrouter/free'`
  *   3. Groq (`CORPOS_GROQ_KEY` / `CORPOS_GROQ_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.groq_free`
  *
  * Every AI HTML candidate passes a strict Security + Zoya Executable QA Gate (`score >= 90`).
@@ -86,12 +86,12 @@ export interface AiCreativeBuildResult {
 export const ACTIVE_CREATIVE_MODEL_DEFAULTS = Object.freeze({
   geminiPrimary: DEFAULT_PROVIDER_MODELS.gemini_free,
   geminiFallback: GEMINI_FALLBACK_MODEL,
-  openrouter: DEFAULT_PROVIDER_MODELS.openrouter_free,
+  openrouter: 'openrouter/free',
   groq: DEFAULT_PROVIDER_MODELS.groq_free,
 });
 
 const TRUSTED_CDN_SCRIPT_RE =
-  /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(?:gsap|three\.js)\/[A-Za-z0-9._/-]+\.js$/i;
+  /^(?:https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(?:gsap|three\.js)\/[A-Za-z0-9._/-]+\.js|https:\/\/cdn\.tailwindcss\.com(?:\/[A-Za-z0-9._/-]+)?)$/i;
 const DEFAULT_TIMEOUT_MS = 28_000;
 const MIN_ZOYA_QA_SCORE = 90;
 
@@ -159,6 +159,28 @@ export function stripHtmlMarkdownFences(raw: string): string {
   const endIdx = text.toLowerCase().lastIndexOf('</html>');
   if (endIdx >= 0) {
     text = text.slice(0, endIdx + '</html>'.length).trim();
+  }
+  return text;
+}
+
+/**
+ * Safe trailing-tag repair: if the model returned valid `<!DOCTYPE html>` + `<body`
+ * (>= 3,500 chars) and only missed the closing `</body></html>`, cleanly append
+ * missing closing tags before security + Zoya QA validation.
+ */
+export function repairTrailingHtmlTags(html: string): string {
+  const text = String(html || '').trim();
+  if (!text) return '';
+  if (
+    /^<!doctype\s+html>/i.test(text) &&
+    /<body\b/i.test(text) &&
+    text.length >= 3500 &&
+    !/<\/html>\s*$/i.test(text)
+  ) {
+    if (!/<\/body>/i.test(text)) {
+      return `${text}\n</body>\n</html>`;
+    }
+    return `${text}\n</html>`;
   }
   return text;
 }
@@ -257,13 +279,13 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     `HTML Attributes: Set data-scroll-mechanic="${blueprint.scrollMechanic.id}" data-geometry-system="${blueprint.geometrySystem.id}" data-module-25d="${blueprint.module25D.id}" on <html>.`,
     '',
     '=== STRICT QUALITY, ACCESSIBILITY & ZOYA 100/100 QA REQUIREMENTS ===',
-    '1. Self-contained HTML5 + inline `<style>` + inline `<script>`. Allowed external resources ONLY: Google Fonts (`https://fonts.googleapis.com/css2?...`) and optional GSAP 3.12 / ScrollTrigger / Three.js r128 from `https://cdnjs.cloudflare.com/ajax/libs/`. ZERO untrusted external scripts.',
-    '2. Set `data-design-dna="' + dna.id + '"` on `<html>` and define `--font-heading` with Fraunces, Playfair Display, or Space Grotesk plus `--dna-accent`.',
+    '1. Use Tailwind CSS CDN (`<script src="https://cdn.tailwindcss.com/3.4.17"></script>`), GSAP 3.12.5 + ScrollTrigger (`https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js` and `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js`), Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`), and Google Fonts (`https://fonts.googleapis.com/css2?...`). Keep the entire HTML5 file ultra-modern and concise (~250–380 lines instead of bloated raw CSS) so it ALWAYS finishes cleanly with `</body></html>`. ZERO untrusted external scripts.',
+    '2. Set `data-design-dna="' + dna.id + '"` on `<html>` and define `--font-heading` with Fraunces, Playfair Display, or Space Grotesk plus `--dna-accent` inside a lean `<style>` block (including `@media (max-width: 768px)` and `@media (prefers-reduced-motion: reduce)`).',
     '3. Include responsive `@media (max-width: 768px)` rules, mobile menu toggle (`id="nav-toggle"` / `.nav-toggle`), `.mobile-sticky-bar`, and `@media (prefers-reduced-motion: reduce)` + `navigator.deviceMemory <= 2` Auto-Lite motion guard.',
     '4. Include at least 4 `.service-card` items (with 1 `.service-card--featured`), `<section id="leader">`, `<section id="journey">`, the interactive 2.5D scrollytelling stage (`data-scrollytelling-25d="' + blueprint.module25D.id + '"`), interactive FAQ accordion (`.faq-trigger`), working `<form>`, and `<footer>`. Never place city/locality names inside `.service-card h3` titles.',
     '5. ZERO inline event handlers (`onclick=`, `onerror=`, `onload=`, `oninput=`). Attach all interactivity via `addEventListener` inside an IIFE `<script>` that compiles cleanly with zero syntax errors.',
     '6. ZERO `javascript:` URIs, ZERO `class="preview-banner"`, ZERO `CORPOS_*` keys or secrets, ZERO random 3D cubes on non-tech niches (clinics, hotels, salons, coaching, MIDC, real estate).',
-    '7. Total HTML size should be rich and complete (>= 9,000 bytes) with crisp contrast, generous spacing, and smooth GSAP ScrollTrigger / `IntersectionObserver` scroll-reveals.',
+    '7. Keep markup rich, complete, high-contrast, and cleanly terminated with `</body></html>` (concise ~250–380 lines via Tailwind utilities + smooth GSAP ScrollTrigger / `IntersectionObserver` scroll-reveals).',
   ]
     .filter((line) => line !== undefined)
     .join('\n');
@@ -286,7 +308,7 @@ export function validateAiCreativeHtmlCandidate(
   score: number;
   reasons: string[];
 } {
-  const cleanedHtml = stripHtmlMarkdownFences(rawHtml);
+  const cleanedHtml = repairTrailingHtmlTags(stripHtmlMarkdownFences(rawHtml));
   const reasons: string[] = [];
 
   if (!cleanedHtml) {
@@ -419,7 +441,7 @@ function resolveFreeProviderChain(
   const openrouterModel =
     String(
       env.CORPOS_CREATIVE_OPENROUTER_MODEL || env.CORPOS_OPENROUTER_MODEL || '',
-    ).trim() || DEFAULT_PROVIDER_MODELS.openrouter_free;
+    ).trim() || 'openrouter/free';
   const groqModel =
     String(env.CORPOS_CREATIVE_GROQ_MODEL || env.CORPOS_GROQ_MODEL || '').trim() ||
     DEFAULT_PROVIDER_MODELS.groq_free;
@@ -517,15 +539,23 @@ async function invokeProviderHttp(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
         modelName,
       )}:generateContent?key=${encodeURIComponent(slot.apiKey)}`;
-    const payload = JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.45,
-        maxOutputTokens: 8192,
-      },
-    });
+    const buildGeminiPayload = (includeThinkingConfig: boolean) =>
+      JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: includeThinkingConfig
+          ? {
+              maxOutputTokens: 16384,
+              temperature: 0.7,
+              thinkingConfig: { thinkingBudget: 0 },
+            }
+          : {
+              maxOutputTokens: 16384,
+              temperature: 0.7,
+            },
+      });
 
     let activeModel = slot.model;
+    let payload = buildGeminiPayload(true);
     let res = await fetchWithTimeout(
       fetchImpl,
       buildGeminiUrl(activeModel),
@@ -536,6 +566,21 @@ async function invokeProviderHttp(
       },
       timeoutMs,
     );
+
+    // If a Gemini model variant rejects thinkingConfig with HTTP 400, retry cleanly without thinkingConfig
+    if (res.status === 400) {
+      payload = buildGeminiPayload(false);
+      res = await fetchWithTimeout(
+        fetchImpl,
+        buildGeminiUrl(activeModel),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        },
+        timeoutMs,
+      );
+    }
 
     // Automatic Gemini multi-model retry on HTTP 404 before failing over to OpenRouter -> Groq
     if (res.status === 404 && activeModel !== GEMINI_FALLBACK_MODEL) {
@@ -550,6 +595,19 @@ async function invokeProviderHttp(
         },
         timeoutMs,
       );
+      if (res.status === 400) {
+        payload = buildGeminiPayload(false);
+        res = await fetchWithTimeout(
+          fetchImpl,
+          buildGeminiUrl(activeModel),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          },
+          timeoutMs,
+        );
+      }
     }
 
     if (!res.ok) {
@@ -588,12 +646,13 @@ async function invokeProviderHttp(
       headers,
       body: JSON.stringify({
         model: slot.model,
-        temperature: 0.45,
+        temperature: 0.7,
+        max_tokens: 8192,
         messages: [
           {
             role: 'system',
             content:
-              'You are a world-class Awwwards-grade 2026-2027 HTML5 web designer. Output ONLY a single self-contained valid HTML5 document starting with <!DOCTYPE html> and ending with </html>.',
+              'You are a world-class Awwwards-grade 2026-2027 HTML5 web designer. Use Tailwind CSS CDN (https://cdn.tailwindcss.com/3.4.17), GSAP 3.12.5 + ScrollTrigger (cdnjs.cloudflare.com), and Three.js r128 (cdnjs.cloudflare.com) to keep the output ultra-modern and concise (~250-380 lines instead of bloated raw CSS). Output ONLY a single valid HTML5 document starting with <!DOCTYPE html> and ALWAYS finishing cleanly with </body></html>.',
           },
           { role: 'user', content: prompt },
         ],

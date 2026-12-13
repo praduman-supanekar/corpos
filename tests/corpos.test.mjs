@@ -16550,13 +16550,12 @@ test('151. Part 14 2026–2027 Creative Matrix (creativeMatrix2027.ts): ships 12
 });
 
 test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build: verifies aiCreativeEngine.ts uses active late-2026 ModelGateway model IDs (zero stale 404 IDs) and parses OpenRouter responses cleanly via mocked fetch, verifies built Dental & Real Estate sites embed TOOTH_RESTORE_25D / BUILDING_FLOORS_25D + GSAP ScrollTrigger + Geometry CSS with ZERO random cubes, updated Cloudflare CSP _headers allowlists cdnjs safely, and Zoya QA scores 100/100', async () => {
-  // 1. Verify active late-2026 ModelGateway model defaults (ZERO stale 2025 IDs)
+  // 1. Verify active late-2026 ModelGateway model defaults (ZERO stale 2025 IDs; OpenRouter defaults to openrouter/free)
   assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiPrimary, DEFAULT_PROVIDER_MODELS.gemini_free);
   assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiFallback, GEMINI_FALLBACK_MODEL);
-  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.openrouter, DEFAULT_PROVIDER_MODELS.openrouter_free);
+  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.openrouter, 'openrouter/free');
   assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.groq, DEFAULT_PROVIDER_MODELS.groq_free);
   assert.notEqual(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiPrimary, 'gemini-2.5-flash');
-  assert.notEqual(ACTIVE_CREATIVE_MODEL_DEFAULTS.openrouter, 'openrouter/free');
 
   // 2. Build Dental & Real Estate websites locally and verify 2.5D Scrollytelling + GSAP + Three.js + Geometry + Zoya 100/100
   const dentalSite = buildWebsiteWithWebStudio({
@@ -16605,11 +16604,15 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
   assert.ok(realEstateSite.html.includes('data-geometry-system="ROMAN_ARCH_FRAMES"'));
   assert.equal(/dna-3d-cube|dna-cube-face/i.test(realEstateSite.html), false);
 
-  // 3. Verify Gemini 404 automatic multi-model retry (gemini-3.5-flash-lite -> gemini-3.8-flash) via mocked fetch
+  // 3. Verify Gemini 404 automatic multi-model retry + 16384 maxOutputTokens + safe trailing-tag repair via mocked fetch
   const gemini404Calls = [];
-  const gemini404Fetch = async (url) => {
+  const truncatedDentalHtml = dentalSite.html.replace(/<\/body>\s*<\/html>\s*$/i, '');
+  const gemini404Fetch = async (url, init) => {
     const u = String(url);
     gemini404Calls.push(u);
+    const reqBody = JSON.parse(String(init?.body || '{}'));
+    assert.equal(reqBody.generationConfig?.maxOutputTokens, 16384);
+    assert.equal(reqBody.generationConfig?.temperature, 0.7);
     if (u.includes(DEFAULT_PROVIDER_MODELS.gemini_free)) {
       return new Response(JSON.stringify({ error: { message: 'Model not found' } }), {
         status: 404,
@@ -16619,7 +16622,7 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
     if (u.includes(GEMINI_FALLBACK_MODEL)) {
       return new Response(
         JSON.stringify({
-          candidates: [{ content: { parts: [{ text: '```html\n' + dentalSite.html + '\n```' }] } }],
+          candidates: [{ content: { parts: [{ text: '```html\n' + truncatedDentalHtml + '\n```' }] } }],
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
@@ -16655,14 +16658,19 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
     const u = String(url);
     assert.ok(u.includes('openrouter.ai'));
     const body = JSON.parse(String(init?.body || '{}'));
-    assert.equal(body.model, DEFAULT_PROVIDER_MODELS.openrouter_free);
+    assert.equal(body.model, 'openrouter/free');
+    assert.equal(body.max_tokens, 8192);
+    const tailwindTaggedRealEstate = realEstateSite.html.replace(
+      '</head>',
+      '  <script src="https://cdn.tailwindcss.com/3.4.17"></script>\n</head>',
+    );
     return new Response(
       JSON.stringify({
         choices: [
           {
             message: {
               content: '',
-              reasoning: 'Building Awwwards 2.5D site:\n```html\n' + realEstateSite.html + '\n```',
+              reasoning: 'Building Awwwards 2.5D site:\n```html\n' + tailwindTaggedRealEstate + '\n```',
             },
           },
         ],
@@ -16683,12 +16691,12 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
   });
   assert.equal(openRouterRes.usedLiveAi, true);
   assert.equal(openRouterRes.providerUsed, 'openrouter');
-  assert.equal(openRouterRes.modelUsed, DEFAULT_PROVIDER_MODELS.openrouter_free);
+  assert.equal(openRouterRes.modelUsed, 'openrouter/free');
   assert.equal(openRouterRes.qaScore, 100);
 
-  // 5. Verify Cloudflare _headers CSP safely allowlists cdnjs.cloudflare.com while preserving strict security
+  // 5. Verify Cloudflare _headers CSP safely allowlists cdnjs.cloudflare.com & cdn.tailwindcss.com while preserving strict security
   const cspHeaders = generateManagedHostingSecurityHeaders();
-  assert.match(cspHeaders, /script-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(cspHeaders, /script-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com https:\/\/cdn\.tailwindcss\.com/);
   assert.match(cspHeaders, /style-src 'self' 'unsafe-inline' https:\/\/fonts\.googleapis\.com/);
   assert.match(cspHeaders, /font-src 'self' https:\/\/fonts\.gstatic\.com data:/);
   assert.match(cspHeaders, /object-src 'none'/);
