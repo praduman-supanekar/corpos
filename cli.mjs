@@ -134,6 +134,7 @@ import {
   NICHE_CRAFT_PLAYBOOKS,
   resolveNichePlaybook,
 } from './src/agency/nicheCraftPlaybooks.ts';
+import { CRAFT_SKILLS_PACK } from './src/agency/craftDesignSkills.ts';
 import { formatAutoMediaSummary } from './src/agency/autoMediaEngine.ts';
 import {
   attachCloudflareCustomDomain,
@@ -2377,6 +2378,33 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             console.log(
               `    - ${skin.skinId.padEnd(32)} | ${skin.skinName.padEnd(30)} | ${skin.palette.themeMode.padEnd(5)} | ${skin.recommendedEngine.padEnd(30)} | ${skin.headingFont} + ${skin.bodyFont} | bg=${skin.palette.bg} accent=${skin.palette.accent}`,
             );
+          }
+        }
+        return;
+      }
+      if (sub === 'craft-skills') {
+        const rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        if (jsonMode) {
+          console.log(JSON.stringify(CRAFT_SKILLS_PACK, null, 2));
+          return;
+        }
+        console.log(
+          `=== ${CRAFT_SKILLS_PACK.packName} v${CRAFT_SKILLS_PACK.version} ===`,
+        );
+        console.log(`Target Agents: ${CRAFT_SKILLS_PACK.targetAgents.join(', ')}`);
+        console.log(
+          `Passing Bars:  Craft >= ${CRAFT_SKILLS_PACK.passingThresholds.compositeScore}/100 | Zoya Pro >= ${CRAFT_SKILLS_PACK.passingThresholds.proVisualCraftScore}/100`,
+        );
+        for (const skill of Object.values(CRAFT_SKILLS_PACK.skills)) {
+          console.log(`\n[${skill.id}] ${skill.name} — ${skill.discipline}`);
+          console.log('  Principles:');
+          for (const rule of skill.principles) {
+            console.log(`    - ${rule}`);
+          }
+          console.log('  Forbidden:');
+          for (const ban of skill.forbidden) {
+            console.log(`    x ${ban}`);
           }
         }
         return;

@@ -34,6 +34,10 @@ import {
 } from './aiCreativeEngine.ts';
 import { BANNED_ROBOTIC_COPY_PATTERNS } from './websiteQualityContract.ts';
 import {
+  CRAFT_SKILLS_SHARED_CSS,
+  auditCraftDesignSkills,
+} from './craftDesignSkills.ts';
+import {
   GEOMETRY_SYSTEMS_2027,
   MICRO_FX_2027,
   SCROLL_MECHANICS_2027,
@@ -2457,7 +2461,7 @@ ${matrixRuntime.css}
     .js-reveal .reveal {
       opacity: 0;
       transform: translateY(16px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
     }
     .js-reveal .reveal.is-visible {
       opacity: 1;
@@ -3467,6 +3471,7 @@ ${matrixRuntime.css}
       .header-cta { display: none; }
       .leader-card { padding: 24px; }
     }
+${CRAFT_SKILLS_SHARED_CSS}
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -4431,6 +4436,20 @@ export function runExecutableHtmlQa(html, context = {}) {
     !hasRawScriptBreakout &&
     !hasBlockedRawImage;
 
+  // 20. Part 23 Agency Craft Skills Pack (Emil Motion + Impeccable Polish + Taste Anti-AI-Slop)
+  const craftAudit = auditCraftDesignSkills(source);
+  for (const craftFail of craftAudit.hardFails) {
+    if (
+      craftFail === 'AI_SLOP_CLICHE_COPY_DETECTED' ||
+      craftFail === 'NEON_PURPLE_INDIGO_GRADIENT_DETECTED' ||
+      craftFail === 'ICON_IN_CIRCLE_CARD_GRID_DETECTED' ||
+      craftFail === 'MISSING_TABULAR_NUMS_ON_PRICES'
+    ) {
+      defects.push(craftFail);
+    }
+  }
+  checks.craftSkillsPack = craftAudit.passed;
+
   const uniqueDefects = [...new Set(defects)];
   const penaltyPerDefect = 15;
   const score =
@@ -4439,6 +4458,10 @@ export function runExecutableHtmlQa(html, context = {}) {
   return {
     passed: uniqueDefects.length === 0,
     score,
+    motionScore: craftAudit.motionScore,
+    impeccableScore: craftAudit.impeccableScore,
+    tasteScore: craftAudit.tasteScore,
+    craftAudit,
     defects: uniqueDefects,
     checks,
     byteSize,
@@ -4745,7 +4768,7 @@ function buildMultiPageCss({ palette, typography, isPreview }) {
     .js-reveal .reveal {
       opacity: 0;
       transform: translateY(16px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
     }
     .js-reveal .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
@@ -5299,6 +5322,7 @@ function buildMultiPageCss({ palette, typography, isPreview }) {
       .trust-strip { grid-template-columns: 1fr; }
       .header-cta { display: none; }
     }
+${CRAFT_SKILLS_SHARED_CSS}
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

@@ -19,6 +19,7 @@ import {
   renderCreative3DStageSnippet,
   selectDesignDna,
 } from './designDnaCatalog.ts';
+import { CRAFT_SKILLS_SHARED_CSS } from './craftDesignSkills.ts';
 
 export const QR_MICRO_APP_TYPES = Object.freeze([
   'hotel_qr_menu',
@@ -1954,6 +1955,7 @@ export function buildQrMicroAppBundle({
       .form-grid, .emi-grid, .journey-grid, .leader-card { grid-template-columns: 1fr; }
       .live-total-box { text-align: left; width: 100%; }
     }
+${CRAFT_SKILLS_SHARED_CSS}
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }

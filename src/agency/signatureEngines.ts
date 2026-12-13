@@ -30,6 +30,7 @@ import {
   buildWeb3FormsHiddenFieldsHtml,
   sanitizeWeb3FormsAccessKey,
 } from './r2MediaHosting.ts';
+import { CRAFT_SKILLS_SHARED_CSS } from './craftDesignSkills.ts';
 
 export type SignatureEngineId =
   | 'EDITORIAL_SPLIT_ATELIER'
@@ -822,7 +823,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: var(--corpos-text);
       transform: scaleX(0);
       transform-origin: left center;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-nav-link:hover::after,
@@ -884,7 +885,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
-      transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, border-color 260ms ease;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-btn-primary:hover,
@@ -892,6 +893,10 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: transparent;
       color: var(--corpos-text);
       border-color: var(--corpos-ghost-border);
+    }
+
+    .sig-btn-primary:active {
+      transform: scale(0.97);
     }
 
     .sig-btn-ghost {
@@ -911,7 +916,11 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
-      transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, border-color 260ms ease;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-btn-ghost:active {
+      transform: scale(0.97);
     }
 
     .sig-btn-ghost:hover,
@@ -958,7 +967,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-editorial-plate:hover .sig-plate-media {
@@ -990,7 +999,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       gap: 18px;
       padding: 24px 0;
       border-bottom: 1px solid var(--corpos-hairline);
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease;
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-ledger-row:hover {
@@ -1058,7 +1067,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       letter-spacing: 0.18em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: background 220ms ease, color 220ms ease, border-color 220ms ease;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-add-btn:hover,
@@ -1066,6 +1075,12 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: var(--corpos-cta-bg);
       color: var(--corpos-cta-ink);
       border-color: var(--corpos-cta-bg);
+    }
+
+    .sig-add-btn:active,
+    .sig-inline-dec:active,
+    .sig-inline-inc:active {
+      transform: scale(0.97);
     }
 
     /* Inline Non-Hijacking Quantity Stepper (− 1 +) */
@@ -1088,6 +1103,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       font-size: 15px;
       line-height: 1;
       cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-inline-dec:hover,
@@ -1165,7 +1181,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       color: var(--corpos-cta-ink);
       border-top: 1px solid var(--corpos-hairline-strong);
       transform: translateY(110%);
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-order-bar.is-visible {
@@ -1202,7 +1218,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: rgba(10, 9, 8, 0.56);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-drawer-backdrop.is-open {
@@ -1223,7 +1239,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 340ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-order-drawer.is-open {
@@ -1365,7 +1381,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
     .sig-reveal {
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .sig-reveal.is-visible {
@@ -1409,7 +1425,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
         padding-bottom: 18px;
       }
     }
-
+${CRAFT_SKILLS_SHARED_CSS}
     @media (prefers-reduced-motion: reduce) {
       .sig-reveal,
       .sig-reveal.is-visible {
@@ -2066,7 +2082,7 @@ function buildCinematicDarkMonolith(
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
     }
     .sig-monolith-hero:hover .sig-monolith-bg {
       transform: scale(1.03);

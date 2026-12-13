@@ -1,5 +1,5 @@
 /**
- * CorpOS v4.22.0 Automated Security & Architecture Test Suite (183 Tests)
+ * CorpOS v4.23.0 Automated Security & Architecture Test Suite (186 Tests)
  * Runner: `node --test tests/corpos.test.mjs`
  */
 
@@ -223,10 +223,20 @@ import {
   PRO_CREATIVE_MODEL_LADDER,
   auditProVisualCraft,
   buildAiCreativeWebsite,
+  buildProCreativePrompt,
   extractOpenAiCompatibleContent,
   runZoyaHostileCritic,
   runZoyaLayer1HardFails,
 } from '../src/agency/aiCreativeEngine.ts';
+import {
+  CRAFT_SKILLS_DIRECTIVE,
+  CRAFT_SKILLS_PACK,
+  CRAFT_SKILLS_SHARED_CSS,
+  EMIL_MOTION_SKILL,
+  IMPECCABLE_POLISH_SKILL,
+  TASTE_ANTI_SLOP_SKILL,
+  auditCraftDesignSkills,
+} from '../src/agency/craftDesignSkills.ts';
 import {
   LENIS_CDN,
   MODEL_VIEWER_CDN,
@@ -20830,6 +20840,239 @@ test('183. Part 22: CLI `node cli.mjs ved --status` & `ved "आज काय झ
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('184. Part 23: craftDesignSkills.ts exports all 3 skills and injects directives into aiCreativeEngine prompts & Devansh/Zoya SOPs', async () => {
+  // 1. All 3 craft skill modules & pack exports
+  assert.equal(EMIL_MOTION_SKILL.id, 'emil_motion');
+  assert.equal(EMIL_MOTION_SKILL.tokens.easeOut, 'cubic-bezier(0.23, 1, 0.32, 1)');
+  assert.equal(EMIL_MOTION_SKILL.tokens.activePressTransform, 'scale(0.97)');
+  assert.equal(IMPECCABLE_POLISH_SKILL.id, 'impeccable_polish');
+  assert.equal(IMPECCABLE_POLISH_SKILL.tokens.numericVariant, 'tabular-nums');
+  assert.equal(IMPECCABLE_POLISH_SKILL.tokens.displayTracking, '-0.02em');
+  assert.equal(TASTE_ANTI_SLOP_SKILL.id, 'taste_anti_slop');
+  assert.ok(CRAFT_SKILLS_PACK.skills.emilMotion && CRAFT_SKILLS_PACK.skills.impeccablePolish && CRAFT_SKILLS_PACK.skills.tasteAntiSlop);
+  assert.match(CRAFT_SKILLS_DIRECTIVE, /cubic-bezier\(0\.23, 1, 0\.32, 1\)/);
+  assert.match(CRAFT_SKILLS_DIRECTIVE, /tabular-nums/);
+  assert.match(CRAFT_SKILLS_DIRECTIVE, /Elevate your experience/);
+  assert.match(CRAFT_SKILLS_SHARED_CSS, /scale\(0\.97\)/);
+  assert.match(CRAFT_SKILLS_SHARED_CSS, /prefers-reduced-motion/);
+
+  // 2. Injection into buildCreativeDesignPrompt & buildProCreativePrompt
+  const dna = selectDesignDna({ niche: 'Restaurant', company: 'Hotel Sai Darbar' });
+  const creativePrompt = buildCreativeDesignPrompt({
+    company: 'Hotel Sai Darbar',
+    niche: 'Restaurant',
+    city: 'Narayangaon, Pune',
+    services: ['Special Misal Pav — ₹120', 'Kanda Bhaji — ₹80'],
+    dna,
+  });
+  assert.match(creativePrompt, /CORPOS AGENCY CRAFT SKILLS PACK/);
+  assert.match(creativePrompt, /cubic-bezier\(0\.23, 1, 0\.32, 1\)/);
+  assert.match(creativePrompt, /tabular-nums/);
+
+  const proPrompt = buildProCreativePrompt(
+    {
+      company: 'Hotel Sai Darbar',
+      niche: 'Restaurant',
+      city: 'Narayangaon, Pune',
+      services: ['Special Misal Pav — ₹120', 'Kanda Bhaji — ₹80'],
+    },
+    dna,
+    SIGNATURE_ENGINES[0],
+  );
+  assert.match(proPrompt, /CORPOS AGENCY CRAFT SKILLS PACK/);
+  assert.match(proPrompt, /scale\(0\.97\)/);
+  assert.match(proPrompt, /TASTE ANTI-AI-SLOP/);
+
+  // 3. Devansh (eng-frontend) & Zoya (qa-design-critic) SOPs wired & 42/42 SOP audit clean
+  const { agents } = await createDefaultRegistry();
+  const devanshManifest = agents.find((a) => a.id === 'eng-frontend');
+  const zoyaManifest = agents.find((a) => a.id === 'qa-design-critic');
+  const devanshSop = formatAgentSystemPrompt(devanshManifest);
+  assert.match(devanshSop, /cubic-bezier\(0\.23, 1, 0\.32, 1\)/);
+  assert.match(devanshSop, /scale\(0\.97\)/);
+  assert.match(devanshSop, /tabular-nums/);
+  assert.match(devanshSop, /Elevate your experience/);
+
+  const zoyaSop = formatAgentSystemPrompt(zoyaManifest);
+  assert.match(zoyaSop, /motionScore/);
+  assert.match(zoyaSop, /impeccableScore/);
+  assert.match(zoyaSop, /tasteScore/);
+
+  const sopAudit = auditAllAgentSops(agents);
+  assert.equal(sopAudit.total, 42);
+  assert.equal(sopAudit.passed, 42);
+  assert.equal(sopAudit.failures.length, 0);
+});
+
+test('185. Part 23: Generated websites (Signature Engines + Web Studio) emit tabular-nums, cubic-bezier(0.23, 1, 0.32, 1), tactile :active scale(0.97), and prefers-reduced-motion', async () => {
+  const engines = [
+    'EDITORIAL_SPLIT_ATELIER',
+    'CINEMATIC_DARK_MONOLITH',
+    'WARM_IVORY_GALLERY',
+    'HORIZONTAL_LOOKBOOK_RAIL',
+  ];
+
+  for (const engineId of engines) {
+    const built = await buildAiCreativeWebsite({
+      company: 'Hotel Sai Darbar',
+      niche: 'Restaurant',
+      city: 'Narayangaon, Pune',
+      owner: 'Suresh Patil',
+      whatsapp: '919822110099',
+      services: ['Special Misal Pav — ₹120', 'Thali Platter — ₹280', 'Family Dining Room'],
+      effect: engineId,
+      noAi: true,
+      noMedia: true,
+      enableVisualQa: false,
+    });
+    assert.equal(built.ok, true, `${engineId} offline build must succeed`);
+    assert.ok(built.zoyaScore >= 95, `${engineId} must achieve >= 95/100 Pro Visual Craft (got ${built.zoyaScore})`);
+    assert.match(built.html, /font-variant-numeric:\s*tabular-nums/i, `${engineId} must enforce tabular-nums`);
+    assert.match(built.html, /cubic-bezier\(0\.23,\s*1,\s*0\.32,\s*1\)/, `${engineId} must use Emil ease-out curve`);
+    assert.match(built.html, /:active[\s\S]{0,220}transform:\s*scale\(0\.97\)/i, `${engineId} must include tactile :active scale(0.97)`);
+    assert.match(built.html, /prefers-reduced-motion:\s*reduce/i, `${engineId} must include prefers-reduced-motion`);
+
+    const audit = auditProVisualCraft(built.html, {
+      company: 'Hotel Sai Darbar',
+      niche: 'Restaurant',
+      city: 'Narayangaon, Pune',
+      services: ['Special Misal Pav — ₹120', 'Thali Platter — ₹280', 'Family Dining Room'],
+    });
+    assert.equal(audit.passed, true, `${engineId} must pass Zoya auditProVisualCraft`);
+    assert.ok(audit.motionScore >= 90, `${engineId} motionScore must be >= 90 (got ${audit.motionScore})`);
+    assert.ok(audit.impeccableScore >= 90, `${engineId} impeccableScore must be >= 90 (got ${audit.impeccableScore})`);
+    assert.equal(audit.tasteScore, 100, `${engineId} tasteScore must be 100`);
+  }
+
+  // Also verify Web Studio single-file builder emits all Craft Skills CSS invariants
+  const studioBuilt = buildWebsiteWithWebStudio({
+    deal: {
+      id: 'deal-craft-185',
+      company: 'Kulkarni Dental Studio',
+      niche: 'Dental Clinic',
+      city: 'Kothrud, Pune',
+      status: 'WORK_IN_PROGRESS',
+    },
+    clientBrief: {
+      business_name: 'Kulkarni Dental Studio',
+      niche: 'Dental Clinic',
+      city: 'Kothrud, Pune',
+      owner_name: 'Dr. Amit Kulkarni',
+      whatsapp_phone: '919822112233',
+      services: [
+        { name: 'Painless Root Canal', price_inr: 3500 },
+        { name: 'Dental Implant Consultation', price_inr: 500 },
+        { name: 'Digital Smile Design', price_inr: 2500 },
+        { name: 'Pediatric Dental Care', price_inr: 600 },
+      ],
+    },
+    mode: 'final',
+  });
+  assert.equal(studioBuilt.qa.passed, true);
+  assert.equal(studioBuilt.qa.score, 100);
+  assert.ok(studioBuilt.qa.motionScore >= 90);
+  assert.ok(studioBuilt.qa.impeccableScore >= 90);
+  assert.equal(studioBuilt.qa.tasteScore, 100);
+  assert.match(studioBuilt.html, /tabular-nums/);
+  assert.match(studioBuilt.html, /cubic-bezier\(0\.23,\s*1,\s*0\.32,\s*1\)/);
+  assert.match(studioBuilt.html, /scale\(0\.97\)/);
+  assert.match(studioBuilt.html, /prefers-reduced-motion/);
+});
+
+test('186. Part 23: Zoya rejects AI-slop clichés, neon purple/indigo gradients, icon-circle card grids, missing reduced-motion & tabular-nums; CLI `studio craft-skills --json` works', async () => {
+  const cleanBuilt = await buildAiCreativeWebsite({
+    company: 'Hotel Sai Darbar',
+    niche: 'Restaurant',
+    city: 'Narayangaon, Pune',
+    services: ['Special Misal Pav — ₹120', 'Thali Platter — ₹280'],
+    effect: 'EDITORIAL_SPLIT_ATELIER',
+    noAi: true,
+    noMedia: true,
+    enableVisualQa: false,
+  });
+  const brief = {
+    company: 'Hotel Sai Darbar',
+    niche: 'Restaurant',
+    city: 'Narayangaon, Pune',
+    services: ['Special Misal Pav — ₹120', 'Thali Platter — ₹280'],
+  };
+
+  // 1. Reject AI-slop clichés
+  const clicheHtml = cleanBuilt.html.replace(
+    '</body>',
+    '<section><p>Elevate your experience and unleash the power of dining crafted to perfection.</p></section></body>',
+  );
+  const clicheAudit = auditProVisualCraft(clicheHtml, brief);
+  assert.equal(clicheAudit.passed, false);
+  assert.ok(clicheAudit.hardFails.includes('AI_SLOP_CLICHE_COPY_DETECTED'));
+  assert.ok(clicheAudit.tasteScore < 60);
+
+  // 2. Reject neon purple/indigo-to-pink gradients
+  const neonHtml = cleanBuilt.html.replace(
+    '</style>',
+    '.hero-slop { background: linear-gradient(135deg, #a855f7, #ec4899); }</style>',
+  );
+  const neonAudit = auditProVisualCraft(neonHtml, brief);
+  assert.equal(neonAudit.passed, false);
+  assert.ok(neonAudit.hardFails.includes('NEON_PURPLE_INDIGO_GRADIENT_DETECTED'));
+
+  // 3. Reject repetitive 3-column icon-in-a-circle feature card grids
+  const circleGridHtml = cleanBuilt.html.replace(
+    '</body>',
+    '<section class="grid grid-cols-3"><div class="icon-circle">1</div><div class="icon-circle">2</div><div class="icon-circle">3</div></section></body>',
+  );
+  const circleAudit = auditProVisualCraft(circleGridHtml, brief);
+  assert.equal(circleAudit.passed, false);
+  assert.ok(circleAudit.hardFails.includes('ICON_IN_CIRCLE_CARD_GRID_DETECTED'));
+
+  // 4. Reject missing prefers-reduced-motion
+  const noMotionHtml = cleanBuilt.html.replace(/prefers-reduced-motion/gi, 'prefers-contrast');
+  const noMotionAudit = auditProVisualCraft(noMotionHtml, brief);
+  assert.equal(noMotionAudit.passed, false);
+  assert.ok(noMotionAudit.hardFails.includes('MISSING_PREFERS_REDUCED_MOTION'));
+  assert.ok(noMotionAudit.motionScore < 60);
+
+  // 5. Reject missing tabular-nums on ₹ price ledgers
+  const noTabularHtml = cleanBuilt.html.replace(/tabular-nums/gi, 'normal');
+  const noTabularAudit = auditProVisualCraft(noTabularHtml, brief);
+  assert.equal(noTabularAudit.passed, false);
+  assert.ok(noTabularAudit.hardFails.includes('MISSING_TABULAR_NUMS_ON_PRICES'));
+  assert.ok(noTabularAudit.impeccableScore <= 60);
+
+  // 6. Direct auditCraftDesignSkills catches layout-property transition & bouncy curve
+  const layoutAnimAudit = auditCraftDesignSkills(
+    '<!DOCTYPE html><html><head><style>.box{transition:width 300ms linear;animation:bounce 1s infinite;}@media (prefers-reduced-motion: reduce){}</style></head><body><h1>₹500</h1></body></html>',
+  );
+  assert.equal(layoutAnimAudit.passed, false);
+  assert.ok(layoutAnimAudit.defects.includes('LAYOUT_PROPERTY_TRANSITION_DETECTED'));
+  assert.ok(layoutAnimAudit.defects.includes('MISSING_TABULAR_NUMS_ON_PRICES'));
+
+  // 7. CLI `node cli.mjs studio craft-skills --json` & human-readable output
+  const { dir, dbPath } = makeTempDbPath('t186-craft-skills-cli');
+  const captured = [];
+  const origLog = console.log;
+  console.log = (...args) => captured.push(args.join(' '));
+  try {
+    await runCli(['studio', 'craft-skills', '--json'], { dbPath, env: {} });
+    const parsed = JSON.parse(captured.join('\n'));
+    assert.equal(parsed.packName, 'CorpOS Agency Craft Skills Pack');
+    assert.equal(parsed.skills.emilMotion.tokens.easeOut, 'cubic-bezier(0.23, 1, 0.32, 1)');
+    assert.equal(parsed.skills.impeccablePolish.tokens.numericVariant, 'tabular-nums');
+    assert.equal(parsed.skills.tasteAntiSlop.id, 'taste_anti_slop');
+
+    captured.length = 0;
+    await runCli(['studio', 'craft-skills'], { dbPath, env: {} });
+    const readable = captured.join('\n');
+    assert.match(readable, /Emil Motion Engineering/);
+    assert.match(readable, /Impeccable Polish/);
+    assert.match(readable, /Taste Anti-AI-Slop/);
+  } finally {
+    console.log = origLog;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 
 
 

@@ -56,6 +56,11 @@ import {
   type VisualQaInspectionResult,
 } from './browserVisionQa.ts';
 import { resolveClientFormAccessKey } from './r2MediaHosting.ts';
+import {
+  CRAFT_SKILLS_DIRECTIVE,
+  auditCraftDesignSkills,
+  type CraftDesignAuditResult,
+} from './craftDesignSkills.ts';
 
 export type AiCreativeProviderId =
   | 'gemini'
@@ -335,6 +340,8 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     `HTML Attributes: Set data-scroll-mechanic="${blueprint.scrollMechanic.id}" data-geometry-system="${blueprint.geometrySystem.id}" data-module-25d="${blueprint.module25D.id}" on <html>.`,
     '',
     WEBSITE_CRAFT_CONTRACT,
+    '',
+    CRAFT_SKILLS_DIRECTIVE,
     '',
     '=== STRICT QUALITY, ACCESSIBILITY & ZOYA 100/100 QA REQUIREMENTS ===',
     '1. Use Tailwind CSS CDN (`<script src="https://cdn.tailwindcss.com/3.4.17"></script>`), GSAP 3.12.5 + ScrollTrigger (`https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js` and `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js`), Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`), and Google Fonts (`https://fonts.googleapis.com/css2?...`). Keep the entire HTML5 file ultra-modern and concise (~250–380 lines instead of bloated raw CSS) so it ALWAYS finishes cleanly with `</body></html>`. ZERO untrusted external scripts.',
@@ -749,7 +756,7 @@ async function invokeProviderHttp(
           {
             role: 'system',
             content:
-              'You are a world-class Awwwards-grade 2026-2027 HTML5 web designer. Use Tailwind CSS CDN (https://cdn.tailwindcss.com/3.4.17), GSAP 3.12.5 + ScrollTrigger (cdnjs.cloudflare.com), and Three.js r128 (cdnjs.cloudflare.com) to keep the output ultra-modern and concise (~250-380 lines instead of bloated raw CSS). Output ONLY a single valid HTML5 document starting with <!DOCTYPE html> and ALWAYS finishing cleanly with </body></html>.',
+              'You are a world-class Awwwards-grade 2026-2027 HTML5 web designer. Apply Emil Motion (GPU-only transform/opacity, cubic-bezier(0.23, 1, 0.32, 1), tactile :active scale(0.97), prefers-reduced-motion), Impeccable Polish (8px rhythm, clamp() hierarchy, tabular-nums on ₹ prices), and Taste Anti-AI-Slop (zero purple/pink neon gradients, zero icon-in-a-circle card grids, zero AI clichés). Use Tailwind CSS CDN (https://cdn.tailwindcss.com/3.4.17), GSAP 3.12.5 + ScrollTrigger (cdnjs.cloudflare.com), and Three.js r128 (cdnjs.cloudflare.com). Output ONLY a single valid HTML5 document starting with <!DOCTYPE html> and ALWAYS finishing cleanly with </body></html>.',
           },
           { role: 'user', content: prompt },
         ],
@@ -1028,9 +1035,13 @@ export interface ProVisualCraftBreakdown {
 export interface ProVisualCraftAudit {
   score: number;
   passed: boolean;
+  motionScore: number;
+  impeccableScore: number;
+  tasteScore: number;
   defects: string[];
   hardFails: string[];
   breakdown: ProVisualCraftBreakdown;
+  craftAudit?: CraftDesignAuditResult;
 }
 
 export interface ProAiCreativeWebsiteOptions {
@@ -1609,6 +1620,22 @@ export function auditProVisualCraft(
     defects.push('MISSING_RESPONSIVE_MEDIA_QUERIES');
   }
 
+  // 5. Part 23 Agency Craft Skills Pack Audit (Emil Motion + Impeccable Polish + Taste Anti-AI-Slop)
+  const craftAudit = auditCraftDesignSkills(full);
+  for (const craftHardFail of craftAudit.hardFails) {
+    if (!hardFails.includes(craftHardFail)) {
+      hardFails.push(craftHardFail);
+    }
+    if (!defects.includes(craftHardFail)) {
+      defects.push(craftHardFail);
+    }
+  }
+  for (const craftDefect of craftAudit.defects) {
+    if (!defects.includes(craftDefect)) {
+      defects.push(craftDefect);
+    }
+  }
+
   const rawScore = Math.min(
     100,
     Math.max(
@@ -1616,12 +1643,15 @@ export function auditProVisualCraft(
       structuralSecurity + signatureEngine + editorialFidelity + conversionMobile,
     ),
   );
-  // Zero-Tolerance Hard-Fail Gate: ANY Layer 1 hard-fail caps score <= 70 and rejects
+  // Zero-Tolerance Hard-Fail Gate: ANY Layer 1 or Craft Skills hard-fail caps score <= 70 and rejects
   const score = hardFails.length > 0 ? Math.min(rawScore, 70) : rawScore;
 
   return {
     score,
     passed: hardFails.length === 0 && score >= PRO_VISUAL_CRAFT_PASS_BAR,
+    motionScore: craftAudit.motionScore,
+    impeccableScore: craftAudit.impeccableScore,
+    tasteScore: craftAudit.tasteScore,
     defects,
     hardFails,
     breakdown: {
@@ -1630,6 +1660,7 @@ export function auditProVisualCraft(
       editorialFidelity,
       conversionMobile,
     },
+    craftAudit,
   };
 }
 
@@ -2083,6 +2114,8 @@ export function buildProCreativePrompt(
     '6. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]` / `Dedicated Specialist Team` / `exacting studio standards`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, `alert(`, `confirm(`, `prompt(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
     '',
     WEBSITE_CRAFT_CONTRACT,
+    '',
+    CRAFT_SKILLS_DIRECTIVE,
     critiqueBlock,
   ]
     .filter((line) => line !== undefined)
@@ -2249,7 +2282,7 @@ async function invokeProLadderStep(
           {
             role: 'system',
             content:
-              'You are the World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director & Frontend Architect. Output ONLY a complete, valid HTML5 document starting with <!DOCTYPE html> and ALWAYS ending with </body></html>.',
+              'You are the World #1 Awwwards Site-of-the-Year 3D/2.5D Creative Director & Frontend Architect. Strictly enforce Emil Motion (GPU-only transform/opacity, cubic-bezier(0.23, 1, 0.32, 1), tactile :active scale(0.97), prefers-reduced-motion), Impeccable Polish (8px rhythm, clamp() hierarchy, tabular-nums on ₹ prices), and Taste Anti-AI-Slop (zero purple/pink gradients, zero icon-circle grids, zero clichés). Output ONLY a complete, valid HTML5 document starting with <!DOCTYPE html> and ALWAYS ending with </body></html>.',
           },
           { role: 'user', content: prompt },
         ],

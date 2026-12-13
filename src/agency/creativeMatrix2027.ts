@@ -1058,10 +1058,12 @@ export function renderCreativeMatrixRuntimeBundle(
     }
     .cm-25d-meter-bar {
       height: 100%;
-      width: calc(24% + (var(--cm-scrub, 0) * 76%));
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(calc(0.24 + (var(--cm-scrub, 0) * 0.76)));
       border-radius: 999px;
       background: linear-gradient(90deg, var(--primary, #0f766e), var(--accent, #14b8a6));
-      transition: width 0.25s ease-out;
+      transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
     }
     .cm-25d-cue {
       font-size: 12px;
