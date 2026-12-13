@@ -4,9 +4,9 @@
  * Pure Node.js ESM built-ins (`fetch`), ZERO external npm dependencies, browser-safe.
  * Automatically runs a 3-provider ₹0/month failover chain on every website build whenever
  * any free API key is present in `process.env` (or an `aiGenerator` is injected):
- *   1. Gemini (`CORPOS_GEMINI_KEY` / `CORPOS_GEMINI_API_KEY`) — default `gemini-2.5-flash`
- *   2. OpenRouter (`CORPOS_OPENROUTER_KEY` / `CORPOS_OPENROUTER_API_KEY`) — default `openrouter/free`
- *   3. Groq (`CORPOS_GROQ_KEY` / `CORPOS_GROQ_API_KEY`) — default `llama-3.3-70b-versatile`
+ *   1. Gemini (`CORPOS_GEMINI_KEY` / `CORPOS_GEMINI_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.gemini_free` with `GEMINI_FALLBACK_MODEL` 404 retry
+ *   2. OpenRouter (`CORPOS_OPENROUTER_KEY` / `CORPOS_OPENROUTER_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.openrouter_free`
+ *   3. Groq (`CORPOS_GROQ_KEY` / `CORPOS_GROQ_API_KEY`) — synced to `DEFAULT_PROVIDER_MODELS.groq_free`
  *
  * Every AI HTML candidate passes a strict Security + Zoya Executable QA Gate (`score >= 90`).
  * If offline, rate-limited, hermetic (`CORPOS_HERMETIC_TEST=1` without mocked fetch/generator),
@@ -15,7 +15,15 @@
  * seamlessly delivers the Niche-True Boutique Template with zero failed builds and zero key leaks.
  */
 
+import {
+  DEFAULT_PROVIDER_MODELS,
+  GEMINI_FALLBACK_MODEL,
+} from '../core/gateway.ts';
 import { scanForSecrets } from '../core/security.ts';
+import {
+  composeCreativeBlueprint,
+  type CreativeBlueprint2027,
+} from './creativeMatrix2027.ts';
 import { selectDesignDna, type DesignDnaStyle } from './designDnaCatalog.ts';
 
 export type AiCreativeProviderId =
@@ -39,6 +47,10 @@ export interface AiCreativeBuildOptions {
   whatsapp?: string | null;
   services?: string[];
   dna: DesignDnaStyle | Record<string, any>; // selected Design DNA from designDnaCatalog.ts
+  blueprint?: CreativeBlueprint2027 | null;
+  scrollOverride?: string | null;
+  geometryOverride?: string | null;
+  module25DOverride?: string | null;
   pageRole?: 'home' | 'landing' | 'qr_app';
   customRequirements?: string[];
   extractedMenuItems?: Array<Record<string, any>>;
@@ -71,9 +83,15 @@ export interface AiCreativeBuildResult {
   attempts?: AiCreativeProviderAttempt[];
 }
 
-const DEFAULT_CREATIVE_GEMINI_MODEL = 'gemini-2.5-flash';
-const DEFAULT_CREATIVE_OPENROUTER_MODEL = 'openrouter/free';
-const DEFAULT_CREATIVE_GROQ_MODEL = 'llama-3.3-70b-versatile';
+export const ACTIVE_CREATIVE_MODEL_DEFAULTS = Object.freeze({
+  geminiPrimary: DEFAULT_PROVIDER_MODELS.gemini_free,
+  geminiFallback: GEMINI_FALLBACK_MODEL,
+  openrouter: DEFAULT_PROVIDER_MODELS.openrouter_free,
+  groq: DEFAULT_PROVIDER_MODELS.groq_free,
+});
+
+const TRUSTED_CDN_SCRIPT_RE =
+  /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(?:gsap|three\.js)\/[A-Za-z0-9._/-]+\.js$/i;
 const DEFAULT_TIMEOUT_MS = 28_000;
 const MIN_ZOYA_QA_SCORE = 90;
 
@@ -195,6 +213,16 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     ? `Verified client WhatsApp/Phone (use ONLY this number if rendering WhatsApp/call links): ${options.whatsapp}`
     : 'NO client phone number was provided. STRICTLY DO NOT invent or hallucinate any fake phone number, tel:, wa.me link, or placeholder email (like example@email.com). Use an on-page callback/inquiry form instead.';
 
+  const blueprint =
+    options.blueprint ||
+    composeCreativeBlueprint({
+      company: options.company,
+      niche: options.niche,
+      scrollOverride: options.scrollOverride,
+      geometryOverride: options.geometryOverride,
+      module25DOverride: options.module25DOverride,
+    });
+
   return [
     'You are CorpOS Creative Web Studio (Aditi UX Architect + Devansh Frontend Engineer + Zoya QA Critic).',
     'Output ONLY a single, complete, self-contained, production-ready HTML5 document starting with `<!DOCTYPE html>` and ending with `</html>`.',
@@ -221,14 +249,21 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     `Palette: bg=${palette.bg}, surface=${palette.surface}, ink=${palette.ink}, muted=${palette.muted}, accent=${palette.accent}, glow=${palette.accentGlow}`,
     `Niche Motion Mode (${motionKey}): ${motionRule}`,
     '',
+    '=== 2026–2027 AWWWARDS CREATIVE MATRIX BLUEPRINT (ANTI-TEMPLATE) ===',
+    `Scroll Mechanic: ${blueprint.scrollMechanic.id} — ${blueprint.scrollMechanic.description}`,
+    `Architectural Geometry: ${blueprint.geometrySystem.id} (${blueprint.geometrySystem.cardRadius}) — ${blueprint.geometrySystem.description}`,
+    `Signature Micro-FX: ${blueprint.microFx.map((fx) => fx.id).join(', ')}`,
+    `Niche 2.5D Scrollytelling Module: ${blueprint.module25D.id} — ${blueprint.module25D.description}`,
+    `HTML Attributes: Set data-scroll-mechanic="${blueprint.scrollMechanic.id}" data-geometry-system="${blueprint.geometrySystem.id}" data-module-25d="${blueprint.module25D.id}" on <html>.`,
+    '',
     '=== STRICT QUALITY, ACCESSIBILITY & ZOYA 100/100 QA REQUIREMENTS ===',
-    '1. Pure HTML5 + inline `<style>` + inline `<script>` ONLY. Only external `<link>` allowed is Google Fonts (`https://fonts.googleapis.com/css2?...`). ZERO external `<script src="...">` CDNs.',
+    '1. Self-contained HTML5 + inline `<style>` + inline `<script>`. Allowed external resources ONLY: Google Fonts (`https://fonts.googleapis.com/css2?...`) and optional GSAP 3.12 / ScrollTrigger / Three.js r128 from `https://cdnjs.cloudflare.com/ajax/libs/`. ZERO untrusted external scripts.',
     '2. Set `data-design-dna="' + dna.id + '"` on `<html>` and define `--font-heading` with Fraunces, Playfair Display, or Space Grotesk plus `--dna-accent`.',
     '3. Include responsive `@media (max-width: 768px)` rules, mobile menu toggle (`id="nav-toggle"` / `.nav-toggle`), `.mobile-sticky-bar`, and `@media (prefers-reduced-motion: reduce)` + `navigator.deviceMemory <= 2` Auto-Lite motion guard.',
-    '4. Include at least 4 `.service-card` items (with 1 `.service-card--featured`), `<section id="leader">`, `<section id="journey">`, interactive FAQ accordion (`.faq-trigger`), working `<form>`, and `<footer>`. Never place city/locality names inside `.service-card h3` titles.',
+    '4. Include at least 4 `.service-card` items (with 1 `.service-card--featured`), `<section id="leader">`, `<section id="journey">`, the interactive 2.5D scrollytelling stage (`data-scrollytelling-25d="' + blueprint.module25D.id + '"`), interactive FAQ accordion (`.faq-trigger`), working `<form>`, and `<footer>`. Never place city/locality names inside `.service-card h3` titles.',
     '5. ZERO inline event handlers (`onclick=`, `onerror=`, `onload=`, `oninput=`). Attach all interactivity via `addEventListener` inside an IIFE `<script>` that compiles cleanly with zero syntax errors.',
     '6. ZERO `javascript:` URIs, ZERO `class="preview-banner"`, ZERO `CORPOS_*` keys or secrets, ZERO random 3D cubes on non-tech niches (clinics, hotels, salons, coaching, MIDC, real estate).',
-    '7. Total HTML size should be rich and complete (>= 9,000 bytes) with crisp contrast, generous spacing, and smooth `IntersectionObserver` scroll-reveals.',
+    '7. Total HTML size should be rich and complete (>= 9,000 bytes) with crisp contrast, generous spacing, and smooth GSAP ScrollTrigger / `IntersectionObserver` scroll-reveals.',
   ]
     .filter((line) => line !== undefined)
     .join('\n');
@@ -263,8 +298,15 @@ export function validateAiCreativeHtmlCandidate(
   if (!/<\/html>\s*$/i.test(cleanedHtml)) {
     reasons.push('MISSING_HTML_END');
   }
-  if (/<script[^>]+src\s*=\s*["']https?:\/\//i.test(cleanedHtml)) {
-    reasons.push('UNTRUSTED_EXTERNAL_SCRIPT_SRC');
+  // Allow ONLY trusted cdnjs GSAP/Three.js script tags; block all untrusted external script sources
+  const externalScriptRe = /<script[^>]+src\s*=\s*["']([^"']+)["'][^>]*>/gi;
+  let extScriptMatch: RegExpExecArray | null;
+  while ((extScriptMatch = externalScriptRe.exec(cleanedHtml)) !== null) {
+    const srcVal = String(extScriptMatch[1] || '').trim();
+    if (!TRUSTED_CDN_SCRIPT_RE.test(srcVal)) {
+      reasons.push('UNTRUSTED_EXTERNAL_SCRIPT_SRC');
+      break;
+    }
   }
   if (/javascript:/i.test(cleanedHtml)) {
     reasons.push('JAVASCRIPT_URI_XSS');
@@ -372,14 +414,15 @@ function resolveFreeProviderChain(
   hasInjectedGenerator: boolean,
 ): ProviderSlot[] {
   const geminiModel =
-    String(env.CORPOS_CREATIVE_GEMINI_MODEL || '').trim() ||
-    DEFAULT_CREATIVE_GEMINI_MODEL;
+    String(env.CORPOS_CREATIVE_GEMINI_MODEL || env.CORPOS_GEMINI_MODEL || '').trim() ||
+    DEFAULT_PROVIDER_MODELS.gemini_free;
   const openrouterModel =
-    String(env.CORPOS_CREATIVE_OPENROUTER_MODEL || '').trim() ||
-    DEFAULT_CREATIVE_OPENROUTER_MODEL;
+    String(
+      env.CORPOS_CREATIVE_OPENROUTER_MODEL || env.CORPOS_OPENROUTER_MODEL || '',
+    ).trim() || DEFAULT_PROVIDER_MODELS.openrouter_free;
   const groqModel =
-    String(env.CORPOS_CREATIVE_GROQ_MODEL || '').trim() ||
-    DEFAULT_CREATIVE_GROQ_MODEL;
+    String(env.CORPOS_CREATIVE_GROQ_MODEL || env.CORPOS_GROQ_MODEL || '').trim() ||
+    DEFAULT_PROVIDER_MODELS.groq_free;
 
   const geminiKey = String(
     env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || '',
@@ -408,6 +451,46 @@ function resolveFreeProviderChain(
   return slots;
 }
 
+/**
+ * Safely extracts text from OpenAI/OpenRouter/Groq chat completion payloads,
+ * supporting plain string `message.content`, multipart array `message.content`,
+ * and fallback extraction from `message.reasoning` / `reasoning_content` when
+ * a reasoning model emits HTML there.
+ */
+export function extractOpenAiCompatibleContent(data: any): string {
+  const choice = data?.choices?.[0];
+  const message = choice?.message;
+  const rawContent = message?.content;
+
+  if (typeof rawContent === 'string' && rawContent.trim()) {
+    return rawContent;
+  }
+  if (Array.isArray(rawContent)) {
+    const joined = rawContent
+      .map((part: any) => {
+        if (typeof part === 'string') return part;
+        if (part && typeof part.text === 'string') return part.text;
+        if (part && typeof part.content === 'string') return part.content;
+        return '';
+      })
+      .join('');
+    if (joined.trim()) return joined;
+  }
+
+  const reasoning =
+    typeof message?.reasoning === 'string'
+      ? message.reasoning
+      : typeof message?.reasoning_content === 'string'
+        ? message.reasoning_content
+        : typeof choice?.text === 'string'
+          ? choice.text
+          : '';
+  if (reasoning && /<!doctype\s+html>/i.test(reasoning)) {
+    return reasoning;
+  }
+  return '';
+}
+
 async function fetchWithTimeout(
   fetchImpl: typeof fetch,
   url: string,
@@ -428,27 +511,47 @@ async function invokeProviderHttp(
   prompt: string,
   fetchImpl: typeof fetch,
   timeoutMs: number,
-): Promise<string> {
+): Promise<{ text: string; modelUsed: string }> {
   if (slot.provider === 'gemini') {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      slot.model,
-    )}:generateContent?key=${encodeURIComponent(slot.apiKey)}`;
-    const res = await fetchWithTimeout(
+    const buildGeminiUrl = (modelName: string) =>
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        modelName,
+      )}:generateContent?key=${encodeURIComponent(slot.apiKey)}`;
+    const payload = JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.45,
+        maxOutputTokens: 8192,
+      },
+    });
+
+    let activeModel = slot.model;
+    let res = await fetchWithTimeout(
       fetchImpl,
-      endpoint,
+      buildGeminiUrl(activeModel),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.45,
-            maxOutputTokens: 8192,
-          },
-        }),
+        body: payload,
       },
       timeoutMs,
     );
+
+    // Automatic Gemini multi-model retry on HTTP 404 before failing over to OpenRouter -> Groq
+    if (res.status === 404 && activeModel !== GEMINI_FALLBACK_MODEL) {
+      activeModel = GEMINI_FALLBACK_MODEL;
+      res = await fetchWithTimeout(
+        fetchImpl,
+        buildGeminiUrl(activeModel),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        },
+        timeoutMs,
+      );
+    }
+
     if (!res.ok) {
       throw new Error(`HTTP_${res.status}`);
     }
@@ -460,7 +563,7 @@ async function invokeProviderHttp(
     if (!text.trim()) {
       throw new Error('EMPTY_RESPONSE');
     }
-    return text;
+    return { text, modelUsed: activeModel };
   }
 
   const endpoint =
@@ -490,7 +593,7 @@ async function invokeProviderHttp(
           {
             role: 'system',
             content:
-              'You are a world-class Framer-grade HTML5 web designer. Output ONLY a single self-contained valid HTML5 document starting with <!DOCTYPE html> and ending with </html>.',
+              'You are a world-class Awwwards-grade 2026-2027 HTML5 web designer. Output ONLY a single self-contained valid HTML5 document starting with <!DOCTYPE html> and ending with </html>.',
           },
           { role: 'user', content: prompt },
         ],
@@ -502,11 +605,11 @@ async function invokeProviderHttp(
     throw new Error(`HTTP_${res.status}`);
   }
   const data = (await res.json()) as any;
-  const text = String(data?.choices?.[0]?.message?.content || '');
+  const text = extractOpenAiCompatibleContent(data);
   if (!text.trim()) {
     throw new Error('EMPTY_RESPONSE');
   }
-  return text;
+  return { text, modelUsed: slot.model };
 }
 
 /**
@@ -604,6 +707,7 @@ export async function generateAiCreativeHtml(
   const attempts: AiCreativeProviderAttempt[] = [];
 
   for (const slot of chain) {
+    let effectiveModel = slot.model;
     try {
       let rawOutput: string;
       if (typeof options.aiGenerator === 'function') {
@@ -615,7 +719,9 @@ export async function generateAiCreativeHtml(
         if (typeof fetchImpl !== 'function') {
           throw new Error('FETCH_UNAVAILABLE');
         }
-        rawOutput = await invokeProviderHttp(slot, prompt, fetchImpl, timeoutMs);
+        const httpRes = await invokeProviderHttp(slot, prompt, fetchImpl, timeoutMs);
+        rawOutput = httpRes.text;
+        effectiveModel = httpRes.modelUsed;
       }
 
       const validation = validateAiCreativeHtmlCandidate(rawOutput, {
@@ -627,14 +733,14 @@ export async function generateAiCreativeHtml(
       if (validation.ok) {
         attempts.push({
           provider: slot.provider,
-          model: slot.model,
+          model: effectiveModel,
           ok: true,
           qaScore: validation.score,
         });
         return {
           usedLiveAi: true,
           providerUsed: slot.provider,
-          modelUsed: slot.model,
+          modelUsed: effectiveModel,
           html: validation.cleanedHtml,
           qaScore: validation.score,
           attempts,
@@ -643,7 +749,7 @@ export async function generateAiCreativeHtml(
 
       attempts.push({
         provider: slot.provider,
-        model: slot.model,
+        model: effectiveModel,
         ok: false,
         qaScore: validation.score,
         reason: redactKeys(validation.reasons.join('; '), secretValues),

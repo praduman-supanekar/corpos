@@ -1,5 +1,5 @@
 /**
- * CorpOS v4.17.0 Automated Security & Architecture Test Suite (150 Tests)
+ * CorpOS v4.18.0 Automated Security & Architecture Test Suite (152 Tests)
  * Runner: `node --test tests/corpos.test.mjs`
  */
 
@@ -195,6 +195,20 @@ import {
   validateAiCreativeHtmlCandidate,
   verifyMicroAppSignedToken,
 } from '../src/agency/web-studio.mjs';
+import {
+  ACTIVE_CREATIVE_MODEL_DEFAULTS,
+  extractOpenAiCompatibleContent,
+} from '../src/agency/aiCreativeEngine.ts';
+import {
+  GEOMETRY_SYSTEMS_2027,
+  MICRO_FX_2027,
+  SCROLL_MECHANICS_2027,
+  SCROLLYTELLING_25D_MODULES,
+  composeCreativeBlueprint,
+  getCreativeMatrixSummary,
+  getSmartPhotoPolicy,
+  renderScrollytelling25DModule,
+} from '../src/agency/creativeMatrix2027.ts';
 import {
   deployDirectoryToCloudflarePages,
   prepareCloudflarePagesBundle,
@@ -16200,7 +16214,7 @@ test('149. Part 13 Niche-True Motion Fix & Default-On AI Creative Engine (aiCrea
 
   assert.equal(failoverRes.usedLiveAi, true);
   assert.equal(failoverRes.providerUsed, 'groq');
-  assert.equal(failoverRes.modelUsed, 'llama-3.3-70b-versatile');
+  assert.equal(failoverRes.modelUsed, DEFAULT_PROVIDER_MODELS.groq_free);
   assert.ok((failoverRes.qaScore || 0) >= 90);
   assert.ok(failoverRes.html?.includes('groq-live-ai-passed'));
   assert.equal(failoverRes.attempts?.length, 3);
@@ -16409,6 +16423,317 @@ test('150. Part 13 Default-On AI Creative Builder & CLI Integration: verifies bu
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ============================================================================
+// Part 14 (v4.18.0) Tests 151–152: 2026–2027 Awwwards Creative Matrix & LIVE_AI 404 Fix
+// ============================================================================
+
+test('151. Part 14 2026–2027 Creative Matrix (creativeMatrix2027.ts): ships 12 Scroll Mechanics, 8 Geometries, 10 Micro-FX & 8 Niche 2.5D Scrollytelling Modules (TOOTH_RESTORE_25D, BUILDING_FLOORS_25D, BLUEPRINT_TO_METAL_25D, etc.), guarantees two competing businesses in the same niche get distinct anti-template blueprints, enforces Smart Photo Policy (never asks dental clients for tooth diagrams), and passes CLI studio matrix hermetically', () => {
+  // 1. Verify exact matrix dimensions (12 x 8 x 10 x 8 = 150,000+ combinations)
+  assert.equal(SCROLL_MECHANICS_2027.length, 12, 'Must ship 12 unique Scroll Mechanics');
+  assert.equal(GEOMETRY_SYSTEMS_2027.length, 8, 'Must ship 8 Architectural Geometry Systems');
+  assert.equal(MICRO_FX_2027.length, 10, 'Must ship 10 Signature Micro-FX');
+  assert.equal(SCROLLYTELLING_25D_MODULES.length, 8, 'Must ship 8 Niche 2.5D Scrollytelling Modules');
+
+  const summary = getCreativeMatrixSummary();
+  assert.ok(summary.counts.totalCombinations >= 150_000, 'Combinatorial space must exceed 150,000+');
+
+  // Verify every required 2.5D module ID exists and renders clean SVG markup
+  const expected25DIds = [
+    'TOOTH_RESTORE_25D',
+    'BUILDING_FLOORS_25D',
+    'BLUEPRINT_TO_METAL_25D',
+    'FLAME_TO_PLATE_25D',
+    'KINETIC_REP_METER_25D',
+    'GLOW_AURA_BLOOM_25D',
+    'RANK_LADDER_25D',
+    'ORBIT_LAYERS_25D',
+  ];
+  for (const modId of expected25DIds) {
+    assert.ok(
+      SCROLLYTELLING_25D_MODULES.some((m) => m.id === modId),
+      `Missing 2.5D module ${modId}`,
+    );
+    const rendered = renderScrollytelling25DModule(modId, { businessName: 'Demo Studio' });
+    assert.ok(rendered.includes(`data-scrollytelling-25d="${modId}"`), `Rendered markup missing ${modId}`);
+    assert.match(rendered, /<svg\b[^>]*class="cm-25d-svg"/i);
+    assert.equal(/dna-3d-cube|dna-cube-face/i.test(rendered), false, '2.5D modules must NEVER render random 3D cubes');
+  }
+
+  // 2. Anti-Template Guarantee: two competing clinics in the same niche/city get distinct blueprints
+  const clinicA = composeCreativeBlueprint({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+  });
+  const clinicB = composeCreativeBlueprint({
+    company: 'SmileCraft Dental Studio',
+    niche: 'Dental Clinic',
+  });
+  assert.equal(clinicA.module25D.id, 'TOOTH_RESTORE_25D');
+  assert.equal(clinicB.module25D.id, 'TOOTH_RESTORE_25D');
+  assert.notEqual(
+    clinicA.blueprintHash,
+    clinicB.blueprintHash,
+    'Competing clinics must receive distinct blueprint hashes',
+  );
+  const diffScrollOrGeom =
+    clinicA.scrollMechanic.id !== clinicB.scrollMechanic.id ||
+    clinicA.geometrySystem.id !== clinicB.geometrySystem.id;
+  assert.equal(
+    diffScrollOrGeom,
+    true,
+    `Expected distinct scroll/geometry for competing clinics, got ${clinicA.scrollMechanic.id}/${clinicA.geometrySystem.id}`,
+  );
+  // Strictly forbid THREE_JS_WIREFRAME_GEO on non-tech niches
+  assert.equal(
+    clinicA.microFx.some((fx) => fx.id === 'THREE_JS_WIREFRAME_GEO'),
+    false,
+    'Dental clinic must NEVER receive THREE_JS_WIREFRAME_GEO',
+  );
+
+  // Explicit CLI overrides work cleanly
+  const overridden = composeCreativeBlueprint({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    scrollOverride: 'MASK_IRIS_REVEAL',
+    geometryOverride: 'LIQUID_GLASS_2027',
+  });
+  assert.equal(overridden.scrollMechanic.id, 'MASK_IRIS_REVEAL');
+  assert.equal(overridden.geometrySystem.id, 'LIQUID_GLASS_2027');
+
+  // 3. Smart Client Photo Policy: Dental asks for real doctor/clinic photos, NEVER tooth diagrams
+  const dentalPhotoPolicy = getSmartPhotoPolicy('Dental Clinic');
+  assert.equal(dentalPhotoPolicy.module25DId, 'TOOTH_RESTORE_25D');
+  assert.ok(dentalPhotoPolicy.askClientFor.some((x) => /Doctor|Portrait/i.test(x)));
+  assert.ok(dentalPhotoPolicy.askClientFor.some((x) => /Clinic|Interior/i.test(x)));
+  assert.equal(
+    dentalPhotoPolicy.askClientFor.some((x) => /tooth diagram|3d tooth|cavity graphic/i.test(x)),
+    false,
+    'Smart Photo Policy must NEVER ask dental clients for tooth diagrams',
+  );
+  assert.ok(dentalPhotoPolicy.autoGenerate25D.some((x) => x.includes('TOOTH_RESTORE_25D')));
+
+  const hotelPhotoPolicy = getSmartPhotoPolicy('hotel_qr_menu');
+  assert.equal(hotelPhotoPolicy.module25DId, 'FLAME_TO_PLATE_25D');
+  assert.ok(hotelPhotoPolicy.askClientFor.some((x) => /Dish|Thali/i.test(x)));
+
+  // Priya onboarding email & service onboarding message embed Smart Photo Policy reassurance
+  const priyaDentalEmail = buildOnboardingQuestionnaireEmail({
+    firstName: 'Dr. Aditi',
+    clientName: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+  });
+  assert.match(priyaDentalEmail.textBody, /Smart Photo Policy/i);
+  assert.match(priyaDentalEmail.textBody, /TOOTH_RESTORE_25D/);
+  assert.match(priyaDentalEmail.textBody, /No need to send stock medical graphics or tooth diagrams/i);
+
+  const priyaDentalSvc = buildServiceOnboardingMessage('clinic_qr_token', {
+    contactName: 'Dr. Aditi',
+    clientName: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+  });
+  assert.equal(priyaDentalSvc.photoPolicy.module25DId, 'TOOTH_RESTORE_25D');
+  assert.match(priyaDentalSvc.message, /2\.5D Studio Visuals Note:/i);
+
+  // 4. Hermetic CLI test: `node cli.mjs studio matrix --json`
+  const cliMatrix = spawnSync(
+    process.execPath,
+    [path.resolve(process.cwd(), 'cli.mjs'), 'studio', 'matrix', '--json'],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliMatrix.status, 0, `CLI studio matrix failed: ${cliMatrix.stderr}`);
+  const parsedMatrix = JSON.parse(cliMatrix.stdout);
+  assert.equal(parsedMatrix.counts.scrollMechanics, 12);
+  assert.equal(parsedMatrix.counts.geometrySystems, 8);
+  assert.equal(parsedMatrix.counts.microFx, 10);
+  assert.equal(parsedMatrix.counts.scrollytelling25DModules, 8);
+});
+
+test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build: verifies aiCreativeEngine.ts uses active late-2026 ModelGateway model IDs (zero stale 404 IDs) and parses OpenRouter responses cleanly via mocked fetch, verifies built Dental & Real Estate sites embed TOOTH_RESTORE_25D / BUILDING_FLOORS_25D + GSAP ScrollTrigger + Geometry CSS with ZERO random cubes, updated Cloudflare CSP _headers allowlists cdnjs safely, and Zoya QA scores 100/100', async () => {
+  // 1. Verify active late-2026 ModelGateway model defaults (ZERO stale 2025 IDs)
+  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiPrimary, DEFAULT_PROVIDER_MODELS.gemini_free);
+  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiFallback, GEMINI_FALLBACK_MODEL);
+  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.openrouter, DEFAULT_PROVIDER_MODELS.openrouter_free);
+  assert.equal(ACTIVE_CREATIVE_MODEL_DEFAULTS.groq, DEFAULT_PROVIDER_MODELS.groq_free);
+  assert.notEqual(ACTIVE_CREATIVE_MODEL_DEFAULTS.geminiPrimary, 'gemini-2.5-flash');
+  assert.notEqual(ACTIVE_CREATIVE_MODEL_DEFAULTS.openrouter, 'openrouter/free');
+
+  // 2. Build Dental & Real Estate websites locally and verify 2.5D Scrollytelling + GSAP + Three.js + Geometry + Zoya 100/100
+  const dentalSite = buildWebsiteWithWebStudio({
+    deal: { dealId: 'p14-dental', clientName: 'Althea Dental Care', niche: 'Dental Clinic' },
+    clientBrief: {
+      business_name: 'Althea Dental Care',
+      owner_name: 'Dr. Aditi Deshmukh',
+      owner_qualification: 'BDS, MDS',
+      city_address: 'Pimpri, Pune',
+      services: ['Painless Root Canal', 'Dental Implants', 'Teeth Whitening', 'Clear Aligners'],
+    },
+    styleOverride: 'ALTHEA_CLINICAL_3D',
+    scrollOverride: 'DEPTH_STACK_CARDS',
+    geometryOverride: 'LIQUID_GLASS_2027',
+    mode: 'final',
+  });
+  assert.equal(dentalSite.qa.passed, true, `Dental site failed QA: ${dentalSite.qa.defects.join('; ')}`);
+  assert.equal(dentalSite.qa.score, 100);
+  assert.equal(dentalSite.creativeBlueprint.module25D.id, 'TOOTH_RESTORE_25D');
+  assert.ok(dentalSite.html.includes('data-scrollytelling-25d="TOOTH_RESTORE_25D"'));
+  assert.ok(dentalSite.html.includes('data-scroll-mechanic="DEPTH_STACK_CARDS"'));
+  assert.ok(dentalSite.html.includes('data-geometry-system="LIQUID_GLASS_2027"'));
+  assert.ok(dentalSite.html.includes('cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js'));
+  assert.ok(dentalSite.html.includes('cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js'));
+  assert.ok(dentalSite.html.includes('cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'));
+  assert.equal(/dna-3d-cube|dna-cube-face|data-motion-3d="glass_cube"/i.test(dentalSite.html), false);
+
+  const realEstateSite = buildWebsiteWithWebStudio({
+    deal: { dealId: 'p14-re', clientName: 'Skyline Crest Residences', niche: 'Real Estate Builder' },
+    clientBrief: {
+      business_name: 'Skyline Crest Residences',
+      owner_name: 'Vikram Kulkarni',
+      owner_qualification: 'Principal Architect',
+      city_address: 'Baner, Pune',
+      services: ['3 BHK Luxury Residences', 'Sky Penthouse Suites', 'Clubhouse & Pool', 'RERA Transparent Booking'],
+    },
+    styleOverride: 'FORMA_ARCHITECTURAL',
+    scrollOverride: 'MASK_IRIS_REVEAL',
+    geometryOverride: 'ROMAN_ARCH_FRAMES',
+    mode: 'final',
+  });
+  assert.equal(realEstateSite.qa.passed, true, `Real Estate site failed QA: ${realEstateSite.qa.defects.join('; ')}`);
+  assert.equal(realEstateSite.qa.score, 100);
+  assert.equal(realEstateSite.creativeBlueprint.module25D.id, 'BUILDING_FLOORS_25D');
+  assert.ok(realEstateSite.html.includes('data-scrollytelling-25d="BUILDING_FLOORS_25D"'));
+  assert.ok(realEstateSite.html.includes('data-geometry-system="ROMAN_ARCH_FRAMES"'));
+  assert.equal(/dna-3d-cube|dna-cube-face/i.test(realEstateSite.html), false);
+
+  // 3. Verify Gemini 404 automatic multi-model retry (gemini-3.5-flash-lite -> gemini-3.8-flash) via mocked fetch
+  const gemini404Calls = [];
+  const gemini404Fetch = async (url) => {
+    const u = String(url);
+    gemini404Calls.push(u);
+    if (u.includes(DEFAULT_PROVIDER_MODELS.gemini_free)) {
+      return new Response(JSON.stringify({ error: { message: 'Model not found' } }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (u.includes(GEMINI_FALLBACK_MODEL)) {
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: '```html\n' + dentalSite.html + '\n```' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected URL in Gemini 404 retry test: ${u}`);
+  };
+
+  const retryRes = await generateAiCreativeHtml({
+    company: 'Althea Dental Care',
+    niche: 'Dental Clinic',
+    owner: 'Dr. Aditi Deshmukh',
+    dna: dentalSite.designDna,
+    blueprint: dentalSite.creativeBlueprint,
+    env: { CORPOS_GEMINI_KEY: 'AIzaSyFakeTestKeyP14Retry00000001' },
+    fetchImpl: gemini404Fetch,
+    qaValidator: (html) => runExecutableHtmlQa(html, { mode: 'final', ownerName: 'Dr. Aditi Deshmukh' }),
+  });
+  assert.equal(gemini404Calls.length, 2, 'Gemini 404 must automatically retry GEMINI_FALLBACK_MODEL');
+  assert.ok(gemini404Calls[0].includes(DEFAULT_PROVIDER_MODELS.gemini_free));
+  assert.ok(gemini404Calls[1].includes(GEMINI_FALLBACK_MODEL));
+  assert.equal(retryRes.usedLiveAi, true);
+  assert.equal(retryRes.providerUsed, 'gemini');
+  assert.equal(retryRes.modelUsed, GEMINI_FALLBACK_MODEL);
+  assert.equal(retryRes.qaScore, 100);
+
+  // 4. Verify OpenRouter multipart array / reasoning response parsing cleanly without false EMPTY_RESPONSE
+  const extractedArray = extractOpenAiCompatibleContent({
+    choices: [{ message: { content: [{ type: 'text', text: '<!DOCTYPE html><html></html>' }] } }],
+  });
+  assert.equal(extractedArray, '<!DOCTYPE html><html></html>');
+
+  const openRouterMockFetch = async (url, init) => {
+    const u = String(url);
+    assert.ok(u.includes('openrouter.ai'));
+    const body = JSON.parse(String(init?.body || '{}'));
+    assert.equal(body.model, DEFAULT_PROVIDER_MODELS.openrouter_free);
+    return new Response(
+      JSON.stringify({
+        choices: [
+          {
+            message: {
+              content: '',
+              reasoning: 'Building Awwwards 2.5D site:\n```html\n' + realEstateSite.html + '\n```',
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  const openRouterRes = await generateAiCreativeHtml({
+    company: 'Skyline Crest Residences',
+    niche: 'Real Estate Builder',
+    owner: 'Vikram Kulkarni',
+    dna: realEstateSite.designDna,
+    blueprint: realEstateSite.creativeBlueprint,
+    env: { CORPOS_OPENROUTER_KEY: 'sk-or-v1-faketestkeyp14openrouter0001' },
+    fetchImpl: openRouterMockFetch,
+    qaValidator: (html) => runExecutableHtmlQa(html, { mode: 'final', ownerName: 'Vikram Kulkarni' }),
+  });
+  assert.equal(openRouterRes.usedLiveAi, true);
+  assert.equal(openRouterRes.providerUsed, 'openrouter');
+  assert.equal(openRouterRes.modelUsed, DEFAULT_PROVIDER_MODELS.openrouter_free);
+  assert.equal(openRouterRes.qaScore, 100);
+
+  // 5. Verify Cloudflare _headers CSP safely allowlists cdnjs.cloudflare.com while preserving strict security
+  const cspHeaders = generateManagedHostingSecurityHeaders();
+  assert.match(cspHeaders, /script-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(cspHeaders, /style-src 'self' 'unsafe-inline' https:\/\/fonts\.googleapis\.com/);
+  assert.match(cspHeaders, /font-src 'self' https:\/\/fonts\.gstatic\.com data:/);
+  assert.match(cspHeaders, /object-src 'none'/);
+  assert.match(cspHeaders, /frame-ancestors 'none'/);
+  assert.match(cspHeaders, /X-Frame-Options:\s*DENY/);
+  assert.match(cspHeaders, /X-Content-Type-Options:\s*nosniff/);
+  assert.match(cspHeaders, /Strict-Transport-Security:/);
+
+  // 6. Verify CLI `studio build-ai` honors `--scroll` and `--geometry` overrides hermetically
+  const { dir } = makeTempDbPath('part14-cli-overrides');
+  try {
+    const outFile = path.join(dir, 'althea-p14.html');
+    const cliBuild = spawnSync(
+      process.execPath,
+      [
+        path.resolve(process.cwd(), 'cli.mjs'),
+        'studio',
+        'build-ai',
+        '--company',
+        'Althea Dental Care',
+        '--niche',
+        'Dental Clinic',
+        '--scroll',
+        'CURTAIN_DECK_LIFT',
+        '--geometry',
+        'SOFT_PILL_LUXURY',
+        '--out',
+        outFile,
+        '--no-ai',
+        '--json',
+      ],
+      { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+    );
+    assert.equal(cliBuild.status, 0, `CLI build-ai with overrides failed: ${cliBuild.stderr}`);
+    const parsed = JSON.parse(cliBuild.stdout);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.qaScore, 100);
+    assert.equal(parsed.scrollMechanic, 'CURTAIN_DECK_LIFT');
+    assert.equal(parsed.geometrySystem, 'SOFT_PILL_LUXURY');
+    assert.equal(parsed.module25D, 'TOOTH_RESTORE_25D');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 
 
 

@@ -40,6 +40,12 @@ import {
   getServiceSpecificQuestions,
   type ServiceQuestionnaire,
 } from './smartClientBrain.ts';
+import {
+  getSmartPhotoPolicy,
+  type SmartPhotoPolicy,
+} from './creativeMatrix2027.ts';
+
+export { getSmartPhotoPolicy };
 
 const INJECTION_PATTERNS: readonly RegExp[] = [
   /ignore\s+(?:all\s+)?(?:prior|previous)\s+instructions?/gi,
@@ -1131,6 +1137,8 @@ export function buildOnboardingQuestionnaireEmail(input: {
     `Website & Growth Audit Report — ₹149 one-time (free hook on website deals)`,
   ];
 
+  const photoPolicy = getSmartPhotoPolicy(input.niche || serviceId);
+
   const questions = [
     `1. Delivery Choice (Option B Managed Live ₹${formatInr(optionB.oneTimeInr)} + ₹${formatInr(optionB.monthlyCareInr)}/mo OR Option A HTML File Only ₹${formatInr(optionA.oneTimeInr)}) & Any Add-Ons: Let us know which option and add-ons you prefer.`,
     '2. Business WhatsApp Number: Which phone/WhatsApp number should the booking button connect to?',
@@ -1138,7 +1146,7 @@ export function buildOnboardingQuestionnaireEmail(input: {
     '4. Working Hours & Address: What are your opening days/timings and address?',
     '5. Preferred Colors & Style: Any brand colors or visual feel you love (e.g., medical teal, navy blue, warm gold, clean minimal)?',
     '6. Doctor / Founder Name & Experience (Optional): Would you like us to feature the doctor or founder name, degrees, and experience (e.g., Dr. Name, BDS/MDS, 10 yrs)?',
-    '7. Brand Media & Links (Optional — reply with links or attachments): Logo, Owner/Doctor Photo, Clinic/Shop Photos, YouTube/MP4 Video link, PDF Brochure/Menu, and Google Maps link.',
+    `7. Real Brand Media & Links (Optional — reply with links or attachments): ${photoPolicy.askClientFor.join(', ')} (plus optional YouTube/MP4 Video link, PDF Brochure/Menu, and Google Maps link). Note: ${photoPolicy.reassuranceLine}`,
     '8. Extra Specs or Features: Any specific sections you would like included (e.g., pricing list, doctor/team profile, FAQs, or testimonials)?',
   ];
 
@@ -1155,6 +1163,11 @@ export function buildOnboardingQuestionnaireEmail(input: {
     '',
     `Optional Add-Ons (pick any if helpful):`,
     ...optionalAddons.map((item) => `- ${item}`),
+    '',
+    `Smart Photo Policy (${client}):`,
+    `- Real Photos Helpful From You: ${photoPolicy.askClientFor.join('; ')}`,
+    `- Auto-Built by Our Studio (No need to send): ${photoPolicy.autoGenerate25D.join('; ')}`,
+    `- ${photoPolicy.reassuranceLine}`,
     '',
     `Reply with whichever details & brand media you have handy (extra specs, Logo, Owner/Doctor Photo, Clinic/Shop Photos, YouTube/MP4 Video link, PDF Brochure/Menu, and Google Maps link):`,
     '',
@@ -1744,14 +1757,19 @@ export function buildServiceOnboardingMessage(
   options?: {
     contactName?: string;
     clientName?: string;
+    niche?: string;
   },
 ): {
   serviceId: string;
   needsServicePicker: boolean;
   questionnaire: ServiceQuestionnaire;
+  photoPolicy: SmartPhotoPolicy;
   message: string;
 } {
   const questionnaire = getServiceSpecificQuestions(serviceId);
+  const photoPolicy = getSmartPhotoPolicy(
+    options?.niche || serviceId || questionnaire.serviceId,
+  );
   const greetingName = options?.contactName?.trim();
   const businessNote = options?.clientName?.trim();
   const header = greetingName
@@ -1767,6 +1785,9 @@ export function buildServiceOnboardingMessage(
     '',
     ...questionnaire.questions,
     '',
+    `Real Photos to Share (Optional): ${photoPolicy.askClientFor.join(', ')}`,
+    `2.5D Studio Visuals Note: ${photoPolicy.reassuranceLine}`,
+    '',
     `Extra: ${questionnaire.customExtraQuestion}`,
   ];
 
@@ -1774,6 +1795,7 @@ export function buildServiceOnboardingMessage(
     serviceId: questionnaire.serviceId,
     needsServicePicker: questionnaire.needsServicePicker,
     questionnaire,
+    photoPolicy,
     message: lines.join('\n'),
   };
 }

@@ -32,6 +32,17 @@ import {
   stripHtmlMarkdownFences,
   validateAiCreativeHtmlCandidate,
 } from './aiCreativeEngine.ts';
+import {
+  GEOMETRY_SYSTEMS_2027,
+  MICRO_FX_2027,
+  SCROLL_MECHANICS_2027,
+  SCROLLYTELLING_25D_MODULES,
+  composeCreativeBlueprint,
+  getCreativeMatrixSummary,
+  getSmartPhotoPolicy,
+  renderCreativeMatrixRuntimeBundle,
+  renderScrollytelling25DModule,
+} from './creativeMatrix2027.ts';
 
 export {
   DESIGN_DNA_ARCHETYPES,
@@ -43,6 +54,15 @@ export {
   generateAiCreativeHtml,
   stripHtmlMarkdownFences,
   validateAiCreativeHtmlCandidate,
+  GEOMETRY_SYSTEMS_2027,
+  MICRO_FX_2027,
+  SCROLL_MECHANICS_2027,
+  SCROLLYTELLING_25D_MODULES,
+  composeCreativeBlueprint,
+  getCreativeMatrixSummary,
+  getSmartPhotoPolicy,
+  renderCreativeMatrixRuntimeBundle,
+  renderScrollytelling25DModule,
 };
 
 /**
@@ -902,6 +922,9 @@ export function runAditiUxBlueprint({
   dealEvents = [],
   serviceId = null,
   styleOverride = null,
+  scrollOverride = null,
+  geometryOverride = null,
+  module25DOverride = null,
 }) {
   const businessName = sanitizeClientCopy(clientBrief?.business_name || deal?.clientName || 'Your Business');
   const niche = sanitizeStudioNiche(deal?.niche || 'Local Business Services');
@@ -912,6 +935,14 @@ export function runAditiUxBlueprint({
     serviceId: serviceId || clientBrief?.service_id || deal?.serviceId || null,
     niche: `${niche} ${clientBrief?.style_preference || ''}`.trim(),
     styleOverride: styleOverride || clientBrief?.design_dna_id || clientBrief?.style_override || null,
+  });
+  const creativeBlueprint = composeCreativeBlueprint({
+    company: businessName,
+    niche,
+    serviceId: serviceId || clientBrief?.service_id || deal?.serviceId || null,
+    scrollOverride: scrollOverride || clientBrief?.scroll_override || null,
+    geometryOverride: geometryOverride || clientBrief?.geometry_override || null,
+    module25DOverride: module25DOverride || clientBrief?.module_25d_override || null,
   });
 
   // Apply brief first, then revisionNotes in chronological order so latest revision wins!
@@ -989,6 +1020,7 @@ export function runAditiUxBlueprint({
     themeMode,
     overrideReason,
     designDna,
+    creativeBlueprint,
     palette,
     typography: { ...typography },
     sectionOrder: [
@@ -2350,9 +2382,23 @@ export function runDevanshRohanBuild({
 
   const designDna = uxSpec.designDna || selectDesignDna({ niche: copySpec.niche });
   const dnaStageHtml = renderCreative3DStageSnippet(designDna);
+  const creativeBlueprint =
+    uxSpec.creativeBlueprint ||
+    composeCreativeBlueprint({
+      company: rawBusinessName,
+      niche: rawNiche,
+    });
+  const matrixRuntime = renderCreativeMatrixRuntimeBundle(creativeBlueprint);
+  const scrollytelling25DHtml = renderScrollytelling25DModule(
+    creativeBlueprint.module25D.id,
+    {
+      businessName: rawBusinessName,
+      blueprint: creativeBlueprint,
+    },
+  );
 
   return `<!DOCTYPE html>
-<html lang="en" data-design-dna="${escapeHtml(designDna.id)}">
+<html lang="en" data-design-dna="${escapeHtml(designDna.id)}" data-scroll-mechanic="${escapeHtml(creativeBlueprint.scrollMechanic.id)}" data-geometry-system="${escapeHtml(creativeBlueprint.geometrySystem.id)}" data-module-25d="${escapeHtml(creativeBlueprint.module25D.id)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2361,8 +2407,10 @@ export function runDevanshRohanBuild({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="${escapeHtml(typography.googleFontsHref)}" />
+${matrixRuntime.headCdnScripts}
   <script type="application/ld+json">${safeInlineJson(jsonLd)}</script>
   <style>
+${matrixRuntime.css}
     :root {
       --bg: ${palette.bg};
       --surface: ${palette.surface};
@@ -3544,6 +3592,7 @@ ${serviceCardsHtml}
         </div>
       </div>
     </section>
+${scrollytelling25DHtml}
 
     <section class="section section-tinted" id="leader">
       <div class="container">
@@ -3985,6 +4034,7 @@ ${mobileStickyBarHtml}
       }
     })();
   </script>
+  <script>${matrixRuntime.inlineScript}</script>
 </body>
 </html>
 `;
@@ -4398,6 +4448,9 @@ export function buildWebsiteWithWebStudio({
   whatsappPhone = null,
   serviceId = null,
   styleOverride = null,
+  scrollOverride = null,
+  geometryOverride = null,
+  module25DOverride = null,
   onStageEvent = null,
 }) {
   const stageEvents = [];
@@ -4421,6 +4474,9 @@ export function buildWebsiteWithWebStudio({
     dealEvents,
     serviceId,
     styleOverride,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
   });
   emitStage('prod-ux', 'UX_SPEC_CREATED', {
     industryKey: uxSpec.industryKey,
@@ -4428,6 +4484,9 @@ export function buildWebsiteWithWebStudio({
     primaryColor: uxSpec.palette.primary,
     headingFont: uxSpec.typography?.headingName || 'Fraunces',
     designDnaId: uxSpec.designDna?.id || 'JANEB_CLEAN_3D',
+    scrollMechanic: uxSpec.creativeBlueprint?.scrollMechanic?.id || null,
+    geometrySystem: uxSpec.creativeBlueprint?.geometrySystem?.id || null,
+    module25D: uxSpec.creativeBlueprint?.module25D?.id || null,
     overrideReason: uxSpec.overrideReason,
   });
 
@@ -4542,6 +4601,7 @@ export function buildWebsiteWithWebStudio({
     html,
     uxSpec,
     designDna: uxSpec.designDna,
+    creativeBlueprint: uxSpec.creativeBlueprint,
     copySpec,
     qa,
     repairPasses,
@@ -5424,9 +5484,16 @@ function renderMultiPageShell({
   </nav>`;
 
   const designDnaId = uxSpec?.designDna?.id || 'WAYAN_STRUCTURED_10P';
+  const creativeBlueprint =
+    uxSpec?.creativeBlueprint ||
+    composeCreativeBlueprint({
+      company: rawBusinessName,
+      niche: safeNiche,
+    });
+  const matrixRuntime = renderCreativeMatrixRuntimeBundle(creativeBlueprint);
 
   return `<!DOCTYPE html>
-<html lang="en" data-design-dna="${escapeHtml(designDnaId)}">
+<html lang="en" data-design-dna="${escapeHtml(designDnaId)}" data-scroll-mechanic="${escapeHtml(creativeBlueprint.scrollMechanic.id)}" data-geometry-system="${escapeHtml(creativeBlueprint.geometrySystem.id)}" data-module-25d="${escapeHtml(creativeBlueprint.module25D.id)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5435,8 +5502,9 @@ function renderMultiPageShell({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="${escapeHtml(typography.googleFontsHref)}" />
+${matrixRuntime.headCdnScripts}
   <script type="application/ld+json">${safeInlineJson(jsonLd)}</script>
-  <style>${css}</style>
+  <style>${matrixRuntime.css}${css}</style>
 </head>
 <body>
 ${previewMarkup}
@@ -5508,6 +5576,7 @@ ${mainHtml}
 ${floatingWaHtml}
 ${mobileStickyBarHtml}
   <script>${scriptBody}</script>
+  <script>${matrixRuntime.inlineScript}</script>
 </body>
 </html>
 `;
@@ -5731,6 +5800,9 @@ export function buildMultiPageWebsiteWithWebStudio({
   mode = 'final',
   whatsappPhone = null,
   styleOverride = null,
+  scrollOverride = null,
+  geometryOverride = null,
+  module25DOverride = null,
   onStageEvent = null,
 }) {
   const stageEvents = [];
@@ -5751,6 +5823,9 @@ export function buildMultiPageWebsiteWithWebStudio({
     dealEvents,
     serviceId: 'multipage_business',
     styleOverride,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
   });
   emitStage('prod-ux', 'UX_SPEC_CREATED', {
     industryKey: uxSpec.industryKey,
@@ -5758,6 +5833,9 @@ export function buildMultiPageWebsiteWithWebStudio({
     primaryColor: uxSpec.palette.primary,
     headingFont: uxSpec.typography?.headingName || 'Fraunces',
     designDnaId: uxSpec.designDna?.id || 'WAYAN_STRUCTURED_10P',
+    scrollMechanic: uxSpec.creativeBlueprint?.scrollMechanic?.id || null,
+    geometrySystem: uxSpec.creativeBlueprint?.geometrySystem?.id || null,
+    module25D: uxSpec.creativeBlueprint?.module25D?.id || null,
     multipage: true,
   });
 
@@ -6077,6 +6155,7 @@ ${renderServiceCards(servicesWithPages, true)}
         </div>
       </div>
     </section>
+${renderScrollytelling25DModule(uxSpec.creativeBlueprint?.module25D?.id || rawNiche, { businessName: rawBusinessName, blueprint: uxSpec.creativeBlueprint })}
 ${leaderSectionHtml}
 ${journeySectionHtml}
     <section class="section section-alt" id="reviews">
@@ -7135,6 +7214,9 @@ export async function buildCreativeWebsiteWithAi(options = {}) {
     whatsappPhone = null,
     serviceId = null,
     styleOverride = null,
+    scrollOverride = null,
+    geometryOverride = null,
+    module25DOverride = null,
     pageRole = 'landing',
     customRequirements = [],
     extractedMenuItems = [],
@@ -7153,6 +7235,9 @@ export async function buildCreativeWebsiteWithAi(options = {}) {
     whatsappPhone,
     serviceId,
     styleOverride,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
     onStageEvent,
   });
 
@@ -7176,6 +7261,10 @@ export async function buildCreativeWebsiteWithAi(options = {}) {
     whatsapp,
     services,
     dna: baseBuild.designDna,
+    blueprint: baseBuild.creativeBlueprint,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
     pageRole,
     customRequirements,
     extractedMenuItems,
@@ -7249,6 +7338,9 @@ export async function buildMultiPageWebsiteWithAi(options = {}) {
     mode = 'final',
     whatsappPhone = null,
     styleOverride = null,
+    scrollOverride = null,
+    geometryOverride = null,
+    module25DOverride = null,
     customRequirements = [],
     noAi = false,
     env = undefined,
@@ -7264,6 +7356,9 @@ export async function buildMultiPageWebsiteWithAi(options = {}) {
     mode,
     whatsappPhone,
     styleOverride,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
     onStageEvent,
   });
 
@@ -7286,6 +7381,10 @@ export async function buildMultiPageWebsiteWithAi(options = {}) {
     whatsapp,
     services,
     dna: baseMulti.designDna,
+    blueprint: baseMulti.uxSpec?.creativeBlueprint,
+    scrollOverride,
+    geometryOverride,
+    module25DOverride,
     pageRole: 'home',
     customRequirements,
     noAi: noAi === true,

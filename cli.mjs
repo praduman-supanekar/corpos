@@ -120,6 +120,7 @@ import {
   buildCreativeWebsiteWithAi,
   buildMultiPageWebsiteWithAi,
   buildQrMicroAppWithAi,
+  getCreativeMatrixSummary,
   listDesignDnaCatalog,
   QR_MICRO_APP_TYPES,
   slugifyServiceName,
@@ -1980,6 +1981,34 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         }
         return;
       }
+      if (sub === 'matrix') {
+        const jsonMode = positionalArgs.slice(1).includes('--json');
+        const summary = getCreativeMatrixSummary();
+        if (jsonMode) {
+          console.log(JSON.stringify(summary, null, 2));
+          return;
+        }
+        console.log(
+          `=== CorpOS v${summary.version} 2026–2027 Awwwards Creative Matrix (${summary.counts.totalCombinations.toLocaleString('en-US')}+ combinations) ===`,
+        );
+        console.log(`\n[1] Scroll Mechanics (${summary.counts.scrollMechanics}):`);
+        for (const s of summary.scrollMechanics) {
+          console.log(`  - ${s.id.padEnd(26)} | ${s.description}`);
+        }
+        console.log(`\n[2] Architectural Geometries (${summary.counts.geometrySystems}):`);
+        for (const g of summary.geometrySystems) {
+          console.log(`  - ${g.id.padEnd(26)} | radius=${g.cardRadius.padEnd(18)} | ${g.description}`);
+        }
+        console.log(`\n[3] Signature Micro-FX (${summary.counts.microFx}):`);
+        for (const fx of summary.microFx) {
+          console.log(`  - ${fx.id.padEnd(26)} | ${fx.techOnly ? '[TECH/AGENCY ONLY] ' : ''}${fx.description}`);
+        }
+        console.log(`\n[4] Niche 2.5D Scrollytelling Modules (${summary.counts.scrollytelling25DModules}):`);
+        for (const m of summary.scrollytelling25DModules) {
+          console.log(`  - ${m.id.padEnd(26)} | ${m.nicheKey.padEnd(16)} | ${m.description}`);
+        }
+        return;
+      }
       if (sub === 'deploy-live') {
         let rest = positionalArgs.slice(1);
         const takeFlag = (flag) => {
@@ -2038,11 +2067,13 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const whatsapp = (takeFlag('--whatsapp') || '').trim() || null;
         const servicesRaw = (takeFlag('--services') || '').trim();
         const styleOverride = (takeFlag('--style') || '').trim() || undefined;
+        const scrollOverride = (takeFlag('--scroll') || '').trim() || undefined;
+        const geometryOverride = (takeFlag('--geometry') || '').trim() || undefined;
         const outFlag = (takeFlag('--out') || '').trim();
 
         if (!company || !niche) {
           throw new Error(
-            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--out "<file.html>"] [--no-ai] [--json]',
+            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai] [--json]',
           );
         }
 
@@ -2071,6 +2102,8 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             services,
           },
           styleOverride,
+          scrollOverride,
+          geometryOverride,
           mode: 'final',
           noAi,
           env,
@@ -2085,6 +2118,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           result.creativeEngine === 'LIVE_AI'
             ? `LIVE_AI (${result.aiCreative?.providerUsed || 'gemini'} / ${result.aiCreative?.modelUsed || 'default'})`
             : `TEMPLATE_FALLBACK (${result.aiCreative?.fallbackReason || 'offline'})`;
+        const bp = result.creativeBlueprint || result.uxSpec?.creativeBlueprint;
 
         if (jsonMode) {
           console.log(
@@ -2095,6 +2129,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
                 niche: result.copySpec.niche,
                 designDnaId: result.designDna?.id || null,
                 motion3D: result.designDna?.motion3D || null,
+                scrollMechanic: bp?.scrollMechanic?.id || null,
+                geometrySystem: bp?.geometrySystem?.id || null,
+                module25D: bp?.module25D?.id || null,
                 creativeEngine: result.creativeEngine,
                 providerUsed: result.aiCreative?.providerUsed || 'template_fallback',
                 modelUsed: result.aiCreative?.modelUsed || 'boutique_template',
@@ -2112,6 +2149,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           console.log(`Business:        ${result.copySpec.businessName} (${result.copySpec.niche})`);
           console.log(`Creative Engine: ${engineLabel}`);
           console.log(`Design DNA:      ${result.designDna?.id || 'DEFAULT'} (${result.designDna?.inspirationName || 'Studio'} · ${result.designDna?.motion3D || 'ambient_aurora'})`);
+          if (bp) {
+            console.log(`Creative Matrix: ${bp.scrollMechanic.id} × ${bp.geometrySystem.id} × ${bp.module25D.id}`);
+          }
           console.log(`Output File:     ${outFile}`);
           console.log(
             `Zoya QA:         ${result.qa.score}/100 (${result.qa.passed ? 'PASSED' : `FAILED: ${result.qa.defects.join(', ')}`})`,
@@ -2209,7 +2249,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
       if (sub !== 'build-multipage') {
         throw new Error(
-          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
+          `Usage:\n  node cli.mjs studio styles [--service <service_id>] [--json]\n  node cli.mjs studio matrix [--json]\n  node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai]\n  node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--services "<s1,s2,...>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio build-qr-app --type <${QR_MICRO_APP_TYPES.join('|')}> --company "<name>" [--city "<city>"] [--whatsapp "<phone>"] [--tables <n>] [--style <dna_id>] [--out "<dir>"] [--no-ai]\n  node cli.mjs studio deploy-live <dir> --project <slug>`,
         );
       }
       let rest = positionalArgs.slice(1);
@@ -2228,11 +2268,13 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       const whatsapp = (takeFlag('--whatsapp') || '').trim() || null;
       const servicesRaw = (takeFlag('--services') || '').trim();
       const styleOverride = (takeFlag('--style') || '').trim() || undefined;
+      const scrollOverride = (takeFlag('--scroll') || '').trim() || undefined;
+      const geometryOverride = (takeFlag('--geometry') || '').trim() || undefined;
       const outFlag = (takeFlag('--out') || '').trim();
 
       if (!company || !niche) {
         throw new Error(
-          'Usage: node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--style <dna_id>] [--out "<dir>"] [--no-ai]',
+          'Usage: node cli.mjs studio build-multipage --company "<name>" --niche "<niche>" [--owner "<name>"] [--qual "<qual>"] [--city "<city>"] [--whatsapp "<phone>"] [--style <dna_id>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<dir>"] [--no-ai]',
         );
       }
 
@@ -2261,6 +2303,8 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           services,
         },
         styleOverride,
+        scrollOverride,
+        geometryOverride,
         mode: 'final',
         noAi,
         env,
@@ -2277,11 +2321,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         result.creativeEngine === 'LIVE_AI'
           ? `LIVE_AI (${result.aiCreative?.providerUsed || 'gemini'} / ${result.aiCreative?.modelUsed || 'default'})`
           : `TEMPLATE_FALLBACK (${result.aiCreative?.fallbackReason || 'offline'})`;
+      const bp = result.uxSpec?.creativeBlueprint;
 
       console.log(`=== CorpOS Web Studio Multi-Page Build Complete ===`);
       console.log(`Business:        ${result.copySpec.businessName} (${result.copySpec.niche})`);
       console.log(`Creative Engine: ${engineLabel}`);
       console.log(`Design DNA:      ${result.designDna?.id || 'WAYAN_STRUCTURED_10P'} (${result.designDna?.inspirationName || 'Wayan'} · ${result.designDna?.motion3D || 'stacking_cards'})`);
+      if (bp) {
+        console.log(`Creative Matrix: ${bp.scrollMechanic.id} × ${bp.geometrySystem.id} × ${bp.module25D.id}`);
+      }
       console.log(`Output Dir:      ${outDir}`);
       console.log(`Pages Built:     ${result.pageCount} (${result.manifest.join(', ')})`);
       console.log(
