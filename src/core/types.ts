@@ -326,6 +326,13 @@ export interface CrmLead {
   primaryChannel?: OmnichannelPrimaryChannel | null;
   whatsappE164?: string | null;
   socialHandle?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  websiteStatus?: 'NO_WEBSITE' | 'HAS_WEBSITE' | null;
+  discoverySource?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
   createdAt: string;
   updatedAt: string;
 }

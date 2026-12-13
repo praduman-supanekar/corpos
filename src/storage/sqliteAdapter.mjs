@@ -242,6 +242,11 @@ CREATE TABLE IF NOT EXISTS crm_leads (
   primary_channel TEXT,
   whatsapp_e164 TEXT,
   social_handle TEXT,
+  email TEXT,
+  phone TEXT,
+  website TEXT,
+  website_status TEXT,
+  discovery_source TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 ) STRICT;
@@ -598,6 +603,21 @@ export class SqliteStorageAdapter {
     }
     if (!crmCols.has('social_handle')) {
       this.db.exec('ALTER TABLE crm_leads ADD COLUMN social_handle TEXT');
+    }
+    if (!crmCols.has('email')) {
+      this.db.exec('ALTER TABLE crm_leads ADD COLUMN email TEXT');
+    }
+    if (!crmCols.has('phone')) {
+      this.db.exec('ALTER TABLE crm_leads ADD COLUMN phone TEXT');
+    }
+    if (!crmCols.has('website')) {
+      this.db.exec('ALTER TABLE crm_leads ADD COLUMN website TEXT');
+    }
+    if (!crmCols.has('website_status')) {
+      this.db.exec('ALTER TABLE crm_leads ADD COLUMN website_status TEXT');
+    }
+    if (!crmCols.has('discovery_source')) {
+      this.db.exec('ALTER TABLE crm_leads ADD COLUMN discovery_source TEXT');
     }
 
     const sjRow = this.db
@@ -1163,6 +1183,11 @@ export class SqliteStorageAdapter {
         primaryChannel: r.primary_channel ?? null,
         whatsappE164: r.whatsapp_e164 ?? null,
         socialHandle: r.social_handle ?? null,
+        email: r.email ?? null,
+        phone: r.phone ?? null,
+        website: r.website ?? null,
+        websiteStatus: r.website_status ?? null,
+        discoverySource: r.discovery_source ?? null,
         createdAt: r.created_at,
         updatedAt: r.updated_at,
       }));
@@ -1917,8 +1942,10 @@ export class SqliteStorageAdapter {
         `INSERT INTO crm_leads (
           lead_id, company_name, contact_name, stage, score, notes,
           draft_outreach, approval_id, consent_granted, opted_out,
-          primary_channel, whatsapp_e164, social_handle, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          primary_channel, whatsapp_e164, social_handle,
+          email, phone, website, website_status, discovery_source,
+          created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(lead_id) DO UPDATE SET
           company_name = excluded.company_name,
           contact_name = excluded.contact_name,
@@ -1932,6 +1959,11 @@ export class SqliteStorageAdapter {
           primary_channel = excluded.primary_channel,
           whatsapp_e164 = excluded.whatsapp_e164,
           social_handle = excluded.social_handle,
+          email = excluded.email,
+          phone = excluded.phone,
+          website = excluded.website,
+          website_status = excluded.website_status,
+          discovery_source = excluded.discovery_source,
           updated_at = excluded.updated_at`,
       )
       .run(
@@ -1948,6 +1980,11 @@ export class SqliteStorageAdapter {
         lead.primaryChannel ?? null,
         lead.whatsappE164 ?? null,
         lead.socialHandle ?? null,
+        lead.email ?? null,
+        lead.phone ?? null,
+        lead.website ?? null,
+        lead.websiteStatus ?? null,
+        lead.discoverySource ?? null,
         lead.createdAt,
         lead.updatedAt,
       );
@@ -1959,6 +1996,11 @@ export class SqliteStorageAdapter {
         primaryChannel: lead.primaryChannel ?? null,
         whatsappE164: lead.whatsappE164 ?? null,
         socialHandle: lead.socialHandle ?? null,
+        email: lead.email ?? null,
+        phone: lead.phone ?? null,
+        website: lead.website ?? null,
+        websiteStatus: lead.websiteStatus ?? null,
+        discoverySource: lead.discoverySource ?? null,
       };
       const idx = this._cache.crmLeads.findIndex((l) => l.leadId === lead.leadId);
       if (idx >= 0) this._cache.crmLeads[idx] = normalized;

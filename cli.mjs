@@ -149,6 +149,8 @@ import { auditUrlPageSpeed } from './src/agency/pageSpeedAuditor.ts';
 import { processClientVoiceToBrief } from './src/agency/voiceToBrief.ts';
 import { readUrlWithJinaReader } from './src/agency/jinaReaderClient.ts';
 import { generateMonthlyClientCareReport } from './src/agency/clientCareReporter.ts';
+import { discoverLocalLeads } from './src/agency/prospectorProviders.ts';
+import { enrichAndPersistLocalLeads } from './src/agency/contactEnricher.ts';
 import {
   approveSopUpgrade,
   listSopUpgradeProposals,
@@ -244,7 +246,7 @@ Usage:
   node cli.mjs agency lead "<company>" "<contact>" [--consent]
   node cli.mjs agency invoice <lead_id> <amount_inr> "<description>"
   node cli.mjs pipeline list
-  node cli.mjs pipeline discover "<niche>" [--company|--name "<name>"] [--contact|--doctor|--owner "<name>"] [--email "<email>"] [--amount <inr>]
+  node cli.mjs pipeline discover "<niche>" [--city "<city>"] [--provider auto|serper|foursquare|osm] [--limit <n>] [--enrich-emails|--no-enrich-emails] [--json] | [--company|--name "<name>"] [--contact|--doctor|--owner "<name>"] [--email "<email>"] [--amount <inr>]
   node cli.mjs pipeline reply <deal_id> "<text>"
   node cli.mjs pipeline sync-replies
   node cli.mjs pipeline followups-due
@@ -458,9 +460,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     process.exit(res.status ?? 0);
   }
 
-  const { provider: forcedProvider, positionalArgs } = extractProviderFlag(
-    rawArgs.slice(1),
-  );
+  const isPipelineDiscover = cmd === 'pipeline' && rawArgs[1] === 'discover';
+  const { provider: forcedProvider, positionalArgs } = isPipelineDiscover
+    ? { provider: null, positionalArgs: rawArgs.slice(1) }
+    : extractProviderFlag(rawArgs.slice(1));
 
   const storage = new SqliteStorageAdapter(dbPath);
   let keepOpenForLongRunning = false;
@@ -1404,9 +1407,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         let contactName;
         let contactEmail;
         let amountInr;
+        let cityArg;
+        let providerArg;
+        let limitArg;
+        let enrichEmails = true;
+        let enrichFlagSeen = false;
+        let jsonMode = false;
         const nicheTokens = [];
         const usageHint =
-          'Usage: node cli.mjs pipeline discover "<niche>" [--company|--name "<name>"] [--contact|--doctor|--owner "<name>"] [--email "<email>"] [--amount <inr>]';
+          'Usage: node cli.mjs pipeline discover "<niche>" [--city "<city>"] [--provider auto|serper|foursquare|osm] [--limit <n>] [--enrich-emails|--no-enrich-emails] [--json] | [--company|--name "<name>"] [--contact|--doctor|--owner "<name>"] [--email "<email>"] [--amount <inr>]';
         const readOptionValue = (flagToken, nextVal) => {
           const eqIdx = flagToken.indexOf('=');
           if (eqIdx >= 0) {
@@ -1450,23 +1459,127 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
               }
               amountInr = parsedAmount;
               if (consumedNext) i += 1;
+            } else if (flagKey === '--city') {
+              const { val, consumedNext } = readOptionValue(token, rest[i + 1]);
+              cityArg = val;
+              if (consumedNext) i += 1;
+            } else if (flagKey === '--provider') {
+              const { val, consumedNext } = readOptionValue(token, rest[i + 1]);
+              const normalizedProv = val.toLowerCase();
+              if (!['auto', 'serper', 'foursquare', 'osm'].includes(normalizedProv)) {
+                throw new Error(
+                  `Invalid value for "--provider": "${val}". Allowed: auto | serper | foursquare | osm.`,
+                );
+              }
+              providerArg = normalizedProv;
+              if (consumedNext) i += 1;
+            } else if (flagKey === '--limit') {
+              const { val, consumedNext } = readOptionValue(token, rest[i + 1]);
+              const parsedLim = Number(val);
+              if (!Number.isInteger(parsedLim) || parsedLim < 1 || parsedLim > 50) {
+                throw new Error(`Invalid value for "--limit": "${val}" (expected integer 1..50).`);
+              }
+              limitArg = parsedLim;
+              if (consumedNext) i += 1;
+            } else if (flagKey === '--enrich-emails') {
+              enrichEmails = true;
+              enrichFlagSeen = true;
+            } else if (flagKey === '--no-enrich-emails') {
+              enrichEmails = false;
+              enrichFlagSeen = true;
+            } else if (flagKey === '--json') {
+              jsonMode = true;
             } else {
               throw new Error(
-                `Unknown option "${flagKey}" for "pipeline discover". Allowed flags: --company, --name, --contact, --doctor, --owner, --email, --amount. ${usageHint}`,
+                `Unknown option "${flagKey}" for "pipeline discover". Allowed flags: --city, --provider, --limit, --enrich-emails, --no-enrich-emails, --json, --company, --name, --contact, --doctor, --owner, --email, --amount. ${usageHint}`,
               );
             }
           } else {
             nicheTokens.push(token);
           }
         }
-        const niche = nicheTokens.join(' ').trim();
-        if (!niche) {
+        const rawNiche = nicheTokens.join(' ').trim();
+        if (!rawNiche) {
           throw new Error(usageHint);
         }
+
+        const isWaterfallMode =
+          Boolean(providerArg) ||
+          Boolean(cityArg) ||
+          enrichFlagSeen ||
+          limitArg !== undefined ||
+          (!clientName && !contactName && !contactEmail && !amountInr && jsonMode);
+
+        if (isWaterfallMode) {
+          let niche = rawNiche;
+          let city = cityArg || '';
+          if (!city) {
+            const inMatch = rawNiche.match(/^(.+?)\s+in\s+(.+)$/i);
+            if (inMatch && inMatch[1].trim() && inMatch[2].trim()) {
+              niche = inMatch[1].trim();
+              city = inMatch[2].trim();
+            } else {
+              city = 'Pune';
+            }
+          }
+          const discovery = await discoverLocalLeads({
+            niche,
+            city,
+            provider: providerArg || 'auto',
+            limit: limitArg ?? 20,
+            env,
+            fetchImpl,
+          });
+          const summary = await enrichAndPersistLocalLeads(orchestrator, discovery, {
+            enrichEmails,
+            env,
+            fetchImpl,
+          });
+
+          if (jsonMode) {
+            console.log(
+              JSON.stringify(
+                {
+                  ok: discovery.ok,
+                  provider: discovery.requestedProvider,
+                  sourceUsed: discovery.sourceUsed,
+                  attempts: discovery.attempts,
+                  summary,
+                },
+                null,
+                2,
+              ),
+            );
+            return;
+          }
+
+          console.log(
+            `=== CorpOS Waterfall Local Prospector (${summary.sourceUsed || discovery.requestedProvider.toUpperCase()}) ===`,
+          );
+          console.log(`Query:                      ${summary.niche} in ${summary.city}`);
+          console.log(`Email Enricher:             ${enrichEmails ? 'ENABLED (SSRF-guarded, max 2 pages)' : 'DISABLED'}`);
+          console.log(`Total Leads Found:          ${summary.totalFound} (Persisted: ${summary.persistedCount})`);
+          console.log(`NO_WEBSITE Hot Leads:       ${summary.noWebsiteHotLeads} (Phone Ready: ${summary.noWebsitePhoneReady})`);
+          console.log(`HAS_WEBSITE Leads:          ${summary.hasWebsiteLeads}`);
+          console.log(`Emails Extracted:           ${summary.emailsExtractedCount}`);
+          console.log(`Skipped (Dupes / Opt-Out):  ${summary.skippedDuplicates} / ${summary.skippedOptOut}`);
+          if (summary.leads.length > 0) {
+            console.log('--- Discovered & Enriched Leads ---');
+            for (const l of summary.leads) {
+              console.log(
+                `  - [${l.websiteStatus}] ${l.name} | score=${l.leadScore} | phone=${l.phone || '—'} | email=${l.email || '—'} | channel=${l.primaryChannel} | src=${l.source}`,
+              );
+            }
+          } else if (!discovery.ok && discovery.error) {
+            console.log(`Note: ${discovery.error}`);
+          }
+          return;
+        }
+
         const res = await discoverAgencyLead(
           orchestrator,
           {
-            niche,
+            niche: rawNiche,
             clientName,
             contactName,
             contactEmail,
