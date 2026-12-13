@@ -1139,12 +1139,15 @@ function extractInrPriceTokensFromText(text: string): string[] {
 }
 
 /**
- * CorpOS Part 16 — Zoya QA Police Layer 1: Zero-Tolerance Structural & Integrity Hard-Fails.
+ * CorpOS Part 18 — Zoya QA Police Layer 1: Zero-Tolerance Structural, Integrity & Anti-Cheap Hard-Fails.
  * Any single hard-fail automatically rejects the candidate regardless of checklist score:
- *  1. `DUPLICATE_OR_UNREPLACED_MOUNT` — leftover `id="corpos-signature-mount"` OR >1 `data-signature-engine` / flipbook container
+ *  1. `DUPLICATE_OR_UNREPLACED_MOUNT` — leftover `id="corpos-signature-mount"` OR >1 `data-signature-engine` stage
  *  2. `BROKEN_INTERNAL_ANCHOR` — any `href="#<target>"` whose `id="<target>"` does not exist in HTML
  *  3. `HALLUCINATED_INR_PRICE` — any rendered `₹<amount>` not supplied in `brief.services` (excluding `₹0` empty cart state)
- *  4. `FULL_BOOK_CLUTTER_DETECTED` — generic `<header>`/`<footer>` landing sections outside book stage in `PAGE_FLIP_3D_BOOK` Full-Book mode
+ *  4. `PILL_BUTTON_OR_CAPSULE_NAV_DETECTED` — bubbly `border-radius: 999px` / `rounded-full` nav/CTA buttons or floating `.sig-glass-dock` capsule bars
+ *  5. `FAKE_MONOGRAM_BADGE_DETECTED` — cheap circular/diamond CSS or SVG monogram crest badges (`sig-royal-crest`, circle/diamond initials)
+ *  6. `GOLD_GRADIENT_BUTTON_DETECTED` — metallic mustard/gold `linear-gradient(...)` buttons or CTAs
+ *  7. `DEPRECATED_BOOK_FLIP_DETECTED` — deprecated `StPageFlip` / `page-flip.browser.js` / `data-density="hard"` / `PAGE_FLIP_3D_BOOK` markup
  */
 export function runZoyaLayer1HardFails(
   html: string,
@@ -1153,7 +1156,7 @@ export function runZoyaLayer1HardFails(
     niche?: string;
     services?: string[];
   } = {},
-  options: {
+  _options: {
     engineId?: SignatureEngineId | string | null;
     fullBookMode?: boolean;
   } = {},
@@ -1162,6 +1165,9 @@ export function runZoyaLayer1HardFails(
   const visibleMarkup = full
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const styleBlocks = [...full.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] || '')
+    .join('\n');
 
   const hardFails: string[] = [];
   const details: string[] = [];
@@ -1174,16 +1180,12 @@ export function runZoyaLayer1HardFails(
   );
   const sigEngineMatches =
     visibleMarkup.match(/\bdata-signature-engine\s*=\s*["'][A-Z0-9_]+["']/gi) || [];
-  const bookStageMatches =
-    visibleMarkup.match(/\bid\s*=\s*["'](?:sig-book-stage|st-pageflip-book)["']/gi) ||
-    [];
   const sigStageIdMatches =
     visibleMarkup.match(/\bid\s*=\s*["']corpos-signature-stage["']/gi) || [];
   if (
     hasUnreplacedMount ||
     sigEngineMatches.length > 1 ||
-    sigStageIdMatches.length > 1 ||
-    bookStageMatches.length > 2
+    sigStageIdMatches.length > 1
   ) {
     hardFails.push('DUPLICATE_OR_UNREPLACED_MOUNT');
     if (hasUnreplacedMount) {
@@ -1249,23 +1251,77 @@ export function runZoyaLayer1HardFails(
     }
   }
 
-  // 4. FULL_BOOK_CLUTTER_DETECTED
-  const detectedEngine =
-    options.engineId ||
-    (visibleMarkup.match(/\bdata-signature-engine\s*=\s*["']([A-Z0-9_]+)["']/i)?.[1] ??
-      null);
-  const isFullBookCheck =
-    detectedEngine === 'PAGE_FLIP_3D_BOOK' && options.fullBookMode !== false;
-  if (isFullBookCheck) {
-    const outsideBook = stripInjectedSignatureSections(full)
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
-    if (/<header\b/i.test(outsideBook) || /<footer\b/i.test(outsideBook)) {
-      hardFails.push('FULL_BOOK_CLUTTER_DETECTED');
-      details.push(
-        'PAGE_FLIP_3D_BOOK Full-Book mode must not wrap generic <header>/<footer> landing sections outside #corpos-signature-stage.',
-      );
-    }
+  // 4. PILL_BUTTON_OR_CAPSULE_NAV_DETECTED (Part 18 anti-cheap UI rule)
+  const hasCssPillButton =
+    /(?:button|\.btn|\bnav\b|\.cta|\.hero-cta|\.sig-glass-dock|\.sig-book-controls|a\b)[^{}]*\{[^{}]*border-radius\s*:\s*(?:999\d*px|50rem|99rem)/i.test(
+      styleBlocks,
+    );
+  const hasInlinePillButton =
+    /<(?:a|button|nav|header)\b[^>]*style\s*=\s*["'][^"']*border-radius\s*:\s*(?:999\d*px|50rem|99rem)[^"']*["']/i.test(
+      visibleMarkup,
+    );
+  const hasTailwindPillButton =
+    /<(?:a|button|nav)\b[^>]*class\s*=\s*["'][^"']*\brounded-full\b[^"']*["']/i.test(
+      visibleMarkup,
+    );
+  const hasDeprecatedCapsuleDock =
+    /\b(?:sig-glass-dock|sig-book-controls)\b/i.test(full);
+  if (
+    hasCssPillButton ||
+    hasInlinePillButton ||
+    hasTailwindPillButton ||
+    hasDeprecatedCapsuleDock
+  ) {
+    hardFails.push('PILL_BUTTON_OR_CAPSULE_NAV_DETECTED');
+    details.push(
+      'Pill-bubble buttons (border-radius: 999px / rounded-full) and floating capsule navbars are banned; use sharp 0px/2px architectural rectangles and borderless tracked nav links.',
+    );
+  }
+
+  // 5. FAKE_MONOGRAM_BADGE_DETECTED (Part 18 anti-cheap UI rule)
+  const hasNamedMonogramBadge =
+    /\b(?:sig-royal-crest|monogram-badge|logo-circle|logo-diamond|crest-badge)\b/i.test(
+      full,
+    );
+  const hasSvgCircleDiamondMonogram =
+    /<svg\b[^>]*>[\s\S]*?(?:<circle\b|<polygon\b|rotate\(45)[\s\S]*?<text\b[^>]*>\s*[A-Z]{1,3}\s*<\/text>[\s\S]*?<\/svg>/i.test(
+      visibleMarkup,
+    );
+  if (hasNamedMonogramBadge || hasSvgCircleDiamondMonogram) {
+    hardFails.push('FAKE_MONOGRAM_BADGE_DETECTED');
+    details.push(
+      'Circular/diamond CSS or SVG monogram crest badges are banned; render a pure tracked serif typographic wordmark.',
+    );
+  }
+
+  // 6. GOLD_GRADIENT_BUTTON_DETECTED (Part 18 anti-cheap UI rule)
+  const goldHexPattern =
+    '(?:#d4a853|#f3d27a|#b8860b|#c9a227|#e6c25b|#ffd700|#daa520|#d4af37|#eab308|#ca8a04|\\bgold\\b)';
+  const hasCssGoldGradientButton = new RegExp(
+    `(?:button|\\.btn|\\.cta|\\.hero-cta|a\\[|\\.sig-btn)[^{}]*\\{[^{}]*linear-gradient\\([^;)]*${goldHexPattern}`,
+    'i',
+  ).test(styleBlocks);
+  const hasInlineGoldGradientButton = new RegExp(
+    `<(?:a|button)\\b[^>]*style\\s*=\\s*["'][^"']*linear-gradient\\([^"']*${goldHexPattern}[^"']*["']`,
+    'i',
+  ).test(visibleMarkup);
+  if (hasCssGoldGradientButton || hasInlineGoldGradientButton) {
+    hardFails.push('GOLD_GRADIENT_BUTTON_DETECTED');
+    details.push(
+      'Metallic gold-gradient buttons are banned; use flat matte ivory (#F4EFE6) or crisp 1px hairline ghost rectangles.',
+    );
+  }
+
+  // 7. DEPRECATED_BOOK_FLIP_DETECTED (Part 18 removal of StPageFlip / book gimmick)
+  const hasDeprecatedBookFlip =
+    /page-flip\.browser\.js|St\.PageFlip|\bStPageFlip\b|data-density\s*=\s*["']hard["']|data-signature-engine\s*=\s*["']PAGE_FLIP_3D_BOOK["']|\bid\s*=\s*["'](?:st-pageflip-book|sig-book-stage)["']/i.test(
+      full,
+    );
+  if (hasDeprecatedBookFlip) {
+    hardFails.push('DEPRECATED_BOOK_FLIP_DETECTED');
+    details.push(
+      'Deprecated PAGE_FLIP_3D_BOOK / StPageFlip book-flip markup is banned; use one of the 4 Architectural Luxury styles.',
+    );
   }
 
   return {
@@ -1302,12 +1358,7 @@ export function auditProVisualCraft(
 ): ProVisualCraftAudit {
   const full = String(html || '');
   const shell = stripInjectedSignatureSections(full);
-  const isFullBookStandalone =
-    /data-full-book-mode\s*=\s*["']true["']/i.test(full) ||
-    (/data-signature-engine\s*=\s*["']PAGE_FLIP_3D_BOOK["']/i.test(full) &&
-      !/<header\b/i.test(shell) &&
-      !/<footer\b/i.test(shell));
-  const contentTarget = isFullBookStandalone ? full : shell;
+  const contentTarget = shell;
   const defects: string[] = [];
 
   // Layer 1 Zero-Tolerance Structural & Integrity Hard-Fails
@@ -1396,7 +1447,7 @@ export function auditProVisualCraft(
   }
 
   const hasGpuPrimitives =
-    /preserve-3d|clip-path\s*:|position\s*:\s*sticky|<polygon\b|scroll-snap-type|translate3d\(|St\.PageFlip|<model-viewer\b/i.test(
+    /IntersectionObserver|scroll-snap-type|position\s*:\s*sticky|translateY\(|translateX\(|scale\(1\.0|preserve-3d|clip-path\s*:|<polygon\b|translate3d\(|<model-viewer\b/i.test(
       full,
     );
   if (hasGpuPrimitives) {
@@ -1445,7 +1496,11 @@ export function auditProVisualCraft(
     defects.push('MISSING_EDITORIAL_TYPOGRAPHY');
   }
 
-  const targetLower = contentTarget.toLowerCase();
+  const targetLower = contentTarget
+    .replace(/&amp;/gi, '&')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .toLowerCase();
   const companyToken = String(brief.company || '').trim().toLowerCase();
   const hasCompany = companyToken ? targetLower.includes(companyToken) : true;
   const cityToken = String(brief.city || '')
@@ -1497,12 +1552,14 @@ export function auditProVisualCraft(
     defects.push('MISSING_CONVERSION_CTA_OR_BOOKING');
   }
 
-  const hasGlassDockOrProgress =
-    /sig-glass-dock|sig-scroll-progress|mobile-sticky-bar|sig-book-controls/i.test(full);
-  if (hasGlassDockOrProgress) {
+  const hasArchitecturalChrome =
+    /sig-arch-header|sig-order-drawer|sig-scroll-progress|mobile-sticky-bar/i.test(
+      full,
+    );
+  if (hasArchitecturalChrome) {
     conversionMobile += 4;
   } else {
-    defects.push('MISSING_GLASS_DOCK_OR_SCROLL_PROGRESS');
+    defects.push('MISSING_ARCHITECTURAL_HEADER_OR_SCROLL_PROGRESS');
   }
 
   const hasResponsiveMedia =
@@ -1979,11 +2036,13 @@ export function buildProCreativePrompt(
     `Selected 60fps Signature Engine: ${signatureEngine.id} (${signatureEngine.label}).`,
     'MANDATORY MOUNT POINT: Place `<div id="corpos-signature-mount"></div>` directly after your Hero `<header>` / opening `<section>` so the interactive 3D/2.5D Signature Engine locks in seamlessly.',
     '',
-    '=== 9.5/10 PRO CRAFT, CONVERSION & SECURITY RULES ===',
-    '1. Use Tailwind CSS CDN (`https://cdn.tailwindcss.com/3.4.17`), Google Fonts (`https://fonts.googleapis.com/css2?...`), GSAP 3.12.5 + ScrollTrigger (`cdnjs.cloudflare.com`), and Three.js r128 (`cdnjs.cloudflare.com`) to stay concise (~260–380 lines) and ALWAYS finish cleanly with `</body></html>`.',
-    '2. Craft asymmetric editorial layouts, generous whitespace, WCAG-AAA contrast, responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
-    '3. Every internal `href="#target"` anchor MUST point to an exact matching `id="target"` in the DOM. NEVER invent fake ₹ prices not supplied in the brief.',
-    '4. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
+    '=== ARCHITECTURAL LUXURY CRAFT, CONVERSION & SECURITY RULES (STRICT — AUTO-FAIL IF VIOLATED) ===',
+    '1. ZERO pill buttons (`border-radius: 999px` / `rounded-full` on nav or CTAs), ZERO floating capsule docks, ZERO colored count bubbles. Render nav items as borderless tracked uppercase text links (`11px–12px`, `letter-spacing: 0.16em`) with crisp `1px` hover underline and inline counts like `ORDER (0)`.',
+    '2. ZERO circular/diamond CSS or SVG monogram badges (`sig-royal-crest`, initials inside circles/diamonds). Render a pure Michelin-star serif typographic wordmark (`Cormorant Garamond` / `Playfair Display`, weight 400–500, letter-spacing `0.14em`) + tiny uppercase location sub-label (`10px`, `0.24em`).',
+    '3. ZERO metallic gold-gradient buttons or double gold-foil wedding-card frames. Primary CTAs MUST be sharp architectural rectangles (`border-radius: 0px` or `2px`): flat matte ivory (`#F4EFE6`) with obsidian ink (`#11100E`), or crisp `1px` ghost buttons with smooth background inversion on hover.',
+    '4. ZERO deprecated book-flip (`StPageFlip`, `page-flip.browser.js`, `data-density="hard"`) gimmicks. Use full-bleed edge-to-edge editorial photography, open `1px` hairline grids, subtle GPU-only `IntersectionObserver` fade-up reveals (`translateY(14px)`), responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
+    '5. Every internal `href="#target"` anchor MUST point to an exact matching `id="target"` in the DOM. NEVER invent fake ₹ prices not supplied in the brief.',
+    '6. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
     critiqueBlock,
   ]
     .filter((line) => line !== undefined)
@@ -2168,134 +2227,15 @@ async function invokeProLadderStep(
 }
 
 function buildOfflineSignaturePreviewHtml(
-  options: ProAiCreativeWebsiteOptions,
-  designDna: DesignDnaStyle | Record<string, any>,
+  _options: ProAiCreativeWebsiteOptions,
+  _designDna: DesignDnaStyle | Record<string, any>,
   signatureBundle: ReturnType<typeof buildSignatureEngineBundle>,
-  styleVariant?: NicheStyleVariant | null,
+  _styleVariant?: NicheStyleVariant | null,
 ): string {
-  const rawPalette = styleVariant?.palette
-    ? {
-        bg: styleVariant.palette.bg,
-        surface: styleVariant.palette.surface,
-        ink: styleVariant.palette.text,
-        muted: styleVariant.palette.muted,
-        accent: styleVariant.palette.accent,
-      }
-    : designDna.palette || {
-        bg: '#0B1020',
-        surface: '#131A2E',
-        ink: '#F8FAFC',
-        muted: '#94A3B8',
-        accent: '#0EA5E9',
-      };
-  const isLightTheme =
-    (styleVariant
-      ? styleVariant.palette.themeMode === 'light'
-      : designDna.themeMode === 'light') || isLightHexBg(rawPalette.bg);
-  const palette = {
-    ...rawPalette,
-    muted: resolveLightSafeMuted(rawPalette.muted, isLightTheme),
-  };
-  const services =
-    Array.isArray(options.services) && options.services.length > 0
-      ? options.services
-      : ['Signature Flagship Package', 'Specialist Consultation', 'Complete Care Plan', 'Priority Express Service'];
-  const waDigits = String(options.whatsapp || '').replace(/\D+/g, '');
-  const waHref =
-    waDigits.length >= 10
-      ? `https://wa.me/${waDigits.length === 10 ? `91${waDigits}` : waDigits}?text=${encodeURIComponent(`Hello ${options.company}, I would like to book a consultation.`)}`
-      : '#contact';
-
-  const baseHtml = `<!DOCTYPE html>
-<html lang="en" data-design-dna="${designDna.id || 'STUDIO_PRO'}">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${options.company} — ${options.niche}${options.city ? ` in ${options.city}` : ''}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <style>
-    :root {
-      --corpos-bg: ${palette.bg};
-      --corpos-surface: ${palette.surface};
-      --corpos-accent: ${palette.accent};
-      --corpos-text: ${palette.ink || '#F8FAFC'};
-      --corpos-muted: ${palette.muted};
-      --font-heading: 'Fraunces', serif;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--corpos-bg); color: var(--corpos-text); line-height: 1.6; }
-    h1, h2, h3 { font-family: var(--font-heading); }
-    header { padding: 72px 20px 56px; max-width: 1120px; margin: 0 auto; }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center; }
-    .hero-cta { display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--corpos-accent); color: #FFF; font-weight: 700; text-decoration: none; }
-    .services-sec, .contact-sec { max-width: 1120px; margin: 0 auto; padding: 64px 20px; }
-    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
-    .svc-card { padding: 24px; border-radius: 20px; background: var(--corpos-surface); border: 1px solid rgba(148,163,184,0.22); }
-    .booking-form { display: grid; gap: 14px; max-width: 560px; padding: 28px; border-radius: 22px; background: var(--corpos-surface); border: 1px solid rgba(148,163,184,0.22); }
-    .booking-form input, .booking-form select { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.3); background: var(--corpos-bg); color: var(--corpos-text); }
-    .booking-form button { padding: 14px 20px; border-radius: 12px; border: none; background: var(--corpos-accent); color: #FFF; font-weight: 700; cursor: pointer; }
-    @media (max-width: 768px) { .hero-grid { grid-template-columns: 1fr; } }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="hero-grid">
-      <div>
-        <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">${options.niche}${options.city ? ` · ${options.city}` : ''}</span>
-        <h1 class="sig-kinetic-heading" style="font-size:clamp(34px,5vw,58px);line-height:1.08;margin:12px 0 16px;">${options.company}</h1>
-        <p style="color:var(--corpos-muted);font-size:17px;max-width:560px;margin:0 0 26px;">Bespoke ${options.niche} care and studio craft led by ${options.owner || 'our dedicated specialist team'} in ${options.city || 'India'} with transparent INR pricing.</p>
-        <a class="hero-cta" href="${waHref}">Book Priority Appointment →</a>
-      </div>
-      <div data-sig-tilt class="svc-card">
-        <strong style="color:var(--corpos-accent);font-size:12px;letter-spacing:0.12em;">VERIFIED STUDIO STANDARD</strong>
-        <h2 style="margin:10px 0;">Transparent INR Plans</h2>
-        <p style="color:var(--corpos-muted);margin:0;">Direct booking, instant confirmation, and interactive 3D/2.5D experience built for mobile Chrome.</p>
-      </div>
-    </div>
-  </header>
-  <div id="corpos-signature-mount"></div>
-  <main>
-    <section id="services" class="services-sec">
-      <h2 style="font-size:clamp(26px,3.6vw,40px);margin:0 0 20px;">Services &amp; Transparent Pricing</h2>
-      <div class="services-grid">
-        ${services.map((s) => `<article class="svc-card" data-sig-tilt><h3 style="margin:0 0 8px;">${s}</h3><p style="color:var(--corpos-muted);margin:0;">Delivered by ${options.company} in ${options.city || 'your area'} with strict quality benchmarks.</p></article>`).join('')}
-      </div>
-    </section>
-    <section id="contact" class="contact-sec">
-      <h2 style="font-size:clamp(26px,3.6vw,38px);margin:0 0 18px;">Book Your Slot</h2>
-      <form class="booking-form" id="offline-booking-form">
-        <input type="text" name="name" placeholder="Your Full Name" required />
-        <input type="tel" name="phone" placeholder="WhatsApp / Mobile Number" required />
-        <select name="service">${services.map((s) => `<option value="${s}">${s}</option>`).join('')}</select>
-        <button type="submit">Confirm Appointment Request</button>
-        <p id="offline-form-status" style="margin:0;font-size:13px;color:var(--corpos-accent);"></p>
-      </form>
-    </section>
-  </main>
-  <footer style="padding:36px 20px 88px;text-align:center;color:var(--corpos-muted);border-top:1px solid rgba(148,163,184,0.2);">
-    © ${new Date().getFullYear()} ${options.company}${options.city ? ` · ${options.city}` : ''}
-  </footer>
-  <script>
-    (function () {
-      var form = document.getElementById('offline-booking-form');
-      var status = document.getElementById('offline-form-status');
-      if (form && status) {
-        form.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-          status.textContent = 'Request received! Our team will confirm your slot shortly.';
-        });
-      }
-    })();
-  </script>
-</body>
-</html>`;
-
-  return injectSignatureEngineIntoHtml(baseHtml, signatureBundle);
+  return injectSignatureEngineIntoHtml(
+    signatureBundle.standaloneHtml,
+    signatureBundle,
+  );
 }
 
 /**

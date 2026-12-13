@@ -2027,7 +2027,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           console.log(
             JSON.stringify(
               {
-                version: '4.19.0',
+                version: '4.22.0',
                 count: SIGNATURE_ENGINES.length,
                 engines: SIGNATURE_ENGINES,
               },
@@ -2038,7 +2038,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           return;
         }
         console.log(
-          `=== CorpOS v4.19.0 Pro 3D & 2.5D Signature Motion Engines (${SIGNATURE_ENGINES.length} mobile-60fps engines) ===`,
+          `=== CorpOS v4.22.0 Architectural Luxury Editorial Engines (${SIGNATURE_ENGINES.length} high-craft engines) ===`,
         );
         for (const eng of SIGNATURE_ENGINES) {
           console.log(

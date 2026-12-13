@@ -15,7 +15,10 @@
  *   8. boutique_retail  (3 luxury skins)
  */
 
-import type { SignatureEngineId } from './signatureEngines.ts';
+import {
+  resolveSignatureEngineId,
+  type SignatureEngineId,
+} from './signatureEngines.ts';
 
 export type NicheVerticalId =
   | 'restaurant'
@@ -98,8 +101,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'ROYAL_MARATHA_LEATHER_FOLIO',
-        skinName: 'Royal Maratha Embossed Leather & Gold-Foil Folio',
-        recommendedEngine: 'PAGE_FLIP_3D_BOOK',
+        skinName: 'Royal Maratha Obsidian & Walnut Dining Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#120A07',
           surface: '#1F120C',
@@ -127,7 +130,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       {
         skinId: 'OBSIDIAN_CHEF_TABLE',
         skinName: 'Obsidian Chef’s Tasting Table & Smoked Copper',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        recommendedEngine: 'CINEMATIC_DARK_MONOLITH',
         palette: {
           bg: '#09090B',
           surface: '#16161A',
@@ -154,8 +157,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'ARTISAN_BOTANICAL_CAFE_BOOK',
-        skinName: 'Artisan Botanical Espresso & Linen Hardcover',
-        recommendedEngine: 'PAGE_FLIP_3D_BOOK',
+        skinName: 'Artisan Botanical Espresso & Warm Ivory Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#0E1915',
           surface: '#162620',
@@ -182,8 +185,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'SAFFRON_PALACE_IRIS_DINING',
-        skinName: 'Saffron Palace Courtyard & Spatial Iris',
-        recommendedEngine: 'PORTAL_IRIS_ORBIT_STAGE',
+        skinName: 'Saffron Palace Courtyard & Lookbook Rail',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#140C10',
           surface: '#22141B',
@@ -255,8 +258,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'OBSIDIAN_SKYLINE_ISOMETRIC',
-        skinName: 'Obsidian Skyline & Brushed Brass Architectural Isometric',
-        recommendedEngine: 'STICKY_CURTAIN_ISOMETRIC_25D',
+        skinName: 'Obsidian Skyline & Brushed Brass Monolith',
+        recommendedEngine: 'CINEMATIC_DARK_MONOLITH',
         palette: {
           bg: '#090D16',
           surface: '#111827',
@@ -283,8 +286,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'TRAVERTINE_VILLA_ATELIER',
-        skinName: 'Travertine Stone & Emerald Courtyard Villa Atelier',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Travertine Stone & Courtyard Villa Lookbook',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#FFFBF5',
           surface: '#F4EDE1',
@@ -311,8 +314,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'SAPPHIRE_PENTHOUSE_PORTAL',
-        skinName: 'Sapphire Penthouse Spatial Iris & Sky Deck',
-        recommendedEngine: 'PORTAL_IRIS_ORBIT_STAGE',
+        skinName: 'Sapphire Penthouse Architectural Split Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#080F1E',
           surface: '#101B33',
@@ -386,8 +389,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'SWISS_PEARL_CLINICAL_ISO',
-        skinName: 'Swiss Pearl & Deep Teal Clinical Precision',
-        recommendedEngine: 'STICKY_CURTAIN_ISOMETRIC_25D',
+        skinName: 'Swiss Pearl & Architectural Ivory Clinical Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#F8FAFC',
           surface: '#FFFFFF',
@@ -414,8 +417,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'MIDNIGHT_DERM_SPLIT_LENS',
-        skinName: 'Midnight Aesthetics & Rose-Gold Clinical Split Lens',
-        recommendedEngine: 'DIAGONAL_SPLIT_SCISSORS',
+        skinName: 'Midnight Aesthetics & Architectural Split Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#0C1219',
           surface: '#15202B',
@@ -442,8 +445,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'ALTHEA_BOTANICAL_PORTAL',
-        skinName: 'Althea Warm Linen & Sage Wellness Portal',
-        recommendedEngine: 'PORTAL_IRIS_ORBIT_STAGE',
+        skinName: 'Althea Warm Linen & Sage Wellness Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#FFFBF5',
           surface: '#F4F0E8',
@@ -515,8 +518,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'VELVET_CHAMPAGNE_SCISSORS',
-        skinName: 'Velvet Noir & Champagne Gold Editorial Scissors',
-        recommendedEngine: 'DIAGONAL_SPLIT_SCISSORS',
+        skinName: 'Velvet Noir & Muted Brass Editorial Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#0E0A0D',
           surface: '#1A1318',
@@ -543,8 +546,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'ROSE_SILK_BRIDAL_FOLIO',
-        skinName: 'Rose Silk & Antique Brass Bridal Lookbook Folio',
-        recommendedEngine: 'PAGE_FLIP_3D_BOOK',
+        skinName: 'Rose Silk & Antique Brass Bridal Lookbook Rail',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#160D11',
           surface: '#24151C',
@@ -571,8 +574,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'SANCTUARY_SPA_CINEMA',
-        skinName: 'Warm Sandstone Sanctuary & Spa Cinema Reel',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Warm Sandstone Sanctuary & Ivory Spa Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#FFFBF5',
           surface: '#F4ECE2',
@@ -642,8 +645,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'CARBON_VOLT_SCISSORS',
-        skinName: 'Carbon Graphite & Electric Amber Performance Split',
-        recommendedEngine: 'DIAGONAL_SPLIT_SCISSORS',
+        skinName: 'Carbon Graphite & Obsidian Performance Monolith',
+        recommendedEngine: 'CINEMATIC_DARK_MONOLITH',
         palette: {
           bg: '#08090C',
           surface: '#12151C',
@@ -670,8 +673,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'KINETIC_ARENA_PORTAL',
-        skinName: 'Obsidian Kinetic Arena & Spatial Iris Stage',
-        recommendedEngine: 'PORTAL_IRIS_ORBIT_STAGE',
+        skinName: 'Obsidian Kinetic Arena & Split Performance Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#090B10',
           surface: '#131823',
@@ -698,8 +701,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'CEDAR_PILATES_REEL',
-        skinName: 'Warm Cedar & Linen Pilates / Yoga Cinema Reel',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Warm Cedar & Linen Pilates / Yoga Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#FAF7F2',
           surface: '#EFE9DF',
@@ -773,8 +776,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'OXFORD_NAVY_CINEMA_REEL',
-        skinName: 'Oxford Midnight Navy & Gold Scholar Cinema Reel',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Oxford Midnight Navy & Architectural Lookbook',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#091124',
           surface: '#111C38',
@@ -801,8 +804,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'IVORY_CAMPUS_ISOMETRIC',
-        skinName: 'Ivory Campus & Royal Indigo Learning Pathway 2.5D',
-        recommendedEngine: 'STICKY_CURTAIN_ISOMETRIC_25D',
+        skinName: 'Ivory Campus & Architectural Learning Gallery',
+        recommendedEngine: 'WARM_IVORY_GALLERY',
         palette: {
           bg: '#FFFBF5',
           surface: '#F4F1EA',
@@ -829,8 +832,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'CONSERVATORY_HERITAGE_FOLIO',
-        skinName: 'Conservatory Hardcover Prospectus & Batch Folio',
-        recommendedEngine: 'PAGE_FLIP_3D_BOOK',
+        skinName: 'Conservatory Heritage Prospectus & Split Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#0E131F',
           surface: '#172033',
@@ -904,8 +907,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'GUNMETAL_CAD_ASSEMBLY',
-        skinName: 'Gunmetal Steel & Cyan Blueprint CAD Assembly',
-        recommendedEngine: 'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+        skinName: 'Gunmetal Steel & Obsidian Precision Monolith',
+        recommendedEngine: 'CINEMATIC_DARK_MONOLITH',
         palette: {
           bg: '#0B1117',
           surface: '#121B24',
@@ -932,8 +935,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'TITANIUM_AMBER_FORGE',
-        skinName: 'Titanium Graphite & Forge Amber Engineering Stage',
-        recommendedEngine: 'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+        skinName: 'Titanium Graphite & Industrial Split Atelier',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#0D0F12',
           surface: '#171A20',
@@ -960,8 +963,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'ARCHITECTURAL_TECH_REEL',
-        skinName: 'Clean Arctic Blueprint & Steel B2B Cinema Reel',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Clean Arctic Blueprint & Steel Lookbook Rail',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#F8FAFC',
           surface: '#FFFFFF',
@@ -1036,8 +1039,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
     styleVariants: [
       {
         skinId: 'MAISON_NOIR_IRIS_JEWEL',
-        skinName: 'Maison Noir & Liquid Gold Spatial Iris',
-        recommendedEngine: 'PORTAL_IRIS_ORBIT_STAGE',
+        skinName: 'Maison Noir & Muted Brass Dark Monolith',
+        recommendedEngine: 'CINEMATIC_DARK_MONOLITH',
         palette: {
           bg: '#09080A',
           surface: '#151217',
@@ -1064,8 +1067,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'ATELIER_SILK_HARDCOVER',
-        skinName: 'Atelier Ivory & Embossed Emerald Collection Book',
-        recommendedEngine: 'PAGE_FLIP_3D_BOOK',
+        skinName: 'Atelier Ivory & Editorial Collection Split',
+        recommendedEngine: 'EDITORIAL_SPLIT_ATELIER',
         palette: {
           bg: '#0C1614',
           surface: '#142420',
@@ -1092,8 +1095,8 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       },
       {
         skinId: 'GALLERIA_TRAVERTINE_REEL',
-        skinName: 'Galleria Travertine & Bronze Showroom Cinema Reel',
-        recommendedEngine: 'HORIZONTAL_CINEMA_REEL',
+        skinName: 'Galleria Travertine & Bronze Lookbook Rail',
+        recommendedEngine: 'HORIZONTAL_LOOKBOOK_RAIL',
         palette: {
           bg: '#FFFBF5',
           surface: '#F4EEE4',
@@ -1191,14 +1194,14 @@ export function selectNicheStyleVariant(
   const playbook = resolveNichePlaybook(brief.niche);
   const variants = playbook.styleVariants;
 
-  const effectUpper = String(explicitEffect || '').trim().toUpperCase();
-  if (effectUpper) {
+  const resolvedEffect = resolveSignatureEngineId(explicitEffect);
+  if (resolvedEffect) {
     const matchingEffect = variants.filter(
-      (v) => v.recommendedEngine === effectUpper,
+      (v) => v.recommendedEngine === resolvedEffect,
     );
     if (matchingEffect.length > 0) {
       const idx =
-        deterministicHash(`${brief.company}::${brief.niche}::${effectUpper}`) %
+        deterministicHash(`${brief.company}::${brief.niche}::${resolvedEffect}`) %
         matchingEffect.length;
       return { playbook, variant: matchingEffect[idx] };
     }
@@ -1219,18 +1222,22 @@ export function formatPlaybookPromptBrief(
 ): string {
   const p = variant.palette;
   return [
-    `=== 5-STAR NICHE CRAFT PLAYBOOK (${playbook.verticalId.toUpperCase()} · ${playbook.label}) ===`,
+    `=== 5-STAR NICHE CRAFT PLAYBOOK — ARCHITECTURAL LUXURY (${playbook.verticalId.toUpperCase()} · ${playbook.label}) ===`,
     `Selected Luxury Skin: ${variant.skinId} — "${variant.skinName}"`,
-    `Paired Signature Engine: ${variant.recommendedEngine}`,
+    `Paired Architectural Engine: ${variant.recommendedEngine}`,
     `Art Direction & Mood: ${variant.moodNotes}`,
-    `WCAG-AAA Palette (${p.themeMode} mode): bg=${p.bg}, surface=${p.surface}, accent=${p.accent}, text=${p.text}, muted=${p.muted}, coverBg=${p.coverBg}, coverAccent=${p.coverAccent}`,
-    `Paired Editorial Fonts: Heading="${variant.headingFont}" + Body="${variant.bodyFont}"`,
+    `WCAG-AAA Palette (${p.themeMode} mode): bg=${p.bg}, surface=${p.surface}, accent=${p.accent}, text=${p.text}, muted=${p.muted}`,
+    `Paired Editorial Fonts: Heading="Cormorant Garamond / ${variant.headingFont}" + Body="${variant.bodyFont}"`,
     `Conversion Widget Focus: ${playbook.conversionWidget}`,
     'Mandatory Sections:',
     ...playbook.mandatorySections.map((s) => `  - ${s}`),
     'Vertical Trust Signals (use truthfully without fabricating licenses/numbers):',
     ...playbook.trustSignals.map((t) => `  - ${t}`),
-    'Anti-Cheapness Guardrails (STRICT):',
+    'Anti-Cheapness Architectural Guardrails (STRICT — AUTO-FAIL IF VIOLATED):',
+    '  - ZERO border-radius: 999px pill buttons, ZERO floating capsule navbars, ZERO colored count bubbles.',
+    '  - ZERO circular/diamond CSS or SVG monogram logo badges; use a pure tracked serif typographic wordmark + tiny uppercase location sub-label.',
+    '  - ZERO metallic gold-gradient buttons or double gold-foil wedding-card frames; use sharp 0px/2px architectural rectangles (#F4EFE6 matte ivory or 1px hairline ghost buttons).',
+    '  - ZERO deprecated book-flip/StPageFlip gimmicks; use full-bleed edge-to-edge editorial photography and open 1px hairline grids.',
     ...playbook.antiCheapnessRules.map((r) => `  - ${r}`),
   ].join('\n');
 }

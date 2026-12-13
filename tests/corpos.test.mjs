@@ -208,10 +208,10 @@ import {
   LENIS_CDN,
   MODEL_VIEWER_CDN,
   SIGNATURE_ENGINES,
-  ST_PAGE_FLIP_CDN,
   buildSignatureEngineBundle,
   deduplicateExternalScripts,
   injectSignatureEngineIntoHtml,
+  resolveSignatureEngineId,
   selectSignatureEngineForBrief,
 } from '../src/agency/signatureEngines.ts';
 import {
@@ -16781,15 +16781,13 @@ test('152. Part 14 LIVE_AI ModelGateway 404 Fix & 2.5D Scrollytelling HTML Build
 // gemini-4-hydrogen Ladder, Zoya 95+ Bounded Auto-Retry & Zero Low-Quality Fallback
 // ============================================================================
 
-test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mobile-60fps engines render real CSS 3D / clip-path / sticky / isometric SVG polygons + interactive JS and selectSignatureEngineForBrief rotates distinct engines within the same niche', () => {
-  assert.equal(SIGNATURE_ENGINES.length, 6, 'Must ship exactly 6 Signature Engines');
+test('153. Part 18 Architectural Luxury Engines catalog & niche rotation: verifies all 4 high-craft editorial styles render sharp 0px buttons, serif wordmarks, subtle GPU motion, Order Drawer + WhatsApp checkout, and silent PAGE_FLIP_3D_BOOK -> EDITORIAL_SPLIT_ATELIER routing', () => {
+  assert.equal(SIGNATURE_ENGINES.length, 4, 'Must ship exactly 4 Architectural Luxury Engines');
   const expectedIds = [
-    'PAGE_FLIP_3D_BOOK',
-    'DIAGONAL_SPLIT_SCISSORS',
-    'STICKY_CURTAIN_ISOMETRIC_25D',
-    'HORIZONTAL_CINEMA_REEL',
-    'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
-    'PORTAL_IRIS_ORBIT_STAGE',
+    'EDITORIAL_SPLIT_ATELIER',
+    'CINEMATIC_DARK_MONOLITH',
+    'WARM_IVORY_GALLERY',
+    'HORIZONTAL_LOOKBOOK_RAIL',
   ];
 
   const brief = {
@@ -16803,7 +16801,7 @@ test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mo
 
   for (const id of expectedIds) {
     const spec = SIGNATURE_ENGINES.find((e) => e.id === id);
-    assert.ok(spec, `Missing Signature Engine ${id}`);
+    assert.ok(spec, `Missing Architectural Luxury Engine ${id}`);
     assert.equal(spec.mobile60fps, true);
     assert.ok(spec.idealNiches.length >= 2);
 
@@ -16812,43 +16810,45 @@ test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mo
     assert.ok(bundle.css.length > 100);
     assert.ok(bundle.html.length > 100);
     assert.ok(bundle.script.includes('addEventListener'));
+    assert.ok(bundle.script.includes('IntersectionObserver'));
     assert.ok(bundle.microDelightsCss.includes('prefers-reduced-motion'));
     assert.ok(bundle.microDelightsCss.includes('.sig-scroll-progress'));
-    assert.ok(bundle.microDelightsCss.includes('.sig-glass-dock'));
+    assert.ok(bundle.microDelightsCss.includes('.sig-arch-header'));
+    assert.ok(bundle.microDelightsCss.includes('.sig-order-drawer'));
+    // Strictly ZERO pill buttons, ZERO glass dock, ZERO monogram badge, ZERO StPageFlip
+    assert.equal(/border-radius\s*:\s*999/i.test(bundle.microDelightsCss + bundle.css), false);
+    assert.equal(bundle.microDelightsCss.includes('.sig-glass-dock'), false);
+    assert.equal(bundle.html.includes('sig-royal-crest'), false);
+    assert.equal(bundle.headScripts.includes('page-flip.browser.js'), false);
 
     const shell = '<!DOCTYPE html><html><head><title>Demo</title></head><body><header><h1>Hero</h1></header><div id="corpos-signature-mount"></div></body></html>';
     const mounted = injectSignatureEngineIntoHtml(shell, bundle);
     assert.ok(mounted.includes(`data-signature-engine="${id}"`));
     assert.equal(mounted.includes('id="corpos-signature-mount"'), false, 'Mount placeholder must be replaced');
+    assert.match(mounted, /id="sig-order-drawer"/);
+    assert.match(mounted, /https:\/\/wa\.me\/919822334455/);
 
-    // Verify genuine 3D / 2.5D / scroll primitive per engine
-    if (id === 'PAGE_FLIP_3D_BOOK') {
-      assert.match(mounted, /perspective:\s*1800px/i);
-      assert.match(mounted, /preserve-3d/i);
-      assert.match(mounted, /backface-visibility:\s*hidden/i);
-      assert.match(mounted, /touchstart/i);
-    } else if (id === 'DIAGONAL_SPLIT_SCISSORS') {
-      assert.match(mounted, /clip-path:\s*polygon/i);
-      assert.match(mounted, /sig-split-lens/i);
-    } else if (id === 'STICKY_CURTAIN_ISOMETRIC_25D') {
+    // Verify genuine architectural layout primitive per engine
+    if (id === 'EDITORIAL_SPLIT_ATELIER') {
+      assert.match(mounted, /sig-split-atelier/);
       assert.match(mounted, /position:\s*sticky/i);
-      assert.match(mounted, /<svg\b[^>]*viewBox="0 0 640 420"/i);
-      assert.match(mounted, /<polygon\b/i);
-    } else if (id === 'HORIZONTAL_CINEMA_REEL') {
+    } else if (id === 'CINEMATIC_DARK_MONOLITH') {
+      assert.match(mounted, /sig-monolith-hero/);
+      assert.match(mounted, /#0D0C0B/i);
+    } else if (id === 'WARM_IVORY_GALLERY') {
+      assert.match(mounted, /sig-ivory-wrap/);
+      assert.match(mounted, /#F7F4EE/i);
+      assert.match(mounted, /#B08D57/i);
+    } else if (id === 'HORIZONTAL_LOOKBOOK_RAIL') {
       assert.match(mounted, /scroll-snap-type:\s*x mandatory/i);
-      assert.match(mounted, /sig-reel-track/i);
-    } else if (id === 'SPLIT_PARTS_MAGNETIC_ASSEMBLY') {
-      assert.match(mounted, /translate3d\(/i);
-      assert.match(mounted, /sig-cad-toggle/i);
-    } else if (id === 'PORTAL_IRIS_ORBIT_STAGE') {
-      assert.match(mounted, /clip-path:\s*circle\(/i);
-      assert.match(mounted, /IcosahedronGeometry/i);
+      assert.match(mounted, /sig-rail-arrow/);
     }
   }
 
-  // Explicit --effect override always wins
-  const explicit = selectSignatureEngineForBrief(brief, 'PAGE_FLIP_3D_BOOK');
-  assert.equal(explicit.id, 'PAGE_FLIP_3D_BOOK');
+  // Deprecated PAGE_FLIP_3D_BOOK silently routes to EDITORIAL_SPLIT_ATELIER
+  assert.equal(resolveSignatureEngineId('PAGE_FLIP_3D_BOOK'), 'EDITORIAL_SPLIT_ATELIER');
+  const legacyRouted = selectSignatureEngineForBrief(brief, 'PAGE_FLIP_3D_BOOK');
+  assert.equal(legacyRouted.id, 'EDITORIAL_SPLIT_ATELIER');
 
   // Niche rotation: distinct companies in the same niche rotate across curated engines
   const pickedSet = new Set();
@@ -16864,7 +16864,7 @@ test('153. Part 15 Signature Engines catalog & niche rotation: verifies all 6 mo
   }
   assert.ok(
     pickedSet.size >= 2,
-    `Expected competing clinics to rotate across >= 2 Signature Engines, got: ${[...pickedSet].join(', ')}`,
+    `Expected competing clinics to rotate across >= 2 Architectural Luxury Engines, got: ${[...pickedSet].join(', ')}`,
   );
 });
 
@@ -17000,7 +17000,7 @@ test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: 
       '3 BHK Sky Villa (₹1.68Cr)',
       'Rooftop Infinity Pool',
     ],
-    effect: 'STICKY_CURTAIN_ISOMETRIC_25D',
+    effect: 'CINEMATIC_DARK_MONOLITH',
     maxRetries: 3,
     env: { CORPOS_GEMINI_KEY: 'AIzaSyFakeTestHydrogenLadderKey00001' },
     fetchImpl: mockedLadderFetch,
@@ -17011,11 +17011,11 @@ test('154. Part 15 Gemini 4 Hydrogen -> 3.8 Flash ladder & Zoya 95+ Auto-Retry: 
   assert.equal(res.creativeEngine, 'LIVE_AI');
   assert.equal(res.provider, 'gemini');
   assert.equal(res.model, 'gemini-4-hydrogen');
-  assert.equal(res.signatureEngine, 'STICKY_CURTAIN_ISOMETRIC_25D');
+  assert.equal(res.signatureEngine, 'CINEMATIC_DARK_MONOLITH');
   assert.equal(res.attemptsUsed, 2, 'Must fail Attempt 1 and pass on Attempt 2');
   assert.ok(res.zoyaScore >= 95, `Expected Zoya Pro Craft score >= 95, got ${res.zoyaScore}`);
-  assert.ok(res.html?.includes('data-signature-engine="STICKY_CURTAIN_ISOMETRIC_25D"'));
-  assert.ok(res.html?.includes('<polygon'));
+  assert.ok(res.html?.includes('data-signature-engine="CINEMATIC_DARK_MONOLITH"'));
+  assert.ok(res.html?.includes('sig-monolith-hero'));
   assert.equal(
     calledUrls.length,
     4,
@@ -17075,7 +17075,7 @@ test('155. Part 15 Zero Low-Quality Fallback enforcement: refuses TEMPLATE_FALLB
   assert.ok(offlinePreview.html?.includes('data-signature-engine='));
 });
 
-test('156. Part 15 CLI studio engines --json: returns all 6 Signature Engines with valid metadata hermetically', () => {
+test('156. Part 18 CLI studio engines --json: returns all 4 Architectural Luxury Engines with valid metadata hermetically', () => {
   const cliJson = spawnSync(
     process.execPath,
     [path.resolve(process.cwd(), 'cli.mjs'), 'studio', 'engines', '--json'],
@@ -17083,21 +17083,20 @@ test('156. Part 15 CLI studio engines --json: returns all 6 Signature Engines wi
   );
   assert.equal(cliJson.status, 0, `CLI studio engines --json failed: ${cliJson.stderr}`);
   const parsed = JSON.parse(cliJson.stdout);
-  assert.equal(parsed.count, 6);
+  assert.equal(parsed.count, 4);
   assert.equal(Array.isArray(parsed.engines), true);
-  assert.equal(parsed.engines.length, 6);
+  assert.equal(parsed.engines.length, 4);
 
   const ids = parsed.engines.map((e) => e.id);
   for (const expectedId of [
-    'PAGE_FLIP_3D_BOOK',
-    'DIAGONAL_SPLIT_SCISSORS',
-    'STICKY_CURTAIN_ISOMETRIC_25D',
-    'HORIZONTAL_CINEMA_REEL',
-    'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
-    'PORTAL_IRIS_ORBIT_STAGE',
+    'EDITORIAL_SPLIT_ATELIER',
+    'CINEMATIC_DARK_MONOLITH',
+    'WARM_IVORY_GALLERY',
+    'HORIZONTAL_LOOKBOOK_RAIL',
   ]) {
     assert.ok(ids.includes(expectedId), `CLI JSON missing engine ${expectedId}`);
   }
+  assert.equal(ids.includes('PAGE_FLIP_3D_BOOK'), false, 'Deprecated PAGE_FLIP_3D_BOOK must not be listed as active');
   for (const eng of parsed.engines) {
     assert.equal(typeof eng.label, 'string');
     assert.equal(typeof eng.category, 'string');
@@ -17113,55 +17112,53 @@ test('156. Part 15 CLI studio engines --json: returns all 6 Signature Engines wi
     { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
   );
   assert.equal(cliText.status, 0, `CLI studio engines failed: ${cliText.stderr}`);
-  assert.match(cliText.stdout, /PAGE_FLIP_3D_BOOK/);
-  assert.match(cliText.stdout, /STICKY_CURTAIN_ISOMETRIC_25D/);
-  assert.match(cliText.stdout, /PORTAL_IRIS_ORBIT_STAGE/);
+  assert.match(cliText.stdout, /EDITORIAL_SPLIT_ATELIER/);
+  assert.match(cliText.stdout, /CINEMATIC_DARK_MONOLITH/);
+  assert.match(cliText.stdout, /WARM_IVORY_GALLERY/);
+  assert.match(cliText.stdout, /HORIZONTAL_LOOKBOOK_RAIL/);
 });
 
-test('157. Part 16 Real StPageFlip Full-Book Mode + <model-viewer> 3D + Spline + Lenis Scroll-Video + Clean Mount Replacement', () => {
+test('157. Part 18 Backward-Compatible PAGE_FLIP_3D_BOOK -> EDITORIAL_SPLIT_ATELIER Routing + <model-viewer> 3D + Spline + Lenis Scroll-Video + Clean Mount Replacement', () => {
   const restaurantBrief = {
     company: 'Royal Maratha Dining',
     niche: 'Restaurant',
     city: 'Kothrud, Pune',
     whatsapp: '919822001122',
     services: ['Special Misal Pav (₹140)', 'Shahi Mutton Thali (₹480)', 'Table Booking'],
-    fullBookMode: true,
   };
 
-  // 1. Real StPageFlip Full-Book Mode with zero invented prices & clean mount replacement
-  const bookBundle = buildSignatureEngineBundle('PAGE_FLIP_3D_BOOK', restaurantBrief);
-  assert.equal(bookBundle.fullBookMode, true);
-  const noisyShell = `<!DOCTYPE html><html><head><title>Old</title></head><body><header><h1>Clutter Header</h1></header><div class="wrapper p-6" id="corpos-signature-mount" data-placeholder="true"><div class="inner-fallback">Loading book...</div></div><footer>Clutter Footer</footer></body></html>`;
-  const fullBookHtml = injectSignatureEngineIntoHtml(noisyShell, bookBundle);
+  // 1. Legacy PAGE_FLIP_3D_BOOK silently routes to EDITORIAL_SPLIT_ATELIER with zero StPageFlip & zero invented prices
+  const routedBundle = buildSignatureEngineBundle('PAGE_FLIP_3D_BOOK', restaurantBrief);
+  assert.equal(routedBundle.engineId, 'EDITORIAL_SPLIT_ATELIER');
+  assert.equal(routedBundle.fullBookMode, false);
+  const fullArchHtml = injectSignatureEngineIntoHtml(routedBundle.standaloneHtml, routedBundle);
 
-  assert.ok(fullBookHtml.includes(ST_PAGE_FLIP_CDN), 'Must embed real page-flip@2.0.7 CDN');
-  assert.match(fullBookHtml, /new\s+window\.St\.PageFlip\s*\(/, 'Must initialize real St.PageFlip');
-  assert.match(fullBookHtml, /data-density="hard"/, 'Must include embossed hard covers');
-  assert.match(fullBookHtml, /clickEventForward:\s*true/, 'Must enable clickEventForward for dish order taps');
+  assert.equal(fullArchHtml.includes('page-flip.browser.js'), false, 'Must NEVER load deprecated StPageFlip CDN');
+  assert.equal(fullArchHtml.includes('St.PageFlip'), false, 'Must NEVER initialize St.PageFlip');
+  assert.equal(fullArchHtml.includes('data-density="hard"'), false, 'Must NEVER emit hardcover flipbook markup');
   assert.equal(
-    fullBookHtml.includes('id="corpos-signature-mount"'),
+    fullArchHtml.includes('id="corpos-signature-mount"'),
     false,
-    'Mount div with arbitrary attributes/nested fallback content must be completely replaced',
+    'Mount div must be completely replaced',
   );
   assert.equal(
-    (fullBookHtml.match(/data-signature-engine="PAGE_FLIP_3D_BOOK"/g) || []).length,
+    (fullArchHtml.match(/data-signature-engine="EDITORIAL_SPLIT_ATELIER"/g) || []).length,
     1,
     'Must never render duplicate signature engine mounts',
   );
   // Zero invented prices for unpriced service ("Table Booking" must NOT invent ₹620)
-  assert.ok(fullBookHtml.includes('₹140'));
-  assert.ok(fullBookHtml.includes('₹480'));
-  const bookLayer1 = runZoyaLayer1HardFails(fullBookHtml, restaurantBrief, {
-    engineId: 'PAGE_FLIP_3D_BOOK',
-    fullBookMode: true,
+  assert.ok(fullArchHtml.includes('₹140'));
+  assert.ok(fullArchHtml.includes('₹480'));
+  const routedLayer1 = runZoyaLayer1HardFails(fullArchHtml, restaurantBrief, {
+    engineId: 'EDITORIAL_SPLIT_ATELIER',
   });
   assert.equal(
-    bookLayer1.passed,
+    routedLayer1.passed,
     true,
-    `Full-Book HTML must pass Layer 1 with 0 hard-fails, got: ${bookLayer1.hardFails.join(', ')} (${bookLayer1.details.join('; ')})`,
+    `Architectural HTML must pass Layer 1 with 0 hard-fails, got: ${routedLayer1.hardFails.join(', ')} (${routedLayer1.details.join('; ')})`,
   );
 
-  // 2. Clean mount replacement on non-full-book engine with attributes + nested inner divs
+  // 2. Clean mount replacement on optional <model-viewer> + Spline + Lenis scroll-scrubbed video
   const mediaBrief = {
     company: 'Skyline 3D Towers',
     niche: 'Real Estate Builder',
@@ -17171,21 +17168,21 @@ test('157. Part 16 Real StPageFlip Full-Book Mode + <model-viewer> 3D + Spline +
     splineUrl: 'https://my.spline.design/skyline-tower-3d-demo/',
     videoHeroUrl: 'https://cdn.example.com/reels/skyline-walkthrough.mp4',
   };
-  const mediaBundle = buildSignatureEngineBundle('STICKY_CURTAIN_ISOMETRIC_25D', mediaBrief);
-  const realEstateShell = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Skyline 3D Towers</title><style>:root{--corpos-bg:#0b1020;}@media(max-width:768px){body{padding:0;}}</style></head><body><header><h1>Skyline 3D Towers Baner</h1></header><div class="mount-box" id="corpos-signature-mount" data-role="stage"><div><span>Fallback</span></div></div><main><section id="services">3 BHK Sky Villa ₹1.65Cr Private Site Tour</section><section id="contact"><form><button type="submit">Book</button></form></section></main></body></html>`;
+  const mediaBundle = buildSignatureEngineBundle('CINEMATIC_DARK_MONOLITH', mediaBrief);
+  const realEstateShell = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Skyline 3D Towers</title><style>:root{--corpos-bg:#0d0c0b;}@media(max-width:768px){body{padding:0;}}</style></head><body><header><h1>Skyline 3D Towers Baner</h1></header><div class="mount-box" id="corpos-signature-mount" data-role="stage"><div><span>Fallback</span></div></div><main><section id="services">3 BHK Sky Villa ₹1.65Cr Private Site Tour</section><section id="contact"><form><button type="submit">Book</button></form></section></main></body></html>`;
   const mountedMedia = injectSignatureEngineIntoHtml(realEstateShell, mediaBundle);
 
   assert.equal(mountedMedia.includes('id="corpos-signature-mount"'), false);
   assert.ok(mountedMedia.includes(MODEL_VIEWER_CDN), 'Must load Google @google/model-viewer@4.4.0');
   assert.match(mountedMedia, /<model-viewer\b[^>]*camera-controls[^>]*auto-rotate[^>]*ar[^>]*shadow-intensity="1"/i);
   assert.ok(mountedMedia.includes('https://my.spline.design/skyline-tower-3d-demo/'), 'Must embed Spline 3D iframe');
-  assert.ok(mountedMedia.includes(LENIS_CDN), 'Must load Lenis@1.3.30 for Apple scroll-scrubbed video');
+  assert.ok(mountedMedia.includes(LENIS_CDN), 'Must load Lenis@1.3.30 for scroll-scrubbed video');
   assert.match(mountedMedia, /<video\b[^>]*id="sig-scroll-video"/i);
   assert.ok(mountedMedia.includes('data-scroll-video-hero="lenis"'));
   assert.ok(mountedMedia.includes('https://cdn.example.com/reels/skyline-walkthrough.mp4'));
 });
 
-test('158. Part 16 2-Layer Strict Zoya QA Police: Layer 1 zero-tolerance hard-fails + Layer 2 Independent Hostile LLM Critic (>= 95 required)', async () => {
+test('158. Part 18 2-Layer Strict Zoya Craft Evaluator: Layer 1 anti-cheap hard-fails (pill buttons, fake monograms, gold gradients, deprecated book-flip) + Layer 2 Independent Hostile LLM Critic (>= 95 required)', async () => {
   const brief = {
     company: 'Royal Maratha Dining',
     niche: 'Restaurant',
@@ -17219,14 +17216,37 @@ test('158. Part 16 2-Layer Strict Zoya QA Police: Layer 1 zero-tolerance hard-fa
   assert.ok(hallucinatedPriceRes.hardFails.includes('HALLUCINATED_INR_PRICE'));
   assert.ok(hallucinatedPriceRes.hallucinatedPrices.includes('₹620'));
 
-  // (d) Full-Book clutter (<header>/<footer> outside #corpos-signature-stage in PAGE_FLIP_3D_BOOK)
-  const clutterRes = runZoyaLayer1HardFails(
-    '<!DOCTYPE html><html><body><header>Generic Header</header><section id="corpos-signature-stage" data-signature-engine="PAGE_FLIP_3D_BOOK">Book</section><footer>Generic Footer</footer></body></html>',
+  // (d) Part 18 Anti-Cheap Auto-Fail: Pill-bubble buttons (border-radius: 999px)
+  const pillBtnRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><head><style>.hero-cta { border-radius: 999px; padding: 12px 24px; }</style></head><body><a class="hero-cta" href="#menu">Order Slip (0)</a><section id="menu">Misal Pav ₹120</section></body></html>',
     brief,
-    { engineId: 'PAGE_FLIP_3D_BOOK', fullBookMode: true },
   );
-  assert.equal(clutterRes.passed, false);
-  assert.ok(clutterRes.hardFails.includes('FULL_BOOK_CLUTTER_DETECTED'));
+  assert.equal(pillBtnRes.passed, false);
+  assert.ok(pillBtnRes.hardFails.includes('PILL_BUTTON_OR_CAPSULE_NAV_DETECTED'));
+
+  // (e) Part 18 Anti-Cheap Auto-Fail: Fake circular/diamond SVG monogram badge
+  const fakeMonogramRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><body><svg class="sig-royal-crest" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30"/><text x="40" y="45">RM</text></svg></body></html>',
+    brief,
+  );
+  assert.equal(fakeMonogramRes.passed, false);
+  assert.ok(fakeMonogramRes.hardFails.includes('FAKE_MONOGRAM_BADGE_DETECTED'));
+
+  // (f) Part 18 Anti-Cheap Auto-Fail: Metallic gold gradient button
+  const goldGradRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><head><style>.btn-order { background: linear-gradient(135deg, #D4A853, #F3D27A); }</style></head><body><button class="btn-order">OPEN FOLIO</button></body></html>',
+    brief,
+  );
+  assert.equal(goldGradRes.passed, false);
+  assert.ok(goldGradRes.hardFails.includes('GOLD_GRADIENT_BUTTON_DETECTED'));
+
+  // (g) Part 18 Anti-Cheap Auto-Fail: Deprecated StPageFlip / PAGE_FLIP_3D_BOOK markup
+  const deprecatedBookRes = runZoyaLayer1HardFails(
+    '<!DOCTYPE html><html><head><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script></head><body><section id="corpos-signature-stage" data-signature-engine="PAGE_FLIP_3D_BOOK"><div data-density="hard">Cover</div></section></body></html>',
+    brief,
+  );
+  assert.equal(deprecatedBookRes.passed, false);
+  assert.ok(deprecatedBookRes.hardFails.includes('DEPRECATED_BOOK_FLIP_DETECTED'));
 
   // Layer 2 Independent Hostile Critic: Attempt 1 fails with score 82 -> triggers retry -> Attempt 2 scores 97 PASS
   const cleanShell = `<!DOCTYPE html>
@@ -17671,7 +17691,7 @@ test('162. Part 17 8-Vertical Niche Craft Playbooks & Multi-Style Rotation (WCAG
   assert.match(briefBlock, /ANTI-CHEAPNESS|STRICT/i);
 });
 
-test('163. Part 17 PAGE_FLIP_3D_BOOK Luxury Hardcover, Dark Table, Monogram Crest & Even 6-Page Binding', async () => {
+test('163. Part 18 Architectural Luxury Editorial Split Atelier: Pure Serif Wordmark, Sharp 0px CTAs, Borderless Nav Links, Order Drawer + WhatsApp Checkout & Silent PAGE_FLIP_3D_BOOK Routing', async () => {
   const brief = {
     company: 'Hotel Royal Maratha',
     niche: 'Fine Dining Restaurant',
@@ -17686,6 +17706,7 @@ test('163. Part 17 PAGE_FLIP_3D_BOOK Luxury Hardcover, Dark Table, Monogram Cres
     ],
   };
 
+  // Requesting legacy PAGE_FLIP_3D_BOOK MUST silently route to EDITORIAL_SPLIT_ATELIER
   const res = await buildAiCreativeWebsite({
     ...brief,
     effect: 'PAGE_FLIP_3D_BOOK',
@@ -17695,115 +17716,93 @@ test('163. Part 17 PAGE_FLIP_3D_BOOK Luxury Hardcover, Dark Table, Monogram Cres
   });
 
   assert.equal(res.ok, true);
-  assert.equal(res.signatureEngine, 'PAGE_FLIP_3D_BOOK');
-  assert.ok(res.html, 'Must produce luxury standalone flipbook HTML');
+  assert.equal(res.signatureEngine, 'EDITORIAL_SPLIT_ATELIER');
+  assert.ok(res.html, 'Must produce architectural luxury editorial HTML');
   const html = res.html;
 
-  // Dark studio spotlight table backdrop
-  assert.match(html, /\.sig-fullbook-stage[\s\S]*radial-gradient\(/);
+  // Minimal architectural header + pure serif wordmark + borderless tracked nav links
+  assert.match(html, /class="sig-arch-header"/);
+  assert.match(html, /class="sig-wordmark-name"[^>]*>Hotel Royal Maratha</);
+  assert.match(html, /class="sig-wordmark-sub"[^>]*>KOTHRUD, PUNE</);
+  assert.match(html, /Cormorant Garamond/);
+  assert.match(html, /class="sig-nav-link"[^>]*>Order \(<span data-sig-order-count>0<\/span>\)/);
 
-  // Embossed leatherette & gold-foil hardcover styling + front & back covers (exact 2 hard <div class="sig-st-page">)
-  const hardPageEls = html.match(/<div\b[^>]*class="sig-st-page"[^>]*data-density="hard"/gi) || [];
-  assert.equal(hardPageEls.length, 2, 'Must have exactly 2 hardcovers (Front Cover + Back Cover)');
-  assert.match(html, /#d4a853|#D4A853|inset\s+22px\s+0\s+32px/i);
-
-  // Inline SVG royal monogram crest
-  assert.match(html, /<svg[^>]*class="sig-royal-crest"/i);
-  assert.match(html, /Royal Monogram Crest/);
-
-  // Strict EVEN 6-page binding (showCover: true)
-  const allPages = html.match(/<div\b[^>]*class="sig-st-page"/gi) || [];
-  assert.equal(allPages.length, 6, `Expected strict even 6-page binding, got ${allPages.length}`);
-  assert.equal(allPages.length % 2, 0, 'Total page count must be even');
-  assert.match(html, /showCover\s*:\s*true/);
-
-  // Warm parchment interior pages + Live Order Slip steppers + Back Cover flip(0)
-  assert.match(html, /#FAF4E8|#faf4e8/);
-  assert.match(html, /data-add-title=/);
+  // Sharp architectural buttons (border-radius: 0px) + hairline ledger + slide-over Order Drawer + WhatsApp checkout
+  assert.match(html, /\.sig-btn-primary[\s\S]*border-radius:\s*0px/);
+  assert.match(html, /class="sig-split-atelier"/);
+  assert.match(html, /class="sig-ledger-row/);
+  assert.match(html, /id="sig-order-drawer"/);
+  assert.match(html, /data-add-title="Royal Mutton Thali"/);
   assert.match(html, /sig-qty-stepper/);
   assert.match(html, /sig-qty-dec/);
   assert.match(html, /sig-qty-inc/);
-  assert.match(html, /Flip Back to Cover/);
-  assert.match(html, /pageFlip\.flip\(0\)/);
+  assert.match(html, /https:\/\/wa\.me\/919822011223/);
 
-  // Zero duplicate page-flip.browser.js <script> tags
-  const pageFlipScripts = html.match(/<script[^>]*page-flip\.browser\.js[^>]*>/gi) || [];
-  assert.equal(
-    pageFlipScripts.length,
-    1,
-    `Expected exactly 1 page-flip.browser.js script tag, found ${pageFlipScripts.length}`,
-  );
+  // Strictly ZERO deprecated book gimmick, ZERO pill buttons, ZERO fake monogram badges, ZERO gold gradients
+  assert.equal(html.includes('page-flip.browser.js'), false);
+  assert.equal(html.includes('St.PageFlip'), false);
+  assert.equal(html.includes('data-density="hard"'), false);
+  assert.equal(html.includes('sig-royal-crest'), false);
+  assert.equal(html.includes('sig-glass-dock'), false);
+  assert.equal(/border-radius\s*:\s*999/i.test(html), false);
 
-  // Layer 1 Zero-Tolerance Hard-Fails must be 0 (zero hallucinated ₹ prices, zero clutter, zero broken anchors)
+  // Layer 1 Zero-Tolerance Hard-Fails must be 0
   const layer1 = runZoyaLayer1HardFails(html, brief, {
-    engineId: 'PAGE_FLIP_3D_BOOK',
-    fullBookMode: true,
+    engineId: 'EDITORIAL_SPLIT_ATELIER',
   });
   assert.equal(
     layer1.passed,
     true,
-    `PAGE_FLIP_3D_BOOK failed Layer 1 QA: ${layer1.hardFails.join(', ')} — ${layer1.details.join('; ')}`,
+    `EDITORIAL_SPLIT_ATELIER failed Layer 1 QA: ${layer1.hardFails.join(', ')} — ${layer1.details.join('; ')}`,
   );
   assert.equal(layer1.hallucinatedPrices.length, 0);
   assert.ok(res.zoyaScore >= 95, `Expected Zoya Pro score >= 95, got ${res.zoyaScore}`);
 });
 
-test('164. Part 17 All 6 Signature Engines Visual Craft, Domain Widgets & Deduplicated Scripts', async () => {
+test('164. Part 18 All 4 Architectural Luxury Styles Visual Craft, Subtle GPU Motion, Order Drawer & Deduplicated Scripts', async () => {
   const cases = [
     {
-      engineId: 'PAGE_FLIP_3D_BOOK',
+      engineId: 'EDITORIAL_SPLIT_ATELIER',
       company: 'Hotel Royal Maratha',
       niche: 'Fine Dining Restaurant',
-      city: 'Pune',
+      city: 'Kothrud, Pune',
+      whatsapp: '919822011223',
       services: ['Royal Mutton Thali ₹550', 'Veg Kolhapuri Thali ₹320'],
-      mustMatch: [/sig-royal-crest/, /Flip Back to Cover/, /data-density="hard"/],
+      mustMatch: [/sig-split-atelier/, /position:\s*sticky/, /sig-order-drawer/, /IntersectionObserver/],
     },
     {
-      engineId: 'STICKY_CURTAIN_ISOMETRIC_25D',
+      engineId: 'CINEMATIC_DARK_MONOLITH',
       company: 'Skyline Crest Towers',
       niche: 'Luxury Real Estate Developer',
       city: 'Baner, Pune',
+      whatsapp: '919822011224',
       services: ['3BHK Sky Deck Residence ₹1.85 Cr', '4BHK Penthouse Villa ₹3.20 Cr'],
-      mustMatch: [/<polygon\b/, /sig-emi-calculator/, /sig-emi-output/],
+      mustMatch: [/sig-monolith-hero/, /#0D0C0B/i, /sig-order-drawer/, /#F4EFE6/i],
     },
     {
-      engineId: 'DIAGONAL_SPLIT_SCISSORS',
-      company: 'Velvet Aura Bridal Salon & Spa',
-      niche: 'Luxury Bridal Salon & Spa',
+      engineId: 'WARM_IVORY_GALLERY',
+      company: 'Althea Botanical Cafe & Wellness',
+      niche: 'Specialty Cafe & Wellness',
       city: 'Koregaon Park, Pune',
-      services: ['Airbrush Bridal Makeup ₹18,000', 'Keratin Hair Gloss ₹4,500'],
-      mustMatch: [/sig-scissors-seam/, /sig-lens-handle/, /sig-split-lens/],
+      whatsapp: '919822011225',
+      services: ['Single-Origin Pour Over ₹280', 'Matcha Ceremonial Flight ₹420'],
+      mustMatch: [/sig-ivory-wrap/, /#F7F4EE/i, /#171513/i, /#B08D57/i],
     },
     {
-      engineId: 'HORIZONTAL_CINEMA_REEL',
-      company: 'Zaveri Heritage Paithani Boutique',
+      engineId: 'HORIZONTAL_LOOKBOOK_RAIL',
+      company: 'Zaveri Heritage Paithani Atelier',
       niche: 'Luxury Jewellery & Silk Saree Boutique',
       city: 'Shivajinagar, Pune',
+      whatsapp: '919822011226',
       services: ['Handloom Yeola Paithani ₹28,500', 'Bridal Kundan Choker ₹42,000'],
-      mustMatch: [/sig-reel-num/, /01/, /sig-reel-select-btn/],
-    },
-    {
-      engineId: 'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
-      company: 'Sahyadri CNC Precision Works',
-      niche: 'MIDC CNC Precision Manufacturing Factory',
-      city: 'Bhosari MIDC, Pune',
-      services: ['5-Axis CNC Turning', 'VMC Die & Mold Machining'],
-      mustMatch: [/#0B1117/i, /sig-cad-toggle/, /RFQ|Quote/i],
-    },
-    {
-      engineId: 'PORTAL_IRIS_ORBIT_STAGE',
-      company: 'Apex Iron Performance Gym',
-      niche: 'Luxury Strength Gym & Fitness Club',
-      city: 'Viman Nagar, Pune',
-      services: ['Annual Transformation Membership ₹18,000', '1-on-1 Personal Coaching ₹6,500'],
-      mustMatch: [/clip-path:\s*circle\(/, /sig-portal-canvas/, /sig-portal-frame/],
+      mustMatch: [/scroll-snap-type:\s*x mandatory/, /sig-rail-arrow/, /sig-lookbook-track/, /sig-order-drawer/],
     },
   ];
 
   // Verify standalone deduplicateExternalScripts removes duplicate CDN scripts cleanly
-  const dupTestHtml = `<head><script src="${ST_PAGE_FLIP_CDN}" defer></script><script src="${ST_PAGE_FLIP_CDN}"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script></head>`;
+  const dupTestHtml = `<head><script src="${LENIS_CDN}" defer></script><script src="${LENIS_CDN}"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script></head>`;
   const deduped = deduplicateExternalScripts(dupTestHtml);
-  assert.equal((deduped.match(/page-flip\.browser\.js/g) || []).length, 1);
+  assert.equal((deduped.match(/lenis\.min\.js/g) || []).length, 1);
   assert.equal((deduped.match(/gsap\.min\.js/g) || []).length, 1);
 
   for (const tc of cases) {
@@ -17811,6 +17810,7 @@ test('164. Part 17 All 6 Signature Engines Visual Craft, Domain Widgets & Dedupl
       company: tc.company,
       niche: tc.niche,
       city: tc.city,
+      whatsapp: tc.whatsapp,
       services: tc.services,
       effect: tc.engineId,
       noAi: true,
@@ -17823,33 +17823,26 @@ test('164. Part 17 All 6 Signature Engines Visual Craft, Domain Widgets & Dedupl
     assert.ok(res.html, `${tc.engineId} missing HTML`);
     const html = res.html;
 
-    // Zero unreplaced corpos-signature-mount
-    assert.equal(
-      /\bid\s*=\s*["']corpos-signature-mount["']/i.test(html),
-      false,
-      `${tc.engineId} left unreplaced corpos-signature-mount`,
-    );
+    // Zero unreplaced corpos-signature-mount & zero banned cheap UI
+    assert.equal(/\bid\s*=\s*["']corpos-signature-mount["']/i.test(html), false);
+    assert.equal(/border-radius\s*:\s*999/i.test(html), false, `${tc.engineId} must not emit 999px pill buttons`);
+    assert.equal(html.includes('sig-royal-crest'), false, `${tc.engineId} must not emit monogram badge`);
+    assert.equal(html.includes('page-flip.browser.js'), false, `${tc.engineId} must not load StPageFlip`);
 
     // Zero duplicate external <script src="..."> tags
     const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map(
       (m) => m[1].trim().toLowerCase(),
     );
-    const uniqueSrcs = new Set(srcs);
-    assert.equal(
-      srcs.length,
-      uniqueSrcs.size,
-      `${tc.engineId} has duplicate external script tags: ${srcs.join(', ')}`,
-    );
+    assert.equal(srcs.length, new Set(srcs).size, `${tc.engineId} has duplicate external script tags`);
 
     // Domain visual craft assertions
     for (const pattern of tc.mustMatch) {
       assert.match(html, pattern, `${tc.engineId} missing visual craft pattern ${pattern}`);
     }
 
-    // Zero Layer 1 hard-fails (including zero broken #anchors and zero hallucinated ₹ prices)
+    // Zero Layer 1 hard-fails (including zero broken #anchors, zero hallucinated ₹ prices, zero anti-cheap violations)
     const layer1 = runZoyaLayer1HardFails(html, tc, {
       engineId: tc.engineId,
-      fullBookMode: tc.engineId === 'PAGE_FLIP_3D_BOOK',
     });
     assert.equal(
       layer1.passed,
