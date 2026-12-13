@@ -127,7 +127,7 @@ export const OFFICE_ZONES: readonly OfficeZoneConfig[] = [
     accentHex: '#38BDF8',
     jacketHex: '#1E3A5F',
     visorHex: '#7DD3FC',
-    agentIds: ['exec-ceo', 'exec-cso'],
+    agentIds: ['exec-ceo', 'exec-cso', 'ops-chief-of-staff'],
     rect: { x: 24, y: 24, w: 368, h: 176 },
   },
   {
@@ -219,7 +219,7 @@ export const OFFICE_FILTER_OPTIONS: ReadonlyArray<{
   id: OfficeFilterId;
   label: string;
 }> = [
-  { id: 'all', label: 'All 41' },
+  { id: 'all', label: 'All 42' },
   { id: 'active', label: 'Active' },
   { id: 'needs_approval', label: 'Needs Approval' },
   { id: 'sales_floor', label: 'Sales Floor' },
@@ -271,6 +271,7 @@ function computeDeskCoordsForZone(
   else if (zone.id === 'ops_admin') cols = 6;
   else if (zone.id === 'rnd_data') cols = 3;
   else if (zone.id === 'cybersecurity') cols = 3;
+  else if (zone.id === 'executive') cols = 3;
   else if (zone.id === 'engineering') cols = 2;
   else cols = Math.min(2, Math.max(1, totalInZone));
 

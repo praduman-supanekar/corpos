@@ -50,6 +50,7 @@ const SLOT_TRIGGER_WINDOW_MINUTES = 60;
 export const ACADEMY_CURRICULUM: Readonly<Record<string, string>> = {
   'exec-ceo': '2026 autonomous AI agency CEO strategic operations delegation playbook',
   'exec-cso': '2026 B2B agency growth strategy positioning competitive moat',
+  'ops-chief-of-staff': '2026 multilingual executive chief of staff voice orchestration agency operations',
   'ops-coo': 'digital agency operations SLA delivery workflow automation 2026',
   'ops-continuity': 'Node.js SQLite backup disaster recovery business continuity best practices',
   'ops-telegram-router': 'Telegram bot UX inline keyboard workflow automation best practices 2026',

@@ -21,6 +21,7 @@ const ALLOWED_TELEGRAM_COMMANDS = new Set([
   '/kill',
   '/approve',
   '/discover',
+  '/ved',
 ]);
 
 const SAFE_REPO_SLUG_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -585,6 +586,14 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
       );
     }
 
+    const msgText = String(msg?.text || msg?.caption || '').trim();
+    const isVedText = /^\/ved(?:\b|@)/i.test(msgText);
+    const isVoiceNote = Boolean(msg?.voice || msg?.audio);
+    const isHeavyCommand =
+      isVoiceNote ||
+      /\b(discover|build|shodh|banav|website|clinics?|leads?)\b/i.test(msgText) ||
+      /(शोध|बनव|साईट|ढूंढ|वेबसाइट)/u.test(msgText);
+
     const rawUpdateId = update?.update_id;
     const eventId =
       rawUpdateId !== undefined && rawUpdateId !== null && String(rawUpdateId).trim() !== ''
@@ -597,7 +606,13 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
       {
         eventId,
         source: 'telegram',
-        eventType: cb ? 'telegram_callback' : 'telegram_message',
+        eventType: cb
+          ? 'telegram_callback'
+          : isVoiceNote
+            ? 'telegram_ved_voice'
+            : isVedText
+              ? 'telegram_ved_command'
+              : 'telegram_message',
         payload: update,
         status: 'PENDING',
         receivedAt,
@@ -617,6 +632,50 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
       );
     }
 
+    // Part 22: Instant <2s offline acknowledgement for /ved or CEO voice notes using latest D1 agency_snapshot
+    if (isVedText || isVoiceNote) {
+      let snapshot = null;
+      if (env.EDGE_DB && typeof env.EDGE_DB.prepare === 'function') {
+        try {
+          const row = await env.EDGE_DB.prepare(
+            `SELECT summary_json, updated_at FROM agency_snapshot WHERE snapshot_key = ?`,
+          )
+            .bind('latest')
+            .first();
+          if (row && row.summary_json) {
+            snapshot = {
+              ...JSON.parse(String(row.summary_json)),
+              updatedAt: row.updated_at,
+            };
+          }
+        } catch {
+          snapshot = null;
+        }
+      }
+
+      const snapLine = snapshot
+        ? `Latest synced snapshot (${snapshot.updatedAt || 'recent'}): ${snapshot.activeDeals ?? 0} active deals, ${snapshot.pendingApprovals ?? 0} pending approvals, ₹${snapshot.pipelineInr ?? 0} active pipeline.`
+        : 'Termux HQ is currently asleep; your command is safely queued for the next sync pulse.';
+      const queueNote = isHeavyCommand
+        ? 'Queued in Cloudflare D1 (PENDING) — Ved will execute this on the next Termux / Cloud Pulse drain and send you the full voice + text report.'
+        : 'Queued in Cloudflare D1 (PENDING) for live confirmation when Termux wakes.';
+
+      return jsonResponse(
+        {
+          ok: true,
+          buffered: true,
+          eventId,
+          status: 'PENDING',
+          queuedForDrain: true,
+          snapshotUsed: Boolean(snapshot),
+          method: 'sendMessage',
+          chat_id: ownerChatId,
+          text: `Ved (वेद · Edge 24/7): ${snapLine} ${queueNote}`,
+        },
+        200,
+      );
+    }
+
     return jsonResponse(
       {
         ok: true,
@@ -626,6 +685,39 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
       },
       200,
     );
+  }
+
+  // 5b. POST /edge/snapshot (Bearer-authenticated D1 agency_snapshot sync from Termux for offline Ved answers)
+  if (method === 'POST' && pathname === '/edge/snapshot') {
+    const auth = verifyEdgeBearerAuth(request, env);
+    if (!auth.ok) {
+      return jsonResponse({ ok: false, error: auth.error }, auth.status);
+    }
+    if (!env.EDGE_DB || typeof env.EDGE_DB.prepare !== 'function') {
+      return jsonResponse({ ok: false, error: 'EDGE_DB binding is unavailable.' }, 500);
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ ok: false, error: 'Invalid JSON payload.' }, 400);
+    }
+    const updatedAt = new Date().toISOString();
+    const safeSummary = {
+      activeDeals: Number(body?.activeDeals ?? 0),
+      pendingApprovals: Number(body?.pendingApprovals ?? 0),
+      activeAgents: Number(body?.activeAgents ?? 42),
+      pipelineInr: Number(body?.pipelineInr ?? 0),
+      collectedInr: Number(body?.collectedInr ?? 0),
+      summaryText: sanitizeInboundField(body?.summaryText || '', 300).text,
+    };
+    await env.EDGE_DB.prepare(
+      `INSERT OR REPLACE INTO agency_snapshot (snapshot_key, summary_json, updated_at)
+       VALUES (?, ?, ?)`,
+    )
+      .bind('latest', JSON.stringify(safeSummary), updatedAt)
+      .run();
+    return jsonResponse({ ok: true, updatedAt, snapshot: safeSummary }, 200);
   }
 
   // 6. GET /edge/drain (Bearer-authenticated drain of PENDING/QUEUED D1 events)

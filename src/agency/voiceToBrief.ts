@@ -26,6 +26,7 @@ export const ALLOWED_AUDIO_EXTENSIONS: Readonly<Record<string, string>> = Object
   '.m4a': 'audio/mp4',
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
+  '.webm': 'audio/webm',
 });
 
 const VOICE_INJECTION_PATTERNS: readonly RegExp[] = [
@@ -154,6 +155,7 @@ function resolveAudioFormat(
   if (mt.includes('mp4') || mt.includes('m4a')) return { filename: 'voice.m4a', mimeType: 'audio/mp4' };
   if (mt.includes('mpeg') || mt.includes('mp3')) return { filename: 'voice.mp3', mimeType: 'audio/mpeg' };
   if (mt.includes('wav')) return { filename: 'voice.wav', mimeType: 'audio/wav' };
+  if (mt.includes('webm')) return { filename: 'voice.webm', mimeType: 'audio/webm' };
   return null;
 }
 

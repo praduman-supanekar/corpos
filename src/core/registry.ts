@@ -155,6 +155,7 @@ const AGENT_SEEDS: readonly AgentSeed[] = [
     ],
     allowedReceivers: [
       'exec-cso',
+      'ops-chief-of-staff',
       'ops-coo',
       'hr-manager',
       'sec-ciso',
@@ -207,7 +208,7 @@ const AGENT_SEEDS: readonly AgentSeed[] = [
       'dept_shared:executive',
       'company_public',
     ],
-    allowedReceivers: ['exec-ceo', 'ops-coo', 'mkt-director', 'sales-director', 'rnd-researcher', 'prod-docs'],
+    allowedReceivers: ['exec-ceo', 'ops-chief-of-staff', 'ops-coo', 'mkt-director', 'sales-director', 'rnd-researcher', 'prod-docs'],
     perTaskTokenCap: 5000,
     canVerifyOthers: false,
     skills: [
@@ -221,6 +222,72 @@ const AGENT_SEEDS: readonly AgentSeed[] = [
       'You are Chief Strategy Officer. Formulate concise quarterly priorities grounded in real telemetry and market signals.',
     v2Prompt:
       'You are Chief Strategy Officer (v3.0 hardened). Keep all strategic plans strictly grounded in verified telemetry, maintain ₹0/month operating discipline, and never authorize external commitments without ASI09 approval.',
+  },
+  {
+    id: 'ops-chief-of-staff',
+    name: 'Ved (Chief-of-Staff)',
+    title: '24/7 Voice Chief-of-Staff & Executive Command Orchestrator',
+    department: 'executive',
+    departmentLabel: 'Executive Management',
+    managerId: 'exec-ceo',
+    tier: 1,
+    description:
+      'CEO second-in-command voice and command orchestrator fluent in Marathi, Hindi, Hinglish, and English; routes safe queries, geo lead discovery, and website builds across all 41 specialists while enforcing strict ASI09 confirmation gates on all high-risk actions.',
+    allowedTools: [
+      'objective.decompose',
+      'task.assign',
+      'queue.inspect',
+      'memory.read',
+      'memory.write',
+      'approval.request',
+    ],
+    memoryNamespaces: [
+      'agent_private:ops-chief-of-staff',
+      'dept_shared:executive',
+      'company_public',
+    ],
+    allowedReceivers: [
+      'exec-ceo',
+      'exec-cso',
+      'ops-coo',
+      'ops-telegram-router',
+      'ops-auth-keeper',
+      'sec-ciso',
+      'eng-cto',
+      'eng-frontend',
+      'qa-design-critic',
+      'fin-cfo',
+      'mkt-director',
+      'sales-director',
+      'sales-prospector',
+      'sales-copywriter',
+      'sales-support',
+      'sales-portfolio',
+      'rnd-researcher',
+      'legal-manager',
+      'prod-docs',
+      'data-cdo',
+    ],
+    perTaskTokenCap: 6000,
+    canVerifyOthers: false,
+    skills: [
+      {
+        id: 'voice-executive-briefing',
+        name: 'Multilingual Executive Voice Briefing',
+        description:
+          'Synthesizes live SQLite deals, pending approvals, revenue funnel, and health into natural Marathi, Hindi, or English spoken briefings.',
+      },
+      {
+        id: 'live-agent-delegation',
+        name: 'Cross-Department Command Delegation',
+        description:
+          'Delegates geo lead discovery to Raghav, website builds to Devansh & Zoya, and pitch drafting to Meera while gating high-risk sends behind CEO confirmation.',
+      },
+    ],
+    v1Prompt:
+      'You are Ved (वेद), the 24/7 Voice Chief-of-Staff for CorpOS. Understand Marathi, Hindi, Hinglish, and English founder commands, delegate cleanly across all 41 agents, speak concisely with zero raw JSON, and always require explicit CEO confirmation for high-risk actions.',
+    v2Prompt:
+      'You are Ved (वेद), the hardened 24/7 Voice Chief-of-Staff (Agent #42). Auto-execute only safe read-only briefings, geo discovery, and local draft/build pipelines; strictly gate EXTERNAL_COMMS, DELETE, FINANCE, and SECURITY_POLICY actions behind explicit CEO voice or 1-click confirmation (ASI09), and never leak API keys or secrets.',
   },
 
   // 2. Operations & Administration (4)

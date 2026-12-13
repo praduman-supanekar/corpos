@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * CorpOS v4.6.0 Termux ARM64 & Node.js 24 CLI (12 Departments, 41 Agents, L0–L5 Policy Engine).
+ * CorpOS v4.25.0 Termux ARM64 & Node.js 24 CLI (12 Departments, 42 Agents, L0–L5 Policy Engine).
  * Commands:
  *   corpos init
+ *   corpos ved "<command>" | --status
  *   corpos status
  *   corpos auth health
  *   corpos edge drain
@@ -95,6 +96,8 @@ import {
   listSampleProjects,
   processClientReply,
 } from './src/business/agencyPipeline.ts';
+import { handleVedCommand } from './src/agency/vedAgent.ts';
+import { resolveVedVoiceName, VED_DEFAULT_VOICES } from './src/agency/vedVoice.ts';
 import {
   createInvoiceDraft,
   runAgencyWorkflow,
@@ -197,7 +200,8 @@ function resolveDbPath(override, env = process.env) {
 }
 
 function printHelp() {
-  console.log(`CorpOS v4.7.0 CLI (Termux ARM64 / Node.js 24 LTS — 12 Departments, 41 Agents, L0–L5 Policy Engine)
+  console.log(`CorpOS v4.25.0 CLI (Termux ARM64 / Node.js 24 LTS — 12 Departments, 42 Agents, L0–L5 Policy Engine)
+  ved "<command>" | --status         Speak to Ved (Agent #42 Chief-of-Staff) in Marathi, Hindi, or English
 Usage:
   node cli.mjs init
   node cli.mjs status
@@ -1976,14 +1980,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             `Training Academy rotation skipped (${res.reason ?? 'UNKNOWN'}).`,
           );
         }
+        const rosterTotal = Math.max(1, orchestrator.getState().agents.length - 3);
         if (res.cycleResult?.proposal) {
           const p = res.cycleResult.proposal;
           console.log(
-            `Proposal: ${p.id} | Agent: ${res.trainedAgentId} | Eval Score: ${p.evalScore}/100 | Status: ${p.status} | Telegram Sent: ${res.cycleResult.telegramSent} | Next Cursor: ${res.nextCursorIndex}/38 (Cycle #${res.cycleNumber})`,
+            `Proposal: ${p.id} | Agent: ${res.trainedAgentId} | Eval Score: ${p.evalScore}/100 | Status: ${p.status} | Telegram Sent: ${res.cycleResult.telegramSent} | Next Cursor: ${res.nextCursorIndex}/${rosterTotal} (Cycle #${res.cycleNumber})`,
           );
         } else {
           console.log(
-            `Rotation Status: ran=${res.ran} reason=${res.reason ?? 'NONE'} | Cursor: ${res.nextCursorIndex}/38 (Cycle #${res.cycleNumber})`,
+            `Rotation Status: ran=${res.ran} reason=${res.reason ?? 'NONE'} | Cursor: ${res.nextCursorIndex}/${rosterTotal} (Cycle #${res.cycleNumber})`,
           );
         }
         if (!res.ran || !res.ok) {
@@ -2106,6 +2111,47 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         return;
       }
       console.log(formatPricingRateCard());
+      return;
+    }
+
+    if (cmd === 'ved') {
+      const wantsStatus =
+        positionalArgs.length === 0 ||
+        positionalArgs.includes('--status') ||
+        positionalArgs[0] === 'status';
+      const transcript = wantsStatus
+        ? 'status'
+        : positionalArgs.filter((a) => !a.startsWith('--')).join(' ').trim();
+      const { value: langFlag } = extractFlagValue(positionalArgs, '--lang');
+      const { value: sessionFlag } = extractFlagValue(positionalArgs, '--session');
+
+      const res = await handleVedCommand({
+        orchestrator,
+        transcript: transcript || 'status',
+        channel: 'cli',
+        sessionId: sessionFlag || 'cli-ceo',
+        language: langFlag || 'auto',
+      });
+      const voiceName = resolveVedVoiceName(res.spokenLanguage);
+      console.log(`=== Ved (वेद — Agent #42 Chief-of-Staff) ===`);
+      console.log(
+        `Status:      ONLINE | Agents: ${orchestrator.getState().agents.length} | Language: ${res.spokenLanguage} | Voice: ${voiceName}`,
+      );
+      console.log(
+        `Delegated:   ${res.delegatedAgentName} (${res.delegatedAgentId}) | Intent: ${res.intent}`,
+      );
+      console.log(`Reply:       ${res.replyText}`);
+      if (res.requiresConfirmation && res.approvalId) {
+        console.log(
+          `ASI09 Gate:  CONFIRMATION REQUIRED (approvalId=${res.approvalId})`,
+        );
+        console.log(`Prompt:      ${res.prompt}`);
+      }
+      if (wantsStatus) {
+        console.log(
+          `Voices:      mr-IN=${VED_DEFAULT_VOICES['mr-IN']}, hi-IN=${VED_DEFAULT_VOICES['hi-IN']}, en-IN=${VED_DEFAULT_VOICES['en-IN']}`,
+        );
+      }
       return;
     }
 
@@ -3298,7 +3344,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         process.once('SIGINT', onSignal);
         process.once('SIGTERM', onSignal);
         console.log(
-          '=== CorpOS v4.7.0 Unified Zero-Bash Agency Runner (41 Specialists) ===',
+          '=== CorpOS v4.25.0 Unified Zero-Bash Agency Runner (42 Specialists) ===',
         );
         console.log(
           'Running Edge D1 Drain + Vikrant Telegram Long-Poll + 5-min Gmail/Follow-Up/Self-Heal Maintenance. Press Ctrl+C to stop.',

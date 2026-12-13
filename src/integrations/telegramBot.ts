@@ -17,6 +17,16 @@ import {
   downloadTelegramVoiceFile,
   processClientVoiceToBrief,
 } from '../agency/voiceToBrief.ts';
+import {
+  confirmVedAction,
+  handleVedCommand,
+  redactVedSecrets,
+} from '../agency/vedAgent.ts';
+import {
+  synthesizeVedSpeech,
+  transcribeVedAudio,
+  type VedWebSocketFactory,
+} from '../agency/vedVoice.ts';
 import { syncGmailReplies } from '../agency/gmailSync.ts';
 import {
   buildBuildApprovalKeyboard,
@@ -227,6 +237,17 @@ export interface TelegramRuntimeOptions {
   env?: Record<string, string | undefined>;
   replyMarkup?: TelegramInlineKeyboardMarkup;
   now?: Date;
+  vedOptions?: {
+    wsFactory?: VedWebSocketFactory;
+    ttsSynthesizer?: (input: {
+      text: string;
+      language: 'mr-IN' | 'hi-IN' | 'en-IN';
+      voice: string;
+      ssml: string;
+    }) => Promise<{ audioBytes: Uint8Array; audioMime?: string } | null>;
+    leadDiscoveryImpl?: (input: { niche: string; city: string; limit?: number }) => Promise<any>;
+    websiteBuilderImpl?: (input: { businessName: string; niche?: string; city?: string }) => Promise<any>;
+  };
 }
 
 export interface TelegramCommandOutcome {
@@ -234,6 +255,10 @@ export interface TelegramCommandOutcome {
   command: string;
   replyText: string;
   sentToTelegram: boolean;
+  voiceSent?: boolean;
+  delegatedAgentId?: string;
+  requiresConfirmation?: boolean;
+  approvalId?: string | null;
   securityDenied: boolean;
   updateId: number;
   callbackData?: string;
@@ -303,6 +328,60 @@ async function telegramApiCall<T = unknown>(
     result: parsed.result,
     description: parsed.description ?? (res.ok ? undefined : `HTTP ${res.status}`),
   };
+}
+
+export function buildVedConfirmationKeyboard(
+  approvalId: string,
+): TelegramInlineKeyboardMarkup {
+  return {
+    inline_keyboard: [
+      [
+        { text: '✅ Confirm', callback_data: `ved_confirm:${approvalId}` },
+        { text: '❌ Cancel', callback_data: `ved_cancel:${approvalId}` },
+      ],
+    ],
+  };
+}
+
+/**
+ * Sends a synthesized Neural TTS voice note via Telegram `sendVoice` multipart upload
+ * (pure Node.js built-ins FormData + Blob, zero token leakage).
+ */
+export async function sendTelegramVoiceNote(
+  botToken: string,
+  chatId: string,
+  audioBytes: Uint8Array,
+  caption: string | undefined,
+  replyMarkup: TelegramInlineKeyboardMarkup | undefined,
+  fetchImpl: typeof fetch,
+): Promise<{ ok: boolean; status: number }> {
+  const form = new FormData();
+  form.append('chat_id', String(chatId));
+  const safeCopy = new Uint8Array(audioBytes.byteLength);
+  safeCopy.set(audioBytes);
+  form.append(
+    'voice',
+    new Blob([safeCopy], { type: 'audio/mpeg' }),
+    'ved-reply.mp3',
+  );
+  if (caption) {
+    form.append('caption', caption.slice(0, 950));
+  }
+  if (replyMarkup) {
+    form.append('reply_markup', JSON.stringify(replyMarkup));
+  }
+  const url = `https://api.telegram.org/bot${botToken}/sendVoice`;
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    body: form,
+  });
+  let parsed: { ok?: boolean } = {};
+  try {
+    parsed = (await res.json()) as { ok?: boolean };
+  } catch {
+    parsed = {};
+  }
+  return { ok: res.ok && Boolean(parsed.ok ?? res.ok), status: res.status };
 }
 
 /**
@@ -569,6 +648,70 @@ export async function handleTelegramUpdate(
         dealId: existingCb.dealId,
         replyText: 'Already processed',
         sentToTelegram: false,
+        securityDenied: false,
+        updateId: update.update_id,
+      };
+    }
+
+    // Part 22: Ved ASI09 1-Click Inline Confirm / Cancel callbacks
+    if (
+      callbackData.startsWith('ved_confirm:') ||
+      callbackData.startsWith('ved_cancel:')
+    ) {
+      const isConfirm = callbackData.startsWith('ved_confirm:');
+      const approvalId = callbackData.slice(callbackData.indexOf(':') + 1).trim();
+      const decision = isConfirm ? 'CONFIRM' : 'CANCEL';
+      if (typeof orchestrator.storage.recordTelegramCallback === 'function') {
+        await orchestrator.storage.recordTelegramCallback({
+          callbackQueryId: cb.id,
+          dealId: approvalId,
+          action: decision,
+          status: 'COMPLETED',
+          processedAt: nowIso(),
+        });
+      }
+      const confirmRes = await confirmVedAction({
+        orchestrator,
+        approvalId,
+        decision,
+        sessionId: 'telegram-ceo',
+        env: options.env,
+      });
+      let sent = false;
+      if (botToken) {
+        try {
+          await telegramApiCall(
+            botToken,
+            'answerCallbackQuery',
+            {
+              callback_query_id: cb.id,
+              text: isConfirm ? 'Confirmed!' : 'Cancelled',
+            },
+            fetchImpl,
+          );
+          const msgRes = await telegramApiCall(
+            botToken,
+            'sendMessage',
+            {
+              chat_id: ownerChatId,
+              text: `Ved (वेद): ${confirmRes.replyText}`,
+              disable_web_page_preview: true,
+            },
+            fetchImpl,
+          );
+          sent = msgRes.ok;
+        } catch {
+          sent = false;
+        }
+      }
+      return {
+        accepted: confirmRes.ok,
+        command: callbackData,
+        callbackData,
+        delegatedAgentId: confirmRes.delegatedAgentId,
+        approvalId,
+        replyText: confirmRes.replyText,
+        sentToTelegram: sent,
         securityDenied: false,
         updateId: update.update_id,
       };
@@ -1435,11 +1578,145 @@ export async function handleTelegramUpdate(
     };
   }
 
-  // Part 20 (§3): Marathi / Hindi / English Voice-to-Website via Groq Whisper -> Priya Brief
+  // Part 20 (§3) & Part 22: Telegram Voice Notes
+  // - Voice notes captioned with a deal_... ID or /brief route to Priya's Voice-to-Brief pipeline.
+  // - All other CEO voice notes (or captioned /ved) route to Agent #42 Ved (Chief-of-Staff) with Neural TTS sendVoice + text!
   const voiceMedia = message?.voice ?? message?.audio;
   if (voiceMedia && voiceMedia.file_id) {
     const caption = String(message?.caption ?? '').trim();
     const captionDealMatch = caption.match(/\b(deal[_-][a-z0-9_-]+)\b/i);
+    const isClientBriefVoice = Boolean(captionDealMatch) || /^\/?brief\b/i.test(caption);
+
+    if (!isClientBriefVoice) {
+      const resolvedEnv =
+        options.env ?? (typeof process !== 'undefined' ? process.env : {});
+      let vedTranscript = caption.replace(/^\/ved\s*/i, '').trim();
+      if (botToken) {
+        const dl = await downloadTelegramVoiceFile({
+          botToken,
+          fileId: voiceMedia.file_id,
+          fetchImpl,
+        });
+        if (dl.ok && dl.audioBytes) {
+          const stt = await transcribeVedAudio({
+            audioBytes: dl.audioBytes,
+            filename: dl.filename || 'voice.ogg',
+            mimeType: voiceMedia.mime_type || 'audio/ogg',
+            env: resolvedEnv,
+            fetchImpl,
+          });
+          if (stt.ok && stt.transcript) {
+            vedTranscript = stt.transcript;
+          }
+        }
+      }
+
+      if (!vedTranscript) {
+        const errReply =
+          'Ved could not transcribe that voice note. Ensure CORPOS_GROQ_KEY is configured or send /ved <command>.';
+        let sentErr = false;
+        if (botToken) {
+          try {
+            const s = await telegramApiCall(
+              botToken,
+              'sendMessage',
+              { chat_id: ownerChatId, text: errReply, disable_web_page_preview: true },
+              fetchImpl,
+            );
+            sentErr = s.ok;
+          } catch {
+            sentErr = false;
+          }
+        }
+        return {
+          accepted: false,
+          command: 'ved_voice',
+          replyText: errReply,
+          sentToTelegram: sentErr,
+          voiceSent: false,
+          securityDenied: false,
+          updateId: update.update_id,
+        };
+      }
+
+      const vedRes = await handleVedCommand({
+        orchestrator,
+        transcript: vedTranscript,
+        channel: 'telegram',
+        sessionId: 'telegram-ceo',
+        env: resolvedEnv,
+        fetchImpl,
+        now: options.now,
+        leadDiscoveryImpl: options.vedOptions?.leadDiscoveryImpl,
+        websiteBuilderImpl: options.vedOptions?.websiteBuilderImpl,
+      });
+
+      const ttsRes = await synthesizeVedSpeech({
+        text: vedRes.replyText,
+        language: vedRes.spokenLanguage,
+        env: resolvedEnv,
+        wsFactory: options.vedOptions?.wsFactory,
+        ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
+      });
+
+      const vedMarkup =
+        vedRes.requiresConfirmation && vedRes.approvalId
+          ? buildVedConfirmationKeyboard(vedRes.approvalId)
+          : undefined;
+      const safeText = redactVedSecrets(
+        `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
+        resolvedEnv,
+      );
+
+      let voiceSent = false;
+      let textSent = false;
+      if (botToken) {
+        if (ttsRes.ok && ttsRes.audioBytes) {
+          try {
+            const vRes = await sendTelegramVoiceNote(
+              botToken,
+              ownerChatId,
+              ttsRes.audioBytes,
+              safeText.slice(0, 220),
+              undefined,
+              fetchImpl,
+            );
+            voiceSent = vRes.ok;
+          } catch {
+            voiceSent = false;
+          }
+        }
+        try {
+          const msgPayload: Record<string, unknown> = {
+            chat_id: ownerChatId,
+            text: safeText,
+            disable_web_page_preview: true,
+          };
+          if (vedMarkup) {
+            msgPayload.reply_markup = vedMarkup;
+          }
+          const mRes = await telegramApiCall(botToken, 'sendMessage', msgPayload, fetchImpl);
+          textSent = mRes.ok;
+        } catch {
+          textSent = false;
+        }
+      }
+
+      return {
+        accepted: true,
+        command: 'ved_voice',
+        delegatedAgentId: vedRes.delegatedAgentId,
+        requiresConfirmation: vedRes.requiresConfirmation,
+        approvalId: vedRes.approvalId,
+        replyText: safeText,
+        replyMarkup: vedMarkup,
+        sentToTelegram: textSent || voiceSent,
+        voiceSent,
+        securityDenied: false,
+        updateId: update.update_id,
+      };
+    }
+
     const allDeals = orchestrator.getState().agencyDeals;
     const targetDeal = captionDealMatch
       ? allDeals.find((d) => d.dealId.toLowerCase() === captionDealMatch[1].toLowerCase())
@@ -1904,6 +2181,84 @@ export async function handleTelegramUpdate(
     } else {
       replyText = `🟢 Available Mode ON (${saved.dateIst}, mode=FORCE_FREE). No queued quiet-hours alerts pending.`;
     }
+  } else if (cmd === '/ved') {
+    const resolvedEnv =
+      options.env ?? (typeof process !== 'undefined' ? process.env : {});
+    const vedQuery = parts.slice(1).join(' ').trim() || 'status';
+    const vedRes = await handleVedCommand({
+      orchestrator,
+      transcript: vedQuery,
+      channel: 'telegram',
+      sessionId: 'telegram-ceo',
+      env: resolvedEnv,
+      fetchImpl,
+      now: options.now,
+      leadDiscoveryImpl: options.vedOptions?.leadDiscoveryImpl,
+      websiteBuilderImpl: options.vedOptions?.websiteBuilderImpl,
+    });
+    const ttsRes = await synthesizeVedSpeech({
+      text: vedRes.replyText,
+      language: vedRes.spokenLanguage,
+      env: resolvedEnv,
+      wsFactory: options.vedOptions?.wsFactory,
+      ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
+    });
+    const safeReply = redactVedSecrets(
+      `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
+      resolvedEnv,
+    );
+    const vedMarkup =
+      vedRes.requiresConfirmation && vedRes.approvalId
+        ? buildVedConfirmationKeyboard(vedRes.approvalId)
+        : undefined;
+
+    let voiceSent = false;
+    let textSent = false;
+    if (botToken) {
+      if (ttsRes.ok && ttsRes.audioBytes) {
+        try {
+          const vRes = await sendTelegramVoiceNote(
+            botToken,
+            ownerChatId,
+            ttsRes.audioBytes,
+            safeReply.slice(0, 220),
+            undefined,
+            fetchImpl,
+          );
+          voiceSent = vRes.ok;
+        } catch {
+          voiceSent = false;
+        }
+      }
+      try {
+        const msgPayload: Record<string, unknown> = {
+          chat_id: ownerChatId,
+          text: safeReply,
+          disable_web_page_preview: true,
+        };
+        if (vedMarkup) {
+          msgPayload.reply_markup = vedMarkup;
+        }
+        const mRes = await telegramApiCall(botToken, 'sendMessage', msgPayload, fetchImpl);
+        textSent = mRes.ok;
+      } catch {
+        textSent = false;
+      }
+    }
+
+    return {
+      accepted: true,
+      command: '/ved',
+      delegatedAgentId: vedRes.delegatedAgentId,
+      requiresConfirmation: vedRes.requiresConfirmation,
+      approvalId: vedRes.approvalId,
+      replyText: safeReply,
+      replyMarkup: vedMarkup,
+      sentToTelegram: textSent || voiceSent,
+      voiceSent,
+      securityDenied: false,
+      updateId: update.update_id,
+    };
   } else if (cmd === '/resume') {
     await orchestrator.resumeFromKillSwitch(
       'Owner resumed operations via Telegram /resume',
@@ -1911,7 +2266,7 @@ export async function handleTelegramUpdate(
     replyText = 'Emergency Kill Switch disengaged. Autonomous operations resumed.';
   } else {
     replyText =
-      'Supported commands: /status, /health, /heal, /stats, /pricing, /outreach <id>, /deals, /sync, /brief <deal_id>, /schedule, /busy, /free, /academy, /train <agent_id> <topic>, /approvals, /approve <id>, /reject <id>, /tick, /kill, /resume';
+      'Supported commands: /ved <command>, /status, /health, /heal, /stats, /pricing, /outreach <id>, /deals, /sync, /brief <deal_id>, /schedule, /busy, /free, /academy, /train <agent_id> <topic>, /approvals, /approve <id>, /reject <id>, /tick, /kill, /resume';
   }
 
   await orchestrator.appendAudit({

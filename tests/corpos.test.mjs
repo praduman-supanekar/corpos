@@ -1,5 +1,5 @@
 /**
- * CorpOS v4.20.0 Automated Security & Architecture Test Suite (161 Tests)
+ * CorpOS v4.22.0 Automated Security & Architecture Test Suite (183 Tests)
  * Runner: `node --test tests/corpos.test.mjs`
  */
 
@@ -60,6 +60,7 @@ for (const envKey of [
   'CORPOS_PIXABAY_KEY',
   'CORPOS_SERPER_KEY',
   'CORPOS_FOURSQUARE_KEY',
+  'CORPOS_VED_VOICE',
 ]) {
   delete process.env[envKey];
 }
@@ -108,6 +109,19 @@ import {
   verifyAuditChain,
   verifyResourceToken,
 } from '../src/core/security.ts';
+import {
+  clearVedSession,
+  confirmVedAction,
+  getVedSessionSnapshot,
+  handleVedCommand,
+} from '../src/agency/vedAgent.ts';
+import {
+  buildEdgeTtsSsml,
+  detectVedSpokenLanguage,
+  resolveVedVoiceName,
+  synthesizeVedSpeech,
+  VED_DEFAULT_VOICES,
+} from '../src/agency/vedVoice.ts';
 import {
   buildNightlyScheduleTelegramCard,
   enqueueOrDispatchOwnerAlert,
@@ -501,7 +515,7 @@ test('1. node:sqlite STRICT schema, WAL mode, foreign keys, and FTS5 sync trigge
     assert.equal(pragmas.journal_mode.toLowerCase(), 'wal');
     assert.equal(pragmas.foreign_keys, 1);
     assert.equal(pragmas.busy_timeout, 5000);
-    assert.equal(state.agents.length, 41);
+    assert.equal(state.agents.length, 42);
     assert.equal(state.mcpTools.length, 45);
     assert.equal(state.scheduledJobs.length, 5);
 
@@ -1052,7 +1066,7 @@ test('15. Full 12-Department, 32-Agent Organization with signed manifests & A2A 
   try {
     const state = await storage.init();
     assert.equal(CORE_DEPARTMENTS.length, 12);
-    assert.equal(state.agents.length, 41);
+    assert.equal(state.agents.length, 42);
 
     const expectedV3Ids = [
       'exec-cso',
@@ -1346,7 +1360,7 @@ test('19. Termux Local Control Server (127.0.0.1): Bearer auth, CORS allowlist, 
       'https://praduman-supanekar.github.io',
     );
     const overview = await ghOrigin.json();
-    assert.equal(overview.state.agents.length, 41);
+    assert.equal(overview.state.agents.length, 42);
     assert.equal(overview.departments.length, 12);
 
     // 4. Open SSE stream and verify live state_updated event on mutation
@@ -1464,7 +1478,7 @@ test('21. CLI v3.0.0 approvals, approve, reject, and scan licenses commands work
   try {
     const initRes = runCli(['init']);
     assert.equal(initRes.status, 0, initRes.stderr);
-    assert.match(initRes.stdout, /12 departments, 41 agents, 45 signed MCP tools/);
+    assert.match(initRes.stdout, /12 departments, 42 agents, 45 signed MCP tools/);
 
     const objRes = runCli(['objective', 'Audit PocketPDF Security & Prepare Release']);
     assert.equal(objRes.status, 0, objRes.stderr);
@@ -1545,14 +1559,14 @@ test('22. Idempotent v1.0.0 -> v3.0.0 SQLite DB migration upgrades 10-agent DB t
     // Reopen and run init() twice to verify migration + idempotency
     storage = new SqliteStorageAdapter(dbPath);
     const migratedState = await storage.init();
-    assert.equal(migratedState.agents.length, 41);
+    assert.equal(migratedState.agents.length, 42);
     assert.equal(migratedState.mcpTools.length, 45);
     assert.equal(migratedState.scheduledJobs.length, 5);
     assert.equal(migratedState.tasks.length, preTasksCount);
     assert.equal(migratedState.auditLog.length, preAuditCount);
 
     const secondInitState = await storage.init();
-    assert.equal(secondInitState.agents.length, 41);
+    assert.equal(secondInitState.agents.length, 42);
     assert.equal(secondInitState.mcpTools.length, 45);
     assert.equal(secondInitState.tasks.length, preTasksCount);
 
@@ -1958,7 +1972,7 @@ test('26. Idempotent v2.0.0 -> v3.0.0 SQLite migration upgrades 16-agent DB to 2
     // Reopen and migrate
     storage = new SqliteStorageAdapter(dbPath);
     const upgraded = await storage.init();
-    assert.equal(upgraded.agents.length, 41);
+    assert.equal(upgraded.agents.length, 42);
     assert.equal(upgraded.mcpTools.length, 45);
     assert.equal(upgraded.scheduledJobs.length, 5);
     assert.equal(upgraded.tasks.length, preTasksCount);
@@ -2290,7 +2304,7 @@ test('32. Idempotent v3.0.0 -> v4.0.0 SQLite migration preserves all rows, widen
     const preAgents = storage.getState().agents.length;
     const preTasks = storage.getState().tasks.length;
     const preAudit = storage.getState().auditLog.length;
-    assert.equal(preAgents, 41);
+    assert.equal(preAgents, 42);
 
     // Simulate a legacy v3.0.0 SQLite schema:
     // - Drop Stage 4A tables
@@ -2649,7 +2663,7 @@ test('36. Telegram Owner Bot rejects foreign chat_id and executes Owner /status,
     );
     assert.equal(statusRes.accepted, true);
     assert.match(statusRes.replyText, /CorpOS Status \(CorpOS Autonomous HQ\)/);
-    assert.match(statusRes.replyText, /Agents: 41\/41 ACTIVE/);
+    assert.match(statusRes.replyText, /Agents: 42\/42 ACTIVE/);
     assert.equal(sentPayloads.length, 1);
 
     // 3. Owner /approvals lists pending ticket
@@ -4463,7 +4477,7 @@ test('52. Idempotent v4.0.0-stage4c SQLite migration preserves existing data, en
     storage = new SqliteStorageAdapter(dbPath);
     await storage.init();
     assert.equal(storage.getState().tasks.length, beforeTasksCount);
-    assert.equal(storage.getState().agents.length, 41);
+    assert.equal(storage.getState().agents.length, 42);
 
     const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
     assert.equal(chain.valid, true);
@@ -4970,7 +4984,7 @@ test('58. Full Disaster Recovery E2E: AES-256-GCM encrypted VACUUM INTO backup -
     // 4. Reopen restored DB and verify 100% state + intact SHA-256 audit chain
     storage = new SqliteStorageAdapter(dbPath);
     const restored = await storage.init();
-    assert.equal(restored.agents.length, 41);
+    assert.equal(restored.agents.length, 42);
     assert.equal(restored.tasks.length, expectedTasks);
     assert.equal(restored.invoices.length, expectedInvoices);
     assert.equal(restored.invoices[0].invoiceId, agencyRes.invoice.invoiceId);
@@ -5185,7 +5199,7 @@ test('60. Idempotent v4.0.0-stage4c -> v4.0.0 SQLite migration adds crm_leads co
     // Reopen and run v4.1.0 migration
     storage = new SqliteStorageAdapter(dbPath);
     const migrated = await storage.init();
-    assert.equal(migrated.agents.length, 41);
+    assert.equal(migrated.agents.length, 42);
     assert.equal(migrated.tasks.length, beforeTasks);
     assert.equal(migrated.crmLeads.length, beforeLeads);
     assert.equal(migrated.auditLog.length, beforeAudit);
@@ -5267,9 +5281,9 @@ test('61. 32 unique-named agents migration upgrades legacy 29-agent DB cleanly w
     const beforeTasks = storage.getState().tasks.length;
     const beforeAudit = storage.getState().auditLog.length;
 
-    // Simulate a legacy v4.0.0 29-agent DB with old generic names & without the 12 new specialists
+    // Simulate a legacy v4.0.0 29-agent DB with old generic names & without the 13 newer specialists
     storage.db.exec(`
-      DELETE FROM agents WHERE id IN ('sales-copywriter', 'sales-followup', 'sales-portfolio', 'sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator');
+      DELETE FROM agents WHERE id IN ('sales-copywriter', 'sales-followup', 'sales-portfolio', 'sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator', 'ops-chief-of-staff');
       UPDATE agents SET name = 'Nexus CEO' WHERE id = 'exec-ceo';
       UPDATE agents SET name = 'Sales & CRM Director' WHERE id = 'sales-director';
     `);
@@ -5277,16 +5291,16 @@ test('61. 32 unique-named agents migration upgrades legacy 29-agent DB cleanly w
     assert.equal(legacyCount, 29);
     storage.close();
 
-    // Reopen -> idempotent migration upgrades to 41 unique human-named agents
+    // Reopen -> idempotent migration upgrades to 42 unique human-named agents
     storage = new SqliteStorageAdapter(dbPath);
     const upgraded = await storage.init();
-    assert.equal(upgraded.agents.length, 41);
+    assert.equal(upgraded.agents.length, 42);
     assert.equal(upgraded.tasks.length, beforeTasks);
     assert.equal(upgraded.auditLog.length, beforeAudit);
 
-    // Every single one of the 41 agents must have a unique, non-empty name
+    // Every single one of the 42 agents must have a unique, non-empty name
     const uniqueNames = new Set(upgraded.agents.map((a) => a.name));
-    assert.equal(uniqueNames.size, 41);
+    assert.equal(uniqueNames.size, 42);
 
     const byId = new Map(upgraded.agents.map((a) => [a.id, a]));
     assert.equal(byId.get('exec-ceo')?.name, 'Aarav (CEO)');
@@ -5938,7 +5952,7 @@ test('68. Idempotent SQLite STRICT migration for sample_projects and agency_deal
     storage.close();
     storage = new SqliteStorageAdapter(dbPath);
     const second = await storage.init();
-    assert.equal(second.agents.length, 41);
+    assert.equal(second.agents.length, 42);
     assert.ok(second.sampleProjects.length >= 3);
     const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
     assert.equal(chain.valid, true);
@@ -5957,11 +5971,11 @@ test('69. Virtual Office maps all 41 unique-named agents across 6 zones and deri
     });
     const orch = new CorpOSOrchestrator(storage, gateway);
 
-    // Verify 6 architectural zones map all 41 agents with zero duplicates or omissions
+    // Verify 6 architectural zones map all 42 agents with zero duplicates or omissions
     assert.equal(OFFICE_ZONES.length, 6);
     const mappedIds = OFFICE_ZONES.flatMap((z) => [...z.agentIds]);
-    assert.equal(mappedIds.length, 41);
-    assert.equal(new Set(mappedIds).size, 41);
+    assert.equal(mappedIds.length, 42);
+    assert.equal(new Set(mappedIds).size, 42);
 
     // Pause one agent, quarantine another, and create a real pending agency deal gate
     await orch.setAgentStatus('mkt-seo', 'PAUSED');
@@ -5976,7 +5990,7 @@ test('69. Virtual Office maps all 41 unique-named agents across 6 zones and deri
     assert.equal(discovered.ok, true);
 
     const presences = buildVirtualOfficePresences(storage.getState());
-    assert.equal(presences.length, 41);
+    assert.equal(presences.length, 42);
 
     const kunal = presences.find((p) => p.agent.id === 'mkt-seo');
     const arjun = presences.find((p) => p.agent.id === 'sec-appsec');
@@ -5992,7 +6006,7 @@ test('69. Virtual Office maps all 41 unique-named agents across 6 zones and deri
     assert.equal(aarav?.visualState, 'IDLE');
 
     // Filter helpers return exact real subsets
-    assert.equal(filterOfficeAgents(presences, 'all').length, 41);
+    assert.equal(filterOfficeAgents(presences, 'all').length, 42);
     assert.equal(filterOfficeAgents(presences, 'sales_floor').length, 10);
     assert.equal(filterOfficeAgents(presences, 'engineering_lab').length, 6);
     assert.ok(
@@ -6090,21 +6104,21 @@ test('71. Idempotent 32 -> 34 agent SQLite migration adds Raghav (sales-prospect
     const preInvoices = storage.getState().invoices.length;
     const preAudits = storage.getState().auditLog.length;
 
-    // Simulate legacy 32-agent DB by deleting the 9 newer specialists + company_brain rows
+    // Simulate legacy 32-agent DB by deleting the 10 newer specialists + company_brain rows
     storage.db.exec(`
-      DELETE FROM agent_prompt_versions WHERE agent_id IN ('sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator');
-      DELETE FROM agents WHERE id IN ('sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator');
+      DELETE FROM agent_prompt_versions WHERE agent_id IN ('sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator', 'ops-chief-of-staff');
+      DELETE FROM agents WHERE id IN ('sales-prospector', 'sales-auditor', 'ops-telegram-router', 'eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator', 'ops-chief-of-staff');
       DELETE FROM company_brain;
     `);
     const countBefore = storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c;
     assert.equal(countBefore, 32);
     storage.close();
 
-    // Re-open -> idempotent 32 -> 41 migration runs automatically
+    // Re-open -> idempotent 32 -> 42 migration runs automatically
     storage = new SqliteStorageAdapter(dbPath);
     const upgraded = await storage.init();
-    assert.equal(upgraded.agents.length, 41);
-    assert.equal(new Set(upgraded.agents.map((a) => a.name)).size, 41);
+    assert.equal(upgraded.agents.length, 42);
+    assert.equal(new Set(upgraded.agents.map((a) => a.name)).size, 42);
     assert.equal(upgraded.tasks.length, preTasks);
     assert.equal(upgraded.agencyDeals.length, preDeals);
     assert.equal(upgraded.invoices.length, preInvoices);
@@ -6741,7 +6755,7 @@ test('77. 3D Virtual Office spatial layout maps all 38 agents across 6 zones wit
     assert.equal(OFFICE_ZONES_3D.length, 6);
     const layout = buildDesk3DLayout();
     const poseList = Object.values(layout);
-    assert.equal(poseList.length, 41, 'All 41 agents must have 3D desk coordinates');
+    assert.equal(poseList.length, 42, 'All 42 agents must have 3D desk coordinates');
     assert.ok(layout['sales-prospector'], 'Raghav (sales-prospector) must have a 3D desk');
     assert.ok(layout['sales-auditor'], 'Kavya (sales-auditor) must have a 3D desk');
     assert.ok(layout['ops-telegram-router'], 'Vikrant (ops-telegram-router) must have a 3D desk');
@@ -7577,7 +7591,7 @@ test('81. Agent #35 Vikrant (ops-telegram-router), upgraded Priya (sales-support
 
   try {
     const initial = storage.getState();
-    assert.equal(initial.agents.length, 41);
+    assert.equal(initial.agents.length, 42);
     const vikrant = initial.agents.find((a) => a.id === 'ops-telegram-router');
     assert.ok(vikrant, 'Agent #35 ops-telegram-router (Vikrant) must exist');
     assert.equal(vikrant.name, 'Vikrant (Telegram)');
@@ -7636,13 +7650,13 @@ test('81. Agent #35 Vikrant (ops-telegram-router), upgraded Priya (sales-support
         '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'
       );
     `);
-    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 34);
+    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 35);
     storage.close();
 
     // Reopen -> idempotent migration upgrades 34 -> 38 AND migrates agency_deals columns + CHECK constraint
     storage = new SqliteStorageAdapter(dbPath);
     const migrated = await storage.init();
-    assert.equal(migrated.agents.length, 41);
+    assert.equal(migrated.agents.length, 42);
     assert.ok(migrated.agents.find((a) => a.id === 'ops-telegram-router'));
 
     const legacyDeal = migrated.agencyDeals.find((d) => d.dealId === 'deal-legacy-v4');
@@ -7949,7 +7963,7 @@ test('83. Zero-bash Telegram Owner slash commands: /status (35 agents + deals + 
       { env, fetchImpl: mockFetch },
     );
     assert.equal(statusRes.accepted, true);
-    assert.match(statusRes.replyText, /Agents: 41\/41 ACTIVE/);
+    assert.match(statusRes.replyText, /Agents: 42\/42 ACTIVE/);
     assert.match(statusRes.replyText, /Active Deals:/);
     assert.match(statusRes.replyText, /Memory RSS:/);
 
@@ -8287,10 +8301,10 @@ test('87. 41-agent registry includes Devansh (eng-frontend) & Zoya (qa-design-cr
 
   try {
     const state = storage.getState();
-    assert.equal(state.agents.length, 41);
+    assert.equal(state.agents.length, 42);
     assert.equal(CORE_DEPARTMENTS.length, 12);
     assert.equal(state.mcpTools.length, 45);
-    assert.equal(new Set(state.agents.map((a) => a.name)).size, 41);
+    assert.equal(new Set(state.agents.map((a) => a.name)).size, 42);
 
     const devansh = state.agents.find((a) => a.id === 'eng-frontend');
     const zoya = state.agents.find((a) => a.id === 'qa-design-critic');
@@ -8320,12 +8334,12 @@ test('87. 41-agent registry includes Devansh (eng-frontend) & Zoya (qa-design-cr
       DELETE FROM agent_prompt_versions WHERE agent_id IN ('eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator');
       DELETE FROM agents WHERE id IN ('eng-frontend', 'qa-design-critic', 'ops-auth-keeper', 'academy-scout', 'academy-distiller', 'academy-evaluator');
     `);
-    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 35);
+    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 36);
     storage.close();
 
     storage = new SqliteStorageAdapter(dbPath);
     const upgraded = await storage.init();
-    assert.equal(upgraded.agents.length, 41);
+    assert.equal(upgraded.agents.length, 42);
     assert.ok(upgraded.agents.find((a) => a.id === 'eng-frontend'));
     assert.ok(upgraded.agents.find((a) => a.id === 'qa-design-critic'));
     assert.ok(upgraded.agents.find((a) => a.id === 'ops-auth-keeper'));
@@ -9450,8 +9464,8 @@ test('97. 38-agent registry adds Aryan (#38 ops-auth-keeper), migrates 37 -> 38 
 
   try {
     const state = storage.getState();
-    assert.equal(state.agents.length, 41);
-    assert.equal(new Set(state.agents.map((a) => a.name)).size, 41);
+    assert.equal(state.agents.length, 42);
+    assert.equal(new Set(state.agents.map((a) => a.name)).size, 42);
 
     const aryan = state.agents.find((a) => a.id === 'ops-auth-keeper');
     assert.ok(aryan, 'Agent #38 Aryan (ops-auth-keeper) must exist');
@@ -9463,17 +9477,17 @@ test('97. 38-agent registry adds Aryan (#38 ops-auth-keeper), migrates 37 -> 38 
     assert.match(aryan.agentCard.description, /CORPOS_GMAIL_REFRESH_TOKEN/);
     assert.match(aryan.agentCard.description, /401/);
 
-    // Verify 2D Virtual Office covers all 41 agents across 6 zones with zero duplicates
+    // Verify 2D Virtual Office covers all 42 agents across 6 zones with zero duplicates
     const mapped2D = OFFICE_ZONES.flatMap((z) => [...z.agentIds]);
-    assert.equal(mapped2D.length, 41);
-    assert.equal(new Set(mapped2D).size, 41);
+    assert.equal(mapped2D.length, 42);
+    assert.equal(new Set(mapped2D).size, 42);
     const opsZone2D = OFFICE_ZONES.find((z) => z.id === 'ops_admin');
     assert.ok(opsZone2D?.agentIds.includes('ops-auth-keeper'));
 
-    // Verify 3D Virtual Office maps all 41 agents with zero desk collisions (>= 1.5m apart)
+    // Verify 3D Virtual Office maps all 42 agents with zero desk collisions (>= 1.5m apart)
     const layout3D = buildDesk3DLayout();
     const poses = Object.values(layout3D);
-    assert.equal(poses.length, 41);
+    assert.equal(poses.length, 42);
     assert.equal(layout3D['ops-auth-keeper'].zoneId, 'ops_admin');
     for (let i = 0; i < poses.length; i += 1) {
       for (let j = i + 1; j < poses.length; j += 1) {
@@ -9503,13 +9517,13 @@ test('97. 38-agent registry adds Aryan (#38 ops-auth-keeper), migrates 37 -> 38 
       DELETE FROM agent_prompt_versions WHERE agent_id = 'ops-auth-keeper';
       DELETE FROM agents WHERE id = 'ops-auth-keeper';
     `);
-    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 40);
+    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 41);
     storage.close();
 
-    // First reopen migrates 40 -> 41
+    // First reopen migrates 41 -> 42
     storage = new SqliteStorageAdapter(dbPath);
     const migrated = await storage.init();
-    assert.equal(migrated.agents.length, 41);
+    assert.equal(migrated.agents.length, 42);
     assert.ok(migrated.agents.find((a) => a.id === 'ops-auth-keeper'));
     assert.equal(migrated.agencyDeals.length, beforeDealsCount);
     assert.ok(migrated.agencyDeals.some((d) => d.dealId === deal.deal.dealId));
@@ -9519,7 +9533,7 @@ test('97. 38-agent registry adds Aryan (#38 ops-auth-keeper), migrates 37 -> 38 
     storage.close();
     storage = new SqliteStorageAdapter(dbPath);
     const migratedAgain = await storage.init();
-    assert.equal(migratedAgain.agents.length, 41);
+    assert.equal(migratedAgain.agents.length, 42);
     const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
     assert.equal(chain.valid, true);
   } finally {
@@ -9718,7 +9732,7 @@ test('99. Auth & System Health diagnostics (`node cli.mjs auth health` and Teleg
     assert.equal(report.auditChainStatus, 'OK');
     assert.equal(report.openDlqCount, 0);
     assert.ok(report.rssMb > 0);
-    assert.equal(report.agentCount, 41);
+    assert.equal(report.agentCount, 42);
 
     const sentPayloads = [];
     const tgHealth = await handleTelegramUpdate(
@@ -9764,7 +9778,7 @@ test('99. Auth & System Health diagnostics (`node cli.mjs auth health` and Teleg
     assert.match(cliRes.stdout, /Gmail Auth Mode:\s+STATIC_TOKEN_ONLY/);
     assert.match(cliRes.stdout, /Telegram Bot Status:\s+UNCONFIGURED/);
     assert.match(cliRes.stdout, /SHA-256=OK/);
-    assert.match(cliRes.stdout, /41 agents/);
+    assert.match(cliRes.stdout, /42 agents/);
     // Ensure raw token is never echoed in CLI output
     assert.equal(cliRes.stdout.includes('static-test-token'), false);
   } finally {
@@ -11007,14 +11021,14 @@ test('110. Boutique 2026 Final Production Build strips all preview banners/water
   assert.ok(html.includes('https://wa.me/919899001122'));
 });
 
-test('111. 41-Agent SOP Contract Catalog passes auditAllAgentSops (41/41) with unique missions, strict rules, prompt versions, and SQLite hydration', async () => {
+test('111. 42-Agent SOP Contract Catalog passes auditAllAgentSops (42/42) with unique missions, strict rules, prompt versions, and SQLite hydration', async () => {
   const { agents, promptVersions } = await createDefaultRegistry();
-  assert.equal(agents.length, 41);
-  assert.equal(Object.keys(AGENT_SOP_CONTRACTS).length, 41);
+  assert.equal(agents.length, 42);
+  assert.equal(Object.keys(AGENT_SOP_CONTRACTS).length, 42);
 
   const audit = auditAllAgentSops(agents);
-  assert.equal(audit.total, 41);
-  assert.equal(audit.passed, 41, `Unexpected SOP audit failures: ${JSON.stringify(audit.failures)}`);
+  assert.equal(audit.total, 42);
+  assert.equal(audit.passed, 42, `Unexpected SOP audit failures: ${JSON.stringify(audit.failures)}`);
   assert.equal(audit.failures.length, 0);
 
   const uniqueMissions = new Set();
@@ -11036,18 +11050,18 @@ test('111. 41-Agent SOP Contract Catalog passes auditAllAgentSops (41/41) with u
     assert.equal(v2.systemPrompt, formatted);
     assert.equal(await verifyCapabilityManifest(agent.manifest), true);
   }
-  assert.equal(uniqueMissions.size, 41, 'Every agent must have a unique mission');
+  assert.equal(uniqueMissions.size, 42, 'Every agent must have a unique mission');
 
-  // Verify SQLite adapter hydrates sopContract across all 41 persisted agents
+  // Verify SQLite adapter hydrates sopContract across all 42 persisted agents
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-sop-111-'));
   const dbPath = path.join(tmpDir, 'corpos.sqlite');
   const storage = new SqliteStorageAdapter(dbPath);
   try {
     await storage.init();
     const persistedAgents = storage.getState().agents;
-    assert.equal(persistedAgents.length, 41);
+    assert.equal(persistedAgents.length, 42);
     const dbAudit = auditAllAgentSops(persistedAgents);
-    assert.equal(dbAudit.passed, 41);
+    assert.equal(dbAudit.passed, 42);
     assert.equal(dbAudit.failures.length, 0);
   } finally {
     storage.close();
@@ -11249,7 +11263,7 @@ test('114. CLI `node cli.mjs agent sop sales-support` and `node cli.mjs agent au
       encoding: 'utf8',
     });
     assert.equal(auditRun.status, 0, `agent audit-sops failed: ${auditRun.stderr}`);
-    assert.ok(auditRun.stdout.includes('41/41 PASSED'), `Unexpected stdout: ${auditRun.stdout}`);
+    assert.ok(auditRun.stdout.includes('42/42 PASSED'), `Unexpected stdout: ${auditRun.stdout}`);
 
     const unknownRun = spawnSync(process.execPath, ['cli.mjs', 'agent', 'sop', 'nonexistent-agent'], {
       cwd: process.cwd(),
@@ -11274,8 +11288,8 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
 
   try {
     const state = storage.getState();
-    assert.equal(state.agents.length, 41);
-    assert.equal(new Set(state.agents.map((a) => a.name)).size, 41);
+    assert.equal(state.agents.length, 42);
+    assert.equal(new Set(state.agents.map((a) => a.name)).size, 42);
     assert.equal(state.integrations.length, 12, 'Connection Center exact count must remain 12');
 
     const karan = state.agents.find((a) => a.id === 'academy-scout');
@@ -11296,16 +11310,16 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
     assert.equal(await verifyCapabilityManifest(siddharth.manifest), true);
 
     const sopAudit = auditAllAgentSops(state.agents);
-    assert.equal(sopAudit.total, 41);
-    assert.equal(sopAudit.passed, 41, JSON.stringify(sopAudit.failures));
+    assert.equal(sopAudit.total, 42);
+    assert.equal(sopAudit.passed, 42, JSON.stringify(sopAudit.failures));
     assert.equal(sopAudit.failures.length, 0);
 
-    // 2D Virtual Office covers all 41 agents across 6 zones with zero collisions
+    // 2D Virtual Office covers all 42 agents across 6 zones with zero collisions
     const mapped2D = OFFICE_ZONES.flatMap((z) => [...z.agentIds]);
-    assert.equal(mapped2D.length, 41);
-    assert.equal(new Set(mapped2D).size, 41);
+    assert.equal(mapped2D.length, 42);
+    assert.equal(new Set(mapped2D).size, 42);
     const presences = buildVirtualOfficePresences(state);
-    assert.equal(presences.length, 41);
+    assert.equal(presences.length, 42);
     for (let i = 0; i < presences.length; i += 1) {
       for (let j = i + 1; j < presences.length; j += 1) {
         const dist2D = Math.hypot(
@@ -11319,10 +11333,10 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
       }
     }
 
-    // 3D Virtual Office covers all 41 agents across 6 zones with zero desk collisions (>= 1.5m)
+    // 3D Virtual Office covers all 42 agents across 6 zones with zero desk collisions (>= 1.5m)
     const layout3D = buildDesk3DLayout();
     const poses = Object.values(layout3D);
-    assert.equal(poses.length, 41);
+    assert.equal(poses.length, 42);
     assert.equal(layout3D['academy-scout'].zoneId, 'rnd_data');
     assert.equal(layout3D['academy-distiller'].zoneId, 'rnd_data');
     assert.equal(layout3D['academy-evaluator'].zoneId, 'cybersecurity');
@@ -11336,7 +11350,7 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
       }
     }
 
-    // Simulate legacy 38-agent DB with an existing deal and verify idempotent 38 -> 41 migration
+    // Simulate legacy DB missing academy trainers with an existing deal and verify idempotent migration
     const orch = createOfflineOrchestrator(storage);
     const deal = await discoverAgencyLead(orch, {
       niche: 'Dental Clinic',
@@ -11352,12 +11366,12 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
       DELETE FROM agent_prompt_versions WHERE agent_id IN ('academy-scout', 'academy-distiller', 'academy-evaluator');
       DELETE FROM agents WHERE id IN ('academy-scout', 'academy-distiller', 'academy-evaluator');
     `);
-    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 38);
+    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 39);
     storage.close();
 
     storage = new SqliteStorageAdapter(dbPath);
     const migrated = await storage.init();
-    assert.equal(migrated.agents.length, 41);
+    assert.equal(migrated.agents.length, 42);
     assert.equal(migrated.agencyDeals.length, preDealsLen);
     assert.ok(migrated.agencyDeals.some((d) => d.dealId === deal.deal.dealId));
     assert.equal(migrated.auditLog.length, preAuditLen);
@@ -11366,7 +11380,7 @@ test('115. Registry expands 38 -> 41 (Karan #39, Meenakshi #40, Siddharth #41), 
     storage.close();
     storage = new SqliteStorageAdapter(dbPath);
     const migrated2 = await storage.init();
-    assert.equal(migrated2.agents.length, 41);
+    assert.equal(migrated2.agents.length, 42);
     const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
     assert.equal(chain.valid, true);
   } finally {
@@ -11948,10 +11962,10 @@ test('120. getAcademyRotationRoster() returns all 38 working specialists (exclud
 
   try {
     const agents = storage.getState().agents;
-    assert.equal(agents.length, 41);
+    assert.equal(agents.length, 42);
 
     const roster = getAcademyRotationRoster(agents);
-    assert.equal(roster.length, 38, 'Rotation roster must contain all 38 core working specialists');
+    assert.equal(roster.length, 39, 'Rotation roster must contain all 39 core working specialists');
 
     for (const trainerId of ACADEMY_TRAINER_IDS) {
       assert.equal(
@@ -11961,11 +11975,11 @@ test('120. getAcademyRotationRoster() returns all 38 working specialists (exclud
       );
     }
 
-    // All 38 agent IDs must be mapped in ACADEMY_CURRICULUM with 38 unique, non-empty topics
+    // All 39 agent IDs must be mapped in ACADEMY_CURRICULUM with 39 unique, non-empty topics
     const uniqueAgentIds = new Set(roster.map((r) => r.agentId));
     const uniqueTopics = new Set(roster.map((r) => r.topic.trim().toLowerCase()));
-    assert.equal(uniqueAgentIds.size, 38);
-    assert.equal(uniqueTopics.size, 38, 'All 38 specialists must have unique role-specific topics');
+    assert.equal(uniqueAgentIds.size, 39);
+    assert.equal(uniqueTopics.size, 39, 'All 39 specialists must have unique role-specific topics');
     for (const entry of roster) {
       assert.ok(entry.topic.trim().length >= 20, `Topic too short for ${entry.agentId}: ${entry.topic}`);
       assert.ok(ACADEMY_CURRICULUM[entry.agentId], `Explicit curriculum entry required for ${entry.agentId}`);
@@ -12073,12 +12087,12 @@ test('121. IST Slot Scheduler triggers at 09:05 IST & 21:05 IST, blocks duplicat
     assert.equal(eveningRun.nextCursorIndex, 2);
     assert.equal(eveningRun.slotKey, '2026-12-12@21:00');
 
-    // 5. Cursor wrap test: set cursor to 37 -> next run trains Agent #37, wraps 37 -> 0, increments cycle 1 -> 2
+    // 5. Cursor wrap test: set cursor to 38 -> next run trains Agent #38, wraps 38 -> 0, increments cycle 1 -> 2
     await storage.saveAcademyScheduleState({
-      cursorIndex: 37,
+      cursorIndex: 38,
       cycleNumber: 1,
       lastSlotKey: '2026-12-12@21:00',
-      lastTrainedAgentId: roster[36].agentId,
+      lastTrainedAgentId: roster[37].agentId,
       lastTrainedAt: '2026-12-12T15:35:00.000Z',
       lastProposalId: null,
       updatedAt: '2026-12-12T15:35:00.000Z',
@@ -12089,8 +12103,8 @@ test('121. IST Slot Scheduler triggers at 09:05 IST & 21:05 IST, blocks duplicat
       skipAutoTelegramNotify: true,
     });
     assert.equal(wrapRun.ran, true);
-    assert.equal(wrapRun.trainedAgentId, roster[37].agentId);
-    assert.equal(wrapRun.previousCursorIndex, 37);
+    assert.equal(wrapRun.trainedAgentId, roster[38].agentId);
+    assert.equal(wrapRun.previousCursorIndex, 38);
     assert.equal(wrapRun.nextCursorIndex, 0);
     assert.equal(wrapRun.cycleNumber, 2);
 
@@ -12315,7 +12329,7 @@ test('123. CLI `academy schedule` & `academy run-next`, plus Telegram `/academy`
     try {
       await runCli(['academy', 'schedule'], { dbPath, env, fetchImpl: mockFetch });
       const schedOut = captured.join('\n');
-      assert.match(schedOut, /Cycle #1 \| Progress: 0\/38/);
+      assert.match(schedOut, /Cycle #1 \| Progress: 0\/39/);
       assert.match(schedOut, /09:00, 21:00 IST/);
       assert.match(schedOut, /Monid API: CONFIGURED/);
 
@@ -12325,7 +12339,7 @@ test('123. CLI `academy schedule` & `academy run-next`, plus Telegram `/academy`
       assert.match(runOut, /CorpOS Training Academy — SOP Upgrade Ready/);
       assert.match(runOut, /Eval Score: \d+\/100/);
       assert.match(runOut, /Telegram Sent: true/);
-      assert.match(runOut, /Next Cursor: 1\/38 \(Cycle #1\)/);
+      assert.match(runOut, /Next Cursor: 1\/39 \(Cycle #1\)/);
     } finally {
       console.log = origLog;
     }
@@ -12351,7 +12365,7 @@ test('123. CLI `academy schedule` & `academy run-next`, plus Telegram `/academy`
         { env, fetchImpl: mockFetch },
       );
       assert.equal(tgStatus.accepted, true);
-      assert.match(tgStatus.replyText, /Cycle #1 \| Progress: 1\/38/);
+      assert.match(tgStatus.replyText, /Cycle #1 \| Progress: 1\/39/);
       assert.match(tgStatus.replyText, /Pending Approvals: 1/);
       const schedButtons = tgStatus.replyMarkup?.inline_keyboard?.flat() || [];
       assert.ok(
@@ -13346,8 +13360,8 @@ test('131. SOP Mastery Upgrade: 5 verified playbooks distilled across canonical 
 
   try {
     const { agents } = await createDefaultRegistry();
-    assert.equal(agents.length, 41, 'Registry must keep exactly 41 canonical agents');
-    assert.equal(Object.keys(AGENT_SOP_CONTRACTS).length, 41, 'AGENT_SOP_CONTRACTS must stay strictly 41 canonical keys');
+    assert.equal(agents.length, 42, 'Registry must keep exactly 42 canonical agents');
+    assert.equal(Object.keys(AGENT_SOP_CONTRACTS).length, 42, 'AGENT_SOP_CONTRACTS must stay strictly 42 canonical keys');
 
     // Canonical alias mappings
     assert.equal(AGENT_SOP_ALIASES['sales-outreach'], 'sales-copywriter');
@@ -13427,10 +13441,10 @@ test('131. SOP Mastery Upgrade: 5 verified playbooks distilled across canonical 
       assert.match(text, /prefers-reduced-motion/i, `${id} missing prefers-reduced-motion rule`);
     }
 
-    // Full 41/41 SOP Audit passes 100%
+    // Full 42/42 SOP Audit passes 100%
     const audit = auditAllAgentSops(agents);
-    assert.equal(audit.total, 41);
-    assert.equal(audit.passed, 41, `Unexpected SOP audit failures: ${JSON.stringify(audit.failures)}`);
+    assert.equal(audit.total, 42);
+    assert.equal(audit.passed, 42, `Unexpected SOP audit failures: ${JSON.stringify(audit.failures)}`);
     assert.equal(audit.failures.length, 0);
 
     // CLI `agent audit-sops` and alias `agent sop sales-outreach` / `agent sop sales-closer`
@@ -13449,7 +13463,7 @@ test('131. SOP Mastery Upgrade: 5 verified playbooks distilled across canonical 
       }
       const out = captured.join('\n');
       if (argv[1] === 'audit-sops') {
-        assert.match(out, /41\/41 PASSED/);
+        assert.match(out, /42\/42 PASSED/);
       } else if (argv[2] === 'sales-outreach') {
         assert.match(out, /sales-copywriter/);
         assert.match(out, /View your free live preview/i);
@@ -19995,5 +20009,827 @@ test('178. Part 21 (§3): CLI `pipeline discover --provider auto` + `--no-enrich
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+// ============================================================================
+// CorpOS Part 22 — Ved (वेद): 24/7 Voice Chief-of-Staff (Tests 179–183)
+// ============================================================================
+
+test('179. Part 22: Agent #42 Ved (ops-chief-of-staff) registered with valid manifest, SOP & alias, idempotent 41 -> 42 SQLite migration preserving SHA-256 chain, and zero 2D/3D Executive Pod collisions', async () => {
+  const { dir, dbPath } = makeTempDbPath('t179-ved42');
+  let storage = new SqliteStorageAdapter(dbPath);
+  await storage.init();
+
+  try {
+    const state = storage.getState();
+    assert.equal(state.agents.length, 42);
+    const ved = state.agents.find((a) => a.id === 'ops-chief-of-staff');
+    assert.ok(ved, 'Agent #42 Ved (ops-chief-of-staff) must exist');
+    assert.equal(ved.department, 'executive');
+    assert.equal(ved.managerId, 'exec-ceo');
+    assert.equal(await verifyCapabilityManifest(ved.manifest), true);
+
+    // SOP & alias check
+    assert.equal(resolveCanonicalAgentSopId('ved'), 'ops-chief-of-staff');
+    const vedSop = getAgentSopContract('ved');
+    assert.ok(vedSop.mission.toLowerCase().includes('chief-of-staff'));
+    assert.ok(vedSop.hardConstraints.some((c) => /ASI09|confirmation/i.test(c)));
+    const sopAudit = auditAllAgentSops(state.agents);
+    assert.equal(sopAudit.total, 42);
+    assert.equal(sopAudit.passed, 42, JSON.stringify(sopAudit.failures));
+
+    // Zero 2D & 3D Executive Command Pod collisions
+    const presences = buildVirtualOfficePresences(state);
+    assert.equal(presences.length, 42);
+    const ved2d = presences.find((p) => p.agent.id === 'ops-chief-of-staff');
+    assert.ok(ved2d);
+    assert.equal(ved2d.zoneId, 'executive');
+
+    const layout3d = buildDesk3DLayout();
+    const poses3d = Object.values(layout3d);
+    assert.equal(poses3d.length, 42);
+    assert.equal(layout3d['ops-chief-of-staff'].zoneId, 'executive');
+    for (let i = 0; i < poses3d.length; i += 1) {
+      for (let j = i + 1; j < poses3d.length; j += 1) {
+        const dist = Math.hypot(poses3d[i].x - poses3d[j].x, poses3d[i].z - poses3d[j].z);
+        assert.ok(
+          dist >= 1.5,
+          `3D desk collision between ${poses3d[i].agentId} and ${poses3d[j].agentId}: ${dist.toFixed(2)}m`,
+        );
+      }
+    }
+
+    // Idempotent 41 -> 42 SQLite migration preserving existing deals & valid SHA-256 audit chain
+    const orch = createOfflineOrchestrator(storage);
+    const deal = await discoverAgencyLead(orch, {
+      niche: 'Dental Clinic',
+      clientName: 'Ved Migration Dental',
+      contactName: 'Dr. Deshmukh',
+      contactEmail: 'deshmukh@vedmig.example',
+      amountInr: 799,
+    });
+    const preDealsCount = storage.getState().agencyDeals.length;
+    const preAuditCount = storage.getState().auditLog.length;
+
+    storage.db.exec(`
+      DELETE FROM agent_prompt_versions WHERE agent_id = 'ops-chief-of-staff';
+      DELETE FROM agents WHERE id = 'ops-chief-of-staff';
+    `);
+    assert.equal(storage.db.prepare('SELECT COUNT(*) AS c FROM agents').get().c, 41);
+    storage.close();
+
+    storage = new SqliteStorageAdapter(dbPath);
+    const migrated = await storage.init();
+    assert.equal(migrated.agents.length, 42);
+    assert.ok(migrated.agents.some((a) => a.id === 'ops-chief-of-staff'));
+    assert.equal(migrated.agencyDeals.length, preDealsCount);
+    assert.ok(migrated.agencyDeals.some((d) => d.dealId === deal.deal.dealId));
+    assert.equal(migrated.auditLog.length, preAuditCount);
+
+    // Second open strictly idempotent
+    storage.close();
+    storage = new SqliteStorageAdapter(dbPath);
+    const migrated2 = await storage.init();
+    assert.equal(migrated2.agents.length, 42);
+    const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
+    assert.equal(chain.valid, true);
+  } finally {
+    try {
+      storage.close();
+    } catch {
+      // already closed
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('180. Part 22: Multilingual Ved Brain (Marathi/Hindi/English), rolling 8-turn session memory, ASI09 high-risk confirmation gate, and Natural Indian Neural TTS + browser fallback', async () => {
+  const storage = new SqliteStorageAdapter(':memory:');
+  await storage.init();
+  const sessionId = 'test-ved-180';
+  clearVedSession(sessionId);
+
+  try {
+    const orch = createOfflineOrchestrator(storage);
+    await discoverAgencyLead(orch, {
+      niche: 'Cafe',
+      clientName: 'Sahyadri Roasters',
+      contactName: 'Omkar Patil',
+      contactEmail: 'omkar@sahyadri.example',
+      amountInr: 799,
+    });
+
+    // 1. Marathi daily briefing ("आज काय झालं?") -> Rajesh (sales-director), zero raw JSON
+    const briefing = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'आज काय झालं?',
+      channel: 'web_live',
+      sessionId,
+    });
+    assert.equal(briefing.ok, true);
+    assert.equal(briefing.intent, 'daily_briefing');
+    assert.equal(briefing.spokenLanguage, 'mr-IN');
+    assert.equal(briefing.delegatedAgentId, 'sales-director');
+    assert.equal(briefing.requiresConfirmation, false);
+    assert.equal(briefing.replyText.includes('{'), false, 'Spoken reply must not contain raw JSON');
+    assert.ok(briefing.replyText.length > 20);
+
+    // 2. Geo lead discovery ("दिल्लीमध्ये Dental Clinics शोध") -> Raghav (sales-prospector)
+    const discovery = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'दिल्लीमध्ये Dental Clinics शोध',
+      channel: 'web_live',
+      sessionId,
+      leadDiscoveryImpl: async ({ niche, city }) => ({
+        ok: true,
+        sourceUsed: 'SERPER_PLACES',
+        niche,
+        city,
+        leads: [
+          {
+            businessName: 'Capital Smile Dental',
+            category: 'Dental Clinic',
+            city: 'Delhi',
+            address: 'Connaught Place, Delhi',
+            phone: '+919811122233',
+            websiteUrl: null,
+            websiteStatus: 'NO_WEBSITE',
+            rating: 4.9,
+            reviewCount: 112,
+            leadScore: 95,
+            source: 'SERPER_PLACES',
+            externalId: 'serp-1',
+          },
+          {
+            businessName: 'Saket Dental Studio',
+            category: 'Dental Clinic',
+            city: 'Delhi',
+            address: 'Saket, Delhi',
+            phone: '+919811122244',
+            websiteUrl: null,
+            websiteStatus: 'NO_WEBSITE',
+            rating: 4.8,
+            reviewCount: 84,
+            leadScore: 91,
+            source: 'SERPER_PLACES',
+            externalId: 'serp-2',
+          },
+          {
+            businessName: 'Dwarka Pearl Care',
+            category: 'Dental Clinic',
+            city: 'Delhi',
+            address: 'Dwarka, Delhi',
+            phone: '+919811122255',
+            websiteUrl: null,
+            websiteStatus: 'NO_WEBSITE',
+            rating: 4.7,
+            reviewCount: 62,
+            leadScore: 88,
+            source: 'SERPER_PLACES',
+            externalId: 'serp-3',
+          },
+        ],
+        summary: { totalFound: 3, noWebsiteCount: 3, highPriorityCount: 3 },
+      }),
+    });
+    assert.equal(discovery.ok, true);
+    assert.equal(discovery.intent, 'geo_lead_discovery');
+    assert.equal(discovery.delegatedAgentId, 'sales-prospector');
+    assert.equal(discovery.requiresConfirmation, false);
+    const snapAfterDiscovery = getVedSessionSnapshot(sessionId);
+    assert.equal(snapAfterDiscovery?.lastDiscoveredLeads.length, 3);
+
+    // 3. Follow-up pitch draft using rolling session memory ("त्यातल्या पहिल्या ३ जणांना पिच तयार कर") -> Meera
+    const pitchDraft = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'त्यातल्या पहिल्या ३ जणांना पिच तयार कर',
+      channel: 'web_live',
+      sessionId,
+    });
+    assert.equal(pitchDraft.ok, true);
+    assert.equal(pitchDraft.intent, 'followup_pitch_draft');
+    assert.equal(pitchDraft.delegatedAgentId, 'sales-copywriter');
+    assert.equal(pitchDraft.requiresConfirmation, false);
+    assert.equal(getVedSessionSnapshot(sessionId)?.lastPreparedPitches.length, 3);
+
+    // 4. Website build ("Royal Maratha साठी नवीन साईट बनव") -> Devansh (eng-frontend) + Zoya
+    let builtName = '';
+    const siteBuild = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Royal Maratha साठी नवीन साईट बनव',
+      channel: 'web_live',
+      sessionId,
+      websiteBuilderImpl: async ({ businessName }) => {
+        builtName = businessName;
+        return {
+          businessName,
+          niche: 'Restaurant',
+          qaScore: 98,
+          outputPath: '/tmp/royal-maratha/index.html',
+          htmlLength: 14200,
+        };
+      },
+    });
+    assert.equal(siteBuild.ok, true);
+    assert.equal(siteBuild.intent, 'website_build');
+    assert.equal(siteBuild.delegatedAgentId, 'eng-frontend');
+    assert.match(builtName, /Royal Maratha/i);
+
+    // 5. High-risk external send -> MUST require ASI09 explicit CEO confirmation (NEVER auto-executes)
+    const highRisk = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Send WhatsApp outreach email to all 3 leads right now',
+      channel: 'web_live',
+      sessionId,
+    });
+    assert.equal(highRisk.ok, true);
+    assert.equal(highRisk.intent, 'high_risk_confirmation');
+    assert.equal(highRisk.requiresConfirmation, true);
+    assert.ok(highRisk.approvalId);
+
+    const cancelled = await confirmVedAction({
+      orchestrator: orch,
+      approvalId: highRisk.approvalId,
+      decision: 'CANCEL',
+      sessionId,
+    });
+    assert.equal(cancelled.ok, true);
+    assert.equal(cancelled.executed, false);
+    assert.equal(cancelled.decision, 'CANCEL');
+
+    // Second high-risk request + CONFIRM
+    const highRisk2 = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Send the outreach pitch to Capital Smile Dental',
+      channel: 'web_live',
+      sessionId,
+    });
+    assert.equal(highRisk2.requiresConfirmation, true);
+    assert.ok(highRisk2.approvalId);
+    const confirmed = await confirmVedAction({
+      orchestrator: orch,
+      approvalId: highRisk2.approvalId,
+      decision: 'CONFIRM',
+      sessionId,
+    });
+    assert.equal(confirmed.ok, true);
+    assert.equal(confirmed.executed, true);
+    assert.equal(confirmed.decision, 'CONFIRM');
+
+    // Rolling session memory capped at 8 CEO+Ved turns (16 messages)
+    for (let i = 0; i < 5; i += 1) {
+      await handleVedCommand({
+        orchestrator: orch,
+        transcript: 'status',
+        channel: 'web_live',
+        sessionId,
+      });
+    }
+    const snap = getVedSessionSnapshot(sessionId);
+    assert.ok(snap);
+    assert.equal(snap.turns.length, 16, 'Rolling 8-turn memory must cap at 16 CEO+Ved turn entries');
+
+    // 6. vedVoice.ts language detection, voice resolution, SSML, mocked WebSocket binary Edge TTS & browser fallback
+    assert.equal(detectVedSpokenLanguage('आज काय झालं?'), 'mr-IN');
+    assert.equal(detectVedSpokenLanguage('आज क्या हुआ बताओ?'), 'hi-IN');
+    assert.equal(detectVedSpokenLanguage('Give me the morning pipeline status'), 'en-IN');
+    assert.equal(resolveVedVoiceName('mr-IN', {}), VED_DEFAULT_VOICES['mr-IN']);
+    assert.equal(resolveVedVoiceName('hi-IN', {}), 'hi-IN-MadhurNeural');
+    assert.equal(resolveVedVoiceName('en-IN', {}), 'en-IN-PrabhatNeural');
+    assert.equal(
+      resolveVedVoiceName('mr-IN', { CORPOS_VED_VOICE: 'mr-IN-AarohiNeural' }),
+      'mr-IN-AarohiNeural',
+    );
+    const ssml = buildEdgeTtsSsml('नमस्कार साहेब!', 'mr-IN', 'mr-IN-ManoharNeural');
+    assert.ok(ssml.includes('mr-IN-ManoharNeural'));
+    assert.ok(ssml.includes('नमस्कार साहेब!'));
+
+    // Mocked WebSocket Edge Neural TTS streaming binary audio chunk + turn.end
+    const fakeMp3Chunk = Buffer.from([0x49, 0x44, 0x33, 0x03, 0x00, 0xaa, 0xbb, 0xcc]);
+    const mockWsFactory = () => {
+      const listeners = new Map();
+      const emit = (type, evt) => {
+        for (const fn of listeners.get(type) || []) fn(evt);
+      };
+      let sendCount = 0;
+      const ws = {
+        binaryType: 'arraybuffer',
+        addEventListener(type, fn) {
+          if (!listeners.has(type)) listeners.set(type, []);
+          listeners.get(type).push(fn);
+          if (type === 'open') {
+            queueMicrotask(() => emit('open', {}));
+          }
+        },
+        send(_data) {
+          sendCount += 1;
+          if (sendCount === 2) {
+            queueMicrotask(() => {
+              const header = Buffer.from('Path:audio\r\nContent-Type:audio/mpeg\r\n');
+              const frame = Buffer.alloc(2 + header.length + fakeMp3Chunk.length);
+              frame.writeUInt16BE(header.length, 0);
+              header.copy(frame, 2);
+              fakeMp3Chunk.copy(frame, 2 + header.length);
+              emit('message', { data: frame });
+              emit('message', { data: 'X-RequestId:123\r\nPath:turn.end\r\n\r\n' });
+            });
+          }
+        },
+        close() {
+          queueMicrotask(() => emit('close', {}));
+        },
+      };
+      return ws;
+    };
+
+    const ttsOk = await synthesizeVedSpeech({
+      text: 'आजचे काम सुरळीत सुरू आहे.',
+      language: 'mr-IN',
+      wsFactory: mockWsFactory,
+    });
+    assert.equal(ttsOk.ok, true);
+    assert.equal(ttsOk.provider, 'edge_neural_tts');
+    assert.equal(ttsOk.fallbackToBrowserTts, false);
+    assert.equal(ttsOk.voiceUsed, 'mr-IN-ManoharNeural');
+    assert.equal(ttsOk.audioBase64, fakeMp3Chunk.toString('base64'));
+
+    // Offline / failing WebSocket -> graceful browser SpeechSynthesis fallback
+    const ttsFallback = await synthesizeVedSpeech({
+      text: 'Status ready.',
+      language: 'en-IN',
+      wsFactory: () => {
+        throw new Error('offline_no_network');
+      },
+    });
+    assert.equal(ttsFallback.ok, false);
+    assert.equal(ttsFallback.provider, 'browser_speech_synthesis_fallback');
+    assert.equal(ttsFallback.fallbackToBrowserTts, true);
+    assert.equal(ttsFallback.audioBase64, null);
+  } finally {
+    clearVedSession(sessionId);
+    storage.close();
+  }
+});
+
+test('181. Part 22: Local Control Server POST /api/ved/voice & /api/ved/confirm enforce Bearer auth, run .webm STT -> Ved -> Neural TTS, complete ASI09 confirmation, and leak ZERO secrets', async () => {
+  const { dir, dbPath } = makeTempDbPath('t181-ved-server');
+  const storage = new SqliteStorageAdapter(dbPath);
+  await storage.init();
+
+  const secretGroqKey = 'gsk_ved_hermetic_secret_key_181';
+  const secretGeminiKey = 'AIzaSyVedHermeticSecretKey181xyz';
+  const secretTgToken = '999888:AAHvedSecretToken181';
+  const ownerToken = 'corpos_ved_owner_token_181';
+  const fakeMp3 = Buffer.from([0x49, 0x44, 0x33, 0x04, 0x11, 0x22, 0x33]);
+
+  const mockFetch = async (url) => {
+    if (String(url).includes('api.groq.com/openai/v1/audio/transcriptions')) {
+      return new Response(
+        JSON.stringify({ text: 'आज काय झालं?' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+
+  let serverHandle = null;
+  try {
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+    serverHandle = await createLocalControlServer({
+      orchestrator: orch,
+      meetings,
+      storage,
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken,
+      vedOptions: {
+        env: {
+          CORPOS_GROQ_KEY: secretGroqKey,
+          CORPOS_GEMINI_KEY: secretGeminiKey,
+          CORPOS_TELEGRAM_BOT_TOKEN: secretTgToken,
+        },
+        fetchImpl: mockFetch,
+        ttsSynthesizer: async () => ({ audioBytes: fakeMp3, audioMime: 'audio/mpeg' }),
+      },
+    });
+    const started = await serverHandle.start();
+    const baseUrl = `http://${started.host}:${started.port}`;
+
+    // 1. Unauthenticated request rejected with 401
+    const unauth = await fetch(`${baseUrl}/api/ved/voice`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'status' }),
+    });
+    assert.equal(unauth.status, 401);
+
+    // 2. Authenticated .webm base64 audio -> Groq Whisper STT -> Ved -> Neural TTS
+    const webmBytes = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04]);
+    const voiceRes = await fetch(`${baseUrl}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+        Origin: 'https://pancham2008.github.io',
+      },
+      body: JSON.stringify({
+        audioBase64: webmBytes.toString('base64'),
+        audioMime: 'audio/webm',
+        filename: 'ceo-note.webm',
+        sessionId: 'srv-ved-181',
+      }),
+    });
+    assert.equal(voiceRes.status, 200);
+    assert.equal(voiceRes.headers.get('access-control-allow-origin'), 'https://pancham2008.github.io');
+    const voiceJson = await voiceRes.json();
+    assert.equal(voiceJson.ok, true);
+    assert.equal(voiceJson.transcript, 'आज काय झालं?');
+    assert.equal(voiceJson.spokenLanguage, 'mr-IN');
+    assert.equal(voiceJson.delegatedAgentId, 'sales-director');
+    assert.equal(voiceJson.fallbackToBrowserTts, false);
+    assert.equal(voiceJson.audioBase64, fakeMp3.toString('base64'));
+    assert.equal(voiceJson.requiresConfirmation, false);
+
+    // 3. High-risk command via /api/ved/voice -> requiresConfirmation: true -> confirm via /api/ved/confirm
+    const riskyRes = await fetch(`${baseUrl}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+      },
+      body: JSON.stringify({
+        text: `Delete old prospect cache and send outreach using ${secretGroqKey}`,
+        sessionId: 'srv-ved-181',
+      }),
+    });
+    assert.equal(riskyRes.status, 200);
+    const riskyJson = await riskyRes.json();
+    assert.equal(riskyJson.requiresConfirmation, true);
+    assert.ok(riskyJson.approvalId);
+    const riskySerialized = JSON.stringify(riskyJson);
+    assert.equal(riskySerialized.includes(secretGroqKey), false, 'CORPOS_GROQ_KEY leaked in HTTP response');
+    assert.equal(riskySerialized.includes(secretGeminiKey), false, 'CORPOS_GEMINI_KEY leaked in HTTP response');
+    assert.equal(riskySerialized.includes(secretTgToken), false, 'CORPOS_TELEGRAM_BOT_TOKEN leaked in HTTP response');
+    assert.equal(riskySerialized.includes(ownerToken), false, 'ownerToken leaked in HTTP response');
+
+    const confirmRes = await fetch(`${baseUrl}/api/ved/confirm`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+      },
+      body: JSON.stringify({
+        approvalId: riskyJson.approvalId,
+        decision: 'CONFIRM',
+        sessionId: 'srv-ved-181',
+      }),
+    });
+    assert.equal(confirmRes.status, 200);
+    const confirmJson = await confirmRes.json();
+    assert.equal(confirmJson.ok, true);
+    assert.equal(confirmJson.executed, true);
+
+    // 4. Verify ZERO secret bytes persisted in SQLite
+    const rawDb = fs.readFileSync(dbPath).toString('latin1');
+    assert.equal(rawDb.includes(secretGroqKey), false, 'CORPOS_GROQ_KEY leaked in SQLite');
+    assert.equal(rawDb.includes(secretGeminiKey), false, 'CORPOS_GEMINI_KEY leaked in SQLite');
+    assert.equal(rawDb.includes(secretTgToken), false, 'CORPOS_TELEGRAM_BOT_TOKEN leaked in SQLite');
+    assert.equal(rawDb.includes(ownerToken), false, 'ownerToken leaked in SQLite');
+  } finally {
+    if (serverHandle) {
+      await serverHandle.stop();
+    }
+    clearVedSession('srv-ved-181');
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('182. Part 22: 24/7 Telegram Voice (sendVoice + sendMessage), /ved ASI09 confirm callback + idempotency, foreign chat_id lock, and Cloudflare Worker D1 agency_snapshot offline continuity', async () => {
+  const storage = new SqliteStorageAdapter(':memory:');
+  await storage.init();
+
+  const tgCalls = [];
+  const fakeOggBytes = Buffer.from([0x4f, 0x67, 0x67, 0x53, 0x00, 0x02, 0x10, 0x20]);
+  const fakeTtsBytes = Buffer.from([0x49, 0x44, 0x33, 0x03, 0x99, 0x88, 0x77]);
+
+  const mockFetch = async (url, init) => {
+    const u = String(url);
+    if (u.includes('api.telegram.org') && u.includes('/getFile')) {
+      return new Response(
+        JSON.stringify({ ok: true, result: { file_path: 'voice/ceo_note.ogg', file_size: fakeOggBytes.length } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (u.includes('api.telegram.org/file/bot')) {
+      return new Response(fakeOggBytes, { status: 200, headers: { 'Content-Type': 'audio/ogg' } });
+    }
+    if (u.includes('api.groq.com/openai/v1/audio/transcriptions')) {
+      return new Response(JSON.stringify({ text: 'आज काय झालं?' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (u.includes('api.telegram.org')) {
+      const method = u.split('/').pop();
+      tgCalls.push({ method, isFormData: init?.body instanceof FormData, body: init?.body });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 909 } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+
+  const env = {
+    CORPOS_TELEGRAM_BOT_TOKEN: '123456:ved-tg-bot',
+    CORPOS_TELEGRAM_CHAT_ID: '777888',
+    CORPOS_GROQ_KEY: 'gsk_tg_ved_secret_182',
+  };
+
+  try {
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+
+    // 1. Foreign chat_id strictly rejected + TELEGRAM_UNAUTHORIZED audit
+    const intruder = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 9501,
+        message: {
+          message_id: 1,
+          chat: { id: '999999' },
+          voice: { file_id: 'voice_intruder', duration: 3, mime_type: 'audio/ogg' },
+        },
+      },
+      { env, fetchImpl: mockFetch },
+    );
+    assert.equal(intruder.accepted, false);
+    assert.equal(intruder.securityDenied, true);
+    assert.ok(storage.getState().auditLog.some((e) => e.eventType === 'TELEGRAM_UNAUTHORIZED'));
+
+    // 2. Authorized CEO message.voice -> Whisper STT -> Ved -> sends BOTH sendVoice AND sendMessage
+    tgCalls.length = 0;
+    const voiceRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 9502,
+        message: {
+          message_id: 2,
+          chat: { id: '777888' },
+          voice: { file_id: 'voice_ceo_1', duration: 4, mime_type: 'audio/ogg' },
+        },
+      },
+      {
+        env,
+        fetchImpl: mockFetch,
+        vedOptions: {
+          ttsSynthesizer: async () => ({ audioBytes: fakeTtsBytes, audioMime: 'audio/mpeg' }),
+        },
+      },
+    );
+    assert.equal(voiceRes.accepted, true);
+    assert.equal(voiceRes.securityDenied, false);
+    assert.ok(tgCalls.some((c) => c.method === 'sendVoice' && c.isFormData), 'Must send playable Telegram voice note');
+    assert.ok(tgCalls.some((c) => c.method === 'sendMessage'), 'Must also send readable text transcript');
+
+    // 3. `/ved` high-risk command returns inline ved_confirm / ved_cancel buttons + idempotent callback
+    tgCalls.length = 0;
+    const vedRisk = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 9503,
+        message: {
+          message_id: 3,
+          chat: { id: '777888' },
+          text: '/ved send WhatsApp message to all leads',
+        },
+      },
+      {
+        env,
+        fetchImpl: mockFetch,
+        vedOptions: {
+          ttsSynthesizer: async () => ({ audioBytes: fakeTtsBytes, audioMime: 'audio/mpeg' }),
+        },
+      },
+    );
+    assert.equal(vedRisk.accepted, true);
+    const buttons = vedRisk.replyMarkup?.inline_keyboard?.flat() || [];
+    const confirmBtn = buttons.find((b) => String(b.callback_data || '').startsWith('ved_confirm:'));
+    const cancelBtn = buttons.find((b) => String(b.callback_data || '').startsWith('ved_cancel:'));
+    assert.ok(confirmBtn, 'High-risk /ved command must include ved_confirm:<id> button');
+    assert.ok(cancelBtn, 'High-risk /ved command must include ved_cancel:<id> button');
+
+    const cbFirst = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 9504,
+        callback_query: {
+          id: 'cbq-ved-confirm-1',
+          from: { id: '777888' },
+          message: { message_id: 30, chat: { id: '777888' } },
+          data: confirmBtn.callback_data,
+        },
+      },
+      { env, fetchImpl: mockFetch },
+    );
+    assert.equal(cbFirst.accepted, true);
+    assert.equal(cbFirst.securityDenied, false);
+
+    // Duplicate callback replay is idempotently ignored
+    const cbReplay = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 9505,
+        callback_query: {
+          id: 'cbq-ved-confirm-1',
+          from: { id: '777888' },
+          message: { message_id: 30, chat: { id: '777888' } },
+          data: confirmBtn.callback_data,
+        },
+      },
+      { env, fetchImpl: mockFetch },
+    );
+    assert.equal(cbReplay.accepted, false);
+    assert.match(cbReplay.replyText, /already processed/i);
+
+    // 4. Cloudflare Worker Edge 24/7 Continuity (D1 agency_snapshot + instant <2s /ved & voice ack + foreign chat 403)
+    const d1Events = [];
+    const d1Snapshots = new Map();
+    const mockD1 = {
+      prepare(sql) {
+        return {
+          bind(...params) {
+            return {
+              async run() {
+                if (sql.includes('INSERT OR REPLACE INTO agency_snapshot')) {
+                  d1Snapshots.set(params[0], { summary_json: params[1], updated_at: params[2] });
+                } else if (sql.includes('INTO edge_events')) {
+                  if (!d1Events.some((e) => e.event_id === params[0])) {
+                    d1Events.push({
+                      event_id: params[0],
+                      source: params[1],
+                      event_type: params[2],
+                      payload_json: params[3],
+                      status: params[4],
+                      received_at: params[5],
+                    });
+                  }
+                }
+                return { success: true };
+              },
+              async first() {
+                if (sql.includes('FROM agency_snapshot')) {
+                  return d1Snapshots.get(params[0]) || null;
+                }
+                return { count: d1Events.filter((e) => e.status === 'PENDING').length };
+              },
+              async all() {
+                return { results: d1Events.filter((e) => e.status === 'PENDING') };
+              },
+            };
+          },
+        };
+      },
+    };
+    const workerEnv = {
+      EDGE_DB: mockD1,
+      CORPOS_EDGE_SECRET: 'edge_secret_ved_182',
+      TELEGRAM_WEBHOOK_SECRET: 'tg_wh_secret_182',
+      CORPOS_TELEGRAM_CHAT_ID: '777888',
+    };
+
+    // Push D1 agency_snapshot via Bearer-authenticated POST /edge/snapshot
+    const snapReq = new Request('https://edge.corpos.test/edge/snapshot', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer edge_secret_ved_182',
+      },
+      body: JSON.stringify({
+        activeDeals: 5,
+        pendingApprovals: 2,
+        activeAgents: 42,
+        pipelineInr: 4500,
+      }),
+    });
+    const snapRes = await handleEdgeRequest(snapReq, workerEnv);
+    assert.equal(snapRes.status, 200);
+
+    // Foreign chat_id rejected with 403 at Cloudflare Worker edge
+    const edgeIntruderRes = await handleEdgeRequest(
+      new Request('https://edge.corpos.test/telegram-webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Bot-Api-Secret-Token': 'tg_wh_secret_182',
+        },
+        body: JSON.stringify({
+          update_id: 9600,
+          message: { message_id: 10, chat: { id: '111222' }, text: '/ved status' },
+        }),
+      }),
+      workerEnv,
+    );
+    assert.equal(edgeIntruderRes.status, 403);
+
+    // Authorized CEO voice note while Termux asleep -> instant D1 snapshot reply + PENDING D1 buffer
+    const edgeVoiceRes = await handleEdgeRequest(
+      new Request('https://edge.corpos.test/telegram-webhook', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Bot-Api-Secret-Token': 'tg_wh_secret_182',
+        },
+        body: JSON.stringify({
+          update_id: 9601,
+          message: {
+            message_id: 11,
+            chat: { id: '777888' },
+            voice: { file_id: 'voice_offline_1', duration: 5 },
+          },
+        }),
+      }),
+      workerEnv,
+    );
+    assert.equal(edgeVoiceRes.status, 200);
+    const edgeVoiceJson = await edgeVoiceRes.json();
+    assert.equal(edgeVoiceJson.buffered, true);
+    assert.equal(edgeVoiceJson.status, 'PENDING');
+    assert.equal(edgeVoiceJson.snapshotUsed, true);
+    assert.equal(edgeVoiceJson.method, 'sendMessage');
+    assert.match(edgeVoiceJson.text, /5 active deals/);
+    assert.match(edgeVoiceJson.text, /4500/);
+    assert.equal(d1Events.length, 1);
+    assert.equal(d1Events[0].event_type, 'telegram_ved_voice');
+  } finally {
+    storage.close();
+  }
+});
+
+test('183. Part 22: CLI `node cli.mjs ved --status` & `ved "आज काय झालं?"`, .env.example CORPOS_VED_VOICE, and 3D Virtual Office VedVoiceOrb UI contract verification', async () => {
+  const { dir, dbPath } = makeTempDbPath('t183-ved-cli-ui');
+  try {
+    // 1. CLI `ved --status` and `ved "आज काय झालं?"`
+    const captured = [];
+    const origLog = console.log;
+    console.log = (...args) => captured.push(args.join(' '));
+    try {
+      await runCli(['ved', '--status'], { dbPath, env: {} });
+      const statusOut = captured.join('\n');
+      assert.match(statusOut, /Ved \(वेद/);
+      assert.match(statusOut, /Agent #42 Chief-of-Staff/);
+      assert.match(statusOut, /mr-IN-ManoharNeural/);
+
+      captured.length = 0;
+      await runCli(['ved', 'आज काय झालं?'], { dbPath, env: {} });
+      const cmdOut = captured.join('\n');
+      assert.match(cmdOut, /Ved \(वेद/);
+      assert.match(cmdOut, /Delegated:.*sales-director/);
+      assert.match(cmdOut, /Language: mr-IN/);
+    } finally {
+      console.log = origLog;
+    }
+
+    // 2. `.env.example` documents CORPOS_VED_VOICE=mr-IN-ManoharNeural
+    const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
+    assert.match(envExample, /CORPOS_VED_VOICE=mr-IN-ManoharNeural/);
+
+    // 3. `edge/d1-schema.sql` defines agency_snapshot table
+    const d1Schema = fs.readFileSync(path.resolve(process.cwd(), 'edge/d1-schema.sql'), 'utf8');
+    assert.match(d1Schema, /CREATE TABLE IF NOT EXISTS agency_snapshot/i);
+
+    // 4. 3D Virtual Office Live Voice Orb UI & desk highlight contract (zero backdrop-blur over WebGL)
+    const orbSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/office3d/VedVoiceOrb.tsx'),
+      'utf8',
+    );
+    assert.match(orbSrc, /MediaRecorder/);
+    assert.match(orbSrc, /AnalyserNode|createAnalyser/);
+    assert.match(orbSrc, /speechSynthesis/);
+    assert.match(orbSrc, /\/api\/ved\/voice/);
+    assert.match(orbSrc, /\/api\/ved\/confirm/);
+    assert.match(orbSrc, /मराठी/);
+    assert.match(orbSrc, /Confirm/);
+    assert.match(orbSrc, /Cancel/);
+    assert.equal(/backdrop-blur|backdropFilter/.test(orbSrc), false, 'VedVoiceOrb must NOT use backdrop-blur over WebGL');
+
+    const office3dSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/VirtualOffice3D.tsx'),
+      'utf8',
+    );
+    assert.match(office3dSrc, /VedVoiceOrb/);
+    assert.match(office3dSrc, /delegatedAgentIdRef/);
+    assert.match(office3dSrc, /ops-chief-of-staff/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 
 

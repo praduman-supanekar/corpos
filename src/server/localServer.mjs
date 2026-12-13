@@ -38,14 +38,26 @@ import {
 import { sendAuthorizedEmail } from '../integrations/gmailClient.ts';
 import { runLiveCitedResearch } from '../integrations/researchEngine.ts';
 import { fetchChannelStats } from '../integrations/youtubeClient.ts';
+import {
+  confirmVedAction,
+  handleVedCommand,
+  redactVedSecrets,
+} from '../agency/vedAgent.ts';
+import { synthesizeVedSpeech, transcribeVedAudio } from '../agency/vedVoice.ts';
 
 const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_BODY_BYTES = 256 * 1024;
+const MAX_VED_AUDIO_BYTES = 8 * 1024 * 1024;
 const ALLOWED_AGENT_STATUSES = new Set(['ACTIVE', 'PAUSED', 'QUARANTINED']);
 
 function isOriginAllowed(origin) {
   if (!origin) return true;
-  if (origin === 'https://praduman-supanekar.github.io') return true;
+  if (
+    origin === 'https://praduman-supanekar.github.io' ||
+    origin === 'https://pancham2008.github.io'
+  ) {
+    return true;
+  }
   return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
@@ -75,14 +87,16 @@ function sendJson(req, res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req) {
+function readRawBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
     req.on('data', (chunk) => {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
-        const err = new Error('Request payload exceeds 256 KB limit.');
+      if (total > maxBytes) {
+        const err = new Error(
+          `Request payload exceeds ${Math.round(maxBytes / 1024)} KB limit.`,
+        );
         err.statusCode = 413;
         reject(err);
         req.destroy();
@@ -90,22 +104,70 @@ function readJsonBody(req) {
       }
       chunks.push(chunk);
     });
-    req.on('end', () => {
-      if (chunks.length === 0) {
-        resolve({});
-        return;
-      }
-      try {
-        const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-        resolve(parsed && typeof parsed === 'object' ? parsed : {});
-      } catch {
-        const err = new Error('Malformed JSON request body.');
-        err.statusCode = 400;
-        reject(err);
-      }
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+async function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
+  const raw = await readRawBody(req, maxBytes);
+  if (raw.length === 0) return {};
+  try {
+    const parsed = JSON.parse(raw.toString('utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    const err = new Error('Malformed JSON request body.');
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+/**
+ * Lightweight zero-dependency multipart/form-data parser for audio uploads to `/api/ved/voice`.
+ */
+function parseMultipartVedBody(rawBuf, contentType) {
+  const boundaryMatch = /boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(String(contentType || ''));
+  if (!boundaryMatch) {
+    const err = new Error('Invalid multipart/form-data boundary.');
+    err.statusCode = 400;
+    throw err;
+  }
+  const boundary = `--${boundaryMatch[1] || boundaryMatch[2]}`;
+  const boundaryBuf = Buffer.from(boundary, 'utf8');
+  const fields = {};
+  let audioBytes = null;
+  let filename = 'ved-voice.webm';
+  let audioMime = 'audio/webm';
+
+  let pos = rawBuf.indexOf(boundaryBuf);
+  while (pos !== -1) {
+    const partStart = pos + boundaryBuf.length;
+    if (rawBuf.subarray(partStart, partStart + 2).toString('utf8') === '--') break;
+    const nextPos = rawBuf.indexOf(boundaryBuf, partStart);
+    if (nextPos === -1) break;
+
+    const part = rawBuf.subarray(partStart + 2, nextPos - 2); // strip leading/trailing CRLF
+    const headerSep = part.indexOf(Buffer.from('\r\n\r\n'));
+    if (headerSep !== -1) {
+      const headerStr = part.subarray(0, headerSep).toString('utf8');
+      const bodyPart = part.subarray(headerSep + 4);
+      const nameMatch = /name="([^"]+)"/i.exec(headerStr);
+      const fileMatch = /filename="([^"]+)"/i.exec(headerStr);
+      const ctMatch = /content-type:\s*([^\r\n]+)/i.exec(headerStr);
+      if (nameMatch) {
+        if (fileMatch) {
+          audioBytes = new Uint8Array(bodyPart.buffer, bodyPart.byteOffset, bodyPart.byteLength);
+          filename = fileMatch[1];
+          if (ctMatch) audioMime = ctMatch[1].trim();
+        } else {
+          fields[nameMatch[1]] = bodyPart.toString('utf8').trim();
+        }
+      }
+    }
+    pos = nextPos;
+  }
+
+  return { fields, audioBytes, filename, audioMime };
 }
 
 /**
@@ -860,6 +922,175 @@ export function createLocalControlServer(options) {
       if (req.method === 'GET' && pathname === '/api/youtube/stats') {
         const stats = await fetchChannelStats(orchestrator);
         sendJson(req, res, 200, { stats });
+        return;
+      }
+
+      // POST /api/ved/voice (Part 22 — Live Voice Chief-of-Staff STT -> Ved -> Neural TTS)
+      if (req.method === 'POST' && pathname === '/api/ved/voice') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const contentType = String(req.headers['content-type'] || '').toLowerCase();
+
+        let textInput = '';
+        let audioBase64 = '';
+        let audioBytes = null;
+        let audioMime = 'audio/webm';
+        let filename = 'ved-voice.webm';
+        let sessionId = 'web-live-default';
+        let language = 'auto';
+
+        if (contentType.includes('multipart/form-data')) {
+          const rawBuf = await readRawBody(req, MAX_VED_AUDIO_BYTES);
+          const parsed = parseMultipartVedBody(rawBuf, contentType);
+          textInput = String(parsed.fields.text || '').trim();
+          audioBytes = parsed.audioBytes;
+          filename = parsed.filename || filename;
+          audioMime = parsed.audioMime || audioMime;
+          sessionId = String(parsed.fields.sessionId || sessionId);
+          language = String(parsed.fields.language || language);
+        } else {
+          const body = await readJsonBody(req, MAX_VED_AUDIO_BYTES);
+          textInput = String(body.text || body.transcript || '').trim();
+          audioBase64 = typeof body.audioBase64 === 'string' ? body.audioBase64 : '';
+          audioMime =
+            typeof body.audioMime === 'string' && body.audioMime.trim()
+              ? body.audioMime.trim()
+              : audioMime;
+          filename =
+            typeof body.filename === 'string' && body.filename.trim()
+              ? body.filename.trim()
+              : filename;
+          sessionId =
+            typeof body.sessionId === 'string' && body.sessionId.trim()
+              ? body.sessionId.trim()
+              : sessionId;
+          language =
+            typeof body.language === 'string' && body.language.trim()
+              ? body.language.trim()
+              : language;
+        }
+
+        let transcript = textInput;
+        let sttError = null;
+        if (!transcript && (audioBytes || audioBase64)) {
+          const sttRes = await transcribeVedAudio({
+            audioBytes: audioBytes || undefined,
+            audioBase64: audioBase64 || undefined,
+            filename,
+            mimeType: audioMime,
+            language: language === 'auto' ? undefined : language,
+            env: vedEnv,
+            fetchImpl: vedOpts.fetchImpl,
+          });
+          if (!sttRes.ok) {
+            sttError = sttRes.error || 'stt_failed';
+          } else {
+            transcript = sttRes.transcript;
+          }
+        }
+
+        if (!transcript) {
+          sendJson(req, res, 400, {
+            error: sttError
+              ? `Could not transcribe audio (${sttError}). Provide text or valid audio.`
+              : 'Provide either "text" or audio ("audioBase64" / multipart audio) to speak with Ved.',
+          });
+          return;
+        }
+
+        const vedRes = await handleVedCommand({
+          orchestrator,
+          transcript,
+          channel: 'web_live',
+          sessionId,
+          language,
+          env: vedEnv,
+          fetchImpl: vedOpts.fetchImpl,
+          leadDiscoveryImpl: vedOpts.leadDiscoveryImpl,
+          websiteBuilderImpl: vedOpts.websiteBuilderImpl,
+        });
+
+        const ttsRes = await synthesizeVedSpeech({
+          text: vedRes.replyText,
+          language: vedRes.spokenLanguage,
+          env: vedEnv,
+          wsFactory: vedOpts.wsFactory,
+          ttsSynthesizer: vedOpts.ttsSynthesizer,
+        });
+
+        const payload = {
+          ok: true,
+          intent: vedRes.intent,
+          transcript: redactVedSecrets(vedRes.transcript, vedEnv),
+          replyText: redactVedSecrets(vedRes.replyText, vedEnv),
+          spokenLanguage: vedRes.spokenLanguage,
+          voiceUsed: ttsRes.voiceUsed,
+          audioBase64: ttsRes.audioBase64,
+          audioMime: ttsRes.audioMime,
+          fallbackToBrowserTts: ttsRes.fallbackToBrowserTts,
+          delegatedAgentId: vedRes.delegatedAgentId,
+          delegatedAgentName: vedRes.delegatedAgentName,
+          actionResult: vedRes.actionResult,
+          requiresConfirmation: vedRes.requiresConfirmation,
+          approvalId: vedRes.approvalId,
+          prompt: vedRes.prompt ? redactVedSecrets(vedRes.prompt, vedEnv) : null,
+          sessionId: vedRes.sessionId,
+        };
+
+        broadcast('ved_response', {
+          intent: payload.intent,
+          delegatedAgentId: payload.delegatedAgentId,
+          requiresConfirmation: payload.requiresConfirmation,
+          approvalId: payload.approvalId,
+        });
+        sendJson(req, res, 200, payload);
+        return;
+      }
+
+      // POST /api/ved/confirm (Part 22 — CEO 1-Click Confirm / Cancel for ASI09 actions)
+      if (req.method === 'POST' && pathname === '/api/ved/confirm') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const body = await readJsonBody(req);
+        const approvalId = String(body.approvalId || '').trim();
+        const decision = String(body.decision || '').trim().toUpperCase();
+        if (!approvalId || (decision !== 'CONFIRM' && decision !== 'CANCEL')) {
+          sendJson(req, res, 400, {
+            error: 'approvalId and decision ("CONFIRM" or "CANCEL") are required.',
+          });
+          return;
+        }
+
+        const confirmRes = await confirmVedAction({
+          orchestrator,
+          approvalId,
+          decision,
+          sessionId: typeof body.sessionId === 'string' ? body.sessionId : undefined,
+          env: vedEnv,
+        });
+
+        const ttsRes = await synthesizeVedSpeech({
+          text: confirmRes.replyText,
+          language: confirmRes.spokenLanguage,
+          env: vedEnv,
+          wsFactory: vedOpts.wsFactory,
+          ttsSynthesizer: vedOpts.ttsSynthesizer,
+        });
+
+        broadcast('state_updated', {
+          kind: 'ved_confirm',
+          approvalId,
+          decision,
+          executed: confirmRes.executed,
+        });
+
+        sendJson(req, res, confirmRes.ok ? 200 : 404, {
+          ...confirmRes,
+          replyText: redactVedSecrets(confirmRes.replyText, vedEnv),
+          audioBase64: ttsRes.audioBase64,
+          audioMime: ttsRes.audioMime,
+          fallbackToBrowserTts: ttsRes.fallbackToBrowserTts,
+        });
         return;
       }
 

@@ -142,7 +142,7 @@ export const ZONE_CAMERA_PRESETS_3D: Record<
 };
 
 const ZONE_GRID_COLS: Record<OfficeZoneId, number> = {
-  executive: 2,
+  executive: 3,
   cybersecurity: 3,
   engineering: 3,
   sales_growth: 5,
@@ -151,7 +151,7 @@ const ZONE_GRID_COLS: Record<OfficeZoneId, number> = {
 };
 
 /**
- * Computes deterministic non-overlapping 3D desk poses for all 41 agents.
+ * Computes deterministic non-overlapping 3D desk poses for all 42 agents.
  */
 export function buildDesk3DLayout(): Record<string, Desk3DPose> {
   const layout: Record<string, Desk3DPose> = {};
@@ -211,6 +211,7 @@ export function buildDesk3DLayout(): Record<string, Desk3DPose> {
  */
 export const SCRUM_CORE_AGENT_IDS: readonly string[] = [
   'exec-ceo', // Aarav
+  'ops-chief-of-staff', // Ved
   'sales-director', // Rajesh
   'sales-prospector', // Raghav
   'sales-auditor', // Kavya

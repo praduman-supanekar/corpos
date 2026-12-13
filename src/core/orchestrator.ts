@@ -76,6 +76,7 @@ const VALID_RISK_CATEGORIES = new Set<RiskCategory>([
 const AGENT_PRIMARY_TOOL: Record<string, string> = {
   'exec-ceo': 'objective.decompose',
   'exec-cso': 'strategy.plan',
+  'ops-chief-of-staff': 'objective.decompose',
   'ops-coo': 'queue.inspect',
   'ops-continuity': 'ops.backup_verify',
   'ops-telegram-router': 'queue.inspect',

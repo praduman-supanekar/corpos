@@ -16,7 +16,7 @@ import {
   Square,
   Users,
 } from 'lucide-react';
-import type { PersistedCorpState } from '../core/types.ts';
+import type { KernelConnectionConfig, PersistedCorpState } from '../core/types.ts';
 import {
   getZoneForAgentId,
   OFFICE_ZONES,
@@ -24,6 +24,7 @@ import {
   type AgentVisualState,
   type OfficeZoneId,
 } from '../core/virtualOffice.ts';
+import { VedVoiceOrb } from './office3d/VedVoiceOrb.tsx';
 import {
   buildDesk3DLayout,
   deriveScrumState3D,
@@ -66,6 +67,8 @@ export interface VirtualOffice3DProps {
   focusAgentRequest?: { agentId: string; seq: number } | null;
   /** Incrementing command token to fly camera smoothly to one of the 6 department zones */
   focusZoneRequest?: { zoneId: OfficeZoneId; seq: number } | null;
+  /** Optional Termux Local Control Server connection config for live Ved STT/TTS */
+  kernelConfig?: KernelConnectionConfig;
 }
 
 type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'soc';
@@ -167,8 +170,11 @@ export function VirtualOffice3D({
   graphicsMode = 'ultra',
   focusAgentRequest = null,
   focusZoneRequest = null,
+  kernelConfig,
 }: VirtualOffice3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const [delegatedAgentId, setDelegatedAgentId] = useState<string | null>(null);
+  const delegatedAgentIdRef = useRef<string | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
@@ -874,6 +880,7 @@ export function VirtualOffice3D({
       const visible = visibleIdsRef.current;
       const selected = selectedIdRef.current;
       const hovered = hoveredIdRef.current;
+      const delegated = delegatedAgentIdRef.current;
       const scrum = scrumStateRef.current;
 
       for (const p of presencesRef.current) {
@@ -900,23 +907,34 @@ export function VirtualOffice3D({
 
         const isSelected = selected === p.agent.id;
         const isHovered = hovered === p.agent.id;
+        const isDelegated = delegated === p.agent.id;
+        const isVedPod = p.agent.id === 'ops-chief-of-staff';
         const isActiveWork =
-          p.visualState === 'WORKING' || p.visualState === 'AWAITING_APPROVAL';
+          p.visualState === 'WORKING' || p.visualState === 'AWAITING_APPROVAL' || isDelegated;
 
-        const statusHex = isSelected ? '#38BDF8' : statusHexForState(p.visualState);
+        const statusHex = isDelegated
+          ? '#F59E0B'
+          : isSelected
+            ? '#38BDF8'
+            : isVedPod && p.visualState === 'IDLE'
+              ? '#FBBF24'
+              : statusHexForState(p.visualState);
         const haloMat = actor.haloMesh.material as THREE.MeshBasicMaterial;
         haloMat.color.set(statusHex);
-        haloMat.opacity = isSelected || isHovered || isActiveWork ? 0.92 : 0.4;
+        haloMat.opacity = isDelegated || isSelected || isHovered || isActiveWork ? 0.95 : isVedPod ? 0.65 : 0.4;
 
-        // Truthful Status != Animation: Active pulse ring ONLY on real active/awaiting agents
-        actor.pulseRingMesh.visible = isActiveWork || isSelected;
+        // Truthful Status != Animation: Active pulse ring ONLY on real active/awaiting/delegated agents
+        actor.pulseRingMesh.visible = isActiveWork || isSelected || isDelegated;
         const pulseMat = actor.pulseRingMesh.material as THREE.MeshBasicMaterial;
         pulseMat.color.set(statusHex);
 
         // Emissive Monitor Intensity reflects real agent status
         const screenMat = actor.monitorScreens[0].material as THREE.MeshStandardMaterial;
         const zone = getZoneForAgentId(p.agent.id);
-        if (p.visualState === 'WORKING') {
+        if (isDelegated) {
+          screenMat.emissive.set('#F59E0B');
+          screenMat.emissiveIntensity = 1.65;
+        } else if (p.visualState === 'WORKING') {
           screenMat.emissive.set('#22D3EE');
           screenMat.emissiveIntensity = 1.45;
         } else if (p.visualState === 'AWAITING_APPROVAL') {
@@ -926,21 +944,21 @@ export function VirtualOffice3D({
           screenMat.emissive.set('#0f172a');
           screenMat.emissiveIntensity = 0.08;
         } else {
-          screenMat.emissive.set(zone.accentHex);
-          screenMat.emissiveIntensity = 0.72;
+          screenMat.emissive.set(isVedPod ? '#F59E0B' : zone.accentHex);
+          screenMat.emissiveIntensity = isVedPod ? 0.95 : 0.72;
         }
 
         // Visor glow reflects real status (bright emissive when active/standby, dimmed when paused/quarantined)
         const visorMat = actor.visorMesh.material as THREE.MeshStandardMaterial;
         if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
           visorMat.emissiveIntensity = 0.14;
-        } else if (isActiveWork) {
+        } else if (isActiveWork || isDelegated) {
           visorMat.emissiveIntensity = 1.65;
         } else {
           visorMat.emissiveIntensity = 0.95;
         }
 
-        const shouldExpand = isActiveWork || isSelected || isHovered;
+        const shouldExpand = isActiveWork || isSelected || isHovered || isDelegated;
         actor.isExpandedBadge = shouldExpand;
 
         const nextKey = shouldExpand
@@ -1393,6 +1411,12 @@ export function VirtualOffice3D({
     };
   }, []);
 
+  // Sync real-time Ved delegated agent highlight into 3D scene without remounting WebGL
+  useEffect(() => {
+    delegatedAgentIdRef.current = delegatedAgentId;
+    syncActorsRef.current?.();
+  }, [delegatedAgentId]);
+
   // Keyboard shortcut H to toggle bottom camera dock
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1634,6 +1658,18 @@ export function VirtualOffice3D({
             </div>
           )}
         </div>
+
+        {/* Ved (वेद) 24/7 Live Voice Chief-of-Staff Floating Orb */}
+        <VedVoiceOrb
+          state={state}
+          kernelConfig={kernelConfig}
+          fullScreen={fullScreen}
+          onDelegatedAgentChange={setDelegatedAgentId}
+          onFocusAgent={(agentId) => {
+            setAutoTour(false);
+            triggerAgentFocusRef.current?.(agentId);
+          }}
+        />
       </div>
 
       {/* Static Legend Footer (only shown in embedded Control Center mode) */}

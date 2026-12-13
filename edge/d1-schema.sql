@@ -16,3 +16,10 @@ CREATE INDEX IF NOT EXISTS idx_edge_events_status_received
 
 CREATE INDEX IF NOT EXISTS idx_edge_events_source_type
   ON edge_events (source, event_type);
+
+CREATE TABLE IF NOT EXISTS agency_snapshot (
+  snapshot_key TEXT PRIMARY KEY,
+  summary_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+

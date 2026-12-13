@@ -267,6 +267,7 @@ export default function App() {
                 graphicsMode={graphicsMode}
                 focusAgentRequest={focusAgentRequest}
                 focusZoneRequest={focusZoneRequest}
+                kernelConfig={corp.kernelConfig}
                 onSelectAgent={setHqSelectedAgentId}
                 onFallbackTo2D={() => setHqViewMode('2d')}
               />
