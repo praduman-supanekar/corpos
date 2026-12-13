@@ -26,6 +26,10 @@ import {
 } from '../core/virtualOffice.ts';
 import { VedVoiceOrb } from './office3d/VedVoiceOrb.tsx';
 import {
+  VedIncomingCallOverlay,
+  type IncomingVedCallEvent,
+} from './office3d/VedIncomingCallOverlay.tsx';
+import {
   buildDesk3DLayout,
   deriveScrumState3D,
   OFFICE_FLOOR_3D,
@@ -69,6 +73,9 @@ export interface VirtualOffice3DProps {
   focusZoneRequest?: { zoneId: OfficeZoneId; seq: number } | null;
   /** Optional Termux Local Control Server connection config for live Ved STT/TTS */
   kernelConfig?: KernelConnectionConfig;
+  /** Live proactive incoming call pushed from Local Control Server SSE */
+  incomingVedCall?: IncomingVedCallEvent | null;
+  onDismissIncomingVedCall?: () => void;
 }
 
 type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'soc';
@@ -171,9 +178,12 @@ export function VirtualOffice3D({
   focusAgentRequest = null,
   focusZoneRequest = null,
   kernelConfig,
+  incomingVedCall = null,
+  onDismissIncomingVedCall,
 }: VirtualOffice3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [delegatedAgentId, setDelegatedAgentId] = useState<string | null>(null);
+  const [vedLiveListenSignal, setVedLiveListenSignal] = useState(0);
   const delegatedAgentIdRef = useRef<string | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -1664,11 +1674,22 @@ export function VirtualOffice3D({
           state={state}
           kernelConfig={kernelConfig}
           fullScreen={fullScreen}
+          liveListenSignal={vedLiveListenSignal}
           onDelegatedAgentChange={setDelegatedAgentId}
           onFocusAgent={(agentId) => {
             setAutoTour(false);
             triggerAgentFocusRef.current?.(agentId);
           }}
+        />
+
+        {/* Ved Proactive Incoming Call Overlay (zero backdrop-blur over WebGL) */}
+        <VedIncomingCallOverlay
+          incomingCall={incomingVedCall ?? null}
+          kernelConfig={kernelConfig}
+          onDismiss={() => onDismissIncomingVedCall?.()}
+          onAcceptedStartListening={() =>
+            setVedLiveListenSignal((seq) => seq + 1)
+          }
         />
       </div>
 

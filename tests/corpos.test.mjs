@@ -61,6 +61,7 @@ for (const envKey of [
   'CORPOS_SERPER_KEY',
   'CORPOS_FOURSQUARE_KEY',
   'CORPOS_VED_VOICE',
+  'CORPOS_PUBLIC_APP_URL',
 ]) {
   delete process.env[envKey];
 }
@@ -149,11 +150,15 @@ import {
   buildLeadApprovalKeyboard,
   buildObjectionApprovalKeyboard,
   buildPaymentConfirmKeyboard,
+  buildVedIncomingCallKeyboard,
   buildWorkReadyKeyboard,
   handleTelegramUpdate,
   pollTelegramUpdates,
+  resolveSafeVedCallWebAppUrl,
   sendOwnerActionCard,
   sendOwnerAlert,
+  sendVedIncomingCallTelegramAlert,
+  VED_CALL_PREFIX,
   watchTelegramLoop,
 } from '../src/integrations/telegramBot.ts';
 import {
@@ -498,6 +503,29 @@ import {
   renderCreative3DStageSnippet,
   selectDesignDna,
 } from '../src/agency/designDnaCatalog.ts';
+import {
+  applyFounderVoiceScheduleRule,
+  deferVedCallAsBusy,
+  ensureDailyMorningCheckIn,
+  evaluateDueVedCalls,
+  formatExecutiveCallBrief,
+  listVedCallSchedules,
+  parseFounderVoiceScheduleRule,
+  scheduleVedProactiveCall,
+} from '../src/agency/vedCallScheduler.ts';
+import {
+  AUTOPILOT_QUOTA_RATIO,
+  EMERGENCY_RESERVE_RATIO,
+  QUOTA_PROVIDERS,
+  checkQuotaAllowance,
+  consumeDailyQuota,
+  getDailyQuotaStatus,
+} from '../src/agency/dailyQuotaGovernor.ts';
+import {
+  WEB_STUDIO_SQUAD_MAX_LLM_CALLS,
+  WEB_STUDIO_SQUAD_SPECIALISTS,
+  runWebStudioSquad,
+} from '../src/agency/webStudioSquad.ts';
 import { runCli } from '../cli.mjs';
 
 function makeTempDbPath(label) {
@@ -21072,6 +21100,792 @@ test('186. Part 23: Zoya rejects AI-slop clichés, neon purple/indigo gradients,
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ============================================================================
+// Part 24 — Ved Proactive Calling, Exact IST Callback Memory,
+// Daily 70/30 Quota Governor & 5-Specialist Web Studio Squad (Tests 187–190)
+// ============================================================================
+
+test('187. Part 24: Exact IST Voice Time Parser, SQLite Persistence Across Reload & <=15s Executive Brief Enforcement', async () => {
+  const { dir, dbPath } = makeTempDbPath('t187-ved-ist-schedule');
+  const storage = new SqliteStorageAdapter(dbPath);
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+
+    // 1. Parse Marathi exact time + DNC rule: "11:30 ला कॉल करू नको, 12:25 ला कॉल कर"
+    // Base date: 2026-06-15 09:00 IST = 2026-06-15T03:30:00Z
+    const morningRef = new Date('2026-06-15T03:30:00.000Z');
+    const vedRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: '11:30 ला कॉल करू नको, 12:25 ला कॉल कर',
+      channel: 'web_live',
+      sessionId: 't187-session',
+      now: morningRef,
+    });
+    assert.equal(vedRes.ok, true);
+    assert.equal(vedRes.intent, 'schedule_call_rule');
+    assert.equal(vedRes.actionResult.callbackTimeIst, '12:25');
+    assert.ok(Array.isArray(vedRes.actionResult.doNotCallBlocks));
+    assert.ok(vedRes.actionResult.doNotCallBlocks.includes('11:30'));
+
+    // 2. Reload SQLite from disk in a brand-new adapter to prove strict persistence
+    storage.close();
+    const reloaded = new SqliteStorageAdapter(dbPath);
+    await reloaded.init();
+    try {
+      const savedSnap = listVedCallSchedules(reloaded, { dateIst: '2026-06-15' });
+      assert.ok(
+        savedSnap.schedules.some(
+          (c) => c.callType === 'EXACT_CALLBACK' && c.scheduledTimeIst === '12:25',
+        ),
+        '12:25 IST EXACT_CALLBACK must survive SQLite reload',
+      );
+
+      // At 11:30 IST (06:00 UTC) -> MUST be blocked by DNC window!
+      const at1130Ist = new Date('2026-06-15T06:00:00.000Z');
+      scheduleVedProactiveCall(reloaded, {
+        callType: 'URGENT_ALERT',
+        scheduledTimeIst: '11:30',
+        topicBrief: 'Urgent lead inquiry received from Pune dental clinic.',
+        now: at1130Ist,
+      });
+      const eval1130 = await evaluateDueVedCalls(reloaded, { now: at1130Ist });
+      assert.equal(eval1130.blocked, true);
+      assert.equal(eval1130.triggeredCall, null);
+
+      // At 12:25 IST (06:55 UTC) -> MUST fire the exact 12:25 callback!
+      const at1225Ist = new Date('2026-06-15T06:55:00.000Z');
+      const eval1225 = await evaluateDueVedCalls(reloaded, { now: at1225Ist });
+      assert.equal(eval1225.blocked, false);
+      assert.ok(eval1225.triggeredCall);
+      assert.equal(eval1225.triggeredCall.scheduledTimeIst, '12:25');
+      assert.equal(eval1225.triggeredCall.status, 'RINGING');
+
+      // 3. Parse college window rule: "आज 10 ते 4 कॉलेज आहे, 5 नंतर कॉल कर"
+      const collegeRule = parseFounderVoiceScheduleRule(
+        'आज 10 ते 4 कॉलेज आहे, 5 नंतर कॉल कर',
+        new Date('2026-06-16T03:30:00.000Z'),
+      );
+      assert.equal(collegeRule.matched, true);
+      assert.equal(collegeRule.doNotCallBlocks[0], '10:00-16:00');
+      assert.equal(collegeRule.callbackTimeIst, '17:00');
+
+      const appliedCollege = applyFounderVoiceScheduleRule(
+        reloaded,
+        'आज 10 ते 4 कॉलेज आहे, 5 नंतर कॉल कर',
+        { now: new Date('2026-06-16T03:30:00.000Z') },
+      );
+      assert.equal(appliedCollege.applied, true);
+      assert.equal(appliedCollege.schedule?.scheduledTimeIst, '17:00');
+
+      // 4. Executive Brief strict <= 3 sentences & <= 45 words cap (no essays read aloud)
+      const longEssay =
+        'Sentence one explains the complete quarterly roadmap with extensive background details for every stakeholder. Sentence two lists five different restaurant leads across Pune, Mumbai, Nashik, Kolhapur, and Satara with full descriptions. Sentence three adds twenty extra words about website templates, typography, hosting, SSL certificates, DNS records, and billing cycles. Sentence four should definitely never be spoken aloud by Ved.';
+      const briefRes = formatExecutiveCallBrief(longEssay);
+      assert.ok(briefRes.wordCount <= 45, `Brief exceeded 45 words (${briefRes.wordCount})`);
+      assert.ok(briefRes.sentenceCount <= 3, `Brief exceeded 3 sentences (${briefRes.sentenceCount})`);
+      assert.equal(briefRes.truncated, true);
+    } finally {
+      reloaded.close();
+    }
+  } finally {
+    try {
+      storage.close();
+    } catch {
+      // already closed
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('188. Part 24: 09:30 IST Morning Check-In Idempotency, Busy Deferral, Local Server SSE/APIs, /manifest.json & Telegram Call Callbacks', async () => {
+  const { dir, dbPath } = makeTempDbPath('t188-ved-proactive-call');
+  const storage = new SqliteStorageAdapter(dbPath);
+  let serverInstance = null;
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+
+    // 1. 09:30 IST morning check-in is strictly idempotent once per day
+    const at0930Ist = new Date('2026-06-17T04:00:00.000Z'); // 09:30 IST
+    const m1 = ensureDailyMorningCheckIn(storage, at0930Ist);
+    const m2 = ensureDailyMorningCheckIn(storage, at0930Ist);
+    assert.equal(m1.created, true);
+    assert.equal(m2.created, false);
+    assert.equal(m1.schedule.id, m2.schedule.id);
+    assert.equal(m1.schedule.scheduledTimeIst, '09:30');
+    assert.match(m1.schedule.topicBrief, /कॉलेज/);
+
+    // 2. Decline / Busy -> BUSY_DEFERRED (`PENDING_CEO_CALLBACK`) & resurfaces at next free IST window
+    const busyRes = deferVedCallAsBusy(storage, m1.schedule.id, {
+      now: at0930Ist,
+    });
+    assert.equal(busyRes.ok, true);
+    assert.equal(busyRes.pendingStatus, 'PENDING_CEO_CALLBACK');
+    assert.equal(busyRes.call.status, 'BUSY_DEFERRED');
+    assert.ok(busyRes.nextCallTimeIst && /^\d{2}:\d{2}$/.test(busyRes.nextCallTimeIst));
+
+    // 3. Local Control Server: /manifest.json, Bearer auth, SSE `ved_incoming_call`, /api/ved/call/trigger|accept|busy, /api/quota/status
+    const telegramPayloads = [];
+    const mockFetch = async (url, init) => {
+      telegramPayloads.push({
+        url: String(url),
+        body: init?.body ? JSON.parse(String(init.body)) : null,
+      });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 901 } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    const ownerToken = 't188-owner-token-secret';
+    serverInstance = createLocalControlServer({
+      storage,
+      orchestrator: orch,
+      meetings,
+      port: 0,
+      host: '127.0.0.1',
+      ownerToken,
+      vedOptions: {
+        env: {
+          CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t188-token',
+          CORPOS_TELEGRAM_CHAT_ID: '991880',
+        },
+        fetchImpl: mockFetch,
+        ttsSynthesizer: async () => ({
+          ok: true,
+          audioBytes: new Uint8Array([73, 68, 51, 3]),
+          mimeType: 'audio/mpeg',
+          voiceUsed: 'mr-IN-AarohiNeural',
+        }),
+      },
+    });
+    const bound = await serverInstance.start();
+    const baseUrl = `http://${bound.host}:${bound.port}`;
+
+    // Public PWA manifest endpoint works without Bearer token
+    const manifestResp = await fetch(`${baseUrl}/manifest.json`);
+    assert.equal(manifestResp.status, 200);
+    const manifestJson = await manifestResp.json();
+    assert.equal(manifestJson.display, 'standalone');
+    assert.ok(Array.isArray(manifestJson.icons) && manifestJson.icons.length >= 2);
+
+    // /api/ved/schedule requires Bearer token
+    const unauthResp = await fetch(`${baseUrl}/api/ved/schedule`);
+    assert.equal(unauthResp.status, 401);
+
+    const authHeaders = {
+      Authorization: `Bearer ${ownerToken}`,
+      'Content-Type': 'application/json',
+    };
+
+    // Open SSE listener to capture `event: ved_incoming_call`
+    const sseAbort = new AbortController();
+    let sseBuffer = '';
+    const ssePromise = fetch(`${baseUrl}/api/events/stream`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+      signal: sseAbort.signal,
+    }).then(async (resp) => {
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        sseBuffer += dec.decode(value, { stream: true });
+        if (sseBuffer.includes('event: ved_incoming_call')) break;
+      }
+    }).catch(() => {});
+
+    // Give SSE connection a brief moment to register
+    await new Promise((r) => setTimeout(r, 40));
+
+    // Trigger proactive Ved call -> fires SSE + Telegram alert
+    const triggerResp = await fetch(`${baseUrl}/api/ved/call/trigger`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        callType: 'URGENT_ALERT',
+        topicBrief: 'बॉस, दोन नवीन हॉट क्लिनिक लीड्स आले आहेत. प्रिव्ह्यू तयार करू का?',
+        nowIso: '2026-06-17T06:00:00.000Z',
+      }),
+    });
+    assert.equal(triggerResp.status, 200);
+    const triggerJson = await triggerResp.json();
+    assert.equal(triggerJson.ok, true);
+    assert.equal(triggerJson.ringing, true);
+    assert.equal(triggerJson.telegramNotified, true);
+    assert.ok(triggerJson.call.id);
+
+    await Promise.race([ssePromise, new Promise((r) => setTimeout(r, 600))]);
+    sseAbort.abort();
+    assert.match(sseBuffer, /event: ved_incoming_call/);
+    assert.ok(sseBuffer.includes(triggerJson.call.id));
+
+    // Verify Telegram alert targeted strict CORPOS_TELEGRAM_CHAT_ID with Accept/Pending/Reject inline keyboard
+    const tgSend = telegramPayloads.find((p) => p.url.includes('/sendMessage'));
+    assert.ok(tgSend);
+    assert.equal(tgSend.body.chat_id, '991880');
+    const kb = tgSend.body.reply_markup.inline_keyboard[0];
+    assert.equal(kb[0].callback_data, `ved_call_accept:${triggerJson.call.id}`);
+    assert.equal(kb[1].callback_data, `ved_call_pending:${triggerJson.call.id}`);
+    assert.equal(kb[2].callback_data, `ved_call_reject:${triggerJson.call.id}`);
+
+    // Accept call via API -> returns Neural TTS audioBase64 + openLiveListening: true
+    const acceptResp = await fetch(`${baseUrl}/api/ved/call/accept`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ callId: triggerJson.call.id }),
+    });
+    assert.equal(acceptResp.status, 200);
+    const acceptJson = await acceptResp.json();
+    assert.equal(acceptJson.ok, true);
+    assert.equal(acceptJson.openLiveListening, true);
+    assert.ok(acceptJson.audioBase64);
+    assert.equal(acceptJson.call.status, 'ANSWERED');
+
+    // Quota status endpoint returns 6 providers & 70/30 caps
+    const quotaResp = await fetch(`${baseUrl}/api/quota/status`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+    });
+    assert.equal(quotaResp.status, 200);
+    const quotaJson = await quotaResp.json();
+    assert.equal(quotaJson.ok, true);
+    assert.equal(quotaJson.quota.providers.length, 6);
+
+    // 4. Direct Telegram callback_query handling (`ved_call_pending:` & unauthorized chat_id rejection)
+    const { schedule: callForTg } = scheduleVedProactiveCall(storage, {
+      callType: 'EXACT_CALLBACK',
+      scheduledTimeIst: '14:00',
+      topicBrief: 'EOD clinic deal follow-up ready.',
+      now: new Date('2026-06-17T08:00:00.000Z'),
+    });
+    const directAlert = await sendVedIncomingCallTelegramAlert({
+      call: callForTg,
+      env: {
+        CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t188-token',
+        CORPOS_TELEGRAM_CHAT_ID: '991880',
+      },
+      fetchImpl: mockFetch,
+    });
+    assert.equal(directAlert.ok, true);
+
+    const pendingCbRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 18801,
+        callback_query: {
+          id: 'cb-ved-pending-188',
+          from: { id: 991880 },
+          message: { message_id: 902, chat: { id: 991880 } },
+          data: `ved_call_pending:${callForTg.id}`,
+        },
+      },
+      {
+        env: {
+          CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t188-token',
+          CORPOS_TELEGRAM_CHAT_ID: '991880',
+        },
+        fetchImpl: mockFetch,
+      },
+    );
+    assert.equal(pendingCbRes.accepted, true);
+    assert.match(pendingCbRes.replyText, /PENDING_CEO_CALLBACK/);
+
+    // Foreign chat_id must be rejected cleanly
+    const foreignCbRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 18802,
+        callback_query: {
+          id: 'cb-ved-foreign-188',
+          from: { id: 555555 },
+          message: { message_id: 903, chat: { id: 555555 } },
+          data: `ved_call_accept:${callForTg.id}`,
+        },
+      },
+      {
+        env: {
+          CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t188-token',
+          CORPOS_TELEGRAM_CHAT_ID: '991880',
+        },
+        fetchImpl: mockFetch,
+      },
+    );
+    assert.equal(foreignCbRes.securityDenied, true);
+  } finally {
+    if (serverInstance) {
+      await serverInstance.stop();
+    }
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('189. Part 24: Daily Quota Governor 70% Autopilot Pause + 30% CEO Emergency Reserve, 00:00 IST Reset & CLI (`ved schedule`, `quota status`)', async () => {
+  const { dir, dbPath } = makeTempDbPath('t189-daily-quota-governor');
+  const storage = new SqliteStorageAdapter(dbPath);
+  const origLog = console.log;
+  const captured = [];
+  try {
+    await storage.init();
+    assert.equal(QUOTA_PROVIDERS.length, 6);
+    assert.equal(AUTOPILOT_QUOTA_RATIO, 0.7);
+    assert.equal(EMERGENCY_RESERVE_RATIO, 0.3);
+
+    const day1 = new Date('2026-06-18T06:00:00.000Z'); // 11:30 IST
+
+    // Consume 70% of serper daily cap (35 of 50) via background autopilot
+    const consumeRes = consumeDailyQuota(storage, {
+      provider: 'serper',
+      lane: 'autopilot',
+      workType: 'discover',
+      count: 35,
+      workUnits: 1,
+      now: day1,
+    });
+    assert.equal(consumeRes.allowed, true);
+    assert.equal(consumeRes.shouldTriggerEodReport, true);
+    assert.ok(consumeRes.eodReportScheduled);
+    assert.equal(consumeRes.eodReportScheduled.callType, 'EOD_REPORT');
+
+    // Subsequent background autopilot request MUST pause cleanly with QUOTA_AUTOPILOT_PAUSED
+    const autopilotNext = checkQuotaAllowance(storage, {
+      provider: 'serper',
+      lane: 'autopilot',
+      count: 1,
+      now: day1,
+    });
+    assert.equal(autopilotNext.allowed, false);
+    assert.equal(autopilotNext.status, 'QUOTA_AUTOPILOT_PAUSED');
+
+    // Ved EOD_REPORT call must have been scheduled idempotently
+    const schedulesDay1 = listVedCallSchedules(storage, { dateIst: '2026-06-18' });
+    const eodCalls = schedulesDay1.schedules.filter((c) => c.callType === 'EOD_REPORT');
+    assert.equal(eodCalls.length, 1);
+
+    // Direct CEO / Ved & Urgent Client commands MUST succeed using the 30% Emergency Reserve!
+    const ceoReserve = consumeDailyQuota(storage, {
+      provider: 'serper',
+      lane: 'ceo_ved',
+      count: 5,
+      now: day1,
+    });
+    assert.equal(ceoReserve.allowed, true);
+    assert.equal(ceoReserve.status, 'USING_EMERGENCY_RESERVE');
+
+    const urgentReserve = checkQuotaAllowance(storage, {
+      provider: 'serper',
+      lane: 'urgent_client',
+      count: 1,
+      now: day1,
+    });
+    assert.equal(urgentReserve.allowed, true);
+    assert.equal(urgentReserve.status, 'USING_EMERGENCY_RESERVE');
+
+    // Next IST calendar day (after 00:00 IST reset) -> quotas reset automatically!
+    const day2 = new Date('2026-06-18T19:00:00.000Z'); // 2026-06-19 00:30 IST
+    const day2Status = getDailyQuotaStatus(storage, { now: day2 });
+    assert.equal(day2Status.dateIst, '2026-06-19');
+    assert.equal(day2Status.autopilotStatus, 'ACTIVE');
+    const day2Serper = day2Status.providers.find((p) => p.provider === 'serper');
+    assert.equal(day2Serper.totalCalls, 0);
+
+    // CLI verification: `node cli.mjs ved schedule --json` & `node cli.mjs quota status --json`
+    storage.close();
+    console.log = (...args) => captured.push(args.join(' '));
+
+    await runCli(['ved', 'schedule', '--json'], { dbPath, env: {} });
+    const vedSchedOut = JSON.parse(captured.join('\n'));
+    assert.equal(vedSchedOut.ok, true);
+    assert.equal(vedSchedOut.morningCheckIn.scheduledTimeIst, '09:30');
+    assert.ok(Array.isArray(vedSchedOut.schedules) && vedSchedOut.schedules.length >= 1);
+
+    captured.length = 0;
+    await runCli(['quota', 'status', '--json'], { dbPath, env: {} });
+    const quotaCliOut = JSON.parse(captured.join('\n'));
+    assert.equal(quotaCliOut.providers.length, 6);
+    assert.equal(quotaCliOut.autopilotRatioPct, 70);
+    assert.equal(quotaCliOut.emergencyReserveRatioPct, 30);
+  } finally {
+    console.log = origLog;
+    try {
+      storage.close();
+    } catch {
+      // already closed
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('190. Part 24: 5-Specialist Web Studio Squad (<= 4 LLM Calls, 95+ Zoya QA) & PWA Incoming Call Overlay Contract', async () => {
+  assert.equal(WEB_STUDIO_SQUAD_SPECIALISTS.length, 5);
+  assert.equal(WEB_STUDIO_SQUAD_MAX_LLM_CALLS, 4);
+
+  // 1. Run all 5 specialists cleanly with bounded LLM copywriter hook (offline deterministic build -> 1 LLM call <= 4)
+  let copywriterCalls = 0;
+  const squadRes = await runWebStudioSquad({
+    company: 'Hotel Royal Maratha',
+    niche: 'Restaurant',
+    city: 'Narayangaon, Pune',
+    owner: 'Rajesh Patil',
+    whatsapp: '+91 9876543210',
+    services: [
+      'Special Mutton Thali — ₹380',
+      'Kothimbir Vadi — ₹110',
+      'Sol Kadhi — ₹65',
+    ],
+    effect: 'EDITORIAL_SPLIT_ATELIER',
+    noAi: true,
+    noMedia: true,
+    enableVisualQa: true,
+    copywriterLlm: async () => {
+      copywriterCalls += 1;
+      return ['Elevate your experience with our fresh mutton thali.'];
+    },
+  });
+
+  assert.equal(squadRes.ok, true, `Squad defects: ${squadRes.qa.defects.join(', ')}`);
+  assert.equal(squadRes.pausedByQuota, false);
+  assert.equal(squadRes.stages.length, 5);
+  assert.deepEqual(
+    squadRes.stages.map((s) => s.specialistId),
+    [
+      'art_director',
+      'conversion_copywriter',
+      'media_director',
+      'frontend_craft_engineer',
+      'visual_qa_critic',
+    ],
+  );
+  assert.ok(squadRes.llmCallsUsed <= WEB_STUDIO_SQUAD_MAX_LLM_CALLS);
+  assert.equal(copywriterCalls, 0, 'Offline noAi build uses 0 LLM calls');
+  assert.ok(squadRes.qa.zoyaScore >= 95, `Expected Zoya score >= 95, got ${squadRes.qa.zoyaScore}`);
+  assert.equal(squadRes.qa.contractPassed, true);
+  assert.equal(squadRes.qa.craftAudit.passed, true);
+  assert.equal(squadRes.qa.visualQa?.status, 'VISUAL_QA_SKIPPED');
+
+  // 2. Verify hard <= 4 LLM call cap even when live copywriter + AI generator are supplied
+  let liveLlmCount = 0;
+  const cappedRes = await runWebStudioSquad({
+    company: 'SmileCraft Dental',
+    niche: 'Dental Clinic',
+    city: 'Pune',
+    services: ['Root Canal — ₹3,500', 'Scaling — ₹800'],
+    noMedia: true,
+    enableVisualQa: false,
+    maxLlmCalls: 4,
+    copywriterLlm: async () => {
+      liveLlmCount += 1;
+      return [
+        'Elevate your experience with painless digital root canal in Pune.',
+        'Gentle ultrasonic scaling for Pune families.',
+      ];
+    },
+    aiGenerator: async () => {
+      liveLlmCount += 1;
+      return squadRes.html;
+    },
+  });
+  assert.ok(cappedRes.llmCallsUsed <= 4, `Exceeded 4 LLM calls: ${cappedRes.llmCallsUsed}`);
+  assert.ok(liveLlmCount <= 4, `Observed ${liveLlmCount} LLM calls (max 4)`);
+  assert.ok(
+    cappedRes.copyDeck.clichesStripped >= 1,
+    'Meera Copywriter must strip banned AI-slop clichés',
+  );
+
+  // 3. Verify PWA manifest & Samsung One UI VedIncomingCallOverlay tactile >=48px button contract
+  const overlaySrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
+    'utf8',
+  );
+  assert.match(overlaySrc, /#0B101B/);
+  assert.match(overlaySrc, /#131E2E/);
+  assert.match(overlaySrc, /#080B12/);
+  assert.match(overlaySrc, /#2ECC71/);
+  assert.match(overlaySrc, /#E74C3C/);
+  assert.match(overlaySrc, /Quick Reply \/ Busy/);
+  assert.match(overlaySrc, /min-h-\[48px\]/);
+
+  const manifestRaw = JSON.parse(
+    fs.readFileSync(path.resolve('public/manifest.json'), 'utf8'),
+  );
+  assert.equal(manifestRaw.display, 'standalone');
+  assert.ok(manifestRaw.name.includes('CorpOS'));
+});
+
+test('191. Part 24B: Mandatory 📞 VED_CALL: prefix, zero VED_CALL leakage on normal alerts, and HTTPS Telegram Mini App Answer button with local fallback', async () => {
+  const { dir, dbPath } = makeTempDbPath('t191-ved-call-prefix-miniapp');
+  const storage = new SqliteStorageAdapter(dbPath);
+  try {
+    await storage.init();
+    const gw = new ModelGateway(storage, { preferredOrder: ['deterministic_offline'] });
+    const orch = new CorpOSOrchestrator(storage, gw);
+    const meetings = new BlackboardMeetingEngine(orch);
+
+    assert.equal(VED_CALL_PREFIX, '📞 VED_CALL:');
+
+    const capturedPayloads = [];
+    const mockFetch = async (url, init = {}) => {
+      const body = init.body ? JSON.parse(String(init.body)) : {};
+      capturedPayloads.push({ url: String(url), body });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 7001 } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    const { schedule: call } = scheduleVedProactiveCall(storage, {
+      callType: 'URGENT_ALERT',
+      scheduledTimeIst: '11:45',
+      topicBrief: 'Boss, Baner dental client replied ₹1,499 — Approve, Pending, or Reject?',
+      now: new Date('2026-06-19T06:15:00.000Z'),
+    });
+
+    // 1. With valid HTTPS CORPOS_PUBLIC_APP_URL -> includes 📞 VED_CALL: prefix AND 📞 Answer Ved web_app button
+    const resWithMiniApp = await sendVedIncomingCallTelegramAlert({
+      call,
+      env: {
+        CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t191-token',
+        CORPOS_TELEGRAM_CHAT_ID: '991910',
+        CORPOS_PUBLIC_APP_URL: 'https://pancham2008.github.io/corpos',
+      },
+      fetchImpl: mockFetch,
+    });
+    assert.equal(resWithMiniApp.ok, true);
+    assert.equal(resWithMiniApp.text.startsWith('📞 VED_CALL:'), true);
+    assert.ok(resWithMiniApp.webAppUrl?.startsWith('https://pancham2008.github.io/corpos/ved-call?'));
+
+    const sentWithMiniApp = capturedPayloads[0];
+    assert.equal(sentWithMiniApp.body.text.startsWith('📞 VED_CALL:'), true);
+    const rowsWithMiniApp = sentWithMiniApp.body.reply_markup.inline_keyboard;
+    assert.equal(rowsWithMiniApp.length, 2);
+    assert.equal(rowsWithMiniApp[0][0].text, '📞 Answer Ved');
+    assert.ok(
+      rowsWithMiniApp[0][0].web_app?.url.startsWith(
+        'https://pancham2008.github.io/corpos/ved-call?',
+      ),
+    );
+    assert.ok(rowsWithMiniApp[0][0].web_app.url.includes(`callId=${encodeURIComponent(call.id)}`));
+    // Fallback inline row still available on row 1
+    assert.equal(rowsWithMiniApp[1][0].callback_data, `ved_call_accept:${call.id}`);
+    assert.equal(rowsWithMiniApp[1][1].callback_data, `ved_call_pending:${call.id}`);
+    assert.equal(rowsWithMiniApp[1][2].callback_data, `ved_call_reject:${call.id}`);
+
+    // 2. Reject unsafe or non-HTTPS URLs (javascript:, data:, http://) and fall back cleanly to inline callbacks
+    assert.equal(resolveSafeVedCallWebAppUrl('javascript:alert(1)', call), null);
+    assert.equal(resolveSafeVedCallWebAppUrl('data:text/html,<h1>x</h1>', call), null);
+    assert.equal(resolveSafeVedCallWebAppUrl('http://127.0.0.1:4317', call), null);
+    const fallbackKb = buildVedIncomingCallKeyboard(call.id, {
+      publicAppUrl: 'http://insecure.local',
+    });
+    assert.equal(fallbackKb.inline_keyboard.length, 1);
+    assert.equal(fallbackKb.inline_keyboard[0][0].callback_data, `ved_call_accept:${call.id}`);
+
+    // 3. Normal non-call Telegram alerts & /status replies MUST NEVER contain `VED_CALL`
+    capturedPayloads.length = 0;
+    const ownerAlert = await sendOwnerAlert(
+      'INFO',
+      'Daily Revenue',
+      'Daily revenue summary: 2 invoices cleared.',
+      {
+        env: {
+          CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t191-token',
+          CORPOS_TELEGRAM_CHAT_ID: '991910',
+        },
+        fetchImpl: mockFetch,
+      },
+    );
+    assert.equal(ownerAlert.sent, true);
+    assert.equal(capturedPayloads[0].body.text.includes('VED_CALL'), false);
+
+    const statusRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 19101,
+        message: {
+          message_id: 41,
+          chat: { id: 991910 },
+          from: { id: 991910 },
+          text: '/status',
+        },
+      },
+      {
+        env: {
+          CORPOS_TELEGRAM_BOT_TOKEN: '123456:mock-t191-token',
+          CORPOS_TELEGRAM_CHAT_ID: '991910',
+        },
+        fetchImpl: mockFetch,
+      },
+    );
+    assert.equal(statusRes.accepted, true);
+    assert.equal(statusRes.replyText.includes('VED_CALL'), false);
+  } finally {
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('192. Part 24B: Local Server POST /api/ved/call/end (Bearer Auth, Decision Logging, SSE) & Samsung One UI Active Call + /ved-call Route Contract', async () => {
+  const { dir, dbPath } = makeTempDbPath('t192-ved-call-end-samsung-ui');
+  const storage = new SqliteStorageAdapter(dbPath);
+  let serverInstance = null;
+  try {
+    await storage.init();
+    const gw = new ModelGateway(storage, { preferredOrder: ['deterministic_offline'] });
+    const orch = new CorpOSOrchestrator(storage, gw);
+    const meetings = new BlackboardMeetingEngine(orch);
+    const ownerToken = 'corpos-owner-t192-secret-token';
+
+    serverInstance = createLocalControlServer({
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken,
+      storage,
+      orchestrator: orch,
+      meetings,
+      vedOptions: {
+        env: { CORPOS_OWNER_TOKEN: ownerToken },
+      },
+    });
+    const bound = await serverInstance.start();
+    const baseUrl = `http://${bound.host}:${bound.port}`;
+    const authHeaders = {
+      Authorization: `Bearer ${ownerToken}`,
+      'Content-Type': 'application/json',
+    };
+
+    // Unauthenticated POST /api/ved/call/end must be rejected with 401
+    const unauthResp = await fetch(`${baseUrl}/api/ved/call/end`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ callId: 'any', decision: 'APPROVE' }),
+    });
+    assert.equal(unauthResp.status, 401);
+
+    // Schedule two calls: one for APPROVE -> COMPLETED, one for PENDING -> BUSY_DEFERRED
+    const { schedule: approveCall } = scheduleVedProactiveCall(storage, {
+      callType: 'URGENT_ALERT',
+      scheduledTimeIst: '12:15',
+      topicBrief: 'Approve Kothrud bakery live preview deployment?',
+      now: new Date('2026-06-19T06:45:00.000Z'),
+    });
+    const { schedule: pendingCall } = scheduleVedProactiveCall(storage, {
+      callType: 'EXACT_CALLBACK',
+      scheduledTimeIst: '15:00',
+      topicBrief: 'Pending follow-up for Baner salon quote.',
+      now: new Date('2026-06-19T09:30:00.000Z'),
+    });
+
+    // Listen for SSE `event: ved_call_ended`
+    const sseAbort = new AbortController();
+    let sseBuf = '';
+    const ssePromise = fetch(`${baseUrl}/api/events/stream`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+      signal: sseAbort.signal,
+    })
+      .then(async (resp) => {
+        const reader = resp.body.getReader();
+        const dec = new TextDecoder();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuf += dec.decode(value, { stream: true });
+          if (sseBuf.includes('event: ved_call_ended')) break;
+        }
+      })
+      .catch(() => {});
+
+    await new Promise((r) => setTimeout(r, 40));
+
+    // End call with APPROVE decision -> persists COMPLETED + audit entry + broadcasts SSE
+    const endApproveResp = await fetch(`${baseUrl}/api/ved/call/end`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        callId: approveCall.id,
+        decision: 'APPROVE',
+        durationSec: 27,
+      }),
+    });
+    assert.equal(endApproveResp.status, 200);
+    const endApproveJson = await endApproveResp.json();
+    assert.equal(endApproveJson.ok, true);
+    assert.equal(endApproveJson.decision, 'APPROVE');
+    assert.equal(endApproveJson.durationSec, 27);
+    assert.equal(endApproveJson.call.status, 'COMPLETED');
+
+    await Promise.race([ssePromise, new Promise((r) => setTimeout(r, 600))]);
+    sseAbort.abort();
+    assert.match(sseBuf, /event: ved_call_ended/);
+    assert.ok(sseBuf.includes(approveCall.id));
+
+    // End call with PENDING decision -> defers to BUSY_DEFERRED
+    const endPendingResp = await fetch(`${baseUrl}/api/ved/call/end`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        callId: pendingCall.id,
+        decision: 'PENDING',
+        durationSec: 12,
+      }),
+    });
+    assert.equal(endPendingResp.status, 200);
+    const endPendingJson = await endPendingResp.json();
+    assert.equal(endPendingJson.ok, true);
+    assert.equal(endPendingJson.call.status, 'BUSY_DEFERRED');
+
+    // Audit chain remains 100% SHA-256 intact and contains VED_CALL_ENDED
+    const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
+    assert.equal(chain.valid, true);
+    assert.ok(
+      storage.readAuditLogFromDisk().some((entry) => entry.eventType === 'VED_CALL_ENDED'),
+    );
+
+    // Static contract checks for Samsung One UI Active Call + Incoming Call + /ved-call route + .env.example
+    const overlaySrc = fs.readFileSync(
+      path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
+      'utf8',
+    );
+    assert.match(overlaySrc, /Incoming call…/);
+    assert.match(overlaySrc, /Chief of Staff/);
+    assert.match(overlaySrc, /· CorpOS/);
+    assert.match(overlaySrc, /onPointerDown/);
+    assert.match(overlaySrc, /onPointerMove/);
+    assert.match(overlaySrc, /onPointerUp/);
+    assert.match(overlaySrc, /Busy right now — keep pending/);
+    assert.match(overlaySrc, /In college — call me in 1 hour/);
+    assert.match(overlaySrc, /Call me at 7:30 PM/);
+    assert.match(overlaySrc, /backdrop-blur-\[16px\]/);
+    assert.match(overlaySrc, /grid-cols-3/);
+    assert.match(overlaySrc, />Mute</);
+    assert.match(overlaySrc, />Transcript</);
+    assert.match(overlaySrc, />Speaker</);
+    assert.match(overlaySrc, />Approve ✓</);
+    assert.match(overlaySrc, />Pending ⏸</);
+    assert.match(overlaySrc, />Reject ✕</);
+    assert.match(overlaySrc, /\/api\/ved\/call\/end/);
+
+    const appSrc = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
+    assert.match(appSrc, /\/ved-call/);
+    assert.match(appSrc, /Telegram/);
+
+    const envExample = fs.readFileSync(path.resolve('.env.example'), 'utf8');
+    assert.match(envExample, /^CORPOS_PUBLIC_APP_URL=/m);
+  } finally {
+    if (serverInstance) {
+      await serverInstance.stop();
+    }
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
 
 
 

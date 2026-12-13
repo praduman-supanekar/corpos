@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Box,
@@ -37,6 +37,10 @@ import {
   LazyVirtualOffice3D,
   VirtualOffice3DBoundary,
 } from './components/office3d/VirtualOffice3DLoader.tsx';
+import {
+  VedIncomingCallOverlay,
+  type IncomingVedCallEvent,
+} from './components/office3d/VedIncomingCallOverlay.tsx';
 import { VirtualOfficeView } from './components/VirtualOfficeView.tsx';
 import {
   buildVirtualOfficePresences,
@@ -133,7 +137,63 @@ const MOBILE_NAV_ITEMS = NAV_ITEMS.filter(
   (item) => item.id !== 'connections' && item.id !== 'meetings',
 );
 
+const ALLOWED_VED_CALL_TYPES = new Set([
+  'MORNING_CHECKIN',
+  'EXACT_CALLBACK',
+  'URGENT_ALERT',
+  'EOD_REPORT',
+]);
+
+function resolveStandaloneVedCallFromUrl(): IncomingVedCallEvent | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const pathname = window.location.pathname.replace(/\/+$/, '');
+    const hash = window.location.hash || '';
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashQueryIdx = hash.indexOf('?');
+    const hashParams =
+      hashQueryIdx >= 0 ? new URLSearchParams(hash.slice(hashQueryIdx + 1)) : null;
+
+    const isVedCallRoute =
+      pathname.endsWith('/ved-call') ||
+      hash.startsWith('#/ved-call') ||
+      searchParams.get('vedCall') === '1';
+
+    if (!isVedCallRoute) return null;
+
+    const readParam = (key: string): string =>
+      (searchParams.get(key) ?? hashParams?.get(key) ?? '').trim();
+
+    const rawCallId = readParam('callId').slice(0, 80);
+    const rawCallType = readParam('callType').toUpperCase();
+    const callType = ALLOWED_VED_CALL_TYPES.has(rawCallType)
+      ? rawCallType
+      : 'URGENT_ALERT';
+    const rawTime = readParam('time');
+    const scheduledTimeIst = /^\d{2}:\d{2}$/.test(rawTime) ? rawTime : '09:30';
+    const rawBrief = readParam('brief').replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 220);
+
+    return {
+      callId: rawCallId || `ved-miniapp-${Date.now()}`,
+      callType,
+      scheduledTimeIst,
+      callerName: 'Ved',
+      callerRole: 'Chief of Staff',
+      topicBrief:
+        rawBrief ||
+        'Boss, Ved has a quick executive brief ready. Approve, keep pending, or reject?',
+      spokenLanguage: /[\u0900-\u097F]/.test(rawBrief) ? 'mr-IN' : 'en-IN',
+      status: 'RINGING',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  // Standalone Telegram Mini App / Direct /ved-call route
+  const [standaloneVedCall, setStandaloneVedCall] =
+    useState<IncomingVedCallEvent | null>(() => resolveStandaloneVedCallFromUrl());
   // Default landing experience: Full-Screen 100dvh AAA 3D Virtual Company HQ
   const [shellMode, setShellMode] = useState<ShellMode>('hq3d');
   const [hqViewMode, setHqViewMode] = useState<HqSurfaceMode>('3d');
@@ -150,6 +210,21 @@ export default function App() {
     seq: number;
   } | null>(null);
   const corp = useCorpOS();
+
+  useEffect(() => {
+    if (!standaloneVedCall || typeof window === 'undefined') return;
+    const tg = (
+      window as unknown as {
+        Telegram?: { WebApp?: { ready?: () => void; expand?: () => void } };
+      }
+    ).Telegram?.WebApp;
+    try {
+      tg?.ready?.();
+      tg?.expand?.();
+    } catch {
+      // Ignore outside Telegram Mini App context
+    }
+  }, [standaloneVedCall]);
 
   const officePresences = useMemo(
     () => (corp.state ? buildVirtualOfficePresences(corp.state) : []),
@@ -183,6 +258,17 @@ export default function App() {
     setHqViewMode('3d');
     setHqSelectedAgentId(null);
     setFocusZoneRequest((prev) => ({ zoneId, seq: (prev?.seq ?? 0) + 1 }));
+  }
+
+  if (standaloneVedCall) {
+    return (
+      <VedIncomingCallOverlay
+        incomingCall={standaloneVedCall}
+        kernelConfig={corp.kernelConfig}
+        standaloneMiniApp
+        onDismiss={() => setStandaloneVedCall(null)}
+      />
+    );
   }
 
   if (!corp.ready || !corp.state || !corp.chainStatus) {
@@ -268,6 +354,8 @@ export default function App() {
                 focusAgentRequest={focusAgentRequest}
                 focusZoneRequest={focusZoneRequest}
                 kernelConfig={corp.kernelConfig}
+                incomingVedCall={corp.incomingVedCall}
+                onDismissIncomingVedCall={corp.dismissIncomingVedCall}
                 onSelectAgent={setHqSelectedAgentId}
                 onFallbackTo2D={() => setHqViewMode('2d')}
               />
@@ -719,6 +807,12 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      <VedIncomingCallOverlay
+        incomingCall={corp.incomingVedCall}
+        kernelConfig={corp.kernelConfig}
+        onDismiss={corp.dismissIncomingVedCall}
+      />
 
       <OfflineIndicator />
     </div>

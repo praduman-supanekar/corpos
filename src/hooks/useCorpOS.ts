@@ -93,6 +93,7 @@ import {
   loadBrowserByokConfig,
   saveBrowserByokConfig,
 } from '../storage/browserAdapter.ts';
+import type { IncomingVedCallEvent } from '../components/office3d/VedIncomingCallOverlay.tsx';
 
 export type KernelStatus = 'sandbox' | 'connecting' | 'connected' | 'error';
 
@@ -114,6 +115,8 @@ export interface CorpOSController {
   lastTickResult: AutonomousTickResult | null;
   lastDiscoveryReport: CeoDiscoveryReport | null;
   lastWatchdogReport: WatchdogSweepReport | null;
+  incomingVedCall: IncomingVedCallEvent | null;
+  dismissIncomingVedCall: () => void;
   setAutonomyLevel: (level: AutonomyLevel) => Promise<void>;
   toggleKillSwitch: (reason?: string) => Promise<void>;
   setAgentStatus: (agentId: string, status: AgentStatus) => Promise<void>;
@@ -256,6 +259,8 @@ export function useCorpOS(): CorpOSController {
   const [byokConfig, setByokConfig] = useState<ProviderByokConfig>(() =>
     loadBrowserByokConfig(),
   );
+  const [incomingVedCall, setIncomingVedCall] =
+    useState<IncomingVedCallEvent | null>(null);
   // Bearer token is intentionally kept strictly in React memory (never persisted to localStorage)
   const [kernelConfig, setKernelConfig] = useState<KernelConnectionConfig>(
     DEFAULT_KERNEL_CONFIG,
@@ -347,6 +352,43 @@ export function useCorpOS(): CorpOSController {
             for (const block of blocks) {
               if (block.includes('event: state_updated')) {
                 await fetchKernelOverview(cleanBase, bearerToken);
+              } else if (block.includes('event: ved_incoming_call')) {
+                const dataLine = block
+                  .split('\n')
+                  .find((line) => line.startsWith('data:'));
+                if (dataLine) {
+                  try {
+                    const parsed = JSON.parse(
+                      dataLine.slice(5).trim(),
+                    ) as IncomingVedCallEvent;
+                    if (parsed && parsed.callId) {
+                      setIncomingVedCall(parsed);
+                    }
+                  } catch {
+                    // Ignore malformed SSE frame
+                  }
+                }
+              } else if (
+                block.includes('event: ved_call_deferred') ||
+                block.includes('event: ved_call_ended')
+              ) {
+                const dataLine = block
+                  .split('\n')
+                  .find((line) => line.startsWith('data:'));
+                if (dataLine) {
+                  try {
+                    const parsed = JSON.parse(dataLine.slice(5).trim()) as {
+                      callId?: string;
+                    };
+                    if (parsed?.callId) {
+                      setIncomingVedCall((prev) =>
+                        prev && prev.callId === parsed.callId ? null : prev,
+                      );
+                    }
+                  } catch {
+                    // Ignore malformed SSE frame
+                  }
+                }
               }
             }
           }
@@ -1493,6 +1535,8 @@ export function useCorpOS(): CorpOSController {
     lastTickResult,
     lastDiscoveryReport,
     lastWatchdogReport,
+    incomingVedCall,
+    dismissIncomingVedCall: () => setIncomingVedCall(null),
     setAutonomyLevel,
     toggleKillSwitch,
     setAgentStatus,

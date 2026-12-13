@@ -99,6 +99,12 @@ import {
 import { handleVedCommand } from './src/agency/vedAgent.ts';
 import { resolveVedVoiceName, VED_DEFAULT_VOICES } from './src/agency/vedVoice.ts';
 import {
+  applyFounderVoiceScheduleRule,
+  ensureDailyMorningCheckIn,
+  listVedCallSchedules,
+} from './src/agency/vedCallScheduler.ts';
+import { getDailyQuotaStatus } from './src/agency/dailyQuotaGovernor.ts';
+import {
   createInvoiceDraft,
   runAgencyWorkflow,
   runMediaWorkflow,
@@ -2116,6 +2122,56 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
     }
 
     if (cmd === 'ved') {
+      const subCmd = (positionalArgs[0] || '').toLowerCase();
+      if (subCmd === 'schedule') {
+        const rest = positionalArgs.slice(1);
+        const asJson = rest.includes('--json');
+        const { value: dateFlag, remaining: afterDate } = extractFlagValue(
+          rest,
+          '--date',
+        );
+        const cleanRest = afterDate.filter((a) => a !== '--json');
+
+        let applied = null;
+        if (cleanRest[0]?.toLowerCase() === 'set' && cleanRest.length > 1) {
+          const ruleText = cleanRest.slice(1).join(' ').trim();
+          applied = applyFounderVoiceScheduleRule(storage, ruleText);
+        }
+        const morning = ensureDailyMorningCheckIn(storage);
+        const listRes = listVedCallSchedules(storage, {
+          dateIst: dateFlag || undefined,
+        });
+        const payload = {
+          ok: true,
+          dateIst: listRes.dateIst,
+          appliedRule: applied ? applied.parsed : null,
+          morningCheckIn: morning.schedule,
+          activeDoNotCallBlocks: listRes.activeDoNotCallBlocks,
+          pendingCeoCallbackCount: listRes.pendingCeoCallbackCount,
+          schedules: listRes.schedules,
+        };
+        if (asJson) {
+          console.log(JSON.stringify(payload, null, 2));
+        } else {
+          console.log(`=== Ved IST Call Schedule (${payload.dateIst}) ===`);
+          if (applied) {
+            console.log(
+              `Applied Rule: callback=${applied.parsed.callbackTimeIst || 'none'}, quietBlocks=${applied.parsed.doNotCallBlocks.join(', ') || 'none'}`,
+            );
+          }
+          for (const item of listRes.schedules) {
+            const dncLabel =
+              item.doNotCallBlocks.length > 0
+                ? ` | DNC: ${item.doNotCallBlocks.join(', ')}`
+                : '';
+            console.log(
+              `  [${item.status}] ${item.scheduledTimeIst} IST | ${item.callType} | ${item.topicBrief}${dncLabel}`,
+            );
+          }
+        }
+        return;
+      }
+
       const wantsStatus =
         positionalArgs.length === 0 ||
         positionalArgs.includes('--status') ||
@@ -2152,6 +2208,33 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         console.log(
           `Voices:      mr-IN=${VED_DEFAULT_VOICES['mr-IN']}, hi-IN=${VED_DEFAULT_VOICES['hi-IN']}, en-IN=${VED_DEFAULT_VOICES['en-IN']}`,
         );
+      }
+      return;
+    }
+
+    if (cmd === 'quota') {
+      const subCmd = (positionalArgs[0] || 'status').toLowerCase();
+      if (subCmd !== 'status') {
+        throw new Error('Usage: node cli.mjs quota status [--json]');
+      }
+      const asJson = positionalArgs.includes('--json');
+      const snapshot = getDailyQuotaStatus(storage);
+      if (asJson) {
+        console.log(JSON.stringify(snapshot, null, 2));
+      } else {
+        console.log(`=== CorpOS Daily Quota Governor (${snapshot.dateIst} IST) ===`);
+        console.log(
+          `Autopilot Cap: ${snapshot.autopilotRatioPct}% | Emergency Reserve: ${snapshot.emergencyReserveRatioPct}% | Status: ${snapshot.autopilotStatus} | Resets: ${snapshot.resetsAtIst}`,
+        );
+        const wSummary = snapshot.workloads
+          .map((w) => `${w.workType} ${w.unitsUsed}/${w.dailyCap}`)
+          .join(' | ');
+        console.log(`Workload Caps: ${wSummary}`);
+        for (const p of snapshot.providers) {
+          console.log(
+            `  - ${p.provider.padEnd(20)} ${String(p.totalCalls).padStart(4)}/${p.dailyCap} (${p.usagePct}%) | Autopilot Cap: ${p.autopilotCap} | Reserve Left: ${p.reserveRemaining}`,
+          );
+        }
       }
       return;
     }

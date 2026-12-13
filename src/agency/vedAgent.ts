@@ -42,6 +42,10 @@ import {
 import { buildCreativeWebsiteWithAi } from './web-studio.mjs';
 import { sanitizeVoiceTranscript } from './voiceToBrief.ts';
 import { detectVedSpokenLanguage, type VedSpokenLanguage } from './vedVoice.ts';
+import {
+  applyFounderVoiceScheduleRule,
+  parseFounderVoiceScheduleRule,
+} from './vedCallScheduler.ts';
 
 export const VED_AGENT_ID = 'ops-chief-of-staff';
 export const VED_MAX_SESSION_TURNS = 8;
@@ -140,6 +144,7 @@ export interface VedCommandResult {
     | 'followup_pitch_draft'
     | 'website_build'
     | 'list_approvals'
+    | 'schedule_call_rule'
     | 'high_risk_confirmation'
     | 'general_assistant';
   transcript: string;
@@ -862,6 +867,29 @@ export async function handleVedCommand(
           actionSummary: a.agentSummary,
           requestingAgentId: a.requestedByAgentId,
         })),
+      },
+    });
+  }
+
+  // 2B. Check Founder Exact IST Call Schedule / Do-Not-Call Voice Rules (Part 24)
+  // e.g. "11:30 ला कॉल करू नको, 12:25 ला कॉल कर" / "आज 10 ते 4 कॉलेज आहे, 5 नंतर कॉल कर"
+  const parsedCallRule = parseFounderVoiceScheduleRule(cleanTranscript, now);
+  if (parsedCallRule.matched) {
+    const appliedRule = applyFounderVoiceScheduleRule(
+      input.orchestrator.storage,
+      cleanTranscript,
+      { now },
+    );
+
+    return finalize({
+      intent: 'schedule_call_rule',
+      replyText: appliedRule.replyText,
+      delegatedAgentId: VED_AGENT_ID,
+      actionResult: {
+        dateIst: appliedRule.parsed.scheduleDateIst,
+        doNotCallBlocks: appliedRule.parsed.doNotCallBlocks,
+        callbackTimeIst: appliedRule.parsed.callbackTimeIst,
+        schedule: appliedRule.schedule,
       },
     });
   }

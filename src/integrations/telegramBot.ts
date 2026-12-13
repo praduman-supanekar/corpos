@@ -27,6 +27,13 @@ import {
   transcribeVedAudio,
   type VedWebSocketFactory,
 } from '../agency/vedVoice.ts';
+import {
+  acceptVedCall,
+  completeVedCall,
+  deferVedCallAsBusy,
+  formatExecutiveCallBrief,
+  type VedCallScheduleRecord,
+} from '../agency/vedCallScheduler.ts';
 import { syncGmailReplies } from '../agency/gmailSync.ts';
 import {
   buildBuildApprovalKeyboard,
@@ -343,6 +350,181 @@ export function buildVedConfirmationKeyboard(
   };
 }
 
+export const VED_CALL_PREFIX = '📞 VED_CALL:';
+
+/**
+ * Validates `CORPOS_PUBLIC_APP_URL` strictly as an `https://` origin (required by Telegram
+ * Mini App `web_app` buttons and safe against `javascript:` / `data:` / non-HTTPS injection)
+ * and builds the direct `/ved-call` Samsung One UI Call Screen URL.
+ */
+export function resolveSafeVedCallWebAppUrl(
+  publicAppUrl: string | undefined,
+  call: {
+    id: string;
+    callType?: string;
+    scheduledTimeIst?: string;
+    topicBrief?: string;
+  },
+): string | null {
+  const raw = String(publicAppUrl || '').trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return null;
+    const basePath = parsed.pathname.replace(/\/+$/, '');
+    const targetPath = basePath.endsWith('/ved-call') ? basePath : `${basePath}/ved-call`;
+    const target = new URL(`${parsed.origin}${targetPath}`);
+    target.searchParams.set('callId', String(call.id || '').slice(0, 80));
+    if (call.callType) {
+      target.searchParams.set('callType', String(call.callType).slice(0, 32));
+    }
+    if (call.scheduledTimeIst && /^\d{2}:\d{2}$/.test(call.scheduledTimeIst)) {
+      target.searchParams.set('time', call.scheduledTimeIst);
+    }
+    if (call.topicBrief) {
+      const compactBrief = call.topicBrief.replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (compactBrief) {
+        target.searchParams.set('brief', compactBrief);
+      }
+    }
+    return target.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function buildVedIncomingCallKeyboard(
+  callId: string,
+  options?: {
+    publicAppUrl?: string;
+    callType?: string;
+    scheduledTimeIst?: string;
+    topicBrief?: string;
+  },
+): TelegramInlineKeyboardMarkup {
+  const fallbackRow = [
+    { text: '✅ Accept', callback_data: `ved_call_accept:${callId}` },
+    { text: '⏳ Pending', callback_data: `ved_call_pending:${callId}` },
+    { text: '❌ Reject', callback_data: `ved_call_reject:${callId}` },
+  ];
+  const webAppUrl = resolveSafeVedCallWebAppUrl(options?.publicAppUrl, {
+    id: callId,
+    callType: options?.callType,
+    scheduledTimeIst: options?.scheduledTimeIst,
+    topicBrief: options?.topicBrief,
+  });
+
+  if (webAppUrl) {
+    return {
+      inline_keyboard: [
+        [{ text: '📞 Answer Ved', web_app: { url: webAppUrl } }],
+        fallbackRow,
+      ],
+    };
+  }
+
+  return {
+    inline_keyboard: [fallbackRow],
+  };
+}
+
+/**
+ * Dispatches a concise Ved Proactive Incoming Call Ring Alert strictly to `CORPOS_TELEGRAM_CHAT_ID`.
+ * - Every proactive call alert MUST start with the exact prefix `📞 VED_CALL:` so Android
+ *   MacroDroid / Tasker automation can trigger full-volume ringing ONLY on real Ved calls.
+ * - When `CORPOS_PUBLIC_APP_URL` is configured (valid `https://`), includes the `📞 Answer Ved`
+ *   Telegram Mini App (`web_app`) button alongside 1-click inline `Accept / Pending / Reject` fallbacks.
+ */
+export async function sendVedIncomingCallTelegramAlert(params: {
+  call: VedCallScheduleRecord;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  status: number;
+  brief: string;
+  text: string;
+  webAppUrl: string | null;
+  error?: string;
+}> {
+  const env = params.env ?? (typeof process !== 'undefined' ? process.env : {});
+  const botToken = String(
+    env.CORPOS_TELEGRAM_BOT_TOKEN || env.CORPOS_TELEGRAM_TOKEN || '',
+  ).trim();
+  const ownerChatId = String(env.CORPOS_TELEGRAM_CHAT_ID || '').trim();
+  const brief = formatExecutiveCallBrief(params.call.topicBrief).brief;
+  const fetchImpl = params.fetchImpl ?? fetch;
+
+  const labelMap: Record<string, string> = {
+    MORNING_CHECKIN: 'Morning Check-In',
+    EXACT_CALLBACK: 'Scheduled Callback',
+    URGENT_ALERT: 'Urgent Executive Brief',
+    EOD_REPORT: 'EOD Quota & Work Report',
+  };
+  const header = labelMap[params.call.callType] || 'Executive Call';
+  const safeBrief = redactVedSecrets(brief, env);
+  const webAppUrl = resolveSafeVedCallWebAppUrl(env.CORPOS_PUBLIC_APP_URL, {
+    id: params.call.id,
+    callType: params.call.callType,
+    scheduledTimeIst: params.call.scheduledTimeIst,
+    topicBrief: safeBrief,
+  });
+
+  const text = redactVedSecrets(
+    `${VED_CALL_PREFIX} ${safeBrief}\n\nVed (Chief of Staff) · ${header} · ${params.call.scheduledTimeIst} IST`,
+    env,
+  );
+
+  if (!botToken || !ownerChatId) {
+    return {
+      ok: false,
+      status: 0,
+      brief: safeBrief,
+      text,
+      webAppUrl,
+      error: 'CORPOS_TELEGRAM_BOT_TOKEN and CORPOS_TELEGRAM_CHAT_ID are required.',
+    };
+  }
+
+  const replyMarkup = buildVedIncomingCallKeyboard(params.call.id, {
+    publicAppUrl: env.CORPOS_PUBLIC_APP_URL,
+    callType: params.call.callType,
+    scheduledTimeIst: params.call.scheduledTimeIst,
+    topicBrief: safeBrief,
+  });
+
+  try {
+    const res = await telegramApiCall(
+      botToken,
+      'sendMessage',
+      {
+        chat_id: ownerChatId,
+        text,
+        reply_markup: replyMarkup,
+        disable_web_page_preview: true,
+      },
+      fetchImpl,
+    );
+    return {
+      ok: res.ok,
+      status: res.status,
+      brief: safeBrief,
+      text,
+      webAppUrl,
+      error: res.ok ? undefined : res.description,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      brief: safeBrief,
+      text,
+      webAppUrl,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
 /**
  * Sends a synthesized Neural TTS voice note via Telegram `sendVoice` multipart upload
  * (pure Node.js built-ins FormData + Blob, zero token leakage).
@@ -648,6 +830,97 @@ export async function handleTelegramUpdate(
         dealId: existingCb.dealId,
         replyText: 'Already processed',
         sentToTelegram: false,
+        securityDenied: false,
+        updateId: update.update_id,
+      };
+    }
+
+    // Part 24: Ved Proactive Incoming Call inline callbacks (Accept / Pending / Reject)
+    if (
+      callbackData.startsWith('ved_call_accept:') ||
+      callbackData.startsWith('ved_call_pending:') ||
+      callbackData.startsWith('ved_call_reject:')
+    ) {
+      const actionKey = callbackData.startsWith('ved_call_accept:')
+        ? 'ACCEPT'
+        : callbackData.startsWith('ved_call_pending:')
+          ? 'PENDING'
+          : 'REJECT';
+      const callId = callbackData.slice(callbackData.indexOf(':') + 1).trim();
+
+      if (typeof orchestrator.storage.recordTelegramCallback === 'function') {
+        await orchestrator.storage.recordTelegramCallback({
+          callbackQueryId: cb.id,
+          dealId: callId,
+          action: `VED_CALL_${actionKey}`,
+          status: 'COMPLETED',
+          processedAt: nowIso(),
+        });
+      }
+
+      let replyText = '';
+      let acceptedOk = false;
+      if (actionKey === 'ACCEPT') {
+        const res = acceptVedCall(orchestrator.storage, callId);
+        acceptedOk = res.ok;
+        replyText = res.ok
+          ? formatExecutiveCallBrief(res.replyText || res.call?.topicBrief || 'Call accepted.').brief
+          : `Call "${callId}" was not found.`;
+      } else if (actionKey === 'PENDING') {
+        const res = deferVedCallAsBusy(orchestrator.storage, callId);
+        acceptedOk = res.ok;
+        replyText = res.ok
+          ? `Marked PENDING_CEO_CALLBACK. Ved will stay quiet and call back at ${res.nextCallTimeIst} IST.`
+          : `Call "${callId}" was not found.`;
+      } else {
+        const completed = completeVedCall(orchestrator.storage, callId);
+        acceptedOk = Boolean(completed);
+        replyText = completed
+          ? `Call ${callId} dismissed.`
+          : `Call "${callId}" was not found.`;
+      }
+
+      let sent = false;
+      if (botToken) {
+        try {
+          await telegramApiCall(
+            botToken,
+            'answerCallbackQuery',
+            {
+              callback_query_id: cb.id,
+              text:
+                actionKey === 'ACCEPT'
+                  ? 'Call accepted'
+                  : actionKey === 'PENDING'
+                    ? 'Deferred to next free window'
+                    : 'Call dismissed',
+            },
+            fetchImpl,
+          );
+          const msgRes = await telegramApiCall(
+            botToken,
+            'sendMessage',
+            {
+              chat_id: ownerChatId,
+              text: redactVedSecrets(`Ved (वेद): ${replyText}`, options.env),
+              disable_web_page_preview: true,
+            },
+            fetchImpl,
+          );
+          sent = msgRes.ok;
+        } catch {
+          sent = false;
+        }
+      }
+
+      return {
+        accepted: acceptedOk,
+        command: callbackData,
+        callbackData,
+        delegatedAgentId: 'ops-chief-of-staff',
+        approvalId: callId,
+        replyText,
+        sentToTelegram: sent,
         securityDenied: false,
         updateId: update.update_id,
       };

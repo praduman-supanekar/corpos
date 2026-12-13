@@ -512,6 +512,38 @@ CREATE TABLE IF NOT EXISTS queued_owner_notifications (
   delivered_at TEXT
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS ved_call_schedules (
+  id TEXT PRIMARY KEY,
+  schedule_date_ist TEXT NOT NULL,
+  call_type TEXT NOT NULL CHECK (call_type IN ('MORNING_CHECKIN', 'EXACT_CALLBACK', 'URGENT_ALERT', 'EOD_REPORT')),
+  scheduled_time_ist TEXT NOT NULL,
+  do_not_call_blocks_json TEXT NOT NULL DEFAULT '[]',
+  topic_brief TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('PENDING', 'RINGING', 'ANSWERED', 'BUSY_DEFERRED', 'COMPLETED')),
+  created_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS daily_api_quotas (
+  id TEXT PRIMARY KEY,
+  date_ist TEXT NOT NULL,
+  provider TEXT NOT NULL CHECK (provider IN ('gemini', 'groq', 'cloudflare_browser', 'serper', 'foursquare', 'pagespeed')),
+  autopilot_calls INTEGER NOT NULL DEFAULT 0,
+  reserve_calls INTEGER NOT NULL DEFAULT 0,
+  daily_cap INTEGER NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(date_ist, provider)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS daily_autopilot_work_quotas (
+  id TEXT PRIMARY KEY,
+  date_ist TEXT NOT NULL,
+  work_type TEXT NOT NULL CHECK (work_type IN ('discover', 'audit', 'build', 'academy')),
+  units_used INTEGER NOT NULL DEFAULT 0,
+  daily_cap INTEGER NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(date_ist, work_type)
+) STRICT;
+
 CREATE INDEX IF NOT EXISTS idx_policy_category ON policy_rules(action_category);
 CREATE INDEX IF NOT EXISTS idx_integrations_status ON integrations(status, category);
 CREATE INDEX IF NOT EXISTS idx_dlq_status ON dead_letter_queue(status, created_at);
@@ -526,6 +558,9 @@ CREATE INDEX IF NOT EXISTS idx_telegram_callbacks_deal ON telegram_callbacks(dea
 CREATE INDEX IF NOT EXISTS idx_company_brain_cat ON company_brain(category, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sop_proposals_agent_status ON sop_upgrade_proposals(target_agent_id, status, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_queued_owner_notif_undelivered ON queued_owner_notifications(delivered_at, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_ved_call_schedules_date_status ON ved_call_schedules(schedule_date_ist, status, scheduled_time_ist);
+CREATE INDEX IF NOT EXISTS idx_daily_api_quotas_date_provider ON daily_api_quotas(date_ist, provider);
+CREATE INDEX IF NOT EXISTS idx_daily_work_quotas_date_type ON daily_autopilot_work_quotas(date_ist, work_type);
 `;
 
 export class SqliteStorageAdapter {
@@ -2911,6 +2946,9 @@ export class SqliteStorageAdapter {
       DELETE FROM academy_schedule_state;
       DELETE FROM owner_daily_schedules;
       DELETE FROM queued_owner_notifications;
+      DELETE FROM ved_call_schedules;
+      DELETE FROM daily_api_quotas;
+      DELETE FROM daily_autopilot_work_quotas;
       DELETE FROM audit_log;
       DELETE FROM agent_prompt_versions;
       DELETE FROM agents;

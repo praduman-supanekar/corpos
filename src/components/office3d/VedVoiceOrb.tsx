@@ -39,6 +39,8 @@ export interface VedVoiceOrbProps {
   fullScreen?: boolean;
   onDelegatedAgentChange?: (agentId: string | null) => void;
   onFocusAgent?: (agentId: string) => void;
+  /** Incrementing signal triggered when CEO accepts an incoming Ved proactive call */
+  liveListenSignal?: number;
 }
 
 interface VedServerResponse {
@@ -258,6 +260,7 @@ export function VedVoiceOrb({
   fullScreen = false,
   onDelegatedAgentChange,
   onFocusAgent,
+  liveListenSignal = 0,
 }: VedVoiceOrbProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(true);
@@ -287,6 +290,14 @@ export function VedVoiceOrb({
   useEffect(() => {
     liveModeRef.current = liveMode;
   }, [liveMode]);
+
+  useEffect(() => {
+    if (!liveListenSignal || liveListenSignal <= 0) return;
+    setDrawerOpen(true);
+    setLiveMode(true);
+    liveModeRef.current = true;
+    void startListeningRef.current();
+  }, [liveListenSignal]);
 
   const stopPlayback = useCallback(() => {
     if (activeAudioRef.current) {

@@ -10,6 +10,7 @@
 
 import http from 'node:http';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { computeOperationalBiReport, runDataQualityAudit } from '../core/analytics.ts';
 import { updatePolicyRule } from '../core/policyEngine.ts';
@@ -44,6 +45,18 @@ import {
   redactVedSecrets,
 } from '../agency/vedAgent.ts';
 import { synthesizeVedSpeech, transcribeVedAudio } from '../agency/vedVoice.ts';
+import {
+  acceptVedCall,
+  completeVedCall,
+  deferVedCallAsBusy,
+  ensureDailyMorningCheckIn,
+  evaluateDueVedCalls,
+  formatExecutiveCallBrief,
+  listVedCallSchedules,
+  scheduleVedProactiveCall,
+} from '../agency/vedCallScheduler.ts';
+import { getDailyQuotaStatus } from '../agency/dailyQuotaGovernor.ts';
+import { sendVedIncomingCallTelegramAlert } from '../integrations/telegramBot.ts';
 
 const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_BODY_BYTES = 256 * 1024;
@@ -269,6 +282,23 @@ export function createLocalControlServer(options) {
 
     const url = new URL(req.url || '/', `http://${host}:${port}`);
     const pathname = url.pathname;
+
+    // Public PWA manifest endpoint (safe static read from public/manifest.json)
+    if (req.method === 'GET' && pathname === '/manifest.json') {
+      applyCorsHeaders(req, res);
+      try {
+        const manifestPath = path.resolve(process.cwd(), 'public', 'manifest.json');
+        const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
+        res.writeHead(200, {
+          'Content-Type': 'application/manifest+json; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+        });
+        res.end(manifestRaw);
+      } catch {
+        sendJson(req, res, 404, { error: 'PWA manifest.json not found' });
+      }
+      return;
+    }
 
     // Require Bearer token on all /api/* routes
     if (!pathname.startsWith('/api/')) {
@@ -1090,6 +1120,268 @@ export function createLocalControlServer(options) {
           audioBase64: ttsRes.audioBase64,
           audioMime: ttsRes.audioMime,
           fallbackToBrowserTts: ttsRes.fallbackToBrowserTts,
+        });
+        return;
+      }
+
+      // GET /api/ved/schedule (Part 24 — Exact IST Call Schedule & Quiet Windows)
+      if (req.method === 'GET' && pathname === '/api/ved/schedule') {
+        const dateParam = url.searchParams.get('date') || undefined;
+        const morning = ensureDailyMorningCheckIn(storage);
+        const listRes = listVedCallSchedules(storage, {
+          dateIst: dateParam,
+        });
+        sendJson(req, res, 200, {
+          ok: true,
+          dateIst: listRes.dateIst,
+          morningCheckIn: morning.schedule,
+          activeDoNotCallBlocks: listRes.activeDoNotCallBlocks,
+          pendingCeoCallbackCount: listRes.pendingCeoCallbackCount,
+          schedules: listRes.schedules,
+        });
+        return;
+      }
+
+      // POST /api/ved/call/trigger (Part 24 — Trigger / Evaluate Proactive Ved Call + SSE + Telegram Ring)
+      if (req.method === 'POST' && pathname === '/api/ved/call/trigger') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const body = await readJsonBody(req);
+        const nowRef =
+          typeof body.nowIso === 'string' && !Number.isNaN(Date.parse(body.nowIso))
+            ? new Date(body.nowIso)
+            : new Date();
+
+        let ringingCall = null;
+        if (typeof body.topicBrief === 'string' && body.topicBrief.trim()) {
+          const callType =
+            body.callType === 'MORNING_CHECKIN' ||
+            body.callType === 'EXACT_CALLBACK' ||
+            body.callType === 'URGENT_ALERT' ||
+            body.callType === 'EOD_REPORT'
+              ? body.callType
+              : 'URGENT_ALERT';
+          const { schedule: created } = scheduleVedProactiveCall(storage, {
+            callType,
+            scheduledTimeIst:
+              typeof body.scheduledTimeIst === 'string' && body.scheduledTimeIst.trim()
+                ? body.scheduledTimeIst.trim()
+                : undefined,
+            topicBrief: body.topicBrief.trim(),
+            now: nowRef,
+          });
+          if (storage.db && typeof storage.db.prepare === 'function') {
+            storage.db
+              .prepare(`UPDATE ved_call_schedules SET status = 'RINGING' WHERE id = ?`)
+              .run(created.id);
+          }
+          ringingCall = { ...created, status: 'RINGING' };
+        } else {
+          const evalRes = await evaluateDueVedCalls(storage, { now: nowRef });
+          ringingCall = evalRes.triggeredCall;
+          if (!ringingCall) {
+            sendJson(req, res, 200, {
+              ok: true,
+              ringing: false,
+              blockedByQuietWindow: evalRes.blocked,
+              reason: evalRes.blockReason,
+              call: null,
+            });
+            return;
+          }
+        }
+
+        const brief = formatExecutiveCallBrief(ringingCall.topicBrief).brief;
+        const spokenLanguage = /[\u0900-\u097F]/.test(brief) ? 'mr-IN' : 'en-IN';
+        const ssePayload = {
+          callId: ringingCall.id,
+          callType: ringingCall.callType,
+          scheduledTimeIst: ringingCall.scheduledTimeIst,
+          scheduleDateIst: ringingCall.scheduleDateIst,
+          callerName: 'Ved',
+          callerRole: 'Chief of Staff',
+          topicBrief: brief,
+          spokenLanguage,
+          status: ringingCall.status,
+          ringingAt: nowRef.toISOString(),
+        };
+
+        broadcast('ved_incoming_call', ssePayload);
+
+        let telegramNotified = false;
+        if (
+          body.notifyTelegram !== false &&
+          (vedEnv.CORPOS_TELEGRAM_BOT_TOKEN || vedEnv.CORPOS_TELEGRAM_TOKEN) &&
+          vedEnv.CORPOS_TELEGRAM_CHAT_ID
+        ) {
+          const tgRes = await sendVedIncomingCallTelegramAlert({
+            call: ringingCall,
+            env: vedEnv,
+            fetchImpl: vedOpts.fetchImpl,
+          });
+          telegramNotified = tgRes.ok;
+        }
+
+        sendJson(req, res, 200, {
+          ok: true,
+          ringing: true,
+          call: ringingCall,
+          brief,
+          spokenLanguage,
+          telegramNotified,
+        });
+        return;
+      }
+
+      // POST /api/ved/call/accept (Part 24 — Accept Incoming Ved Call -> 15s Brief TTS + Live Listening)
+      if (req.method === 'POST' && pathname === '/api/ved/call/accept') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const body = await readJsonBody(req);
+        const callId = String(body.callId || '').trim();
+        if (!callId) {
+          sendJson(req, res, 400, { error: 'callId is required.' });
+          return;
+        }
+        const acceptRes = acceptVedCall(storage, callId);
+        if (!acceptRes.ok || !acceptRes.call) {
+          sendJson(req, res, 404, { ok: false, error: `Call "${callId}" not found.` });
+          return;
+        }
+        const brief = formatExecutiveCallBrief(acceptRes.replyText || acceptRes.call.topicBrief).brief;
+        const spokenLanguage = acceptRes.spokenLanguage || (/[\u0900-\u097F]/.test(brief) ? 'mr-IN' : 'en-IN');
+        const ttsRes = await synthesizeVedSpeech({
+          text: brief,
+          language: spokenLanguage,
+          env: vedEnv,
+          wsFactory: vedOpts.wsFactory,
+          ttsSynthesizer: vedOpts.ttsSynthesizer,
+        });
+
+        broadcast('ved_call_answered', {
+          callId: acceptRes.call.id,
+          status: acceptRes.call.status,
+        });
+
+        sendJson(req, res, 200, {
+          ok: true,
+          call: acceptRes.call,
+          replyText: redactVedSecrets(brief, vedEnv),
+          spokenLanguage,
+          voiceUsed: ttsRes.voiceUsed,
+          audioBase64: ttsRes.audioBase64,
+          audioMime: ttsRes.audioMime,
+          fallbackToBrowserTts: ttsRes.fallbackToBrowserTts,
+          openLiveListening: acceptRes.openLiveListening,
+        });
+        return;
+      }
+
+      // POST /api/ved/call/busy (Part 24 — Decline/Busy -> PENDING_CEO_CALLBACK, resurface next free IST slot)
+      if (req.method === 'POST' && pathname === '/api/ved/call/busy') {
+        const body = await readJsonBody(req);
+        const callId = String(body.callId || '').trim();
+        if (!callId) {
+          sendJson(req, res, 400, { error: 'callId is required.' });
+          return;
+        }
+        const nowRef =
+          typeof body.nowIso === 'string' && !Number.isNaN(Date.parse(body.nowIso))
+            ? new Date(body.nowIso)
+            : new Date();
+        const deferRes = deferVedCallAsBusy(storage, callId, {
+          now: nowRef,
+          nextCallTimeIst:
+            typeof body.nextCallTimeIst === 'string' ? body.nextCallTimeIst : undefined,
+        });
+        if (!deferRes.ok || !deferRes.call) {
+          sendJson(req, res, 404, { ok: false, error: `Call "${callId}" not found.` });
+          return;
+        }
+        broadcast('ved_call_deferred', {
+          callId: deferRes.call.id,
+          status: deferRes.call.status,
+          pendingStatus: deferRes.pendingStatus,
+          nextCallTimeIst: deferRes.nextCallTimeIst,
+        });
+        sendJson(req, res, 200, {
+          ok: true,
+          pendingStatus: deferRes.pendingStatus,
+          call: deferRes.call,
+          nextCallTimeIst: deferRes.nextCallTimeIst,
+          replyText: deferRes.replyText,
+        });
+        return;
+      }
+
+      // POST /api/ved/call/end (Part 24B — End Active Call + Log Outcome/Decision to SQLite)
+      if (req.method === 'POST' && pathname === '/api/ved/call/end') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const body = await readJsonBody(req);
+        const callId = String(body.callId || '').trim();
+        if (!callId) {
+          sendJson(req, res, 400, { error: 'callId is required.' });
+          return;
+        }
+        const rawDecision = String(body.decision || 'COMPLETED').trim().toUpperCase();
+        const allowedDecisions = new Set(['APPROVE', 'PENDING', 'REJECT', 'COMPLETED']);
+        const decision = allowedDecisions.has(rawDecision) ? rawDecision : 'COMPLETED';
+        const durationSec =
+          typeof body.durationSec === 'number' && Number.isFinite(body.durationSec) && body.durationSec >= 0
+            ? Math.min(86400, Math.floor(body.durationSec))
+            : 0;
+        const note =
+          typeof body.note === 'string' && body.note.trim()
+            ? redactVedSecrets(body.note.trim().slice(0, 240), vedEnv)
+            : '';
+
+        let updatedCall = null;
+        if (decision === 'PENDING') {
+          const deferRes = deferVedCallAsBusy(storage, callId);
+          if (!deferRes.ok || !deferRes.call) {
+            sendJson(req, res, 404, { ok: false, error: `Call "${callId}" not found.` });
+            return;
+          }
+          updatedCall = deferRes.call;
+        } else {
+          updatedCall = completeVedCall(storage, callId);
+          if (!updatedCall) {
+            sendJson(req, res, 404, { ok: false, error: `Call "${callId}" not found.` });
+            return;
+          }
+        }
+
+        await orchestrator.appendAudit({
+          actorId: 'ops-chief-of-staff',
+          eventType: 'VED_CALL_ENDED',
+          targetId: callId,
+          outcome: 'INFO',
+          details: `Ved call ended (decision=${decision}, durationSec=${durationSec}${note ? `, note=${note}` : ''})`,
+        });
+
+        broadcast('ved_call_ended', {
+          callId: updatedCall.id,
+          status: updatedCall.status,
+          decision,
+          durationSec,
+        });
+
+        sendJson(req, res, 200, {
+          ok: true,
+          call: updatedCall,
+          decision,
+          durationSec,
+        });
+        return;
+      }
+
+      // GET /api/quota/status (Part 24 — Daily 70/30 Quota Governor Status)
+      if (req.method === 'GET' && pathname === '/api/quota/status') {
+        const status = getDailyQuotaStatus(storage);
+        sendJson(req, res, 200, {
+          ok: true,
+          quota: status,
         });
         return;
       }
