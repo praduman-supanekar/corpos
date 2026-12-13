@@ -1,11 +1,12 @@
 /**
- * CorpOS Part 18 (v4.22.0) — Architectural Luxury Editorial Engines (`src/agency/signatureEngines.ts`)
+ * CorpOS Part 19 (v4.23.0) — Architectural Luxury Editorial Engines (`src/agency/signatureEngines.ts`)
  *
  * Pure Node.js ESM, ZERO external npm dependencies, ZERO third-party flipbook/gimmick scripts,
- * ZERO pill buttons (`border-radius: 999px`), ZERO circular/diamond monogram badges, ZERO gold gradients.
+ * ZERO pill buttons (`border-radius: 999px`), ZERO circular/diamond monogram badges, ZERO gold gradients,
+ * ZERO empty media boxes, ZERO duplicate menus, and ZERO auto-hijacking cart drawers.
  *
  * Ships 4 reliable, museum-grade Architectural Luxury styles:
- *   1. `EDITORIAL_SPLIT_ATELIER`   — Desktop 50/50 sticky full-bleed editorial photography + scrolling hairline ledger + Order Drawer
+ *   1. `EDITORIAL_SPLIT_ATELIER`   — Desktop 50/50 sticky full-bleed editorial photography (collapses cleanly when no photo) + hairline ledger + non-hijacking inline steppers
  *   2. `CINEMATIC_DARK_MONOLITH`   — Full-viewport twilight hero with bottom-left serif headline + obsidian #0D0C0B craft bands + Order Drawer
  *   3. `WARM_IVORY_GALLERY`        — Sunlit architectural ivory #F7F4EE + charcoal #171513 + muted-brass #B08D57 hairlines + uncropped gallery
  *   4. `HORIZONTAL_LOOKBOOK_RAIL`  — Pure CSS `scroll-snap-type: x mandatory` editorial lookbook strip with sharp 1px square ← / → controls
@@ -13,14 +14,17 @@
  * Legacy compatibility:
  *   - `PAGE_FLIP_3D_BOOK` (and legacy Part 15–17 IDs) silently route to `EDITORIAL_SPLIT_ATELIER`
  *     (or their nearest architectural successor) so older CLI flags and callers never break.
- *
- * Also supports optional real interactive `<model-viewer>` (.glb/.gltf), Spline 3D iframe embeds,
- * and Lenis scroll-scrubbed video when explicitly supplied via CLI flags.
  */
 
 import type { DesignDnaStyle } from './designDnaCatalog.ts';
 import type { NicheStyleVariant } from './nicheCraftPlaybooks.ts';
 import type { AutoMediaPack } from './autoMediaEngine.ts';
+import {
+  partitionServicesByPricing,
+  stripDuplicateMenuSectionsBeforeMount,
+  type FeatureHighlightItem,
+  type PricedServiceItem,
+} from './websiteQualityContract.ts';
 
 export type SignatureEngineId =
   | 'EDITORIAL_SPLIT_ATELIER'
@@ -69,7 +73,7 @@ export interface SignatureEngineBrief {
 export interface SignatureEngineBundle {
   engineId: SignatureEngineId;
   label: string;
-  /** Always false in Part 18 (deprecated book gimmick removed); retained for API shape compatibility */
+  /** Always false in Part 18+ (deprecated book gimmick removed); retained for API shape compatibility */
   fullBookMode: boolean;
   /** Optional external `<script>` CDN tags to inject in `<head>` (only when optional 3D/video flags are passed) */
   headScripts: string;
@@ -100,7 +104,7 @@ export const SIGNATURE_ENGINES: SignatureEngineSpec[] = [
   {
     id: 'EDITORIAL_SPLIT_ATELIER',
     label: 'Editorial Split Atelier (50/50 Sticky Photo + Hairline Ledger)',
-    category: 'Architectural 50/50 Split + Slide-Over Order Drawer',
+    category: 'Architectural 50/50 Split + Inline Stepper & Order Drawer',
     idealNiches: [
       'Fine Dining Restaurant',
       'Boutique Hotel',
@@ -110,7 +114,7 @@ export const SIGNATURE_ENGINES: SignatureEngineSpec[] = [
       'Jewellery Atelier',
     ],
     description:
-      'Michelin-star 50/50 architectural split pairing sticky full-bleed editorial photography on the left with a scrolling typographic ledger, hairline dividers, sharp 0px CTAs, and slide-over Order & WhatsApp checkout drawer.',
+      'Michelin-star 50/50 architectural split pairing sticky full-bleed editorial photography on the left with a scrolling typographic ledger, hairline dividers, sharp 0px CTAs, non-hijacking inline steppers, and slide-over Order & WhatsApp checkout drawer.',
     mobile60fps: true,
   },
   {
@@ -242,77 +246,6 @@ export function deduplicateExternalScripts(html: string): string {
   );
 }
 
-interface NormalizedSignatureService {
-  title: string;
-  price: string;
-  numericPrice: number | null;
-  desc: string;
-}
-
-function normalizeServiceLabel(raw: string): {
-  title: string;
-  price: string;
-  numericPrice: number | null;
-} {
-  const clean = String(raw || '').trim();
-  if (!clean) return { title: 'Signature Offering', price: '', numericPrice: null };
-  const priceMatch = clean.match(
-    /(?:₹|Rs\.?\s*)([0-9,]+(?:\.[0-9]+)?(?:\s*(?:L|Cr|K))?(?:\s*[-–]\s*(?:₹|Rs\.?\s*)?[0-9,]+(?:\.[0-9]+)?(?:\s*(?:L|Cr|K))?)?(?:\s*\/\s*[A-Za-z]+)?)/i,
-  );
-  if (priceMatch) {
-    const rawNum = priceMatch[1].replace(/,/g, '').match(/^([0-9]+(?:\.[0-9]+)?)/);
-    const hasMultiplier = /(?:L|Cr|K)/i.test(priceMatch[1]);
-    const numericPrice =
-      rawNum && !hasMultiplier ? Math.round(Number(rawNum[1])) : null;
-    const title = clean
-      .replace(/\([^)]*(?:₹|Rs\.?)[^)]*\)/gi, '')
-      .replace(
-        /(?:₹|Rs\.?\s*)[0-9,]+(?:\.[0-9]+)?(?:\s*(?:L|Cr|K))?(?:\s*[-–]\s*(?:₹|Rs\.?\s*)?[0-9,]+(?:\.[0-9]+)?(?:\s*(?:L|Cr|K))?)?(?:\s*\/\s*[A-Za-z]+)?/gi,
-        '',
-      )
-      .replace(/[-–:|]+$/g, '')
-      .trim();
-    return {
-      title: title || clean,
-      price: `₹${priceMatch[1].replace(/^₹/, '').trim()}`,
-      numericPrice: Number.isFinite(numericPrice) ? numericPrice : null,
-    };
-  }
-  return { title: clean, price: '', numericPrice: null };
-}
-
-/**
- * Normalizes client services WITHOUT EVER inventing placeholder `₹` prices.
- * If a service has no supplied price (e.g. "Table Booking"), `price` stays `""`.
- */
-function buildNormalizedServices(
-  brief: SignatureEngineBrief,
-): NormalizedSignatureService[] {
-  const rawList =
-    Array.isArray(brief.services) && brief.services.length > 0
-      ? brief.services.slice(0, 8)
-      : [
-          'Signature Flagship Experience',
-          'Private Specialist Consultation',
-          'Bespoke Curated Selection',
-          'Priority Studio Appointment',
-        ];
-
-  while (rawList.length < 4) {
-    rawList.push(`Curated Offering ${rawList.length + 1}`);
-  }
-
-  return rawList.map((item, idx) => {
-    const parsed = normalizeServiceLabel(item);
-    return {
-      title: parsed.title || `Curated Offering ${idx + 1}`,
-      price: parsed.price,
-      numericPrice: parsed.numericPrice,
-      desc: `Prepared in-house${brief.city ? ` in ${brief.city}` : ''} to exacting studio standards.`,
-    };
-  });
-}
-
 function resolveWhatsappDigits(brief: SignatureEngineBrief): string {
   const digits = String(brief.whatsapp || '').replace(/\D+/g, '');
   if (digits.length >= 10) {
@@ -413,7 +346,6 @@ function resolveArchitecturalPalette(
   const p = (designDna && (designDna as any).palette) || {};
   const dnaId = variant?.skinId || (designDna as any)?.id || 'ARCHITECTURAL_LUXURY';
 
-  // Enforce disciplined architectural palettes per engine
   if (engineId === 'WARM_IVORY_GALLERY') {
     return {
       bg: '#F7F4EE',
@@ -452,7 +384,6 @@ function resolveArchitecturalPalette(
     };
   }
 
-  // EDITORIAL_SPLIT_ATELIER & HORIZONTAL_LOOKBOOK_RAIL adapt cleanly to variant light/dark
   const rawBg = vp?.bg || p.bg || '#11100E';
   const isLight = vp
     ? vp.themeMode === 'light'
@@ -517,17 +448,14 @@ function resolveMediaAssets(
   };
 }
 
-/**
- * Minimalist 1px-stroke hairline SVG architectural rule (ZERO circles, ZERO diamonds, ZERO monograms).
- */
 function buildHairlineRuleSvg(width = 64): string {
   return `<svg class="sig-hairline-svg" width="${width}" height="2" viewBox="0 0 ${width} 2" fill="none" aria-hidden="true"><line x1="0" y1="1" x2="${width}" y2="1" stroke="currentColor" stroke-width="1" /></svg>`;
 }
 
 /**
- * Renders an editorial photography plate: full-bleed edge-to-edge `<img>` (or ambient `<video>`)
- * when media is available, or a quiet architectural tonal studio canvas (never a small boxed photo
- * floating in a brown CSS card).
+ * Renders an editorial photography plate ONLY when a verified `<img>` (`src` non-empty)
+ * or `<video>` actually exists. Collapses cleanly to `""` when no media exists —
+ * ZERO empty dark rectangles or placeholder boxes!
  */
 function renderEditorialPlate(options: {
   imageUri?: string | null;
@@ -535,26 +463,18 @@ function renderEditorialPlate(options: {
   alt: string;
   caption: string;
   plateNumber: string;
-  isLight: boolean;
   extraClass?: string;
 }): string {
   const safeImg = sanitizeSafeImageUri(options.imageUri);
   const safeVid = sanitizeSafeMediaUrl(options.videoUrl);
-  const cls = ['sig-editorial-plate', options.extraClass || ''].filter(Boolean).join(' ');
-
-  let mediaMarkup = '';
-  if (safeVid) {
-    const posterAttr = safeImg ? ` poster="${escapeHtml(safeImg)}"` : '';
-    mediaMarkup = `<video class="sig-plate-media" src="${escapeHtml(safeVid)}"${posterAttr} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(options.alt)}"></video>`;
-  } else if (safeImg) {
-    mediaMarkup = `<img class="sig-plate-media" src="${escapeHtml(safeImg)}" alt="${escapeHtml(options.alt)}" loading="eager" />`;
-  } else {
-    // Tonal architectural daylight/twilight study when offline / --no-media
-    mediaMarkup = `<div class="sig-plate-tonal ${options.isLight ? 'is-light' : 'is-dark'}" role="img" aria-label="${escapeHtml(options.alt)}">
-      <div class="sig-tonal-grid" aria-hidden="true"></div>
-      <div class="sig-tonal-index" aria-hidden="true">${escapeHtml(options.plateNumber)}</div>
-    </div>`;
+  if (!safeImg && !safeVid) {
+    return '';
   }
+
+  const cls = ['sig-editorial-plate', options.extraClass || ''].filter(Boolean).join(' ');
+  const mediaMarkup = safeVid
+    ? `<video class="sig-plate-media" src="${escapeHtml(safeVid)}"${safeImg ? ` poster="${escapeHtml(safeImg)}"` : ''} autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(options.alt)}"></video>`
+    : `<img class="sig-plate-media" src="${escapeHtml(safeImg!)}" alt="${escapeHtml(options.alt)}" loading="eager" />`;
 
   return `<figure class="${cls}">
     <div class="sig-plate-frame">
@@ -567,10 +487,6 @@ function renderEditorialPlate(options: {
   </figure>`;
 }
 
-/**
- * Builds optional Real Interactive 3D `<model-viewer>` (.glb) and/or Spline 3D iframe block
- * styled with sharp architectural edges (zero chunky rounded boxes).
- */
 export function buildModel3DStageSnippet(options: {
   model3dUrl?: string | null;
   splineUrl?: string | null;
@@ -653,10 +569,6 @@ export function buildModel3DStageSnippet(options: {
   };
 }
 
-/**
- * Builds optional Scroll-Scrubbed `<video>` stage powered by Lenis (`lenis@1.3.30`)
- * with sharp architectural framing (ZERO pill badges).
- */
 export function buildScrollVideoHeroSnippet(options: {
   videoHeroUrl?: string | null;
   company: string;
@@ -742,8 +654,12 @@ export function buildScrollVideoHeroSnippet(options: {
 }
 
 /**
- * Shared Architectural Luxury foundation CSS + GPU-only IntersectionObserver motion + Order Drawer CSS.
- * Strictly ZERO `border-radius: 999px`, ZERO gold gradients, ZERO circle/diamond badges, ZERO capsule docks.
+ * Shared Architectural Luxury CSS + Part 19 Mobile-First Discipline:
+ *  - Compact single-row sticky header (<= 64px on mobile, `flex-wrap: nowrap`) + mobile nav drawer
+ *  - `scroll-margin-top: 84px` on all `section[id], [id]`
+ *  - `overflow-x: clip` for zero horizontal overflow on 360px–430px viewports
+ *  - Inline `− 1 +` stepper & slim bottom summary bar (`#sig-order-bar`)
+ *  - ZERO `border-radius: 999px`, ZERO gold gradients, ZERO circle/diamond badges
  */
 function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
   return `
@@ -762,6 +678,16 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       --corpos-font-sans: '${palette.bodyFont}', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    html, body {
+      overflow-x: clip;
+    }
+
+    section[id],
+    div[id],
+    [id] {
+      scroll-margin-top: 84px;
+    }
+
     .sig-arch-root,
     .sig-arch-root * {
       box-sizing: border-box;
@@ -774,6 +700,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       position: relative;
+      overflow-x: clip;
     }
 
     .sig-scroll-progress {
@@ -789,28 +716,30 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       pointer-events: none;
     }
 
-    /* Minimal Architectural Top Header — ZERO capsule navbars, ZERO pill buttons */
+    /* Compact Single-Row Architectural Sticky Header */
     .sig-arch-header {
       position: sticky;
       top: 0;
       z-index: 60;
       width: 100%;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      padding: 20px clamp(20px, 4vw, 56px);
-      background: ${palette.isLight ? 'rgba(247, 244, 238, 0.88)' : 'rgba(13, 12, 11, 0.84)'};
+      flex-wrap: nowrap;
+      gap: 20px;
+      padding: 14px clamp(16px, 4vw, 56px);
+      background: ${palette.isLight ? 'rgba(247, 244, 238, 0.92)' : 'rgba(13, 12, 11, 0.90)'};
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--corpos-hairline);
-      transition: background 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
     }
 
     .sig-wordmark {
       display: inline-flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
+      min-width: 0;
       text-decoration: none;
       color: var(--corpos-text);
     }
@@ -818,10 +747,13 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
     .sig-wordmark-name {
       font-family: var(--corpos-font-serif);
       font-weight: 500;
-      font-size: clamp(18px, 2vw, 24px);
+      font-size: clamp(16px, 2vw, 23px);
       letter-spacing: 0.14em;
       text-transform: uppercase;
       line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sig-wordmark-sub {
@@ -832,6 +764,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       text-transform: uppercase;
       color: var(--corpos-muted);
       line-height: 1;
+      white-space: nowrap;
     }
 
     .sig-hairline-svg {
@@ -840,10 +773,17 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       opacity: 0.72;
     }
 
+    .sig-header-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 32px);
+      flex-shrink: 0;
+    }
+
     .sig-arch-nav {
       display: flex;
       align-items: center;
-      gap: clamp(18px, 2.8vw, 38px);
+      gap: clamp(16px, 2.4vw, 34px);
     }
 
     .sig-nav-link {
@@ -861,6 +801,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       letter-spacing: 0.16em;
       text-transform: uppercase;
       text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -874,12 +815,48 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: var(--corpos-text);
       transform: scaleX(0);
       transform-origin: left center;
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sig-nav-link:hover::after,
     .sig-nav-link:focus-visible::after {
       transform: scaleX(1);
+    }
+
+    .sig-mobile-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .sig-mobile-nav-drawer {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      z-index: 59;
+      background: var(--corpos-bg);
+      border-bottom: 1px solid var(--corpos-hairline-strong);
+      padding: 18px 20px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sig-mobile-nav-drawer.is-open {
+      display: flex;
     }
 
     /* Sharp Architectural Buttons — border-radius: 0px, ZERO gradients */
@@ -900,7 +877,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
-      transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms ease, border-color 280ms ease;
+      transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, border-color 260ms ease;
     }
 
     .sig-btn-primary:hover,
@@ -927,7 +904,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
-      transition: background 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms ease, border-color 280ms ease;
+      transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, border-color 260ms ease;
     }
 
     .sig-btn-ghost:hover,
@@ -956,7 +933,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       margin: 0;
     }
 
-    /* Full-Bleed Uncropped Editorial Plates */
+    /* Full-Bleed Uncropped Editorial Plates (rendered ONLY when real media exists) */
     .sig-editorial-plate {
       margin: 0;
       width: 100%;
@@ -981,55 +958,6 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       transform: scale(1.03);
     }
 
-    .sig-plate-tonal {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 360px;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      padding: 28px;
-      transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .sig-editorial-plate:hover .sig-plate-tonal {
-      transform: scale(1.03);
-    }
-
-    .sig-plate-tonal.is-dark {
-      background:
-        linear-gradient(155deg, #1E1A16 0%, #12100E 55%, #0A0908 100%);
-    }
-
-    .sig-plate-tonal.is-light {
-      background:
-        linear-gradient(155deg, #EAE3D5 0%, #DFD6C5 55%, #D4C9B6 100%);
-    }
-
-    .sig-tonal-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, var(--corpos-hairline) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--corpos-hairline) 1px, transparent 1px);
-      background-size: 64px 64px;
-      opacity: 0.45;
-    }
-
-    .sig-tonal-index {
-      position: relative;
-      font-family: var(--corpos-font-serif);
-      font-size: clamp(64px, 9vw, 128px);
-      font-weight: 400;
-      line-height: 0.85;
-      letter-spacing: -0.02em;
-      color: var(--corpos-text);
-      opacity: 0.14;
-      user-select: none;
-    }
-
     .sig-plate-caption {
       display: flex;
       align-items: center;
@@ -1043,7 +971,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       color: var(--corpos-muted);
     }
 
-    /* Hairline Ledger Rows (Open editorial grid — ZERO boxed cards) */
+    /* Hairline Ledger Rows (Priced Orderable Items Only) */
     .sig-ledger-list {
       border-top: 1px solid var(--corpos-hairline);
     }
@@ -1055,7 +983,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       gap: 18px;
       padding: 24px 0;
       border-bottom: 1px solid var(--corpos-hairline);
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease;
     }
 
     .sig-ledger-row:hover {
@@ -1084,7 +1012,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       font-size: 13px;
       color: var(--corpos-muted);
       margin: 0;
-      max-width: 52ch;
+      max-width: 54ch;
     }
 
     .sig-ledger-right {
@@ -1102,7 +1030,13 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.06em;
       color: var(--corpos-text);
-      min-height: 20px;
+    }
+
+    .sig-item-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 34px;
     }
 
     .sig-add-btn {
@@ -1117,7 +1051,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       letter-spacing: 0.18em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
+      transition: background 220ms ease, color 220ms ease, border-color 220ms ease;
     }
 
     .sig-add-btn:hover,
@@ -1127,7 +1061,133 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       border-color: var(--corpos-cta-bg);
     }
 
-    /* Slide-Over Order & Reservation Drawer */
+    /* Inline Non-Hijacking Quantity Stepper (− 1 +) */
+    .sig-inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-cta-bg);
+      border-radius: 0px;
+      background: var(--corpos-surface);
+    }
+
+    .sig-inline-dec,
+    .sig-inline-inc {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sig-inline-dec:hover,
+    .sig-inline-inc:hover {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+    }
+
+    .sig-inline-qty {
+      min-width: 30px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-text);
+    }
+
+    /* Non-Priced Experience Highlights & Quick Actions Band */
+    .sig-highlights-band {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(44px, 6vw, 76px) clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 28px;
+      border-top: 1px solid var(--corpos-hairline);
+      padding-top: 28px;
+    }
+
+    .sig-highlight-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding-right: 16px;
+      border-right: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlight-item:last-child {
+      border-right: 0;
+    }
+
+    .sig-highlight-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(20px, 2.1vw, 24px);
+      font-weight: 400;
+      margin: 0 0 6px;
+      color: var(--corpos-text);
+    }
+
+    .sig-highlight-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin: 0;
+    }
+
+    /* Slim Unobtrusive Bottom Order Summary Bar (visible ONLY when totalItems > 0) */
+    .sig-order-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 56px);
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-top: 1px solid var(--corpos-hairline-strong);
+      transform: translateY(110%);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sig-order-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .sig-order-bar-summary {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sig-order-bar-cta {
+      padding: 8px 18px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-cta-ink);
+      background: transparent;
+      color: var(--corpos-cta-ink);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Slide-Over Order & Reservation Drawer (opens ONLY on explicit click) */
     .sig-drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -1135,7 +1195,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       background: rgba(10, 9, 8, 0.56);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sig-drawer-backdrop.is-open {
@@ -1156,7 +1216,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sig-order-drawer.is-open {
@@ -1167,7 +1227,7 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 24px 28px;
+      padding: 22px 26px;
       border-bottom: 1px solid var(--corpos-hairline);
     }
 
@@ -1194,14 +1254,14 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
     .sig-drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 28px;
+      padding: 22px 26px;
     }
 
     .sig-drawer-empty {
       margin: 0;
       font-size: 13px;
       color: var(--corpos-muted);
-      padding: 24px 0;
+      padding: 20px 0;
       border-bottom: 1px solid var(--corpos-hairline);
     }
 
@@ -1253,10 +1313,10 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
     }
 
     .sig-drawer-foot {
-      padding: 24px 28px;
+      padding: 22px 26px;
       border-top: 1px solid var(--corpos-hairline);
       display: grid;
-      gap: 14px;
+      gap: 12px;
     }
 
     .sig-drawer-total-row {
@@ -1286,6 +1346,14 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       font-size: 13px;
     }
 
+    .sig-drawer-status {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--corpos-accent);
+      min-height: 16px;
+    }
+
     /* GPU-only subtle reveal */
     .sig-reveal {
       opacity: 0;
@@ -1298,10 +1366,24 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       transform: translateY(0);
     }
 
-    @media (max-width: 860px) {
+    /* Mobile-First Compact Single-Row Sticky Header (<= 64px) */
+    @media (max-width: 768px) {
       .sig-arch-header {
-        flex-wrap: wrap;
+        height: 60px;
+        max-height: 64px;
+        min-height: 60px;
+        padding: 0 16px;
+        flex-wrap: nowrap;
         gap: 12px;
+      }
+      .sig-wordmark-sub {
+        display: none;
+      }
+      .sig-arch-nav {
+        display: none;
+      }
+      .sig-mobile-nav-toggle {
+        display: inline-flex;
       }
       .sig-ledger-row {
         grid-template-columns: 28px 1fr;
@@ -1312,6 +1394,12 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
         align-items: center;
         justify-content: space-between;
         width: 100%;
+      }
+      .sig-highlight-item {
+        border-right: 0;
+        border-bottom: 1px solid var(--corpos-hairline);
+        padding-right: 0;
+        padding-bottom: 18px;
       }
     }
 
@@ -1324,7 +1412,8 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
       }
       .sig-arch-root *,
       .sig-order-drawer,
-      .sig-drawer-backdrop {
+      .sig-drawer-backdrop,
+      .sig-order-bar {
         transition: none !important;
         animation: none !important;
       }
@@ -1332,11 +1421,33 @@ function buildArchitecturalBaseCss(palette: ArchitecturalPalette): string {
   `;
 }
 
-function renderOrderDrawerHtml(brief: SignatureEngineBrief): string {
+function renderOrderDrawerAndBarHtml(
+  brief: SignatureEngineBrief,
+  hasPricedItems: boolean,
+): string {
   const isDining = isHospitalityNiche(brief.niche);
   const drawerHeading = isDining ? 'Order & Table Slip' : 'Selection & Enquiry';
-  const ctaLabel = isDining ? 'Confirm via WhatsApp' : 'Send Enquiry via WhatsApp';
+  const hasWhatsapp = resolveWhatsappDigits(brief).length >= 10;
+  const ctaLabel = hasWhatsapp
+    ? isDining
+      ? 'Confirm via WhatsApp'
+      : 'Send Enquiry via WhatsApp'
+    : 'Confirm Selection Slip';
+
+  const summaryBar = hasPricedItems
+    ? `
+    <div class="sig-order-bar" id="sig-order-bar" role="region" aria-label="Order summary" aria-hidden="true">
+      <span class="sig-order-bar-summary" id="sig-order-bar-summary">0 items &middot; ₹0</span>
+      <button type="button" class="sig-order-bar-cta" data-sig-open-drawer="true">View Order &rarr;</button>
+    </div>`
+    : '';
+
+  const actionButton = hasWhatsapp
+    ? `<a class="sig-btn-primary" id="sig-drawer-whatsapp" href="${escapeHtml(resolveWhatsappHref(brief, 'Curated Selection'))}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)}</a>`
+    : `<button type="button" class="sig-btn-primary" id="sig-drawer-confirm">${escapeHtml(ctaLabel)}</button>`;
+
   return `
+    ${summaryBar}
     <div class="sig-drawer-backdrop" id="sig-drawer-backdrop" aria-hidden="true"></div>
     <aside class="sig-order-drawer" id="sig-order-drawer" aria-label="${escapeHtml(drawerHeading)}" aria-hidden="true">
       <div class="sig-drawer-head">
@@ -1347,7 +1458,7 @@ function renderOrderDrawerHtml(brief: SignatureEngineBrief): string {
         <button type="button" class="sig-drawer-close" id="sig-drawer-close" aria-label="Close drawer">&times;</button>
       </div>
       <div class="sig-drawer-body" id="sig-drawer-items">
-        <p class="sig-drawer-empty">Select items from the ledger to build your slip.</p>
+        <p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>
       </div>
       <div class="sig-drawer-foot">
         <div class="sig-drawer-total-row">
@@ -1356,12 +1467,18 @@ function renderOrderDrawerHtml(brief: SignatureEngineBrief): string {
         </div>
         <input type="text" class="sig-drawer-input" id="sig-drawer-guest" placeholder="Your Name" aria-label="Your Name" />
         <input type="text" class="sig-drawer-input" id="sig-drawer-note" placeholder="${isDining ? 'Table preference or delivery note' : 'Preferred date or project note'}" aria-label="Note" />
-        <a class="sig-btn-primary" id="sig-drawer-whatsapp" href="${escapeHtml(resolveWhatsappHref(brief, 'Curated Selection'))}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)}</a>
+        ${actionButton}
+        <p class="sig-drawer-status" id="sig-drawer-status" aria-live="polite"></p>
       </div>
     </aside>
   `;
 }
 
+/**
+ * Single canonical runtime state machine (`cart`), non-hijacking inline steppers (`+ ADD` <-> `− N +`),
+ * slim bottom bar (`N items · ₹Total — View Order →`), explicit Order Drawer toggle, mobile nav drawer,
+ * and subtle GPU `IntersectionObserver` fade-up reveals. Zero `alert()` / `confirm()` popups.
+ */
 function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): string {
   const waDigits = resolveWhatsappDigits(brief);
   const companyEsc = JSON.stringify(String(brief.company || 'Studio'));
@@ -1388,7 +1505,7 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
       window.addEventListener('scroll', updateScrollProgress, { passive: true });
       updateScrollProgress();
 
-      // 2. Subtle IntersectionObserver fade-up reveals (opacity + translateY(14px))
+      // 2. Subtle IntersectionObserver fade-up reveals
       var reveals = Array.prototype.slice.call(document.querySelectorAll('.sig-reveal'));
       if (reduceMotion || typeof window.IntersectionObserver !== 'function') {
         reveals.forEach(function (el) { el.classList.add('is-visible'); });
@@ -1404,7 +1521,23 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
         reveals.forEach(function (el) { io.observe(el); });
       }
 
-      // 3. Slide-Over Order Drawer & WhatsApp Checkout (zero invented prices)
+      // 3. Mobile Single-Row Header Navigation Drawer Toggle
+      var navToggle = document.getElementById('sig-mobile-nav-toggle');
+      var mobileDrawer = document.getElementById('sig-mobile-nav-drawer');
+      if (navToggle && mobileDrawer) {
+        navToggle.addEventListener('click', function () {
+          var isOpen = mobileDrawer.classList.toggle('is-open');
+          navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        Array.prototype.slice.call(mobileDrawer.querySelectorAll('a')).forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileDrawer.classList.remove('is-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 4. Single Canonical Cart State Machine + Non-Hijacking Inline Steppers + Explicit Slide-Over Order Drawer
       var drawer = document.getElementById('sig-order-drawer');
       var backdrop = document.getElementById('sig-drawer-backdrop');
       var closeBtn = document.getElementById('sig-drawer-close');
@@ -1413,6 +1546,10 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
       var guestInput = document.getElementById('sig-drawer-guest');
       var noteInput = document.getElementById('sig-drawer-note');
       var waLink = document.getElementById('sig-drawer-whatsapp');
+      var confirmBtn = document.getElementById('sig-drawer-confirm');
+      var statusEl = document.getElementById('sig-drawer-status');
+      var bottomBar = document.getElementById('sig-order-bar');
+      var bottomBarSummary = document.getElementById('sig-order-bar-summary');
       var navCounts = Array.prototype.slice.call(document.querySelectorAll('[data-sig-order-count]'));
       var openTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-sig-open-drawer]'));
 
@@ -1449,8 +1586,26 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
         if (ev.key === 'Escape') closeDrawer();
       });
 
-      function updateWhatsappHref() {
-        if (!waLink) return;
+      function escapeInline(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function setItemQty(title, priceText, numericPrice, delta) {
+        var idx = cart.findIndex(function (it) { return it.title === title; });
+        if (idx === -1) {
+          if (delta > 0) {
+            cart.push({ title: title, priceText: priceText, numericPrice: numericPrice, qty: delta });
+          }
+        } else {
+          cart[idx].qty += delta;
+          if (cart[idx].qty <= 0) {
+            cart.splice(idx, 1);
+          }
+        }
+        renderCart();
+      }
+
+      function buildOrderMessage() {
         var lines = cart.map(function (it) {
           var unit = it.priceText ? ' (' + it.priceText + ')' : '';
           return '- ' + it.title + ' x ' + it.qty + unit;
@@ -1462,20 +1617,46 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
         var note = noteInput && noteInput.value ? noteInput.value.trim() : '';
         var msg = 'Hello ' + companyName + (cityName ? ' (' + cityName + ')' : '') + ',\\n';
         if (lines.length > 0) {
-          msg += 'Selection:\\n' + lines.join('\\n');
+          msg += 'Order Selection:\\n' + lines.join('\\n');
           if (numericTotal > 0) msg += '\\nTotal: ₹' + numericTotal.toLocaleString('en-IN');
         } else {
           msg += 'I would like to make a private reservation / enquiry.';
         }
         if (guest) msg += '\\nGuest: ' + guest;
         if (note) msg += '\\nNote: ' + note;
+        return msg;
+      }
 
+      function updateWhatsappHref() {
+        if (!waLink) return;
+        var msg = buildOrderMessage();
         if (waNumber) {
           waLink.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg));
-        } else {
-          waLink.setAttribute('href', '#contact');
-          waLink.removeAttribute('target');
         }
+      }
+
+      function syncInlineActionSlots() {
+        var slots = Array.prototype.slice.call(document.querySelectorAll('[data-item-action-title]'));
+        slots.forEach(function (slot) {
+          var title = slot.getAttribute('data-item-action-title') || '';
+          var priceText = slot.getAttribute('data-item-action-price') || '';
+          var rawNum = Number(slot.getAttribute('data-item-action-num') || '0');
+          var numericPrice = isFinite(rawNum) && rawNum > 0 ? rawNum : 0;
+          var found = cart.find(function (it) { return it.title === title; });
+          var qty = found ? found.qty : 0;
+
+          if (qty <= 0) {
+            slot.innerHTML =
+              '<button type="button" class="sig-add-btn" data-add-title="' + escapeInline(title) + '" data-add-price="' + escapeInline(priceText) + '" data-add-num="' + numericPrice + '">+ ADD</button>';
+          } else {
+            slot.innerHTML =
+              '<div class="sig-inline-stepper" data-stepper-for="' + escapeInline(title) + '">'
+              + '<button type="button" class="sig-inline-dec" data-inline-dec="' + escapeInline(title) + '" aria-label="Decrease quantity">&minus;</button>'
+              + '<span class="sig-inline-qty">' + qty + '</span>'
+              + '<button type="button" class="sig-inline-inc" data-inline-inc="' + escapeInline(title) + '" aria-label="Increase quantity">+</button>'
+              + '</div>';
+          }
+        });
       }
 
       function renderCart() {
@@ -1492,16 +1673,33 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
           totalEl.textContent = '₹' + numericTotal.toLocaleString('en-IN');
         }
 
+        if (bottomBar && bottomBarSummary) {
+          var itemWord = totalQty === 1 ? 'item' : 'items';
+          var summaryText = numericTotal > 0
+            ? totalQty + ' ' + itemWord + ' · ₹' + numericTotal.toLocaleString('en-IN')
+            : totalQty + ' ' + itemWord + ' selected';
+          bottomBarSummary.textContent = summaryText;
+          if (totalQty > 0) {
+            bottomBar.classList.add('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'false');
+          } else {
+            bottomBar.classList.remove('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        syncInlineActionSlots();
+
         if (itemsWrap) {
           if (cart.length === 0) {
-            itemsWrap.innerHTML = '<p class="sig-drawer-empty">Select items from the ledger to build your slip.</p>';
+            itemsWrap.innerHTML = '<p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>';
           } else {
             itemsWrap.innerHTML = cart.map(function (it, idx) {
-              var meta = it.priceText ? it.priceText : 'By request';
+              var lineTotal = it.numericPrice ? ' · ₹' + (it.numericPrice * it.qty).toLocaleString('en-IN') : '';
               return '<div class="sig-drawer-item">'
                 + '<div>'
-                + '<p class="sig-drawer-item-title">' + it.title.replace(/</g, '&lt;') + '</p>'
-                + '<span class="sig-drawer-item-meta">' + meta.replace(/</g, '&lt;') + '</span>'
+                + '<p class="sig-drawer-item-title">' + escapeInline(it.title) + '</p>'
+                + '<span class="sig-drawer-item-meta">' + escapeInline(it.priceText) + lineTotal + '</span>'
                 + '</div>'
                 + '<div class="sig-qty-stepper">'
                 + '<button type="button" class="sig-qty-dec" data-cart-dec="' + idx + '" aria-label="Decrease quantity">&minus;</button>'
@@ -1510,46 +1708,68 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
                 + '</div>'
                 + '</div>';
             }).join('');
-
-            Array.prototype.slice.call(itemsWrap.querySelectorAll('[data-cart-dec]')).forEach(function (b) {
-              b.addEventListener('click', function () {
-                var i = Number(b.getAttribute('data-cart-dec'));
-                if (!cart[i]) return;
-                cart[i].qty -= 1;
-                if (cart[i].qty <= 0) cart.splice(i, 1);
-                renderCart();
-              });
-            });
-            Array.prototype.slice.call(itemsWrap.querySelectorAll('[data-cart-inc]')).forEach(function (b) {
-              b.addEventListener('click', function () {
-                var i = Number(b.getAttribute('data-cart-inc'));
-                if (!cart[i]) return;
-                cart[i].qty += 1;
-                renderCart();
-              });
-            });
           }
         }
         updateWhatsappHref();
       }
 
-      Array.prototype.slice.call(document.querySelectorAll('[data-add-title]')).forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var title = btn.getAttribute('data-add-title') || '';
-          var priceText = btn.getAttribute('data-add-price') || '';
-          var rawNum = Number(btn.getAttribute('data-add-num') || '0');
-          var numericPrice = isFinite(rawNum) && rawNum > 0 ? rawNum : 0;
-          if (!title) return;
-          var existing = cart.find(function (it) { return it.title === title; });
-          if (existing) {
-            existing.qty += 1;
-          } else {
-            cart.push({ title: title, priceText: priceText, numericPrice: numericPrice, qty: 1 });
-          }
-          renderCart();
-          openDrawer();
-        });
+      // Single delegated click listener handles + ADD, inline − / +, and drawer − / + cleanly
+      document.addEventListener('click', function (ev) {
+        var target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        var addBtn = target.closest('[data-add-title]');
+        if (addBtn) {
+          var t = addBtn.getAttribute('data-add-title') || '';
+          var p = addBtn.getAttribute('data-add-price') || '';
+          var n = Number(addBtn.getAttribute('data-add-num') || '0');
+          // Non-hijacking: update inline stepper & ORDER (N) WITHOUT opening Order Drawer!
+          if (t) setItemQty(t, p, isFinite(n) && n > 0 ? n : 0, 1);
+          return;
+        }
+
+        var incBtn = target.closest('[data-inline-inc]');
+        if (incBtn) {
+          var tInc = incBtn.getAttribute('data-inline-inc') || '';
+          var slotInc = incBtn.closest('[data-item-action-title]');
+          var pInc = slotInc ? slotInc.getAttribute('data-item-action-price') || '' : '';
+          var nInc = slotInc ? Number(slotInc.getAttribute('data-item-action-num') || '0') : 0;
+          if (tInc) setItemQty(tInc, pInc, isFinite(nInc) && nInc > 0 ? nInc : 0, 1);
+          return;
+        }
+
+        var decBtn = target.closest('[data-inline-dec]');
+        if (decBtn) {
+          var tDec = decBtn.getAttribute('data-inline-dec') || '';
+          if (tDec) setItemQty(tDec, '', 0, -1);
+          return;
+        }
+
+        var drawerDec = target.closest('[data-cart-dec]');
+        if (drawerDec) {
+          var iDec = Number(drawerDec.getAttribute('data-cart-dec'));
+          if (cart[iDec]) setItemQty(cart[iDec].title, cart[iDec].priceText, cart[iDec].numericPrice, -1);
+          return;
+        }
+
+        var drawerInc = target.closest('[data-cart-inc]');
+        if (drawerInc) {
+          var iInc = Number(drawerInc.getAttribute('data-cart-inc'));
+          if (cart[iInc]) setItemQty(cart[iInc].title, cart[iInc].priceText, cart[iInc].numericPrice, 1);
+        }
       });
+
+      if (confirmBtn && statusEl) {
+        confirmBtn.addEventListener('click', function () {
+          var summary = buildOrderMessage();
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(summary).catch(function () {});
+          }
+          statusEl.textContent = cart.length > 0
+            ? 'ORDER SLIP CONFIRMED & COPIED — PRESENT AT FRONT DESK OR SUBMIT BELOW.'
+            : 'PLEASE ADD ITEMS OR USE THE RESERVATION FORM BELOW.';
+        });
+      }
 
       if (guestInput) guestInput.addEventListener('input', updateWhatsappHref);
       if (noteInput) noteInput.addEventListener('input', updateWhatsappHref);
@@ -1558,32 +1778,39 @@ function buildInteractiveOrderAndRevealScript(brief: SignatureEngineBrief): stri
   `;
 }
 
-function renderLedgerRowsHtml(
-  services: NormalizedSignatureService[],
-  isDining: boolean,
-): string {
+/**
+ * Renders ONLY explicitly priced items in the canonical Orderable Ledger (`+ ADD` -> inline `− 1 +` stepper).
+ */
+function renderPricedLedgerRowsHtml(pricedItems: PricedServiceItem[]): string {
+  if (pricedItems.length === 0) return '';
   return `
-    <div class="sig-ledger-list">
-      ${services
+    <div class="sig-ledger-list" data-canonical-menu="true">
+      ${pricedItems
         .map((svc, idx) => {
           const num = String(idx + 1).padStart(2, '0');
-          const actionLabel = isDining ? '+ Add' : '+ Select';
           return `
             <article class="sig-ledger-row sig-reveal">
               <span class="sig-ledger-idx">${num}</span>
               <div>
                 <h3 class="sig-ledger-title">${escapeHtml(svc.title)}</h3>
-                <p class="sig-ledger-desc">${escapeHtml(svc.desc)}</p>
+                <p class="sig-ledger-desc">${escapeHtml(svc.description)}</p>
               </div>
               <div class="sig-ledger-right">
-                <span class="sig-ledger-price">${svc.price ? escapeHtml(svc.price) : '&mdash;'}</span>
-                <button
-                  type="button"
-                  class="sig-add-btn"
-                  data-add-title="${escapeHtml(svc.title)}"
-                  data-add-price="${escapeHtml(svc.price)}"
-                  data-add-num="${svc.numericPrice ?? 0}"
-                >${actionLabel}</button>
+                <span class="sig-ledger-price">${escapeHtml(svc.price)}</span>
+                <div
+                  class="sig-item-action"
+                  data-item-action-title="${escapeHtml(svc.title)}"
+                  data-item-action-price="${escapeHtml(svc.price)}"
+                  data-item-action-num="${svc.numericPrice ?? 0}"
+                >
+                  <button
+                    type="button"
+                    class="sig-add-btn"
+                    data-add-title="${escapeHtml(svc.title)}"
+                    data-add-price="${escapeHtml(svc.price)}"
+                    data-add-num="${svc.numericPrice ?? 0}"
+                  >+ ADD</button>
+                </div>
               </div>
             </article>
           `;
@@ -1593,12 +1820,57 @@ function renderLedgerRowsHtml(
   `;
 }
 
+/**
+ * Renders NON-PRICED service features (`Table Booking`, `Instant WhatsApp Order`, `Free Home Delivery`, etc.)
+ * as Experience Highlights & Direct CTAs — NEVER with `—` prices or `+ ADD` cart buttons!
+ */
+function renderFeatureHighlightsBandHtml(
+  highlights: FeatureHighlightItem[],
+  brief: SignatureEngineBrief,
+  isDining: boolean,
+): string {
+  if (highlights.length === 0) return '';
+  return `
+    <div class="sig-highlights-band" id="sig-highlights">
+      <span class="sig-eyebrow">${isDining ? 'HOUSE EXPERIENCES & SERVICES' : 'CAPABILITIES & CLIENT SERVICES'}</span>
+      <h3 class="sig-display-serif" style="font-size:clamp(28px,3.4vw,42px);margin-top:12px;">
+        ${isDining ? 'Dining Highlights & Direct Access' : 'Signature Highlights & Concierge'}
+      </h3>
+      <div class="sig-highlights-grid">
+        ${highlights
+          .map((item) => {
+            const href =
+              item.category === 'whatsapp' && resolveWhatsappDigits(brief)
+                ? resolveWhatsappHref(brief, item.title)
+                : '#contact';
+            const targetAttr = href.startsWith('https://')
+              ? ' target="_blank" rel="noopener noreferrer"'
+              : '';
+            return `
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">${escapeHtml(item.title)}</h4>
+                  <p class="sig-highlight-desc">${escapeHtml(item.description)}</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="${escapeHtml(href)}"${targetAttr}>${escapeHtml(item.ctaLabel)} &rarr;</a>
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
 // ============================================================================
-// STYLE 1: EDITORIAL_SPLIT_ATELIER (50/50 Sticky Photo + Scrolling Ledger)
+// STYLE 1: EDITORIAL_SPLIT_ATELIER (50/50 Sticky Photo + Hairline Ledger)
 // ============================================================================
 function buildEditorialSplitAtelier(
   brief: SignatureEngineBrief,
-  services: NormalizedSignatureService[],
+  pricedItems: PricedServiceItem[],
+  featureHighlights: FeatureHighlightItem[],
   palette: ArchitecturalPalette,
   media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
@@ -1607,17 +1879,38 @@ function buildEditorialSplitAtelier(
     ? `${brief.city.toUpperCase()} · ${brief.niche.toUpperCase()}`
     : brief.niche.toUpperCase();
 
+  const primaryPlate = renderEditorialPlate({
+    imageUri: media.coverImageUri || media.featureImageUri,
+    videoUrl: media.backgroundVideoUrl,
+    alt: `${brief.company} — ${brief.niche} editorial study`,
+    caption: `${brief.company} · ${brief.city || 'Private Atelier'}`,
+    plateNumber: 'PLATE I',
+  });
+  const secondaryPlate = renderEditorialPlate({
+    imageUri: media.ambianceImageUri || (media.coverImageUri ? media.featureImageUri : null),
+    alt: `${brief.company} interior craft study`,
+    caption: 'House Craft & Materiality',
+    plateNumber: 'PLATE II',
+  });
+  const hasPrimaryMedia = primaryPlate.length > 0;
+
   const css = `
     .sig-split-atelier {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      min-height: calc(100vh - 76px);
+      min-height: calc(100vh - 64px);
       border-bottom: 1px solid var(--corpos-hairline);
+    }
+    .sig-split-atelier[data-layout="typographic"] {
+      grid-template-columns: 1fr;
+      min-height: auto;
+      max-width: 1120px;
+      margin: 0 auto;
     }
     .sig-split-media-col {
       position: sticky;
-      top: 76px;
-      height: calc(100vh - 76px);
+      top: 64px;
+      height: calc(100vh - 64px);
       border-right: 1px solid var(--corpos-hairline);
       overflow: hidden;
     }
@@ -1637,10 +1930,10 @@ function buildEditorialSplitAtelier(
       backdrop-filter: blur(8px);
     }
     .sig-split-ledger-col {
-      padding: clamp(40px, 6vw, 88px) clamp(24px, 5vw, 72px);
+      padding: clamp(36px, 6vw, 84px) clamp(20px, 5vw, 72px);
       display: flex;
       flex-direction: column;
-      gap: 44px;
+      gap: 40px;
     }
     .sig-split-intro {
       display: flex;
@@ -1650,13 +1943,13 @@ function buildEditorialSplitAtelier(
       border-bottom: 1px solid var(--corpos-hairline);
     }
     .sig-split-headline {
-      font-size: clamp(38px, 4.6vw, 64px);
+      font-size: clamp(34px, 4.6vw, 64px);
     }
     .sig-split-copy {
       margin: 0;
       font-size: 15px;
       color: var(--corpos-muted);
-      max-width: 48ch;
+      max-width: 52ch;
     }
     .sig-split-actions {
       display: flex;
@@ -1674,64 +1967,50 @@ function buildEditorialSplitAtelier(
       .sig-split-media-col {
         position: relative;
         top: 0;
-        height: min(56vh, 460px);
+        height: min(52vh, 420px);
         border-right: 0;
         border-bottom: 1px solid var(--corpos-hairline);
       }
     }
   `;
 
+  const ledgerBlock =
+    pricedItems.length > 0
+      ? `
+          <div id="sig-ledger">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;">
+              <span class="sig-eyebrow">${isDining ? 'Tasting & Menu Ledger' : 'Curated Offerings Ledger'}</span>
+              <span class="sig-eyebrow">01 &mdash; ${String(pricedItems.length).padStart(2, '0')}</span>
+            </div>
+            ${renderPricedLedgerRowsHtml(pricedItems)}
+          </div>`
+      : '';
+
   const html = `
     <div class="sig-arch-root" data-arch-style="EDITORIAL_SPLIT_ATELIER">
-      <div class="sig-split-atelier" id="sig-ledger">
-        <div class="sig-split-media-col">
-          ${renderEditorialPlate({
-            imageUri: media.coverImageUri || media.featureImageUri,
-            videoUrl: media.backgroundVideoUrl,
-            alt: `${brief.company} — ${brief.niche} editorial study`,
-            caption: `${brief.company} · ${brief.city || 'Private Atelier'}`,
-            plateNumber: 'PLATE I',
-            isLight: palette.isLight,
-          })}
-        </div>
+      <div class="sig-split-atelier"${hasPrimaryMedia ? '' : ' data-layout="typographic"'}${pricedItems.length === 0 ? ' id="sig-ledger"' : ''}>
+        ${hasPrimaryMedia ? `<div class="sig-split-media-col">${primaryPlate}</div>` : ''}
         <div class="sig-split-ledger-col">
           <div class="sig-split-intro sig-reveal">
             <span class="sig-eyebrow">${escapeHtml(subLabel)}</span>
             ${buildHairlineRuleSvg(56)}
-            <h2 class="sig-display-serif sig-split-headline">${escapeHtml(brief.company)}</h2>
+            <h1 class="sig-display-serif sig-split-headline">${escapeHtml(brief.company)}</h1>
             <p class="sig-split-copy">
-              Curated ${escapeHtml(brief.niche.toLowerCase())}${brief.owner ? ` directed by ${escapeHtml(brief.owner)}` : ''}${brief.city ? ` in ${escapeHtml(brief.city)}` : ''}. Unhurried craft, architectural restraint, and transparent offerings.
+              Curated ${escapeHtml(brief.niche.toLowerCase())}${brief.owner ? ` led by ${escapeHtml(brief.owner)}` : ''}${brief.city ? ` in ${escapeHtml(brief.city)}` : ''}. Unhurried hospitality, transparent pricing, and direct table coordination.
             </p>
             <div class="sig-split-actions">
-              <button type="button" class="sig-btn-primary" data-sig-open-drawer="true">${isDining ? 'Open Order Slip' : 'Open Selection'}</button>
+              <a class="sig-btn-primary" href="${pricedItems.length > 0 ? '#sig-ledger' : '#contact'}">${isDining ? 'Explore Menu' : 'View Offerings'}</a>
               <a class="sig-btn-ghost" href="${escapeHtml(resolveWhatsappHref(brief, isDining ? 'Table Reservation' : 'Private Consultation'))}">${isDining ? 'Reserve a Table' : 'Private Enquiry'}</a>
             </div>
           </div>
 
-          <div>
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;">
-              <span class="sig-eyebrow">${isDining ? 'Tasting & Menu Ledger' : 'Curated Offerings Ledger'}</span>
-              <span class="sig-eyebrow">01 &mdash; ${String(services.length).padStart(2, '0')}</span>
-            </div>
-            ${renderLedgerRowsHtml(services, isDining)}
-          </div>
+          ${ledgerBlock}
 
-          ${
-            media.featureImageUri || media.ambianceImageUri
-              ? `<div class="sig-split-secondary-plate sig-reveal">
-                  ${renderEditorialPlate({
-                    imageUri: media.ambianceImageUri || media.featureImageUri,
-                    alt: `${brief.company} interior craft study`,
-                    caption: 'House Craft & Materiality',
-                    plateNumber: 'PLATE II',
-                    isLight: palette.isLight,
-                  })}
-                </div>`
-              : ''
-          }
+          ${secondaryPlate ? `<div class="sig-split-secondary-plate sig-reveal">${secondaryPlate}</div>` : ''}
         </div>
       </div>
-      ${renderOrderDrawerHtml(brief)}
+      ${renderFeatureHighlightsBandHtml(featureHighlights, brief, isDining)}
+      ${renderOrderDrawerAndBarHtml(brief, pricedItems.length > 0)}
     </div>
   `;
 
@@ -1747,8 +2026,9 @@ function buildEditorialSplitAtelier(
 // ============================================================================
 function buildCinematicDarkMonolith(
   brief: SignatureEngineBrief,
-  services: NormalizedSignatureService[],
-  palette: ArchitecturalPalette,
+  pricedItems: PricedServiceItem[],
+  featureHighlights: FeatureHighlightItem[],
+  _palette: ArchitecturalPalette,
   media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const isDining = isHospitalityNiche(brief.niche);
@@ -1756,11 +2036,17 @@ function buildCinematicDarkMonolith(
     ? `${brief.city.toUpperCase()} · ${brief.niche.toUpperCase()}`
     : brief.niche.toUpperCase();
   const heroMedia = media.coverImageUri || media.featureImageUri;
+  const secondaryPlate = renderEditorialPlate({
+    imageUri: media.ambianceImageUri || (media.coverImageUri ? media.featureImageUri : null),
+    alt: `${brief.company} architectural craft study`,
+    caption: `${brief.company} · Architectural Study`,
+    plateNumber: 'PLATE II',
+  });
 
   const css = `
     .sig-monolith-hero {
       position: relative;
-      min-height: min(88vh, 840px);
+      min-height: ${heroMedia || media.backgroundVideoUrl ? 'min(86vh, 800px)' : 'auto'};
       display: flex;
       align-items: flex-end;
       overflow: hidden;
@@ -1781,7 +2067,7 @@ function buildCinematicDarkMonolith(
     .sig-monolith-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(13, 12, 11, 0.16) 0%, rgba(13, 12, 11, 0.48) 54%, rgba(13, 12, 11, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(13, 12, 11, 0.16) 0%, rgba(13, 12, 11, 0.52) 55%, rgba(13, 12, 11, 0.92) 100%);
     }
     .sig-monolith-hero-content {
       position: relative;
@@ -1789,14 +2075,14 @@ function buildCinematicDarkMonolith(
       width: 100%;
       max-width: 1360px;
       margin: 0 auto;
-      padding: clamp(48px, 8vw, 96px) clamp(20px, 4vw, 56px);
+      padding: clamp(44px, 7vw, 92px) clamp(20px, 4vw, 56px);
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
       gap: 32px;
       align-items: end;
     }
     .sig-monolith-headline {
-      font-size: clamp(42px, 6.2vw, 84px);
+      font-size: clamp(38px, 6vw, 82px);
       color: #F4EFE6;
       margin-top: 14px;
     }
@@ -1811,18 +2097,18 @@ function buildCinematicDarkMonolith(
     .sig-monolith-band {
       max-width: 1360px;
       margin: 0 auto;
-      padding: clamp(56px, 7vw, 104px) clamp(20px, 4vw, 56px);
+      padding: clamp(52px, 7vw, 96px) clamp(20px, 4vw, 56px);
       border-bottom: 1px solid var(--corpos-hairline);
     }
     .sig-monolith-split {
       display: grid;
-      grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+      grid-template-columns: minmax(0, 0.40fr) minmax(0, 0.60fr);
       gap: clamp(28px, 5vw, 72px);
       align-items: start;
     }
     .sig-monolith-sticky {
       position: sticky;
-      top: 108px;
+      top: 96px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -1848,61 +2134,57 @@ function buildCinematicDarkMonolith(
   `;
 
   const heroBgMarkup = media.backgroundVideoUrl
-    ? `<video class="sig-monolith-bg" src="${escapeHtml(media.backgroundVideoUrl)}" autoplay muted loop playsinline preload="metadata"></video>`
+    ? `<video class="sig-monolith-bg" src="${escapeHtml(media.backgroundVideoUrl)}"${heroMedia ? ` poster="${escapeHtml(heroMedia)}"` : ''} autoplay muted loop playsinline preload="metadata"></video><div class="sig-monolith-scrim" aria-hidden="true"></div>`
     : heroMedia
-      ? `<img class="sig-monolith-bg" src="${escapeHtml(heroMedia)}" alt="${escapeHtml(brief.company)} twilight architectural atmosphere" />`
-      : `<div class="sig-monolith-bg sig-plate-tonal is-dark" aria-hidden="true"><div class="sig-tonal-grid"></div></div>`;
+      ? `<img class="sig-monolith-bg" src="${escapeHtml(heroMedia)}" alt="${escapeHtml(brief.company)} architectural atmosphere" /><div class="sig-monolith-scrim" aria-hidden="true"></div>`
+      : '';
 
-  const html = `
-    <div class="sig-arch-root" data-arch-style="CINEMATIC_DARK_MONOLITH">
-      <div class="sig-monolith-hero">
-        ${heroBgMarkup}
-        <div class="sig-monolith-scrim" aria-hidden="true"></div>
-        <div class="sig-monolith-hero-content">
-          <div class="sig-reveal">
-            <span class="sig-eyebrow" style="color:#B5AEA4;">${escapeHtml(subLabel)}</span>
-            <h2 class="sig-display-serif sig-monolith-headline">${escapeHtml(brief.company)}</h2>
-          </div>
-          <div class="sig-monolith-meta sig-reveal">
-            ${buildHairlineRuleSvg(48)}
-            <p style="margin:0;font-size:14px;color:#B5AEA4;">
-              Architectural precision in ${escapeHtml(brief.niche.toLowerCase())}${brief.city ? ` — ${escapeHtml(brief.city)}` : ''}. Private appointments and curated house selections.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <button type="button" class="sig-btn-primary" data-sig-open-drawer="true">${isDining ? 'Order Slip' : 'Begin Enquiry'}</button>
-              <a class="sig-btn-ghost" href="#sig-ledger">Explore Ledger</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
+  const ledgerBand =
+    pricedItems.length > 0
+      ? `
       <div class="sig-monolith-band" id="sig-ledger">
         <div class="sig-monolith-split">
           <div class="sig-monolith-sticky sig-reveal">
             <span class="sig-eyebrow">01 / CURATED LEDGER</span>
             ${buildHairlineRuleSvg(56)}
-            <h3 class="sig-display-serif" style="font-size:clamp(30px,3.6vw,48px);">House Specifications &amp; Offerings</h3>
+            <h2 class="sig-display-serif" style="font-size:clamp(30px,3.6vw,48px);">House Specifications &amp; Offerings</h2>
             <p style="margin:0;font-size:14px;color:var(--corpos-muted);">
-              Every commission and tasting is prepared directly by ${escapeHtml(brief.owner || brief.company)} with verified material provenance.
+              Prepared directly by ${escapeHtml(brief.owner || brief.company)} with verified local craftsmanship and transparent pricing.
             </p>
           </div>
           <div>
-            ${renderLedgerRowsHtml(services, isDining)}
+            ${renderPricedLedgerRowsHtml(pricedItems)}
+          </div>
+        </div>
+      </div>`
+      : '';
+
+  const html = `
+    <div class="sig-arch-root" data-arch-style="CINEMATIC_DARK_MONOLITH">
+      <div class="sig-monolith-hero"${pricedItems.length === 0 ? ' id="sig-ledger"' : ''}>
+        ${heroBgMarkup}
+        <div class="sig-monolith-hero-content">
+          <div class="sig-reveal">
+            <span class="sig-eyebrow" style="color:#B5AEA4;">${escapeHtml(subLabel)}</span>
+            <h1 class="sig-display-serif sig-monolith-headline">${escapeHtml(brief.company)}</h1>
+          </div>
+          <div class="sig-monolith-meta sig-reveal">
+            ${buildHairlineRuleSvg(48)}
+            <p style="margin:0;font-size:14px;color:#B5AEA4;">
+              Architectural discipline in ${escapeHtml(brief.niche.toLowerCase())}${brief.city ? ` — ${escapeHtml(brief.city)}` : ''}. Private appointments and curated house selections.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a class="sig-btn-primary" href="${pricedItems.length > 0 ? '#sig-ledger' : '#contact'}">${isDining ? 'Explore Menu' : 'Explore Offerings'}</a>
+              <a class="sig-btn-ghost" href="#contact">${isDining ? 'Reserve Table' : 'Book Consultation'}</a>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="sig-monolith-band sig-monolith-wide-plate sig-reveal">
-        ${renderEditorialPlate({
-          imageUri: media.ambianceImageUri || media.featureImageUri || media.coverImageUri,
-          alt: `${brief.company} craft detail`,
-          caption: `${brief.company} · Architectural Study`,
-          plateNumber: 'PLATE II',
-          isLight: false,
-        })}
-      </div>
-
-      ${renderOrderDrawerHtml(brief)}
+      ${ledgerBand}
+      ${secondaryPlate ? `<div class="sig-monolith-band sig-monolith-wide-plate sig-reveal">${secondaryPlate}</div>` : ''}
+      ${renderFeatureHighlightsBandHtml(featureHighlights, brief, isDining)}
+      ${renderOrderDrawerAndBarHtml(brief, pricedItems.length > 0)}
     </div>
   `;
 
@@ -1918,8 +2200,9 @@ function buildCinematicDarkMonolith(
 // ============================================================================
 function buildWarmIvoryGallery(
   brief: SignatureEngineBrief,
-  services: NormalizedSignatureService[],
-  palette: ArchitecturalPalette,
+  pricedItems: PricedServiceItem[],
+  featureHighlights: FeatureHighlightItem[],
+  _palette: ArchitecturalPalette,
   media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const isDining = isHospitalityNiche(brief.niche);
@@ -1927,29 +2210,45 @@ function buildWarmIvoryGallery(
     ? `${brief.city.toUpperCase()} · ${brief.niche.toUpperCase()}`
     : brief.niche.toUpperCase();
 
+  const plate1 = renderEditorialPlate({
+    imageUri: media.coverImageUri || media.featureImageUri,
+    videoUrl: media.backgroundVideoUrl,
+    alt: `${brief.company} primary gallery plate`,
+    caption: `${brief.company} · Daylight Exhibition`,
+    plateNumber: 'FIG. 01',
+  });
+  const plate2 = renderEditorialPlate({
+    imageUri: media.ambianceImageUri || (media.coverImageUri ? media.featureImageUri : null),
+    alt: `${brief.company} detail study`,
+    caption: `${brief.city || 'Atelier'} · Material Study`,
+    plateNumber: 'FIG. 02',
+    extraClass: 'sig-ivory-tall',
+  });
+  const hasGalleryPlates = Boolean(plate1 || plate2);
+
   const css = `
     .sig-ivory-wrap {
       max-width: 1360px;
       margin: 0 auto;
-      padding: clamp(48px, 7vw, 96px) clamp(20px, 4vw, 56px);
+      padding: clamp(44px, 7vw, 88px) clamp(20px, 4vw, 56px);
     }
     .sig-ivory-masthead {
       display: grid;
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
       gap: clamp(28px, 5vw, 72px);
       align-items: end;
-      padding-bottom: 48px;
+      padding-bottom: 44px;
       border-bottom: 1px solid var(--corpos-hairline);
     }
     .sig-ivory-headline {
-      font-size: clamp(40px, 5.4vw, 76px);
+      font-size: clamp(36px, 5.2vw, 74px);
       margin-top: 16px;
     }
     .sig-ivory-gallery-grid {
       display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
+      grid-template-columns: ${plate1 && plate2 ? '1.35fr 0.65fr' : '1fr'};
       gap: 28px;
-      padding: 48px 0;
+      padding: 44px 0;
       border-bottom: 1px solid var(--corpos-hairline);
     }
     .sig-ivory-gallery-grid .sig-plate-frame {
@@ -1960,14 +2259,14 @@ function buildWarmIvoryGallery(
       height: 100%;
     }
     .sig-ivory-ledger-section {
-      padding-top: 56px;
+      padding-top: 52px;
       display: grid;
       grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
       gap: clamp(28px, 5vw, 72px);
     }
     .sig-ivory-aside {
       position: sticky;
-      top: 108px;
+      top: 96px;
       align-self: start;
       display: flex;
       flex-direction: column;
@@ -1985,60 +2284,49 @@ function buildWarmIvoryGallery(
     }
   `;
 
-  const html = `
-    <div class="sig-arch-root" data-arch-style="WARM_IVORY_GALLERY">
-      <div class="sig-ivory-wrap">
-        <div class="sig-ivory-masthead sig-reveal">
-          <div>
-            <span class="sig-eyebrow">${escapeHtml(subLabel)}</span>
-            <h2 class="sig-display-serif sig-ivory-headline">${escapeHtml(brief.company)}</h2>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;">
-            ${buildHairlineRuleSvg(64)}
-            <p style="margin:0;font-size:15px;color:var(--corpos-muted);">
-              Sunlit stillness and deliberate ${escapeHtml(brief.niche.toLowerCase())} craft${brief.owner ? ` curated by ${escapeHtml(brief.owner)}` : ''}${brief.city ? ` in ${escapeHtml(brief.city)}` : ''}.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;">
-              <button type="button" class="sig-btn-primary" data-sig-open-drawer="true">${isDining ? 'Build Order Slip' : 'Request Appointment'}</button>
-              <a class="sig-btn-ghost" href="#sig-ledger">View Index</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="sig-ivory-gallery-grid sig-reveal">
-          ${renderEditorialPlate({
-            imageUri: media.coverImageUri || media.featureImageUri,
-            videoUrl: media.backgroundVideoUrl,
-            alt: `${brief.company} primary gallery plate`,
-            caption: `${brief.company} · Daylight Exhibition`,
-            plateNumber: 'FIG. 01',
-            isLight: true,
-          })}
-          ${renderEditorialPlate({
-            imageUri: media.ambianceImageUri || media.featureImageUri,
-            alt: `${brief.company} detail study`,
-            caption: `${brief.city || 'Atelier'} · Material Study`,
-            plateNumber: 'FIG. 02',
-            isLight: true,
-            extraClass: 'sig-ivory-tall',
-          })}
-        </div>
-
+  const ledgerSection =
+    pricedItems.length > 0
+      ? `
         <div class="sig-ivory-ledger-section" id="sig-ledger">
           <div class="sig-ivory-aside sig-reveal">
             <span class="sig-eyebrow">EXHIBITION INDEX</span>
             ${buildHairlineRuleSvg(48)}
-            <h3 class="sig-display-serif" style="font-size:clamp(28px,3.2vw,42px);">${isDining ? 'House Menu' : 'Services & Tariffs'}</h3>
+            <h2 class="sig-display-serif" style="font-size:clamp(28px,3.2vw,42px);">${isDining ? 'House Menu' : 'Services & Tariffs'}</h2>
             <p style="margin:0;font-size:13px;color:var(--corpos-muted);">
-              Select any offering to assemble a direct WhatsApp slip with zero hidden charges.
+              Add items in place and review your complete slip whenever you are ready.
             </p>
           </div>
           <div>
-            ${renderLedgerRowsHtml(services, isDining)}
+            ${renderPricedLedgerRowsHtml(pricedItems)}
+          </div>
+        </div>`
+      : '';
+
+  const html = `
+    <div class="sig-arch-root" data-arch-style="WARM_IVORY_GALLERY">
+      <div class="sig-ivory-wrap"${pricedItems.length === 0 ? ' id="sig-ledger"' : ''}>
+        <div class="sig-ivory-masthead sig-reveal">
+          <div>
+            <span class="sig-eyebrow">${escapeHtml(subLabel)}</span>
+            <h1 class="sig-display-serif sig-ivory-headline">${escapeHtml(brief.company)}</h1>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;">
+            ${buildHairlineRuleSvg(64)}
+            <p style="margin:0;font-size:15px;color:var(--corpos-muted);">
+              Sunlit calm and deliberate ${escapeHtml(brief.niche.toLowerCase())} craft${brief.owner ? ` curated by ${escapeHtml(brief.owner)}` : ''}${brief.city ? ` in ${escapeHtml(brief.city)}` : ''}.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a class="sig-btn-primary" href="${pricedItems.length > 0 ? '#sig-ledger' : '#contact'}">${isDining ? 'Explore Menu' : 'View Tariffs'}</a>
+              <a class="sig-btn-ghost" href="#contact">${isDining ? 'Reserve Table' : 'Book Appointment'}</a>
+            </div>
           </div>
         </div>
+
+        ${hasGalleryPlates ? `<div class="sig-ivory-gallery-grid sig-reveal">${plate1}${plate2}</div>` : ''}
+        ${ledgerSection}
       </div>
-      ${renderOrderDrawerHtml(brief)}
+      ${renderFeatureHighlightsBandHtml(featureHighlights, brief, isDining)}
+      ${renderOrderDrawerAndBarHtml(brief, pricedItems.length > 0)}
     </div>
   `;
 
@@ -2054,8 +2342,9 @@ function buildWarmIvoryGallery(
 // ============================================================================
 function buildHorizontalLookbookRail(
   brief: SignatureEngineBrief,
-  services: NormalizedSignatureService[],
-  palette: ArchitecturalPalette,
+  pricedItems: PricedServiceItem[],
+  featureHighlights: FeatureHighlightItem[],
+  _palette: ArchitecturalPalette,
   media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const isDining = isHospitalityNiche(brief.niche);
@@ -2066,11 +2355,11 @@ function buildHorizontalLookbookRail(
     media.coverImageUri,
     media.featureImageUri,
     media.ambianceImageUri,
-  ];
+  ].filter(Boolean) as string[];
 
   const css = `
     .sig-lookbook-wrap {
-      padding: clamp(44px, 6vw, 84px) 0;
+      padding: clamp(40px, 6vw, 80px) 0;
       border-bottom: 1px solid var(--corpos-hairline);
     }
     .sig-lookbook-head {
@@ -2122,13 +2411,15 @@ function buildHorizontalLookbookRail(
       display: none;
     }
     .sig-lookbook-slide {
-      flex: 0 0 min(74vw, 540px);
+      flex: 0 0 min(78vw, 480px);
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 18px;
-      border-top: 1px solid var(--corpos-hairline);
-      padding-top: 18px;
+      border-top: 1px solid var(--corpos-hairline-strong);
+      border-bottom: 1px solid var(--corpos-hairline);
+      padding: 22px 0;
     }
     .sig-lookbook-slide .sig-plate-frame {
       aspect-ratio: 4 / 3;
@@ -2155,40 +2446,53 @@ function buildHorizontalLookbookRail(
     }
   `;
 
-  const slidesHtml = services
-    .map((svc, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
-      const total = String(services.length).padStart(2, '0');
-      const img = platePool[idx % platePool.length] || null;
-      return `
-        <article class="sig-lookbook-slide sig-reveal">
-          ${renderEditorialPlate({
-            imageUri: img,
-            videoUrl: idx === 0 ? media.backgroundVideoUrl : null,
-            alt: `${svc.title} — ${brief.company}`,
-            caption: `${brief.company} · Collection ${num}`,
-            plateNumber: `${num} / ${total}`,
-            isLight: palette.isLight,
-          })}
-          <div class="sig-slide-meta">
-            <h3 class="sig-slide-title">${escapeHtml(svc.title)}</h3>
-            <span class="sig-ledger-price">${svc.price ? escapeHtml(svc.price) : '&mdash;'}</span>
-          </div>
-          <p class="sig-ledger-desc">${escapeHtml(svc.desc)}</p>
-          <div class="sig-slide-foot">
-            <span class="sig-eyebrow">PLATE ${num}</span>
-            <button
-              type="button"
-              class="sig-add-btn"
-              data-add-title="${escapeHtml(svc.title)}"
-              data-add-price="${escapeHtml(svc.price)}"
-              data-add-num="${svc.numericPrice ?? 0}"
-            >${isDining ? '+ Add to Slip' : '+ Add to Enquiry'}</button>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  const slidesHtml =
+    pricedItems.length > 0
+      ? pricedItems
+          .map((svc, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            const total = String(pricedItems.length).padStart(2, '0');
+            const img = platePool.length > 0 ? platePool[idx % platePool.length] : null;
+            const plateHtml = renderEditorialPlate({
+              imageUri: img,
+              videoUrl: idx === 0 ? media.backgroundVideoUrl : null,
+              alt: `${svc.title} — ${brief.company}`,
+              caption: `${brief.company} · Collection ${num}`,
+              plateNumber: `${num} / ${total}`,
+            });
+            return `
+              <article class="sig-lookbook-slide sig-reveal">
+                ${plateHtml}
+                <div>
+                  <span class="sig-eyebrow" style="margin-bottom:10px;">PLATE ${num} / ${total}</span>
+                  <div class="sig-slide-meta">
+                    <h3 class="sig-slide-title">${escapeHtml(svc.title)}</h3>
+                    <span class="sig-ledger-price">${escapeHtml(svc.price)}</span>
+                  </div>
+                  <p class="sig-ledger-desc" style="margin-top:8px;">${escapeHtml(svc.description)}</p>
+                </div>
+                <div class="sig-slide-foot">
+                  <span class="sig-eyebrow">${isDining ? 'ORDERABLE' : 'AVAILABLE'}</span>
+                  <div
+                    class="sig-item-action"
+                    data-item-action-title="${escapeHtml(svc.title)}"
+                    data-item-action-price="${escapeHtml(svc.price)}"
+                    data-item-action-num="${svc.numericPrice ?? 0}"
+                  >
+                    <button
+                      type="button"
+                      class="sig-add-btn"
+                      data-add-title="${escapeHtml(svc.title)}"
+                      data-add-price="${escapeHtml(svc.price)}"
+                      data-add-num="${svc.numericPrice ?? 0}"
+                    >+ ADD</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('')
+      : '';
 
   const html = `
     <div class="sig-arch-root" data-arch-style="HORIZONTAL_LOOKBOOK_RAIL">
@@ -2197,19 +2501,26 @@ function buildHorizontalLookbookRail(
           <div>
             <span class="sig-eyebrow">${escapeHtml(subLabel)}</span>
             ${buildHairlineRuleSvg(56)}
-            <h2 class="sig-display-serif" style="font-size:clamp(36px,4.8vw,64px);margin-top:12px;">${escapeHtml(brief.company)}</h2>
+            <h1 class="sig-display-serif" style="font-size:clamp(34px,4.8vw,64px);margin-top:12px;">${escapeHtml(brief.company)}</h1>
           </div>
           <div class="sig-lookbook-controls" aria-label="Lookbook navigation">
-            <button type="button" class="sig-rail-arrow" id="sig-rail-prev" aria-label="Previous plate">&larr;</button>
-            <button type="button" class="sig-rail-arrow" id="sig-rail-next" aria-label="Next plate">&rarr;</button>
-            <button type="button" class="sig-btn-primary" data-sig-open-drawer="true">${isDining ? 'Order Slip' : 'Enquiry Slip'}</button>
+            ${
+              pricedItems.length > 0
+                ? `<button type="button" class="sig-rail-arrow" id="sig-rail-prev" aria-label="Previous plate">&larr;</button>
+                   <button type="button" class="sig-rail-arrow" id="sig-rail-next" aria-label="Next plate">&rarr;</button>`
+                : ''
+            }
+            <a class="sig-btn-primary" href="#contact">${isDining ? 'Reserve Table' : 'Private Viewing'}</a>
           </div>
         </div>
-        <div class="sig-lookbook-track" id="sig-lookbook-track" tabindex="0" aria-label="Horizontal editorial lookbook">
-          ${slidesHtml}
-        </div>
+        ${
+          slidesHtml
+            ? `<div class="sig-lookbook-track" id="sig-lookbook-track" data-canonical-menu="true" tabindex="0" aria-label="Horizontal editorial lookbook">${slidesHtml}</div>`
+            : ''
+        }
       </div>
-      ${renderOrderDrawerHtml(brief)}
+      ${renderFeatureHighlightsBandHtml(featureHighlights, brief, isDining)}
+      ${renderOrderDrawerAndBarHtml(brief, pricedItems.length > 0)}
     </div>
   `;
 
@@ -2237,13 +2548,14 @@ function buildHorizontalLookbookRail(
 
 /**
  * Builds a complete, standalone Architectural Luxury HTML5 page (used in `--no-ai` offline mode)
- * with a single minimal top header, pure serif wordmark, borderless tracked nav links,
- * sharp 0px CTAs, subtle reservation form, and zero redundant chrome.
+ * with a compact single-row mobile sticky header (<= 64px), pure serif wordmark, borderless nav links,
+ * mobile nav drawer, sharp 0px CTAs, subtle reservation form, and zero redundant chrome.
  */
 function buildStandaloneArchitecturalDocument(
   spec: SignatureEngineSpec,
   brief: SignatureEngineBrief,
-  services: NormalizedSignatureService[],
+  pricedItems: PricedServiceItem[],
+  featureHighlights: FeatureHighlightItem[],
   palette: ArchitecturalPalette,
 ): string {
   const isDining = isHospitalityNiche(brief.niche);
@@ -2254,6 +2566,10 @@ function buildStandaloneArchitecturalDocument(
     brief,
     isDining ? 'Table Reservation' : 'Private Consultation',
   );
+  const selectOptions = [
+    ...pricedItems.map((s) => `${s.title} (${s.price})`),
+    ...featureHighlights.map((h) => h.title),
+  ];
 
   return `<!DOCTYPE html>
 <html lang="en" data-design-dna="${escapeHtml(palette.dnaId)}" data-arch-engine="${spec.id}">
@@ -2275,6 +2591,7 @@ function buildStandaloneArchitecturalDocument(
     html, body {
       margin: 0;
       padding: 0;
+      overflow-x: clip;
       background: ${palette.bg};
       color: ${palette.ink};
       font-family: '${palette.bodyFont}', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -2282,7 +2599,7 @@ function buildStandaloneArchitecturalDocument(
     .sig-contact-band {
       max-width: 1360px;
       margin: 0 auto;
-      padding: clamp(56px, 7vw, 96px) clamp(20px, 4vw, 56px);
+      padding: clamp(52px, 7vw, 92px) clamp(20px, 4vw, 56px);
       display: grid;
       grid-template-columns: minmax(0, 0.45fr) minmax(0, 0.55fr);
       gap: clamp(28px, 5vw, 72px);
@@ -2306,7 +2623,7 @@ function buildStandaloneArchitecturalDocument(
     .sig-arch-footer {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 32px clamp(20px, 4vw, 56px) 56px;
+      padding: 32px clamp(20px, 4vw, 56px) 84px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -2330,12 +2647,22 @@ function buildStandaloneArchitecturalDocument(
       <span class="sig-wordmark-name">${escapeHtml(brief.company)}</span>
       <span class="sig-wordmark-sub">${escapeHtml(locationSub)}</span>
     </a>
-    <nav class="sig-arch-nav" aria-label="Primary navigation">
-      <a class="sig-nav-link" href="#sig-ledger">${isDining ? 'Menu' : 'Offerings'}</a>
-      <a class="sig-nav-link" href="#contact">${isDining ? 'Reserve' : 'Enquire'}</a>
+    <div class="sig-header-actions">
+      <nav class="sig-arch-nav" aria-label="Primary navigation">
+        <a class="sig-nav-link" href="#sig-ledger">${isDining ? 'Menu' : 'Offerings'}</a>
+        ${featureHighlights.length > 0 ? '<a class="sig-nav-link" href="#sig-highlights">Highlights</a>' : ''}
+        <a class="sig-nav-link" href="#contact">${isDining ? 'Reserve' : 'Enquire'}</a>
+      </nav>
       <button type="button" class="sig-nav-link" data-sig-open-drawer="true">Order (<span data-sig-order-count>0</span>)</button>
-    </nav>
+      <button type="button" class="sig-mobile-nav-toggle" id="sig-mobile-nav-toggle" aria-expanded="false" aria-controls="sig-mobile-nav-drawer">Menu</button>
+    </div>
   </header>
+
+  <nav class="sig-mobile-nav-drawer" id="sig-mobile-nav-drawer" aria-label="Mobile navigation">
+    <a class="sig-nav-link" href="#sig-ledger">${isDining ? 'Menu' : 'Offerings'}</a>
+    ${featureHighlights.length > 0 ? '<a class="sig-nav-link" href="#sig-highlights">Highlights</a>' : ''}
+    <a class="sig-nav-link" href="#contact">${isDining ? 'Reserve' : 'Enquire'}</a>
+  </nav>
 
   <main>
     <div id="corpos-signature-mount"></div>
@@ -2347,13 +2674,17 @@ function buildStandaloneArchitecturalDocument(
         <p style="margin:0 0 24px;font-size:14px;color:${palette.muted};max-width:44ch;">
           Direct confirmation with ${escapeHtml(brief.owner || brief.company)}${brief.city ? ` in ${escapeHtml(brief.city)}` : ''}.
         </p>
-        <a class="sig-btn-ghost" href="${escapeHtml(waHref)}">Direct WhatsApp Desk</a>
+        ${
+          resolveWhatsappDigits(brief)
+            ? `<a class="sig-btn-ghost" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">Direct WhatsApp Desk</a>`
+            : ''
+        }
       </div>
       <form class="sig-contact-form sig-reveal" id="sig-reservation-form">
         <input type="text" name="name" placeholder="Full Name" required />
         <input type="tel" name="phone" placeholder="WhatsApp / Telephone" required />
         <select name="service" aria-label="Select offering">
-          ${services.map((s) => `<option value="${escapeHtml(s.title)}">${escapeHtml(s.title)}${s.price ? ` (${escapeHtml(s.price)})` : ''}</option>`).join('')}
+          ${selectOptions.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')}
         </select>
         <button type="submit" class="sig-btn-primary">${isDining ? 'Confirm Table Request' : 'Request Private Slot'}</button>
         <p id="sig-reservation-status" style="margin:0;font-size:12px;letter-spacing:0.1em;color:${palette.accent};" aria-live="polite"></p>
@@ -2364,6 +2695,7 @@ function buildStandaloneArchitecturalDocument(
   <footer class="sig-arch-footer">
     <span>&copy; ${new Date().getFullYear()} ${escapeHtml(brief.company)}</span>
     <span>${escapeHtml(brief.city || brief.niche)}</span>
+    <a class="sig-nav-link" href="#sig-ledger">${isDining ? 'Menu' : 'Offerings'}</a>
   </footer>
 
   <script>
@@ -2373,7 +2705,7 @@ function buildStandaloneArchitecturalDocument(
       if (form && status) {
         form.addEventListener('submit', function (ev) {
           ev.preventDefault();
-          status.textContent = 'REQUEST RECEIVED — OUR CONCIERGE WILL CONFIRM SHORTLY.';
+          status.textContent = 'REQUEST RECEIVED — OUR FRONT DESK WILL CONFIRM SHORTLY.';
         });
       }
     })();
@@ -2400,7 +2732,10 @@ export function buildSignatureEngineBundle(
   const variant = extras?.variant || brief.variant || null;
   const palette = resolveArchitecturalPalette(spec.id, designDna, variant);
   const media = resolveMediaAssets(brief, extras?.mediaPack);
-  const services = buildNormalizedServices(brief);
+  const { pricedItems, featureHighlights } = partitionServicesByPricing(
+    brief.services,
+    { company: brief.company, niche: brief.niche, city: brief.city },
+  );
 
   const model3dPart = buildModel3DStageSnippet({
     model3dUrl: brief.model3dUrl,
@@ -2416,17 +2751,41 @@ export function buildSignatureEngineBundle(
   let core: { css: string; html: string; script: string };
   switch (spec.id) {
     case 'CINEMATIC_DARK_MONOLITH':
-      core = buildCinematicDarkMonolith(brief, services, palette, media);
+      core = buildCinematicDarkMonolith(
+        brief,
+        pricedItems,
+        featureHighlights,
+        palette,
+        media,
+      );
       break;
     case 'WARM_IVORY_GALLERY':
-      core = buildWarmIvoryGallery(brief, services, palette, media);
+      core = buildWarmIvoryGallery(
+        brief,
+        pricedItems,
+        featureHighlights,
+        palette,
+        media,
+      );
       break;
     case 'HORIZONTAL_LOOKBOOK_RAIL':
-      core = buildHorizontalLookbookRail(brief, services, palette, media);
+      core = buildHorizontalLookbookRail(
+        brief,
+        pricedItems,
+        featureHighlights,
+        palette,
+        media,
+      );
       break;
     case 'EDITORIAL_SPLIT_ATELIER':
     default:
-      core = buildEditorialSplitAtelier(brief, services, palette, media);
+      core = buildEditorialSplitAtelier(
+        brief,
+        pricedItems,
+        featureHighlights,
+        palette,
+        media,
+      );
       break;
   }
 
@@ -2449,7 +2808,8 @@ export function buildSignatureEngineBundle(
   const standaloneHtml = buildStandaloneArchitecturalDocument(
     spec,
     brief,
-    services,
+    pricedItems,
+    featureHighlights,
     palette,
   );
 
@@ -2467,11 +2827,6 @@ export function buildSignatureEngineBundle(
   };
 }
 
-/**
- * Replaces every `<div ... id="corpos-signature-mount" ...>...</div>` block cleanly,
- * supporting arbitrary attributes, classes, and nested fallback `<div>` content so
- * unreplaced mounts or duplicate stages can NEVER happen.
- */
 function replaceAllSignatureMountDivs(
   html: string,
   replacement: string,
@@ -2519,10 +2874,12 @@ function replaceAllSignatureMountDivs(
 
 /**
  * Deterministically injects a SignatureEngineBundle into an HTML5 document:
- *  - Injects optional `headScripts` (model-viewer / Lenis) + `css` + `microDelightsCss` before `</head>`.
- *  - Replaces ANY `<div ... id="corpos-signature-mount" ...>...</div>` (even with classes/inner content).
+ *  - Strips any duplicate AI-generated `#menu`/`#services`/`#offerings`/`#pricing` sections so
+ *    there is strictly ONE canonical menu/services ledger synced with one JS `cart` state.
+ *  - Injects optional `headScripts` + `microDelightsCss` + `css` before `</head>`.
+ *  - Replaces ANY `<div ... id="corpos-signature-mount" ...>...</div>`.
  *  - Deduplicates any pre-existing `data-signature-engine` stages AND duplicate external `<script src="...">` tags.
- *  - Injects `script` + `microDelightsScript` cleanly before `</body>`.
+ *  - Injects `script` cleanly before `</body>`.
  */
 export function injectSignatureEngineIntoHtml(
   rawHtml: string,
@@ -2545,6 +2902,10 @@ export function injectSignatureEngineIntoHtml(
       /<script\b[^>]*data-signature-engine-js=[^>]*>[\s\S]*?<\/script>/gi,
       '',
     );
+
+  // Part 19: Single Source of Truth — strip duplicate AI-generated menu/service sections
+  const hasCanonicalLedger = /\bid\s*=\s*["']sig-ledger["']/i.test(bundle.html);
+  html = stripDuplicateMenuSectionsBeforeMount(html, hasCanonicalLedger);
 
   const headAddon = [
     bundle.headScripts ? `  ${bundle.headScripts}` : '',

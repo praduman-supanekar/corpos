@@ -45,6 +45,10 @@ import {
   type AutoMediaClientPhotos,
   type AutoMediaPack,
 } from './autoMediaEngine.ts';
+import {
+  WEBSITE_CRAFT_CONTRACT,
+  auditWebsiteQualityContract,
+} from './websiteQualityContract.ts';
 
 export type AiCreativeProviderId =
   | 'gemini'
@@ -302,7 +306,7 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     options.city ? `City / Area: ${options.city}` : 'City / Area: Local Indian SMB',
     options.owner
       ? `Owner / Lead Specialist: ${options.owner}${options.qual ? ` (${options.qual})` : ''}`
-      : 'Owner / Lead Specialist: Dedicated Specialist Team',
+      : `Owner / Lead Specialist: ${options.company} Team`,
     contactConstraint,
     '',
     'SERVICES / OFFERINGS:',
@@ -323,12 +327,14 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     `Niche 2.5D Scrollytelling Module: ${blueprint.module25D.id} — ${blueprint.module25D.description}`,
     `HTML Attributes: Set data-scroll-mechanic="${blueprint.scrollMechanic.id}" data-geometry-system="${blueprint.geometrySystem.id}" data-module-25d="${blueprint.module25D.id}" on <html>.`,
     '',
+    WEBSITE_CRAFT_CONTRACT,
+    '',
     '=== STRICT QUALITY, ACCESSIBILITY & ZOYA 100/100 QA REQUIREMENTS ===',
     '1. Use Tailwind CSS CDN (`<script src="https://cdn.tailwindcss.com/3.4.17"></script>`), GSAP 3.12.5 + ScrollTrigger (`https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js` and `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js`), Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`), and Google Fonts (`https://fonts.googleapis.com/css2?...`). Keep the entire HTML5 file ultra-modern and concise (~250–380 lines instead of bloated raw CSS) so it ALWAYS finishes cleanly with `</body></html>`. ZERO untrusted external scripts.',
     '2. Set `data-design-dna="' + dna.id + '"` on `<html>` and define `--font-heading` with Fraunces, Playfair Display, or Space Grotesk plus `--dna-accent` inside a lean `<style>` block (including `@media (max-width: 768px)` and `@media (prefers-reduced-motion: reduce)`).',
     '3. Include responsive `@media (max-width: 768px)` rules, mobile menu toggle (`id="nav-toggle"` / `.nav-toggle`), `.mobile-sticky-bar`, and `@media (prefers-reduced-motion: reduce)` + `navigator.deviceMemory <= 2` Auto-Lite motion guard.',
     '4. Include at least 4 `.service-card` items (with 1 `.service-card--featured`), `<section id="leader">`, `<section id="journey">`, the interactive 2.5D scrollytelling stage (`data-scrollytelling-25d="' + blueprint.module25D.id + '"`), interactive FAQ accordion (`.faq-trigger`), working `<form>`, and `<footer>`. Never place city/locality names inside `.service-card h3` titles.',
-    '5. Prefer `addEventListener` inside an IIFE `<script>` over inline `onclick=` handlers, and NEVER use `onerror=`, `javascript:` URIs, `eval(`, or `document.write(`. Ensure all JS compiles cleanly with zero syntax errors.',
+    '5. Prefer `addEventListener` inside an IIFE `<script>` over inline `onclick=` handlers, and NEVER use `onerror=`, `javascript:` URIs, `eval(`, `document.write(`, `alert(`, `confirm(`, or `prompt(`. Ensure all JS compiles cleanly with zero syntax errors.',
     '6. ZERO `javascript:` URIs, ZERO `class="preview-banner"`, ZERO `CORPOS_*` keys or secrets, ZERO random 3D cubes on non-tech niches (clinics, hotels, salons, coaching, MIDC, real estate).',
     '7. Keep markup rich, complete, high-contrast, and cleanly terminated with `</body></html>` (concise ~250–380 lines via Tailwind utilities + smooth GSAP ScrollTrigger / `IntersectionObserver` scroll-reveals).',
   ]
@@ -1324,6 +1330,17 @@ export function runZoyaLayer1HardFails(
     );
   }
 
+  // 8. Part 19 Universal Website UX & Craft Strict Contract Audit (ZERO-DEFECT GATE)
+  const contractAudit = auditWebsiteQualityContract(full, brief);
+  for (const code of contractAudit.hardFails) {
+    if (!hardFails.includes(code)) {
+      hardFails.push(code);
+    }
+  }
+  for (const detail of contractAudit.details) {
+    details.push(detail);
+  }
+
   return {
     passed: hardFails.length === 0,
     hardFails,
@@ -1501,6 +1518,11 @@ export function auditProVisualCraft(
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&quot;/gi, '"')
     .toLowerCase();
+  const fullLower = full
+    .replace(/&amp;/gi, '&')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .toLowerCase();
   const companyToken = String(brief.company || '').trim().toLowerCase();
   const hasCompany = companyToken ? targetLower.includes(companyToken) : true;
   const cityToken = String(brief.city || '')
@@ -1514,10 +1536,10 @@ export function auditProVisualCraft(
   const matchedServices = reqServices.filter((s) => {
     const clean = String(s)
       .replace(/\([^)]*\)/g, '')
-      .replace(/(?:₹|Rs\.?)[0-9,\s./a-z-]+/gi, '')
+      .replace(/(?:₹|Rs\.?|\$)[0-9,\s./a-z-]+/gi, '')
       .trim()
       .toLowerCase();
-    return clean ? targetLower.includes(clean) : true;
+    return clean ? fullLower.includes(clean) : true;
   });
   const servicesOk =
     reqServices.length === 0 ||
@@ -2020,7 +2042,7 @@ export function buildProCreativePrompt(
     `Business Name: ${options.company}`,
     `Industry / Niche: ${options.niche}`,
     `City / Area: ${options.city || 'Pune, India'}`,
-    `Owner / Lead Specialist: ${options.owner || 'Dedicated Specialist Team'}${options.qual ? ` (${options.qual})` : ''}`,
+    `Owner / Lead Specialist: ${options.owner || `${options.company} Team`}${options.qual ? ` (${options.qual})` : ''}`,
     options.whatsapp
       ? `Verified WhatsApp: ${options.whatsapp} (render crisp https://wa.me/ CTA links)`
       : 'No WhatsApp phone supplied — render an interactive on-page booking/enquiry <form> and modal instead of fake numbers.',
@@ -2034,7 +2056,7 @@ export function buildProCreativePrompt(
     `Paired Google Fonts: "${activeVariant?.headingFont || designDna.displayFont || 'Fraunces'}" (display headings) + "${activeVariant?.bodyFont || designDna.bodyFont || 'Plus Jakarta Sans'}" (body).`,
     `Define exact CSS custom properties inside :root: --corpos-bg: ${palette.bg}; --corpos-surface: ${palette.surface}; --corpos-accent: ${palette.accent}; --corpos-text: ${palette.ink || '#F8FAFC'}; --corpos-muted: ${palette.muted};`,
     `Selected 60fps Signature Engine: ${signatureEngine.id} (${signatureEngine.label}).`,
-    'MANDATORY MOUNT POINT: Place `<div id="corpos-signature-mount"></div>` directly after your Hero `<header>` / opening `<section>` so the interactive 3D/2.5D Signature Engine locks in seamlessly.',
+    'MANDATORY MOUNT POINT: Place `<div id="corpos-signature-mount"></div>` directly after your Hero `<header>` / opening `<section>` so the interactive 3D/2.5D Signature Engine locks in seamlessly. DO NOT duplicate the menu/services list outside `#corpos-signature-mount` — the Signature Engine renders the single canonical `#sig-ledger` and `#sig-highlights`.',
     '',
     '=== ARCHITECTURAL LUXURY CRAFT, CONVERSION & SECURITY RULES (STRICT — AUTO-FAIL IF VIOLATED) ===',
     '1. ZERO pill buttons (`border-radius: 999px` / `rounded-full` on nav or CTAs), ZERO floating capsule docks, ZERO colored count bubbles. Render nav items as borderless tracked uppercase text links (`11px–12px`, `letter-spacing: 0.16em`) with crisp `1px` hover underline and inline counts like `ORDER (0)`.',
@@ -2042,7 +2064,9 @@ export function buildProCreativePrompt(
     '3. ZERO metallic gold-gradient buttons or double gold-foil wedding-card frames. Primary CTAs MUST be sharp architectural rectangles (`border-radius: 0px` or `2px`): flat matte ivory (`#F4EFE6`) with obsidian ink (`#11100E`), or crisp `1px` ghost buttons with smooth background inversion on hover.',
     '4. ZERO deprecated book-flip (`StPageFlip`, `page-flip.browser.js`, `data-density="hard"`) gimmicks. Use full-bleed edge-to-edge editorial photography, open `1px` hairline grids, subtle GPU-only `IntersectionObserver` fade-up reveals (`translateY(14px)`), responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
     '5. Every internal `href="#target"` anchor MUST point to an exact matching `id="target"` in the DOM. NEVER invent fake ₹ prices not supplied in the brief.',
-    '6. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
+    '6. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]` / `Dedicated Specialist Team` / `exacting studio standards`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, `alert(`, `confirm(`, `prompt(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
+    '',
+    WEBSITE_CRAFT_CONTRACT,
     critiqueBlock,
   ]
     .filter((line) => line !== undefined)

@@ -32,6 +32,7 @@ import {
   stripHtmlMarkdownFences,
   validateAiCreativeHtmlCandidate,
 } from './aiCreativeEngine.ts';
+import { BANNED_ROBOTIC_COPY_PATTERNS } from './websiteQualityContract.ts';
 import {
   GEOMETRY_SYSTEMS_2027,
   MICRO_FX_2027,
@@ -4397,6 +4398,31 @@ export function runExecutableHtmlQa(html, context = {}) {
     }
   }
   checks.noBlockedRawImages = !hasBlockedRawImage;
+
+  // 19. Part 19 Copy Hygiene & Zero-Popup UX Contract Gate
+  const visibleMarkupForCopy = htmlWithoutScripts.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const hasBannedRoboticCopy = BANNED_ROBOTIC_COPY_PATTERNS.some((rule) =>
+    rule.regex.test(visibleMarkupForCopy),
+  );
+  if (hasBannedRoboticCopy) {
+    defects.push('BANNED_ROBOTIC_COPY_DETECTED');
+  }
+  checks.noBannedRoboticCopy = !hasBannedRoboticCopy;
+
+  const inlineScriptJoined = [
+    ...source.matchAll(
+      /<script(?![^>]*application\/ld\+json)(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ]
+    .map((m) => m[1] || '')
+    .join('\n');
+  const hasAlertOrConfirmPopup = /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/i.test(
+    inlineScriptJoined,
+  );
+  if (hasAlertOrConfirmPopup) {
+    defects.push('ALERT_OR_CONFIRM_POPUP_DETECTED');
+  }
+  checks.noAlertPopups = !hasAlertOrConfirmPopup;
 
   checks.securityAudit =
     !hasRawSecrets &&

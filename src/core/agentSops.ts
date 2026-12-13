@@ -479,7 +479,8 @@ export const AGENT_SOP_CONTRACTS: Readonly<Record<string, AgentSopContract>> = {
     ],
     stepByStepSop: [
       'Extract all inline `<script>` blocks (excluding `application/ld+json`) and compile-check every block via `new Function()` to catch syntax errors.',
-      'Verify mobile viewport meta tag, responsive `@media` breakpoints, mobile-first tap targets (`>= 44px`), `.mobile-sticky-bar`, `prefers-reduced-motion`, and verified `wa.me/<digits>` link integrity (zero blank `wa.me/?`).',
+      'Verify mobile viewport meta tag, responsive `@media` breakpoints, compact single-row mobile sticky header (`<= 64px`, `flex-wrap: nowrap`, mobile drawer for secondary links), `scroll-margin-top: 84px`, mobile-first tap targets (`>= 44px`), `prefers-reduced-motion`, and verified `wa.me/<digits>` link integrity (zero blank `wa.me/?`).',
+      'Enforce the Universal Website UX & Craft Strict Contract: single canonical menu/services list (zero duplicates), strict separation of priced items (cart ledger) vs. non-priced service features (highlights/booking band, never `—` or `+ ADD`), non-hijacking inline `+ ADD` -> `− N +` stepper with slim bottom summary bar (Order Drawer opens ONLY on explicit click), zero empty media frames, zero `alert()`/`confirm()` popups, and zero banned robotic phrases or repeated item descriptions.',
       'Run Client-Eye Realism QA to reject raw field-label leaks (`Address:`, `Colors:`, `Timings:`), leaked CLI flags (`--name`, `--doctor`), Indian road/village/city place tokens masquerading as services, and truncated word leaks.',
       'Audit Frontend Design Aesthetics for typography distinctiveness (`Fraunces`/`Playfair Display`/`Space Grotesk` paired with refined body type), visual hierarchy, asymmetric `.service-card--featured` Bento rhythm, atmospheric depth, `#leader` spotlight (containing expected `ownerName` when supplied), `#journey` 3-step timeline, strict Preview vs. Final watermark compliance, and zero generic AI slop (rejecting default Inter/Arial uniform white-box layouts).',
       'When auditing 3D/WebGL views, verify mobile `dpr` is capped at `[1, 1.5]`, geometry is instanced/shared, `webglcontextlost` recovery routes to an accessible 2D DOM fallback, animation pauses when tab is hidden, and `prefers-reduced-motion` is respected.',
@@ -487,13 +488,15 @@ export const AGENT_SOP_CONTRACTS: Readonly<Record<string, AgentSopContract>> = {
     ],
     hardConstraints: [
       'NEVER pass an HTML build containing JS syntax errors, blank `wa.me/?` links, generic AI slop (default Inter/Arial uniform white-box templates), or mobile tap targets below `44px`.',
-      'NEVER allow field-label leaks (`Address:`, `Brand Colors:`), CLI flag leaks (`--name`), or Maharashtra/Indian road/place names inside service cards to pass QA.',
+      'NEVER pass a site with duplicate menu/service sections, non-priced service features given `+ ADD` / `—` cart controls, `+ ADD` buttons that hijack scroll or auto-open the Order Drawer, empty media placeholder frames, or `alert()`/`confirm()` popups.',
+      'NEVER allow banned robotic phrases (`Dedicated Specialist Team`, `exacting studio standards`, `Lorem ipsum`, `[Insert`, `TBD`), copy-pasted identical item descriptions, field-label leaks (`Address:`, `Brand Colors:`), CLI flag leaks (`--name`), or Maharashtra/Indian road/place names inside service cards to pass QA.',
       'NEVER allow Preview watermarks or "CorpOS" branding to survive into `mode === "final"` HTML deliverables.',
       'NEVER pass a site when a provided `ownerName` (e.g. Dr. Amit Kulkarni) is missing from the `#leader` spotlight section or when a 3D view lacks `webglcontextlost` 2D DOM fallback, hidden-tab pause, or mobile `dpr` `[1, 1.5]` cap.',
     ],
     outputContract:
       'Structured ExecutableHtmlQaResult JSON (`passed`, `score` 0–100, `defects[]`, per-check booleans, `byteSize`, `serviceCardCount`).',
     selfCheckRubric: [
+      'Universal Website UX & Craft Strict Contract (single canonical menu, priced vs. feature separation, non-hijacking inline stepper, compact mobile header, zero empty media frames, zero banned copy) verified deterministically.',
       'Typography distinctiveness, visual hierarchy, mobile tap targets (`>= 44px`), zero generic AI slop, and Client-Eye Realism checks verified deterministically.',
       'Any non-zero defect list drops `passed` to false and triggers automated repair; 3D scenes pass `dpr` `[1, 1.5]`, shared geometry, `webglcontextlost` 2D fallback, hidden-tab pause, and `prefers-reduced-motion`.',
       'Final verified score reaches 100/100 before Isha (QA) sign-off.',

@@ -62,6 +62,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { DatabaseSync } from 'node:sqlite';
 
 import { SqliteStorageAdapter } from '../src/storage/sqliteAdapter.mjs';
@@ -226,6 +227,12 @@ import {
   fetchPixabayNicheVideo,
   generateCloudflareFluxImage,
 } from '../src/agency/autoMediaEngine.ts';
+import {
+  WEBSITE_CRAFT_CONTRACT,
+  auditWebsiteQualityContract,
+  partitionServicesByPricing,
+  stripDuplicateMenuSectionsBeforeMount,
+} from '../src/agency/websiteQualityContract.ts';
 import {
   attachCloudflareCustomDomain,
   buildClientDomainSetupGuide,
@@ -18111,12 +18118,443 @@ test('166. Part 17 Auto Media Engine (Cloudflare Flux AI Images + Pixabay HD Vid
   }
 });
 
+test('167. CorpOS Part 19: Priced vs. Non-Priced separation, single canonical menu, real executable non-hijacking inline stepper + cart simulation, compact mobile header, zero empty media frames, and prompt contract injection', async () => {
+  // 1. Strict priced vs. non-priced --services partition
+  const mixedServices = [
+    'Tandoori Platter ₹420',
+    'Shahi Paneer ₹340',
+    'Candlelight Rooftop Table Booking',
+    'Instant WhatsApp Order',
+    'Free Home Delivery',
+  ];
+  const partitioned = partitionServicesByPricing(mixedServices, {
+    niche: 'Fine Dining Restaurant',
+  });
+  assert.equal(partitioned.pricedItems.length, 2, 'Only explicitly priced items enter the cart ledger');
+  assert.equal(partitioned.pricedItems[0].title, 'Tandoori Platter');
+  assert.equal(partitioned.pricedItems[0].price, '₹420');
+  assert.equal(partitioned.pricedItems[0].numericPrice, 420);
+  assert.equal(partitioned.pricedItems[1].title, 'Shahi Paneer');
+  assert.equal(partitioned.pricedItems[1].price, '₹340');
+  assert.equal(partitioned.pricedItems[1].numericPrice, 340);
+  assert.equal(partitioned.featureHighlights.length, 3, 'Non-priced features must route to highlights');
+  assert.deepEqual(
+    partitioned.featureHighlights.map((f) => f.title),
+    ['Candlelight Rooftop Table Booking', 'Instant WhatsApp Order', 'Free Home Delivery'],
+  );
+  // Every priced item MUST have a distinct authentic 1-sentence description (never copy-pasted)
+  assert.notEqual(
+    partitioned.pricedItems[0].description.toLowerCase(),
+    partitioned.pricedItems[1].description.toLowerCase(),
+  );
 
+  // 2. Build full website across all 4 Architectural Luxury styles with mixed services + --no-media
+  for (const styleId of [
+    'EDITORIAL_SPLIT_ATELIER',
+    'CINEMATIC_DARK_MONOLITH',
+    'WARM_IVORY_GALLERY',
+    'HORIZONTAL_LOOKBOOK_RAIL',
+  ]) {
+    const res = await buildAiCreativeWebsite({
+      company: 'Hotel Royal Saffron',
+      niche: 'Fine Dining Restaurant',
+      city: 'Kothrud, Pune',
+      whatsapp: '9876543210',
+      services: mixedServices,
+      effect: styleId,
+      noAi: true,
+      noMedia: true,
+      env: { CORPOS_HERMETIC_TEST: '1' },
+    });
+    assert.equal(res.ok, true, `${styleId} build must succeed`);
+    const html = res.html || '';
 
+    // Zero duplicate menu sections; canonical ledger + highlights strictly separated
+    assert.match(html, /id="sig-ledger"/);
+    assert.match(html, /id="sig-highlights"/);
+    assert.match(html, /data-add-title="Tandoori Platter"[^>]*data-add-price="₹420"/);
+    assert.match(html, /data-add-title="Shahi Paneer"[^>]*data-add-price="₹340"/);
+    assert.doesNotMatch(
+      html,
+      /data-add-title="Candlelight Rooftop Table Booking"/,
+      `${styleId} must NEVER give Table Booking a + ADD cart button`,
+    );
+    assert.doesNotMatch(
+      html,
+      /data-add-title="Instant WhatsApp Order"/,
+      `${styleId} must NEVER give Instant WhatsApp Order a + ADD cart button`,
+    );
+    assert.doesNotMatch(
+      html,
+      /data-add-title="Free Home Delivery"/,
+      `${styleId} must NEVER give Free Home Delivery a + ADD cart button`,
+    );
+    assert.doesNotMatch(html, /Dedicated Specialist Team|exacting studio standards/i);
+    assert.doesNotMatch(html, /class="[^"]*sig-plate-tonal[^"]*"/, `${styleId} must collapse empty media plates when --no-media`);
 
+    // Mobile-first compact single-row header & scroll-margin-top CSS discipline
+    assert.match(html, /scroll-margin-top:\s*84px/);
+    assert.match(html, /overflow-x:\s*clip/);
+    assert.match(html, /height:\s*60px;\s*max-height:\s*64px/);
+    assert.match(html, /flex-wrap:\s*nowrap/);
+    assert.match(html, /id="sig-mobile-nav-toggle"/);
+    assert.match(html, /id="sig-mobile-nav-drawer"/);
+    assert.match(html, /id="sig-order-bar"/);
 
+    // Passes Part 19 Universal Contract & Zoya Layer 1 with 0 defects
+    const contract = auditWebsiteQualityContract(html, {
+      company: 'Hotel Royal Saffron',
+      niche: 'Fine Dining Restaurant',
+      services: mixedServices,
+      strictMobileHeader: true,
+    });
+    assert.equal(
+      contract.passed,
+      true,
+      `${styleId} must pass Part 19 contract: ${contract.hardFails.join(', ')} (${contract.details.join(' | ')})`,
+    );
+    const l1 = runZoyaLayer1HardFails(html, {
+      company: 'Hotel Royal Saffron',
+      niche: 'Fine Dining Restaurant',
+      services: mixedServices,
+    });
+    assert.equal(l1.passed, true, `${styleId} must pass Zoya Layer 1: ${l1.hardFails.join(', ')}`);
+    assert.ok(res.zoyaScore >= 95, `${styleId} Zoya score must be >= 95, got ${res.zoyaScore}`);
+  }
 
+  // 3. Duplicate AI-generated <section id="menu"> / <section id="services"> stripped on mount
+  const dupShell = [
+    '<!DOCTYPE html><html><body>',
+    '<header><a href="#menu">Menu</a><a href="#services">Services</a></header>',
+    '<div id="corpos-signature-mount"></div>',
+    '<section id="menu"><h2>Old Duplicate Menu</h2></section>',
+    '<section id="services"><h2>Old Duplicate Services</h2></section>',
+    '</body></html>',
+  ].join('\n');
+  const deduped = stripDuplicateMenuSectionsBeforeMount(dupShell, true);
+  assert.doesNotMatch(deduped, /Old Duplicate Menu/);
+  assert.doesNotMatch(deduped, /Old Duplicate Services/);
+  assert.match(deduped, /href="#sig-ledger"/, 'Internal anchors must safely re-target #sig-ledger');
 
+  // 4. Executable Behavioral Simulation of generated <script data-signature-engine-js>
+  //    Proves + ADD transforms in-place to inline − 1 + stepper WITHOUT opening Order Drawer,
+  //    increments ORDER (N), reveals slim bottom bar, reverts cleanly at 0, and opens drawer ONLY on explicit click.
+  const simBuild = await buildAiCreativeWebsite({
+    company: 'Hotel Royal Saffron',
+    niche: 'Fine Dining Restaurant',
+    city: 'Kothrud, Pune',
+    whatsapp: '9876543210',
+    services: mixedServices,
+    effect: 'EDITORIAL_SPLIT_ATELIER',
+    noAi: true,
+    noMedia: true,
+    env: { CORPOS_HERMETIC_TEST: '1' },
+  });
+  const simHtml = simBuild.html || '';
+  const scriptMatch = simHtml.match(
+    /<script\b[^>]*data-signature-engine-js=["'][A-Z0-9_]+["'][^>]*>([\s\S]*?)<\/script>/i,
+  );
+  assert.ok(scriptMatch && scriptMatch[1], 'Signature engine JS script must be present');
 
+  // Minimal pure-Node DOM harness (zero external deps)
+  function createMockEl(id, attrs = {}) {
+    const classes = new Set();
+    const attrMap = new Map(Object.entries(attrs));
+    const listeners = new Map();
+    const el = {
+      id,
+      style: {},
+      textContent: '',
+      innerHTML: '',
+      value: '',
+      classList: {
+        add: (...cls) => cls.forEach((c) => classes.add(c)),
+        remove: (...cls) => cls.forEach((c) => classes.delete(c)),
+        contains: (c) => classes.has(c),
+        toggle: (c) => {
+          if (classes.has(c)) {
+            classes.delete(c);
+            return false;
+          }
+          classes.add(c);
+          return true;
+        },
+      },
+      getAttribute: (k) => (attrMap.has(k) ? attrMap.get(k) : null),
+      setAttribute: (k, v) => attrMap.set(k, String(v)),
+      addEventListener: (ev, fn) => {
+        if (!listeners.has(ev)) listeners.set(ev, []);
+        listeners.get(ev).push(fn);
+      },
+      dispatchEvent: (ev, payload = {}) => {
+        for (const fn of listeners.get(ev) || []) {
+          fn({ preventDefault() {}, ...payload });
+        }
+      },
+      querySelectorAll: () => [],
+      closest(selector) {
+        const m = selector.match(/^\[([a-z0-9-]+)\]$/i);
+        if (m && attrMap.has(m[1])) return el;
+        return null;
+      },
+    };
+    return el;
+  }
 
+  const drawerEl = createMockEl('sig-order-drawer');
+  const backdropEl = createMockEl('sig-drawer-backdrop');
+  const closeBtnEl = createMockEl('sig-drawer-close');
+  const itemsWrapEl = createMockEl('sig-drawer-items');
+  const totalEl = createMockEl('sig-drawer-total');
+  const guestEl = createMockEl('sig-drawer-guest');
+  const noteEl = createMockEl('sig-drawer-note');
+  const waLinkEl = createMockEl('sig-drawer-whatsapp');
+  const statusEl = createMockEl('sig-drawer-status');
+  const bottomBarEl = createMockEl('sig-order-bar');
+  const bottomBarSummaryEl = createMockEl('sig-order-bar-summary');
+  const navToggleEl = createMockEl('sig-mobile-nav-toggle');
+  const mobileDrawerEl = createMockEl('sig-mobile-nav-drawer');
+  const headerCountEl = createMockEl('header-count');
+  const headerOrderBtn = createMockEl('header-order-btn');
+  const viewOrderBarBtn = createMockEl('bar-view-order-btn');
 
+  const slotTandoori = createMockEl('slot-tandoori', {
+    'data-item-action-title': 'Tandoori Platter',
+    'data-item-action-price': '₹420',
+    'data-item-action-num': '420',
+  });
+  const slotPaneer = createMockEl('slot-paneer', {
+    'data-item-action-title': 'Shahi Paneer',
+    'data-item-action-price': '₹340',
+    'data-item-action-num': '340',
+  });
+
+  const byId = {
+    'sig-order-drawer': drawerEl,
+    'sig-drawer-backdrop': backdropEl,
+    'sig-drawer-close': closeBtnEl,
+    'sig-drawer-items': itemsWrapEl,
+    'sig-drawer-total': totalEl,
+    'sig-drawer-guest': guestEl,
+    'sig-drawer-note': noteEl,
+    'sig-drawer-whatsapp': waLinkEl,
+    'sig-drawer-status': statusEl,
+    'sig-order-bar': bottomBarEl,
+    'sig-order-bar-summary': bottomBarSummaryEl,
+    'sig-mobile-nav-toggle': navToggleEl,
+    'sig-mobile-nav-drawer': mobileDrawerEl,
+  };
+
+  const docListeners = new Map();
+  const mockDocument = {
+    documentElement: { scrollHeight: 2000 },
+    body: { prepend() {} },
+    createElement: () => createMockEl('created'),
+    getElementById: (id) => byId[id] || null,
+    querySelector: (sel) => (sel === '.sig-scroll-progress' ? createMockEl('prog') : null),
+    querySelectorAll: (sel) => {
+      if (sel === '[data-sig-order-count]') return [headerCountEl];
+      if (sel === '[data-sig-open-drawer]') return [headerOrderBtn, viewOrderBarBtn];
+      if (sel === '[data-item-action-title]') return [slotTandoori, slotPaneer];
+      return [];
+    },
+    addEventListener: (ev, fn) => {
+      if (!docListeners.has(ev)) docListeners.set(ev, []);
+      docListeners.get(ev).push(fn);
+    },
+  };
+  const triggerDocClick = (target) => {
+    for (const fn of docListeners.get('click') || []) {
+      fn({ target, preventDefault() {} });
+    }
+  };
+
+  const mockWindow = {
+    innerHeight: 800,
+    scrollY: 0,
+    matchMedia: () => ({ matches: true }),
+    addEventListener() {},
+  };
+
+  vm.runInNewContext(scriptMatch[1], {
+    window: mockWindow,
+    document: mockDocument,
+    navigator: {},
+    console,
+  });
+
+  // Initial state: ORDER (0), bottom bar hidden, drawer closed
+  assert.equal(headerCountEl.textContent, '0');
+  assert.equal(bottomBarEl.classList.contains('is-visible'), false);
+  assert.equal(drawerEl.classList.contains('is-open'), false);
+
+  // Action A: Click + ADD on Tandoori Platter
+  const addTandooriBtn = createMockEl('btn-add-t', {
+    'data-add-title': 'Tandoori Platter',
+    'data-add-price': '₹420',
+    'data-add-num': '420',
+  });
+  triggerDocClick(addTandooriBtn);
+
+  assert.equal(drawerEl.classList.contains('is-open'), false, 'Clicking + ADD MUST NOT auto-open Order Drawer');
+  assert.equal(headerCountEl.textContent, '1', 'Header ORDER count must increment to 1');
+  assert.equal(bottomBarEl.classList.contains('is-visible'), true, 'Slim bottom order bar must appear when totalItems > 0');
+  assert.match(bottomBarSummaryEl.textContent, /1 item.*₹420/);
+  assert.match(slotTandoori.innerHTML, /sig-inline-stepper/, '+ ADD must transform in-place into inline stepper');
+  assert.match(slotTandoori.innerHTML, /sig-inline-qty">1</);
+
+  // Action B: Click inline + on Tandoori Platter -> qty 2 (₹840), drawer STILL closed
+  const incTandooriBtn = createMockEl('btn-inc-t', { 'data-inline-inc': 'Tandoori Platter' });
+  incTandooriBtn.closest = (sel) => {
+    if (sel === '[data-inline-inc]') return incTandooriBtn;
+    if (sel === '[data-item-action-title]') return slotTandoori;
+    return null;
+  };
+  triggerDocClick(incTandooriBtn);
+
+  assert.equal(drawerEl.classList.contains('is-open'), false, 'Inline + MUST NOT hijack or open Order Drawer');
+  assert.equal(headerCountEl.textContent, '2');
+  assert.match(bottomBarSummaryEl.textContent, /2 items.*₹840/);
+  assert.match(slotTandoori.innerHTML, /sig-inline-qty">2</);
+
+  // Action C: Click inline − twice -> decrements back to 0, reverts cleanly to + ADD, hides bottom bar
+  const decTandooriBtn = createMockEl('btn-dec-t', { 'data-inline-dec': 'Tandoori Platter' });
+  triggerDocClick(decTandooriBtn);
+  assert.equal(headerCountEl.textContent, '1');
+  triggerDocClick(decTandooriBtn);
+  assert.equal(headerCountEl.textContent, '0');
+  assert.equal(bottomBarEl.classList.contains('is-visible'), false, 'Bottom order bar must hide when cart returns to 0');
+  assert.match(slotTandoori.innerHTML, /\+ ADD/, 'Decrementing to 0 must cleanly revert back to + ADD');
+
+  // Action D: Add both Tandoori Platter (₹420) + Shahi Paneer (₹340) = ₹760, then explicitly click View Order
+  triggerDocClick(addTandooriBtn);
+  triggerDocClick(
+    createMockEl('btn-add-p', {
+      'data-add-title': 'Shahi Paneer',
+      'data-add-price': '₹340',
+      'data-add-num': '340',
+    }),
+  );
+  assert.equal(drawerEl.classList.contains('is-open'), false, 'Still closed before explicit click');
+  assert.equal(headerCountEl.textContent, '2');
+  assert.equal(totalEl.textContent, '₹760');
+
+  viewOrderBarBtn.dispatchEvent('click');
+  assert.equal(drawerEl.classList.contains('is-open'), true, 'Order Drawer MUST open on explicit View Order click');
+  assert.match(itemsWrapEl.innerHTML, /Tandoori Platter/);
+  assert.match(itemsWrapEl.innerHTML, /Shahi Paneer/);
+  assert.match(waLinkEl.getAttribute('href') || '', /^https:\/\/wa\.me\/919876543210\?text=/);
+  assert.match(decodeURIComponent(waLinkEl.getAttribute('href') || ''), /760/);
+
+  // 5. AI Creative prompts (standard + Pro) embed WEBSITE_CRAFT_CONTRACT & never emit "Dedicated Specialist Team"
+  const stdPrompt = buildCreativeDesignPrompt({
+    company: 'Hotel Royal Saffron',
+    niche: 'Fine Dining Restaurant',
+    city: 'Kothrud, Pune',
+    services: mixedServices,
+    dna: { id: 'EDITORIAL_DARK', themeMode: 'dark', palette: {} },
+  });
+  assert.ok(stdPrompt.includes('UNIVERSAL WEBSITE UX & CRAFT CONTRACT'));
+  assert.doesNotMatch(stdPrompt, /Owner \/ Lead Specialist:\s*Dedicated Specialist Team/i);
+
+  let capturedProPrompt = '';
+  await buildAiCreativeWebsite({
+    company: 'Hotel Royal Saffron',
+    niche: 'Fine Dining Restaurant',
+    city: 'Kothrud, Pune',
+    services: mixedServices,
+    noMedia: true,
+    env: { CORPOS_HERMETIC_TEST: '1', CORPOS_GEMINI_KEY: 'test-key-p19' },
+    aiGenerator: async (prompt) => {
+      capturedProPrompt = String(prompt || '');
+      return simHtml;
+    },
+    criticGenerator: async () => ({ score: 98, verdict: 'PASS', defects: [] }),
+  });
+  assert.ok(capturedProPrompt.includes('UNIVERSAL WEBSITE UX & CRAFT CONTRACT'));
+  assert.ok(capturedProPrompt.includes('Duplicate menu/service sections'));
+  assert.doesNotMatch(capturedProPrompt, /Owner \/ Lead Specialist:\s*Dedicated Specialist Team/i);
+  assert.ok(WEBSITE_CRAFT_CONTRACT.includes('inline − qty + stepper'));
+});
+
+test('168. CorpOS Part 19: Zoya QA hard-fails every Universal Website UX & Craft Contract violation', () => {
+  // 1. Duplicate menu section alongside #sig-ledger
+  const dupMenuHtml = `<!DOCTYPE html><html><body>
+    <section id="corpos-signature-stage" data-signature-engine="EDITORIAL_SPLIT_ATELIER">
+      <section id="sig-ledger"><div class="sig-ledger-list"></div></section>
+    </section>
+    <section id="menu"><h2>Second Duplicate Menu</h2></section>
+  </body></html>`;
+  const dupAudit = runZoyaLayer1HardFails(dupMenuHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(dupAudit.passed, false);
+  assert.ok(dupAudit.hardFails.includes('DUPLICATE_MENU_SECTION_DETECTED'));
+
+  // 2. Non-priced item rendered with + ADD or "—" in cart ledger
+  const nonPricedCartHtml = `<!DOCTYPE html><html><body>
+    <article class="sig-ledger-row">
+      <h3>Candlelight Rooftop Table Booking</h3>
+      <span class="sig-ledger-price">&mdash;</span>
+      <button data-add-title="Candlelight Rooftop Table Booking" data-add-price="">+ ADD</button>
+    </article>
+  </body></html>`;
+  const nonPricedAudit = runZoyaLayer1HardFails(nonPricedCartHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(nonPricedAudit.passed, false);
+  assert.ok(nonPricedAudit.hardFails.includes('NON_PRICED_ITEM_IN_CART_LEDGER'));
+
+  // 3. + ADD handler auto-opening Order Drawer (hijacking)
+  const hijackingDrawerHtml = `<!DOCTYPE html><html><body>
+    <button data-add-title="Shahi Paneer" data-add-price="₹340">+ ADD</button>
+    <script>
+      document.querySelectorAll('[data-add-title]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openDrawer();
+        });
+      });
+    </script>
+  </body></html>`;
+  const hijackAudit = runZoyaLayer1HardFails(hijackingDrawerHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(hijackAudit.passed, false);
+  assert.ok(hijackAudit.hardFails.includes('AUTO_OPEN_DRAWER_OR_MISSING_INLINE_STEPPER'));
+
+  // 4. Banned robotic copy phrases ("Dedicated Specialist Team", "exacting studio standards")
+  const roboticCopyHtml = `<!DOCTYPE html><html><body>
+    <p>Led by our Dedicated Specialist Team, prepared in-house to exacting studio standards.</p>
+  </body></html>`;
+  const roboticAudit = runZoyaLayer1HardFails(roboticCopyHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(roboticAudit.passed, false);
+  assert.ok(roboticAudit.hardFails.includes('BANNED_ROBOTIC_COPY_DETECTED'));
+  const webStudioRoboticQa = runExecutableHtmlQa(roboticCopyHtml, { mode: 'final' });
+  assert.ok(webStudioRoboticQa.defects.includes('BANNED_ROBOTIC_COPY_DETECTED'));
+
+  // 5. Repeated copy-pasted descriptions across 2+ items
+  const repeatedDescHtml = `<!DOCTYPE html><html><body>
+    <article class="sig-ledger-row"><p class="sig-ledger-desc">Slow-cooked royal delicacy crafted fresh daily for our valued guests.</p></article>
+    <article class="sig-ledger-row"><p class="sig-ledger-desc">Slow-cooked royal delicacy crafted fresh daily for our valued guests.</p></article>
+  </body></html>`;
+  const repAudit = auditWebsiteQualityContract(repeatedDescHtml);
+  assert.equal(repAudit.passed, false);
+  assert.ok(repAudit.hardFails.includes('REPEATED_ITEM_DESCRIPTION_DETECTED'));
+
+  // 6. Empty media frame without <img> or <video>
+  const emptyMediaHtml = `<!DOCTYPE html><html><body>
+    <div class="sig-plate-frame"><div class="sig-plate-tonal"><span>Awaiting photo</span></div></div>
+  </body></html>`;
+  const emptyMediaAudit = runZoyaLayer1HardFails(emptyMediaHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(emptyMediaAudit.passed, false);
+  assert.ok(emptyMediaAudit.hardFails.includes('EMPTY_MEDIA_FRAME_DETECTED'));
+
+  // 7. Missing compact mobile header / scroll-margin-top on signature-engine site
+  const badMobileHtml = `<!DOCTYPE html><html><head><style>.sig-arch-header { height: 110px; flex-wrap: wrap; }</style></head>
+    <body><section data-signature-engine="EDITORIAL_SPLIT_ATELIER"><header class="sig-arch-header"></header></section></body></html>`;
+  const mobileAudit = auditWebsiteQualityContract(badMobileHtml, { strictMobileHeader: true });
+  assert.equal(mobileAudit.passed, false);
+  assert.ok(mobileAudit.hardFails.includes('MOBILE_HEADER_OR_SCROLL_OFFSET_VIOLATION'));
+
+  // 8. Browser alert() / confirm() popup violation
+  const popupHtml = `<!DOCTYPE html><html><body><script>function done(){ alert('Ordered!'); }</script></body></html>`;
+  const popupAudit = runZoyaLayer1HardFails(popupHtml, { company: 'Test', niche: 'Restaurant' });
+  assert.equal(popupAudit.passed, false);
+  assert.ok(popupAudit.hardFails.includes('ALERT_OR_CONFIRM_POPUP_DETECTED'));
+  const webStudioPopupQa = runExecutableHtmlQa(popupHtml, { mode: 'final' });
+  assert.ok(webStudioPopupQa.defects.includes('ALERT_OR_CONFIRM_POPUP_DETECTED'));
+});
