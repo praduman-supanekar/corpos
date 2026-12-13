@@ -210,9 +210,22 @@ import {
   SIGNATURE_ENGINES,
   ST_PAGE_FLIP_CDN,
   buildSignatureEngineBundle,
+  deduplicateExternalScripts,
   injectSignatureEngineIntoHtml,
   selectSignatureEngineForBrief,
 } from '../src/agency/signatureEngines.ts';
+import {
+  NICHE_CRAFT_PLAYBOOKS,
+  formatPlaybookPromptBrief,
+  resolveNichePlaybook,
+  selectNicheStyleVariant,
+} from '../src/agency/nicheCraftPlaybooks.ts';
+import {
+  CLOUDFLARE_FLUX_MODEL,
+  buildAutoMediaPack,
+  fetchPixabayNicheVideo,
+  generateCloudflareFluxImage,
+} from '../src/agency/autoMediaEngine.ts';
 import {
   attachCloudflareCustomDomain,
   buildClientDomainSetupGuide,
@@ -17556,6 +17569,521 @@ test('161. Part 16 Trilingual EN | मराठी | हिंदी Switcher ac
   assert.match(headersFromShield, /blob:/);
   assert.match(headersFromShield, /data:/);
 });
+
+test('162. Part 17 8-Vertical Niche Craft Playbooks & Multi-Style Rotation (WCAG-AAA palettes + media prompts)', () => {
+  const expectedVerticals = [
+    'restaurant',
+    'real_estate',
+    'clinic_dental',
+    'salon_spa',
+    'gym_fitness',
+    'coaching_academy',
+    'midc_industrial',
+    'boutique_retail',
+  ];
+  assert.equal(NICHE_CRAFT_PLAYBOOKS.length, 8, 'Must define all 8 core verticals');
+  const ids = NICHE_CRAFT_PLAYBOOKS.map((p) => p.verticalId);
+  for (const v of expectedVerticals) {
+    assert.ok(ids.includes(v), `Missing playbook vertical: ${v}`);
+  }
+
+  // Helper to verify WCAG contrast >= 7:1 for body text on bg/surface
+  const hexToLum = (hex) => {
+    const clean = hex.replace('#', '');
+    const rgb = [0, 2, 4].map((i) => {
+      const c = parseInt(clean.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  };
+  const contrastRatio = (a, b) => {
+    const l1 = hexToLum(a);
+    const l2 = hexToLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  let totalSkins = 0;
+  for (const pb of NICHE_CRAFT_PLAYBOOKS) {
+    assert.ok(
+      pb.styleVariants.length >= 3,
+      `${pb.verticalId} must have at least 3 luxury skins, got ${pb.styleVariants.length}`,
+    );
+    assert.ok(pb.conversionWidget && pb.conversionWidget.length >= 5);
+    assert.ok(Array.isArray(pb.mandatorySections) && pb.mandatorySections.length >= 3);
+    assert.ok(Array.isArray(pb.antiCheapnessRules) && pb.antiCheapnessRules.length >= 3);
+
+    for (const skin of pb.styleVariants) {
+      totalSkins += 1;
+      assert.ok(skin.skinId && skin.skinName && skin.headingFont && skin.bodyFont);
+      assert.ok(
+        skin.mediaPrompts.coverPrompt &&
+          skin.mediaPrompts.featurePrompt &&
+          skin.mediaPrompts.ambiancePrompt &&
+          skin.mediaPrompts.videoQuery,
+      );
+      assert.match(
+        skin.mediaPrompts.coverPrompt,
+        /no text|no watermark|editorial|photorealistic/i,
+        `${skin.skinId} coverPrompt must enforce text-free photorealism`,
+      );
+      const bodyBgContrast = contrastRatio(skin.palette.text, skin.palette.bg);
+      assert.ok(
+        bodyBgContrast >= 7.0,
+        `${skin.skinId} body text (${skin.palette.text}) on bg (${skin.palette.bg}) contrast ${bodyBgContrast.toFixed(2)} must be >= 7.0`,
+      );
+    }
+  }
+  assert.ok(totalSkins >= 25, `Expected at least 25 total luxury skins, got ${totalSkins}`);
+
+  // Verify niche resolution across real client queries
+  assert.equal(resolveNichePlaybook('Royal Maharashtrian Restaurant & Fine Dining').verticalId, 'restaurant');
+  assert.equal(resolveNichePlaybook('Luxury 3BHK Real Estate Developer').verticalId, 'real_estate');
+  assert.equal(resolveNichePlaybook('Orthodontic Dental Implant Clinic').verticalId, 'clinic_dental');
+  assert.equal(resolveNichePlaybook('Bridal Salon & Ayurvedic Spa').verticalId, 'salon_spa');
+  assert.equal(resolveNichePlaybook('CrossFit Strength Gym & Fitness Club').verticalId, 'gym_fitness');
+  assert.equal(resolveNichePlaybook('JEE NEET MHT-CET Coaching Academy').verticalId, 'coaching_academy');
+  assert.equal(resolveNichePlaybook('Bhosari MIDC CNC Turning Precision Factory').verticalId, 'midc_industrial');
+  assert.equal(resolveNichePlaybook('Paithani Silk Saree & Jewellery Boutique').verticalId, 'boutique_retail');
+
+  // Verify deterministic multi-style rotation prevents identical skins for competing businesses in same niche
+  const competingNames = [
+    'Hotel Royal Maratha',
+    'Spice Courtyard Kitchen',
+    'Deccan Spice House',
+    'Saffron Veranda Bistro',
+    'Sahyadri Heritage Dining',
+    'Kothrud Darbar Restaurant',
+  ];
+  const assignedSkins = new Set(
+    competingNames.map((company) => selectNicheStyleVariant({ company, niche: 'Restaurant' }).variant.skinId),
+  );
+  assert.ok(
+    assignedSkins.size >= 3,
+    `Expected competing restaurants to rotate across >= 3 distinct skins, got ${[...assignedSkins].join(', ')}`,
+  );
+
+  // Verify prompt brief formatting includes palette, fonts, and anti-cheapness craft rules
+  const pick = selectNicheStyleVariant({ company: 'Hotel Royal Maratha', niche: 'Restaurant' });
+  const briefBlock = formatPlaybookPromptBrief(pick.playbook, pick.variant);
+  assert.match(briefBlock, /NICHE CRAFT PLAYBOOK/i);
+  assert.ok(briefBlock.includes(pick.variant.skinName));
+  assert.ok(briefBlock.includes(pick.variant.palette.bg));
+  assert.match(briefBlock, /ANTI-CHEAPNESS|STRICT/i);
+});
+
+test('163. Part 17 PAGE_FLIP_3D_BOOK Luxury Hardcover, Dark Table, Monogram Crest & Even 6-Page Binding', async () => {
+  const brief = {
+    company: 'Hotel Royal Maratha',
+    niche: 'Fine Dining Restaurant',
+    city: 'Kothrud, Pune',
+    owner: 'Chef Vikram Deshmukh',
+    whatsapp: '+919822011223',
+    services: [
+      'Royal Mutton Thali ₹550',
+      'Kothrud Special Thali ₹380',
+      'Solkadhi Pitcher ₹180',
+      'Puran Poli Platter ₹240',
+    ],
+  };
+
+  const res = await buildAiCreativeWebsite({
+    ...brief,
+    effect: 'PAGE_FLIP_3D_BOOK',
+    noAi: true,
+    noMedia: true,
+    env: { CORPOS_HERMETIC_TEST: '1' },
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.signatureEngine, 'PAGE_FLIP_3D_BOOK');
+  assert.ok(res.html, 'Must produce luxury standalone flipbook HTML');
+  const html = res.html;
+
+  // Dark studio spotlight table backdrop
+  assert.match(html, /\.sig-fullbook-stage[\s\S]*radial-gradient\(/);
+
+  // Embossed leatherette & gold-foil hardcover styling + front & back covers (exact 2 hard <div class="sig-st-page">)
+  const hardPageEls = html.match(/<div\b[^>]*class="sig-st-page"[^>]*data-density="hard"/gi) || [];
+  assert.equal(hardPageEls.length, 2, 'Must have exactly 2 hardcovers (Front Cover + Back Cover)');
+  assert.match(html, /#d4a853|#D4A853|inset\s+22px\s+0\s+32px/i);
+
+  // Inline SVG royal monogram crest
+  assert.match(html, /<svg[^>]*class="sig-royal-crest"/i);
+  assert.match(html, /Royal Monogram Crest/);
+
+  // Strict EVEN 6-page binding (showCover: true)
+  const allPages = html.match(/<div\b[^>]*class="sig-st-page"/gi) || [];
+  assert.equal(allPages.length, 6, `Expected strict even 6-page binding, got ${allPages.length}`);
+  assert.equal(allPages.length % 2, 0, 'Total page count must be even');
+  assert.match(html, /showCover\s*:\s*true/);
+
+  // Warm parchment interior pages + Live Order Slip steppers + Back Cover flip(0)
+  assert.match(html, /#FAF4E8|#faf4e8/);
+  assert.match(html, /data-add-title=/);
+  assert.match(html, /sig-qty-stepper/);
+  assert.match(html, /sig-qty-dec/);
+  assert.match(html, /sig-qty-inc/);
+  assert.match(html, /Flip Back to Cover/);
+  assert.match(html, /pageFlip\.flip\(0\)/);
+
+  // Zero duplicate page-flip.browser.js <script> tags
+  const pageFlipScripts = html.match(/<script[^>]*page-flip\.browser\.js[^>]*>/gi) || [];
+  assert.equal(
+    pageFlipScripts.length,
+    1,
+    `Expected exactly 1 page-flip.browser.js script tag, found ${pageFlipScripts.length}`,
+  );
+
+  // Layer 1 Zero-Tolerance Hard-Fails must be 0 (zero hallucinated ₹ prices, zero clutter, zero broken anchors)
+  const layer1 = runZoyaLayer1HardFails(html, brief, {
+    engineId: 'PAGE_FLIP_3D_BOOK',
+    fullBookMode: true,
+  });
+  assert.equal(
+    layer1.passed,
+    true,
+    `PAGE_FLIP_3D_BOOK failed Layer 1 QA: ${layer1.hardFails.join(', ')} — ${layer1.details.join('; ')}`,
+  );
+  assert.equal(layer1.hallucinatedPrices.length, 0);
+  assert.ok(res.zoyaScore >= 95, `Expected Zoya Pro score >= 95, got ${res.zoyaScore}`);
+});
+
+test('164. Part 17 All 6 Signature Engines Visual Craft, Domain Widgets & Deduplicated Scripts', async () => {
+  const cases = [
+    {
+      engineId: 'PAGE_FLIP_3D_BOOK',
+      company: 'Hotel Royal Maratha',
+      niche: 'Fine Dining Restaurant',
+      city: 'Pune',
+      services: ['Royal Mutton Thali ₹550', 'Veg Kolhapuri Thali ₹320'],
+      mustMatch: [/sig-royal-crest/, /Flip Back to Cover/, /data-density="hard"/],
+    },
+    {
+      engineId: 'STICKY_CURTAIN_ISOMETRIC_25D',
+      company: 'Skyline Crest Towers',
+      niche: 'Luxury Real Estate Developer',
+      city: 'Baner, Pune',
+      services: ['3BHK Sky Deck Residence ₹1.85 Cr', '4BHK Penthouse Villa ₹3.20 Cr'],
+      mustMatch: [/<polygon\b/, /sig-emi-calculator/, /sig-emi-output/],
+    },
+    {
+      engineId: 'DIAGONAL_SPLIT_SCISSORS',
+      company: 'Velvet Aura Bridal Salon & Spa',
+      niche: 'Luxury Bridal Salon & Spa',
+      city: 'Koregaon Park, Pune',
+      services: ['Airbrush Bridal Makeup ₹18,000', 'Keratin Hair Gloss ₹4,500'],
+      mustMatch: [/sig-scissors-seam/, /sig-lens-handle/, /sig-split-lens/],
+    },
+    {
+      engineId: 'HORIZONTAL_CINEMA_REEL',
+      company: 'Zaveri Heritage Paithani Boutique',
+      niche: 'Luxury Jewellery & Silk Saree Boutique',
+      city: 'Shivajinagar, Pune',
+      services: ['Handloom Yeola Paithani ₹28,500', 'Bridal Kundan Choker ₹42,000'],
+      mustMatch: [/sig-reel-num/, /01/, /sig-reel-select-btn/],
+    },
+    {
+      engineId: 'SPLIT_PARTS_MAGNETIC_ASSEMBLY',
+      company: 'Sahyadri CNC Precision Works',
+      niche: 'MIDC CNC Precision Manufacturing Factory',
+      city: 'Bhosari MIDC, Pune',
+      services: ['5-Axis CNC Turning', 'VMC Die & Mold Machining'],
+      mustMatch: [/#0B1117/i, /sig-cad-toggle/, /RFQ|Quote/i],
+    },
+    {
+      engineId: 'PORTAL_IRIS_ORBIT_STAGE',
+      company: 'Apex Iron Performance Gym',
+      niche: 'Luxury Strength Gym & Fitness Club',
+      city: 'Viman Nagar, Pune',
+      services: ['Annual Transformation Membership ₹18,000', '1-on-1 Personal Coaching ₹6,500'],
+      mustMatch: [/clip-path:\s*circle\(/, /sig-portal-canvas/, /sig-portal-frame/],
+    },
+  ];
+
+  // Verify standalone deduplicateExternalScripts removes duplicate CDN scripts cleanly
+  const dupTestHtml = `<head><script src="${ST_PAGE_FLIP_CDN}" defer></script><script src="${ST_PAGE_FLIP_CDN}"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script></head>`;
+  const deduped = deduplicateExternalScripts(dupTestHtml);
+  assert.equal((deduped.match(/page-flip\.browser\.js/g) || []).length, 1);
+  assert.equal((deduped.match(/gsap\.min\.js/g) || []).length, 1);
+
+  for (const tc of cases) {
+    const res = await buildAiCreativeWebsite({
+      company: tc.company,
+      niche: tc.niche,
+      city: tc.city,
+      services: tc.services,
+      effect: tc.engineId,
+      noAi: true,
+      noMedia: true,
+      env: { CORPOS_HERMETIC_TEST: '1' },
+    });
+
+    assert.equal(res.ok, true, `${tc.engineId} build failed`);
+    assert.equal(res.signatureEngine, tc.engineId);
+    assert.ok(res.html, `${tc.engineId} missing HTML`);
+    const html = res.html;
+
+    // Zero unreplaced corpos-signature-mount
+    assert.equal(
+      /\bid\s*=\s*["']corpos-signature-mount["']/i.test(html),
+      false,
+      `${tc.engineId} left unreplaced corpos-signature-mount`,
+    );
+
+    // Zero duplicate external <script src="..."> tags
+    const srcs = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map(
+      (m) => m[1].trim().toLowerCase(),
+    );
+    const uniqueSrcs = new Set(srcs);
+    assert.equal(
+      srcs.length,
+      uniqueSrcs.size,
+      `${tc.engineId} has duplicate external script tags: ${srcs.join(', ')}`,
+    );
+
+    // Domain visual craft assertions
+    for (const pattern of tc.mustMatch) {
+      assert.match(html, pattern, `${tc.engineId} missing visual craft pattern ${pattern}`);
+    }
+
+    // Zero Layer 1 hard-fails (including zero broken #anchors and zero hallucinated ₹ prices)
+    const layer1 = runZoyaLayer1HardFails(html, tc, {
+      engineId: tc.engineId,
+      fullBookMode: tc.engineId === 'PAGE_FLIP_3D_BOOK',
+    });
+    assert.equal(
+      layer1.passed,
+      true,
+      `${tc.engineId} failed Layer 1 QA: ${layer1.hardFails.join(', ')} (${layer1.details.join('; ')})`,
+    );
+    assert.equal(layer1.brokenAnchors.length, 0, `${tc.engineId} has broken anchors`);
+    assert.ok(
+      res.zoyaScore >= 95,
+      `${tc.engineId} Zoya score must be >= 95, got ${res.zoyaScore} (${res.defects.join(', ')})`,
+    );
+  }
+});
+
+test('165. Part 17 CLI studio playbooks --json returns all 8 luxury verticals and supports --niche filter', () => {
+  const cliAll = spawnSync(
+    process.execPath,
+    [path.resolve(process.cwd(), 'cli.mjs'), 'studio', 'playbooks', '--json'],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliAll.status, 0, `CLI studio playbooks --json failed: ${cliAll.stderr}`);
+  const parsedAll = JSON.parse(cliAll.stdout);
+  assert.equal(parsedAll.verticalCount, 8);
+  assert.equal(parsedAll.playbooks.length, 8);
+  assert.ok(parsedAll.totalSkins >= 25);
+
+  const cliFiltered = spawnSync(
+    process.execPath,
+    [
+      path.resolve(process.cwd(), 'cli.mjs'),
+      'studio',
+      'playbooks',
+      '--niche',
+      'dental clinic',
+      '--json',
+    ],
+    { encoding: 'utf8', env: { ...process.env, CORPOS_HERMETIC_TEST: '1' } },
+  );
+  assert.equal(cliFiltered.status, 0, `CLI studio playbooks --niche failed: ${cliFiltered.stderr}`);
+  const parsedFiltered = JSON.parse(cliFiltered.stdout);
+  assert.equal(parsedFiltered.verticalCount, 1);
+  assert.equal(parsedFiltered.playbooks[0].verticalId, 'clinic_dental');
+  assert.ok(parsedFiltered.playbooks[0].styleVariants.length >= 3);
+});
+
+test('166. Part 17 Auto Media Engine (Cloudflare Flux AI Images + Pixabay HD Video + Client Photo Priority + CSP + Zero Secret Leak)', async () => {
+  const fakeCfToken = 'cf_secret_token_998877665544332211';
+  const fakePixabayKey = 'px_secret_key_112233445566778899';
+  const fakeAccountId = 'acc_flux_test_001';
+  const tinyPngBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const mockVideoUrl = 'https://cdn.pixabay.com/video/2026/05/12/royal-dining-md.mp4';
+
+  const fluxCalls = [];
+  const pixabayCalls = [];
+
+  const mockMediaFetch = async (url, init) => {
+    const urlStr = String(url);
+    if (urlStr.includes(CLOUDFLARE_FLUX_MODEL)) {
+      fluxCalls.push({
+        url: urlStr,
+        auth: String(init?.headers?.Authorization || init?.headers?.authorization || ''),
+        body: JSON.parse(String(init?.body || '{}')),
+      });
+      // Test both JSON base64 response and raw binary response
+      if (fluxCalls.length === 2) {
+        const bytes = Buffer.from(tinyPngBase64, 'base64');
+        return new Response(bytes, {
+          status: 200,
+          headers: { 'Content-Type': 'image/png' },
+        });
+      }
+      return new Response(
+        JSON.stringify({ success: true, result: { image: tinyPngBase64 } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (urlStr.startsWith('https://pixabay.com/api/videos/')) {
+      pixabayCalls.push(urlStr);
+      return new Response(
+        JSON.stringify({
+          hits: [
+            {
+              user: 'RoyalStudio',
+              videos: {
+                large: { url: 'https://cdn.pixabay.com/video/2026/05/12/royal-dining-lg.mp4' },
+                medium: { url: mockVideoUrl },
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected fetch URL in Test 166: ${urlStr}`);
+  };
+
+  // 1. Direct unit check of generateCloudflareFluxImage & fetchPixabayNicheVideo
+  const singleFlux = await generateCloudflareFluxImage({
+    prompt: 'luxury brass lantern dining table',
+    accountId: fakeAccountId,
+    apiToken: fakeCfToken,
+    steps: 4,
+    fetchImpl: mockMediaFetch,
+  });
+  assert.equal(singleFlux.ok, true);
+  assert.ok(singleFlux.dataUri && singleFlux.dataUri.startsWith('data:image/png;base64,'));
+  assert.equal(fluxCalls[0].auth, `Bearer ${fakeCfToken}`);
+  assert.equal(fluxCalls[0].body.num_steps, 4);
+
+  const singleVideo = await fetchPixabayNicheVideo({
+    query: 'luxury fine dining candle light',
+    apiKey: fakePixabayKey,
+    fetchImpl: mockMediaFetch,
+  });
+  assert.equal(singleVideo.ok, true);
+  assert.equal(singleVideo.videoUrl, mockVideoUrl);
+
+  // 2. Full end-to-end Pro build with Auto Media Pack -> embeds Flux cover/feature/ambiance + Pixabay video
+  fluxCalls.length = 0;
+  pixabayCalls.length = 0;
+  const mediaBuild = await buildAiCreativeWebsite({
+    company: 'Hotel Royal Maratha',
+    niche: 'Fine Dining Restaurant',
+    city: 'Kothrud, Pune',
+    services: ['Royal Mutton Thali ₹550', 'Puran Poli ₹220'],
+    effect: 'PAGE_FLIP_3D_BOOK',
+    noAi: true,
+    env: {
+      CORPOS_HERMETIC_TEST: '1',
+      CORPOS_CF_ACCOUNT_ID: fakeAccountId,
+      CORPOS_CF_TOKEN: fakeCfToken,
+      CORPOS_PIXABAY_KEY: fakePixabayKey,
+    },
+    fetchImpl: mockMediaFetch,
+  });
+
+  assert.equal(mediaBuild.ok, true);
+  assert.ok(mediaBuild.mediaPack);
+  assert.equal(mediaBuild.mediaPack.generatedImageCount, 3, 'Must cap & generate 3 Flux AI images');
+  assert.equal(mediaBuild.mediaPack.videoSource, 'pixabay');
+  assert.equal(mediaBuild.mediaPack.backgroundVideoUrl, mockVideoUrl);
+  assert.equal(fluxCalls.length, 3, 'Must never exceed 3 Flux requests per build');
+  assert.equal(pixabayCalls.length, 1);
+
+  const builtHtml = mediaBuild.html || '';
+  assert.ok(builtHtml.includes(`data:image/png;base64,${tinyPngBase64}`));
+  assert.ok(builtHtml.includes(mockVideoUrl));
+  assert.ok(mediaBuild.zoyaScore >= 95, `Auto-media build must pass Zoya >= 95, got ${mediaBuild.zoyaScore}`);
+
+  // 3. Client-supplied real photos MUST take priority over AI-generated Flux images
+  fluxCalls.length = 0;
+  const clientCover = 'https://cdn.royalmaratha.example/real-facade.jpg';
+  const clientFeature = 'https://cdn.royalmaratha.example/real-thali.jpg';
+  const clientAmbiance = 'https://cdn.royalmaratha.example/real-dining.jpg';
+  const { playbook, variant } = selectNicheStyleVariant({
+    company: 'Hotel Royal Maratha',
+    niche: 'Restaurant',
+  });
+  const priorityPack = await buildAutoMediaPack({
+    brief: { company: 'Hotel Royal Maratha', niche: 'Restaurant' },
+    playbook,
+    variant,
+    clientPhotos: {
+      cover: clientCover,
+      feature: clientFeature,
+      ambiance: clientAmbiance,
+    },
+    env: {
+      CORPOS_CF_ACCOUNT_ID: fakeAccountId,
+      CORPOS_CF_TOKEN: fakeCfToken,
+      CORPOS_PIXABAY_KEY: fakePixabayKey,
+    },
+    fetchImpl: mockMediaFetch,
+  });
+  assert.equal(priorityPack.coverImageUri, clientCover);
+  assert.equal(priorityPack.featureImageUri, clientFeature);
+  assert.equal(priorityPack.ambianceImageUri, clientAmbiance);
+  assert.equal(priorityPack.clientPhotoCount, 3);
+  assert.equal(priorityPack.generatedImageCount, 0, 'Must skip Flux when client supplied all 3 real photos');
+  assert.equal(fluxCalls.length, 0);
+
+  // 4. Verify Cloudflare Pages CSP _headers explicitly allows cdn.pixabay.com & pixabay.com
+  const cspHeaders = generateShieldHeaders();
+  assert.match(cspHeaders, /media-src[^;]*https:\/\/cdn\.pixabay\.com/);
+  assert.match(cspHeaders, /media-src[^;]*https:\/\/pixabay\.com/);
+  assert.match(cspHeaders, /img-src[^;]*https:\/\/cdn\.pixabay\.com/);
+  assert.match(cspHeaders, /img-src[^;]*data:/);
+
+  // 5. Zero secret leakage into generated HTML, mediaPack metadata, or SQLite persistence
+  assert.equal(builtHtml.includes(fakeCfToken), false, 'CORPOS_CF_TOKEN must NEVER leak into HTML');
+  assert.equal(builtHtml.includes(fakePixabayKey), false, 'CORPOS_PIXABAY_KEY must NEVER leak into HTML');
+  assert.equal(
+    JSON.stringify(mediaBuild.mediaPack).includes(fakeCfToken),
+    false,
+    'CORPOS_CF_TOKEN must NEVER leak into mediaPack',
+  );
+  assert.equal(
+    JSON.stringify(mediaBuild.mediaPack).includes(fakePixabayKey),
+    false,
+    'CORPOS_PIXABAY_KEY must NEVER leak into mediaPack',
+  );
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-p17-media-'));
+  const dbPath = path.join(tmpDir, 'corpos.sqlite');
+  const storage = new SqliteStorageAdapter(dbPath);
+  try {
+    const nowIso = new Date().toISOString();
+    await storage.upsertMemory({
+      id: 'mem-p17-media-166',
+      namespace: 'studio',
+      authorAgentId: 'design-creative',
+      title: 'Auto Media Pack Summary',
+      content: JSON.stringify({
+        generatedImageCount: mediaBuild.mediaPack.generatedImageCount,
+        videoSource: mediaBuild.mediaPack.videoSource,
+        backgroundVideoUrl: mediaBuild.mediaPack.backgroundVideoUrl,
+        styleSkin: mediaBuild.styleVariant?.skinId,
+      }),
+      trustLevel: 'VERIFIED_INTERNAL',
+      tags: ['studio', 'media'],
+      expiresAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+    const rawSqlite = fs.readFileSync(dbPath).toString('latin1');
+    assert.equal(rawSqlite.includes(fakeCfToken), false, 'CORPOS_CF_TOKEN must NEVER touch SQLite');
+    assert.equal(rawSqlite.includes(fakePixabayKey), false, 'CORPOS_PIXABAY_KEY must NEVER touch SQLite');
+  } finally {
+    storage.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 
 
 

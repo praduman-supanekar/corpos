@@ -27,11 +27,24 @@ import {
 import { selectDesignDna, type DesignDnaStyle } from './designDnaCatalog.ts';
 import {
   buildSignatureEngineBundle,
+  deduplicateExternalScripts,
   injectSignatureEngineIntoHtml,
   selectSignatureEngineForBrief,
   type SignatureEngineId,
   type SignatureEngineSpec,
 } from './signatureEngines.ts';
+import {
+  formatPlaybookPromptBrief,
+  selectNicheStyleVariant,
+  type NicheCraftPlaybook,
+  type NicheStyleVariant,
+} from './nicheCraftPlaybooks.ts';
+import {
+  buildAutoMediaPack,
+  formatAutoMediaSummary,
+  type AutoMediaClientPhotos,
+  type AutoMediaPack,
+} from './autoMediaEngine.ts';
 
 export type AiCreativeProviderId =
   | 'gemini'
@@ -1031,6 +1044,10 @@ export interface ProAiCreativeWebsiteOptions {
   strictProQuality?: boolean; // default true (zero low-quality fallback)
   enableHostileCritic?: boolean; // default true
   noAi?: boolean; // explicit offline preview flag -> OFFLINE_SIGNATURE_ENGINE
+  noMedia?: boolean; // opt out of Flux AI images & Pixabay ambient video
+  clientPhotos?: AutoMediaClientPhotos | string[] | null;
+  playbook?: NicheCraftPlaybook | null;
+  styleVariant?: NicheStyleVariant | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   aiGenerator?: (
@@ -1076,6 +1093,9 @@ export interface ProAiCreativeWebsiteResult {
   providerErrors: string[];
   designDna: DesignDnaStyle | Record<string, any>;
   creativeBlueprint: CreativeBlueprint2027;
+  playbook?: NicheCraftPlaybook;
+  styleVariant?: NicheStyleVariant;
+  mediaPack?: AutoMediaPack;
   html: string | null;
 }
 
@@ -1322,11 +1342,17 @@ export function auditProVisualCraft(
     /\bdocument\.write\s*\(/i.test(full) ||
     /<script\b[^>]*>\s*(?:alert|prompt|confirm)\s*\(/i.test(full) ||
     /\sonerror\s*=/i.test(htmlNoScripts) ||
-    /CORPOS_[A-Z0-9_]*KEY/i.test(full);
+    /CORPOS_[A-Z0-9_]*(?:KEY|TOKEN)/i.test(full);
   const hasLeakedRawSecret = secretValuesToBlock.some(
     (s) => s && s.length >= 8 && full.includes(s),
   );
-  const secretScan = scanForSecrets(full);
+  // Strip benign base64 image payloads (e.g. Flux AI inline PNG/JPEG data URIs)
+  // before heuristic secret regex scanning, after checking exact raw secret values on full HTML.
+  const fullWithoutInlineImageData = full.replace(
+    /data:image\/(?:png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+/gi,
+    'data:image/png;base64,[INLINE_IMAGE_REDACTED]',
+  );
+  const secretScan = scanForSecrets(fullWithoutInlineImageData);
   if (!hasJsUri && !hasDangerousSink && !hasLeakedRawSecret && secretScan.clean) {
     structuralSecurity += 10;
   } else {
@@ -1857,16 +1883,32 @@ export function buildProCreativePrompt(
   designDna: DesignDnaStyle | Record<string, any>,
   signatureEngine: SignatureEngineSpec,
   critiqueDefects: string[] = [],
+  playbookContext?: {
+    playbook: NicheCraftPlaybook;
+    variant: NicheStyleVariant;
+    mediaPack?: AutoMediaPack | null;
+  } | null,
 ): string {
-  const rawPalette = designDna.palette || {
-    bg: '#0B1020',
-    surface: '#131A2E',
-    ink: '#F8FAFC',
-    muted: '#94A3B8',
-    accent: '#0EA5E9',
-  };
+  const activeVariant = playbookContext?.variant || null;
+  const rawPalette = activeVariant?.palette
+    ? {
+        bg: activeVariant.palette.bg,
+        surface: activeVariant.palette.surface,
+        ink: activeVariant.palette.text,
+        muted: activeVariant.palette.muted,
+        accent: activeVariant.palette.accent,
+      }
+    : designDna.palette || {
+        bg: '#0B1020',
+        surface: '#131A2E',
+        ink: '#F8FAFC',
+        muted: '#94A3B8',
+        accent: '#0EA5E9',
+      };
   const isLightTheme =
-    designDna.themeMode === 'light' || isLightHexBg(rawPalette.bg);
+    (activeVariant
+      ? activeVariant.palette.themeMode === 'light'
+      : designDna.themeMode === 'light') || isLightHexBg(rawPalette.bg);
   const palette = {
     ...rawPalette,
     muted: resolveLightSafeMuted(rawPalette.muted, isLightTheme),
@@ -1892,6 +1934,15 @@ export function buildProCreativePrompt(
       `Apple-style Scroll-Scrubbed Video Hero enabled (--video-hero): ${options.videoHeroUrl} (mounted automatically via Lenis + GSAP ScrollTrigger).`,
     );
   }
+  if (playbookContext?.mediaPack) {
+    mediaHints.push(
+      `Auto Media Pack attached to Signature Stage: ${formatAutoMediaSummary(playbookContext.mediaPack)}.`,
+    );
+  }
+
+  const playbookBlock = playbookContext
+    ? `\n${formatPlaybookPromptBrief(playbookContext.playbook, playbookContext.variant)}\n`
+    : '';
 
   const critiqueBlock =
     critiqueDefects.length > 0
@@ -1919,18 +1970,18 @@ export function buildProCreativePrompt(
     '',
     'REQUESTED SERVICES (render ONLY exact ₹ prices supplied here — NEVER invent or hallucinate ₹ prices for unpriced services):',
     servicesList,
-    mediaHints.length > 0 ? `\nPRO 3D / SCROLL-VIDEO STAGES:\n${mediaHints.join('\n')}` : '',
-    '',
+    mediaHints.length > 0 ? `\nPRO 3D / SCROLL-VIDEO / AUTO-MEDIA STAGES:\n${mediaHints.join('\n')}` : '',
+    playbookBlock,
     '=== DESIGN DNA & SIGNATURE 3D/2.5D ENGINE MOUNT ===',
-    `Design DNA: ${designDna.id || 'STUDIO_PRO'} (${designDna.inspirationName || 'Awwwards'} · ${designDna.themeMode || 'dark'} mode)`,
-    `Paired Google Fonts: "${designDna.displayFont || 'Fraunces'}" (display headings) + "${designDna.bodyFont || 'Plus Jakarta Sans'}" (body).`,
+    `Design DNA: ${designDna.id || 'STUDIO_PRO'} (${designDna.inspirationName || 'Awwwards'} · ${activeVariant?.palette?.themeMode || designDna.themeMode || 'dark'} mode)`,
+    `Paired Google Fonts: "${activeVariant?.headingFont || designDna.displayFont || 'Fraunces'}" (display headings) + "${activeVariant?.bodyFont || designDna.bodyFont || 'Plus Jakarta Sans'}" (body).`,
     `Define exact CSS custom properties inside :root: --corpos-bg: ${palette.bg}; --corpos-surface: ${palette.surface}; --corpos-accent: ${palette.accent}; --corpos-text: ${palette.ink || '#F8FAFC'}; --corpos-muted: ${palette.muted};`,
     `Selected 60fps Signature Engine: ${signatureEngine.id} (${signatureEngine.label}).`,
     'MANDATORY MOUNT POINT: Place `<div id="corpos-signature-mount"></div>` directly after your Hero `<header>` / opening `<section>` so the interactive 3D/2.5D Signature Engine locks in seamlessly.',
     '',
     '=== 9.5/10 PRO CRAFT, CONVERSION & SECURITY RULES ===',
     '1. Use Tailwind CSS CDN (`https://cdn.tailwindcss.com/3.4.17`), Google Fonts (`https://fonts.googleapis.com/css2?...`), GSAP 3.12.5 + ScrollTrigger (`cdnjs.cloudflare.com`), and Three.js r128 (`cdnjs.cloudflare.com`) to stay concise (~260–380 lines) and ALWAYS finish cleanly with `</body></html>`.',
-    '2. Craft asymmetric editorial layouts, generous whitespace, WCAG-AA contrast, responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
+    '2. Craft asymmetric editorial layouts, generous whitespace, WCAG-AAA contrast, responsive `@media (max-width: 768px)` rules, and `@media (prefers-reduced-motion: reduce)`.',
     '3. Every internal `href="#target"` anchor MUST point to an exact matching `id="target"` in the DOM. NEVER invent fake ₹ prices not supplied in the brief.',
     '4. NEVER emit static empty placeholder boxes (like `#building-graphic` with empty divs), NEVER include `Lorem ipsum` / `TBD` / `[INSERT ...]`, and NEVER use `javascript:`, `onerror=`, `eval(`, `document.write(`, or raw API keys. Prefer `addEventListener` over inline `onclick=`.',
     critiqueBlock,
@@ -2120,16 +2171,27 @@ function buildOfflineSignaturePreviewHtml(
   options: ProAiCreativeWebsiteOptions,
   designDna: DesignDnaStyle | Record<string, any>,
   signatureBundle: ReturnType<typeof buildSignatureEngineBundle>,
+  styleVariant?: NicheStyleVariant | null,
 ): string {
-  const rawPalette = designDna.palette || {
-    bg: '#0B1020',
-    surface: '#131A2E',
-    ink: '#F8FAFC',
-    muted: '#94A3B8',
-    accent: '#0EA5E9',
-  };
+  const rawPalette = styleVariant?.palette
+    ? {
+        bg: styleVariant.palette.bg,
+        surface: styleVariant.palette.surface,
+        ink: styleVariant.palette.text,
+        muted: styleVariant.palette.muted,
+        accent: styleVariant.palette.accent,
+      }
+    : designDna.palette || {
+        bg: '#0B1020',
+        surface: '#131A2E',
+        ink: '#F8FAFC',
+        muted: '#94A3B8',
+        accent: '#0EA5E9',
+      };
   const isLightTheme =
-    designDna.themeMode === 'light' || isLightHexBg(rawPalette.bg);
+    (styleVariant
+      ? styleVariant.palette.themeMode === 'light'
+      : designDna.themeMode === 'light') || isLightHexBg(rawPalette.bg);
   const palette = {
     ...rawPalette,
     muted: resolveLightSafeMuted(rawPalette.muted, isLightTheme),
@@ -2289,21 +2351,54 @@ export async function buildAiCreativeWebsite(
     videoHeroUrl: options.videoHeroUrl || null,
   };
 
+  const resolvedPlaybook = selectNicheStyleVariant(
+    {
+      company: options.company,
+      niche: options.niche,
+    },
+    options.effect,
+  );
+  const playbook = options.playbook || resolvedPlaybook.playbook;
+  const styleVariant = options.styleVariant || resolvedPlaybook.variant;
+
   const signatureSpec = selectSignatureEngineForBrief(brief, options.effect);
+
+  const mediaPack = await buildAutoMediaPack({
+    brief,
+    playbook,
+    variant: styleVariant,
+    clientPhotos: options.clientPhotos || null,
+    env,
+    fetchImpl: options.fetchImpl,
+    disableMedia: options.noMedia === true,
+  });
+
   const signatureBundle = buildSignatureEngineBundle(
     signatureSpec.id,
     brief,
     designDna,
+    {
+      variant: styleVariant,
+      mediaPack,
+    },
   );
+
+  const mediaSecretValues = [
+    String(env.CORPOS_CF_TOKEN || '').trim(),
+    String(env.CORPOS_PIXABAY_KEY || '').trim(),
+  ].filter(Boolean);
 
   // Explicit --no-ai offline signature preview mode
   if (options.noAi === true) {
-    const offlineHtml = buildOfflineSignaturePreviewHtml(
-      options,
-      designDna,
-      signatureBundle,
+    const offlineHtml = deduplicateExternalScripts(
+      buildOfflineSignaturePreviewHtml(
+        options,
+        designDna,
+        signatureBundle,
+        styleVariant,
+      ),
     );
-    const audit = auditProVisualCraft(offlineHtml, brief, [], {
+    const audit = auditProVisualCraft(offlineHtml, brief, mediaSecretValues, {
       engineId: signatureSpec.id,
       fullBookMode: signatureBundle.fullBookMode,
     });
@@ -2324,6 +2419,9 @@ export async function buildAiCreativeWebsite(
       providerErrors: [],
       designDna,
       creativeBlueprint,
+      playbook,
+      styleVariant,
+      mediaPack,
       html: offlineHtml,
     };
   }
@@ -2339,7 +2437,10 @@ export async function buildAiCreativeWebsite(
   const ladder = isHermetic
     ? []
     : resolveProCreativeLadder(env, typeof options.aiGenerator === 'function');
-  const secretValues = ladder.map((s) => s.apiKey).filter(Boolean);
+  const secretValues = [
+    ...ladder.map((s) => s.apiKey).filter(Boolean),
+    ...mediaSecretValues,
+  ];
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
 
   const providerErrors: string[] = [];
@@ -2362,6 +2463,11 @@ export async function buildAiCreativeWebsite(
         designDna,
         signatureSpec,
         lastDefects,
+        {
+          playbook,
+          variant: styleVariant,
+          mediaPack,
+        },
       );
 
       let rawHtml: string | null = null;
@@ -2411,7 +2517,9 @@ export async function buildAiCreativeWebsite(
       }
 
       const extracted = repairTrailingHtmlTags(stripHtmlMarkdownFences(rawHtml));
-      const mountedHtml = injectSignatureEngineIntoHtml(extracted, signatureBundle);
+      const mountedHtml = deduplicateExternalScripts(
+        injectSignatureEngineIntoHtml(extracted, signatureBundle),
+      );
       const audit = auditProVisualCraft(mountedHtml, brief, secretValues, {
         engineId: signatureSpec.id,
         fullBookMode: signatureBundle.fullBookMode,
@@ -2472,6 +2580,9 @@ export async function buildAiCreativeWebsite(
           providerErrors,
           designDna,
           creativeBlueprint,
+          playbook,
+          styleVariant,
+          mediaPack,
           html: mountedHtml,
         };
       }
@@ -2496,6 +2607,9 @@ export async function buildAiCreativeWebsite(
         providerErrors,
         designDna,
         creativeBlueprint,
+        playbook,
+        styleVariant,
+        mediaPack,
         html: mountedHtml,
       };
     }
@@ -2523,16 +2637,22 @@ export async function buildAiCreativeWebsite(
       providerErrors,
       designDna,
       creativeBlueprint,
+      playbook,
+      styleVariant,
+      mediaPack,
       html: null,
     };
   }
 
-  const offlineHtml = buildOfflineSignaturePreviewHtml(
-    options,
-    designDna,
-    signatureBundle,
+  const offlineHtml = deduplicateExternalScripts(
+    buildOfflineSignaturePreviewHtml(
+      options,
+      designDna,
+      signatureBundle,
+      styleVariant,
+    ),
   );
-  const offlineAudit = auditProVisualCraft(offlineHtml, brief, [], {
+  const offlineAudit = auditProVisualCraft(offlineHtml, brief, mediaSecretValues, {
     engineId: signatureSpec.id,
     fullBookMode: signatureBundle.fullBookMode,
   });
@@ -2553,6 +2673,9 @@ export async function buildAiCreativeWebsite(
     providerErrors,
     designDna,
     creativeBlueprint,
+    playbook,
+    styleVariant,
+    mediaPack,
     html: offlineHtml,
   };
 }

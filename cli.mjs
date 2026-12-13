@@ -128,6 +128,11 @@ import {
 import { buildAiCreativeWebsite } from './src/agency/aiCreativeEngine.ts';
 import { SIGNATURE_ENGINES } from './src/agency/signatureEngines.ts';
 import {
+  NICHE_CRAFT_PLAYBOOKS,
+  resolveNichePlaybook,
+} from './src/agency/nicheCraftPlaybooks.ts';
+import { formatAutoMediaSummary } from './src/agency/autoMediaEngine.ts';
+import {
   attachCloudflareCustomDomain,
   buildClientDomainSetupGuide,
   checkDomainAvailability,
@@ -2046,6 +2051,54 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         }
         return;
       }
+      if (sub === 'playbooks') {
+        let rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        rest = rest.filter((token) => token !== '--json');
+        const nicheParsed = extractFlagValue(rest, '--niche');
+        const nicheFilter = (nicheParsed.value || '').trim();
+
+        const selectedPlaybooks = nicheFilter
+          ? [resolveNichePlaybook(nicheFilter)]
+          : [...NICHE_CRAFT_PLAYBOOKS];
+        const totalSkins = selectedPlaybooks.reduce(
+          (acc, p) => acc + p.styleVariants.length,
+          0,
+        );
+
+        if (jsonMode) {
+          console.log(
+            JSON.stringify(
+              {
+                version: '4.21.0',
+                nicheFilter: nicheFilter || null,
+                verticalCount: selectedPlaybooks.length,
+                totalSkins,
+                playbooks: selectedPlaybooks,
+              },
+              null,
+              2,
+            ),
+          );
+          return;
+        }
+
+        console.log(
+          `=== CorpOS v4.21.0 Luxury Niche Craft Playbooks (${selectedPlaybooks.length} vertical${selectedPlaybooks.length === 1 ? '' : 's'} · ${totalSkins} bespoke skins${nicheFilter ? ` · matched "${nicheFilter}"` : ''}) ===`,
+        );
+        for (const pb of selectedPlaybooks) {
+          console.log(`\n[${pb.verticalId}] ${pb.label} (${pb.styleVariants.length} luxury skins)`);
+          console.log(`  Conversion Widget:  ${pb.conversionWidget}`);
+          console.log(`  Mandatory Sections: ${pb.mandatorySections.join(' · ')}`);
+          console.log(`  Trust Signals:      ${pb.trustSignals.join(' · ')}`);
+          for (const skin of pb.styleVariants) {
+            console.log(
+              `    - ${skin.skinId.padEnd(32)} | ${skin.skinName.padEnd(30)} | ${skin.palette.themeMode.padEnd(5)} | ${skin.recommendedEngine.padEnd(30)} | ${skin.headingFont} + ${skin.bodyFont} | bg=${skin.palette.bg} accent=${skin.palette.accent}`,
+            );
+          }
+        }
+        return;
+      }
       if (sub === 'deploy-live') {
         let rest = positionalArgs.slice(1);
         const takeFlag = (flag) => {
@@ -2090,7 +2143,10 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         let rest = positionalArgs.slice(1);
         const jsonMode = rest.includes('--json');
         const noAi = rest.includes('--no-ai');
-        rest = rest.filter((token) => token !== '--json' && token !== '--no-ai');
+        const noMedia = rest.includes('--no-media');
+        rest = rest.filter(
+          (token) => token !== '--json' && token !== '--no-ai' && token !== '--no-media',
+        );
         const takeFlag = (flag) => {
           const parsed = extractFlagValue(rest, flag);
           rest = parsed.remaining;
@@ -2119,7 +2175,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
         if (!company || !niche) {
           throw new Error(
-            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--model-3d <glb_url>] [--spline <spline_url>] [--video-hero <video_url>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai] [--json]',
+            'Usage: node cli.mjs studio build-ai --company "<name>" --niche "<niche>" [--city "<city>"] [--owner "<name>"] [--qual "<qual>"] [--whatsapp "<phone>"] [--services "<s1,s2>"] [--style <dna_id>] [--effect <SIGNATURE_ENGINE_ID>] [--model-3d <glb_url>] [--spline <spline_url>] [--video-hero <video_url>] [--max-retries <1-3>] [--scroll <scroll_id>] [--geometry <geom_id>] [--out "<file.html>"] [--no-ai] [--no-media] [--json]',
           );
         }
 
@@ -2132,10 +2188,11 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const companySlug = slugifyServiceName(company);
         const outFile = path.resolve(outFlag || path.join('output', `${companySlug}-ai.html`));
 
-        // Preserve Part 13 hermetic guard test compatibility when CORPOS_HERMETIC_TEST=1 with no injected transport and no Part 15/16 flags
+        // Preserve Part 13 hermetic guard test compatibility when CORPOS_HERMETIC_TEST=1 with no injected transport and no Part 15/16/17 flags
         const isLegacyHermeticCheck =
           env.CORPOS_HERMETIC_TEST === '1' &&
           !noAi &&
+          !noMedia &&
           !effectFlag &&
           !model3dUrl &&
           !splineUrl &&
@@ -2226,6 +2283,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           maxRetries,
           strictProQuality: true,
           noAi,
+          noMedia,
           env,
           fetchImpl: runtimeDeps.fetchImpl,
           aiGenerator: runtimeDeps.aiGenerator,
@@ -2244,6 +2302,21 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
                   niche,
                   signatureEngine: proResult.signatureEngine,
                   signatureEngineLabel: proResult.signatureEngineLabel,
+                  verticalId: proResult.playbook?.verticalId || null,
+                  styleSkin: proResult.styleVariant
+                    ? {
+                        id: proResult.styleVariant.skinId,
+                        name: proResult.styleVariant.skinName,
+                      }
+                    : null,
+                  autoMedia: proResult.mediaPack
+                    ? {
+                        summary: formatAutoMediaSummary(proResult.mediaPack),
+                        fluxCount: proResult.mediaPack.generatedImageCount,
+                        clientPhotoCount: proResult.mediaPack.clientPhotoCount,
+                        videoSource: proResult.mediaPack.videoSource,
+                      }
+                    : null,
                   bestScore: proResult.bestScore,
                   attemptsUsed: proResult.attemptsUsed,
                   maxRetries: proResult.maxRetries,
@@ -2258,6 +2331,14 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             console.error(`=== CorpOS Pro Web Studio Build Rejected (${proResult.status}) ===`);
             console.error(`Business:          ${company} (${niche})`);
             console.error(`Signature Engine:  ${proResult.signatureEngine} (${proResult.signatureEngineLabel})`);
+            if (proResult.styleVariant) {
+              console.error(
+                `Style Skin:        ${proResult.styleVariant.skinName} (${proResult.styleVariant.skinId})`,
+              );
+            }
+            if (proResult.mediaPack) {
+              console.error(`Auto Media:        ${formatAutoMediaSummary(proResult.mediaPack)}`);
+            }
             console.error(`Best Zoya Score:   ${proResult.bestScore}/100 (Required >= 95/100 · Attempts ${proResult.attemptsUsed}/${proResult.maxRetries})`);
             console.error(`Defects:           ${proResult.defects.join(', ') || 'None'}`);
             if (proResult.providerErrors.length > 0) {
@@ -2291,6 +2372,24 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
                 module25D: bp?.module25D?.id || null,
                 signatureEngine: proResult.signatureEngine,
                 signatureEngineLabel: proResult.signatureEngineLabel,
+                verticalId: proResult.playbook?.verticalId || null,
+                styleSkin: proResult.styleVariant
+                  ? {
+                      id: proResult.styleVariant.skinId,
+                      name: proResult.styleVariant.skinName,
+                      themeMode: proResult.styleVariant.palette.themeMode,
+                      palette: proResult.styleVariant.palette,
+                    }
+                  : null,
+                autoMedia: proResult.mediaPack
+                  ? {
+                      summary: formatAutoMediaSummary(proResult.mediaPack),
+                      fluxCount: proResult.mediaPack.generatedImageCount,
+                      clientPhotoCount: proResult.mediaPack.clientPhotoCount,
+                      videoSource: proResult.mediaPack.videoSource,
+                      heroVideoUrl: proResult.mediaPack.backgroundVideoUrl,
+                    }
+                  : null,
                 creativeEngine: proResult.creativeEngine,
                 provider: proResult.provider,
                 model: proResult.model,
@@ -2310,6 +2409,14 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           console.log(`Business:          ${company} (${niche})`);
           console.log(`Creative Engine:   ${engineLabel}`);
           console.log(`Signature Engine:  ${proResult.signatureEngine} (${proResult.signatureEngineLabel})`);
+          if (proResult.styleVariant) {
+            console.log(
+              `Style Skin:        ${proResult.styleVariant.skinName} (${proResult.styleVariant.skinId} · ${proResult.playbook?.label || niche})`,
+            );
+          }
+          if (proResult.mediaPack) {
+            console.log(`Auto Media:        ${formatAutoMediaSummary(proResult.mediaPack)}`);
+          }
           console.log(
             `Quality Loop:      Attempt ${Math.max(1, proResult.attemptsUsed)}/${proResult.maxRetries} · Zoya Pro Craft ${proResult.zoyaScore}/100 (PASSED)`,
           );

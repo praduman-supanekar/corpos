@@ -14,6 +14,8 @@
  */
 
 import type { DesignDnaStyle } from './designDnaCatalog.ts';
+import type { NicheStyleVariant } from './nicheCraftPlaybooks.ts';
+import type { AutoMediaPack } from './autoMediaEngine.ts';
 
 export type SignatureEngineId =
   | 'PAGE_FLIP_3D_BOOK'
@@ -43,6 +45,8 @@ export interface SignatureEngineBrief {
   model3dUrl?: string | null;
   splineUrl?: string | null;
   videoHeroUrl?: string | null;
+  variant?: NicheStyleVariant | null;
+  mediaPack?: Partial<AutoMediaPack> | null;
 }
 
 export interface SignatureEngineBundle {
@@ -140,6 +144,15 @@ function sanitizeSafeMediaUrl(url: string | null | undefined): string | null {
   return null;
 }
 
+function sanitizeSafeImageUri(uri: string | null | undefined): string | null {
+  const raw = String(uri || '').trim();
+  if (!raw) return null;
+  if (/^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(raw)) {
+    return raw;
+  }
+  return sanitizeSafeMediaUrl(raw);
+}
+
 function sanitizeSafeSplineUrl(url: string | null | undefined): string | null {
   const raw = String(url || '').trim();
   if (!raw) return null;
@@ -147,6 +160,61 @@ function sanitizeSafeSplineUrl(url: string | null | undefined): string | null {
     return raw;
   }
   return null;
+}
+
+function buildInlineMonogramCrestSvg(
+  company: string,
+  accentHex: string = '#D4A853',
+): string {
+  const words = String(company || 'CS')
+    .replace(/[^A-Za-z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const initials =
+    words.length >= 2
+      ? `${words[0][0]}${words[1][0]}`.toUpperCase()
+      : String(words[0] || 'CS')
+          .slice(0, 2)
+          .toUpperCase();
+  const safeAccent = /^#[0-9a-f]{3,8}$/i.test(accentHex) ? accentHex : '#D4A853';
+  return `<svg class="sig-royal-crest" viewBox="0 0 96 96" width="68" height="68" role="img" aria-label="${escapeHtml(company)} Royal Monogram Crest">
+    <defs>
+      <linearGradient id="sigGoldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F7E2A6" />
+        <stop offset="50%" stop-color="${safeAccent}" />
+        <stop offset="100%" stop-color="#9A7228" />
+      </linearGradient>
+    </defs>
+    <polygon points="48,6 88,48 48,90 8,48" fill="rgba(212,168,83,0.08)" stroke="url(#sigGoldFoil)" stroke-width="1.8" />
+    <polygon points="48,14 80,48 48,82 16,48" fill="none" stroke="url(#sigGoldFoil)" stroke-width="0.9" stroke-dasharray="3 2" />
+    <circle cx="48" cy="48" r="22" fill="rgba(16,8,5,0.68)" stroke="url(#sigGoldFoil)" stroke-width="1.4" />
+    <circle cx="48" cy="11" r="2.2" fill="url(#sigGoldFoil)" />
+    <circle cx="48" cy="85" r="2.2" fill="url(#sigGoldFoil)" />
+    <circle cx="11" cy="48" r="2.2" fill="url(#sigGoldFoil)" />
+    <circle cx="85" cy="48" r="2.2" fill="url(#sigGoldFoil)" />
+    <text x="48" y="54" text-anchor="middle" fill="#F5D996" font-family="Georgia,serif" font-size="18" font-weight="700" letter-spacing="2">${escapeHtml(initials)}</text>
+  </svg>`;
+}
+
+/**
+ * Deduplicates identical external `<script src="...">` tags across an entire HTML document
+ * so libraries like `page-flip.browser.js`, `gsap`, `three.js`, or `lenis` are never loaded twice.
+ */
+export function deduplicateExternalScripts(html: string): string {
+  const seen = new Set<string>();
+  return String(html || '').replace(
+    /<script\b([^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*)>\s*<\/script>/gi,
+    (fullMatch, _attrs, src) => {
+      const normalized = String(src || '').trim().toLowerCase();
+      if (!normalized) return fullMatch;
+      if (seen.has(normalized)) {
+        return '';
+      }
+      seen.add(normalized);
+      return fullMatch;
+    },
+  );
 }
 
 function deterministicHash(seed: string): number {
@@ -302,11 +370,17 @@ function isLightHexBg(hex?: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 >= 0.72;
 }
 
-function resolvePaletteVars(designDna?: Partial<DesignDnaStyle> | Record<string, any> | null) {
+function resolvePaletteVars(
+  designDna?: Partial<DesignDnaStyle> | Record<string, any> | null,
+  variant?: NicheStyleVariant | null,
+) {
+  const vp = variant?.palette;
   const p = (designDna && (designDna as any).palette) || {};
-  const bg = p.bg || '#0B1020';
-  const isLight = (designDna as any)?.themeMode === 'light' || isLightHexBg(bg);
-  const rawMuted = String(p.muted || '').trim();
+  const bg = vp?.bg || p.bg || '#0B1020';
+  const isLight = vp
+    ? vp.themeMode === 'light'
+    : (designDna as any)?.themeMode === 'light' || isLightHexBg(bg);
+  const rawMuted = String(vp?.muted || p.muted || '').trim();
   const lowerMuted = rawMuted.toLowerCase();
   const muted =
     lowerMuted === '#57534e' ||
@@ -317,18 +391,43 @@ function resolvePaletteVars(designDna?: Partial<DesignDnaStyle> | Record<string,
         lowerMuted === '#78716c' ||
         lowerMuted === '#475569'))
       ? '#3F3A36'
-      : rawMuted || (isLight ? '#3F3A36' : '#94A3B8');
+      : rawMuted || (isLight ? '#3F3A36' : '#CBD5E1');
+  const accent = vp?.accent || p.accent || '#D4A853';
   return {
     bg,
-    surface: p.surface || '#131A2E',
-    accent: p.accent || '#0EA5E9',
-    text: p.ink || p.text || '#F8FAFC',
+    surface: vp?.surface || p.surface || '#131A2E',
+    accent,
+    text: vp?.text || p.ink || p.text || '#F8FAFC',
     muted,
-    glow: p.accentGlow || 'rgba(14, 165, 233, 0.28)',
+    coverBg: vp?.coverBg || '#2D140E',
+    coverAccent: vp?.coverAccent || '#D4A853',
+    glow: p.accentGlow || 'rgba(212, 168, 83, 0.28)',
     isLight,
-    displayFont: (designDna as any)?.displayFont || 'Fraunces',
-    bodyFont: (designDna as any)?.bodyFont || 'Plus Jakarta Sans',
-    dnaId: (designDna as any)?.id || 'STUDIO_PRO',
+    displayFont: variant?.headingFont || (designDna as any)?.displayFont || 'Fraunces',
+    bodyFont: variant?.bodyFont || (designDna as any)?.bodyFont || 'Plus Jakarta Sans',
+    dnaId: variant?.skinId || (designDna as any)?.id || 'STUDIO_PRO',
+  };
+}
+
+interface ResolvedMediaAssets {
+  coverImageUri: string | null;
+  featureImageUri: string | null;
+  ambianceImageUri: string | null;
+  backgroundVideoUrl: string | null;
+  videoAttribution: string | null;
+}
+
+function resolveMediaAssets(
+  brief: SignatureEngineBrief,
+  mediaPack?: Partial<AutoMediaPack> | null,
+): ResolvedMediaAssets {
+  const pack = mediaPack || brief.mediaPack || null;
+  return {
+    coverImageUri: sanitizeSafeImageUri(pack?.coverImageUri),
+    featureImageUri: sanitizeSafeImageUri(pack?.featureImageUri),
+    ambianceImageUri: sanitizeSafeImageUri(pack?.ambianceImageUri),
+    backgroundVideoUrl: sanitizeSafeMediaUrl(pack?.backgroundVideoUrl),
+    videoAttribution: pack?.videoAttribution ? String(pack.videoAttribution) : null,
   };
 }
 
@@ -781,6 +880,7 @@ function buildPageFlip3DBook(
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
   fullBookMode: boolean,
+  media: ResolvedMediaAssets,
 ): {
   headScripts: string;
   css: string;
@@ -797,12 +897,13 @@ function buildPageFlip3DBook(
   const half = Math.ceil(services.length / 2);
   const spreadOneItems = services.slice(0, Math.max(2, half));
   const spreadTwoItems = services.slice(Math.max(2, half));
+  const crestSvg = buildInlineMonogramCrestSvg(brief.company, palette.coverAccent);
 
   const renderBookItemRow = (item: NormalizedSignatureService, idx: number) => `
     <div class="sig-menu-row">
-      <div>
+      <div style="min-width:0;">
         <div class="sig-item-title">${escapeHtml(item.title)}</div>
-        <div class="sig-item-meta">${item.price ? escapeHtml(item.price) : 'Enquire / Included'}</div>
+        <div class="sig-item-meta">${item.price ? escapeHtml(item.price) : 'Curated · On Request'}</div>
       </div>
       <button
         type="button"
@@ -810,71 +911,218 @@ function buildPageFlip3DBook(
         data-add-idx="${idx}"
         data-add-title="${escapeHtml(item.title)}"
         data-add-price="${item.numericPrice !== null ? String(item.numericPrice) : '0'}"
-        data-add-price-label="${escapeHtml(item.price || 'Included')}"
+        data-add-price-label="${escapeHtml(item.price || 'On Request')}"
       >+ Add</button>
     </div>
   `;
+
+  const bgVideoHtml = media.backgroundVideoUrl
+    ? `<video class="sig-stage-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${escapeHtml(media.backgroundVideoUrl)}" type="video/mp4" /></video>`
+    : '';
+
+  const coverMedallionHtml = media.coverImageUri
+    ? `<div class="sig-cover-medallion"><img src="${escapeHtml(media.coverImageUri)}" alt="${escapeHtml(brief.company)} signature visual" loading="eager" /></div>`
+    : '';
+
+  const ambiancePhotoHtml = media.ambianceImageUri
+    ? `<figure class="sig-parchment-photo"><img src="${escapeHtml(media.ambianceImageUri)}" alt="${escapeHtml(brief.company)} ambiance" loading="lazy" /></figure>`
+    : '';
+
+  const featurePhotoHtml = media.featureImageUri
+    ? `<figure class="sig-parchment-photo sig-parchment-photo--compact"><img src="${escapeHtml(media.featureImageUri)}" alt="${escapeHtml(brief.company)} featured craft" loading="lazy" /></figure>`
+    : '';
 
   const css = `
     .sig-fullbook-stage {
       position: relative;
       z-index: 2;
-      min-height: ${fullBookMode ? '100vh' : '82vh'};
-      padding: ${fullBookMode ? '22px 16px 88px' : '56px 20px'};
+      min-height: ${fullBookMode ? '100vh' : '86vh'};
+      padding: ${fullBookMode ? '24px 16px 76px' : '56px 20px'};
       background:
-        radial-gradient(circle at 20% 15%, var(--corpos-glow, ${palette.glow}), transparent 55%),
-        var(--corpos-bg, ${palette.bg});
-      color: var(--corpos-text, ${palette.text});
+        radial-gradient(ellipse at 50% 40%, #2b1810 0%, #120a07 72%, #070403 100%);
+      color: #FAF4E8;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+    .sig-fullbook-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 32%, rgba(212, 168, 83, 0.16), transparent 58%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .sig-stage-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.22;
+      filter: saturate(0.85) contrast(1.08);
+      pointer-events: none;
+      z-index: 0;
     }
     .sig-book-viewport {
+      position: relative;
+      z-index: 3;
       perspective: 1800px;
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 12px 0 22px;
+      padding: 14px 0 24px;
       touch-action: pan-y;
     }
     .sig-st-book {
-      width: min(100%, 860px);
-      min-height: 540px;
+      width: min(100%, 880px);
+      min-height: 560px;
       transform-style: preserve-3d;
       position: relative;
+      filter: drop-shadow(0 32px 64px rgba(0, 0, 0, 0.72));
     }
     .sig-st-page {
-      background: var(--corpos-surface, ${palette.surface});
-      color: var(--corpos-text, ${palette.text});
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      padding: 28px 24px;
+      background:
+        linear-gradient(180deg, #FCF8EE 0%, #FAF4E8 52%, #F2E7D3 100%);
+      color: #1C110A;
+      border: 1px solid rgba(138, 102, 48, 0.28);
+      padding: 26px 24px;
       box-sizing: border-box;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: inset 12px 0 28px rgba(2, 6, 23, 0.18);
+      box-shadow: inset 18px 0 30px rgba(48, 28, 12, 0.13), inset -2px 0 0 rgba(212, 168, 83, 0.25);
+      position: relative;
     }
     .sig-st-page[data-density="hard"] {
       background:
-        linear-gradient(145deg, var(--corpos-surface, ${palette.surface}), var(--corpos-bg, ${palette.bg}));
-      border: 2px solid var(--corpos-accent, ${palette.accent});
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45), inset 0 0 0 6px rgba(255, 255, 255, 0.04);
+        radial-gradient(circle at 30% 20%, rgba(212, 168, 83, 0.14), transparent 55%),
+        linear-gradient(145deg, ${palette.coverBg} 0%, #1a0b07 58%, #100604 100%);
+      color: #F5D996;
+      border: 2px solid ${palette.coverAccent};
+      box-shadow:
+        0 28px 68px rgba(0, 0, 0, 0.72),
+        inset 22px 0 32px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 8px rgba(212, 168, 83, 0.12);
+      padding: 22px;
+    }
+    .sig-hardcover-frame {
+      flex: 1;
+      border: 1.5px solid ${palette.coverAccent};
+      outline: 1px solid rgba(212, 168, 83, 0.45);
+      outline-offset: -7px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 240, 200, 0.03), rgba(0, 0, 0, 0.22));
+    }
+    .sig-corner-bracket {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: ${palette.coverAccent};
+      border-style: solid;
+      pointer-events: none;
+    }
+    .sig-corner-bracket--tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+    .sig-corner-bracket--tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+    .sig-corner-bracket--bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+    .sig-corner-bracket--br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+    .sig-royal-crest {
+      display: block;
+      margin: 0 auto 8px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+    .sig-cover-medallion {
+      width: min(100%, 240px);
+      height: 112px;
+      margin: 8px auto 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid ${palette.coverAccent};
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+    }
+    .sig-cover-medallion img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sig-cover-title {
+      font-size: clamp(24px, 3.4vw, 34px);
+      line-height: 1.12;
+      margin: 6px 0 8px;
+      color: #F5D996;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.03em;
+    }
+    .sig-cover-sub {
+      color: #E2CFA8;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .sig-gold-cta {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid ${palette.coverAccent};
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.24), rgba(146, 104, 34, 0.36));
+      color: #FDF3D7;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      z-index: 5;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .sig-gold-cta:hover {
+      background: ${palette.coverAccent};
+      color: #1A0B07;
+      transform: translateY(-1px);
+    }
+    .sig-parchment-photo {
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(138, 102, 48, 0.35);
+      box-shadow: 0 10px 22px rgba(48, 28, 12, 0.14);
+      height: 148px;
+    }
+    .sig-parchment-photo--compact { height: 104px; }
+    .sig-parchment-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .sig-st-book.is-css-fallback {
-      width: min(100%, 440px);
-      height: 540px;
+      width: min(100%, 450px);
+      height: 560px;
     }
     .sig-st-book.is-css-fallback .sig-st-page {
       position: absolute;
       inset: 0;
       transform-origin: left center;
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-      border-radius: 6px 20px 20px 6px;
+      border-radius: 4px 18px 18px 4px;
     }
     .sig-st-book.is-css-fallback .sig-st-page.is-flipped {
       transform: rotateY(-180deg);
@@ -882,163 +1130,248 @@ function buildPageFlip3DBook(
       opacity: 0;
     }
     .sig-page-num {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--corpos-accent, ${palette.accent});
+      color: #8A5A19;
+    }
+    .sig-st-page[data-density="hard"] .sig-page-num {
+      color: ${palette.coverAccent};
+    }
+    .sig-parchment-heading {
+      font-size: 21px;
+      margin: 6px 0 10px;
+      color: #1C110A;
+      border-bottom: 1px solid rgba(138, 102, 48, 0.25);
+      padding-bottom: 8px;
+    }
+    .sig-parchment-copy {
+      color: #3F3A36;
+      font-size: 13.5px;
+      line-height: 1.62;
+      margin: 0 0 10px;
     }
     .sig-menu-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.26);
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(114, 82, 39, 0.28);
     }
-    .sig-item-title { font-weight: 700; font-size: 15px; }
-    .sig-item-meta { font-size: 13px; color: var(--corpos-accent, ${palette.accent}); font-weight: 700; margin-top: 2px; }
+    .sig-item-title { font-weight: 700; font-size: 14px; color: #1C110A; }
+    .sig-item-meta { font-size: 12.5px; color: #7C4D12; font-weight: 800; margin-top: 2px; }
     .sig-add-item-btn {
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid var(--corpos-accent, ${palette.accent});
-      background: transparent;
-      color: var(--corpos-text, ${palette.text});
-      font-size: 12px;
-      font-weight: 700;
+      border: 1.5px solid #8A5A19;
+      background: rgba(212, 168, 83, 0.14);
+      color: #1C110A;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       position: relative;
-      z-index: 4;
+      z-index: 6;
     }
     .sig-add-item-btn:hover {
-      background: var(--corpos-accent, ${palette.accent});
-      color: #FFFFFF;
+      background: #8A5A19;
+      color: #FAF4E8;
     }
     .sig-order-slip-list {
       list-style: none;
-      margin: 12px 0;
+      margin: 10px 0;
       padding: 0;
       display: grid;
-      gap: 8px;
-      max-height: 220px;
+      gap: 7px;
+      max-height: 190px;
       overflow-y: auto;
     }
     .sig-order-slip-list li {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
-      padding: 8px 10px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 7px 10px;
       border-radius: 10px;
-      background: rgba(148, 163, 184, 0.10);
+      background: rgba(138, 102, 48, 0.10);
+      color: #1C110A;
+    }
+    .sig-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sig-qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #8A5A19;
+      background: #FAF4E8;
+      color: #1C110A;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
     }
     .sig-book-controls {
+      position: relative;
+      z-index: 4;
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .sig-btn {
-      padding: 10px 18px;
+      padding: 9px 17px;
       border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.34);
-      background: var(--corpos-surface, ${palette.surface});
-      color: var(--corpos-text, ${palette.text});
+      border: 1px solid rgba(212, 168, 83, 0.42);
+      background: rgba(31, 18, 12, 0.85);
+      color: #FAF4E8;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
     .sig-btn--primary {
-      background: var(--corpos-accent, ${palette.accent});
-      color: #FFFFFF;
+      background: linear-gradient(135deg, ${palette.coverAccent}, #A67B2E);
+      color: #1A0B07;
       border-color: transparent;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-weight: 800;
     }
     @media (max-width: 768px) {
-      .sig-st-book { min-height: 470px; }
-      .sig-st-page { padding: 20px 16px; }
+      .sig-st-book { min-height: 490px; }
+      .sig-st-page { padding: 18px 15px; }
+      .sig-cover-medallion { height: 92px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sig-st-book.is-css-fallback .sig-st-page { transition: none !important; }
+      .sig-stage-bg-video { display: none !important; }
     }
   `;
 
   const html = `
     <div class="sig-fullbook-stage" data-full-book-mode="${fullBookMode ? 'true' : 'false'}">
+      ${bgVideoHtml}
       <div class="sig-book-viewport" id="sig-book-viewport">
-        <div class="sig-st-book" id="sig-st-pageflip-book" role="region" aria-label="${escapeHtml(brief.company)} Interactive 3D Page-Flip Book">
-          <div class="sig-st-page" data-density="hard">
-            <div>
-              <span class="sig-page-num">EMBOSSED EDITION · COVER</span>
-              <h1 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,42px);line-height:1.1;margin:18px 0 12px;">${escapeHtml(brief.company)}</h1>
-              <p style="color:var(--corpos-muted);line-height:1.6;">${escapeHtml(brief.niche)}${brief.city ? ` · ${escapeHtml(brief.city)}` : ''}</p>
-            </div>
-            <div style="border-top:1px solid rgba(148,163,184,0.24);padding-top:16px;">
-              <p style="margin:0 0 8px;font-size:13px;color:var(--corpos-muted);">Drag any corner, swipe, or tap Next Page to curl open the interactive folio.</p>
-              <span style="font-size:12px;font-weight:700;color:var(--corpos-accent);">Curated by ${escapeHtml(brief.owner || brief.company)}</span>
+        <div class="sig-st-book" id="sig-st-pageflip-book" role="region" aria-label="${escapeHtml(brief.company)} Interactive 3D Hardcover Folio">
+          <!-- Page 1 (Hard): Embossed Front Cover -->
+          <div class="sig-st-page" data-density="hard" data-page-role="front-cover">
+            <div class="sig-hardcover-frame">
+              <span class="sig-corner-bracket sig-corner-bracket--tl" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--tr" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--bl" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--br" aria-hidden="true"></span>
+              <div style="width:100%;">
+                <span class="sig-page-num">ROYAL EMBOSSED FOLIO · EDITION I</span>
+                ${crestSvg}
+                ${coverMedallionHtml}
+                <h1 class="sig-kinetic-heading sig-cover-title">${escapeHtml(brief.company)}</h1>
+                <p class="sig-cover-sub">${escapeHtml(brief.niche)}${brief.city ? ` · ${escapeHtml(brief.city)}` : ''}</p>
+              </div>
+              <div style="width:100%;border-top:1px solid rgba(212,168,83,0.34);padding-top:12px;">
+                <button type="button" class="sig-gold-cta" id="sig-book-open-folio">Open Folio →</button>
+                <div style="margin-top:8px;font-size:11px;color:#D6C098;">Curated by ${escapeHtml(brief.owner || brief.company)}</div>
+              </div>
             </div>
           </div>
 
-          <div class="sig-st-page" data-density="soft">
+          <!-- Page 2 (Soft): Heritage Story & Ambiance -->
+          <div class="sig-st-page" data-density="soft" data-page-role="heritage-story">
             <div>
-              <span class="sig-page-num">SPREAD 01 · SIGNATURES</span>
-              <h2 style="font-size:22px;margin:10px 0 12px;">Curated Selections</h2>
+              <span class="sig-page-num">PAGE 02 · HERITAGE &amp; CRAFT</span>
+              <h2 class="sig-parchment-heading">The ${escapeHtml(brief.company)} Story</h2>
+              ${ambiancePhotoHtml}
+              <p class="sig-parchment-copy">Rooted in ${escapeHtml(brief.city || 'our neighborhood')}, ${escapeHtml(brief.company)} brings five-star ${escapeHtml(brief.niche)} hospitality led by ${escapeHtml(brief.owner || 'our dedicated master team')}.</p>
+              <p class="sig-parchment-copy">Every offering is prepared fresh to order with transparent pricing and warm personal care.</p>
+            </div>
+            <div style="border-top:1px solid rgba(138,102,48,0.25);padding-top:10px;display:flex;justify-content:space-between;font-size:11.5px;color:#3F3A36;">
+              <span>Open Daily · Fresh Craft</span>
+              <span>Turn page for curated selections →</span>
+            </div>
+          </div>
+
+          <!-- Page 3 (Soft): Curated Offerings Spread 1 -->
+          <div class="sig-st-page" data-density="soft" data-page-role="spread-1">
+            <div>
+              <span class="sig-page-num">PAGE 03 · SIGNATURE SPREAD I</span>
+              <h2 class="sig-parchment-heading">Curated Selections</h2>
+              ${featurePhotoHtml}
               ${spreadOneItems.map((item, i) => renderBookItemRow(item, i)).join('')}
             </div>
-            <small style="color:var(--corpos-muted);">Tap + Add to build your Order Slip without turning the page</small>
+            <small style="color:#3F3A36;font-size:11.5px;">Tap + Add to build your Order Slip without turning the page</small>
           </div>
 
-          <div class="sig-st-page" data-density="soft">
+          <!-- Page 4 (Soft): Curated Offerings Spread 2 -->
+          <div class="sig-st-page" data-density="soft" data-page-role="spread-2">
             <div>
-              <span class="sig-page-num">SPREAD 02 · SPECIALTIES</span>
-              <h2 style="font-size:22px;margin:10px 0 12px;">More Offerings</h2>
+              <span class="sig-page-num">PAGE 04 · SIGNATURE SPREAD II</span>
+              <h2 class="sig-parchment-heading">House Specialties</h2>
               ${(spreadTwoItems.length > 0 ? spreadTwoItems : spreadOneItems)
                 .map((item, i) => renderBookItemRow(item, spreadOneItems.length + i))
                 .join('')}
             </div>
-            <small style="color:var(--corpos-muted);">Turn to the final page to review your live Order Slip →</small>
+            <small style="color:#3F3A36;font-size:11.5px;">Turn to Page 05 to review quantities &amp; confirm your Live Slip →</small>
           </div>
 
-          <div class="sig-st-page" data-density="soft">
+          <!-- Page 5 (Soft): Live Order / Enquiry Slip -->
+          <div class="sig-st-page" data-density="soft" data-page-role="order-slip">
             <div>
-              <span class="sig-page-num">LIVE ORDER SLIP</span>
-              <h2 style="font-size:22px;margin:10px 0 6px;">Your Selections</h2>
+              <span class="sig-page-num">PAGE 05 · LIVE ORDER / ENQUIRY SLIP</span>
+              <h2 class="sig-parchment-heading">Your Selections</h2>
               <ul class="sig-order-slip-list" id="sig-order-slip-list">
-                <li style="color:var(--corpos-muted);">Tap + Add on any menu page to build your slip.</li>
+                <li style="color:#3F3A36;">Tap + Add on Pages 03–04 to build your slip.</li>
               </ul>
             </div>
-            <div style="border-top:1px solid rgba(148,163,184,0.26);padding-top:14px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="border-top:1px solid rgba(138,102,48,0.28);padding-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#1C110A;">
                 <strong>Estimated Total</strong>
-                <strong id="sig-order-slip-total" style="font-size:20px;color:var(--corpos-accent);">₹0</strong>
+                <strong id="sig-order-slip-total" style="font-size:19px;color:#7C4D12;">₹0</strong>
               </div>
               <form id="sig-book-confirm-form" style="display:grid;gap:8px;">
-                <input type="text" id="sig-order-guest-name" placeholder="Your Name / Table No." required style="padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:var(--corpos-bg);color:var(--corpos-text);" />
+                <input type="text" id="sig-order-guest-name" placeholder="Your Name / Table No." required style="padding:9px 12px;border-radius:10px;border:1px solid rgba(138,102,48,0.38);background:#FFFDF9;color:#1C110A;" />
                 <button type="submit" class="sig-btn sig-btn--primary" id="sig-order-confirm-btn">${hasRealWa ? 'Confirm Order on WhatsApp →' : 'Confirm Order Slip →'}</button>
               </form>
-              <p id="sig-order-status" style="margin:8px 0 0;font-size:12px;color:var(--corpos-accent);"></p>
+              <p id="sig-order-status" style="margin:7px 0 0;font-size:12px;color:#7C4D12;font-weight:700;"></p>
             </div>
           </div>
 
-          <div class="sig-st-page" data-density="hard">
-            <div>
-              <span class="sig-page-num">BACK COVER · DIRECT ACCESS</span>
-              <h2 style="font-size:26px;margin:14px 0 10px;">Visit ${escapeHtml(brief.company)}</h2>
-              <p style="color:var(--corpos-muted);line-height:1.6;">${escapeHtml(brief.city || 'India')} · Instant confirmation directly with ${escapeHtml(brief.owner || brief.company)}.</p>
+          <!-- Page 6 (Hard): Embossed Royal Back Cover -->
+          <div class="sig-st-page" data-density="hard" data-page-role="back-cover">
+            <div class="sig-hardcover-frame">
+              <span class="sig-corner-bracket sig-corner-bracket--tl" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--tr" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--bl" aria-hidden="true"></span>
+              <span class="sig-corner-bracket sig-corner-bracket--br" aria-hidden="true"></span>
+              <div>
+                <span class="sig-page-num">BACK COVER · DIRECT CONCIERGE</span>
+                ${crestSvg}
+                <h2 class="sig-cover-title" style="font-size:24px;">Visit ${escapeHtml(brief.company)}</h2>
+                <p style="color:#E2CFA8;font-size:13.5px;line-height:1.6;margin:8px 0 14px;">${escapeHtml(brief.city || 'India')} · Instant table &amp; order confirmation directly with ${escapeHtml(brief.owner || brief.company)}.</p>
+              </div>
+              <div style="display:grid;gap:10px;width:100%;">
+                ${
+                  hasRealWa
+                    ? `<a class="sig-gold-cta" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">Message on WhatsApp →</a>`
+                    : ''
+                }
+                <button type="button" class="sig-gold-cta" id="sig-book-back-cover-btn">↺ Flip Back to Cover</button>
+              </div>
             </div>
-            <a class="sig-btn sig-btn--primary" href="${escapeHtml(waHref)}"${hasRealWa ? ' target="_blank" rel="noopener noreferrer"' : ''}>${hasRealWa ? 'Message on WhatsApp →' : 'Back to Front Cover ↑'}</a>
           </div>
         </div>
       </div>
 
       <div class="sig-book-controls">
         <button type="button" class="sig-btn" id="sig-book-prev">← Prev</button>
-        <span id="sig-book-indicator" style="font-weight:700;font-size:13px;">Page 1 / 5</span>
+        <span id="sig-book-indicator" style="font-weight:700;font-size:12.5px;color:#F5D996;">Page 1 / 6</span>
         <button type="button" class="sig-btn" id="sig-book-next">Next →</button>
         <button type="button" class="sig-btn sig-btn--primary" id="sig-book-jump-slip">Order Slip (<span id="sig-slip-count">0</span>)</button>
       </div>
@@ -1051,6 +1384,8 @@ function buildPageFlip3DBook(
       var viewport = document.getElementById('sig-book-viewport');
       var prevBtn = document.getElementById('sig-book-prev');
       var nextBtn = document.getElementById('sig-book-next');
+      var openFolioBtn = document.getElementById('sig-book-open-folio');
+      var backCoverBtn = document.getElementById('sig-book-back-cover-btn');
       var jumpSlipBtn = document.getElementById('sig-book-jump-slip');
       var indicator = document.getElementById('sig-book-indicator');
       var slipList = document.getElementById('sig-order-slip-list');
@@ -1081,18 +1416,18 @@ function buildPageFlip3DBook(
         if (window.St && typeof window.St.PageFlip === 'function') {
           try {
             pageFlip = new window.St.PageFlip(bookEl, {
-              width: 420,
-              height: 540,
+              width: 430,
+              height: 560,
               size: 'stretch',
               minWidth: 280,
-              maxWidth: 480,
-              minHeight: 420,
-              maxHeight: 620,
+              maxWidth: 490,
+              minHeight: 440,
+              maxHeight: 640,
               showCover: true,
               mobileScrollSupport: false,
               clickEventForward: true,
               useMouseEvents: true,
-              maxShadowOpacity: 0.45
+              maxShadowOpacity: 0.55
             });
             pageFlip.loadFromHTML(pages);
             pageFlip.on('flip', function (ev) {
@@ -1120,6 +1455,10 @@ function buildPageFlip3DBook(
         if (pageFlip) pageFlip.flipPrev();
         else if (fallbackIdx > 0) { fallbackIdx -= 1; syncFallback(); }
       }
+      function goToCover() {
+        if (pageFlip) pageFlip.flip(0);
+        else { fallbackIdx = 0; syncFallback(); }
+      }
       function goToSlip() {
         var slipIdx = Math.max(0, pages.length - 2);
         if (pageFlip) pageFlip.flip(slipIdx);
@@ -1129,6 +1468,14 @@ function buildPageFlip3DBook(
       if (nextBtn) nextBtn.addEventListener('click', goNext);
       if (prevBtn) prevBtn.addEventListener('click', goPrev);
       if (jumpSlipBtn) jumpSlipBtn.addEventListener('click', goToSlip);
+      if (openFolioBtn) {
+        openFolioBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+        openFolioBtn.addEventListener('click', function (ev) { ev.stopPropagation(); goNext(); });
+      }
+      if (backCoverBtn) {
+        backCoverBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+        backCoverBtn.addEventListener('click', function (ev) { ev.stopPropagation(); goToCover(); });
+      }
 
       var touchStartX = 0;
       if (viewport) {
@@ -1148,16 +1495,36 @@ function buildPageFlip3DBook(
       function renderCart() {
         if (!slipList) return;
         if (cart.length === 0) {
-          slipList.innerHTML = '<li style="color:var(--corpos-muted);">Tap + Add on any menu page to build your slip.</li>';
+          slipList.innerHTML = '<li style="color:#3F3A36;">Tap + Add on Pages 03–04 to build your slip.</li>';
         } else {
-          slipList.innerHTML = cart.map(function (c) {
-            return '<li><span>' + c.title + ' × ' + c.qty + '</span><strong>' + (c.price > 0 ? ('₹' + (c.price * c.qty)) : c.priceLabel) + '</strong></li>';
+          slipList.innerHTML = cart.map(function (c, i) {
+            return '<li><span style="font-weight:700;">' + c.title + '</span><span class="sig-qty-stepper"><button type="button" class="sig-qty-btn sig-qty-dec" data-cart-idx="' + i + '" aria-label="Decrease quantity">-</button><strong>' + c.qty + '</strong><button type="button" class="sig-qty-btn sig-qty-inc" data-cart-idx="' + i + '" aria-label="Increase quantity">+</button><strong style="min-width:52px;text-align:right;">' + (c.price > 0 ? ('₹' + (c.price * c.qty)) : c.priceLabel) + '</strong></span></li>';
           }).join('');
         }
         var total = cart.reduce(function (sum, c) { return sum + (c.price * c.qty); }, 0);
         var qtyTotal = cart.reduce(function (sum, c) { return sum + c.qty; }, 0);
         if (slipTotal) slipTotal.textContent = '₹' + total;
         if (slipCount) slipCount.textContent = String(qtyTotal);
+      }
+
+      if (slipList) {
+        slipList.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+        slipList.addEventListener('click', function (ev) {
+          var target = ev.target;
+          if (!target || !target.classList) return;
+          var idx = Number(target.getAttribute('data-cart-idx'));
+          if (!Number.isFinite(idx) || !cart[idx]) return;
+          ev.stopPropagation();
+          ev.preventDefault();
+          if (target.classList.contains('sig-qty-inc')) {
+            cart[idx].qty += 1;
+            renderCart();
+          } else if (target.classList.contains('sig-qty-dec')) {
+            cart[idx].qty -= 1;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            renderCart();
+          }
+        });
       }
 
       var addButtons = bookEl.querySelectorAll('.sig-add-item-btn');
@@ -1168,12 +1535,12 @@ function buildPageFlip3DBook(
           ev.preventDefault();
           var title = btn.getAttribute('data-add-title') || 'Item';
           var price = Number(btn.getAttribute('data-add-price') || '0') || 0;
-          var priceLabel = btn.getAttribute('data-add-price-label') || 'Included';
+          var priceLabel = btn.getAttribute('data-add-price-label') || 'On Request';
           var existing = cart.find(function (c) { return c.title === title; });
           if (existing) existing.qty += 1;
           else cart.push({ title: title, price: price, priceLabel: priceLabel, qty: 1 });
           btn.textContent = 'Added ✓';
-          setTimeout(function () { btn.textContent = '+ Add'; }, 900);
+          setTimeout(function () { btn.textContent = '+ Add'; }, 850);
           renderCart();
         });
       });
@@ -1201,15 +1568,15 @@ function buildPageFlip3DBook(
 
   let standaloneFullBookHtml: string | undefined;
   if (fullBookMode) {
+    // Note: headScripts is injected once by injectSignatureEngineIntoHtml (zero duplicate scripts!)
     standaloneFullBookHtml = `<!DOCTYPE html>
 <html lang="en" data-design-dna="${escapeHtml(palette.dnaId)}" data-full-book-mode="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(brief.company)} — Interactive 3D Folio${brief.city ? ` · ${escapeHtml(brief.city)}` : ''}</title>
+  <title>${escapeHtml(brief.company)} — Royal Interactive 3D Folio${brief.city ? ` · ${escapeHtml(brief.city)}` : ''}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(palette.displayFont)}:wght@600;700&family=${encodeURIComponent(palette.bodyFont)}:wght@400;600;700&display=swap" rel="stylesheet" />
-  ${headScripts}
   <style>
     :root {
       --corpos-bg: ${palette.bg};
@@ -1224,7 +1591,7 @@ function buildPageFlip3DBook(
       margin: 0;
       min-height: 100vh;
       font-family: '${escapeHtml(palette.bodyFont)}', system-ui, sans-serif;
-      background: var(--corpos-bg);
+      background: #070403;
       color: var(--corpos-text);
     }
     h1, h2, h3 { font-family: '${escapeHtml(palette.displayFont)}', Georgia, serif; }
@@ -1244,19 +1611,40 @@ function buildDiagonalSplitScissors(
   brief: SignatureEngineBrief,
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
+  media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const waHref = resolveWhatsappHref(brief, `${brief.company} transformation showcase`);
+  const bgVideoHtml = media.backgroundVideoUrl
+    ? `<video class="sig-scissors-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${escapeHtml(media.backgroundVideoUrl)}" type="video/mp4" /></video>`
+    : '';
+  const beforeBgStyle = media.ambianceImageUri || media.coverImageUri
+    ? `background-image:linear-gradient(160deg,rgba(10,10,14,0.68),rgba(10,10,14,0.88)),url('${escapeHtml(media.ambianceImageUri || media.coverImageUri || '')}');background-size:cover;background-position:center;color:#F8FAFC;`
+    : '';
+  const afterBgStyle = media.featureImageUri || media.coverImageUri
+    ? `background-image:linear-gradient(145deg,rgba(15,23,42,0.52),rgba(15,23,42,0.78)),url('${escapeHtml(media.featureImageUri || media.coverImageUri || '')}');background-size:cover;background-position:center;`
+    : '';
+
   const css = `
     .sig-scissors-wrap {
       position: relative;
       z-index: 2;
       min-height: 92vh;
       overflow: hidden;
-      background: var(--corpos-bg, ${palette.bg});
+      background: radial-gradient(circle at 75% 20%, rgba(212, 168, 83, 0.12), transparent 52%), var(--corpos-bg, ${palette.bg});
       color: var(--corpos-text, ${palette.text});
-      padding: 72px 20px;
+      padding: 76px 20px;
       display: flex;
       align-items: center;
+    }
+    .sig-scissors-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
     }
     .sig-blade {
       position: absolute;
@@ -1268,13 +1656,21 @@ function buildDiagonalSplitScissors(
     }
     .sig-blade--top {
       clip-path: polygon(0 0, 100% 0, 0 100%);
-      background: linear-gradient(135deg, var(--corpos-accent, ${palette.accent}), rgba(15, 23, 42, 0.92));
-      opacity: 0.24;
+      background: linear-gradient(135deg, var(--corpos-accent, ${palette.accent}), rgba(9, 11, 16, 0.92));
+      opacity: 0.22;
+      border-bottom: 1px solid rgba(212, 168, 83, 0.55);
     }
     .sig-blade--bottom {
       clip-path: polygon(100% 0, 100% 100%, 0 100%);
-      background: linear-gradient(315deg, var(--corpos-accent, ${palette.accent}), rgba(15, 23, 42, 0.92));
-      opacity: 0.24;
+      background: linear-gradient(315deg, var(--corpos-accent, ${palette.accent}), rgba(9, 11, 16, 0.92));
+      opacity: 0.22;
+    }
+    .sig-scissors-seam {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: linear-gradient(135deg, transparent 49.85%, rgba(212, 168, 83, 0.45) 50%, transparent 50.15%);
     }
     .sig-scissors-inner {
       position: relative;
@@ -1283,24 +1679,25 @@ function buildDiagonalSplitScissors(
       width: 100%;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      gap: 32px;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 36px;
       align-items: center;
     }
     .sig-lens-box {
       position: relative;
-      border-radius: 24px;
+      border-radius: 26px;
       overflow: hidden;
-      min-height: 380px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      min-height: 410px;
+      border: 1px solid rgba(212, 168, 83, 0.36);
       background: var(--corpos-surface, ${palette.surface});
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
       user-select: none;
       touch-action: none;
     }
     .sig-lens-layer {
       position: absolute;
       inset: 0;
-      padding: 28px;
+      padding: 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1315,9 +1712,9 @@ function buildDiagonalSplitScissors(
       top: 0;
       bottom: 0;
       left: var(--split-pct, 52%);
-      width: 3px;
-      background: #FFFFFF;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.7);
+      width: 2px;
+      background: linear-gradient(180deg, #F5D996, #FFFFFF, #F5D996);
+      box-shadow: 0 0 20px rgba(245, 217, 150, 0.85);
       z-index: 6;
     }
     .sig-lens-handle {
@@ -1325,62 +1722,65 @@ function buildDiagonalSplitScissors(
       top: 50%;
       left: var(--split-pct, 52%);
       transform: translate(-50%, -50%);
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 999px;
       background: #FFFFFF;
       color: #0F172A;
       font-weight: 800;
-      border: none;
+      border: 2px solid var(--corpos-accent, ${palette.accent});
       cursor: ew-resize;
       z-index: 7;
-      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
     }
     @media (max-width: 820px) {
       .sig-scissors-inner { grid-template-columns: 1fr; }
-      .sig-lens-box { min-height: 320px; }
+      .sig-lens-box { min-height: 340px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sig-blade { transform: none !important; transition: none !important; }
+      .sig-scissors-bg-video { display: none !important; }
     }
   `;
 
   const html = `
     <div class="sig-scissors-wrap" id="sig-scissors-stage">
+      ${bgVideoHtml}
       <div class="sig-blade sig-blade--top" id="sig-blade-top" aria-hidden="true"></div>
       <div class="sig-blade sig-blade--bottom" id="sig-blade-bottom" aria-hidden="true"></div>
+      <div class="sig-scissors-seam" aria-hidden="true"></div>
       <div class="sig-scissors-inner">
         <div>
-          <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">45° Diagonal Transformation Stage</span>
-          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,44px);margin:10px 0 14px;">${escapeHtml(brief.company)} Precision Craft</h2>
-          <p style="color:var(--corpos-muted);line-height:1.65;margin-bottom:20px;">Scroll to part the diagonal blades and drag the interactive Before / After Split Lens to compare baseline vs. signature ${escapeHtml(brief.niche)} execution.</p>
-          <div style="display:grid;gap:10px;margin-bottom:22px;">
+          <span style="font-size:11.5px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--corpos-accent);">45° Editorial Split · Transformation Lens</span>
+          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,46px);line-height:1.08;margin:10px 0 14px;">${escapeHtml(brief.company)} Precision Craft</h2>
+          <p style="color:var(--corpos-muted);line-height:1.68;margin-bottom:22px;">Scroll to part the 45° architectural blades and drag the interactive Before / After Split Lens to compare baseline vs. signature ${escapeHtml(brief.niche)} execution.</p>
+          <div style="display:grid;gap:10px;margin-bottom:24px;">
             ${services
               .slice(0, 3)
               .map(
                 (item) =>
-                  `<div data-sig-tilt style="padding:12px 16px;border-radius:14px;background:var(--corpos-surface);border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;"><strong>${escapeHtml(item.title)}</strong>${item.price ? `<span style="color:var(--corpos-accent);font-weight:800;">${escapeHtml(item.price)}</span>` : '<span style="color:var(--corpos-muted);font-size:12px;">On Request</span>'}</div>`,
+                  `<div data-sig-tilt style="padding:13px 16px;border-radius:14px;background:var(--corpos-surface);border:1px solid rgba(148,163,184,0.22);display:flex;justify-content:space-between;align-items:center;"><strong>${escapeHtml(item.title)}</strong>${item.price ? `<span style="color:var(--corpos-accent);font-weight:800;">${escapeHtml(item.price)}</span>` : '<span style="color:var(--corpos-muted);font-size:12px;">On Request</span>'}</div>`,
               )
               .join('')}
           </div>
-          <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:12px 22px;border-radius:999px;background:var(--corpos-accent);color:#FFF;font-weight:700;text-decoration:none;">Book Transformation Session →</a>
+          <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:13px 24px;border-radius:999px;background:var(--corpos-accent);color:#0F172A;font-weight:800;text-decoration:none;">Book Transformation Session →</a>
         </div>
         <div class="sig-lens-box" id="sig-split-lens" style="--split-pct: 52%;">
-          <div class="sig-lens-layer">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--corpos-muted);">BEFORE · STANDARD APPROACH</span>
+          <div class="sig-lens-layer" style="${beforeBgStyle}">
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;opacity:0.85;">BEFORE · STANDARD APPROACH</span>
             <div>
-              <h3 style="margin:0 0 8px;">Generic One-Size Routine</h3>
-              <p style="color:var(--corpos-muted);font-size:14px;margin:0;">Unstructured scheduling, inconsistent finish, and unclear timelines.</p>
+              <h3 style="margin:0 0 8px;font-size:22px;">Generic One-Size Routine</h3>
+              <p style="opacity:0.85;font-size:14px;margin:0;max-width:340px;">Unstructured scheduling, inconsistent finish, and unclear timelines.</p>
             </div>
-            <small style="color:var(--corpos-muted);">Drag center handle left or right ↔</small>
+            <small style="opacity:0.82;">Drag center lens handle left or right ↔</small>
           </div>
-          <div class="sig-lens-layer sig-lens-after">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;opacity:0.9;">AFTER · ${escapeHtml(brief.company.toUpperCase())}</span>
+          <div class="sig-lens-layer sig-lens-after" style="${afterBgStyle}">
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#F5D996;">AFTER · ${escapeHtml(brief.company.toUpperCase())}</span>
             <div>
-              <h3 style="margin:0 0 8px;color:#FFFFFF;">${escapeHtml(services[0].title)}${services[0].price ? ` (${escapeHtml(services[0].price)})` : ''}</h3>
-              <p style="opacity:0.92;font-size:14px;margin:0;">Bespoke specialist execution, studio-grade materials, and transparent care plans.</p>
+              <h3 style="margin:0 0 8px;font-size:22px;color:#FFFFFF;">${escapeHtml(services[0].title)}${services[0].price ? ` (${escapeHtml(services[0].price)})` : ''}</h3>
+              <p style="opacity:0.94;font-size:14px;margin:0;max-width:360px;">Bespoke specialist execution, studio-grade materials, and transparent care plans.</p>
             </div>
-            <small style="opacity:0.88;">Live Interactive Comparison</small>
+            <small style="opacity:0.9;">Live Interactive Split Lens</small>
           </div>
           <div class="sig-lens-divider" aria-hidden="true"></div>
           <button type="button" class="sig-lens-handle" id="sig-lens-handle" aria-label="Drag before and after comparison slider">↔</button>
@@ -1446,8 +1846,9 @@ function buildStickyCurtainIsometric25D(
   brief: SignatureEngineBrief,
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
+  media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
-  const isRealEstate = /real estate|builder|property|tower|villa|architect|housing/i.test(
+  const isRealEstate = /real estate|builder|property|tower|villa|architect|housing|township/i.test(
     String(brief.niche || ''),
   );
   const waHref = resolveWhatsappHref(brief, isRealEstate ? 'Floor Plan & Brochure' : '2.5D Treatment Plan');
@@ -1457,18 +1858,18 @@ function buildStickyCurtainIsometric25D(
         {
           id: 'layer-3',
           name: services[3]?.title || 'Rooftop Infinity Pool & Sky Lounge',
-          tag: 'LEVEL 24 · AMENITIES',
+          tag: 'LEVEL 24 · SKY AMENITIES',
           price: services[3]?.price || 'Private Club Access',
           emi: 'Priority Launch Privileges',
-          detail: 'Panoramic rooftop deck, landscaped observatory, and dedicated resident lounge.',
+          detail: 'Panoramic rooftop infinity deck, landscaped observatory, and dedicated resident lounge.',
         },
         {
           id: 'layer-2',
           name: services[2]?.title || '3 BHK Sky Villa Residences',
           tag: 'LEVELS 14–23 · SKY WING',
           price: services[2]?.price || 'Price on Request',
-          emi: 'Bank-Approved Home Loan Desk',
-          detail: 'Corner wraparound decks, acoustic facades, and private lift foyer.',
+          emi: 'Approved Bank Home Loan Desk',
+          detail: 'Corner wraparound decks, acoustic glass facades, and private lift foyer.',
         },
         {
           id: 'layer-1',
@@ -1484,7 +1885,7 @@ function buildStickyCurtainIsometric25D(
           tag: 'GROUND LEVEL · CONCIERGE',
           price: services[0]?.price || 'RERA Verified Tower',
           emi: '24×7 EV Charging + 3-Tier Security',
-          detail: 'Double-height arrival gallery, biometric access gates, and dedicated visitor lounge.',
+          detail: 'Double-height travertine arrival gallery, biometric access gates, and dedicated visitor lounge.',
         },
       ]
     : [
@@ -1522,6 +1923,61 @@ function buildStickyCurtainIsometric25D(
         },
       ];
 
+  const bgVideoHtml = media.backgroundVideoUrl
+    ? `<video class="sig-iso-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${escapeHtml(media.backgroundVideoUrl)}" type="video/mp4" /></video>`
+    : '';
+  const coverVisualBanner = media.coverImageUri
+    ? `<div class="sig-iso-media-strip"><img src="${escapeHtml(media.coverImageUri)}" alt="${escapeHtml(brief.company)} architectural studio showcase" loading="lazy" /></div>`
+    : '';
+  const featureVisualBanner = media.featureImageUri || media.ambianceImageUri
+    ? `<div class="sig-iso-media-strip sig-iso-media-strip--wide"><img src="${escapeHtml(media.featureImageUri || media.ambianceImageUri || '')}" alt="${escapeHtml(brief.company)} interior craft" loading="lazy" /></div>`
+    : '';
+
+  const interactiveWidgetHtml = isRealEstate
+    ? `
+      <div class="sig-emi-widget" id="sig-emi-calculator">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--corpos-accent);">LIVE HOME LOAN EMI ESTIMATOR</span>
+            <h3 style="margin:4px 0 0;font-size:20px;">Plan Your Monthly Investment</h3>
+          </div>
+          <div style="text-align:right;">
+            <div id="sig-emi-output" style="font-size:24px;font-weight:800;color:var(--corpos-accent);">₹0 / mo</div>
+            <small style="color:var(--corpos-muted);">Illustrative bank estimate</small>
+          </div>
+        </div>
+        <div class="sig-emi-grid">
+          <label class="sig-emi-field">
+            <span>Loan Amount: <strong id="sig-emi-loan-val">75 Lakhs</strong></span>
+            <input type="range" id="sig-emi-loan" min="25" max="300" step="5" value="75" />
+          </label>
+          <label class="sig-emi-field">
+            <span>Interest Rate: <strong id="sig-emi-rate-val">8.5% p.a.</strong></span>
+            <input type="range" id="sig-emi-rate" min="7.0" max="11.5" step="0.1" value="8.5" />
+          </label>
+          <label class="sig-emi-field">
+            <span>Tenure: <strong id="sig-emi-years-val">20 Years</strong></span>
+            <input type="range" id="sig-emi-years" min="5" max="30" step="1" value="20" />
+          </label>
+        </div>
+      </div>
+    `
+    : `
+      <div class="sig-emi-widget" id="sig-clinical-booking-widget">
+        <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--corpos-accent);">PRIORITY CONSULTATION SLOT</span>
+        <h3 style="margin:6px 0 12px;font-size:20px;">Reserve Your Guided ${escapeHtml(brief.niche)} Visit</h3>
+        <form id="sig-iso-consult-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+          <input type="text" id="sig-iso-patient-name" placeholder="Your Full Name" required style="padding:11px 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.32);background:var(--corpos-bg);color:var(--corpos-text);" />
+          <select id="sig-iso-slot-pref" style="padding:11px 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.32);background:var(--corpos-bg);color:var(--corpos-text);">
+            <option value="Morning (10 AM - 1 PM)">Morning (10 AM - 1 PM)</option>
+            <option value="Evening (4 PM - 8 PM)">Evening (4 PM - 8 PM)</option>
+          </select>
+          <button type="submit" style="padding:11px 18px;border-radius:12px;border:none;background:var(--corpos-accent);color:#FFFFFF;font-weight:800;cursor:pointer;">Request Slot →</button>
+        </form>
+        <p id="sig-iso-consult-status" style="margin:10px 0 0;font-size:13px;color:var(--corpos-accent);font-weight:700;"></p>
+      </div>
+    `;
+
   const css = `
     .sig-curtain-deck {
       position: relative;
@@ -1532,16 +1988,29 @@ function buildStickyCurtainIsometric25D(
     .sig-curtain-panel {
       position: sticky;
       top: 0;
-      min-height: 85vh;
+      min-height: 88vh;
       padding: 64px 20px;
       display: flex;
       align-items: center;
       border-top: 1px solid rgba(148, 163, 184, 0.22);
       box-shadow: 0 -24px 55px rgba(2, 6, 23, 0.28);
+      overflow: hidden;
     }
-    .sig-curtain-panel--1 { z-index: 10; background: var(--corpos-bg, ${palette.bg}); }
+    .sig-curtain-panel--1 { z-index: 10; background: radial-gradient(circle at 22% 20%, rgba(212, 168, 83, 0.12), transparent 52%), var(--corpos-bg, ${palette.bg}); }
     .sig-curtain-panel--2 { z-index: 20; background: var(--corpos-surface, ${palette.surface}); }
+    .sig-iso-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
     .sig-curtain-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
@@ -1550,11 +2019,21 @@ function buildStickyCurtainIsometric25D(
       gap: 32px;
       align-items: center;
     }
+    .sig-iso-media-strip {
+      width: 100%;
+      height: 144px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .sig-iso-media-strip--wide { height: 210px; margin-bottom: 22px; }
+    .sig-iso-media-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sig-iso-svg {
       width: 100%;
       height: auto;
       display: block;
-      filter: drop-shadow(0 24px 36px rgba(2, 6, 23, 0.28));
+      filter: drop-shadow(0 28px 40px rgba(2, 6, 23, 0.34));
     }
     .sig-iso-floor {
       cursor: pointer;
@@ -1569,14 +2048,15 @@ function buildStickyCurtainIsometric25D(
     .sig-iso-card {
       padding: 28px;
       border-radius: 22px;
-      background: var(--corpos-bg, ${palette.bg});
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: var(--corpos-surface, ${palette.surface});
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      box-shadow: 0 22px 48px rgba(2, 6, 23, 0.22);
     }
-    .sig-iso-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+    .sig-iso-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
     .sig-iso-tab {
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(148, 163, 184, 0.32);
       background: transparent;
       color: var(--corpos-text, ${palette.text});
       font-size: 12px;
@@ -1584,60 +2064,93 @@ function buildStickyCurtainIsometric25D(
       cursor: pointer;
     }
     .sig-iso-tab.is-active { background: var(--corpos-accent, ${palette.accent}); color: #FFFFFF; border-color: transparent; }
+    .sig-emi-widget {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--corpos-bg, ${palette.bg});
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .sig-emi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .sig-emi-field {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--corpos-muted);
+    }
+    .sig-emi-field input[type="range"] { width: 100%; accent-color: var(--corpos-accent, ${palette.accent}); }
     @media (max-width: 840px) {
       .sig-curtain-inner { grid-template-columns: 1fr; }
       .sig-curtain-panel { position: relative; min-height: auto; padding: 48px 18px; }
     }
-    @media (prefers-reduced-motion: reduce) { .sig-iso-floor { transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sig-iso-floor { transition: none !important; }
+      .sig-iso-bg-video { display: none !important; }
+    }
   `;
 
   const html = `
     <div class="sig-curtain-deck">
       <div class="sig-curtain-panel sig-curtain-panel--1">
+        ${bgVideoHtml}
         <div class="sig-curtain-inner">
           <div>
-            <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">2.5D Isometric Vector Explorer</span>
-            <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,42px);margin:10px 0 12px;">Tap Any Isometric Level to Inspect Live Specs</h2>
-            <p style="color:var(--corpos-muted);margin:0 0 18px;">Click or tap any elevated 2.5D polygon slab below to lift it and inspect exact ${isRealEstate ? 'floor specs & configurations' : 'workflow stages & consultation highlights'}.</p>
+            <span style="font-size:11.5px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--corpos-accent);">2.5D Architectural Isometric Explorer</span>
+            <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,44px);line-height:1.1;margin:10px 0 12px;">Tap Any Shaded Isometric Level to Inspect Live Specs</h2>
+            <p style="color:var(--corpos-muted);margin:0 0 16px;">Select any elevated 2.5D polygon slab below to lift it and inspect ${isRealEstate ? 'exact floor specs, lobby arrival & sky amenities' : 'guided clinical workflow stages & specialist highlights'}.</p>
             <svg class="sig-iso-svg" viewBox="0 0 640 420" role="img" aria-label="${escapeHtml(brief.company)} 2.5D Isometric Interactive Model">
               <defs>
                 <linearGradient id="isoTopAccent" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="${palette.accent}" stop-opacity="0.95" />
-                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.82" />
+                  <stop offset="0%" stop-color="${palette.accent}" stop-opacity="0.96" />
+                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.78" />
                 </linearGradient>
                 <linearGradient id="isoLeftFace" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#1E293B" />
-                  <stop offset="100%" stop-color="#0F172A" />
+                  <stop offset="100%" stop-color="#0B1120" />
                 </linearGradient>
                 <linearGradient id="isoRightFace" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#334155" />
                   <stop offset="100%" stop-color="#1E293B" />
                 </linearGradient>
               </defs>
+              <!-- Architectural Base Plinth Grid -->
+              <polygon points="320,305 565,382 320,425 75,382" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4 4" />
               <g class="sig-iso-floor" data-iso-idx="3" tabindex="0" role="button" aria-label="${escapeHtml(layers[3].name)}">
                 <polygon points="320,270 520,335 320,400 120,335" fill="url(#isoTopAccent)" fill-opacity="0.38" stroke="${palette.accent}" stroke-width="1.6" />
-                <polygon points="120,335 320,400 320,416 120,351" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.22)" />
-                <polygon points="520,335 320,400 320,416 520,351" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.22)" />
+                <polygon points="120,335 320,400 320,418 120,353" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.24)" />
+                <polygon points="520,335 320,400 320,418 520,353" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.24)" />
+                <line x1="170" y1="355" x2="170" y2="369" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                <line x1="220" y1="371" x2="220" y2="385" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                <line x1="420" y1="371" x2="420" y2="385" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
               </g>
               <g class="sig-iso-floor" data-iso-idx="2" tabindex="0" role="button" aria-label="${escapeHtml(layers[2].name)}">
                 <polygon points="320,205 510,268 320,331 130,268" fill="url(#isoTopAccent)" fill-opacity="0.56" stroke="${palette.accent}" stroke-width="1.6" />
-                <polygon points="130,268 320,331 320,352 130,289" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.28)" />
-                <polygon points="510,268 320,331 320,352 510,289" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.28)" />
+                <polygon points="130,268 320,331 320,354 130,291" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.28)" />
+                <polygon points="510,268 320,331 320,354 510,291" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.28)" />
+                <polygon points="180,287 214,298 214,312 180,301" fill="#FDE68A" fill-opacity="0.45" />
+                <polygon points="426,298 460,287 460,301 426,312" fill="#38BDF8" fill-opacity="0.42" />
               </g>
               <g class="sig-iso-floor is-active" data-iso-idx="1" tabindex="0" role="button" aria-label="${escapeHtml(layers[1].name)}">
-                <polygon points="320,140 500,200 320,260 140,200" fill="url(#isoTopAccent)" fill-opacity="0.78" stroke="#FFFFFF" stroke-width="1.8" />
-                <polygon points="140,200 320,260 320,282 140,222" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.34)" />
-                <polygon points="500,200 320,260 320,282 500,222" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.34)" />
+                <polygon points="320,140 500,200 320,260 140,200" fill="url(#isoTopAccent)" fill-opacity="0.80" stroke="#FFFFFF" stroke-width="1.8" />
+                <polygon points="140,200 320,260 320,284 140,224" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.38)" />
+                <polygon points="500,200 320,260 320,284 500,224" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.38)" />
+                <polygon points="185,218 228,232 228,247 185,233" fill="#FDE68A" fill-opacity="0.65" />
+                <polygon points="412,232 455,218 455,233 412,247" fill="#FDE68A" fill-opacity="0.55" />
               </g>
               <g class="sig-iso-floor" data-iso-idx="0" tabindex="0" role="button" aria-label="${escapeHtml(layers[0].name)}">
                 <polygon points="320,74 485,130 320,186 155,130" fill="url(#isoTopAccent)" stroke="#FFFFFF" stroke-width="2" />
-                <polygon points="155,130 320,186 320,205 155,149" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.4)" />
-                <polygon points="485,130 320,186 320,205 485,149" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.4)" />
-                <polygon points="320,98 410,128 320,158 230,128" fill="#FFFFFF" fill-opacity="0.28" />
+                <polygon points="155,130 320,186 320,207 155,151" fill="url(#isoLeftFace)" stroke="rgba(255,255,255,0.42)" />
+                <polygon points="485,130 320,186 320,207 485,151" fill="url(#isoRightFace)" stroke="rgba(255,255,255,0.42)" />
+                <polygon points="320,96 416,129 320,162 224,129" fill="#FFFFFF" fill-opacity="0.30" />
               </g>
             </svg>
           </div>
           <div class="sig-iso-card" data-sig-tilt>
+            ${coverVisualBanner}
             <div class="sig-iso-tabs" id="sig-iso-tabs">
               ${layers
                 .map(
@@ -1649,28 +2162,30 @@ function buildStickyCurtainIsometric25D(
             <span id="sig-iso-tag" style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--corpos-accent);">${escapeHtml(layers[1].tag)}</span>
             <h3 id="sig-iso-name" style="font-size:24px;margin:8px 0 10px;">${escapeHtml(layers[1].name)}</h3>
             <p id="sig-iso-detail" style="color:var(--corpos-muted);line-height:1.6;margin:0 0 16px;">${escapeHtml(layers[1].detail)}</p>
-            <div style="padding:14px;border-radius:14px;background:var(--corpos-surface);border:1px solid rgba(148,163,184,0.2);margin-bottom:18px;">
+            <div style="padding:14px;border-radius:14px;background:var(--corpos-bg);border:1px solid rgba(148,163,184,0.22);margin-bottom:18px;">
               <div id="sig-iso-price" style="font-size:20px;font-weight:800;color:var(--corpos-accent);">${escapeHtml(layers[1].price)}</div>
               <div id="sig-iso-emi" style="font-size:13px;color:var(--corpos-muted);margin-top:4px;">${escapeHtml(layers[1].emi)}</div>
             </div>
-            <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;width:100%;text-align:center;padding:13px 20px;border-radius:12px;background:var(--corpos-accent);color:#FFFFFF;font-weight:700;text-decoration:none;">Request Brochure &amp; Booking →</a>
+            <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;width:100%;text-align:center;padding:13px 20px;border-radius:12px;background:var(--corpos-accent);color:#FFFFFF;font-weight:800;text-decoration:none;">Request Brochure &amp; Booking →</a>
           </div>
         </div>
       </div>
       <div class="sig-curtain-panel sig-curtain-panel--2">
         <div class="sig-curtain-inner" style="grid-template-columns:1fr;">
           <div>
-            <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">Sticky Curtain Chapter 02</span>
-            <h2 class="sig-kinetic-heading" style="font-size:clamp(26px,3.6vw,38px);margin:10px 0 22px;">Why Clients Choose ${escapeHtml(brief.company)}</h2>
+            <span style="font-size:11.5px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--corpos-accent);">Sticky Curtain Chapter 02</span>
+            <h2 class="sig-kinetic-heading" style="font-size:clamp(26px,3.6vw,38px);margin:10px 0 20px;">Why Clients Choose ${escapeHtml(brief.company)}</h2>
+            ${featureVisualBanner}
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
               ${services
                 .slice(0, 4)
                 .map(
                   (svc, i) =>
-                    `<article data-sig-tilt style="padding:22px;border-radius:18px;background:var(--corpos-bg);border:1px solid rgba(148,163,184,0.2);"><span style="font-size:11px;font-weight:800;color:var(--corpos-accent);">0${i + 1}</span><h3 style="margin:8px 0 6px;font-size:18px;">${escapeHtml(svc.title)}</h3><p style="color:var(--corpos-muted);font-size:13px;margin:0 0 10px;">${escapeHtml(svc.desc)}</p>${svc.price ? `<strong style="color:var(--corpos-accent);">${escapeHtml(svc.price)}</strong>` : '<span style="color:var(--corpos-muted);font-size:12px;">Available on Request</span>'}</article>`,
+                    `<article data-sig-tilt style="padding:22px;border-radius:18px;background:var(--corpos-bg);border:1px solid rgba(148,163,184,0.22);"><span style="font-size:11px;font-weight:800;color:var(--corpos-accent);">0${i + 1}</span><h3 style="margin:8px 0 6px;font-size:18px;">${escapeHtml(svc.title)}</h3><p style="color:var(--corpos-muted);font-size:13px;margin:0 0 10px;">${escapeHtml(svc.desc)}</p>${svc.price ? `<strong style="color:var(--corpos-accent);">${escapeHtml(svc.price)}</strong>` : '<span style="color:var(--corpos-muted);font-size:12px;">Available on Request</span>'}</article>`,
                 )
                 .join('')}
             </div>
+            ${interactiveWidgetHtml}
           </div>
         </div>
       </div>
@@ -1708,6 +2223,48 @@ function buildStickyCurtainIsometric25D(
       buttons.forEach(function (b) {
         b.addEventListener('click', function () { activateLayer(Number(b.getAttribute('data-iso-btn'))); });
       });
+
+      var loanEl = document.getElementById('sig-emi-loan');
+      var rateEl = document.getElementById('sig-emi-rate');
+      var yearsEl = document.getElementById('sig-emi-years');
+      var emiOut = document.getElementById('sig-emi-output');
+      function updateEmi() {
+        if (!loanEl || !rateEl || !yearsEl || !emiOut) return;
+        var lakhs = Number(loanEl.value) || 75;
+        var rate = Number(rateEl.value) || 8.5;
+        var yrs = Number(yearsEl.value) || 20;
+        var P = lakhs * 100000;
+        var r = rate / (12 * 100);
+        var n = yrs * 12;
+        var pow = Math.pow(1 + r, n);
+        var emi = Math.round((P * r * pow) / Math.max(1, pow - 1));
+        var lv = document.getElementById('sig-emi-loan-val');
+        var rv = document.getElementById('sig-emi-rate-val');
+        var yv = document.getElementById('sig-emi-years-val');
+        if (lv) lv.textContent = lakhs + ' Lakhs';
+        if (rv) rv.textContent = rate.toFixed(1) + '% p.a.';
+        if (yv) yv.textContent = yrs + ' Years';
+        emiOut.textContent = '₹' + emi.toLocaleString('en-IN') + ' / mo';
+      }
+      if (loanEl && rateEl && yearsEl) {
+        loanEl.addEventListener('input', updateEmi);
+        rateEl.addEventListener('input', updateEmi);
+        yearsEl.addEventListener('input', updateEmi);
+        updateEmi();
+      }
+
+      var consultForm = document.getElementById('sig-iso-consult-form');
+      var consultStatus = document.getElementById('sig-iso-consult-status');
+      if (consultForm) {
+        consultForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nameInput = document.getElementById('sig-iso-patient-name');
+          var slotInput = document.getElementById('sig-iso-slot-pref');
+          var nm = nameInput && nameInput.value ? nameInput.value.trim() : 'Guest';
+          var sl = slotInput && slotInput.value ? slotInput.value : 'Priority Slot';
+          if (consultStatus) consultStatus.textContent = 'Priority request noted for ' + nm + ' (' + sl + ').';
+        });
+      }
     })();
   `;
   return { css, html, script };
@@ -1717,20 +2274,27 @@ function buildHorizontalCinemaReel(
   brief: SignatureEngineBrief,
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
+  media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const waHref = resolveWhatsappHref(brief, `${brief.company} showcase reel`);
+  const cardPhotos = [media.coverImageUri, media.featureImageUri, media.ambianceImageUri].filter(
+    (u): u is string => Boolean(u),
+  );
+
   const css = `
     .sig-reel-section {
       position: relative;
       z-index: 2;
-      padding: 72px 20px;
-      background: var(--corpos-bg, ${palette.bg});
+      padding: 76px 20px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(212, 168, 83, 0.10), transparent 48%),
+        var(--corpos-bg, ${palette.bg});
       color: var(--corpos-text, ${palette.text});
       overflow: hidden;
     }
     .sig-reel-head {
-      max-width: 1120px;
-      margin: 0 auto 28px;
+      max-width: 1140px;
+      margin: 0 auto 30px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -1738,30 +2302,63 @@ function buildHorizontalCinemaReel(
       flex-wrap: wrap;
     }
     .sig-reel-track {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
-      gap: 22px;
+      gap: 24px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
-      padding: 12px 4px 24px;
+      padding: 12px 4px 26px;
       -webkit-overflow-scrolling: touch;
     }
     .sig-reel-card {
-      flex: 0 0 min(82vw, 340px);
+      flex: 0 0 min(84vw, 355px);
       scroll-snap-align: start;
-      border-radius: 24px;
-      padding: 28px;
+      border-radius: 26px;
+      padding: 24px;
       background: var(--corpos-surface, ${palette.surface});
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 310px;
+      min-height: 360px;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.24);
+      position: relative;
+    }
+    .sig-reel-num {
+      font-size: 46px;
+      line-height: 0.9;
+      font-weight: 800;
+      opacity: 0.18;
+      letter-spacing: -0.04em;
+      color: var(--corpos-accent, ${palette.accent});
+    }
+    .sig-reel-thumb {
+      width: 100%;
+      height: 146px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .sig-reel-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sig-reel-select-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--corpos-accent, ${palette.accent});
+      background: transparent;
+      color: var(--corpos-text, ${palette.text});
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sig-reel-select-btn.is-selected {
+      background: var(--corpos-accent, ${palette.accent});
+      color: #0F172A;
     }
     .sig-reel-rail {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 14px auto 0;
       height: 5px;
       border-radius: 999px;
@@ -1775,31 +2372,40 @@ function buildHorizontalCinemaReel(
     <div class="sig-reel-section" id="sig-reel-section">
       <div class="sig-reel-head">
         <div>
-          <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">Horizontal Cinema Reel</span>
-          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,42px);margin:8px 0 0;">${escapeHtml(brief.company)} — Curated Showcase</h2>
+          <span style="font-size:11.5px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--corpos-accent);">Awwwards Pinned Cinema Gallery</span>
+          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,44px);margin:8px 0 0;">${escapeHtml(brief.company)} — Curated Showcase</h2>
         </div>
-        <div style="display:flex;gap:10px;">
-          <button type="button" id="sig-reel-prev" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.3);background:var(--corpos-surface);color:var(--corpos-text);cursor:pointer;font-weight:700;">←</button>
-          <button type="button" id="sig-reel-next" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.3);background:var(--corpos-surface);color:var(--corpos-text);cursor:pointer;font-weight:700;">→</button>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span id="sig-reel-selected-badge" style="font-size:12px;font-weight:700;color:var(--corpos-accent);">0 Selected</span>
+          <button type="button" id="sig-reel-prev" aria-label="Previous gallery chapter" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.34);background:var(--corpos-surface);color:var(--corpos-text);cursor:pointer;font-weight:700;">←</button>
+          <button type="button" id="sig-reel-next" aria-label="Next gallery chapter" style="padding:10px 16px;border-radius:999px;border:1px solid rgba(148,163,184,0.34);background:var(--corpos-surface);color:var(--corpos-text);cursor:pointer;font-weight:700;">→</button>
         </div>
       </div>
       <div class="sig-reel-track" id="sig-reel-track" role="region" aria-label="Horizontal Showcase Reel">
         ${services
-          .map(
-            (svc, idx) => `
+          .map((svc, idx) => {
+            const photo = cardPhotos.length > 0 ? cardPhotos[idx % cardPhotos.length] : null;
+            return `
           <article class="sig-reel-card" data-sig-tilt>
             <div>
-              <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--corpos-accent);">CHAPTER 0${idx + 1}</span>
-              <h3 style="font-size:24px;margin:12px 0 10px;">${escapeHtml(svc.title)}</h3>
-              <p style="color:var(--corpos-muted);line-height:1.6;margin:0;">${escapeHtml(svc.desc)}</p>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <span style="font-size:11px;font-weight:800;letter-spacing:0.15em;color:var(--corpos-accent);">CHAPTER 0${idx + 1}</span>
+                <span class="sig-reel-num" aria-hidden="true">0${idx + 1}</span>
+              </div>
+              ${photo ? `<div class="sig-reel-thumb"><img src="${escapeHtml(photo)}" alt="${escapeHtml(svc.title)}" loading="lazy" /></div>` : ''}
+              <h3 style="font-size:23px;margin:10px 0 8px;">${escapeHtml(svc.title)}</h3>
+              <p style="color:var(--corpos-muted);line-height:1.62;margin:0;font-size:14px;">${escapeHtml(svc.desc)}</p>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);">
-              ${svc.price ? `<strong style="font-size:18px;color:var(--corpos-accent);">${escapeHtml(svc.price)}</strong>` : '<span style="font-size:13px;color:var(--corpos-muted);">Custom Quote</span>'}
-              <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="color:var(--corpos-text);font-weight:700;text-decoration:none;">Enquire →</a>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.2);">
+              ${svc.price ? `<strong style="font-size:17px;color:var(--corpos-accent);">${escapeHtml(svc.price)}</strong>` : '<span style="font-size:12.5px;color:var(--corpos-muted);">Custom Quote</span>'}
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="sig-reel-select-btn" data-reel-item="${escapeHtml(svc.title)}">+ Select</button>
+                <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="color:var(--corpos-text);font-weight:700;text-decoration:none;font-size:13px;">Enquire →</a>
+              </div>
             </div>
           </article>
-        `,
-          )
+        `;
+          })
           .join('')}
       </div>
       <div class="sig-reel-rail" aria-hidden="true"><div class="sig-reel-rail__fill" id="sig-reel-fill"></div></div>
@@ -1812,6 +2418,7 @@ function buildHorizontalCinemaReel(
       var fill = document.getElementById('sig-reel-fill');
       var prev = document.getElementById('sig-reel-prev');
       var next = document.getElementById('sig-reel-next');
+      var badge = document.getElementById('sig-reel-selected-badge');
       if (!track) return;
       function syncRail() {
         var max = Math.max(1, track.scrollWidth - track.clientWidth);
@@ -1819,9 +2426,28 @@ function buildHorizontalCinemaReel(
         if (fill) fill.style.width = Math.min(100, Math.max(20, pct)).toFixed(1) + '%';
       }
       track.addEventListener('scroll', syncRail, { passive: true });
-      if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -340, behavior: 'smooth' }); });
-      if (next) next.addEventListener('click', function () { track.scrollBy({ left: 340, behavior: 'smooth' }); });
+      if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -360, behavior: 'smooth' }); });
+      if (next) next.addEventListener('click', function () { track.scrollBy({ left: 360, behavior: 'smooth' }); });
       syncRail();
+
+      var selected = [];
+      var selectBtns = track.querySelectorAll('.sig-reel-select-btn');
+      selectBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.getAttribute('data-reel-item') || '';
+          var idx = selected.indexOf(item);
+          if (idx >= 0) {
+            selected.splice(idx, 1);
+            btn.classList.remove('is-selected');
+            btn.textContent = '+ Select';
+          } else {
+            selected.push(item);
+            btn.classList.add('is-selected');
+            btn.textContent = 'Selected ✓';
+          }
+          if (badge) badge.textContent = selected.length + ' Selected';
+        });
+      });
     })();
   `;
   return { css, html, script };
@@ -1831,32 +2457,67 @@ function buildSplitPartsMagneticAssembly(
   brief: SignatureEngineBrief,
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
+  media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const waHref = resolveWhatsappHref(brief, `${brief.company} technical RFQ`);
+  const bgVideoHtml = media.backgroundVideoUrl
+    ? `<video class="sig-mag-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${escapeHtml(media.backgroundVideoUrl)}" type="video/mp4" /></video>`
+    : '';
+  const specPhotoHtml = media.coverImageUri || media.featureImageUri
+    ? `<div class="sig-mag-photo"><img src="${escapeHtml(media.coverImageUri || media.featureImageUri || '')}" alt="${escapeHtml(brief.company)} precision industrial engineering" loading="lazy" /></div>`
+    : '';
+
   const css = `
     .sig-mag-stage {
       position: relative;
       z-index: 2;
-      padding: 72px 20px;
-      background: var(--corpos-bg, ${palette.bg});
-      color: var(--corpos-text, ${palette.text});
+      padding: 76px 20px;
+      background-color: #0B1117;
+      background-image:
+        linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: #F8FAFC;
+      overflow: hidden;
+    }
+    .sig-mag-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
     }
     .sig-mag-inner {
-      max-width: 1120px;
+      position: relative;
+      z-index: 2;
+      max-width: 1140px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.06fr 0.94fr;
       gap: 32px;
-      align-items: center;
+      align-items: start;
     }
     .sig-mag-canvas {
       border-radius: 24px;
       padding: 24px;
-      background: var(--corpos-surface, ${palette.surface});
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: linear-gradient(155deg, rgba(18, 27, 36, 0.94), rgba(11, 17, 23, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.52);
       position: relative;
       overflow: hidden;
     }
+    .sig-mag-photo {
+      width: 100%;
+      height: 132px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .sig-mag-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .sig-mag-svg { width: 100%; height: auto; display: block; }
     .sig-mag-part {
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), fill-opacity 0.35s ease, stroke-width 0.35s ease;
@@ -1864,68 +2525,119 @@ function buildSplitPartsMagneticAssembly(
       transform-origin: center;
       will-change: transform;
     }
-    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--1 { transform: translate3d(-44px, -38px, 0) rotate(-14deg); }
-    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--2 { transform: translate3d(46px, -32px, 0) rotate(12deg); }
-    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--3 { transform: translate3d(-42px, 38px, 0) rotate(10deg); }
-    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--4 { transform: translate3d(44px, 36px, 0) rotate(-11deg); }
+    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--1 { transform: translate3d(-44px, -36px, 0) rotate(-14deg); }
+    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--2 { transform: translate3d(46px, -30px, 0) rotate(12deg); }
+    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--3 { transform: translate3d(-40px, 36px, 0) rotate(10deg); }
+    .sig-mag-canvas[data-assembled="false"] .sig-mag-part--4 { transform: translate3d(44px, 34px, 0) rotate(-11deg); }
     .sig-mag-canvas[data-mode="wireframe"] .sig-mag-part polygon,
-    .sig-mag-canvas[data-mode="wireframe"] .sig-mag-part path {
+    .sig-mag-canvas[data-mode="wireframe"] .sig-mag-part path,
+    .sig-mag-canvas[data-mode="wireframe"] .sig-mag-part circle {
       fill-opacity: 0.08;
       stroke: ${palette.accent};
-      stroke-width: 2.2;
-      stroke-dasharray: 6 4;
+      stroke-width: 2.1;
+      stroke-dasharray: 6 3;
     }
     .sig-mag-canvas[data-mode="metal"] .sig-mag-part polygon,
-    .sig-mag-canvas[data-mode="metal"] .sig-mag-part path {
-      fill-opacity: 0.92;
+    .sig-mag-canvas[data-mode="metal"] .sig-mag-part path,
+    .sig-mag-canvas[data-mode="metal"] .sig-mag-part circle {
+      fill-opacity: 0.94;
       stroke: #E2E8F0;
       stroke-width: 1.4;
       stroke-dasharray: none;
     }
+    .sig-rfq-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid ${palette.accent};
+      background: transparent;
+      color: #F8FAFC;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sig-rfq-btn.is-added { background: ${palette.accent}; color: #0B1117; }
+    .sig-rfq-cart {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(18, 27, 36, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
     @media (max-width: 840px) { .sig-mag-inner { grid-template-columns: 1fr; } }
-    @media (prefers-reduced-motion: reduce) { .sig-mag-part { transform: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sig-mag-part { transform: none !important; transition: none !important; }
+      .sig-mag-bg-video { display: none !important; }
+    }
   `;
 
   const html = `
     <div class="sig-mag-stage" id="sig-mag-stage">
+      ${bgVideoHtml}
       <div class="sig-mag-inner">
         <div class="sig-mag-canvas" id="sig-mag-canvas" data-assembled="false" data-mode="wireframe">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:var(--corpos-accent);">CAD ↔ METAL MAGNETIC ASSEMBLY</span>
-            <button type="button" id="sig-cad-toggle" aria-pressed="false" style="padding:8px 14px;border-radius:999px;background:var(--corpos-accent);color:#FFFFFF;border:none;font-weight:700;font-size:12px;cursor:pointer;">Switch to Solid Metal</button>
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:${palette.accent};">CAD WIREFRAME ↔ SOLID METALLIC ASSEMBLY</span>
+            <button type="button" id="sig-cad-toggle" aria-pressed="false" style="padding:8px 15px;border-radius:999px;background:${palette.accent};color:#0B1117;border:none;font-weight:800;font-size:12px;cursor:pointer;">Switch to Solid Metal</button>
           </div>
-          <svg class="sig-mag-svg" viewBox="0 0 540 360" role="img" aria-label="4-Fragment Magnetic Precision Assembly">
+          <svg class="sig-mag-svg" viewBox="0 0 540 360" role="img" aria-label="4-Subsystem Precision CAD Magnetic Assembly">
             <defs>
               <linearGradient id="metalGradA" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#94A3B8" />
-                <stop offset="50%" stop-color="#E2E8F0" />
+                <stop offset="50%" stop-color="#F1F5F9" />
                 <stop offset="100%" stop-color="#475569" />
               </linearGradient>
               <linearGradient id="metalGradB" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="${palette.accent}" />
-                <stop offset="100%" stop-color="#0F172A" />
+                <stop offset="100%" stop-color="#1E293B" />
               </linearGradient>
             </defs>
-            <g class="sig-mag-part sig-mag-part--1"><polygon points="270,56 365,110 270,164 175,110" fill="url(#metalGradB)" /></g>
-            <g class="sig-mag-part sig-mag-part--2"><polygon points="365,110 420,180 325,234 270,164" fill="url(#metalGradA)" /></g>
-            <g class="sig-mag-part sig-mag-part--3"><polygon points="175,110 270,164 215,234 120,180" fill="url(#metalGradA)" /></g>
-            <g class="sig-mag-part sig-mag-part--4"><polygon points="270,164 365,218 270,296 175,218" fill="url(#metalGradB)" /></g>
+            <!-- CAD Crosshair Datum -->
+            <line x1="270" y1="24" x2="270" y2="336" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4" />
+            <line x1="60" y1="180" x2="480" y2="180" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4" />
+            <!-- Subsystem 1: Upper Housing Flange -->
+            <g class="sig-mag-part sig-mag-part--1">
+              <polygon points="270,52 368,108 270,164 172,108" fill="url(#metalGradB)" />
+              <circle cx="270" cy="108" r="18" fill="url(#metalGradA)" />
+            </g>
+            <!-- Subsystem 2: Right Precision Drive Rotor -->
+            <g class="sig-mag-part sig-mag-part--2">
+              <polygon points="368,108 424,180 326,236 270,164" fill="url(#metalGradA)" />
+              <circle cx="352" cy="176" r="12" fill="url(#metalGradB)" />
+            </g>
+            <!-- Subsystem 3: Left Structural Caliper Arm -->
+            <g class="sig-mag-part sig-mag-part--3">
+              <polygon points="172,108 270,164 214,236 116,180" fill="url(#metalGradA)" />
+              <circle cx="188" cy="176" r="12" fill="url(#metalGradB)" />
+            </g>
+            <!-- Subsystem 4: Lower Machined Base Manifold -->
+            <g class="sig-mag-part sig-mag-part--4">
+              <polygon points="270,164 368,220 270,302 172,220" fill="url(#metalGradB)" />
+              <polygon points="270,192 318,220 270,256 222,220" fill="url(#metalGradA)" />
+            </g>
           </svg>
+          ${specPhotoHtml}
         </div>
         <div>
-          <span style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--corpos-accent);">Precision Engineering Showcase</span>
-          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,42px);margin:10px 0 14px;">${escapeHtml(brief.company)} — Zero-Tolerance Craft</h2>
-          <p style="color:var(--corpos-muted);line-height:1.65;margin:0 0 20px;">Watch 4 machined subsystems magnetically lock into position on scroll and toggle between CAD Blueprint Wireframe and Solid Machined Metal.</p>
-          <div style="display:grid;gap:10px;margin-bottom:20px;">
+          <span style="font-size:11.5px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${palette.accent};">Precision Industrial &amp; MIDC Engineering</span>
+          <h2 class="sig-kinetic-heading" style="font-size:clamp(28px,4vw,42px);line-height:1.1;margin:10px 0 14px;">${escapeHtml(brief.company)} — Zero-Tolerance Craft</h2>
+          <p style="color:#CBD5E1;line-height:1.65;margin:0 0 18px;">Scroll to magnetically assemble all 4 precision CAD subsystems, toggle Blueprint Wireframe ↔ Solid Metal, and add line items to your B2B RFQ Quote Cart.</p>
+          <div style="display:grid;gap:10px;margin-bottom:18px;">
             ${services
               .slice(0, 4)
               .map(
                 (svc) =>
-                  `<div data-sig-tilt style="padding:12px 16px;border-radius:14px;background:var(--corpos-surface);border:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;"><strong>${escapeHtml(svc.title)}</strong>${svc.price ? `<span style="color:var(--corpos-accent);font-weight:800;">${escapeHtml(svc.price)}</span>` : '<span style="color:var(--corpos-muted);font-size:12px;">Custom RFQ</span>'}</div>`,
+                  `<div data-sig-tilt style="padding:12px 15px;border-radius:14px;background:rgba(18,27,36,0.92);border:1px solid rgba(148,163,184,0.24);display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong style="display:block;">${escapeHtml(svc.title)}</strong>${svc.price ? `<span style="color:${palette.accent};font-weight:800;font-size:13px;">${escapeHtml(svc.price)}</span>` : '<span style="color:#CBD5E1;font-size:12px;">Custom B2B RFQ</span>'}</div><button type="button" class="sig-rfq-btn" data-rfq-title="${escapeHtml(svc.title)}">+ RFQ</button></div>`,
               )
               .join('')}
           </div>
-          <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:13px 22px;border-radius:12px;background:var(--corpos-accent);color:#FFFFFF;font-weight:700;text-decoration:none;">Request Technical Quote →</a>
+          <div class="sig-rfq-cart">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:${palette.accent};">B2B RFQ QUOTE CART</strong>
+              <span id="sig-rfq-count" style="font-size:12px;color:#CBD5E1;">0 items</span>
+            </div>
+            <p id="sig-rfq-summary" style="margin:0 0 12px;font-size:13px;color:#CBD5E1;">Tap + RFQ on any capability above to assemble a direct technical quote request.</p>
+            <a id="sig-rfq-dispatch" href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:12px 22px;border-radius:12px;background:${palette.accent};color:#0B1117;font-weight:800;text-decoration:none;">Request Technical RFQ →</a>
+          </div>
         </div>
       </div>
     </div>
@@ -1936,6 +2648,8 @@ function buildSplitPartsMagneticAssembly(
       var stage = document.getElementById('sig-mag-stage');
       var canvas = document.getElementById('sig-mag-canvas');
       var toggle = document.getElementById('sig-cad-toggle');
+      var rfqCount = document.getElementById('sig-rfq-count');
+      var rfqSummary = document.getElementById('sig-rfq-summary');
       if (!canvas) return;
       function syncAssembly() {
         if (!stage) return;
@@ -1955,6 +2669,30 @@ function buildSplitPartsMagneticAssembly(
           toggle.textContent = nextMode === 'metal' ? 'Switch to CAD Blueprint' : 'Switch to Solid Metal';
         });
       }
+
+      var rfqItems = [];
+      var rfqBtns = stage ? stage.querySelectorAll('.sig-rfq-btn') : [];
+      rfqBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var title = btn.getAttribute('data-rfq-title') || '';
+          var idx = rfqItems.indexOf(title);
+          if (idx >= 0) {
+            rfqItems.splice(idx, 1);
+            btn.classList.remove('is-added');
+            btn.textContent = '+ RFQ';
+          } else {
+            rfqItems.push(title);
+            btn.classList.add('is-added');
+            btn.textContent = 'Added ✓';
+          }
+          if (rfqCount) rfqCount.textContent = rfqItems.length + ' items';
+          if (rfqSummary) {
+            rfqSummary.textContent = rfqItems.length > 0
+              ? 'Selected for RFQ: ' + rfqItems.join(' · ')
+              : 'Tap + RFQ on any capability above to assemble a direct technical quote request.';
+          }
+        });
+      });
     })();
   `;
   return { css, html, script };
@@ -1964,14 +2702,22 @@ function buildPortalIrisOrbitStage(
   brief: SignatureEngineBrief,
   services: NormalizedSignatureService[],
   palette: ReturnType<typeof resolvePaletteVars>,
+  media: ResolvedMediaAssets,
 ): { css: string; html: string; script: string } {
   const waHref = resolveWhatsappHref(brief, `${brief.company} flagship consultation`);
+  const bgVideoHtml = media.backgroundVideoUrl
+    ? `<video class="sig-portal-bg-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="${escapeHtml(media.backgroundVideoUrl)}" type="video/mp4" /></video>`
+    : '';
+  const coverBackdropStyle = media.coverImageUri
+    ? `background-image:radial-gradient(circle at 50% 35%,rgba(12,10,16,0.52),rgba(8,8,12,0.86)),url('${escapeHtml(media.coverImageUri)}');background-size:cover;background-position:center;`
+    : '';
+
   const css = `
     .sig-portal-wrap {
       position: relative;
       z-index: 2;
-      min-height: 88vh;
-      padding: 72px 20px;
+      min-height: 90vh;
+      padding: 76px 20px;
       background: var(--corpos-bg, ${palette.bg});
       color: var(--corpos-text, ${palette.text});
       display: flex;
@@ -1980,16 +2726,28 @@ function buildPortalIrisOrbitStage(
     }
     .sig-portal-frame {
       position: relative;
-      max-width: 1120px;
+      max-width: 1140px;
       width: 100%;
       margin: 0 auto;
-      border-radius: 30px;
-      padding: 48px 34px;
-      background: radial-gradient(circle at 50% 35%, var(--corpos-glow, ${palette.glow}), var(--corpos-surface, ${palette.surface}) 68%);
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      clip-path: circle(var(--iris-r, 72%) at 50% 50%);
+      border-radius: 32px;
+      padding: 54px 34px;
+      background: radial-gradient(circle at 50% 35%, var(--corpos-glow, ${palette.glow}), #0D0B12 72%);
+      color: #FAF8F5;
+      border: 1px solid rgba(212, 168, 83, 0.34);
+      clip-path: circle(var(--iris-r, 76%) at 50% 50%);
       transition: clip-path 0.2s ease-out;
       overflow: hidden;
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.48);
+    }
+    .sig-portal-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
     }
     .sig-portal-canvas {
       position: absolute;
@@ -1998,30 +2756,35 @@ function buildPortalIrisOrbitStage(
       height: 100%;
       pointer-events: none;
       opacity: 0.72;
+      z-index: 1;
     }
-    .sig-portal-content { position: relative; z-index: 3; text-align: center; max-width: 780px; margin: 0 auto; }
-    @media (max-width: 768px) { .sig-portal-frame { padding: 32px 20px; } }
-    @media (prefers-reduced-motion: reduce) { .sig-portal-frame { clip-path: none !important; transition: none !important; } }
+    .sig-portal-content { position: relative; z-index: 3; text-align: center; max-width: 820px; margin: 0 auto; }
+    @media (max-width: 768px) { .sig-portal-frame { padding: 34px 20px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sig-portal-frame { clip-path: none !important; transition: none !important; }
+      .sig-portal-bg-video { display: none !important; }
+    }
   `;
 
   const html = `
     <div class="sig-portal-wrap" id="sig-portal-stage">
-      <div class="sig-portal-frame" id="sig-portal-frame" style="--iris-r: 78%;">
+      <div class="sig-portal-frame" id="sig-portal-frame" style="--iris-r: 78%;${coverBackdropStyle}">
+        ${bgVideoHtml}
         <canvas class="sig-portal-canvas" id="sig-portal-webgl" aria-hidden="true"></canvas>
         <div class="sig-portal-content">
-          <span style="font-size:12px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--corpos-accent);">Spatial Portal Orbit Stage</span>
-          <h2 class="sig-kinetic-heading" style="font-size:clamp(32px,5vw,56px);line-height:1.06;margin:12px 0 16px;">${escapeHtml(brief.company)}</h2>
-          <p style="color:var(--corpos-muted);font-size:16px;line-height:1.65;margin:0 auto 28px;max-width:600px;">Immersive ${escapeHtml(brief.niche)} excellence in ${escapeHtml(brief.city || 'India')} — scroll to expand the spatial iris portal and explore flagship offerings.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px;text-align:left;">
+          <span style="font-size:11.5px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${palette.coverAccent};">Spatial Portal Orbit Stage</span>
+          <h2 class="sig-kinetic-heading" style="font-size:clamp(34px,5.4vw,60px);line-height:1.04;margin:12px 0 16px;color:#FAF8F5;">${escapeHtml(brief.company)}</h2>
+          <p style="color:#E2DBD2;font-size:16px;line-height:1.68;margin:0 auto 28px;max-width:620px;">Immersive ${escapeHtml(brief.niche)} excellence in ${escapeHtml(brief.city || 'India')} — scroll to expand the luminous spatial iris portal and explore flagship offerings.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:30px;text-align:left;">
             ${services
               .slice(0, 4)
               .map(
                 (svc) =>
-                  `<div data-sig-tilt style="padding:16px;border-radius:16px;background:rgba(15,23,42,0.45);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);color:#F8FAFC;"><div style="font-weight:700;font-size:15px;">${escapeHtml(svc.title)}</div>${svc.price ? `<div style="color:var(--corpos-accent);font-weight:800;margin-top:6px;">${escapeHtml(svc.price)}</div>` : '<div style="opacity:0.75;font-size:12px;margin-top:6px;">Tailored Plan</div>'}</div>`,
+                  `<div data-sig-tilt style="padding:17px;border-radius:18px;background:rgba(12,14,22,0.62);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.16);color:#F8FAFC;"><div style="font-weight:700;font-size:15px;">${escapeHtml(svc.title)}</div>${svc.price ? `<div style="color:${palette.coverAccent};font-weight:800;margin-top:6px;">${escapeHtml(svc.price)}</div>` : '<div style="color:#CBD5E1;font-size:12px;margin-top:6px;">Tailored Experience</div>'}</div>`,
               )
               .join('')}
           </div>
-          <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:14px 28px;border-radius:999px;background:var(--corpos-accent);color:#FFFFFF;font-weight:800;text-decoration:none;">Reserve Flagship Slot →</a>
+          <a href="${escapeHtml(waHref)}"${waHref.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} style="display:inline-block;padding:14px 30px;border-radius:999px;background:${palette.coverAccent};color:#120A07;font-weight:800;text-decoration:none;">Reserve Flagship Slot →</a>
         </div>
       </div>
     </div>
@@ -2054,7 +2817,7 @@ function buildPortalIrisOrbitStage(
           var camera = new window.THREE.PerspectiveCamera(48, Math.max(300, w) / Math.max(300, h), 0.1, 100);
           camera.position.z = 4.6;
           var geo = new window.THREE.IcosahedronGeometry(1.55, 1);
-          var mat = new window.THREE.MeshBasicMaterial({ color: '${palette.accent}', wireframe: true, transparent: true, opacity: 0.36 });
+          var mat = new window.THREE.MeshBasicMaterial({ color: '${palette.coverAccent}', wireframe: true, transparent: true, opacity: 0.34 });
           var mesh = new window.THREE.Mesh(geo, mat);
           scene.add(mesh);
           var loop = function () {
@@ -2077,12 +2840,18 @@ export function buildSignatureEngineBundle(
   engineIdOrSpec: SignatureEngineId | SignatureEngineSpec,
   brief: SignatureEngineBrief,
   designDna?: Partial<DesignDnaStyle> | Record<string, any> | null,
+  extras?: {
+    variant?: NicheStyleVariant | null;
+    mediaPack?: Partial<AutoMediaPack> | null;
+  },
 ): SignatureEngineBundle {
   const requestedId =
     typeof engineIdOrSpec === 'string' ? engineIdOrSpec : engineIdOrSpec.id;
   const spec =
     SIGNATURE_ENGINES.find((e) => e.id === requestedId) || SIGNATURE_ENGINES[0];
-  const palette = resolvePaletteVars(designDna);
+  const variant = extras?.variant || brief.variant || null;
+  const palette = resolvePaletteVars(designDna, variant);
+  const media = resolveMediaAssets(brief, extras?.mediaPack);
   const services = buildNormalizedServices(brief);
 
   const fullBookMode =
@@ -2113,27 +2882,27 @@ export function buildSignatureEngineBundle(
 
   switch (spec.id) {
     case 'PAGE_FLIP_3D_BOOK': {
-      const book = buildPageFlip3DBook(brief, services, palette, fullBookMode);
+      const book = buildPageFlip3DBook(brief, services, palette, fullBookMode, media);
       headScripts = book.headScripts;
       standaloneFullBookHtml = book.standaloneFullBookHtml;
       core = { css: book.css, html: book.html, script: book.script };
       break;
     }
     case 'DIAGONAL_SPLIT_SCISSORS':
-      core = buildDiagonalSplitScissors(brief, services, palette);
+      core = buildDiagonalSplitScissors(brief, services, palette, media);
       break;
     case 'STICKY_CURTAIN_ISOMETRIC_25D':
-      core = buildStickyCurtainIsometric25D(brief, services, palette);
+      core = buildStickyCurtainIsometric25D(brief, services, palette, media);
       break;
     case 'HORIZONTAL_CINEMA_REEL':
-      core = buildHorizontalCinemaReel(brief, services, palette);
+      core = buildHorizontalCinemaReel(brief, services, palette, media);
       break;
     case 'SPLIT_PARTS_MAGNETIC_ASSEMBLY':
-      core = buildSplitPartsMagneticAssembly(brief, services, palette);
+      core = buildSplitPartsMagneticAssembly(brief, services, palette, media);
       break;
     case 'PORTAL_IRIS_ORBIT_STAGE':
     default:
-      core = buildPortalIrisOrbitStage(brief, services, palette);
+      core = buildPortalIrisOrbitStage(brief, services, palette, media);
       break;
   }
 
@@ -2203,7 +2972,6 @@ function replaceAllSignatureMountDivs(
     }
 
     if (endIdx < 0) {
-      // Fallback non-nested regex if div wasn't cleanly balanced
       endIdx = afterOpen;
     }
 
@@ -2221,7 +2989,7 @@ function replaceAllSignatureMountDivs(
  *    100vh Standalone Full-Book Experience with ZERO landing-page `<header>`/`<footer>` clutter.
  *  - Injects `headScripts` (StPageFlip / model-viewer / Lenis) + `css` + `microDelightsCss` before `</head>`.
  *  - Replaces ANY `<div ... id="corpos-signature-mount" ...>...</div>` (even with classes/inner content).
- *  - Deduplicates any pre-existing `data-signature-engine` stages so duplicates never occur.
+ *  - Deduplicates any pre-existing `data-signature-engine` stages AND duplicate external `<script src="...">` tags.
  *  - Injects `script` + `microDelightsScript` cleanly before `</body>`.
  */
 export function injectSignatureEngineIntoHtml(
@@ -2288,5 +3056,5 @@ export function injectSignatureEngineIntoHtml(
     html = `${html}${scriptBlock}`;
   }
 
-  return html;
+  return deduplicateExternalScripts(html);
 }
