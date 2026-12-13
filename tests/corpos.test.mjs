@@ -21885,8 +21885,53 @@ test('192. Part 24B: Local Server POST /api/ved/call/end (Bearer Auth, Decision 
   }
 });
 
+test('193. Part 25 — Flagship 3D Architectural Redesign of public/agency.html passes Zoya 100/100, Part 19 strict mobile contract, and Part 23 Craft Skills 100/100', () => {
+  const agencyPath = path.resolve('public/agency.html');
+  assert.equal(fs.existsSync(agencyPath), true, 'public/agency.html must exist');
+  const html = fs.readFileSync(agencyPath, 'utf8');
 
+  // 1. Visual Direction: Deep Obsidian Titanium + Warm Champagne Brass + Alabaster Ivory + 1px hairlines
+  assert.match(html, /#08080A/i, 'Obsidian Titanium surface token must be present');
+  assert.match(html, /#D4B47C/i, 'Warm Champagne Brass accent token must be present');
+  assert.match(html, /#F5F1E8/i, 'Alabaster Ivory ink token must be present');
+  assert.match(html, /rgba\(\s*245\s*,\s*241\s*,\s*232\s*,\s*0\.10\s*\)/, '1px architectural hairline token must be present');
 
+  // Zero bubbly pill clutter or purple/pink AI-slop gradients
+  assert.doesNotMatch(html, /border-radius\s*:\s*999px/i, 'Zero bubbly 999px pill clutter allowed');
+  assert.doesNotMatch(html, /rounded-full/i, 'Zero rounded-full pill classes allowed');
 
+  // 2. Interactive 3D Hero Stage + Lightweight 60fps Canvas Mesh + Low-Memory Auto-Lite & Reduced-Motion Guard
+  assert.match(html, /id="hero-mesh-canvas"/, 'Interactive 3D hero canvas mesh must exist');
+  assert.match(html, /requestAnimationFrame/, '60fps requestAnimationFrame loop must drive the hero mesh/motion');
+  assert.match(html, /perspective\s*:/i, '3D CSS perspective stage must be configured');
+  assert.match(html, /preserve-3d/i, 'True 3D transform-style: preserve-3d must be present on the architectural monolith');
+  assert.match(html, /navigator\.deviceMemory/, 'Low-Memory Mobile Auto-Lite guard must check navigator.deviceMemory');
+  assert.match(html, /prefers-reduced-motion/, 'prefers-reduced-motion guard must be present');
 
+  // 3. 3D Perspective Tilt + Specular Sheen on all 6 Demo Cards & 13 Service Cards (19 total)
+  const tiltCards = html.match(/data-tilt\b/g) || [];
+  assert.ok(tiltCards.length >= 19, `Expected >= 19 data-tilt cards (6 demos + 13 services), got ${tiltCards.length}`);
+  assert.match(html, /rotateX\(/, '3D perspective tilt must animate rotateX');
+  assert.match(html, /rotateY\(/, '3D perspective tilt must animate rotateY');
+
+  // 4. Safe Callback Form with optional Web3Forms hook + inline toast + zero personal phones/secrets
+  assert.match(html, /id="agency-inquiry-form"/, 'Safe Callback inquiry form must exist');
+  assert.match(html, /data-web3forms-key=/, 'Optional Web3Forms endpoint hook must exist without hardcoded secrets');
+  assert.match(html, /id="inline-toast"/, 'Inline confirmation toast must replace browser alert/confirm');
+  assert.doesNotMatch(html, /\b(?:alert|confirm)\s*\(/, 'Zero native alert() or confirm() allowed');
+  assert.doesNotMatch(html, /\btel:/i, 'Zero tel: personal phone links allowed');
+  assert.doesNotMatch(html, /wa\.me\//i, 'Zero wa.me/ personal WhatsApp links allowed');
+
+  // 5. All 3 Automated Quality Gates must pass at 100/100 with zero hard fails
+  const zoya = runExecutableHtmlQa(html, { mode: 'final' });
+  assert.equal(zoya.passed, true, `Zoya QA must pass: ${JSON.stringify(zoya.hardFails)}`);
+  assert.equal(zoya.score, 100, `Zoya QA score must be 100/100, got ${zoya.score} (${JSON.stringify(zoya.warnings)})`);
+
+  const contract = auditWebsiteQualityContract(html, { strictMobileHeader: true });
+  assert.equal(contract.passed, true, `Part 19 Website Quality Contract must pass: ${JSON.stringify(contract.hardFails)}`);
+
+  const craft = auditCraftDesignSkills(html);
+  assert.equal(craft.passed, true, `Part 23 Craft Design Skills must pass: ${JSON.stringify(craft.hardFails)}`);
+  assert.equal(craft.score, 100, `Part 23 Craft Design Skills score must be 100/100, got ${craft.score} (${JSON.stringify(craft.warnings)})`);
+});
 
