@@ -987,3 +987,130 @@ export async function prepareOutreachForLeadOrDeal(
     error: plan.error,
   };
 }
+
+// ============================================================================
+// CorpOS Master Upgrade — 2-Step Outreach Funnel: Step 1 (Meera Cold Outreach)
+// ============================================================================
+
+export interface Step1ColdOutreachInput {
+  clientName: string;
+  contactName?: string | null;
+  niche: string;
+  verifiedIssue?: string | null;
+  previewUrl?: string | null;
+  pageSpeedScore?: number | null;
+  lcpSeconds?: number | null;
+  senderName?: string;
+  env?: Record<string, string | undefined>;
+}
+
+export interface Step1ColdOutreachAudit {
+  passed: boolean;
+  questionCount: number;
+  hasLivePreviewOrShowcaseLink: boolean;
+  hasDataBackedHook: boolean;
+  avoidsUpfrontAssetAsk: boolean;
+  violations: string[];
+}
+
+export interface Step1ColdOutreachDraft {
+  step: 1;
+  subject: string;
+  body: string;
+  liveLink: string;
+  audit: Step1ColdOutreachAudit;
+}
+
+/**
+ * Deterministic Step 1 Cold Outreach validator:
+ *  - <= 1 low-friction yes/no CTA question
+ *  - Includes a live preview or `CORPOS_AGENCY_PUBLIC_URL` showcase link
+ *  - Leads with a data-backed UX/PageSpeed hook
+ *  - NEVER asks for logos, menus, or photos upfront in cold contact
+ */
+export function auditStep1ColdOutreach(body: string): Step1ColdOutreachAudit {
+  const text = String(body || '');
+  const proseWithoutUrls = text.replace(/https?:\/\/\S+/gi, '');
+  const questionCount = (proseWithoutUrls.match(/\?/g) || []).length;
+  const hasLivePreviewOrShowcaseLink = /https?:\/\/\S+/i.test(text);
+  const hasDataBackedHook =
+    /PageSpeed|LCP|mobile\s+(?:speed|load|presence)|high-converting\s+UX/i.test(text);
+  const avoidsUpfrontAssetAsk =
+    !/(?:send|share|attach|email|provide)\s+(?:us\s+)?(?:your\s+)?(?:logo|menu|photos|images|pictures)/i.test(
+      text,
+    );
+
+  const violations: string[] = [];
+  if (questionCount > 1 || questionCount === 0) {
+    violations.push(`Step 1 cold outreach must ask exactly 1 low-friction yes/no question (found ${questionCount}).`);
+  }
+  if (!hasLivePreviewOrShowcaseLink) {
+    violations.push('Step 1 cold outreach must include a live preview or showcase URL.');
+  }
+  if (!hasDataBackedHook) {
+    violations.push('Step 1 cold outreach must include a data-backed UX/PageSpeed hook.');
+  }
+  if (!avoidsUpfrontAssetAsk) {
+    violations.push('Step 1 cold outreach must NEVER ask for logos, menus, or photos upfront.');
+  }
+
+  return {
+    passed: violations.length === 0,
+    questionCount,
+    hasLivePreviewOrShowcaseLink,
+    hasDataBackedHook,
+    avoidsUpfrontAssetAsk,
+    violations,
+  };
+}
+
+/**
+ * Builds a concise, human-tone Step 1 Cold Outreach email (Meera standard):
+ * 1 verified issue + 1 live preview / `CORPOS_AGENCY_PUBLIC_URL` + data-backed hook +
+ * 1 low-friction yes/no CTA. Zero multi-question interrogation and zero upfront asset asks.
+ */
+export function buildStep1ColdOutreachEmail(
+  input: Step1ColdOutreachInput,
+): Step1ColdOutreachDraft {
+  const client = String(input.clientName || 'your business').trim();
+  const contact = String(input.contactName || 'there').trim().split(/\s+/)[0] || 'there';
+  const niche = String(input.niche || 'local business').trim();
+  const sender = String(input.senderName || 'Meera').trim();
+  const showcaseUrl = buildTargetedAgencyShowcaseUrl(niche, input.env);
+  const liveLink = String(input.previewUrl || '').trim() || showcaseUrl;
+
+  const speedSnippet =
+    typeof input.pageSpeedScore === 'number' && Number.isFinite(input.pageSpeedScore)
+      ? `Mobile PageSpeed scored ${Math.round(input.pageSpeedScore)}/100${
+          typeof input.lcpSeconds === 'number' && Number.isFinite(input.lcpSeconds)
+            ? ` (${input.lcpSeconds.toFixed(1)}s LCP)`
+            : ''
+        }.`
+      : 'Mobile visitors currently hit extra steps before reaching your team.';
+
+  const issueLine =
+    String(input.verifiedIssue || '').trim() ||
+    `I checked ${client}'s mobile presence in ${niche}: ${speedSnippet}`;
+
+  const subject = `Quick mobile preview idea for ${client}`;
+  const body = [
+    `Hi ${contact},`,
+    '',
+    issueLine,
+    `We combine proven high-converting UX patterns with live PageSpeed proof so local customers convert on 4G mobile — inspect a working ${niche} preview here: ${liveLink}.`,
+    '',
+    `Reply YES if you would like to see a private preview built for ${client} in 7 days?`,
+    '',
+    `Warm regards,`,
+    sender,
+  ].join('\n');
+
+  return {
+    step: 1,
+    subject,
+    body,
+    liveLink,
+    audit: auditStep1ColdOutreach(body),
+  };
+}
+

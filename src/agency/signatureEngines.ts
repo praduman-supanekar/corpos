@@ -3001,3 +3001,1289 @@ export function injectSignatureEngineIntoHtml(
 
   return deduplicateExternalScripts(html);
 }
+
+// ============================================================================
+// CorpOS Part 32 — ₹0 WebGL GLSL Shader Presets, Micro-Components & ScrollFrameScrubber
+// ============================================================================
+
+export type WebglShaderPresetId =
+  | 'aurora'
+  | 'liquid_metal'
+  | 'warm_grain_orbs'
+  | 'caustics'
+  | 'silk_mesh'
+  | 'obsidian_grid';
+
+export interface WebglShaderPresetSpec {
+  readonly id: WebglShaderPresetId;
+  readonly label: string;
+  readonly description: string;
+  readonly vertexShader: string;
+  readonly fragmentShader: string;
+  readonly fallbackCss: string;
+}
+
+export interface MicroComponentBundle {
+  readonly componentId: string;
+  readonly css: string;
+  readonly html: string;
+  readonly script: string;
+}
+
+const FULLSCREEN_VERTEX_SHADER = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`.trim();
+
+export const WEBGL_SHADER_PRESETS: Readonly<Record<WebglShaderPresetId, WebglShaderPresetSpec>> =
+  Object.freeze({
+    aurora: Object.freeze({
+      id: 'aurora',
+      label: 'Architectural Aurora',
+      description: 'Slow obsidian-and-champagne atmospheric light ribbons for luxury hero stages.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+void main() {
+  vec2 uv = v_uv;
+  float wave1 = sin(uv.x * 3.2 + u_time * 0.25) * 0.14;
+  float wave2 = cos(uv.x * 5.0 - u_time * 0.18 + uv.y * 2.0) * 0.10;
+  float band = smoothstep(0.45, 0.0, abs(uv.y - (0.58 + wave1 + wave2)));
+  vec3 base = vec3(0.031, 0.031, 0.039);
+  vec3 brass = vec3(0.831, 0.706, 0.486) * band * 0.28;
+  vec3 slate = vec3(0.220, 0.360, 0.410) * smoothstep(0.65, 0.0, abs(uv.y - 0.32 - wave2)) * 0.18;
+  gl_FragColor = vec4(base + brass + slate, 1.0);
+}`.trim(),
+      fallbackCss:
+        'radial-gradient(ellipse 80% 55% at 18% 12%, rgba(212, 180, 124, 0.18), transparent 62%), radial-gradient(ellipse 70% 50% at 82% 76%, rgba(56, 92, 105, 0.18), transparent 60%), #08080A',
+    }),
+    liquid_metal: Object.freeze({
+      id: 'liquid_metal',
+      label: 'Liquid Titanium Metal',
+      description: 'Brushed liquid-titanium specular waves for high-craft architectural canvases.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+void main() {
+  vec2 p = v_uv * 2.0 - 1.0;
+  float r = length(p);
+  float sheen = 0.5 + 0.5 * sin(p.x * 4.0 + sin(p.y * 3.0 + u_time * 0.35) + r * 2.4);
+  vec3 dark = vec3(0.031, 0.031, 0.039);
+  vec3 titanium = vec3(0.22, 0.21, 0.20) * pow(sheen, 3.0) * 0.45;
+  vec3 rim = vec3(0.831, 0.706, 0.486) * pow(sheen, 7.0) * 0.24;
+  gl_FragColor = vec4(dark + titanium + rim, 1.0);
+}`.trim(),
+      fallbackCss:
+        'radial-gradient(circle at 26% 24%, rgba(245, 241, 232, 0.10), transparent 52%), linear-gradient(142deg, #08080A 0%, #15161C 48%, #0B0B0E 100%)',
+    }),
+    warm_grain_orbs: Object.freeze({
+      id: 'warm_grain_orbs',
+      label: 'Warm Champagne Orbs',
+      description: 'Warm champagne-brass tonal spheres with fine analog editorial film grain.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+  vec2 c1 = vec2(0.76 + sin(u_time * 0.17) * 0.05, 0.26 + cos(u_time * 0.14) * 0.04);
+  vec2 c2 = vec2(0.22 + cos(u_time * 0.13) * 0.05, 0.74 + sin(u_time * 0.15) * 0.05);
+  float orb1 = smoothstep(0.55, 0.0, distance(v_uv, c1));
+  float orb2 = smoothstep(0.58, 0.0, distance(v_uv, c2));
+  float grain = (hash(v_uv * u_res + fract(u_time)) - 0.5) * 0.035;
+  vec3 col = vec3(0.031, 0.031, 0.039)
+    + vec3(0.831, 0.706, 0.486) * orb1 * 0.22
+    + vec3(0.58, 0.44, 0.28) * orb2 * 0.16
+    + grain;
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+}`.trim(),
+      fallbackCss:
+        'radial-gradient(circle at 76% 26%, rgba(212, 180, 124, 0.20), transparent 48%), radial-gradient(circle at 22% 74%, rgba(154, 118, 72, 0.14), transparent 52%), #08080A',
+    }),
+    caustics: Object.freeze({
+      id: 'caustics',
+      label: 'Refractive Caustics',
+      description: 'Subtle refractive light interference ideal for hospitality, wellness, and clinics.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+void main() {
+  vec2 p = v_uv * 5.0;
+  float v = sin(p.x + sin(p.y + u_time * 0.3)) + cos(p.y * 1.15 - cos(p.x - u_time * 0.22));
+  float caustic = smoothstep(1.35, 1.98, abs(v));
+  vec3 base = vec3(0.031, 0.035, 0.043);
+  vec3 light = vec3(0.78, 0.84, 0.85) * caustic * 0.14 + vec3(0.831, 0.706, 0.486) * caustic * 0.12;
+  gl_FragColor = vec4(base + light, 1.0);
+}`.trim(),
+      fallbackCss:
+        'radial-gradient(ellipse 65% 45% at 62% 24%, rgba(190, 208, 212, 0.13), transparent 58%), radial-gradient(ellipse 55% 40% at 28% 72%, rgba(212, 180, 124, 0.12), transparent 55%), #08080A',
+    }),
+    silk_mesh: Object.freeze({
+      id: 'silk_mesh',
+      label: 'Silk Contour Mesh',
+      description: 'Draped low-contrast silk folds tuned for editorial sections and pricing bands.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+void main() {
+  float fold = sin(v_uv.x * 4.5 + v_uv.y * 2.2 + u_time * 0.22) * 0.5 + 0.5;
+  float fold2 = cos(v_uv.y * 3.8 - v_uv.x * 1.9 - u_time * 0.16) * 0.5 + 0.5;
+  float silk = smoothstep(0.25, 0.95, fold * fold2);
+  vec3 base = vec3(0.031, 0.031, 0.039);
+  vec3 warm = vec3(0.14, 0.125, 0.11) * silk + vec3(0.831, 0.706, 0.486) * pow(silk, 4.0) * 0.18;
+  gl_FragColor = vec4(base + warm, 1.0);
+}`.trim(),
+      fallbackCss:
+        'linear-gradient(128deg, #08080A 0%, #13131A 45%, #191611 72%, #08080A 100%)',
+    }),
+    obsidian_grid: Object.freeze({
+      id: 'obsidian_grid',
+      label: 'Obsidian Architectural Grid',
+      description: 'Fine blueprint coordinate grid with warm brass focal falloff.',
+      vertexShader: FULLSCREEN_VERTEX_SHADER,
+      fragmentShader: `
+precision mediump float;
+uniform float u_time;
+uniform vec2 u_res;
+varying vec2 v_uv;
+void main() {
+  vec2 grid = abs(fract(v_uv * 16.0 - 0.5) - 0.5) / 0.035;
+  float line = 1.0 - min(min(grid.x, grid.y), 1.0);
+  float pulse = 0.65 + 0.35 * sin(u_time * 0.4 + v_uv.x * 3.0);
+  float center = smoothstep(0.85, 0.15, distance(v_uv, vec2(0.5, 0.45)));
+  vec3 base = vec3(0.031, 0.031, 0.039);
+  vec3 gridCol = vec3(0.96, 0.945, 0.91) * line * 0.045 * center
+    + vec3(0.831, 0.706, 0.486) * line * 0.06 * pulse * center;
+  gl_FragColor = vec4(base + gridCol, 1.0);
+}`.trim(),
+      fallbackCss:
+        'linear-gradient(rgba(245, 241, 232, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(245, 241, 232, 0.04) 1px, transparent 1px), #08080A',
+    }),
+  });
+
+export function buildWebglShaderBackdrop(
+  presetId: WebglShaderPresetId = 'warm_grain_orbs',
+  options?: { containerId?: string; ariaLabel?: string },
+): {
+  presetId: WebglShaderPresetId;
+  preset: WebglShaderPresetSpec;
+  css: string;
+  html: string;
+  script: string;
+  fallbackCss: string;
+} {
+  const preset = WEBGL_SHADER_PRESETS[presetId] ?? WEBGL_SHADER_PRESETS.warm_grain_orbs;
+  const cid = escapeHtml(options?.containerId || `corpos-shader-${preset.id}`);
+  const label = escapeHtml(options?.ariaLabel || preset.label);
+
+  const css = `
+.corpos-shader-stage {
+  position: relative;
+  overflow: hidden;
+  background: ${preset.fallbackCss};
+  background-size: ${preset.id === 'obsidian_grid' ? '36px 36px, 36px 36px, auto' : 'cover'};
+}
+.corpos-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0.95;
+}
+@media (prefers-reduced-motion: reduce) {
+  .corpos-shader-canvas { display: none !important; }
+}`.trim();
+
+  const html = `<div id="${cid}" class="corpos-shader-stage" data-webgl-preset="${preset.id}" aria-label="${label}">
+  <canvas class="corpos-shader-canvas" data-webgl-canvas="${preset.id}" aria-hidden="true"></canvas>
+</div>`;
+
+  const script = `(function(){
+  var root = document.getElementById(${JSON.stringify(cid)});
+  if (!root) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) { root.setAttribute('data-shader-mode', 'css-reduced-motion'); return; }
+  var canvas = root.querySelector('canvas[data-webgl-canvas]');
+  if (!canvas) return;
+  var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) { root.setAttribute('data-shader-mode', 'css-fallback'); canvas.style.display = 'none'; return; }
+  function compile(type, src){
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  var vs = compile(gl.VERTEX_SHADER, ${JSON.stringify(preset.vertexShader)});
+  var fs = compile(gl.FRAGMENT_SHADER, ${JSON.stringify(preset.fragmentShader)});
+  if (!vs || !fs) { root.setAttribute('data-shader-mode', 'css-fallback'); canvas.style.display = 'none'; return; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { root.setAttribute('data-shader-mode', 'css-fallback'); canvas.style.display = 'none'; return; }
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, 'a_pos');
+  var uTime = gl.getUniformLocation(prog, 'u_time');
+  var uRes = gl.getUniformLocation(prog, 'u_res');
+  var start = performance.now();
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.floor((root.clientWidth || 640) * dpr));
+    var h = Math.max(1, Math.floor((root.clientHeight || 360) * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  root.setAttribute('data-shader-mode', 'webgl-active');
+  function frame(now){
+    if (!document.hidden) {
+      gl.useProgram(prog);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(uTime, (now - start) * 0.001);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+})();`;
+
+  return {
+    presetId: preset.id,
+    preset,
+    css,
+    html,
+    script,
+    fallbackCss: preset.fallbackCss,
+  };
+}
+
+/**
+ * Micro-Component 1: Tactile Slide-to-Confirm CTA (WhatsApp / Booking Confirmation).
+ * Zero external dependencies, pointer + touch + keyboard accessible, Minimal Ivory Dark.
+ */
+export function SlideToConfirmCTA(options?: {
+  id?: string;
+  label?: string;
+  confirmedLabel?: string;
+  actionHref?: string;
+}): MicroComponentBundle {
+  const id = escapeHtml(options?.id || 'corpos-slide-cta');
+  const label = escapeHtml(options?.label || 'Slide to Confirm Booking');
+  const confirmedLabel = escapeHtml(options?.confirmedLabel || 'Confirmed — Ready');
+  const href = escapeHtml(options?.actionHref || '#inquiry');
+
+  const css = `
+.corpos-slide-cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 1px solid rgba(212, 180, 124, 0.36);
+  border-radius: 2px;
+  background: #111116;
+  color: #F5F1E8;
+  user-select: none;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+.corpos-slide-cta__fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(212, 180, 124, 0.16);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.corpos-slide-cta__thumb {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 2px;
+  background: #D4B47C;
+  color: #08080A;
+  font-weight: 700;
+  cursor: grab;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.corpos-slide-cta__thumb:active { transform: scale(0.97); cursor: grabbing; }
+.corpos-slide-cta__label {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .corpos-slide-cta__fill, .corpos-slide-cta__thumb { transition-duration: 0.01ms !important; }
+}`.trim();
+
+  const html = `<div id="${id}" class="corpos-slide-cta" data-micro-component="SlideToConfirmCTA" data-confirmed="false" data-action-href="${href}" role="group" aria-label="${label}">
+  <div class="corpos-slide-cta__fill" aria-hidden="true"></div>
+  <button type="button" class="corpos-slide-cta__thumb" aria-label="${label} (press Enter or drag right)">&rarr;</button>
+  <span class="corpos-slide-cta__label" data-default-label="${label}" data-confirmed-label="${confirmedLabel}">${label}</span>
+</div>`;
+
+  const script = `(function(){
+  var root = document.getElementById(${JSON.stringify(id)});
+  if (!root) return;
+  var thumb = root.querySelector('.corpos-slide-cta__thumb');
+  var fill = root.querySelector('.corpos-slide-cta__fill');
+  var labelEl = root.querySelector('.corpos-slide-cta__label');
+  if (!thumb || !fill || !labelEl) return;
+  var dragging = false, startX = 0, progress = 0;
+  function complete(){
+    root.setAttribute('data-confirmed', 'true');
+    fill.style.transform = 'scaleX(1)';
+    thumb.style.transform = 'translateX(0px)';
+    labelEl.textContent = labelEl.getAttribute('data-confirmed-label') || 'Confirmed';
+    root.dispatchEvent(new CustomEvent('corpos:slide-confirmed', { detail: { href: root.getAttribute('data-action-href') } }));
+  }
+  thumb.addEventListener('pointerdown', function(ev){
+    if (root.getAttribute('data-confirmed') === 'true') return;
+    dragging = true; startX = ev.clientX;
+    if (thumb.setPointerCapture) thumb.setPointerCapture(ev.pointerId);
+  });
+  thumb.addEventListener('pointermove', function(ev){
+    if (!dragging) return;
+    var maxDist = Math.max(1, root.clientWidth - thumb.offsetWidth - 8);
+    var dx = Math.max(0, Math.min(maxDist, ev.clientX - startX));
+    progress = dx / maxDist;
+    thumb.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
+    fill.style.transform = 'scaleX(' + progress.toFixed(3) + ')';
+  });
+  function release(){
+    if (!dragging) return;
+    dragging = false;
+    if (progress >= 0.78) { complete(); }
+    else { thumb.style.transform = 'translateX(0px)'; fill.style.transform = 'scaleX(0)'; progress = 0; }
+  }
+  thumb.addEventListener('pointerup', release);
+  thumb.addEventListener('pointercancel', release);
+  thumb.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); complete(); }
+  });
+})();`;
+
+  return { componentId: 'SlideToConfirmCTA', css, html, script };
+}
+
+/**
+ * Micro-Component 2: Split-Flap Counter (animated stats / ₹ price flip counter).
+ * Uses `font-variant-numeric: tabular-nums` and respects `prefers-reduced-motion`.
+ */
+export function SplitFlapCounter(options?: {
+  id?: string;
+  label?: string;
+  prefix?: string;
+  targetValue?: number;
+  suffix?: string;
+}): MicroComponentBundle {
+  const id = escapeHtml(options?.id || 'corpos-split-flap');
+  const label = escapeHtml(options?.label || 'Monthly Inquiries Recovered');
+  const prefix = escapeHtml(options?.prefix ?? '₹');
+  const target = Math.max(0, Math.round(Number(options?.targetValue ?? 48500)));
+  const suffix = escapeHtml(options?.suffix ?? '');
+  const formattedTarget = target.toLocaleString('en-IN');
+
+  const css = `
+.corpos-split-flap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 1px solid rgba(245, 241, 232, 0.12);
+  border-radius: 2px;
+  background: #111116;
+  color: #F5F1E8;
+}
+.corpos-split-flap__label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 241, 232, 0.68);
+}
+.corpos-split-flap__digits {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 600;
+  color: #D4B47C;
+}
+.corpos-split-flap__cell {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid rgba(212, 180, 124, 0.24);
+  background: #08080A;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .corpos-split-flap__cell { transition-duration: 0.01ms !important; }
+}`.trim();
+
+  const html = `<div id="${id}" class="corpos-split-flap" data-micro-component="SplitFlapCounter" data-target="${target}" data-prefix="${prefix}" data-suffix="${suffix}">
+  <span class="corpos-split-flap__label">${label}</span>
+  <div class="corpos-split-flap__digits" aria-live="polite">
+    <span class="corpos-split-flap__cell" data-flap-value>${prefix}${formattedTarget}${suffix}</span>
+  </div>
+</div>`;
+
+  const script = `(function(){
+  var el = document.getElementById(${JSON.stringify(id)});
+  if (!el) return;
+  var out = el.querySelector('[data-flap-value]');
+  if (!out) return;
+  var target = Number(el.getAttribute('data-target') || 0);
+  var prefix = el.getAttribute('data-prefix') || '';
+  var suffix = el.getAttribute('data-suffix') || '';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || typeof window.requestAnimationFrame !== 'function') {
+    out.textContent = prefix + target.toLocaleString('en-IN') + suffix;
+    return;
+  }
+  var start = performance.now();
+  var duration = 420;
+  function tick(now){
+    var p = Math.min(1, (now - start) / duration);
+    var eased = 1 - Math.pow(1 - p, 3);
+    var val = Math.round(target * eased);
+    out.textContent = prefix + val.toLocaleString('en-IN') + suffix;
+    if (p < 1) window.requestAnimationFrame(tick);
+  }
+  window.requestAnimationFrame(tick);
+})();`;
+
+  return { componentId: 'SplitFlapCounter', css, html, script };
+}
+
+/**
+ * Micro-Component 3: Asymmetric Luxury Service Bento Grid.
+ * Zero fake AI photography — typographic editorial cards with tabular ₹ pricing.
+ */
+export function ServiceBentoGrid(options?: {
+  id?: string;
+  items?: Array<{
+    code?: string;
+    title: string;
+    description: string;
+    priceInr?: string;
+    featured?: boolean;
+  }>;
+}): MicroComponentBundle {
+  const id = escapeHtml(options?.id || 'corpos-service-bento');
+  const items =
+    options?.items && options.items.length > 0
+      ? options.items
+      : [
+          {
+            code: '01',
+            title: 'Architectural Flagship Site',
+            description: 'Mobile-first editorial presence built around your real photography and instant WhatsApp conversion.',
+            priceInr: '₹499 setup',
+            featured: true,
+          },
+          {
+            code: '02',
+            title: 'Tamper-Proof QR Micro-App',
+            description: 'Signed table menus, reception passes, or catalog carts engineered for zero-friction phone use.',
+            priceInr: '₹599 – ₹799',
+          },
+          {
+            code: '03',
+            title: 'Local Speed & SEO Hardening',
+            description: 'Sub-2s mobile load times, schema markup, and Google Maps visibility without agency retainers.',
+            priceInr: '₹299 one-time',
+          },
+        ];
+
+  const css = `
+.corpos-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.corpos-bento-card {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid rgba(245, 241, 232, 0.10);
+  border-radius: 2px;
+  background: #111116;
+  color: #F5F1E8;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), border-color 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.corpos-bento-card--featured {
+  grid-column: span 7;
+  border-color: rgba(212, 180, 124, 0.34);
+  background: linear-gradient(155deg, #161512 0%, #111116 68%);
+}
+.corpos-bento-card:hover { transform: translateY(-2px); border-color: rgba(212, 180, 124, 0.45); }
+.corpos-bento-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #D4B47C;
+  font-variant-numeric: tabular-nums;
+}
+.corpos-bento-card h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); letter-spacing: -0.02em; }
+.corpos-bento-card p { margin: 0; font-size: 15px; line-height: 1.6; max-width: 60ch; color: rgba(245, 241, 232, 0.74); }
+@media (max-width: 768px) {
+  .corpos-bento-card, .corpos-bento-card--featured { grid-column: span 12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corpos-bento-card { transition-duration: 0.01ms !important; }
+  .corpos-bento-card:hover { transform: none !important; }
+}`.trim();
+
+  const cardsHtml = items
+    .map((item, idx) => {
+      const code = escapeHtml(item.code || String(idx + 1).padStart(2, '0'));
+      const featuredClass = item.featured || idx === 0 ? ' corpos-bento-card--featured' : '';
+      return `<article class="corpos-bento-card${featuredClass}" data-media-source="typographic_card_or_client_slot">
+    <div class="corpos-bento-card__top"><span>${code}</span>${item.priceInr ? `<span>${escapeHtml(item.priceInr)}</span>` : ''}</div>
+    <h3>${escapeHtml(item.title)}</h3>
+    <p>${escapeHtml(item.description)}</p>
+  </article>`;
+    })
+    .join('\n  ');
+
+  const html = `<div id="${id}" class="corpos-bento-grid" data-micro-component="ServiceBentoGrid">
+  ${cardsHtml}
+</div>`;
+
+  return { componentId: 'ServiceBentoGrid', css, html, script: '' };
+}
+
+/**
+ * Micro-Component 4: Clean 3-Tier Comparison Cards.
+ * Restrained 1px hairline luxury ledger with `tabular-nums` INR pricing.
+ */
+export function TierPricingCards(options?: {
+  id?: string;
+  tiers?: Array<{
+    name: string;
+    priceInr: string;
+    cadence: string;
+    summary: string;
+    highlights: string[];
+    recommended?: boolean;
+    ctaLabel?: string;
+    ctaHref?: string;
+  }>;
+}): MicroComponentBundle {
+  const id = escapeHtml(options?.id || 'corpos-tier-pricing');
+  const tiers =
+    options?.tiers && options.tiers.length === 3
+      ? options.tiers
+      : [
+          {
+            name: 'Launch',
+            priceInr: '₹499',
+            cadence: '+ ₹299/mo Managed Live',
+            summary: 'Single-page architectural site + Counter QR Standee.',
+            highlights: ['Live preview before payment', 'HTTPS + Security Shield', 'Zero fake AI stock photos'],
+            ctaLabel: 'Select Launch',
+            ctaHref: '#inquiry',
+          },
+          {
+            name: 'Signature QR',
+            priceInr: '₹799',
+            cadence: '+ ₹299/mo Managed Live',
+            summary: 'Custom website + tamper-proof QR menu, booking, or catalog.',
+            highlights: ['All Launch features included', 'Interactive WhatsApp conversion cart', '7-day guided rollout'],
+            recommended: true,
+            ctaLabel: 'Select Signature QR',
+            ctaHref: '#inquiry',
+          },
+          {
+            name: 'Code Handoff',
+            priceInr: '₹1,499',
+            cadence: 'one-time (₹0/mo)',
+            summary: 'Full standalone HTML/CSS/JS bundle for self-hosting.',
+            highlights: ['Complete source ownership', 'Zero recurring platform fees', 'Ready for Cloudflare Pages / Netlify'],
+            ctaLabel: 'Select Handoff',
+            ctaHref: '#inquiry',
+          },
+        ];
+
+  const css = `
+.corpos-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.corpos-tier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid rgba(245, 241, 232, 0.12);
+  border-radius: 2px;
+  background: #111116;
+  color: #F5F1E8;
+}
+.corpos-tier-card--recommended {
+  border-color: rgba(212, 180, 124, 0.50);
+  background: #151411;
+}
+.corpos-tier-card__kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #D4B47C;
+}
+.corpos-tier-card__price {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.corpos-tier-card__cadence {
+  font-size: 13px;
+  color: rgba(245, 241, 232, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+.corpos-tier-card ul {
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(245, 241, 232, 0.10);
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(245, 241, 232, 0.82);
+}
+.corpos-tier-card__cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 2px;
+  border: 1px solid rgba(212, 180, 124, 0.45);
+  background: transparent;
+  color: #F5F1E8;
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.corpos-tier-card--recommended .corpos-tier-card__cta {
+  background: #D4B47C;
+  color: #08080A;
+  font-weight: 600;
+}
+.corpos-tier-card__cta:active { transform: scale(0.97); }
+@media (max-width: 900px) { .corpos-tier-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .corpos-tier-card__cta { transition-duration: 0.01ms !important; }
+  .corpos-tier-card__cta:active { transform: none !important; }
+}`.trim();
+
+  const cardsHtml = tiers
+    .map((tier) => {
+      const recClass = tier.recommended ? ' corpos-tier-card--recommended' : '';
+      const highlightsHtml = tier.highlights
+        .map((h) => `<li>&mdash; ${escapeHtml(h)}</li>`)
+        .join('');
+      return `<article class="corpos-tier-card${recClass}">
+    <div class="corpos-tier-card__kicker">${escapeHtml(tier.name)}${tier.recommended ? ' &middot; Recommended' : ''}</div>
+    <div>
+      <div class="corpos-tier-card__price">${escapeHtml(tier.priceInr)}</div>
+      <div class="corpos-tier-card__cadence">${escapeHtml(tier.cadence)}</div>
+    </div>
+    <p>${escapeHtml(tier.summary)}</p>
+    <ul>${highlightsHtml}</ul>
+    <a class="corpos-tier-card__cta" href="${escapeHtml(tier.ctaHref || '#inquiry')}">${escapeHtml(tier.ctaLabel || 'Choose Plan')}</a>
+  </article>`;
+    })
+    .join('\n  ');
+
+  const html = `<div id="${id}" class="corpos-tier-grid" data-micro-component="TierPricingCards">
+  ${cardsHtml}
+</div>`;
+
+  return { componentId: 'TierPricingCards', css, html, script: '' };
+}
+
+export interface ScrollFrameScrubberOptions {
+  id?: string;
+  manifestUrl?: string | null;
+  frames?: string[];
+  fallbackShader?: WebglShaderPresetId;
+  heightVh?: number;
+  heading?: string;
+  subheading?: string;
+  ariaLabel?: string;
+}
+
+export interface ScrollFrameScrubberBundle {
+  readonly componentId: 'ScrollFrameScrubber';
+  readonly mode: 'scroll_frames' | 'parallax_25d_backdrop_shader';
+  readonly fallbackUsed: boolean;
+  readonly fallbackShader: WebglShaderPresetId;
+  readonly manifestUrl: string | null;
+  readonly css: string;
+  readonly html: string;
+  readonly script: string;
+}
+
+/**
+ * Apple-style Scroll-Scrubbed HTML5 <canvas> Video Frame Engine (`ScrollFrameScrubber`).
+ *
+ * - Accepts a `frames.json` manifest URL (or inline ordered `.webp` frame URLs) and
+ *   smoothly scrubs frames forward/reverse via `requestAnimationFrame` bound to scroll progress.
+ * - When no frames manifest exists (or when manifest loading fails at runtime), automatically
+ *   falls back to a `2.5D Parallax + Backdrop Shader` stage so standard client sites never break.
+ */
+export function ScrollFrameScrubber(
+  options?: ScrollFrameScrubberOptions,
+): ScrollFrameScrubberBundle {
+  const id = escapeHtml(options?.id || 'corpos-scroll-scrubber');
+  const fallbackShader: WebglShaderPresetId = options?.fallbackShader ?? 'obsidian_grid';
+  const manifestUrl = options?.manifestUrl?.trim() || null;
+  const inlineFrames = Array.isArray(options?.frames)
+    ? options.frames.map((u) => String(u || '').trim()).filter(Boolean)
+    : [];
+  const hasFrameSource = Boolean(manifestUrl || inlineFrames.length > 0);
+  const mode: 'scroll_frames' | 'parallax_25d_backdrop_shader' = hasFrameSource
+    ? 'scroll_frames'
+    : 'parallax_25d_backdrop_shader';
+  const heightVh = Math.max(120, Math.min(360, Number(options?.heightVh) || 220));
+  const heading = escapeHtml(options?.heading || 'Engineered for Instant Mobile Clarity');
+  const subheading = escapeHtml(
+    options?.subheading ||
+      'Scroll to inspect our architectural motion stage — zero paid video CDN required.',
+  );
+  const ariaLabel = escapeHtml(options?.ariaLabel || 'Interactive scroll-scrubbed showcase');
+
+  const shaderBackdrop = buildWebglShaderBackdrop(fallbackShader, {
+    containerId: `${id}-shader`,
+    ariaLabel: `${ariaLabel} backdrop`,
+  });
+
+  const css = `
+${shaderBackdrop.css}
+.corpos-scrubber {
+  position: relative;
+  min-height: ${hasFrameSource ? `${heightVh}vh` : '68vh'};
+  background: #08080A;
+  color: #F5F1E8;
+  border-top: 1px solid rgba(245, 241, 232, 0.10);
+  border-bottom: 1px solid rgba(245, 241, 232, 0.10);
+}
+.corpos-scrubber__sticky {
+  position: sticky;
+  top: 0;
+  height: ${hasFrameSource ? '100vh' : '68vh'};
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.corpos-scrubber__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: ${hasFrameSource ? 'block' : 'none'};
+}
+.corpos-scrubber__fallback {
+  position: absolute;
+  inset: 0;
+  display: ${hasFrameSource ? 'none' : 'block'};
+  perspective: 900px;
+}
+.corpos-scrubber[data-scrubber-mode="parallax_25d_backdrop_shader"] .corpos-scrubber__canvas {
+  display: none;
+}
+.corpos-scrubber[data-scrubber-mode="parallax_25d_backdrop_shader"] .corpos-scrubber__fallback {
+  display: block;
+}
+.corpos-scrubber__parallax-plane {
+  position: absolute;
+  inset: 10%;
+  border: 1px solid rgba(212, 180, 124, 0.28);
+  background: rgba(17, 17, 22, 0.56);
+  transform: translate3d(0, 0, 0);
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.corpos-scrubber__copy {
+  position: relative;
+  z-index: 2;
+  max-width: 56ch;
+  padding: 24px;
+  text-align: center;
+}
+.corpos-scrubber__copy h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+  letter-spacing: -0.02em;
+}
+.corpos-scrubber__copy p {
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.78);
+}
+@media (prefers-reduced-motion: reduce) {
+  .corpos-scrubber { min-height: 60vh; }
+  .corpos-scrubber__sticky { position: relative; height: 60vh; }
+  .corpos-scrubber__parallax-plane { transform: none !important; transition-duration: 0.01ms !important; }
+}`.trim();
+
+  const html = `<section id="${id}" class="corpos-scrubber" data-micro-component="ScrollFrameScrubber" data-scrubber-mode="${mode}" data-fallback-shader="${fallbackShader}"${manifestUrl ? ` data-manifest-url="${escapeHtml(manifestUrl)}"` : ''} aria-label="${ariaLabel}">
+  <div class="corpos-scrubber__sticky">
+    <canvas class="corpos-scrubber__canvas" data-scrubber-canvas aria-hidden="true"></canvas>
+    <div class="corpos-scrubber__fallback" data-scrubber-fallback>
+      ${shaderBackdrop.html}
+      <div class="corpos-scrubber__parallax-plane" data-parallax-plane aria-hidden="true"></div>
+    </div>
+    <div class="corpos-scrubber__copy">
+      <h2>${heading}</h2>
+      <p>${subheading}</p>
+    </div>
+  </div>
+</section>`;
+
+  const script = `(function(){
+  var section = document.getElementById(${JSON.stringify(id)});
+  if (!section) return;
+  var canvas = section.querySelector('[data-scrubber-canvas]');
+  var plane = section.querySelector('[data-parallax-plane]');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var manifestUrl = ${JSON.stringify(manifestUrl)};
+  var inlineFrames = ${JSON.stringify(inlineFrames)};
+  function activateParallaxFallback(){
+    section.setAttribute('data-scrubber-mode', 'parallax_25d_backdrop_shader');
+    if (reduced || !plane) return;
+    var rafPending = false;
+    function updateParallax(){
+      rafPending = false;
+      var rect = section.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      var progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+      var shiftY = (progress - 0.5) * -28;
+      var tiltX = (progress - 0.5) * 6;
+      plane.style.transform = 'translate3d(0, ' + shiftY.toFixed(1) + 'px, 0) rotateX(' + tiltX.toFixed(2) + 'deg)';
+    }
+    window.addEventListener('scroll', function(){
+      if (!rafPending) { rafPending = true; window.requestAnimationFrame(updateParallax); }
+    }, { passive: true });
+    updateParallax();
+  }
+  function startFrameScrub(urls){
+    if (!canvas || !urls || !urls.length) { activateParallaxFallback(); return; }
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) { activateParallaxFallback(); return; }
+    section.setAttribute('data-scrubber-mode', 'scroll_frames');
+    var images = urls.map(function(src){ var img = new Image(); img.decoding = 'async'; img.src = src; return img; });
+    var currentIdx = -1;
+    var rafPending = false;
+    function drawIndex(idx){
+      var safeIdx = Math.max(0, Math.min(images.length - 1, idx));
+      if (safeIdx === currentIdx) return;
+      var img = images[safeIdx];
+      if (!img || !img.complete || !img.naturalWidth) return;
+      currentIdx = safeIdx;
+      var rect = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var cw = Math.max(1, Math.floor((rect.width || 960) * dpr));
+      var ch = Math.max(1, Math.floor((rect.height || 540) * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      ctx.clearRect(0, 0, cw, ch);
+      var scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      var dw = img.naturalWidth * scale;
+      var dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    }
+    function syncScroll(){
+      rafPending = false;
+      var rect = section.getBoundingClientRect();
+      var scrollable = Math.max(1, section.offsetHeight - (window.innerHeight || 800));
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var idx = reduced ? 0 : Math.round(progress * (images.length - 1));
+      drawIndex(idx);
+    }
+    if (images[0]) { images[0].addEventListener('load', function(){ drawIndex(0); }); }
+    window.addEventListener('scroll', function(){
+      if (!rafPending) { rafPending = true; window.requestAnimationFrame(syncScroll); }
+    }, { passive: true });
+    window.addEventListener('resize', function(){ currentIdx = -1; syncScroll(); });
+    syncScroll();
+  }
+  if (inlineFrames.length > 0) {
+    startFrameScrub(inlineFrames);
+  } else if (manifestUrl && typeof fetch === 'function') {
+    fetch(manifestUrl).then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('manifest-http-' + r.status)); })
+      .then(function(data){
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.frames) ? data.frames : []);
+        if (list.length > 0) startFrameScrub(list);
+        else activateParallaxFallback();
+      })
+      .catch(function(){ activateParallaxFallback(); });
+  } else {
+    activateParallaxFallback();
+  }
+})();
+${shaderBackdrop.script}`;
+
+  return {
+    componentId: 'ScrollFrameScrubber',
+    mode,
+    fallbackUsed: !hasFrameSource,
+    fallbackShader,
+    manifestUrl,
+    css,
+    html,
+    script,
+  };
+}
+
+// ============================================================================
+// CorpOS Master Upgrade — Named Motion Recipes, GlassDockNav & Unified Toolbox
+// ============================================================================
+
+export type MotionRecipeId =
+  | 'kinetic_reveal'
+  | 'magnetic_hover'
+  | 'split_curtain'
+  | 'stagger_bento'
+  | 'parallax_depth';
+
+export interface MotionRecipeSpec {
+  readonly id: MotionRecipeId;
+  readonly label: string;
+  readonly description: string;
+  readonly gpuOnlyProperties: readonly ('transform' | 'opacity')[];
+  readonly css: string;
+  readonly script: string;
+}
+
+export const MOTION_RECIPES: Readonly<Record<MotionRecipeId, MotionRecipeSpec>> = Object.freeze({
+  kinetic_reveal: Object.freeze({
+    id: 'kinetic_reveal',
+    label: 'Kinetic Scroll Reveal',
+    description: 'GPU-only translateY + opacity entrance triggered via IntersectionObserver.',
+    gpuOnlyProperties: Object.freeze(['transform', 'opacity'] as const),
+    css: `
+[data-motion-recipe="kinetic_reveal"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1), opacity 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-motion-recipe="kinetic_reveal"].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-recipe="kinetic_reveal"] { opacity: 1; transform: none; transition: none; }
+}`.trim(),
+    script: `(function(){
+  var nodes = document.querySelectorAll('[data-motion-recipe="kinetic_reveal"]');
+  if (!nodes.length) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || typeof window.IntersectionObserver !== 'function') {
+    nodes.forEach(function(n){ n.classList.add('is-visible'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  nodes.forEach(function(n){ io.observe(n); });
+})();`,
+  }),
+  magnetic_hover: Object.freeze({
+    id: 'magnetic_hover',
+    label: 'Magnetic Pointer Hover',
+    description: 'Subtle GPU pointer-following offset on primary buttons and focal cards.',
+    gpuOnlyProperties: Object.freeze(['transform'] as const),
+    css: `
+[data-motion-recipe="magnetic_hover"] {
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+[data-motion-recipe="magnetic_hover"]:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-recipe="magnetic_hover"] { transform: none !important; transition-duration: 0.01ms !important; }
+}`.trim(),
+    script: `(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  document.querySelectorAll('[data-motion-recipe="magnetic_hover"]').forEach(function(el){
+    el.addEventListener('pointermove', function(ev){
+      if (ev.pointerType === 'touch') return;
+      var r = el.getBoundingClientRect();
+      var dx = ((ev.clientX - r.left) / Math.max(1, r.width) - 0.5) * 8;
+      var dy = ((ev.clientY - r.top) / Math.max(1, r.height) - 0.5) * 6;
+      el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+    });
+    el.addEventListener('pointerleave', function(){ el.style.transform = 'translate3d(0,0,0)'; });
+  });
+})();`,
+  }),
+  split_curtain: Object.freeze({
+    id: 'split_curtain',
+    label: 'Architectural Split Curtain',
+    description: 'Opposing dual-panel curtain unveil powered strictly by transform scaleX.',
+    gpuOnlyProperties: Object.freeze(['transform', 'opacity'] as const),
+    css: `
+[data-motion-recipe="split_curtain"] {
+  position: relative;
+  overflow: hidden;
+}
+[data-motion-recipe="split_curtain"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #08080A;
+  transform-origin: right center;
+  transform: scaleX(1);
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+[data-motion-recipe="split_curtain"].is-unveiled::after {
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-recipe="split_curtain"]::after { transform: scaleX(0); transition: none; }
+}`.trim(),
+    script: `(function(){
+  var items = document.querySelectorAll('[data-motion-recipe="split_curtain"]');
+  items.forEach(function(el){ el.classList.add('is-unveiled'); });
+})();`,
+  }),
+  stagger_bento: Object.freeze({
+    id: 'stagger_bento',
+    label: 'Staggered Bento Entrance',
+    description: 'Crisp index-staggered reveal for asymmetric service bento grids.',
+    gpuOnlyProperties: Object.freeze(['transform', 'opacity'] as const),
+    css: `
+[data-motion-recipe="stagger_bento"] > * {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1) var(--stagger-delay, 0ms), opacity 320ms cubic-bezier(0.23, 1, 0.32, 1) var(--stagger-delay, 0ms);
+}
+[data-motion-recipe="stagger_bento"].is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-recipe="stagger_bento"] > * { opacity: 1; transform: none; transition: none; }
+}`.trim(),
+    script: `(function(){
+  document.querySelectorAll('[data-motion-recipe="stagger_bento"]').forEach(function(grid){
+    Array.prototype.forEach.call(grid.children, function(child, i){
+      child.style.setProperty('--stagger-delay', Math.min(i, 6) * 55 + 'ms');
+    });
+    grid.classList.add('is-visible');
+  });
+})();`,
+  }),
+  parallax_depth: Object.freeze({
+    id: 'parallax_depth',
+    label: '2.5D Scroll Parallax Depth',
+    description: 'Passive scroll-linked translate3d depth separation with automatic reduced-motion neutralization.',
+    gpuOnlyProperties: Object.freeze(['transform'] as const),
+    css: `
+[data-motion-recipe="parallax_depth"] {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-recipe="parallax_depth"] { transform: none !important; }
+}`.trim(),
+    script: `(function(){
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var targets = document.querySelectorAll('[data-motion-recipe="parallax_depth"]');
+  if (reduced || !targets.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var vh = window.innerHeight || 800;
+    targets.forEach(function(el){
+      var depth = Number(el.getAttribute('data-parallax-depth') || 18);
+      var rect = el.getBoundingClientRect();
+      var p = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
+      el.style.transform = 'translate3d(0,' + (p * depth).toFixed(1) + 'px,0)';
+    });
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+})();`,
+  }),
+});
+
+export function getMotionRecipe(recipeId: MotionRecipeId): MotionRecipeSpec {
+  return MOTION_RECIPES[recipeId] ?? MOTION_RECIPES.kinetic_reveal;
+}
+
+/**
+ * Micro-Component 5: Architectural Glass Dock Navigation (`GlassDockNav`).
+ * Smoked obsidian dock bar with IntersectionObserver scroll-spy, sharp 2px geometry,
+ * tactile `:active { transform: scale(0.97) }` feedback, and `prefers-reduced-motion` safety.
+ */
+export function GlassDockNav(options?: {
+  id?: string;
+  items?: Array<{ label: string; href: string; targetId?: string }>;
+}): MicroComponentBundle {
+  const id = escapeHtml(options?.id || 'corpos-glass-dock');
+  const items =
+    options?.items && options.items.length > 0
+      ? options.items
+      : [
+          { label: 'Overview', href: '#top', targetId: 'top' },
+          { label: 'Showcase', href: '#demos', targetId: 'demos' },
+          { label: 'Pricing', href: '#rate-card', targetId: 'rate-card' },
+          { label: 'Contact', href: '#inquiry', targetId: 'inquiry' },
+        ];
+
+  const css = `
+.corpos-glass-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgba(212, 180, 124, 0.28);
+  border-radius: 2px;
+  background: rgba(12, 12, 18, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.corpos-glass-dock__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  color: rgba(245, 241, 232, 0.78);
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.corpos-glass-dock__link.is-active {
+  background: #D4B47C;
+  color: #08080A;
+  font-weight: 700;
+}
+.corpos-glass-dock__link:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .corpos-glass-dock__link { transition-duration: 0.01ms !important; }
+  .corpos-glass-dock__link:active { transform: none !important; }
+}`.trim();
+
+  const linksHtml = items
+    .map((item, idx) => {
+      const targetAttr = item.targetId ? ` data-dock-target="${escapeHtml(item.targetId)}"` : '';
+      return `<a class="corpos-glass-dock__link${idx === 0 ? ' is-active' : ''}" href="${escapeHtml(item.href)}"${targetAttr}>${escapeHtml(item.label)}</a>`;
+    })
+    .join('\n  ');
+
+  const html = `<nav id="${id}" class="corpos-glass-dock" data-micro-component="GlassDockNav" aria-label="Section dock navigation">
+  ${linksHtml}
+</nav>`;
+
+  const script = `(function(){
+  var nav = document.getElementById(${JSON.stringify(id)});
+  if (!nav || typeof window.IntersectionObserver !== 'function') return;
+  var links = nav.querySelectorAll('[data-dock-target]');
+  var byId = {};
+  links.forEach(function(a){ byId[a.getAttribute('data-dock-target')] = a; });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var activeLink = byId[e.target.id];
+      if (!activeLink) return;
+      links.forEach(function(l){ l.classList.toggle('is-active', l === activeLink); });
+    });
+  }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 });
+  Object.keys(byId).forEach(function(secId){
+    var sec = document.getElementById(secId);
+    if (sec) io.observe(sec);
+  });
+})();`;
+
+  return { componentId: 'GlassDockNav', css, html, script };
+}
+
+/**
+ * Unified ₹0 Shader, Motion & Micro-Component Toolbox Registry.
+ * Pulled by the AI Delegation Loop (`nicheCraftPlaybooks.ts` + `designDnaCatalog.ts` + `web-studio.mjs`).
+ */
+export const CORPOS_TOOLBOX = Object.freeze({
+  version: '33.0.0',
+  shaders: WEBGL_SHADER_PRESETS,
+  motionRecipes: MOTION_RECIPES,
+  microComponents: Object.freeze({
+    SlideToConfirmCTA,
+    SplitFlapCounter,
+    GlassDockNav,
+    ServiceBentoGrid,
+    TierPricingCards,
+    ScrollFrameScrubber,
+  }),
+  shaderIds: Object.freeze(Object.keys(WEBGL_SHADER_PRESETS) as WebglShaderPresetId[]),
+  motionRecipeIds: Object.freeze(Object.keys(MOTION_RECIPES) as MotionRecipeId[]),
+  microComponentNames: Object.freeze([
+    'SlideToConfirmCTA',
+    'SplitFlapCounter',
+    'GlassDockNav',
+    'ServiceBentoGrid',
+    'TierPricingCards',
+    'ScrollFrameScrubber',
+  ] as const),
+});
+
+

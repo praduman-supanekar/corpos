@@ -1800,4 +1800,138 @@ export function buildServiceOnboardingMessage(
   };
 }
 
+/**
+ * CorpOS Part 32 — Step 2 (Post-Interest Onboarding Checklist) for Priya (`sales-support`).
+ * Triggered ONLY after a client replies positively or submits the 60-Second Fit Test.
+ * Collects real brand assets cleanly in exactly 5 concise items (never sent in Step 1 cold outreach).
+ */
+export const PRIYA_STEP2_ONBOARDING_ITEMS = Object.freeze([
+  'Logo + 5–8 real phone photos (storefront, actual dishes/products, or team)',
+  'Top services/menu & prices',
+  'WhatsApp number, address & business hours',
+  'Preferred aesthetic (Dark Luxury / Clean Minimal / Warm Classic)',
+  'Any active offer or booking link',
+] as const);
+
+export interface PostInterestOnboardingInput {
+  firstName?: string | null;
+  clientName?: string | null;
+  triggerSource?: 'client_reply' | 'fit_test_modal';
+  payeeName?: string;
+}
+
+export interface PostInterestOnboardingChecklist {
+  step: 2;
+  triggerSource: 'client_reply' | 'fit_test_modal';
+  subject: string;
+  items: readonly string[];
+  textBody: string;
+  htmlBody: string;
+}
+
+export function buildPostInterestOnboardingChecklist(
+  input: PostInterestOnboardingInput = {},
+): PostInterestOnboardingChecklist {
+  const first = String(input.firstName || 'there').trim() || 'there';
+  const client = String(input.clientName || 'your business').trim() || 'your business';
+  const triggerSource = input.triggerSource === 'fit_test_modal' ? 'fit_test_modal' : 'client_reply';
+  const signOff = input.payeeName ? `Priya (on behalf of ${input.payeeName})` : 'Priya';
+  const items = PRIYA_STEP2_ONBOARDING_ITEMS;
+
+  const subject = `5 quick items to build ${client}'s real-brand preview in 7 days`;
+
+  const introLine =
+    triggerSource === 'fit_test_modal'
+      ? `Thanks for completing the 60-Second Fit Test for ${client}!`
+      : `Thanks for replying! We are excited to build ${client}'s custom live preview.`;
+
+  const numberedLines = items.map((item, idx) => `${idx + 1}. ${item}`);
+
+  const textBody = [
+    `Hi ${first},`,
+    '',
+    introLine,
+    `To keep everything authentic (zero fake AI photos), just reply with these 5 quick items whenever handy:`,
+    '',
+    ...numberedLines,
+    '',
+    `Once we receive these, you will get your private mobile live preview link by Day 3 — zero upfront payment required.`,
+    '',
+    `Warm regards,`,
+    signOff,
+  ].join('\n');
+
+  const safeFirst = escapeHtml(first);
+  const safeIntro = escapeHtml(introLine);
+  const safeSignOff = escapeHtml(signOff);
+  const htmlItems = items
+    .map((item, idx) => `<li style="margin:0 0 8px 0;line-height:1.55;"><strong>${idx + 1}.</strong> ${escapeHtml(item)}</li>`)
+    .join('\n');
+
+  const htmlBody = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background:#08080A;color:#F5F1E8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
+    <div style="background:#111116;border:1px solid rgba(212,180,124,0.34);border-radius:2px;padding:28px 24px;">
+      <p style="margin:0 0 12px 0;">Hi ${safeFirst},</p>
+      <p style="margin:0 0 14px 0;">${safeIntro}</p>
+      <p style="margin:0 0 14px 0;color:#D4B47C;">To keep everything authentic (zero fake AI photos), reply with these 5 quick items:</p>
+      <ol style="margin:0 0 18px 0;padding:0;list-style:none;">
+        ${htmlItems}
+      </ol>
+      <p style="margin:0 0 16px 0;">You will inspect your private mobile live preview by Day 3 before any payment.</p>
+      <p style="margin:0;">Warm regards,<br /><strong>${safeSignOff}</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  return {
+    step: 2,
+    triggerSource,
+    subject,
+    items,
+    textBody,
+    htmlBody,
+  };
+}
+
+export const buildPriyaStep2OnboardingChecklist = buildPostInterestOnboardingChecklist;
+
+/**
+ * Enforces the 2-Step Outreach -> Onboarding gate for Priya (`sales-support`):
+ * Step 2 (5-item real-asset Onboarding Checklist) MUST ONLY fire after a positive
+ * client reply (`hasReplied: true`) or explicit 60-Second Fit Test submission (`triggerSource: 'fit_test_modal'`).
+ */
+export function triggerPostInterestOnboarding(input: PostInterestOnboardingInput & {
+  hasReplied?: boolean;
+}): {
+  triggered: boolean;
+  reason: 'POST_INTEREST_CONFIRMED' | 'COLD_LEAD_NOT_YET_INTERESTED';
+  checklist: PostInterestOnboardingChecklist | null;
+} {
+  const isConfirmedInterest =
+    input.hasReplied === true || input.triggerSource === 'fit_test_modal';
+  if (!isConfirmedInterest) {
+    return {
+      triggered: false,
+      reason: 'COLD_LEAD_NOT_YET_INTERESTED',
+      checklist: null,
+    };
+  }
+  return {
+    triggered: true,
+    reason: 'POST_INTEREST_CONFIRMED',
+    checklist: buildPostInterestOnboardingChecklist({
+      firstName: input.firstName,
+      clientName: input.clientName,
+      triggerSource: input.triggerSource ?? 'client_reply',
+      payeeName: input.payeeName,
+    }),
+  };
+}
+
+
+
 

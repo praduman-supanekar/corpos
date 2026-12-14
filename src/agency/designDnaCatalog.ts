@@ -1253,3 +1253,126 @@ export function renderCreative3DStageSnippet(dnaInput?: DesignDnaStyle | null): 
 })();
 </script>`;
 }
+
+export interface DesignDnaToolboxRecommendation {
+  readonly dnaId: string;
+  readonly shaderPreset: 'aurora' | 'liquid_metal' | 'warm_grain_orbs' | 'caustics' | 'silk_mesh' | 'obsidian_grid';
+  readonly motionRecipe: 'kinetic_reveal' | 'magnetic_hover' | 'split_curtain' | 'stagger_bento' | 'parallax_depth';
+  readonly microComponents: readonly string[];
+  readonly supportsScrollScrubber: boolean;
+}
+
+const DNA_ARCHETYPE_TOOLBOX_MAP: Readonly<
+  Record<
+    DesignDnaArchetype,
+    {
+      shaderPreset: DesignDnaToolboxRecommendation['shaderPreset'];
+      motionRecipe: DesignDnaToolboxRecommendation['motionRecipe'];
+      microComponents: readonly string[];
+    }
+  >
+> = Object.freeze({
+  agency_studio: {
+    shaderPreset: 'obsidian_grid',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards', 'SlideToConfirmCTA']),
+  },
+  hotel_qr_menu: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'split_curtain',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'SlideToConfirmCTA']),
+  },
+  clinic_qr_token: {
+    shaderPreset: 'caustics',
+    motionRecipe: 'stagger_bento',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards']),
+  },
+  salon_gym_qr_booking: {
+    shaderPreset: 'silk_mesh',
+    motionRecipe: 'magnetic_hover',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SlideToConfirmCTA']),
+  },
+  coaching_qr_admission: {
+    shaderPreset: 'aurora',
+    motionRecipe: 'stagger_bento',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'TierPricingCards']),
+  },
+  midc_qr_catalog: {
+    shaderPreset: 'liquid_metal',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter']),
+  },
+  realestate_qr_showcase: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'parallax_depth',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'SlideToConfirmCTA']),
+  },
+  multipage_business: {
+    shaderPreset: 'aurora',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards', 'SlideToConfirmCTA']),
+  },
+});
+
+const DNA_STYLE_OVERRIDE_MAP: Readonly<
+  Record<
+    string,
+    {
+      shaderPreset: DesignDnaToolboxRecommendation['shaderPreset'];
+      motionRecipe: DesignDnaToolboxRecommendation['motionRecipe'];
+      microComponents: readonly string[];
+    }
+  >
+> = Object.freeze({
+  GOBO_DARK_WEBGL: {
+    shaderPreset: 'obsidian_grid',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards', 'SlideToConfirmCTA']),
+  },
+  OBSIIDIAN_DARK_DINE: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'split_curtain',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'SlideToConfirmCTA']),
+  },
+  INDUSTRIAL_HEAVY: {
+    shaderPreset: 'liquid_metal',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'SlideToConfirmCTA']),
+  },
+  ARDEN_LUXURY_VILLA: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'parallax_depth',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter', 'SlideToConfirmCTA']),
+  },
+  GOBO_AGENCY_MULTIPAGE: {
+    shaderPreset: 'obsidian_grid',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards', 'SlideToConfirmCTA']),
+  },
+});
+
+/**
+ * Resolves the approved ₹0 Shader, Motion Recipe, and Micro-Component toolbox pairing
+ * for any Design DNA style, catalog ID, or archetype.
+ */
+export function resolveDesignDnaToolbox(
+  dnaOrId: DesignDnaStyle | string | null | undefined,
+): DesignDnaToolboxRecommendation {
+  const dna =
+    typeof dnaOrId === 'string'
+      ? findByIdOrName(dnaOrId) ??
+        DESIGN_DNA_CATALOG.find((item) => item.archetype === dnaOrId.trim().toLowerCase()) ??
+        DESIGN_DNA_CATALOG[0]
+      : dnaOrId ?? DESIGN_DNA_CATALOG[0];
+
+  const mapped = DNA_STYLE_OVERRIDE_MAP[dna.id] ?? DNA_ARCHETYPE_TOOLBOX_MAP[dna.archetype];
+
+  return Object.freeze({
+    dnaId: dna.id,
+    shaderPreset: mapped.shaderPreset,
+    motionRecipe: mapped.motionRecipe,
+    microComponents: mapped.microComponents,
+    supportsScrollScrubber: true,
+  });
+}
+

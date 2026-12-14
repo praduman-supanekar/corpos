@@ -888,21 +888,21 @@ export function draftHumanToneOutreach(input: {
 
   const baseObservation =
     String(input.observation || '').trim() ||
-    `I was looking through ${client}'s online presence in ${niche} and noticed visitors on mobile still have to jump through extra steps before they can reach your team.`;
+    `I checked ${client}'s mobile presence in ${niche} and noticed visitors face slow load or extra steps before reaching your team.`;
   const observation = verifiedSpeedProof
     ? `${baseObservation} ${verifiedSpeedProof}`
     : baseObservation;
   const painPoint =
     String(input.painPoint || '').trim() ||
-    `In ${niche}, even small friction in intake or follow-up quietly drops warm inquiries before a conversation ever starts.`;
+    `We pair proven high-converting UX patterns with live PageSpeed proof so mobile visitors convert cleanly without agency bloat.`;
   const sampleLine = input.sampleProject
     ? hasRealSampleUrl
-      ? `We recently built ${input.sampleProject.title} (${input.sampleProject.demoUrl}) to solve a similar bottleneck cleanly without bloated monthly software fees.`
-      : `We recently built ${input.sampleProject.title} (${targetedDemoUrl}) to solve a similar bottleneck cleanly without bloated monthly software fees.`
+      ? `Here is a live working preview (${input.sampleProject.title}: ${input.sampleProject.demoUrl}${hasNicheDeepLink ? ` | ${targetedDemoUrl}` : ''}) showing how ${niche} teams turn mobile traffic into direct inquiries.`
+      : `Here is a live ${niche} preview (${targetedDemoUrl}) built with proven high-converting UX patterns and live PageSpeed proof.`
     : serviceBrain
-      ? `Our studio focuses on ${serviceBrain.title.toLowerCase()} so ${niche} teams convert mobile inquiries cleanly — you can try a live demo here: ${targetedDemoUrl}.`
-      : `You can try a live ${niche} demo here (${targetedDemoUrl}) showing how local teams replace slow manual forms cleanly on mobile.`;
-  const question = `Would you be open to seeing a short, no-obligation preview idea tailored for ${client} this week?`;
+      ? `Our studio focuses on ${serviceBrain.title.toLowerCase()} with proven high-converting UX patterns + live PageSpeed proof — inspect a live preview here: ${targetedDemoUrl}.`
+      : `You can inspect a live ${niche} preview here (${targetedDemoUrl}) built with proven high-converting UX patterns + live PageSpeed proof.`;
+  const question = `Reply YES to see this live with your real photos in 7 days?`;
 
   const rawSubject = `quick idea for ${client.split(/\s+/)[0].toLowerCase()} ${niche.split(/\s+/)[0]}`;
   const subject = normalizeSubjectLength(rawSubject);
@@ -934,6 +934,64 @@ export function draftHumanToneOutreach(input: {
     linkedinDm,
     shortBumps,
     companyBrainUsed,
+  };
+}
+
+export interface ColdOutreachStep1Audit {
+  passed: boolean;
+  questionCount: number;
+  hasLivePreviewOrShowcaseLink: boolean;
+  hasDataBackedHook: boolean;
+  avoidsGeneric3dPitch: boolean;
+  avoidsColdAssetAsk: boolean;
+  violations: string[];
+}
+
+/**
+ * Deterministic auditor enforcing Meera's Part 32 Step 1 Cold Outreach contract:
+ *  - Leads with a verified issue + live preview / showcase link + data-backed UX/PageSpeed hook
+ *  - Never pitches generic "pretty 3D"
+ *  - Asks at most ONE low-friction yes/no question
+ *  - NEVER asks for logos, menus, or photos in the first cold email
+ */
+export function auditColdOutreachStep1(body: string): ColdOutreachStep1Audit {
+  const text = String(body || '');
+  const proseWithoutUrls = text.replace(/https?:\/\/\S+/gi, '');
+  const questionCount = (proseWithoutUrls.match(/\?/g) || []).length;
+  const hasLivePreviewOrShowcaseLink = /https?:\/\/\S+/i.test(text);
+  const hasDataBackedHook =
+    /proven high-converting UX patterns|PageSpeed|LCP|mobile\s+(?:load|speed|presence)/i.test(text);
+  const avoidsGeneric3dPitch = !/\bpretty\s+3d\b/i.test(text);
+  const avoidsColdAssetAsk =
+    !/(?:send|share|attach|email|provide)\s+(?:us\s+)?(?:your\s+)?(?:logo|menu|photos|images|pictures)/i.test(
+      text,
+    );
+
+  const violations: string[] = [];
+  if (questionCount !== 1) {
+    violations.push(`Expected exactly 1 low-friction yes/no question (found ${questionCount}).`);
+  }
+  if (!hasLivePreviewOrShowcaseLink) {
+    violations.push('Cold Step 1 email must include a live preview or showcase URL.');
+  }
+  if (!hasDataBackedHook) {
+    violations.push('Cold Step 1 email must include a data-backed UX/PageSpeed hook.');
+  }
+  if (!avoidsGeneric3dPitch) {
+    violations.push('Cold Step 1 email must NOT pitch generic "pretty 3D".');
+  }
+  if (!avoidsColdAssetAsk) {
+    violations.push('Cold Step 1 email must NEVER ask for logos, menus, or photos upfront.');
+  }
+
+  return {
+    passed: violations.length === 0,
+    questionCount,
+    hasLivePreviewOrShowcaseLink,
+    hasDataBackedHook,
+    avoidsGeneric3dPitch,
+    avoidsColdAssetAsk,
+    violations,
   };
 }
 

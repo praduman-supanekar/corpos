@@ -32,11 +32,16 @@ import {
   stripHtmlMarkdownFences,
   validateAiCreativeHtmlCandidate,
 } from './aiCreativeEngine.ts';
-import { BANNED_ROBOTIC_COPY_PATTERNS } from './websiteQualityContract.ts';
+import {
+  BANNED_ROBOTIC_COPY_PATTERNS,
+  DELEGATION_LOOP_STAGES,
+  auditDelegationProofChecklist,
+} from './websiteQualityContract.ts';
 import {
   CRAFT_SKILLS_SHARED_CSS,
   auditCraftDesignSkills,
 } from './craftDesignSkills.ts';
+import { resolveDelegationPlaybookBundle } from './nicheCraftPlaybooks.ts';
 import {
   GEOMETRY_SYSTEMS_2027,
   MICRO_FX_2027,
@@ -68,6 +73,9 @@ export {
   getSmartPhotoPolicy,
   renderCreativeMatrixRuntimeBundle,
   renderScrollytelling25DModule,
+  DELEGATION_LOOP_STAGES,
+  auditDelegationProofChecklist,
+  resolveDelegationPlaybookBundle,
 };
 
 /**
@@ -4450,6 +4458,18 @@ export function runExecutableHtmlQa(html, context = {}) {
   }
   checks.craftSkillsPack = craftAudit.passed;
 
+  // 21. AI Delegation Loop — Automated Proof Checklist (Zero-Fake Media + Optional Email-Only Gate)
+  const proofChecklist = auditDelegationProofChecklist(source, {
+    emailOnly: Boolean(context?.emailOnly),
+  });
+  if (!proofChecklist.checks.zeroBlockedAiSlotImages) {
+    defects.push('BLOCKED_AI_SLOT_IMAGE_DETECTED');
+  }
+  if (context?.emailOnly && !proofChecklist.checks.emailOnlyNoPhoneOrWhatsappLeaks) {
+    defects.push('EMAIL_ONLY_CONTACT_LEAK_DETECTED');
+  }
+  checks.delegationProofChecklist = proofChecklist.passed;
+
   const uniqueDefects = [...new Set(defects)];
   const penaltyPerDefect = 15;
   const score =
@@ -4462,6 +4482,7 @@ export function runExecutableHtmlQa(html, context = {}) {
     impeccableScore: craftAudit.impeccableScore,
     tasteScore: craftAudit.tasteScore,
     craftAudit,
+    proofChecklist,
     defects: uniqueDefects,
     checks,
     byteSize,

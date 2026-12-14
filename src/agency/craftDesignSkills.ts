@@ -11,6 +11,80 @@
  *   3. TASTE_ANTI_SLOP_SKILL   — Hard ban on AI-slop clichés, neon purple/pink gradients & icon-circle grids
  */
 
+import {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  validateMediaSlot,
+  renderClientPhotoReadyOrTypographicCard,
+  type BlockedAiSlot,
+} from './mediaGuardrail.ts';
+
+export {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  validateMediaSlot,
+  renderClientPhotoReadyOrTypographicCard,
+};
+
+/**
+ * Enforces CorpOS Zero-Fake Media Policy at render time:
+ * - If a client supplied a verified real photo URL, returns `client_photo` mode.
+ * - If no real client photo is supplied yet for a blocked real-world slot
+ *   (`menu_dish`, `team_portrait`, `client_interior`, `real_product`, `property_photo`),
+ *   renders a Luxury Typographic Card or Client-Photo-Ready slot — NEVER fake AI media.
+ */
+export function enforceZeroFakeMediaSlot(options: {
+  slot: string;
+  title: string;
+  subtitle?: string;
+  priceInr?: string | number;
+  clientPhotoUrl?: string | null;
+}): {
+  allowedAiBackdrop: boolean;
+  renderMode: 'client_photo' | 'typographic_card_or_client_slot' | 'ai_backdrop_allowed';
+  html: string;
+} {
+  const realUrl = String(options.clientPhotoUrl || '').trim();
+  if (realUrl && /^https?:\/\//i.test(realUrl)) {
+    return {
+      allowedAiBackdrop: false,
+      renderMode: 'client_photo',
+      html: `<figure class="corpos-real-client-media" data-media-source="client_photo" data-media-slot="${options.slot}"><img src="${realUrl}" alt="${options.title}" loading="lazy" /></figure>`,
+    };
+  }
+  const check = validateMediaSlot(options.slot);
+  if (!check.allowed) {
+    const safeSlot = (BLOCKED_AI_SLOTS as readonly string[]).includes(check.slot)
+      ? (check.slot as BlockedAiSlot)
+      : 'real_product';
+    const card = renderClientPhotoReadyOrTypographicCard({
+      slot: safeSlot,
+      title: options.title,
+      subtitle: options.subtitle,
+      priceInr: options.priceInr,
+    });
+    return {
+      allowedAiBackdrop: false,
+      renderMode: 'typographic_card_or_client_slot',
+      html: card.html,
+    };
+  }
+  return {
+    allowedAiBackdrop: true,
+    renderMode: 'ai_backdrop_allowed',
+    html: '',
+  };
+}
+
+export const MEDIA_AUTHENTICITY_DIRECTIVE = [
+  '4. STRICT MEDIA AUTHENTICITY GUARDRAIL (ZERO FAKE AI PHOTOS):',
+  `   - AI backdrop generation (Cloudflare FLUX.1-schnell or procedural CSS/WebGL) is permitted ONLY for atmospheric/editorial slots: ${ALLOWED_AI_SLOTS.join(', ')}.`,
+  `   - HARD BLOCK AI photo fabrication for real-world client proof slots: ${BLOCKED_AI_SLOTS.join(', ')}.`,
+  '   - Whenever real client photos are not yet supplied for menus, dishes, services, team portraits, interiors, products, or properties, render clean Luxury Typographic Menu/Service Cards or structured Client-Photo-Ready slots — NEVER fake AI photos or duplicate stock images.',
+].join('\n');
+
 export interface CraftSkillDefinition {
   id: 'emil_motion' | 'impeccable_polish' | 'taste_anti_slop';
   name: string;
@@ -108,11 +182,13 @@ export const TASTE_ANTI_SLOP_SKILL: CraftSkillDefinition = Object.freeze({
   discipline: 'Editorial Restraint & Authentic Local Craft',
   principles: Object.freeze([
     'Authentic Architectural Composition: commit to asymmetric editorial layouts, open hairline ledgers, and calm surface hierarchy instead of repetitive SaaS templates.',
-    'Natural Full-Bleed Photography: present uncropped photography cleanly with disciplined typography—never smear frosted glassmorphism cards over busy photos.',
+    'Natural Full-Bleed Photography & Zero Fake AI Photos: present real client photography cleanly with disciplined typography; when real client photos are not yet supplied for menus, services, team portraits, interiors, products, or properties, render Luxury Typographic Menu/Service Cards or Client-Photo-Ready slots—never fake AI photos or duplicate stock images.',
     'Authentic Indian SMB Voice: write grounded copy citing the real neighborhood, owner/doctor name, verified dishes/services, and honest ₹ pricing.',
     'Zero AI-Slop Visuals or Copy: strictly forbid purple/indigo-to-pink gradients, neon dark-mode SaaS glows, repetitive 3-column icon-in-a-circle feature cards, and cliché marketing copy.',
   ]),
   tokens: Object.freeze({
+    allowedAiSlots: ALLOWED_AI_SLOTS,
+    blockedAiSlots: BLOCKED_AI_SLOTS,
     bannedCliches: Object.freeze([
       'Elevate your experience',
       'Unleash the power',
@@ -125,6 +201,7 @@ export const TASTE_ANTI_SLOP_SKILL: CraftSkillDefinition = Object.freeze({
       'Neon dark-mode SaaS box-shadow glows',
       'Repetitive 3-column icon-in-a-circle feature grids',
       'Glassmorphism clutter overlaid on busy photos',
+      'Fake AI-generated dishes, team faces, interiors, products, or duplicate stock photos',
     ]),
   }),
   forbidden: Object.freeze([
@@ -132,17 +209,19 @@ export const TASTE_ANTI_SLOP_SKILL: CraftSkillDefinition = Object.freeze({
     'Repetitive 3-column icon-in-a-circle feature card grids',
     'Cheesy AI clichés ("Elevate your experience", "Unleash the power", "Crafted to perfection", "Dedicated Specialist Team")',
     'Glassmorphism card clutter obscuring real photography',
+    'AI-fabricated menu dishes, team portraits, client interiors, real products, property photos, or duplicate stock images',
   ]),
 });
 
 export const CRAFT_SKILLS_PACK = Object.freeze({
-  version: '23.0.0',
+  version: '32.0.0',
   packName: 'CorpOS Agency Craft Skills Pack',
   targetAgents: Object.freeze(['eng-frontend', 'qa-design-critic']),
   passingThresholds: Object.freeze({
     compositeScore: 80,
     proVisualCraftScore: 95,
   }),
+  mediaSlotPolicy: MEDIA_SLOT_POLICY,
   skills: Object.freeze({
     emilMotion: EMIL_MOTION_SKILL,
     impeccablePolish: IMPECCABLE_POLISH_SKILL,
@@ -155,10 +234,11 @@ export const CRAFT_SKILLS_PACK = Object.freeze({
  * `buildCreativeDesignPrompt`, and `buildProCreativePrompt`.
  */
 export const CRAFT_SKILLS_DIRECTIVE = [
-  '=== CORPOS AGENCY CRAFT SKILLS PACK (EMIL MOTION + IMPECCABLE POLISH + TASTE ANTI-AI-SLOP) ===',
+  '=== CORPOS AGENCY CRAFT SKILLS PACK (EMIL MOTION + IMPECCABLE POLISH + TASTE ANTI-AI-SLOP + MEDIA GUARDRAIL) ===',
   '1. EMIL MOTION ENGINEERING: Animate ONLY GPU-composited `transform` and `opacity` (NEVER animate `width`, `height`, `top`, `left`, or `margin`). Use strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` (`220ms–450ms` max for entrances/drawers, `150ms–200ms` for micro-interactions), tactile `:active { transform: scale(0.97); }` press feedback on every interactive button/stepper, ZERO bouncy keyframes, ZERO linear UI easing, and mandatory `@media (prefers-reduced-motion: reduce)`.',
   '2. IMPECCABLE POLISH: Enforce strict 8px spatial rhythm (`8px, 16px, 24px, 32px, 48px, 72px, 104px`), 4-step `clamp()` editorial type scale (Display Hero `clamp(2.2rem, 5vw, 4.4rem)` with `-0.02em` optical tracking, Body `15px–16px` / `line-height: 1.6` / `max-width: 62ch`, Micro-label `11px` uppercase `letter-spacing: 0.16em`), `font-variant-numeric: tabular-nums` on every ₹ price & cart total, WCAG AA/AAA contrast, max 1 `1px solid` hairline divider, and ZERO nested box-inside-box borders.',
   '3. TASTE ANTI-AI-SLOP: HARD BAN on purple/indigo-to-pink gradients, neon dark-mode SaaS glows, repetitive 3-column icon-in-a-circle feature cards, glassmorphism clutter over busy photos, and cheesy clichés ("Elevate your experience", "Unleash the power", "Crafted to perfection", "Dedicated Specialist Team"). Use asymmetric editorial layouts and grounded Indian SMB copy.',
+  MEDIA_AUTHENTICITY_DIRECTIVE,
 ].join('\n');
 
 /**

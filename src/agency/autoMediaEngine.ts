@@ -18,6 +18,35 @@ import type {
   NicheStyleVariant,
 } from './nicheCraftPlaybooks.ts';
 import { uploadMediaToCloudflareR2 } from './r2MediaHosting.ts';
+import {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  validateMediaSlot,
+  generateBackdropImage,
+  renderClientPhotoReadyOrTypographicCard,
+  type AllowedAiSlot,
+  type BlockedAiSlot,
+  type MediaSlotPolicy,
+  type MediaSlotValidationResult,
+  type GenerateBackdropImageInput,
+} from './mediaGuardrail.ts';
+
+export {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  validateMediaSlot,
+  generateBackdropImage,
+  renderClientPhotoReadyOrTypographicCard,
+};
+export type {
+  AllowedAiSlot,
+  BlockedAiSlot,
+  MediaSlotPolicy,
+  MediaSlotValidationResult,
+  GenerateBackdropImageInput,
+};
 
 export const CLOUDFLARE_FLUX_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 export const PIXABAY_VIDEOS_ENDPOINT = 'https://pixabay.com/api/videos/';
@@ -26,6 +55,7 @@ export interface FluxImageGenerationOptions {
   prompt: string;
   accountId: string;
   apiToken: string;
+  slot?: string;
   steps?: number;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
@@ -35,6 +65,9 @@ export interface FluxImageGenerationResult {
   ok: boolean;
   dataUri?: string;
   mimeType?: string;
+  blocked?: boolean;
+  fallbackMode?: 'typographic_card_or_client_slot' | null;
+  slot?: string;
   error?: string;
 }
 
@@ -72,6 +105,7 @@ export interface AutoMediaPack {
   warnings: string[];
   notes: string[];
   summary: string;
+  mediaSlotPolicy?: MediaSlotPolicy;
 }
 
 export interface BuildAutoMediaPackOptions {
@@ -166,6 +200,20 @@ async function fetchWithTimeout(
 export async function generateCloudflareFluxImage(
   options: FluxImageGenerationOptions,
 ): Promise<FluxImageGenerationResult> {
+  // Enforce Zero-Fake Media Guardrail whenever a slot is specified
+  if (options.slot !== undefined) {
+    const slotCheck = validateMediaSlot(options.slot);
+    if (!slotCheck.allowed) {
+      return {
+        ok: false,
+        blocked: true,
+        fallbackMode: 'typographic_card_or_client_slot',
+        slot: slotCheck.slot,
+        error: slotCheck.reason,
+      };
+    }
+  }
+
   const accountId = String(options.accountId || '').trim();
   const apiToken = String(options.apiToken || '').trim();
   const cleanPrompt = String(options.prompt || '')
@@ -460,21 +508,23 @@ export async function buildAutoMediaPack(
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const prompts = options.variant.mediaPrompts;
 
-  // 1. Auto-generate ONLY missing image slots via Cloudflare Workers AI Flux (max 3/build)
+  // 1. Auto-generate ONLY missing atmospheric backdrop slots via Cloudflare Workers AI Flux (max 3/build)
+  pack.mediaSlotPolicy = MEDIA_SLOT_POLICY;
   if (cfAccountId && cfToken) {
     const slotTasks: Array<{
       key: 'coverImageUri' | 'featureImageUri' | 'ambianceImageUri';
+      mediaSlot: AllowedAiSlot;
       prompt: string;
     }> = [];
 
     if (!pack.coverImageUri) {
-      slotTasks.push({ key: 'coverImageUri', prompt: prompts.coverPrompt });
+      slotTasks.push({ key: 'coverImageUri', mediaSlot: 'hero_backdrop', prompt: prompts.coverPrompt });
     }
     if (!pack.featureImageUri) {
-      slotTasks.push({ key: 'featureImageUri', prompt: prompts.featurePrompt });
+      slotTasks.push({ key: 'featureImageUri', mediaSlot: 'section_mood', prompt: prompts.featurePrompt });
     }
     if (!pack.ambianceImageUri) {
-      slotTasks.push({ key: 'ambianceImageUri', prompt: prompts.ambiancePrompt });
+      slotTasks.push({ key: 'ambianceImageUri', mediaSlot: 'ambient_texture', prompt: prompts.ambiancePrompt });
     }
 
     const cappedTasks = slotTasks.slice(0, 3);
@@ -482,6 +532,7 @@ export async function buildAutoMediaPack(
       cappedTasks.map(async (task) => {
         const res = await generateCloudflareFluxImage({
           prompt: task.prompt,
+          slot: task.mediaSlot,
           accountId: cfAccountId,
           apiToken: cfToken,
           steps: 4,

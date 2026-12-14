@@ -188,7 +188,22 @@ import {
   watchTelegramLoop,
 } from '../src/integrations/telegramBot.ts';
 import {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  generateBackdropImage,
+  renderClientPhotoReadyOrTypographicCard,
+  validateMediaSlot,
+} from '../src/agency/mediaGuardrail.ts';
+import {
+  FFMPEG_INSTALL_HINT,
+  parseExtractArgs,
+  extractScrollFrames,
+} from '../scripts/extract-scroll-frames.mjs';
+import {
+  PRIYA_STEP2_ONBOARDING_ITEMS,
   buildOnboardingQuestionnaireEmail,
+  buildPostInterestOnboardingChecklist,
   buildPriyaOnboardingEmail,
   buildPriyaQuoteReply,
   buildPriyaServicesCatalogReply,
@@ -265,6 +280,7 @@ import {
   CRAFT_SKILLS_SHARED_CSS,
   EMIL_MOTION_SKILL,
   IMPECCABLE_POLISH_SKILL,
+  MEDIA_AUTHENTICITY_DIRECTIVE,
   TASTE_ANTI_SLOP_SKILL,
   auditCraftDesignSkills,
 } from '../src/agency/craftDesignSkills.ts';
@@ -272,7 +288,14 @@ import {
   LENIS_CDN,
   MODEL_VIEWER_CDN,
   SIGNATURE_ENGINES,
+  WEBGL_SHADER_PRESETS,
+  ScrollFrameScrubber,
+  ServiceBentoGrid,
+  SlideToConfirmCTA,
+  SplitFlapCounter,
+  TierPricingCards,
   buildSignatureEngineBundle,
+  buildWebglShaderBackdrop,
   deduplicateExternalScripts,
   injectSignatureEngineIntoHtml,
   resolveSignatureEngineId,
@@ -319,6 +342,7 @@ import {
 } from '../src/integrations/cloudflarePages.ts';
 import {
   addSampleProject,
+  auditColdOutreachStep1,
   buildObjectionResponse,
   buildShortBumpTemplates,
   classifyClientReply,
@@ -22981,21 +23005,18 @@ test('203. Part 29 — Obsidian Architectural Studio Spatial UI, Photorealistic 
   assert.match(htmlSrc, /Plus\+Jakarta\+Sans/);
   assert.match(htmlSrc, /JetBrains\+Mono/);
 
-  // 2. Photorealistic 3D Architectural HQ (VirtualOffice3D.tsx & proceduralModels.ts)
+  // 2. Architectural HQ Viewport (upgraded in Part 33 to locked-60fps 2.5D HD-2D Canvas + proceduralModels.ts)
   const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
-  assert.match(office3dSrc, /new THREE\.Color\('#05070A'\)/);
-  assert.match(office3dSrc, /new RoomEnvironment\(\)/);
-  assert.match(office3dSrc, /dampingFactor = 0\.06/);
-  assert.match(office3dSrc, /roughness:\s*0\.42/);
-  assert.match(office3dSrc, /metalness:\s*0\.15/);
-  assert.match(office3dSrc, /addSmokedGlassPartition/);
-  assert.match(office3dSrc, /warmCoveMat/);
-  assert.match(office3dSrc, /actor\.badgeSprite\.visible = false/);
-  assert.match(office3dSrc, /label:\s*'HQ'/);
-  assert.match(office3dSrc, /label:\s*'Scrum'/);
-  assert.match(office3dSrc, /label:\s*'Sales'/);
-  assert.match(office3dSrc, /label:\s*'Studio'/);
-  assert.match(office3dSrc, /label:\s*'SOC'/);
+  const isoEngineSrc = fs.readFileSync(path.resolve('src/components/office3d/isoPixelEngine.ts'), 'utf8');
+  assert.match(office3dSrc, /#05070A/);
+  assert.match(office3dSrc, /drawSmokedGlassPartition25D/);
+  assert.match(office3dSrc, /drawIsoZoneIsland/);
+  assert.match(office3dSrc, /drawScrumPavilion25D/);
+  assert.match(isoEngineSrc, /label:\s*'HQ'/);
+  assert.match(isoEngineSrc, /label:\s*'Scrum'/);
+  assert.match(isoEngineSrc, /label:\s*'Sales'/);
+  assert.match(isoEngineSrc, /label:\s*'Studio'/);
+  assert.match(isoEngineSrc, /label:\s*'SOC'/);
   assert.match(office3dSrc, /Reset Cam/);
   assert.match(office3dSrc, /askVedPromptSignal/);
 
@@ -23166,14 +23187,11 @@ test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-f
   assert.match(glbLoaderSrc, /metalness:\s*0\.0[56]/);
 
   const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
-  assert.match(office3dSrc, /loadCorpOsGlbAssets/);
-  assert.match(office3dSrc, /getAgentGenderModel/);
-  assert.match(office3dSrc, /computeAisleWaypoints/);
+  assert.match(office3dSrc, /PixelAtlas25D/);
+  assert.match(office3dSrc, /computeIsoAislePath/);
   assert.match(office3dSrc, /isIstNightStandby/);
-  assert.match(office3dSrc, /approvalHaloMesh/);
-  assert.match(office3dSrc, /lampGlowMat/);
-  assert.match(office3dSrc, /quaternion\.slerp/);
-  assert.match(office3dSrc, /loadedGlbPack\?\.dispose\(\)/);
+  assert.match(office3dSrc, /drawPixelSpeechBubble25D/);
+  assert.match(office3dSrc, /atlas\.dispose\(\)/);
 
   const viteCfgSrc = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
   assert.match(viteCfgSrc, /three-vendor/);
@@ -23268,39 +23286,713 @@ test('205. Part 31 — Real Skeletal Animations (SkeletonUtils + 7 Clips), Core 
     }
   }
 
-  // 4. Verify VirtualOffice3D.tsx wires Hero 10 default toggle, skeletal clips, bloom threshold >= 0.85,
-  //    ACESFilmic 0.90 exposure, emissive <= 0.35 caps, and removes stray floating bars
+  // 4. Verify VirtualOffice3D.tsx upgraded in Part 33 to zero-Three.js / zero-Bloom 2.5D HD-2D HQ displaying all 42 agents
   const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
-  assert.match(office3dSrc, /useState<StudioViewMode>\('hero10'\)/);
-  assert.match(office3dSrc, /Hero 10/);
-  assert.match(office3dSrc, /All 42/);
-  assert.match(office3dSrc, /instantiateRiggedAgent\(/);
-  assert.match(office3dSrc, /playLoop\(isUrgentDispatch \? 'cartoonRun' : 'cartoonWalk'/);
-  assert.match(office3dSrc, /playLoop\('wave'/);
-  assert.match(office3dSrc, /playOneShot\('wave'/);
-  assert.match(office3dSrc, /playOneShot\('jump'/);
-  assert.match(office3dSrc, /toneMappingExposure = 0\.90/);
-  assert.match(office3dSrc, /ACESFilmicToneMapping/);
-
-  const bloomCallMatch = office3dSrc.match(/new\s+(?:THREE\.)?UnrealBloomPass\(([\s\S]*?)\);/);
-  assert.ok(bloomCallMatch, 'UnrealBloomPass configuration must exist');
-  const bloomArgsNoComments = bloomCallMatch[1].replace(/\/\/[^\n]*/g, '');
-  const bloomNums = bloomArgsNoComments.match(/new\s+THREE\.Vector2\([^)]*\)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/);
-  assert.ok(bloomNums, 'UnrealBloomPass must pass (resolution, strength, radius, threshold)');
-  const strength = Number(bloomNums[1]);
-  const threshold = Number(bloomNums[3]);
-  assert.ok(strength <= 0.20, `Bloom strength must be <= 0.20 (got ${strength})`);
-  assert.ok(threshold >= 0.85, `Bloom threshold must be >= 0.85 to eliminate white glare (got ${threshold})`);
-
-  // Ensure stray floating ceiling fixtures and walkway-crossing 9.6m bars were removed
+  assert.doesNotMatch(office3dSrc, /from\s+['"]three['"]/);
+  assert.doesNotMatch(office3dSrc, /UnrealBloomPass/);
   assert.doesNotMatch(office3dSrc, /fixtureHousing|fixtureDiffuser/);
-  assert.doesNotMatch(office3dSrc, /addSmokedGlassPartition\(-12\.6, -0\.35, 9\.6/);
-  assert.doesNotMatch(office3dSrc, /addSmokedGlassPartition\(12\.8, -0\.95, 9\.6/);
+  assert.match(office3dSrc, /hd2d-isometric-25d/);
+  assert.match(office3dSrc, /buildIso25DLayout/);
 });
 
+test('206. Part 32 — Strict AI Photo Guardrail & ₹0 Cloudflare FLUX.1 Backdrop Engine blocks all real-world slots, supports mocked FLUX.1, falls back offline/no-keys, and wires into craftDesignSkills', async () => {
+  // 1. Policy slot lists
+  assert.deepEqual([...ALLOWED_AI_SLOTS], [
+    'hero_backdrop',
+    'ambient_texture',
+    'section_mood',
+    'abstract_editorial',
+  ]);
+  assert.deepEqual([...BLOCKED_AI_SLOTS], [
+    'menu_dish',
+    'team_portrait',
+    'client_interior',
+    'real_product',
+    'property_photo',
+  ]);
+  assert.equal(MEDIA_SLOT_POLICY.cloudflareModel, '@cf/black-forest-labs/flux-1-schnell');
 
+  // 2. Allowed slots pass; blocked slots strictly fail with typographic_card_or_client_slot fallback
+  for (const slot of ALLOWED_AI_SLOTS) {
+    const res = validateMediaSlot(slot);
+    assert.equal(res.allowed, true, `Expected ${slot} to be allowed`);
+    assert.equal(res.fallbackMode, 'ai_backdrop');
+  }
+  for (const slot of BLOCKED_AI_SLOTS) {
+    const res = validateMediaSlot(slot);
+    assert.equal(res.allowed, false, `Expected ${slot} to be strictly blocked`);
+    assert.equal(res.fallbackMode, 'typographic_card_or_client_slot');
+  }
+  assert.equal(validateMediaSlot('random_unknown_slot').allowed, false);
 
+  // 3. generateBackdropImage hard-blocks disallowed slot BEFORE ever touching fetch
+  let fetchCalled = false;
+  const blockedAttempt = await generateBackdropImage({
+    prompt: 'butter chicken plate',
+    slot: 'menu_dish',
+    env: { CORPOS_CF_ACCOUNT_ID: 'acc-test', CORPOS_CF_TOKEN: 'cf-secret-xyz' },
+    fetchImpl: async () => {
+      fetchCalled = true;
+      throw new Error('fetch should never be called for blocked slots');
+    },
+  });
+  assert.equal(fetchCalled, false, 'Blocked slots must NEVER invoke Cloudflare fetch');
+  assert.equal(blockedAttempt.ok, false);
+  assert.equal(blockedAttempt.blocked, true);
+  assert.equal(blockedAttempt.fallbackMode, 'typographic_card_or_client_slot');
 
+  // 4. Graceful procedural CSS/WebGL fallback when keys are absent or offline
+  const noKeyFallback = await generateBackdropImage({
+    prompt: 'minimal obsidian gold architectural backdrop',
+    slot: 'hero_backdrop',
+    env: {},
+  });
+  assert.equal(noKeyFallback.ok, true);
+  assert.equal(noKeyFallback.blocked, false);
+  assert.equal(noKeyFallback.source, 'procedural_css_webgl_fallback');
+  assert.ok(noKeyFallback.proceduralFallback?.cssBackground.includes('#08080A'));
 
+  // 5. Mocked Cloudflare Workers AI FLUX.1-schnell success (never leaking token)
+  let capturedUrl = '';
+  let capturedAuth = '';
+  const fakePngBytes = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const cfSuccess = await generateBackdropImage({
+    prompt: 'warm champagne light on dark stone',
+    slot: 'hero_backdrop',
+    env: { CORPOS_CF_ACCOUNT_ID: 'acc_free_01', CORPOS_CF_TOKEN: 'cf_secret_tok_999' },
+    fetchImpl: async (url, init) => {
+      capturedUrl = String(url);
+      capturedAuth = String(init?.headers?.Authorization || '');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: (k) => (k.toLowerCase() === 'content-type' ? 'image/png' : null) },
+        arrayBuffer: async () => fakePngBytes.buffer,
+      };
+    },
+  });
+  assert.equal(cfSuccess.ok, true);
+  assert.equal(cfSuccess.source, 'cloudflare_flux_1_schnell');
+  assert.match(capturedUrl, /\/accounts\/acc_free_01\/ai\/run\/@cf\/black-forest-labs\/flux-1-schnell$/);
+  assert.equal(capturedAuth, 'Bearer cf_secret_tok_999');
+  assert.match(cfSuccess.imageDataUrl || '', /^data:image\/png;base64,/);
+  assert.equal(JSON.stringify(cfSuccess).includes('cf_secret_tok_999'), false, 'Token must never leak in result');
+
+  // 6. Typographic card fallback & craftDesignSkills wiring
+  const typographic = renderClientPhotoReadyOrTypographicCard({
+    slot: 'menu_dish',
+    title: 'Paneer Tikka Masala',
+    priceInr: 340,
+  });
+  assert.equal(typographic.mode, 'typographic_card_or_client_slot');
+  assert.match(typographic.html, /tabular-nums/);
+  assert.match(typographic.html, /zero fake AI stock photos/i);
+  assert.match(MEDIA_AUTHENTICITY_DIRECTIVE, /Luxury Typographic Menu\/Service Cards/i);
+  assert.match(CRAFT_SKILLS_DIRECTIVE, /STRICT MEDIA AUTHENTICITY GUARDRAIL/);
+});
+
+test('207. Part 32 — ₹0 WebGL Shader Presets (6), 4 Micro-Components, ScrollFrameScrubber (with 2.5D Parallax fallback), and Termux ffmpeg extractor', () => {
+  // 1. All 6 WebGL GLSL shader presets with prefers-reduced-motion + CSS fallback
+  const expectedPresets = [
+    'aurora',
+    'liquid_metal',
+    'warm_grain_orbs',
+    'caustics',
+    'silk_mesh',
+    'obsidian_grid',
+  ];
+  assert.deepEqual(Object.keys(WEBGL_SHADER_PRESETS), expectedPresets);
+  for (const id of expectedPresets) {
+    const bundle = buildWebglShaderBackdrop(id);
+    assert.equal(bundle.presetId, id);
+    assert.match(bundle.css, /prefers-reduced-motion/);
+    assert.match(bundle.script, /css-fallback/);
+    assert.match(bundle.preset.fragmentShader, /gl_FragColor/);
+  }
+
+  // 2. All 4 zero-dependency interactive micro-components
+  const slide = SlideToConfirmCTA({ label: 'Slide to Book Slot' });
+  assert.equal(slide.componentId, 'SlideToConfirmCTA');
+  assert.match(slide.html, /data-micro-component="SlideToConfirmCTA"/);
+  assert.match(slide.script, /corpos:slide-confirmed/);
+
+  const counter = SplitFlapCounter({ label: 'Leads Recovered', targetValue: 42500 });
+  assert.equal(counter.componentId, 'SplitFlapCounter');
+  assert.match(counter.css, /tabular-nums/);
+  assert.match(counter.html, /42,500/);
+
+  const bento = ServiceBentoGrid();
+  assert.equal(bento.componentId, 'ServiceBentoGrid');
+  assert.match(bento.html, /corpos-bento-card--featured/);
+  assert.match(bento.html, /typographic_card_or_client_slot/);
+
+  const pricing = TierPricingCards();
+  assert.equal(pricing.componentId, 'TierPricingCards');
+  assert.equal((pricing.html.match(/<article class="corpos-tier-card/g) || []).length, 3);
+  assert.match(pricing.css, /tabular-nums/);
+
+  // 3. ScrollFrameScrubber: manifest mode vs automatic 2.5D Parallax + Backdrop Shader fallback
+  const scrubActive = ScrollFrameScrubber({ manifestUrl: './frames/frames.json' });
+  assert.equal(scrubActive.mode, 'scroll_frames');
+  assert.equal(scrubActive.fallbackUsed, false);
+  assert.match(scrubActive.html, /<canvas/);
+  assert.match(scrubActive.script, /requestAnimationFrame/);
+  assert.match(scrubActive.script, /activateParallaxFallback/);
+
+  const scrubFallback = ScrollFrameScrubber({ fallbackShader: 'aurora' });
+  assert.equal(scrubFallback.mode, 'parallax_25d_backdrop_shader');
+  assert.equal(scrubFallback.fallbackUsed, true);
+  assert.match(scrubFallback.html, /data-scrubber-mode="parallax_25d_backdrop_shader"/);
+  assert.match(scrubFallback.html, /data-webgl-preset="aurora"/);
+
+  // 4. scripts/extract-scroll-frames.mjs Termux ffmpeg missing hint & arg parsing
+  assert.match(FFMPEG_INSTALL_HINT, /pkg install ffmpeg/);
+  const parsed = parseExtractArgs(['demo.mp4', './out-frames', '--fps=15', '--max-frames=70']);
+  assert.equal(parsed.inputPath, 'demo.mp4');
+  assert.equal(parsed.fps, 15);
+  assert.equal(parsed.maxFrames, 70);
+
+  const missingFfmpeg = extractScrollFrames(['demo.mp4', './out-frames'], {
+    spawnFn: () => ({ status: 1, error: new Error('ENOENT') }),
+  });
+  assert.equal(missingFfmpeg.ok, false);
+  assert.equal(missingFfmpeg.code, 'FFMPEG_NOT_FOUND');
+  assert.match(missingFfmpeg.message, /pkg install ffmpeg/);
+});
+
+test('208. Part 32 — Conversion-First public/agency.html adds Blueprint Preview, ROI Calculator, 7-Day Launch Map & explicit-trigger 60s Fit Test while keeping Zoya 100/100 & Craft 100/100', () => {
+  const html = fs.readFileSync(path.resolve('public/agency.html'), 'utf8');
+
+  // 1. Instant Live Site Blueprint Preview (5 niches + Zero Fake AI Photos guarantee)
+  assert.match(html, /id="blueprint-preview"/);
+  assert.match(html, /id="bp-business-name"/);
+  for (const niche of ['restaurant', 'clinic', 'realestate', 'salon_gym', 'retail']) {
+    assert.match(html, new RegExp(`data-bp-niche="${niche}"`));
+  }
+  assert.match(html, /Zero Fake AI Photos &mdash; Built Around Your Real Brand/);
+
+  // 2. DIY / Slow Site vs. CorpOS ROI Calculator
+  assert.match(html, /id="roi-calculator"/);
+  assert.match(html, /id="roi-visitors"/);
+  assert.match(html, /id="roi-avg-value"/);
+  assert.match(html, /Illustrative Monthly Revenue Upside/);
+  assert.match(html, /Illustrative estimate only/i);
+
+  // 3. Your First 7-Day Launch Map (Day 1 -> Day 3 -> Day 5 -> Day 7)
+  assert.match(html, /id="launch-map"/);
+  assert.match(html, />Day 1</);
+  assert.match(html, />Day 3</);
+  assert.match(html, />Day 5</);
+  assert.match(html, />Day 7</);
+
+  // 4. 60-Second Fit Test Modal (hidden by default — NEVER auto-opened — 3 guided steps)
+  assert.match(html, /id="fit-test-modal"[^>]*hidden/);
+  assert.match(html, /data-fit-panel="1"/);
+  assert.match(html, /data-fit-panel="2"/);
+  assert.match(html, /data-fit-panel="3"/);
+  assert.match(html, /data-open-fit-test/);
+
+  // 5. All automated quality gates remain 100/100
+  const zoya = runExecutableHtmlQa(html, { mode: 'final' });
+  assert.equal(zoya.passed, true, `Zoya QA failed: ${JSON.stringify(zoya.hardFails)}`);
+  assert.equal(zoya.score, 100, `Zoya score dropped to ${zoya.score}`);
+  const craft = auditCraftDesignSkills(html);
+  assert.equal(craft.passed, true, `Craft audit failed: ${JSON.stringify(craft.hardFails)}`);
+  assert.equal(craft.score, 100, `Craft score dropped to ${craft.score}`);
+});
+
+test('209. Part 32 — 2-Step Outreach -> Onboarding Funnel: Meera Step 1 Cold Contact (single low-friction yes/no CTA, zero asset asks, data-backed hook) & Priya Step 2 5-Item Onboarding Checklist', () => {
+  // 1. Meera Step 1 Cold Contact
+  const coldDraft = draftHumanToneOutreach({
+    clientName: 'Deccan Spice Bistro',
+    contactName: 'Rohan Deshmukh',
+    niche: 'restaurant',
+    pageSpeedBefore: {
+      available: true,
+      url: 'https://deccanspice.example.in',
+      strategy: 'mobile',
+      performanceScore: 38,
+      seoScore: 76,
+      accessibilityScore: 82,
+      lcpSeconds: 6.2,
+      topIssues: [],
+      source: 'pagespeed_api',
+      fetchedAt: '2026-12-13T00:00:00.000Z',
+    },
+  });
+
+  assert.equal(coldDraft.validation.valid, true, `Meera cold validation failed: ${coldDraft.validation.errors.join('; ')}`);
+  const step1Audit = auditColdOutreachStep1(coldDraft.body);
+  assert.equal(step1Audit.passed, true, `Step 1 cold audit failed: ${step1Audit.violations.join('; ')}`);
+  assert.equal(step1Audit.questionCount, 1, 'Cold email must contain at most 1 yes/no question');
+  assert.equal(step1Audit.avoidsGeneric3dPitch, true);
+  assert.equal(step1Audit.avoidsColdAssetAsk, true);
+  assert.match(coldDraft.body, /Reply YES to see this live with your real photos in 7 days\?/);
+  assert.match(coldDraft.body, /38\/100/);
+  assert.match(coldDraft.body, /6\.2s/);
+
+  // Verify auditor catches bad cold emails that ask for logos/photos or pitch "pretty 3D"
+  const badCold = auditColdOutreachStep1(
+    'Hi, we make pretty 3D sites! Please send your logo and photos? Also can we meet Tuesday?',
+  );
+  assert.equal(badCold.passed, false);
+  assert.equal(badCold.avoidsGeneric3dPitch, false);
+  assert.equal(badCold.avoidsColdAssetAsk, false);
+
+  // 2. Priya Step 2 Post-Interest Onboarding Checklist (exact 5 items)
+  assert.equal(PRIYA_STEP2_ONBOARDING_ITEMS.length, 5);
+  const step2 = buildPostInterestOnboardingChecklist({
+    firstName: 'Rohan',
+    clientName: 'Deccan Spice Bistro',
+    triggerSource: 'fit_test_modal',
+  });
+  assert.equal(step2.step, 2);
+  assert.equal(step2.items.length, 5);
+  assert.match(step2.textBody, /1\. Logo \+ 5–8 real phone photos/);
+  assert.match(step2.textBody, /2\. Top services\/menu & prices/);
+  assert.match(step2.textBody, /3\. WhatsApp number, address & business hours/);
+  assert.match(step2.textBody, /4\. Preferred aesthetic \(Dark Luxury \/ Clean Minimal \/ Warm Classic\)/);
+  assert.match(step2.textBody, /5\. Any active offer or booking link/);
+  assert.match(step2.textBody, /60-Second Fit Test/);
+});
+
+test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ (All 42 Employees, Painter Y-Sort, 5 Animations, Night Standby Ved Glow, Exact Hit-Testing & Zero Three.js/GLB/Bloom Overhead)', async () => {
+  const {
+    ISO_TILE_W,
+    ISO_TILE_H,
+    ISO_MIN_ZOOM,
+    ISO_MAX_ZOOM,
+    ISO_ZONE_ISLANDS,
+    ISO_CAMERA_PRESETS,
+    SCRUM_PAVILION_ISO,
+    projectIso25D,
+    unprojectIso25D,
+    computeDepthKey,
+    sortIsoDrawables,
+    clampIsoZoom,
+    resolveIsoFacing,
+    buildIso25DLayout,
+    buildIso25DProps,
+    computeIsoAislePath,
+    buildScrumRingSeats25D,
+    resolveIsoAgentAnimState,
+    isAgentLitAtNight,
+    worldToCanvas25D,
+    hitTestAgent25D,
+    buildAgentSpriteProfile,
+  } = await import('../src/components/office3d/isoPixelEngine.ts');
+
+  // 1. True 2:1 2.5D Isometric Projection + Inverse Round-Trip
+  assert.equal(ISO_TILE_W / ISO_TILE_H, 2, 'Isometric tile aspect must be exact 2:1');
+  const p = projectIso25D(4, -2, 0);
+  assert.equal(p.screenX, (4 - -2) * (ISO_TILE_W / 2));
+  assert.equal(p.screenY, (4 + -2) * (ISO_TILE_H / 2));
+  const inv = unprojectIso25D(p.screenX, p.screenY);
+  assert.ok(Math.abs(inv.gx - 4) < 1e-6 && Math.abs(inv.gy - -2) < 1e-6, 'Inverse projection must round-trip cleanly');
+  const lifted = projectIso25D(4, -2, 12);
+  assert.equal(lifted.screenY, p.screenY - 12, 'gz elevation must lift screenY upward');
+
+  // 2. Painter's Algorithm Depth Y-Sorting (background -> character -> foreground desk)
+  const bgProp = { id: 'bg-bookshelf', gx: 2, gy: 2, zBias: 0 };
+  const charWalking = { id: 'char-walker', gx: 3, gy: 3, zBias: 0.2 };
+  const fgDesk = { id: 'fg-desk', gx: 4, gy: 4, zBias: 0.1 };
+  assert.ok(computeDepthKey(bgProp.gx, bgProp.gy) < computeDepthKey(charWalking.gx, charWalking.gy));
+  assert.ok(computeDepthKey(charWalking.gx, charWalking.gy) < computeDepthKey(fgDesk.gx, fgDesk.gy));
+  const sorted = sortIsoDrawables([fgDesk, bgProp, charWalking]);
+  assert.deepEqual(sorted.map((s) => s.id), ['bg-bookshelf', 'char-walker', 'fg-desk']);
+
+  // 3. All 42 Unique Non-Overlapping Agent Desks across all 6 Color-Coded Raised Islands
+  assert.equal(ISO_ZONE_ISLANDS.length, 6, 'Must define all 6 color-coded raised architectural islands');
+  const layout = buildIso25DLayout();
+  const poses = Object.values(layout);
+  assert.equal(poses.length, 42, 'All 42 CorpOS employees must have 2.5D desk poses');
+  const uniqueZones = new Set(poses.map((d) => d.zoneId));
+  assert.equal(uniqueZones.size, 6, 'All 6 departments must be populated');
+
+  // Ved centered in Executive Pod
+  const vedPose = layout['ops-chief-of-staff'];
+  assert.ok(vedPose && vedPose.zoneId === 'executive' && vedPose.isExecutiveHero === true);
+  assert.equal(vedPose.gx, 0, 'Ved must sit centered on gx=0 in Executive Pod');
+
+  // Verify strict non-overlap between all 42 desks & Central Scrum Pavilion
+  for (let i = 0; i < poses.length; i += 1) {
+    const a = poses[i];
+    const distPav = Math.hypot(a.gx - SCRUM_PAVILION_ISO.gx, a.gy - SCRUM_PAVILION_ISO.gy);
+    assert.ok(
+      distPav > SCRUM_PAVILION_ISO.plinthRadius + 1.0,
+      `Desk ${a.agentId} overlaps Central Scrum Pavilion (${distPav.toFixed(2)})`,
+    );
+    for (let j = i + 1; j < poses.length; j += 1) {
+      const b = poses[j];
+      const dist = Math.hypot(a.gx - b.gx, a.gy - b.gy);
+      assert.ok(
+        dist >= 1.4,
+        `Desks ${a.agentId} and ${b.agentId} overlap in 2.5D layout (${dist.toFixed(2)} < 1.4)`,
+      );
+    }
+  }
+
+  // Props & Scrum Aisle Waypoints
+  const props = buildIso25DProps();
+  for (const kind of ['bookshelf', 'server_rack', 'vault_door', 'espresso_bar', 'plant', 'glass_partition']) {
+    assert.ok(props.some((pr) => pr.kind === kind), `Static props must include ${kind}`);
+  }
+  const scrumSeats = buildScrumRingSeats25D(['ops-chief-of-staff', 'sales-prospector', 'eng-frontend']);
+  assert.equal(Object.keys(scrumSeats).length, 3);
+  const pathToScrum = computeIsoAislePath(
+    'sales_growth',
+    { gx: -10, gy: -6 },
+    { gx: scrumSeats['sales-prospector'].gx, gy: scrumSeats['sales-prospector'].gy },
+    true,
+  );
+  assert.equal(pathToScrum.length, 3, 'Aisle routing should use island exit -> scrum approach -> seat');
+
+  // 4. All 5 Animation States + 4-Direction Isometric Walk + 20:00-09:00 IST Night Standby Ved Glow
+  assert.equal(resolveIsoFacing(1, 1), 'SE');
+  assert.equal(resolveIsoFacing(-1, 1), 'SW');
+  assert.equal(resolveIsoFacing(1, -1), 'NE');
+  assert.equal(resolveIsoFacing(-1, -1), 'NW');
+
+  assert.equal(
+    resolveIsoAgentAnimState({
+      agentId: 'sales-prospector',
+      visualState: 'IDLE',
+      isMoving: true,
+      isWaving: false,
+      isNightStandby: false,
+      clockSec: 1,
+      seedIndex: 0,
+    }),
+    'walk',
+  );
+  assert.equal(
+    resolveIsoAgentAnimState({
+      agentId: 'sales-prospector',
+      visualState: 'IDLE',
+      isMoving: false,
+      isWaving: true,
+      isNightStandby: false,
+      clockSec: 1,
+      seedIndex: 0,
+    }),
+    'wave',
+  );
+  assert.equal(
+    resolveIsoAgentAnimState({
+      agentId: 'sales-prospector',
+      visualState: 'WORKING',
+      isMoving: false,
+      isWaving: false,
+      isNightStandby: false,
+      clockSec: 1,
+      seedIndex: 0,
+    }),
+    'typing',
+  );
+  assert.equal(
+    resolveIsoAgentAnimState({
+      agentId: 'sales-prospector',
+      visualState: 'IDLE',
+      isMoving: false,
+      isWaving: false,
+      isNightStandby: false,
+      clockSec: 6.5,
+      seedIndex: 0,
+    }),
+    'idle_coffee',
+  );
+  // Night standby: regular idle agent sleeps, Ved stays awake & warmly lit!
+  assert.equal(
+    resolveIsoAgentAnimState({
+      agentId: 'sales-prospector',
+      visualState: 'IDLE',
+      isMoving: false,
+      isWaving: false,
+      isNightStandby: true,
+      clockSec: 1,
+      seedIndex: 0,
+    }),
+    'sleep',
+  );
+  const vedNightAnim = resolveIsoAgentAnimState({
+    agentId: 'ops-chief-of-staff',
+    visualState: 'IDLE',
+    isMoving: false,
+    isWaving: false,
+    isNightStandby: true,
+    clockSec: 1,
+    seedIndex: 0,
+  });
+  assert.notEqual(vedNightAnim, 'sleep', 'Ved must NEVER sleep during 20:00-09:00 IST Night Standby');
+  const nightUtc = new Date('2026-05-01T18:30:00Z'); // 00:00 IST (Night Standby)
+  const vedNightLight = isAgentLitAtNight('ops-chief-of-staff', 'IDLE', nightUtc);
+  const idleNightLight = isAgentLitAtNight('sales-prospector', 'IDLE', nightUtc);
+  assert.equal(vedNightLight.nightMode, true);
+  assert.equal(vedNightLight.awake, true);
+  assert.equal(vedNightLight.warmlyLit, true);
+  assert.equal(idleNightLight.awake, false);
+  assert.equal(idleNightLight.warmlyLit, false);
+
+  // 5. Exact 2.5D Hit-Testing & Pinch-Zoom Clamp (0.55x - 2.4x)
+  assert.equal(clampIsoZoom(0.1), ISO_MIN_ZOOM);
+  assert.equal(clampIsoZoom(9.0), ISO_MAX_ZOOM);
+  assert.equal(ISO_MIN_ZOOM, 0.55);
+  assert.equal(ISO_MAX_ZOOM, 2.4);
+
+  const cam = { x: 0, y: 0, zoom: 1.2 };
+  const backAgent = { agentId: 'agent-back', gx: 1, gy: 1, gz: 7 };
+  const frontAgent = { agentId: 'agent-front', gx: 1.2, gy: 1.2, gz: 7 };
+  const fp = projectIso25D(frontAgent.gx, frontAgent.gy, frontAgent.gz);
+  const screenPt = worldToCanvas25D(fp.screenX, fp.screenY - 20, cam, 1000, 700);
+  const hit = hitTestAgent25D(screenPt.canvasX, screenPt.canvasY, [backAgent, frontAgent], cam, 1000, 700);
+  assert.equal(hit, 'agent-front', 'Hit-testing must return front-most Painter-sorted agent');
+
+  // Gender-matched sprite profile
+  const vedProfile = buildAgentSpriteProfile('ops-chief-of-staff', 'Ved (वेद)', 'executive');
+  const priyaProfile = buildAgentSpriteProfile('sales-prospector', 'Priya', 'sales_growth');
+  assert.equal(vedProfile.isVed, true);
+  assert.equal(vedProfile.gender, 'male');
+  assert.equal(priyaProfile.gender, 'female');
+
+  // 6. Camera Presets & Source Integrity Check on VirtualOffice3D.tsx & pixelAtlas25D.ts
+  assert.deepEqual(
+    Object.values(ISO_CAMERA_PRESETS).map((pr) => pr.label),
+    ['HQ', 'Scrum', 'Sales', 'Studio', 'SOC'],
+  );
+
+  const officeSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
+  assert.doesNotMatch(officeSrc, /from\s+['"]three['"]/, 'VirtualOffice3D.tsx must not import Three.js');
+  assert.doesNotMatch(officeSrc, /UnrealBloomPass/, 'VirtualOffice3D.tsx must not use UnrealBloomPass');
+  assert.doesNotMatch(officeSrc, /loadCorpOsGlbAssets/, 'VirtualOffice3D.tsx must not load runtime GLB models');
+  assert.match(officeSrc, /export type GraphicsQualityMode/);
+  assert.match(officeSrc, /export function VirtualOffice3D/);
+  assert.match(officeSrc, /imageSmoothingEnabled\s*=\s*false/);
+  assert.match(officeSrc, /imageRendering:\s*'pixelated'/);
+  assert.match(officeSrc, /touchAction:\s*'none'/);
+  assert.match(officeSrc, /globalCompositeOperation\s*=\s*'lighter'/);
+  assert.match(officeSrc, /VedVoiceOrb/);
+  assert.match(officeSrc, /VedIncomingCallOverlay/);
+  assert.match(officeSrc, /delegatedAgentIdRef/);
+
+  const atlasSrc = fs.readFileSync(path.resolve('src/components/office3d/pixelAtlas25D.ts'), 'utf8');
+  assert.match(atlasSrc, /CHARACTER_SPRITE_SIZE\s*=\s*64/);
+  assert.match(atlasSrc, /imageSmoothingEnabled\s*=\s*false/);
+  assert.match(atlasSrc, /drawScrumPavilion25D/);
+  assert.match(atlasSrc, /drawPixelSpeechBubble25D/);
+});
+
+test('211. 2.5D HD-2D Hi-Bit (64x64) Pixel Art Luxury Redesign of public/agency.html: verifies palette, full-viewport isometric canvas, 64x64 pixel dioramas, spark engine, swipe decks, email-only contact, and 100/100 Zoya + Craft + Part 19 QA', () => {
+  const agencyPath = path.resolve('public/agency.html');
+  assert.equal(fs.existsSync(agencyPath), true, 'public/agency.html must exist');
+  const html = fs.readFileSync(agencyPath, 'utf8');
+
+  // 1. 2.5D HD-2D Hi-Bit Luxury Visual Identity Palette & Nearest-Neighbor Crispness
+  assert.match(html, /data-design-dna="HD2D_HIBIT_LUXURY_25D"/);
+  assert.match(html, /#09090F/i, 'Deep Warm Obsidian token must be present');
+  assert.match(html, /#131424/i, 'Velvet Indigo shadow token must be present');
+  assert.match(html, /#4E3423/i, 'Warm Walnut wood token must be present');
+  assert.match(html, /#E2B86B/i, 'Brushed Champagne Gold token must be present');
+  assert.match(html, /#F7F3E9/i, 'Crisp Ivory ink token must be present');
+  assert.match(html, /#42C997/i, 'Jade Emerald pulse token must be present');
+  assert.match(html, /image-rendering:\s*pixelated/i, 'Nearest-neighbor pixelated rendering must be set in CSS');
+  assert.match(html, /imageSmoothingEnabled\s*=\s*false/, 'Canvas 2D contexts must disable image smoothing for crisp Hi-Bit pixels');
+  assert.match(html, /globalCompositeOperation\s*=\s*'lighter'/, 'HD-2D additive light pools must be rendered');
+
+  // 2. Full-Viewport Canvas + Spark Engine + Pixel Scroll Progress + Animated Dioramas
+  assert.match(html, /id="hero-mesh-canvas"/);
+  assert.match(html, /id="pixel-spark-canvas"/);
+  assert.match(html, /id="pixel-scroll-progress"/);
+  const headerDioramas = html.match(/data-pixel-diorama=/g) || [];
+  assert.ok(headerDioramas.length >= 10, `Expected >= 10 pixel dioramas (crest + monolith + section headers), got ${headerDioramas.length}`);
+  const demoDioramas = html.match(/data-demo-diorama=/g) || [];
+  assert.equal(demoDioramas.length, 6, 'All 6 demo preview slots must include animated 2.5D pixel dioramas');
+
+  // 3. Inertial Touch-Swipe Card Decks + Progress Dots + Touch & Hover Tilt
+  const swipeDecks = html.match(/data-swipe-deck=/g) || [];
+  assert.ok(swipeDecks.length >= 4, `Expected >= 4 swipe card decks (demos, plans, journey, launch), got ${swipeDecks.length}`);
+  const deckDots = html.match(/data-deck-dots=/g) || [];
+  assert.ok(deckDots.length >= 4, `Expected >= 4 swipe deck dot containers, got ${deckDots.length}`);
+  assert.match(html, /touchstart/, '2.5D card tilt must support touch interactions');
+
+  // 4. Strictly Email-Only Contact (Zero Phone/WhatsApp Prompts, Zero tel:/wa.me)
+  assert.match(html, /type="email"[^>]*id="inq-contact"/, 'Inquiry contact field must be strictly type="email"');
+  assert.match(html, /praduman\.studio@gmail\.com/);
+  assert.doesNotMatch(html, /\btel:/i);
+  assert.doesNotMatch(html, /wa\.me\//i);
+  assert.doesNotMatch(html, /Your Phone or Email/i);
+  assert.doesNotMatch(html, /callback number/i);
+
+  // 5. All Automated Quality Gates Must Pass at 100/100
+  const zoya = runExecutableHtmlQa(html, { mode: 'final' });
+  assert.equal(zoya.passed, true, `Zoya QA must pass: ${JSON.stringify(zoya.hardFails)}`);
+  assert.equal(zoya.score, 100, `Zoya QA score must be 100/100, got ${zoya.score} (${JSON.stringify(zoya.warnings)})`);
+
+  const contract = auditWebsiteQualityContract(html, { strictMobileHeader: true });
+  assert.equal(contract.passed, true, `Part 19 contract must pass: ${JSON.stringify(contract.hardFails)}`);
+
+  const craft = auditCraftDesignSkills(html);
+  assert.equal(craft.passed, true, `Craft Design Skills must pass: ${JSON.stringify(craft.hardFails)}`);
+  assert.equal(craft.score, 100, `Craft Design Skills score must be 100/100, got ${craft.score} (${JSON.stringify(craft.defects)})`);
+});
+
+test('212. Master Upgrade — Unified Media Guardrail in autoMediaEngine, 5 Motion Recipes + GlassDockNav + CORPOS_TOOLBOX, 3-Step AI Delegation Proof Loop, agency.html PREVIEW_SLOTS & Fit-Test Email-Only Dispatch, and 2-Step Outreach -> Onboarding Gate', async () => {
+  // 1. Pillar 1: autoMediaEngine.ts + craftDesignSkills.ts unified Zero-Fake Media Guardrail
+  const autoMedia = await import('../src/agency/autoMediaEngine.ts');
+  const craftSkills = await import('../src/agency/craftDesignSkills.ts');
+  assert.deepEqual(autoMedia.ALLOWED_AI_SLOTS, [
+    'hero_backdrop',
+    'ambient_texture',
+    'section_mood',
+    'abstract_editorial',
+  ]);
+  assert.deepEqual(autoMedia.BLOCKED_AI_SLOTS, [
+    'menu_dish',
+    'team_portrait',
+    'client_interior',
+    'real_product',
+    'property_photo',
+  ]);
+  let fluxFetched = false;
+  const blockedFlux = await autoMedia.generateCloudflareFluxImage({
+    prompt: 'fake restaurant butter chicken plate',
+    slot: 'menu_dish',
+    accountId: 'acc_test',
+    apiToken: 'tok_test',
+    fetchImpl: async () => {
+      fluxFetched = true;
+      throw new Error('Must never fetch Cloudflare FLUX for blocked real-world slot');
+    },
+  });
+  assert.equal(fluxFetched, false, 'Blocked slot must abort before network call');
+  assert.equal(blockedFlux.ok, false);
+  assert.equal(blockedFlux.blocked, true);
+  assert.equal(blockedFlux.fallbackMode, 'typographic_card_or_client_slot');
+
+  const enforcedCard = craftSkills.enforceZeroFakeMediaSlot({
+    slot: 'team_portrait',
+    title: 'Dr. Aditi Kulkarni, MDS',
+    subtitle: 'Lead Orthodontist',
+  });
+  assert.equal(enforcedCard.renderMode, 'typographic_card_or_client_slot');
+  assert.match(enforcedCard.html, /zero fake AI stock photos/i);
+
+  // 2. Pillar 2: 6 Shaders + 5 Named Motion Recipes + 5 Micro-Components (incl. GlassDockNav) + Design DNA Toolbox Mapping
+  const sig = await import('../src/agency/signatureEngines.ts');
+  const dnaCat = await import('../src/agency/designDnaCatalog.ts');
+  assert.deepEqual(sig.CORPOS_TOOLBOX.motionRecipeIds, [
+    'kinetic_reveal',
+    'magnetic_hover',
+    'split_curtain',
+    'stagger_bento',
+    'parallax_depth',
+  ]);
+  for (const recipeId of sig.CORPOS_TOOLBOX.motionRecipeIds) {
+    const recipe = sig.getMotionRecipe(recipeId);
+    assert.equal(recipe.id, recipeId);
+    assert.match(recipe.css, /prefers-reduced-motion/);
+  }
+  const glassDock = sig.GlassDockNav();
+  assert.equal(glassDock.componentId, 'GlassDockNav');
+  assert.match(glassDock.html, /data-micro-component="GlassDockNav"/);
+  assert.match(glassDock.css, /backdrop-filter:\s*blur/);
+  assert.match(glassDock.css, /prefers-reduced-motion/);
+  assert.equal(sig.CORPOS_TOOLBOX.shaderIds.length, 6);
+  assert.ok(sig.CORPOS_TOOLBOX.microComponentNames.includes('GlassDockNav'));
+  assert.ok(sig.CORPOS_TOOLBOX.microComponentNames.includes('ScrollFrameScrubber'));
+
+  const dnaToolbox = dnaCat.resolveDesignDnaToolbox('GOBO_DARK_WEBGL');
+  assert.equal(dnaToolbox.dnaId, 'GOBO_DARK_WEBGL');
+  assert.equal(dnaToolbox.shaderPreset, 'obsidian_grid');
+  assert.equal(dnaToolbox.motionRecipe, 'kinetic_reveal');
+  assert.ok(dnaToolbox.microComponents.includes('GlassDockNav'));
+
+  const hotelToolbox = dnaCat.resolveDesignDnaToolbox('hotel_qr_menu');
+  assert.equal(hotelToolbox.shaderPreset, 'warm_grain_orbs');
+  assert.equal(hotelToolbox.motionRecipe, 'split_curtain');
+
+  // 3. Pillar 3: 3-Step AI Delegation Loop (Playbook + Toolbox + Proof Checklist)
+  const playbooks = await import('../src/agency/nicheCraftPlaybooks.ts');
+  const contractMod = await import('../src/agency/websiteQualityContract.ts');
+  assert.deepEqual(contractMod.DELEGATION_LOOP_STAGES, [
+    'playbook',
+    'toolbox',
+    'proof_checklist',
+  ]);
+  const bundle = playbooks.resolveDelegationPlaybookBundle({
+    company: 'Deccan Spice Bistro',
+    niche: 'restaurant',
+  });
+  assert.equal(bundle.playbook.verticalId, 'restaurant');
+  assert.equal(bundle.recommendedShader, 'warm_grain_orbs');
+  assert.equal(bundle.recommendedMotion, 'split_curtain');
+  assert.match(bundle.promptBrief, /ZERO FAKE AI PHOTOS/);
+  assert.match(bundle.promptBrief, /APPROVED ₹0 TOOLBOX/);
+
+  const badProof = contractMod.auditDelegationProofChecklist(
+    `<html><head><style>@media (max-width:768px){body{margin:0}}</style></head><body><img data-media-slot="menu_dish" data-ai-generated="true" src="fake.png" /><a href="https://wa.me/919999999999">Chat</a></body></html>`,
+    { emailOnly: true },
+  );
+  assert.equal(badProof.passed, false);
+  assert.equal(badProof.checks.zeroBlockedAiSlotImages, false);
+  assert.equal(badProof.checks.emailOnlyNoPhoneOrWhatsappLeaks, false);
+  assert.equal(badProof.checks.responsiveAndReducedMotionFallbacks, false);
+
+  // 4. Pillar 4: public/agency.html PREVIEW_SLOTS, Fit-Test Email-Only Dispatch & 100/100 Proof Checklist
+  const agencyHtml = fs.readFileSync(path.resolve('public/agency.html'), 'utf8');
+  assert.match(agencyHtml, /id="live-preview-slots"/);
+  assert.match(agencyHtml, /var PREVIEW_SLOTS = \[/);
+  assert.match(agencyHtml, /Live Demo Slot \\u2022 Ready/);
+  assert.match(agencyHtml, /id="fit-email-box"/);
+  assert.match(agencyHtml, /type="email" id="fit-email-input"/);
+  assert.match(agencyHtml, /panchamsupanekar0001@gmail\.com/);
+  assert.match(agencyHtml, /id="fit-copy-brief-btn"/);
+
+  const agencyProof = contractMod.auditDelegationProofChecklist(agencyHtml, { emailOnly: true });
+  assert.equal(
+    agencyProof.passed,
+    true,
+    `public/agency.html failed Delegation Proof Checklist: ${JSON.stringify(agencyProof.hardFails)} ${JSON.stringify(agencyProof.details)}`,
+  );
+  const agencyZoyaEmailOnly = runExecutableHtmlQa(agencyHtml, { mode: 'final', emailOnly: true });
+  assert.equal(agencyZoyaEmailOnly.passed, true);
+  assert.equal(agencyZoyaEmailOnly.score, 100);
+  assert.equal(agencyZoyaEmailOnly.proofChecklist.passed, true);
+
+  // 5. Pillar 5: 2-Step Outreach -> Onboarding Gate (omnichannelOutreach.ts + clientOnboarding.ts)
+  const outreachMod = await import('../src/agency/omnichannelOutreach.ts');
+  const onboardingMod = await import('../src/agency/clientOnboarding.ts');
+
+  const step1 = outreachMod.buildStep1ColdOutreachEmail({
+    clientName: 'Arogya Dental Studio',
+    contactName: 'Dr. Rohan Patil',
+    niche: 'clinic',
+    pageSpeedScore: 41,
+    lcpSeconds: 5.9,
+    env: { CORPOS_AGENCY_PUBLIC_URL: 'https://corpos-agency.panchamsupanekar0002.workers.dev' },
+  });
+  assert.equal(step1.step, 1);
+  assert.equal(step1.audit.passed, true, `Step 1 audit failed: ${step1.audit.violations.join('; ')}`);
+  assert.equal(step1.audit.questionCount, 1);
+  assert.equal(step1.audit.avoidsUpfrontAssetAsk, true);
+  assert.match(step1.liveLink, /corpos-agency\.panchamsupanekar0002\.workers\.dev\?niche=clinic/);
+
+  const blockedColdTrigger = onboardingMod.triggerPostInterestOnboarding({
+    firstName: 'Rohan',
+    clientName: 'Arogya Dental Studio',
+    hasReplied: false,
+  });
+  assert.equal(blockedColdTrigger.triggered, false);
+  assert.equal(blockedColdTrigger.reason, 'COLD_LEAD_NOT_YET_INTERESTED');
+  assert.equal(blockedColdTrigger.checklist, null);
+
+  const firedAfterReply = onboardingMod.triggerPostInterestOnboarding({
+    firstName: 'Rohan',
+    clientName: 'Arogya Dental Studio',
+    hasReplied: true,
+    triggerSource: 'client_reply',
+  });
+  assert.equal(firedAfterReply.triggered, true);
+  assert.equal(firedAfterReply.checklist?.items.length, 5);
+});
 
 

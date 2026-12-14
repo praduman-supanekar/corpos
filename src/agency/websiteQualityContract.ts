@@ -10,7 +10,27 @@
  *   - `tests/corpos.test.mjs` (unit + integration behavioral verification)
  */
 
+import { BLOCKED_AI_SLOTS } from './mediaGuardrail.ts';
+
 export const WEBSITE_CRAFT_CONTRACT_VERSION = '19.0.0';
+
+export const DELEGATION_LOOP_STAGES = Object.freeze([
+  'playbook',
+  'toolbox',
+  'proof_checklist',
+] as const);
+
+export interface DelegationProofChecklistResult {
+  passed: boolean;
+  hardFails: string[];
+  details: string[];
+  checks: {
+    zeroBlockedAiSlotImages: boolean;
+    emailOnlyNoPhoneOrWhatsappLeaks: boolean;
+    interactiveControlsWired: boolean;
+    responsiveAndReducedMotionFallbacks: boolean;
+  };
+}
 
 export interface PricedServiceItem {
   title: string;
@@ -53,6 +73,7 @@ export interface WebsiteQualityContractAudit {
     mobileHeaderAndScrollOffset: boolean;
     zeroAlertOrConfirmPopups: boolean;
   };
+  proofChecklist?: DelegationProofChecklistResult;
 }
 
 /**
@@ -477,6 +498,7 @@ export function auditWebsiteQualityContract(
     niche?: string;
     services?: string[];
     strictMobileHeader?: boolean;
+    emailOnly?: boolean;
   } = {},
 ): WebsiteQualityContractAudit {
   const full = String(html || '');
@@ -687,9 +709,21 @@ export function auditWebsiteQualityContract(
     details.push('Blocking browser alert()/confirm()/prompt() popups are banned; use inline status feedback.');
   }
 
+  const proofChecklist = auditDelegationProofChecklist(full, {
+    emailOnly: Boolean(context.emailOnly),
+  });
+  if (!proofChecklist.checks.zeroBlockedAiSlotImages) {
+    hardFails.push('BLOCKED_AI_SLOT_IMAGE_DETECTED');
+    details.push(...proofChecklist.details.filter((d) => /BLOCKED_AI_SLOTS|AI-generated/i.test(d)));
+  }
+  if (context.emailOnly && !proofChecklist.checks.emailOnlyNoPhoneOrWhatsappLeaks) {
+    hardFails.push('EMAIL_ONLY_CONTACT_LEAK_DETECTED');
+    details.push(...proofChecklist.details.filter((d) => /email-only|WhatsApp|phone/i.test(d)));
+  }
+
   return {
     passed: hardFails.length === 0,
-    hardFails,
+    hardFails: [...new Set(hardFails)],
     details,
     checks: {
       singleCanonicalMenu,
@@ -701,5 +735,126 @@ export function auditWebsiteQualityContract(
       mobileHeaderAndScrollOffset,
       zeroAlertOrConfirmPopups,
     },
+    proofChecklist,
   };
 }
+
+/**
+ * Step 3 of the AI Delegation Loop — Automated Proof Checklist before output delivery.
+ * Verifies:
+ *   1. Zero AI-generated images rendered inside BLOCKED_AI_SLOTS (`menu_dish`, `team_portrait`, `client_interior`, `real_product`, `property_photo`).
+ *   2. Zero WhatsApp (`wa.me`) or phone (`tel:`, phone input prompts) leaks when `emailOnly: true`.
+ *   3. Interactive controls (forms/modals) have wired listeners and zero inline `onclick=` / blocking `alert()`.
+ *   4. Responsive mobile media queries and `@media (prefers-reduced-motion: reduce)` fallbacks are present.
+ */
+export function auditDelegationProofChecklist(
+  html: string,
+  options: { emailOnly?: boolean } = {},
+): DelegationProofChecklistResult {
+  const full = String(html || '');
+  const visibleMarkup = full
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const styleBlocks = [...full.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] || '')
+    .join('\n');
+  const scriptBlocks = [
+    ...full.matchAll(
+      /<script(?![^>]*application\/ld\+json)(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi,
+    ),
+  ]
+    .map((m) => m[1] || '')
+    .join('\n');
+
+  const hardFails: string[] = [];
+  const details: string[] = [];
+
+  // 1. Zero AI-generated images in BLOCKED_AI_SLOTS
+  const blockedPattern = BLOCKED_AI_SLOTS.join('|');
+  const blockedSlotTagRe = new RegExp(
+    `<[^>]+\\bdata-(?:media|ai)-slot\\s*=\\s*["'](${blockedPattern})["'][^>]*>`,
+    'gi',
+  );
+  let zeroBlockedAiSlotImages = true;
+  let slotMatch: RegExpExecArray | null;
+  while ((slotMatch = blockedSlotTagRe.exec(visibleMarkup)) !== null) {
+    const tag = slotMatch[0];
+    const slotName = slotMatch[1];
+    const isAiGeneratedTag =
+      /\bdata-ai-generated\s*=\s*["']true["']/i.test(tag) ||
+      /\bdata-media-source\s*=\s*["'](?:cloudflare_flux|flux_1_schnell|ai_generated)["']/i.test(tag) ||
+      /flux-1-schnell|cloudflare_flux/i.test(tag);
+    if (isAiGeneratedTag) {
+      zeroBlockedAiSlotImages = false;
+      details.push(
+        `AI-generated image detected in blocked real-world slot "${slotName}" (BLOCKED_AI_SLOTS violation).`,
+      );
+      break;
+    }
+  }
+  if (!zeroBlockedAiSlotImages) {
+    hardFails.push('BLOCKED_AI_SLOT_IMAGE_DETECTED');
+  }
+
+  // 2. Zero WhatsApp / phone leaks on email-only agency pages
+  let emailOnlyNoPhoneOrWhatsappLeaks = true;
+  if (options.emailOnly) {
+    const hasWaLeak = /wa\.me\/|api\.whatsapp\.com|whatsapp\.com\/send/i.test(full);
+    const hasTelLeak = /\bhref\s*=\s*["']tel:|<input\b[^>]*type\s*=\s*["']tel["']/i.test(visibleMarkup);
+    if (hasWaLeak || hasTelLeak) {
+      emailOnlyNoPhoneOrWhatsappLeaks = false;
+      hardFails.push('EMAIL_ONLY_CONTACT_LEAK_DETECTED');
+      details.push(
+        'Email-only page leaked WhatsApp (wa.me) or phone (tel:) contact controls.',
+      );
+    }
+  }
+
+  // 3. Interactive controls wired (no inline onclick/alert, and any form id is referenced by script)
+  let interactiveControlsWired = true;
+  const hasInlineOnclick = /\bonclick\s*=/i.test(visibleMarkup);
+  const hasBlockingAlert = /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/i.test(scriptBlocks);
+  if (hasInlineOnclick || hasBlockingAlert) {
+    interactiveControlsWired = false;
+    details.push('Inline onclick handlers or blocking alert()/confirm() calls violate wired control safety.');
+  }
+  const formIds = [...visibleMarkup.matchAll(/<form\b[^>]*\bid\s*=\s*["']([a-zA-Z0-9_-]+)["']/gi)].map(
+    (m) => m[1],
+  );
+  for (const formId of formIds) {
+    if (!scriptBlocks.includes(formId)) {
+      interactiveControlsWired = false;
+      details.push(`Interactive form "#${formId}" has no matching client-side handler in <script>.`);
+      break;
+    }
+  }
+  if (!interactiveControlsWired) {
+    hardFails.push('UNWIRED_INTERACTIVE_CONTROL_DETECTED');
+  }
+
+  // 4. Responsive + prefers-reduced-motion fallbacks
+  const hasReducedMotion = /prefers-reduced-motion/i.test(styleBlocks) || /prefers-reduced-motion/i.test(scriptBlocks);
+  const hasResponsiveMedia =
+    /@media\s*\([^)]*(?:max-width|min-width)/i.test(styleBlocks) ||
+    /\b(?:sm:|md:|lg:)/i.test(visibleMarkup);
+  const responsiveAndReducedMotionFallbacks = hasReducedMotion && hasResponsiveMedia;
+  if (!responsiveAndReducedMotionFallbacks) {
+    hardFails.push('MISSING_RESPONSIVE_OR_REDUCED_MOTION_FALLBACK');
+    details.push(
+      'Output must include both responsive mobile @media rules and @media (prefers-reduced-motion: reduce) fallbacks.',
+    );
+  }
+
+  return {
+    passed: hardFails.length === 0,
+    hardFails,
+    details,
+    checks: {
+      zeroBlockedAiSlotImages,
+      emailOnlyNoPhoneOrWhatsappLeaks,
+      interactiveControlsWired,
+      responsiveAndReducedMotionFallbacks,
+    },
+  };
+}
+

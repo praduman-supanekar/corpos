@@ -16,9 +16,18 @@
  */
 
 import {
+  CORPOS_TOOLBOX,
   resolveSignatureEngineId,
+  type MotionRecipeId,
   type SignatureEngineId,
+  type WebglShaderPresetId,
 } from './signatureEngines.ts';
+import {
+  ALLOWED_AI_SLOTS,
+  BLOCKED_AI_SLOTS,
+  MEDIA_SLOT_POLICY,
+  type MediaSlotPolicy,
+} from './mediaGuardrail.ts';
 
 export type NicheVerticalId =
   | 'restaurant'
@@ -1238,6 +1247,110 @@ export function formatPlaybookPromptBrief(
     '  - ZERO circular/diamond CSS or SVG monogram logo badges; use a pure tracked serif typographic wordmark + tiny uppercase location sub-label.',
     '  - ZERO metallic gold-gradient buttons or double gold-foil wedding-card frames; use sharp 0px/2px architectural rectangles (#F4EFE6 matte ivory or 1px hairline ghost buttons).',
     '  - ZERO deprecated book-flip/StPageFlip gimmicks; use full-bleed edge-to-edge editorial photography and open 1px hairline grids.',
+    `  - ZERO FAKE AI PHOTOS: AI backdrops allowed ONLY for [${ALLOWED_AI_SLOTS.join(', ')}]; HARD BLOCK AI generation for [${BLOCKED_AI_SLOTS.join(', ')}] — use Luxury Typographic Cards or Client-Photo-Ready slots until real client photos arrive.`,
+    `  - APPROVED ₹0 TOOLBOX: shaders=[${CORPOS_TOOLBOX.shaderIds.join(', ')}], motion=[${CORPOS_TOOLBOX.motionRecipeIds.join(', ')}], micro-components=[${CORPOS_TOOLBOX.microComponentNames.join(', ')}].`,
     ...playbook.antiCheapnessRules.map((r) => `  - ${r}`),
   ].join('\n');
+}
+
+export const DELEGATION_PLAYBOOK_STANDARDS = Object.freeze({
+  version: '33.0.0',
+  zeroFakeMediaPolicy: MEDIA_SLOT_POLICY,
+  outreachTwoStepRule: Object.freeze({
+    step1MaxQuestions: 1,
+    step1ForbidAssetAsks: true,
+    step2Trigger: 'post_reply_or_fit_test_only',
+    step2ChecklistCount: 5,
+  }),
+  approvedToolbox: Object.freeze({
+    shaderIds: CORPOS_TOOLBOX.shaderIds,
+    motionRecipeIds: CORPOS_TOOLBOX.motionRecipeIds,
+    microComponentNames: CORPOS_TOOLBOX.microComponentNames,
+  }),
+});
+
+const VERTICAL_TOOLBOX_DEFAULTS: Readonly<
+  Record<
+    NicheVerticalId,
+    {
+      shaderPreset: WebglShaderPresetId;
+      motionRecipe: MotionRecipeId;
+      microComponents: readonly string[];
+    }
+  >
+> = Object.freeze({
+  restaurant: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'split_curtain',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SlideToConfirmCTA']),
+  },
+  real_estate: {
+    shaderPreset: 'obsidian_grid',
+    motionRecipe: 'parallax_depth',
+    microComponents: Object.freeze(['GlassDockNav', 'SplitFlapCounter', 'TierPricingCards', 'ScrollFrameScrubber']),
+  },
+  clinic_dental: {
+    shaderPreset: 'caustics',
+    motionRecipe: 'kinetic_reveal',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SlideToConfirmCTA']),
+  },
+  salon_spa: {
+    shaderPreset: 'silk_mesh',
+    motionRecipe: 'split_curtain',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SlideToConfirmCTA']),
+  },
+  gym_fitness: {
+    shaderPreset: 'liquid_metal',
+    motionRecipe: 'magnetic_hover',
+    microComponents: Object.freeze(['GlassDockNav', 'SplitFlapCounter', 'TierPricingCards']),
+  },
+  coaching_academy: {
+    shaderPreset: 'aurora',
+    motionRecipe: 'stagger_bento',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards']),
+  },
+  midc_industrial: {
+    shaderPreset: 'obsidian_grid',
+    motionRecipe: 'stagger_bento',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'SplitFlapCounter']),
+  },
+  boutique_retail: {
+    shaderPreset: 'warm_grain_orbs',
+    motionRecipe: 'parallax_depth',
+    microComponents: Object.freeze(['GlassDockNav', 'ServiceBentoGrid', 'TierPricingCards']),
+  },
+});
+
+export interface DelegationPlaybookBundle {
+  readonly playbook: NicheCraftPlaybook;
+  readonly variant: NicheStyleVariant;
+  readonly mediaSlotPolicy: MediaSlotPolicy;
+  readonly recommendedShader: WebglShaderPresetId;
+  readonly recommendedMotion: MotionRecipeId;
+  readonly recommendedMicroComponents: readonly string[];
+  readonly outreachTwoStepRule: typeof DELEGATION_PLAYBOOK_STANDARDS.outreachTwoStepRule;
+  readonly promptBrief: string;
+}
+
+/**
+ * Step 1 + Step 2 of the AI Delegation Loop:
+ * Resolves the vertical Playbook, enforces Zero-Fake Media Policy & 2-Step Outreach rules,
+ * and pulls the approved ₹0 Shader + Motion + Micro-Component Toolbox pairing.
+ */
+export function resolveDelegationPlaybookBundle(
+  brief: { company: string; niche: string },
+  explicitEffect?: string | null,
+): DelegationPlaybookBundle {
+  const { playbook, variant } = selectNicheStyleVariant(brief, explicitEffect);
+  const toolbox = VERTICAL_TOOLBOX_DEFAULTS[playbook.verticalId] ?? VERTICAL_TOOLBOX_DEFAULTS.boutique_retail;
+  return Object.freeze({
+    playbook,
+    variant,
+    mediaSlotPolicy: MEDIA_SLOT_POLICY,
+    recommendedShader: toolbox.shaderPreset,
+    recommendedMotion: toolbox.motionRecipe,
+    recommendedMicroComponents: toolbox.microComponents,
+    outreachTwoStepRule: DELEGATION_PLAYBOOK_STANDARDS.outreachTwoStepRule,
+    promptBrief: formatPlaybookPromptBrief(playbook, variant),
+  });
 }

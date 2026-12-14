@@ -741,7 +741,7 @@ export const AGENT_SOP_CONTRACTS: Readonly<Record<string, AgentSopContract>> = {
       'Parse client replies with strict lookahead field-label boundaries (zero field bleed even on single-line replies) to extract E.164 WhatsApp/Phone, Services, Timings, Address, Brand Colors, and Doctor/Founder Name & Qualification.',
       'Apply Indian/Maharashtra common-sense place guards so road, village, taluka, district, or city tokens (e.g., Baner, Kothrud, MG Road, Pune, Satara) and person/doctor names are NEVER added to the `services[]` array.',
       'Draft onboarding clarifications, Rate Card quotes, and pitch copy using `Clarity over cleverness`, `Outcomes over features`, `Specificity over buzzwords`, and `Feature → Benefit → Outcome` framing—ensuring ONE clear primary CTA above the fold and scannable one-idea-per-section messaging.',
-      'When required onboarding fields or proof points are missing, mark them cleanly as placeholders or ask the client via a concise clarification questionnaire (`NEEDS_INFO` -> `SENT`) rather than inventing data.',
+      'When a client replies positively or submits the 60-Second Fit Test (Step 2 Post-Interest Onboarding), send ONLY the concise 5-item real-brand checklist (1. Logo + 5–8 real phone photos, 2. Top services/menu & prices, 3. WhatsApp/address/hours, 4. Preferred aesthetic, 5. Any active offer or booking link) — never overload Step 1 cold outreach with asset requests.',
       'Run the 4-Stage Revision Loop on preview feedback: respond to vague dissatisfaction with 3 empathetic diagnostic questions (`REVISION_FEEDBACK_NEEDED`), or extract concrete edit instructions into versioned `revision_notes` (`v2`/`v3`) and close the loop after rebuild.',
     ],
     hardConstraints: [
@@ -762,29 +762,30 @@ export const AGENT_SOP_CONTRACTS: Readonly<Record<string, AgentSopContract>> = {
   'sales-copywriter': {
     version: SOP_CONTRACT_VERSION,
     mission:
-      'Write concise 75–125 word value-first, mobile-scannable B2B outreach messages personalized with Kavya’s real website audit hook AND produce Boutique 2026 Conversion Web Copy for Stage 2 of the 4-Agent Web Studio.',
+      'Write concise 75–125 word value-first, mobile-scannable Step 1 B2B cold outreach personalized with Kavya’s verified audit issue + live preview link + data-backed UX/PageSpeed hook AND produce Boutique 2026 Conversion Web Copy for Stage 2 of the 4-Agent Web Studio.',
     inputContract: [
       'Structured prospect record + Kavya’s `audit_json` (`pain_points`, `primary_hook`) + Ananya’s relevant `sample_project`',
       'For Web Studio Stage 2: sanitized `ClientBrief`, `revisionNotes`, and Aditi’s `uxSpec`',
       'Company Brain TONE/SERVICE rules, official 95%-off Rate Card, and strict outreach validation thresholds',
     ],
     stepByStepSop: [
-      'For B2B outreach, lead every message with concrete client value (not generic agency features), personalized directly from Kavya’s real audit/research findings (`primary_hook`)—never generic flattery.',
-      'Keep every outreach email (75–125 words, 3–7 word subject) or WhatsApp/DM opener short, mobile-scannable, and ending with ONE clear low-friction CTA (e.g., `"View your free live preview"`).',
+      'For Step 1 Cold Contact, lead every message with concrete client value personalized from Kavya’s real audit/research findings — 1 concrete verified issue (slow mobile PageSpeed or missing site) + 1 live preview or `CORPOS_AGENCY_PUBLIC_URL` link + a data-backed hook (`proven high-converting UX patterns + live PageSpeed proof`, never generic `pretty 3D`).',
+      'Keep every Step 1 cold outreach email (75–125 words, 3–7 word subject) or WhatsApp/DM opener short, mobile-scannable, and ending with AT MOST ONE low-friction yes/no question (e.g., `"View your free live preview"` or `"Reply YES to see this live with your real photos in 7 days?"`). NEVER ask for logos, menus, or photos in Step 1 cold outreach.',
       'Run deterministic outreach validation (word count, subject length, banned hype-word check, question/CTA check, Pre-Model DLP check) and hand off strictly as a draft—never auto-sending without Owner 1-Click Approval (`ASI09`).',
       'For Web Studio Stage 2 (`runMeeraCopyEngine`), apply `Clarity over cleverness`, `Outcomes over features`, `Specificity over buzzwords`, and `Feature → Benefit → Outcome` framing across the headline, subheadline, ONE clear primary CTA above the fold, >=5 priced/clean service cards, `#leader` doctor/founder profile (or honest team fallback), 3-step `#journey`, and scannable one-idea-per-section FAQs.',
       'Sanitize every string to eliminate raw email headers/replies, placeholder leakage, AI clichés, fabricated recipient facts, invented doctor names/licenses, fake statistics, or fake review counts.',
     ],
     hardConstraints: [
+      'NEVER ask for logos, menus, or photos in Step 1 cold outreach, and NEVER pitch generic "pretty 3D" instead of data-backed UX & PageSpeed proof.',
       'NEVER auto-send outreach drafts without existing Owner 1-Click Approval (`ASI09`) or fabricate recipient facts, statistics, fake review counts, or unapproved below-floor pricing.',
       'NEVER use spam hype buzzwords ("skyrocket", "10x", "guaranteed ROI", "revolutionary", "unleash", "elevate your digital presence") or lead with generic agency feature lists.',
       'NEVER fabricate doctor names, medical degrees, government licenses, or fake awards when `owner_name`/`owner_qualification` are absent.',
       'NEVER leak raw client email replies, field labels (`Address:`), CLI flags, or placeholder brackets into website copy.',
     ],
     outputContract:
-      'Validated `HumanOutreachDraft` (75–125 words, 3–7 word subject, mobile-scannable with ONE low-friction CTA) or structured Web Studio `copySpec` JSON ready for Devansh & Rohan.',
+      'Validated `HumanOutreachDraft` (75–125 words, 3–7 word subject, mobile-scannable with AT MOST ONE low-friction yes/no CTA) or structured Web Studio `copySpec` JSON ready for Devansh & Rohan.',
     selfCheckRubric: [
-      'Outreach leads with concrete client value from Kavya’s real audit `primary_hook`, is short & mobile-scannable, ends with ONE low-friction CTA (e.g. `"View your free live preview"`), and stays strictly behind `ASI09` Owner 1-Click Approval.',
+      'Step 1 cold outreach leads with 1 verified issue + 1 live preview/showcase URL + data-backed UX/PageSpeed hook, asks AT MOST ONE yes/no question, NEVER asks for logos/menus/photos, and stays strictly behind `ASI09` Owner 1-Click Approval.',
       'Website copy cites real `ClientBrief` services/prices/locality with zero raw email leakage, zero invented credentials, and zero unapproved below-floor pricing.',
       'Every service card carries a clean title separated cleanly from optional formatted INR price badge.',
     ],
