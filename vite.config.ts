@@ -46,10 +46,17 @@ export default defineConfig(() => {
       ],
     },
     build: {
+      chunkSizeWarningLimit: 620,
       rollupOptions: {
         output: {
           manualChunks(id) {
             const normalized = id.replace(/\\/g, '/');
+            if (
+              normalized.includes('/node_modules/three/examples/') ||
+              normalized.includes('/node_modules/three/addons/')
+            ) {
+              return 'three-addons';
+            }
             if (normalized.includes('/node_modules/three/')) {
               return 'three-vendor';
             }

@@ -94,15 +94,37 @@ export interface OmnichannelOutreachPlan {
 }
 
 /**
+ * Resolves the live public agency showcase root URL:
+ * uses `CORPOS_AGENCY_PUBLIC_URL` when configured (stripping trailing slashes cleanly),
+ * falling back to `PUBLIC_AGENCY_SHOWCASE_URL`.
+ */
+export function resolvePublicAgencyShowcaseBaseUrl(
+  envOverride?: Record<string, string | undefined>,
+): string {
+  const env =
+    envOverride ??
+    (typeof process !== 'undefined' && process.env
+      ? (process.env as Record<string, string | undefined>)
+      : {});
+  const rawOverride = String(env.CORPOS_AGENCY_PUBLIC_URL || '').trim();
+  if (rawOverride && /^https?:\/\/[^\s"'<>]+$/i.test(rawOverride)) {
+    return rawOverride.replace(/\/+$/, '');
+  }
+  return PUBLIC_AGENCY_SHOWCASE_URL;
+}
+
+/**
  * Builds a mobile-first targeted showcase URL with `?niche=<slug>` deep-link
  * so prospects opening a WhatsApp, Email, or DM link immediately land on their
- * exact industry live demo & pre-selected rate card on `agency.html`.
+ * exact industry live demo & pre-selected rate card on `agency.html` (or live Cloudflare Workers URL).
  */
 export function buildTargetedAgencyShowcaseUrl(
   nicheOrServiceId?: string | null,
+  envOverride?: Record<string, string | undefined>,
 ): string {
+  const baseUrl = resolvePublicAgencyShowcaseBaseUrl(envOverride);
   const raw = String(nicheOrServiceId || '').trim().toLowerCase();
-  if (!raw) return PUBLIC_AGENCY_SHOWCASE_URL;
+  if (!raw) return baseUrl;
 
   if (
     raw === 'hotel' ||
@@ -111,7 +133,7 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=hotel`;
+    return `${baseUrl}?niche=hotel`;
   }
   if (
     raw === 'clinic' ||
@@ -120,7 +142,7 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=clinic`;
+    return `${baseUrl}?niche=clinic`;
   }
   if (
     raw === 'salon' ||
@@ -129,7 +151,7 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=salon`;
+    return `${baseUrl}?niche=salon`;
   }
   if (
     raw === 'coaching' ||
@@ -138,7 +160,7 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=coaching`;
+    return `${baseUrl}?niche=coaching`;
   }
   if (
     raw === 'midc' ||
@@ -147,7 +169,7 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=midc`;
+    return `${baseUrl}?niche=midc`;
   }
   if (
     raw === 'realestate' ||
@@ -157,9 +179,9 @@ export function buildTargetedAgencyShowcaseUrl(
       raw,
     )
   ) {
-    return `${PUBLIC_AGENCY_SHOWCASE_URL}?niche=realestate`;
+    return `${baseUrl}?niche=realestate`;
   }
-  return PUBLIC_AGENCY_SHOWCASE_URL;
+  return baseUrl;
 }
 
 const PLACEHOLDER_EMAIL_REGEX =
@@ -554,10 +576,11 @@ export function prepareOmnichannelOutreach(
     normalizeIndianMobileE164(lead.phone);
   const resolvedPhone = directPhone ?? bioExtracted.phone;
   const social = normalizeSocialProfile(lead);
+  const publicBaseUrl = resolvePublicAgencyShowcaseBaseUrl();
   const serviceTargetedUrl = buildTargetedAgencyShowcaseUrl(serviceId);
   const targetedShowcaseUrl =
     serviceId !== 'boutique_website' &&
-    serviceTargetedUrl !== PUBLIC_AGENCY_SHOWCASE_URL
+    serviceTargetedUrl !== publicBaseUrl
       ? serviceTargetedUrl
       : buildTargetedAgencyShowcaseUrl(niche);
 
@@ -614,7 +637,7 @@ export function prepareOmnichannelOutreach(
       dm_text: null,
       email_subject: emailSubject,
       email_body: emailBody,
-      public_showcase_url: PUBLIC_AGENCY_SHOWCASE_URL,
+      public_showcase_url: publicBaseUrl,
       targeted_showcase_url: targetedShowcaseUrl,
       upgradedFromSocialBio: false,
       telegramCardText,
@@ -709,7 +732,7 @@ export function prepareOmnichannelOutreach(
       dm_text: null,
       email_subject: null,
       email_body: null,
-      public_showcase_url: PUBLIC_AGENCY_SHOWCASE_URL,
+      public_showcase_url: publicBaseUrl,
       targeted_showcase_url: targetedShowcaseUrl,
       upgradedFromSocialBio,
       telegramCardText,
@@ -772,7 +795,7 @@ export function prepareOmnichannelOutreach(
       dm_text: dmText,
       email_subject: null,
       email_body: null,
-      public_showcase_url: PUBLIC_AGENCY_SHOWCASE_URL,
+      public_showcase_url: publicBaseUrl,
       targeted_showcase_url: targetedShowcaseUrl,
       upgradedFromSocialBio: false,
       telegramCardText,

@@ -27,6 +27,7 @@ const SCHEMA_SQL = `
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 5000;
+PRAGMA cache_size = -2000;
 
 CREATE TABLE IF NOT EXISTS company_state (
   id TEXT PRIMARY KEY,
@@ -544,6 +545,25 @@ CREATE TABLE IF NOT EXISTS daily_autopilot_work_quotas (
   UNIQUE(date_ist, work_type)
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS office_shift_runs (
+  ist_date TEXT NOT NULL,
+  slot_key TEXT NOT NULL,
+  status TEXT NOT NULL,
+  summary_json TEXT NOT NULL,
+  ran_at TEXT NOT NULL,
+  PRIMARY KEY (ist_date, slot_key)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS territory_rotation_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  territory_index INTEGER NOT NULL DEFAULT 0,
+  niche_index INTEGER NOT NULL DEFAULT 0,
+  last_territory TEXT,
+  last_niche TEXT,
+  total_rotations INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+) STRICT;
+
 CREATE INDEX IF NOT EXISTS idx_policy_category ON policy_rules(action_category);
 CREATE INDEX IF NOT EXISTS idx_integrations_status ON integrations(status, category);
 CREATE INDEX IF NOT EXISTS idx_dlq_status ON dead_letter_queue(status, created_at);
@@ -561,6 +581,7 @@ CREATE INDEX IF NOT EXISTS idx_queued_owner_notif_undelivered ON queued_owner_no
 CREATE INDEX IF NOT EXISTS idx_ved_call_schedules_date_status ON ved_call_schedules(schedule_date_ist, status, scheduled_time_ist);
 CREATE INDEX IF NOT EXISTS idx_daily_api_quotas_date_provider ON daily_api_quotas(date_ist, provider);
 CREATE INDEX IF NOT EXISTS idx_daily_work_quotas_date_type ON daily_autopilot_work_quotas(date_ist, work_type);
+CREATE INDEX IF NOT EXISTS idx_office_shift_runs_date ON office_shift_runs(ist_date, ran_at DESC);
 `;
 
 export class SqliteStorageAdapter {

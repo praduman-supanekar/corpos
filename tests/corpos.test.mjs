@@ -137,6 +137,19 @@ import {
   VED_BROWSER_SPEECH_FALLBACK_DISABLED,
 } from '../src/components/office3d/vedSpeechFallback.ts';
 import {
+  advanceTerritoryRotation,
+  formatOfficeShiftStatusBoard,
+  getOfficeShiftStatusBoard,
+  getTerritoryRotationState,
+  OFFICE_SHIFT_SLOTS,
+  PUNE_TERRITORIES,
+  resolveActiveShiftSlot,
+  runOfficeShiftTick,
+  SHIFT_MAX_DEMOS_PER_DAY,
+  SHIFT_MAX_LEADS_PER_DAY,
+  SMB_NICHES,
+} from '../src/agency/officeShiftScheduler.ts';
+import {
   buildNightlyScheduleTelegramCard,
   enqueueOrDispatchOwnerAlert,
   evaluateOwnerAvailability,
@@ -22446,6 +22459,506 @@ test('198. Part 27 — Minimal Full-Screen Gemini-Live Voice UI, Zero Robotic Br
   assert.match(envExample, /^CORPOS_SARVAM_KEY=/m);
   assert.match(envExample, /^CORPOS_VED_VOICE=mr-IN-ManoharNeural/m);
 });
+
+test('199. Part 28 — Fixed 7-Slot IST Office Shift Scheduler: exact IST windows, territory rotation, 10 leads/3 demos caps, HARD_OPT_OUT/ASI09/KillSwitch, reload idempotency & silent Night Standby', async () => {
+  const { dir, dbPath } = makeTempDbPath('t199-office-shift-scheduler');
+  let storage = new SqliteStorageAdapter(dbPath);
+  try {
+    await storage.init();
+    let orch = createOfflineOrchestrator(storage);
+    let meetings = new BlackboardMeetingEngine(orch);
+
+    assert.equal(OFFICE_SHIFT_SLOTS.length, 7);
+    assert.equal(PUNE_TERRITORIES.length, 10);
+    assert.equal(SMB_NICHES.length, 6);
+    assert.equal(SHIFT_MAX_LEADS_PER_DAY, 10);
+    assert.equal(SHIFT_MAX_DEMOS_PER_DAY, 3);
+
+    // Helper: create UTC Date corresponding to YYYY-MM-DD HH:MM IST (+05:30)
+    const istDate = (hh, mm, day = '2026-04-20') =>
+      new Date(`${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00+05:30`);
+
+    // 1. Verify exact IST window resolution across all 7 slots
+    assert.equal(resolveActiveShiftSlot(istDate(9, 0)).slotKey, 'COMPANY_OPEN_HEALTH');
+    assert.equal(resolveActiveShiftSlot(istDate(9, 30)).slotKey, 'VED_MORNING_CALL');
+    assert.equal(resolveActiveShiftSlot(istDate(10, 30)).slotKey, 'LEAD_DISCOVERY_AUDIT');
+    assert.equal(resolveActiveShiftSlot(istDate(13, 10)).slotKey, 'BREAK_APPROVAL_DIGEST');
+    assert.equal(resolveActiveShiftSlot(istDate(15, 0)).slotKey, 'DEMO_BUILD_FOLLOWUPS');
+    assert.equal(resolveActiveShiftSlot(istDate(19, 30)).slotKey, 'VED_EOD_CLOSING_CALL');
+    assert.equal(resolveActiveShiftSlot(istDate(22, 30)).slotKey, 'NIGHT_STANDBY');
+    assert.equal(resolveActiveShiftSlot(istDate(2, 15)).slotKey, 'NIGHT_STANDBY');
+
+    const sentTelegramMessages = [];
+    const mockSendTelegram = async (payload) => {
+      sentTelegramMessages.push(payload);
+      return { ok: true };
+    };
+
+    // Slot 1: 09:00 IST COMPANY_OPEN_HEALTH (with CORPOS_CLOUD_EPHEMERAL=1 skipping Academy)
+    const slot1 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(9, 0),
+      env: { CORPOS_CLOUD_EPHEMERAL: '1', CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot1.slotKey, 'COMPANY_OPEN_HEALTH');
+    assert.equal(slot1.executed, true);
+    assert.equal(slot1.alreadyRan, false);
+    assert.equal(slot1.summary.auditChainValid, true);
+    assert.equal(slot1.summary.academySopUpdated, false);
+    assert.equal(slot1.summary.academySkippedReason, 'EPHEMERAL_CLOUD_RUNNER');
+
+    // Reload SQLite from disk -> re-running 09:00 IST MUST be strictly idempotent (never double-executes)
+    storage.close();
+    storage = new SqliteStorageAdapter(dbPath);
+    await storage.init();
+    orch = createOfflineOrchestrator(storage);
+    meetings = new BlackboardMeetingEngine(orch);
+
+    const slot1Repeat = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(9, 15),
+      env: { CORPOS_CLOUD_EPHEMERAL: '1', CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot1Repeat.executed, false);
+    assert.equal(slot1Repeat.alreadyRan, true);
+
+    // Slot 2: 09:30 IST VED_MORNING_CALL -> emits 📞 VED_CALL: morning check-in
+    const slot2 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(9, 30),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot2.slotKey, 'VED_MORNING_CALL');
+    assert.equal(slot2.executed, true);
+    assert.equal(slot2.summary.prefix, '📞 VED_CALL:');
+    assert.equal(slot2.summary.telegramCallSent, true);
+    assert.ok(sentTelegramMessages.some((m) => String(m.text).startsWith('📞 VED_CALL:')));
+
+    // Seed one HARD_OPT_OUT lead so Slot 3 must unconditionally block it
+    const optOutLead = await orch.addCrmLead({
+      companyName: 'Blocked OptOut Clinic',
+      contactName: 'Dr. Stop',
+      notes: 'Previously opted out',
+      draftOutreach: 'N/A',
+      email: 'stop@blockedclinic.in',
+    });
+    storage.db.prepare('UPDATE crm_leads SET opted_out = 1 WHERE lead_id = ?').run(optOutLead.leadId);
+    orch.reloadFromStorage();
+
+    // Slot 3: 10:30 IST LEAD_DISCOVERY_AUDIT -> rotates Baner + Dental Clinic, caps at 10 leads/day, skips HARD_OPT_OUT, zero unapproved sends
+    const slot3 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(10, 30),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      discoverLeadsImpl: async ({ territory, niche }) => {
+        assert.equal(territory, 'Baner');
+        assert.equal(niche, 'Dental Clinic');
+        const list = [
+          {
+            businessName: 'Blocked OptOut Clinic',
+            email: 'stop@blockedclinic.in',
+            phone: '9822000001',
+          },
+        ];
+        for (let i = 1; i <= 14; i += 1) {
+          list.push({
+            businessName: `Baner Smile Clinic ${i}`,
+            phone: `98220010${String(i).padStart(2, '0')}`,
+          });
+        }
+        return list;
+      },
+    });
+    assert.equal(slot3.slotKey, 'LEAD_DISCOVERY_AUDIT');
+    assert.equal(slot3.executed, true);
+    assert.equal(slot3.summary.territory, 'Baner');
+    assert.equal(slot3.summary.niche, 'Dental Clinic');
+    assert.equal(slot3.summary.nextTerritory, 'Kothrud');
+    assert.equal(slot3.summary.nextNiche, 'Restaurant & Cafe');
+    assert.equal(slot3.summary.optedOutSkipped, 1);
+    assert.ok(
+      Number(slot3.summary.leadsDiscovered) <= SHIFT_MAX_LEADS_PER_DAY,
+      `Expected <= 10 leads/day, got ${slot3.summary.leadsDiscovered}`,
+    );
+    assert.equal(slot3.summary.leadsDiscovered, 9, '10 requested - 1 HARD_OPT_OUT skipped = 9 saved (strictly <= 10 cap)');
+    assert.equal(slot3.summary.unapprovedSends, 0);
+    assert.equal(slot3.summary.approvalGateEnforced, true);
+
+    // Verify territory rotation cursor persisted across SQLite reload
+    storage.close();
+    storage = new SqliteStorageAdapter(dbPath);
+    await storage.init();
+    orch = createOfflineOrchestrator(storage);
+    meetings = new BlackboardMeetingEngine(orch);
+    const cursorAfterReload = getTerritoryRotationState(storage);
+    assert.equal(cursorAfterReload.territory, 'Kothrud');
+    assert.equal(cursorAfterReload.niche, 'Restaurant & Cafe');
+    assert.equal(cursorAfterReload.totalRotations, 1);
+
+    // Slot 4: 13:10 IST BREAK_APPROVAL_DIGEST -> flushes ONE bundled digest
+    const slot4 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(13, 10),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot4.slotKey, 'BREAK_APPROVAL_DIGEST');
+    assert.equal(slot4.executed, true);
+    assert.equal(slot4.summary.bundledDigestCount, 1);
+    assert.equal(slot4.summary.digestSent, true);
+
+    // Seed 5 interested/approved agency deals (plus 1 HARD_OPT_OUT deal) -> Slot 5 must cap at max 3 demo builds/day
+    const nowIsoSeed = istDate(14, 0).toISOString();
+    for (let i = 1; i <= 5; i += 1) {
+      await storage.upsertAgencyDeal({
+        dealId: `deal_shift_seed_${i}`,
+        leadId: null,
+        clientName: `Pune Client ${i}`,
+        contactName: `Owner ${i}`,
+        contactEmail: `client${i}@pune.example`,
+        niche: 'Dental Clinic',
+        status: 'INTERESTED_PENDING_BUILD',
+        optedOut: false,
+        requirementsText: 'Clinic website with WhatsApp booking',
+        outreachSubject: 'Quick website preview',
+        outreachBody: 'Draft body',
+        followupCount: 0,
+        maxFollowups: 2,
+        nextFollowupAt: null,
+        attachedSampleId: null,
+        deliverablePreview: '',
+        deliverableSha256: null,
+        invoiceId: null,
+        amountInr: 4999,
+        paymentConfirmedAt: null,
+        deliveredAt: null,
+        createdAt: nowIsoSeed,
+        updatedAt: nowIsoSeed,
+      });
+    }
+    await storage.upsertAgencyDeal({
+      dealId: 'deal_shift_seed_opted_out',
+      leadId: null,
+      clientName: 'Opted Out Deal Co',
+      contactName: 'No Thanks',
+      contactEmail: 'nope@optedout.example',
+      niche: 'Dental Clinic',
+      status: 'HARD_OPT_OUT',
+      optedOut: true,
+      requirementsText: '',
+      outreachSubject: 'Quick website preview',
+      outreachBody: 'Draft body',
+      followupCount: 0,
+      maxFollowups: 2,
+      nextFollowupAt: null,
+      attachedSampleId: null,
+      deliverablePreview: '',
+      deliverableSha256: null,
+      invoiceId: null,
+      amountInr: 4999,
+      paymentConfirmedAt: null,
+      deliveredAt: null,
+      createdAt: nowIsoSeed,
+      updatedAt: nowIsoSeed,
+    });
+    orch.reloadFromStorage();
+
+    let builtCount = 0;
+    const slot5 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(15, 0),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      buildDemoImpl: async ({ companyName }) => {
+        assert.notEqual(companyName, 'Opted Out Deal Co');
+        builtCount += 1;
+        return { ok: true, qaScore: 98 };
+      },
+    });
+    assert.equal(slot5.slotKey, 'DEMO_BUILD_FOLLOWUPS');
+    assert.equal(slot5.executed, true);
+    assert.equal(slot5.summary.demosBuilt, SHIFT_MAX_DEMOS_PER_DAY);
+    assert.equal(builtCount, 3);
+
+    // Slot 6: 19:30 IST VED_EOD_CLOSING_CALL -> EOD brief + officeClosed=true
+    const slot6 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(19, 30),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot6.slotKey, 'VED_EOD_CLOSING_CALL');
+    assert.equal(slot6.executed, true);
+    assert.equal(slot6.summary.officeClosed, true);
+    assert.equal(slot6.summary.prefix, '📞 VED_CALL:');
+    assert.equal(slot6.summary.leadsFound, 9);
+    assert.equal(slot6.summary.demosBuilt, 3);
+
+    // Slot 7: 22:30 IST NIGHT_STANDBY -> strictly silent (zero discovery, zero outreach, zero calls/digests)
+    const msgCountBeforeNight = sentTelegramMessages.length;
+    const slot7 = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(22, 30),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+      sendTelegramImpl: mockSendTelegram,
+    });
+    assert.equal(slot7.slotKey, 'NIGHT_STANDBY');
+    assert.equal(slot7.silent, true);
+    assert.equal(slot7.status, 'STANDBY_SILENT');
+    assert.equal(slot7.summary.leadsDiscovered, 0);
+    assert.equal(slot7.summary.outreachDrafted, 0);
+    assert.equal(slot7.summary.outreachSent, 0);
+    assert.equal(slot7.summary.demosBuilt, 0);
+    assert.equal(slot7.summary.proactiveCallsTriggered, 0);
+    assert.equal(slot7.summary.digestsSent, 0);
+    assert.equal(sentTelegramMessages.length, msgCountBeforeNight, 'NIGHT_STANDBY must send ZERO proactive Telegram messages');
+
+    // Verify runAgencyOnce wires officeShift cleanly (next day 09:05 IST)
+    const nextDayCycle = await runAgencyOnce(orch, meetings, {
+      once: true,
+      now: istDate(9, 5, '2026-04-21'),
+      env: { CORPOS_CLOUD_EPHEMERAL: '1', CORPOS_OFFLINE_ONLY: '1' },
+    });
+    assert.equal(nextDayCycle.officeShift?.slotKey, 'COMPANY_OPEN_HEALTH');
+    assert.equal(nextDayCycle.officeShift?.executed, true);
+
+    // Verify Emergency Kill Switch halts active shift slots unconditionally
+    await orch.triggerKillSwitch('Test emergency halt');
+    const haltedTick = await runOfficeShiftTick(orch, meetings, {
+      now: istDate(10, 30, '2026-04-21'),
+      env: { CORPOS_HERMETIC_TEST: '1' },
+    });
+    assert.equal(haltedTick.haltedByKillSwitch, true);
+    assert.equal(haltedTick.executed, false);
+
+    // Verify SHA-256 audit chain remains 100% valid
+    const chain = await verifyAuditChain(storage.readAuditLogFromDisk());
+    assert.equal(chain.valid, true);
+  } finally {
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('200. Part 28 — Clean public/index.html Redirect (preserving ?niche= & ?lang=), CORPOS_AGENCY_PUBLIC_URL Outreach Deep-Links & Private Repo CI Cleanup', () => {
+  // 1. public/index.html exists, preserves query params & hash, has meta refresh + clickable fallback link
+  const publicIndexPath = path.resolve('public/index.html');
+  assert.equal(fs.existsSync(publicIndexPath), true, 'public/index.html must exist');
+  const redirectHtml = fs.readFileSync(publicIndexPath, 'utf8');
+  assert.match(redirectHtml, /http-equiv="refresh"\s+content="0;\s*url=\.\/agency\.html"/i);
+  assert.match(redirectHtml, /window\.location\.search/);
+  assert.match(redirectHtml, /window\.location\.replace\(['"]\.\/agency\.html['"]/);
+  assert.match(redirectHtml, /href="\.\/agency\.html"/);
+
+  // 2. buildTargetedAgencyShowcaseUrl() honors CORPOS_AGENCY_PUBLIC_URL (stripping trailing slashes cleanly)
+  const workersUrl = 'https://corpos-agency.panchamsupanekar0002.workers.dev/';
+  assert.equal(
+    buildTargetedAgencyShowcaseUrl('Dental Clinic', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
+    'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+  );
+  assert.equal(
+    buildTargetedAgencyShowcaseUrl('Restaurant & Cafe', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
+    'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=hotel',
+  );
+  assert.equal(
+    buildTargetedAgencyShowcaseUrl('', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
+    'https://corpos-agency.panchamsupanekar0002.workers.dev',
+  );
+
+  // Also test process.env override integration in prepareOmnichannelOutreach()
+  const prevAgencyUrl = process.env.CORPOS_AGENCY_PUBLIC_URL;
+  try {
+    process.env.CORPOS_AGENCY_PUBLIC_URL = workersUrl;
+    const plan = prepareOmnichannelOutreach(
+      {
+        clientName: 'Baner Dental Care',
+        contactName: 'Dr. Kulkarni',
+        niche: 'Dental Clinic',
+        phone: '9822112233',
+      },
+      { language: 'marathi' },
+    );
+    assert.equal(plan.public_showcase_url, 'https://corpos-agency.panchamsupanekar0002.workers.dev');
+    assert.equal(
+      plan.targeted_showcase_url,
+      'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+    );
+    assert.ok(
+      plan.whatsapp_message?.includes(
+        'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+      ),
+    );
+    assert.equal(scanForSecrets(plan.telegramCardText).clean, true);
+  } finally {
+    if (prevAgencyUrl === undefined) {
+      delete process.env.CORPOS_AGENCY_PUBLIC_URL;
+    } else {
+      process.env.CORPOS_AGENCY_PUBLIC_URL = prevAgencyUrl;
+    }
+  }
+
+  // 3. .env.example includes CORPOS_AGENCY_PUBLIC_URL=
+  const envExample = fs.readFileSync(path.resolve('.env.example'), 'utf8');
+  assert.match(envExample, /^CORPOS_AGENCY_PUBLIC_URL=/m);
+
+  // 4. GitHub Pages workflow is manual workflow_dispatch only (no automatic push trigger), while Cloud Pulse stays intact
+  const pagesYml = fs.readFileSync(path.resolve('.github/workflows/pages.yml'), 'utf8');
+  assert.match(pagesYml, /workflow_dispatch:/);
+  assert.doesNotMatch(pagesYml, /^\s*push:\s*$/m);
+  assert.match(pagesYml, /Cloudflare/i);
+
+  const pulseYml = fs.readFileSync(path.resolve('.github/workflows/corpos-cloud-pulse.yml'), 'utf8');
+  assert.match(pulseYml, /schedule:/);
+  assert.match(pulseYml, /CORPOS_CLOUD_EPHEMERAL:\s*["']?1["']?/);
+  assert.match(pulseYml, /CORPOS_AGENCY_PUBLIC_URL:/);
+});
+
+test('201. Part 28 — Hermetic CLI `node cli.mjs shift status --json`, Telegram `/shift` Command & Vite Chunk Split Contract', async () => {
+  const { dir, dbPath } = makeTempDbPath('t201-cli-tg-shift');
+  const storage = new SqliteStorageAdapter(dbPath);
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+
+    // 1. CLI `node cli.mjs shift status --json` executes hermetically
+    const cliRun = spawnSync(
+      process.execPath,
+      [path.resolve('cli.mjs'), 'shift', 'status', '--json'],
+      {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          CORPOS_DB_PATH: dbPath,
+          CORPOS_HERMETIC_TEST: '1',
+          CORPOS_OFFLINE_ONLY: '1',
+        },
+        timeout: 15000,
+      },
+    );
+    assert.equal(cliRun.status, 0, `CLI shift status failed: ${cliRun.stderr}`);
+    const boardJson = JSON.parse(cliRun.stdout);
+    assert.equal(Array.isArray(boardJson.slots), true);
+    assert.equal(boardJson.slots.length, 7);
+    assert.equal(boardJson.nextRotation.territory, 'Baner');
+    assert.equal(boardJson.nextRotation.niche, 'Dental Clinic');
+    assert.equal(boardJson.dailyCaps.leadsCap, 10);
+    assert.equal(boardJson.dailyCaps.demosCap, 3);
+
+    // 2. Telegram `/shift` owner command returns 7-slot IST board & next rotation; foreign chat ID blocked
+    const ownerChatId = '99887766';
+    const tgRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 2801,
+        message: {
+          message_id: 2801,
+          text: '/shift',
+          chat: { id: Number(ownerChatId) },
+        },
+      },
+      {
+        ownerChatId,
+        env: { CORPOS_TELEGRAM_CHAT_ID: ownerChatId, CORPOS_HERMETIC_TEST: '1' },
+        now: new Date('2026-04-20T10:15:00+05:30'),
+      },
+    );
+    assert.equal(tgRes.accepted, true);
+    assert.match(tgRes.replyText, /CorpOS IST Office Shift Board/);
+    assert.match(tgRes.replyText, /COMPANY_OPEN_HEALTH/);
+    assert.match(tgRes.replyText, /LEAD_DISCOVERY_AUDIT/);
+    assert.match(tgRes.replyText, /NIGHT_STANDBY/);
+    assert.match(tgRes.replyText, /Baner, Pune · Dental Clinic/);
+
+    const foreignRes = await handleTelegramUpdate(
+      orch,
+      meetings,
+      {
+        update_id: 2802,
+        message: {
+          message_id: 2802,
+          text: '/shift',
+          chat: { id: 11111111 },
+        },
+      },
+      {
+        ownerChatId,
+        env: { CORPOS_TELEGRAM_CHAT_ID: ownerChatId, CORPOS_HERMETIC_TEST: '1' },
+      },
+    );
+    assert.equal(foreignRes.securityDenied, true);
+
+    // 3. Verify Vite manualChunks & base: './' preserved cleanly
+    const viteCfg = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
+    assert.match(viteCfg, /base:\s*'\.\/'/);
+    assert.match(viteCfg, /three-addons/);
+    assert.match(viteCfg, /three-vendor/);
+    assert.match(viteCfg, /react-vendor/);
+  } finally {
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('202. Ved UI Upgrade — 3D WebGL Holographic Acoustic Core (VedHoloCore.tsx), Disposal/Fallback & Draggable Thumb-Friendly Pointer Controls', () => {
+  // 1. VedHoloCore.tsx exists and implements custom GLSL Fresnel plasma sphere, 3 gyroscope rings, neural particles, waveform, DPR cap, disposal & 2D fallback
+  const holoPath = path.resolve('src/components/office3d/VedHoloCore.tsx');
+  assert.equal(fs.existsSync(holoPath), true, 'src/components/office3d/VedHoloCore.tsx must exist');
+  const holoSrc = fs.readFileSync(holoPath, 'utf8');
+
+  assert.match(holoSrc, /import \* as THREE from 'three'/);
+  assert.match(holoSrc, /new THREE\.WebGLRenderer\(/);
+  assert.match(holoSrc, /new THREE\.ShaderMaterial\(/);
+  assert.match(holoSrc, /float snoise\(vec3/);
+  assert.match(holoSrc, /fresnelSharp/);
+  assert.match(holoSrc, /#38bdf8/i);
+  assert.match(holoSrc, /#e2e8f0/i);
+  assert.match(holoSrc, /#f59e0b/i);
+  assert.match(holoSrc, /#0ea5e9/i);
+  assert.match(holoSrc, /#22d3ee/i);
+  assert.match(holoSrc, /buildEtchedTicksGeometry/);
+  assert.match(holoSrc, /new THREE\.Points\(/);
+  assert.match(holoSrc, /barCount = 32/);
+  assert.match(holoSrc, /Math\.min\(window\.devicePixelRatio/);
+  assert.match(holoSrc, /renderer\.dispose\(\)/);
+  assert.match(holoSrc, /meshLike\.geometry\.dispose\(\)/);
+  assert.match(holoSrc, /prefers-reduced-motion: reduce/);
+  assert.match(holoSrc, /drawCanvas2DFallback/);
+  assert.doesNotMatch(holoSrc, /backdrop-blur|backdropFilter/);
+
+  // 2. VedVoiceOrb.tsx mounts VedHoloCore and implements Pointer-Event draggable launcher/mic/speaker with localStorage persistence & touch-action: none
+  const orbSrc = fs.readFileSync(path.resolve('src/components/office3d/VedVoiceOrb.tsx'), 'utf8');
+  assert.match(orbSrc, /VedHoloCore/);
+  assert.match(orbSrc, /corpos_ved_launcher_pos/);
+  assert.match(orbSrc, /corpos_ved_mic_pos/);
+  assert.match(orbSrc, /corpos_ved_speaker_pos/);
+  assert.match(orbSrc, /window\.localStorage\.getItem/);
+  assert.match(orbSrc, /window\.localStorage\.setItem/);
+  assert.match(orbSrc, /setPointerCapture/);
+  assert.match(orbSrc, /onPointerDown/);
+  assert.match(orbSrc, /onPointerMove/);
+  assert.match(orbSrc, /onPointerUp/);
+  assert.match(orbSrc, /touchAction:\s*'none'/);
+  assert.match(orbSrc, /touch-none/);
+  assert.match(orbSrc, /userSelect:\s*'none'/);
+  assert.match(orbSrc, /translate3d\(/);
+  assert.match(orbSrc, /DRAG_THRESHOLD_PX = 8/);
+  assert.match(orbSrc, /VIEWPORT_MARGIN_PX = 12/);
+  assert.match(orbSrc, /ved-draggable-mic-btn/);
+  assert.match(orbSrc, /ved-draggable-speaker-btn/);
+  assert.match(orbSrc, /ved-reset-positions-btn/);
+  assert.match(orbSrc, /setSharedVedAudioMuted/);
+  assert.doesNotMatch(orbSrc, /backdrop-blur|backdropFilter/);
+
+  // 3. VedIncomingCallOverlay.tsx mounts VedHoloCore and preserves obsidian #06080c + Answer/Decline contract
+  const overlaySrc = fs.readFileSync(
+    path.resolve('src/components/office3d/VedIncomingCallOverlay.tsx'),
+    'utf8',
+  );
+  assert.match(overlaySrc, /VedHoloCore/);
+  assert.match(overlaySrc, /#06080c/i);
+  assert.match(overlaySrc, /#2ECC71/);
+  assert.match(overlaySrc, /#E74C3C/);
+  assert.doesNotMatch(overlaySrc, /backdrop-blur|backdropFilter/);
+  assert.doesNotMatch(overlaySrc, /speechSynthesis\.speak\(/);
+});
+
+
 
 
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CorpOS Digital Studio — Live Agency Showcase</title>
+    <meta http-equiv="refresh" content="0; url=./agency.html" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #08080a;
+        color: #f5f1e8;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      a {
+        color: #d4b47c;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+    </style>
+    <script>
+      (function () {
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
+        window.location.replace('./agency.html' + search + hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <p>Opening CorpOS Digital Studio Showcase…</p>
+      <p><a id="showcase-link" href="./agency.html">Continue to CorpOS Agency Showcase</a></p>
+    </main>
+    <script>
+      (function () {
+        var link = document.getElementById('showcase-link');
+        if (link && (window.location.search || window.location.hash)) {
+          link.setAttribute('href', './agency.html' + (window.location.search || '') + (window.location.hash || ''));
+        }
+      })();
+    </script>
+  </body>
+</html>

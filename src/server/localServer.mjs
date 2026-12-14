@@ -13,16 +13,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { computeOperationalBiReport, runDataQualityAudit } from '../core/analytics.ts';
-import { updatePolicyRule } from '../core/policyEngine.ts';
 import { CORE_DEPARTMENTS } from '../core/registry.ts';
-import { runAutonomousTick, setScheduledJobEnabled } from '../core/scheduler.ts';
 import { evaluateOwaspMatrix, verifyAuditChain } from '../core/security.ts';
 import { ToolExecutionEngine } from '../core/toolEngine.ts';
-import {
-  getConnectionSnapshots,
-  testAllIntegrations,
-  testIntegrationHealth,
-} from '../integrations/connectionCenter.ts';
 
 const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_BODY_BYTES = 256 * 1024;
@@ -618,6 +611,7 @@ export function createLocalControlServer(options) {
       // POST /api/scheduler/tick
       if (req.method === 'POST' && pathname === '/api/scheduler/tick') {
         const body = await readJsonBody(req);
+        const { runAutonomousTick } = await import('../core/scheduler.ts');
         const result = await runAutonomousTick(orchestrator, meetings, {
           forceDue: body.forceDue !== false,
         });
@@ -635,6 +629,7 @@ export function createLocalControlServer(options) {
           sendJson(req, res, 400, { error: 'Boolean "enabled" field is required.' });
           return;
         }
+        const { setScheduledJobEnabled } = await import('../core/scheduler.ts');
         const job = await setScheduledJobEnabled(orchestrator, jobId, body.enabled);
         broadcast('state_updated', { kind: 'scheduled_job_updated', jobId, enabled: job.enabled });
         sendJson(req, res, 200, { job });
@@ -643,6 +638,7 @@ export function createLocalControlServer(options) {
 
       // GET /api/connections
       if (req.method === 'GET' && pathname === '/api/connections') {
+        const { getConnectionSnapshots } = await import('../integrations/connectionCenter.ts');
         const connections = getConnectionSnapshots(storage.getState());
         sendJson(req, res, 200, { connections });
         return;
@@ -651,6 +647,9 @@ export function createLocalControlServer(options) {
       // POST /api/connections/test
       if (req.method === 'POST' && pathname === '/api/connections/test') {
         const body = await readJsonBody(req);
+        const { testAllIntegrations, testIntegrationHealth } = await import(
+          '../integrations/connectionCenter.ts'
+        );
         if (typeof body.integrationId === 'string' && body.integrationId.trim()) {
           const result = await testIntegrationHealth(
             orchestrator,
@@ -685,6 +684,7 @@ export function createLocalControlServer(options) {
       if (req.method === 'PATCH' && policyPatchMatch) {
         const category = decodeURIComponent(policyPatchMatch[1]);
         const body = await readJsonBody(req);
+        const { updatePolicyRule } = await import('../core/policyEngine.ts');
         const updated = await updatePolicyRule(orchestrator, category, {
           minAutonomyLevel:
             body.minAutonomyLevel !== undefined

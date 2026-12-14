@@ -1,18 +1,18 @@
 /**
- * CorpOS Part 27 — Minimal Full-Screen Obsidian Incoming Call Overlay
+ * CorpOS Ved Incoming Call Overlay — Photorealistic 3D Holographic Core
  * (`src/components/office3d/VedIncomingCallOverlay.tsx`)
  *
- * Matches the calm dark obsidian (`#06080c`) Gemini-Live aesthetic of `VedVoiceOrb`:
- *   - Top: `Incoming call…` subtle caption + crisp `Ved` title + `Chief of Staff · CorpOS` + short call reason
- *   - Center: smooth breathing sapphire/cyan orb ring (GPU transform + opacity)
+ * Matches the deep obsidian (`#06080c` / `#030508`) studio aesthetic of `VedVoiceOrb`:
+ *   - Top: `Incoming call…` subtle caption + crisp `Ved` title + `Chief of Staff · CorpOS` + call reason
+ *   - Center: photorealistic Three.js WebGL holographic acoustic core (`VedHoloCore`) + 32-bar waveform
  *   - Bottom: ONLY two large circular buttons:
  *       - Red Decline (`#E74C3C`) -> calls `POST /api/ved/call/busy` and dismisses
  *       - Green Answer (`#2ECC71`) -> unlocks shared `<audio>`, calls `POST /api/ved/call/accept`,
  *         and transitions straight into full-screen `VedVoiceOrb` live screen playing Ved's male WAV greeting.
- *   - Zero robotic `window.speechSynthesis` fallback.
+ *   - Zero robotic `window.speechSynthesis` fallback; solid opaque surfaces over WebGL (zero blur filters).
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Phone, PhoneOff } from 'lucide-react';
 import type { KernelConnectionConfig } from '../../core/types.ts';
 import {
@@ -22,6 +22,10 @@ import {
   VED_AUDIO_UNAVAILABLE_STATUS,
   type VedIncomingGreetingHandoff,
 } from './vedSpeechFallback.ts';
+
+const LazyVedHoloCore = lazy(() =>
+  import('./VedHoloCore.tsx').then((m) => ({ default: m.VedHoloCore })),
+);
 
 export interface IncomingVedCallEvent {
   callId: string;
@@ -74,6 +78,7 @@ export function VedIncomingCallOverlay({
 
   const ringCtxRef = useRef<AudioContext | null>(null);
   const ringTimerRef = useRef<number | null>(null);
+  const callAnalyserRef = useRef<AnalyserNode | null>(null);
 
   const stopRingtone = useCallback(() => {
     if (ringTimerRef.current !== null) {
@@ -136,7 +141,7 @@ export function VedIncomingCallOverlay({
           osc.stop(now + idx * 0.14 + 0.36);
         });
       } catch {
-        // Autoplay policies may silence WebAudio until tap — visual orb pulse remains clear
+        // Autoplay policies may silence WebAudio until tap — 3D holographic core remains active
       }
     };
 
@@ -155,6 +160,7 @@ export function VedIncomingCallOverlay({
       setAudioNotice(null);
       setElapsedSec(0);
       setBusyAction(false);
+      callAnalyserRef.current = null;
       stopRingtone();
       stopSharedVedAudio();
       return;
@@ -164,6 +170,7 @@ export function VedIncomingCallOverlay({
     setAudioNotice(null);
     setElapsedSec(0);
     setBusyAction(false);
+    callAnalyserRef.current = null;
   }, [incomingCall, stopRingtone]);
 
   // Active call timer (used in standaloneMiniApp / Control Center fallback mode)
@@ -198,6 +205,7 @@ export function VedIncomingCallOverlay({
   const handleDecline = useCallback(async () => {
     if (!incomingCall || busyAction) return;
     setBusyAction(true);
+    callAnalyserRef.current = null;
     stopRingtone();
     stopSharedVedAudio();
 
@@ -219,6 +227,7 @@ export function VedIncomingCallOverlay({
       onDismiss();
       return;
     }
+    callAnalyserRef.current = null;
     stopRingtone();
     stopSharedVedAudio();
     try {
@@ -304,7 +313,7 @@ export function VedIncomingCallOverlay({
       return;
     }
 
-    // Standalone / Control Center fallback: play real male WAV greeting in the same minimal obsidian screen
+    // Standalone / Control Center fallback: play real male WAV greeting in the same obsidian screen
     setActiveReply(replyText);
     setPhase('active');
     setBusyAction(false);
@@ -313,7 +322,16 @@ export function VedIncomingCallOverlay({
       const played = await playVedServerAudio({
         audioBase64,
         mimeType,
-        onError: () => setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS),
+        onStart: (analyser) => {
+          callAnalyserRef.current = analyser;
+        },
+        onEnd: () => {
+          callAnalyserRef.current = null;
+        },
+        onError: () => {
+          callAnalyserRef.current = null;
+          setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS);
+        },
       });
       if (!played) {
         setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS);
@@ -338,6 +356,8 @@ export function VedIncomingCallOverlay({
   const formattedTimer = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(
     elapsedSec % 60,
   ).padStart(2, '0')}`;
+  const holoPhase =
+    phase === 'active' ? 'speaking' : phase === 'connecting' ? 'thinking' : 'ringing';
 
   return (
     <div
@@ -347,13 +367,15 @@ export function VedIncomingCallOverlay({
       data-testid="ved-incoming-call-overlay"
       className="fixed inset-0 z-[75] flex flex-col items-center justify-between overflow-hidden bg-[#06080c] px-6 text-slate-100 select-none"
       style={{
+        background:
+          'radial-gradient(circle at 50% 44%, #0a101d 0%, #030508 58%, #06080c 100%)',
         paddingTop: 'max(40px, env(safe-area-inset-top))',
         paddingBottom: 'max(40px, env(safe-area-inset-bottom))',
       }}
     >
       {/* Top Identity Block */}
       <header className="flex flex-col items-center text-center">
-        <span className="text-xs font-medium tracking-[0.14em] uppercase text-sky-300/80">
+        <span className="font-mono text-xs font-medium tracking-[0.14em] text-sky-300/85 tabular-nums">
           {phase === 'active'
             ? `Live · ${formattedTimer}`
             : phase === 'connecting'
@@ -364,39 +386,30 @@ export function VedIncomingCallOverlay({
           {incomingCall.callerName || 'Ved'}
         </h1>
         <p className="mt-1.5 text-sm text-slate-400">
-          {incomingCall.callerRole || 'Chief of Staff'} · CorpOS
-        </p>
-        <p className="mt-3 rounded-full border border-slate-800/90 bg-[#0d121d] px-3.5 py-1 text-xs font-medium text-slate-300">
-          {callReason}
+          {incomingCall.callerRole || 'Chief of Staff'} · CorpOS · {callReason}
         </p>
       </header>
 
-      {/* Center Breathing Ambient Orb Ring */}
+      {/* Center Photorealistic 3D WebGL Holographic Acoustic Core */}
       <main className="flex flex-1 flex-col items-center justify-center">
-        <div className="relative flex h-60 w-60 items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute h-56 w-56 rounded-full animate-pulse"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(29,78,216,0.16) 54%, rgba(6,8,12,0) 76%)',
-            }}
+        <Suspense
+          fallback={
+            <div
+              className="flex h-[256px] w-[256px] items-center justify-center rounded-full border border-sky-400/25 bg-[#030508]"
+              aria-hidden="true"
+            >
+              <div className="h-28 w-28 rounded-full border border-slate-300/20 bg-[#070b14]" />
+            </div>
+          }
+        >
+          <LazyVedHoloCore
+            phase={holoPhase}
+            audioLevel={phase === 'ringing' ? 0.35 : 0.25}
+            analyserRef={callAnalyserRef}
+            size={256}
+            showWaveform={true}
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute h-40 w-40 rounded-full border border-sky-400/30"
-          />
-          <div
-            aria-hidden="true"
-            className="relative flex h-28 w-28 items-center justify-center rounded-full shadow-[0_0_48px_rgba(37,99,235,0.38)]"
-            style={{
-              background:
-                'radial-gradient(circle at 32% 28%, #bae6fd 0%, #0ea5e9 38%, #1d4ed8 76%, #0b1120 100%)',
-            }}
-          >
-            <span className="text-2xl font-semibold tracking-tight text-white">V</span>
-          </div>
-        </div>
+        </Suspense>
 
         <p className="mt-4 max-w-sm line-clamp-3 text-center text-base leading-relaxed text-slate-200">
           {phase === 'active' ? activeReply : incomingCall.topicBrief}

@@ -2532,6 +2532,16 @@ export async function handleTelegramUpdate(
       securityDenied: false,
       updateId: update.update_id,
     };
+  } else if (cmd === '/shift') {
+    const nowDate = options.now ?? new Date();
+    const resolvedEnv =
+      options.env ?? (typeof process !== 'undefined' ? process.env : {});
+    const {
+      formatOfficeShiftStatusBoard,
+      getOfficeShiftStatusBoard,
+    } = await import('../agency/officeShiftScheduler.ts');
+    const board = getOfficeShiftStatusBoard(orchestrator, nowDate, resolvedEnv);
+    replyText = formatOfficeShiftStatusBoard(board);
   } else if (cmd === '/resume') {
     await orchestrator.resumeFromKillSwitch(
       'Owner resumed operations via Telegram /resume',
@@ -2539,7 +2549,7 @@ export async function handleTelegramUpdate(
     replyText = 'Emergency Kill Switch disengaged. Autonomous operations resumed.';
   } else {
     replyText =
-      'Supported commands: /ved <command>, /status, /health, /heal, /stats, /pricing, /outreach <id>, /deals, /sync, /brief <deal_id>, /schedule, /busy, /free, /academy, /train <agent_id> <topic>, /approvals, /approve <id>, /reject <id>, /tick, /kill, /resume';
+      'Supported commands: /ved <command>, /shift, /status, /health, /heal, /stats, /pricing, /outreach <id>, /deals, /sync, /brief <deal_id>, /schedule, /busy, /free, /academy, /train <agent_id> <topic>, /approvals, /approve <id>, /reject <id>, /tick, /kill, /resume';
   }
 
   await orchestrator.appendAudit({

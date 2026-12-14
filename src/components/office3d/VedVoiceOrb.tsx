@@ -1,43 +1,63 @@
 /**
- * CorpOS Part 27 — Minimal Full-Screen Gemini-Live / ChatGPT-Voice UI (`src/components/office3d/VedVoiceOrb.tsx`)
+ * CorpOS Ved Live Voice UI — 3D Holographic Core & Draggable Thumb-Friendly Controls
+ * (`src/components/office3d/VedVoiceOrb.tsx`)
  *
- * Pure dark obsidian (`#06080c`), solid opaque canvas over WebGL (zero blur filters), 60fps GPU-only
- * breathing ambient orb connected to Web Audio `AnalyserNode` for BOTH microphone input
- * AND server-synthesized male WAV audio playback (Sarvam AI `shubh` / Gemini Native `Orus`).
+ * Pure dark obsidian (`#06080c` / `#030508`), solid opaque canvas over WebGL (zero blur filters),
+ * 60fps photorealistic Three.js WebGL holographic core (`VedHoloCore`) + 32-bar live waveform
+ * connected to Web Audio `AnalyserNode` for BOTH microphone input AND server-synthesized male
+ * WAV audio playback (Sarvam AI `shubh` / Gemini Native `Orus`).
  *
- * Layout:
- *   - Minimized: clean floating orb button in the bottom-right corner of the 3D office
- *   - Expanded: Full-screen (`fixed inset-0 z-50 bg-[#06080c]`) uncluttered live voice canvas:
- *       1. Top Bar (1 clean row): `Ved` + voice badge (`Orus`/`Shubh`) + status dot;
- *          Right: ONLY 2 subtle icon buttons (Transcript drawer toggle + Ring Test)
- *       2. Center Stage (~65% viewport): ONE organic breathing ambient orb + crisp 3-line subtitle
- *       3. Optional collapsed Transcript & Language drawer + ASI09 Confirm/Cancel card
- *       4. Bottom Control Dock (thumb-friendly >=48px): Keyboard toggle | Large Mic | Red Close (`×`)
+ * Draggable Thumb-Friendly Controls (Pointer Events + `touch-action: none` + `localStorage`):
+ *   - Floating Ved launcher button (`corpos_ved_launcher_pos`) on main 3D HQ screen
+ *   - Mic record button (`corpos_ved_mic_pos`) inside full-screen Ved Live view
+ *   - Speaker audio mute/unmute button (`corpos_ved_speaker_pos`) inside full-screen Ved Live view
+ *   - Clean tap (< 8px) vs. smooth GPU `translate3d` drag (>= 8px) with safe 12px viewport clamping
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  GripHorizontal,
   Keyboard,
   MessageSquare,
   Mic,
   PhoneCall,
+  RotateCcw,
   Send,
   Square,
+  Volume2,
+  VolumeX,
   X,
   XCircle,
 } from 'lucide-react';
 import type { KernelConnectionConfig, PersistedCorpState } from '../../core/types.ts';
 import {
+  isSharedVedAudioMuted,
   playVedServerAudio,
+  setSharedVedAudioMuted,
   stopSharedVedAudio,
   unlockSharedVedAudio,
   VED_AUDIO_UNAVAILABLE_STATUS,
   type VedIncomingGreetingHandoff,
 } from './vedSpeechFallback.ts';
 
+const LazyVedHoloCore = lazy(() =>
+  import('./VedHoloCore.tsx').then((m) => ({ default: m.VedHoloCore })),
+);
+
 export type VedLanguageChoice = 'auto' | 'mr-IN' | 'hi-IN' | 'en-IN';
 type VedOrbPhase = 'idle' | 'listening' | 'thinking' | 'speaking';
+
+const STORAGE_KEY_LAUNCHER = 'corpos_ved_launcher_pos';
+const STORAGE_KEY_MIC = 'corpos_ved_mic_pos';
+const STORAGE_KEY_SPEAKER = 'corpos_ved_speaker_pos';
+const DRAG_THRESHOLD_PX = 8;
+const VIEWPORT_MARGIN_PX = 12;
+
+interface Point2D {
+  x: number;
+  y: number;
+}
 
 interface VedTurnMessage {
   id: string;
@@ -85,6 +105,233 @@ interface BrowserSpeechRecognition {
   onend: (() => void) | null;
   start(): void;
   stop(): void;
+}
+
+function getViewportSize(): { width: number; height: number } {
+  if (typeof window === 'undefined') {
+    return { width: 390, height: 844 };
+  }
+  return {
+    width: window.visualViewport?.width ?? window.innerWidth,
+    height: window.visualViewport?.height ?? window.innerHeight,
+  };
+}
+
+function clampToViewport(pos: Point2D, controlSize: number): Point2D {
+  const { width, height } = getViewportSize();
+  const maxX = Math.max(VIEWPORT_MARGIN_PX, width - controlSize - VIEWPORT_MARGIN_PX);
+  const maxY = Math.max(VIEWPORT_MARGIN_PX, height - controlSize - VIEWPORT_MARGIN_PX);
+  return {
+    x: Math.round(Math.min(maxX, Math.max(VIEWPORT_MARGIN_PX, pos.x))),
+    y: Math.round(Math.min(maxY, Math.max(VIEWPORT_MARGIN_PX, pos.y))),
+  };
+}
+
+function readStoredPosition(storageKey: string, controlSize: number): Point2D | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Point2D>;
+    if (
+      typeof parsed.x === 'number' &&
+      Number.isFinite(parsed.x) &&
+      typeof parsed.y === 'number' &&
+      Number.isFinite(parsed.y)
+    ) {
+      return clampToViewport({ x: parsed.x, y: parsed.y }, controlSize);
+    }
+  } catch {
+    // ignore storage read failure
+  }
+  return null;
+}
+
+function writeStoredPosition(storageKey: string, pos: Point2D): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify({ x: pos.x, y: pos.y }));
+  } catch {
+    // ignore quota / private-mode storage error
+  }
+}
+
+function useDraggableControl(options: {
+  storageKey: string;
+  controlSize: number;
+  getDefaultPosition: () => Point2D;
+  onTap: () => void;
+  disabled?: boolean;
+}) {
+  const { storageKey, controlSize, getDefaultPosition, onTap, disabled = false } = options;
+
+  const [pos, setPos] = useState<Point2D>(() => {
+    return (
+      readStoredPosition(storageKey, controlSize) ??
+      clampToViewport(getDefaultPosition(), controlSize)
+    );
+  });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const posRef = useRef<Point2D>(pos);
+  const onTapRef = useRef(onTap);
+  const disabledRef = useRef(disabled);
+  const pointerStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    originX: number;
+    originY: number;
+    didDrag: boolean;
+  }>({
+    active: false,
+    pointerId: -1,
+    startClientX: 0,
+    startClientY: 0,
+    originX: 0,
+    originY: 0,
+    didDrag: false,
+  });
+
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+
+  useEffect(() => {
+    onTapRef.current = onTap;
+  }, [onTap]);
+
+  useEffect(() => {
+    disabledRef.current = disabled;
+  }, [disabled]);
+
+  // Keep button safely clamped inside viewport across resizes & mobile orientation changes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => {
+      setPos((prev) => {
+        const clamped = clampToViewport(prev, controlSize);
+        if (clamped.x === prev.x && clamped.y === prev.y) return prev;
+        return clamped;
+      });
+    };
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+      window.visualViewport?.removeEventListener('resize', handleResize);
+    };
+  }, [controlSize]);
+
+  const resetPosition = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch {
+        // ignore
+      }
+    }
+    const next = clampToViewport(getDefaultPosition(), controlSize);
+    posRef.current = next;
+    setPos(next);
+  }, [controlSize, getDefaultPosition, storageKey]);
+
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pointerStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      originX: posRef.current.x,
+      originY: posRef.current.y,
+      didDrag: false,
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unsupported in test env
+    }
+  }, []);
+
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => {
+      const ps = pointerStateRef.current;
+      if (!ps.active || ps.pointerId !== e.pointerId) return;
+      const dx = e.clientX - ps.startClientX;
+      const dy = e.clientY - ps.startClientY;
+      if (!ps.didDrag && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+        ps.didDrag = true;
+        setIsDragging(true);
+      }
+      if (ps.didDrag) {
+        const next = clampToViewport(
+          { x: ps.originX + dx, y: ps.originY + dy },
+          controlSize,
+        );
+        posRef.current = next;
+        setPos(next);
+      }
+    },
+    [controlSize],
+  );
+
+  const finishPointer = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
+      const ps = pointerStateRef.current;
+      if (!ps.active || ps.pointerId !== e.pointerId) return;
+      ps.active = false;
+
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+
+      if (ps.didDrag) {
+        setIsDragging(false);
+        writeStoredPosition(storageKey, posRef.current);
+      } else if (!cancelled && !disabledRef.current) {
+        onTapRef.current();
+      }
+    },
+    [storageKey],
+  );
+
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => finishPointer(e, false),
+    [finishPointer],
+  );
+
+  const onPointerCancel = useCallback(
+    (e: React.PointerEvent<HTMLButtonElement>) => finishPointer(e, true),
+    [finishPointer],
+  );
+
+  const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !disabledRef.current) {
+      e.preventDefault();
+      onTapRef.current();
+    }
+  }, []);
+
+  return {
+    pos,
+    isDragging,
+    resetPosition,
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
+      onKeyDown,
+    },
+  };
 }
 
 function getSpeechRecognitionCtor(): (new () => BrowserSpeechRecognition) | null {
@@ -168,6 +415,7 @@ export function VedVoiceOrb({
   const [phase, setPhase] = useState<VedOrbPhase>('idle');
   const [language, setLanguage] = useState<VedLanguageChoice>('auto');
   const [voiceBadge, setVoiceBadge] = useState<string>('Orus');
+  const [speakerMuted, setSpeakerMuted] = useState<boolean>(() => isSharedVedAudioMuted());
   const [liveCaption, setLiveCaption] = useState('');
   const [latestSubtitle, setLatestSubtitle] = useState(
     'नमस्कार साहेब, बोला — मी वेद बोलतोय.',
@@ -775,6 +1023,65 @@ export function VedVoiceOrb({
     }
   }, [phase, startListening, stopAllPlayback, stopListening]);
 
+  const handleToggleSpeakerMute = useCallback(() => {
+    unlockSharedVedAudio();
+    const nextMuted = !speakerMuted;
+    setSharedVedAudioMuted(nextMuted);
+    setSpeakerMuted(nextMuted);
+  }, [speakerMuted]);
+
+  const handleOpenLauncher = useCallback(() => {
+    unlockSharedVedAudio();
+    setIsOpen(true);
+  }, []);
+
+  // 1. Draggable Floating Ved Launcher Button on Main 3D HQ Screen
+  const getDefaultLauncherPos = useCallback((): Point2D => {
+    const { width, height } = getViewportSize();
+    const bottomOffset = fullScreen ? (width < 640 ? 136 : 80) : 112;
+    return { x: width - 76, y: height - bottomOffset };
+  }, [fullScreen]);
+
+  const launcherDrag = useDraggableControl({
+    storageKey: STORAGE_KEY_LAUNCHER,
+    controlSize: 60,
+    getDefaultPosition: getDefaultLauncherPos,
+    onTap: handleOpenLauncher,
+  });
+
+  // 2. Draggable Primary Mic Button inside Full-Screen Ved Live View
+  const getDefaultMicPos = useCallback((): Point2D => {
+    const { width, height } = getViewportSize();
+    return { x: Math.round(width * 0.5 - 56), y: Math.round(height - 104) };
+  }, []);
+
+  const micDrag = useDraggableControl({
+    storageKey: STORAGE_KEY_MIC,
+    controlSize: 72,
+    getDefaultPosition: getDefaultMicPos,
+    onTap: handleMicButtonTap,
+    disabled: phase === 'thinking',
+  });
+
+  // 3. Draggable Dedicated Speaker (Audio On/Off) Button inside Full-Screen Ved Live View
+  const getDefaultSpeakerPos = useCallback((): Point2D => {
+    const { width, height } = getViewportSize();
+    return { x: Math.round(width * 0.5 + 26), y: Math.round(height - 96) };
+  }, []);
+
+  const speakerDrag = useDraggableControl({
+    storageKey: STORAGE_KEY_SPEAKER,
+    controlSize: 56,
+    getDefaultPosition: getDefaultSpeakerPos,
+    onTap: handleToggleSpeakerMute,
+  });
+
+  const handleResetAllDraggablePositions = useCallback(() => {
+    launcherDrag.resetPosition();
+    micDrag.resetPosition();
+    speakerDrag.resetPosition();
+  }, [launcherDrag, micDrag, speakerDrag]);
+
   const handleRingTest = useCallback(async () => {
     if (ringTesting) return;
     unlockSharedVedAudio();
@@ -818,65 +1125,55 @@ export function VedVoiceOrb({
     void sendVedCommand({ text: cleaned });
   };
 
-  // GPU-only organic orb scaling from real Web Audio AnalyserNode amplitude
-  const coreScale =
-    phase === 'listening'
-      ? 1.04 + audioLevel * 0.24
-      : phase === 'speaking'
-        ? 1.06 + audioLevel * 0.28
-        : phase === 'thinking'
-          ? 0.96
-          : 1;
-
-  const haloScale =
-    phase === 'listening'
-      ? 1.18 + audioLevel * 0.36
-      : phase === 'speaking'
-        ? 1.24 + audioLevel * 0.42
-        : phase === 'thinking'
-          ? 1.08
-          : 1.06;
-
   const statusText = formatPhaseStatus(phase, language);
   const subtitleDisplay = liveCaption.trim() || latestSubtitle;
 
   return (
     <>
-      {/* Minimized Floating Trigger Orb in Bottom-Right of 3D Office */}
+      {/* Draggable Floating Ved Holographic Launcher on Main 3D Office Screen */}
       {!isOpen && (
-        <div
-          className={`pointer-events-auto z-30 ${
-            fullScreen
-              ? 'fixed bottom-20 right-4 sm:bottom-6 sm:right-6'
-              : 'absolute bottom-14 right-3'
+        <button
+          type="button"
+          {...launcherDrag.handlers}
+          aria-label="Open Ved Live Voice (drag to reposition)"
+          data-testid="ved-voice-orb-btn"
+          className={`pointer-events-auto fixed left-0 top-0 z-30 flex h-[60px] w-[60px] min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border bg-[#030508] text-sky-100 will-change-transform ${
+            launcherDrag.isDragging
+              ? 'cursor-grabbing border-sky-300/75 shadow-[0_14px_38px_rgba(14,165,233,0.45)]'
+              : 'cursor-grab border-sky-400/40 shadow-[0_10px_28px_rgba(2,6,23,0.9)] hover:border-sky-300/65'
           }`}
+          style={{
+            touchAction: 'none',
+            userSelect: 'none',
+            transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0) scale(${
+              launcherDrag.isDragging ? 1.06 : 1
+            })`,
+            transition: launcherDrag.isDragging
+              ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
+              : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+          }}
         >
-          <button
-            type="button"
-            onClick={() => {
-              unlockSharedVedAudio();
-              setIsOpen(true);
+          {/* Metallic titanium ring & obsidian Fresnel core emblem */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-1 rounded-full border border-slate-300/25"
+            style={{
+              background:
+                'radial-gradient(circle at 32% 28%, rgba(226,232,240,0.22) 0%, rgba(14,165,233,0.28) 42%, rgba(3,5,8,0.96) 76%)',
             }}
-            aria-label="Open Ved Live Voice"
-            data-testid="ved-voice-orb-btn"
-            className="group relative flex h-14 w-14 min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-sky-400/35 bg-[#06080c] text-sky-100 shadow-[0_8px_28px_rgba(2,6,23,0.85)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
-          >
-            <span
-              className="pointer-events-none absolute inset-1.5 rounded-full opacity-90"
-              style={{
-                background:
-                  'radial-gradient(circle at 35% 30%, #38bdf8 0%, #1d4ed8 55%, #06080c 100%)',
-              }}
-            />
-            <Mic className="relative z-10 h-5 w-5 text-white" />
-            <span className="pointer-events-none absolute -top-2 right-0 rounded-full border border-sky-400/40 bg-[#06080c] px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-sky-200">
-              Ved
-            </span>
-          </button>
-        </div>
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[6px] rounded-full border border-sky-400/40"
+          />
+          <Mic className="relative z-10 h-5 w-5 text-sky-100" />
+          <span className="pointer-events-none absolute -top-2 right-0 rounded-md border border-slate-700/90 bg-[#06080c] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-sky-200">
+            VED
+          </span>
+        </button>
       )}
 
-      {/* Full-Screen Minimal Gemini-Live / ChatGPT-Voice Canvas (#06080c, solid opaque surface) */}
+      {/* Full-Screen Obsidian Studio Live Voice Canvas (#06080c / #030508, solid opaque over WebGL) */}
       {isOpen && (
         <div
           role="dialog"
@@ -885,28 +1182,33 @@ export function VedVoiceOrb({
           data-testid="ved-voice-fullscreen"
           className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#06080c] text-slate-100 select-none"
           style={{
+            background:
+              'radial-gradient(circle at 50% 42%, #0a101d 0%, #030508 58%, #06080c 100%)',
             paddingTop: 'max(16px, env(safe-area-inset-top))',
             paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
           }}
         >
           {/* 1. Minimal Top Bar — Single Clean Row */}
           <header className="relative z-20 mx-auto flex w-full max-w-xl items-center justify-between px-5 py-2">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 text-sm">
               <span className="text-base font-semibold tracking-tight text-white">
                 Ved
               </span>
-              <span className="rounded-md border border-slate-800 bg-[#0d121d] px-2 py-0.5 font-mono text-[11px] font-medium text-sky-300">
+              <span className="text-slate-600" aria-hidden="true">·</span>
+              <span className="font-mono text-xs font-medium text-sky-300">
                 {voiceBadge}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+              <span className="text-slate-600" aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
                 <span
+                  aria-hidden="true"
                   className={`h-2 w-2 rounded-full ${
                     phase === 'listening'
-                      ? 'bg-emerald-400 animate-pulse'
+                      ? 'bg-sky-400'
                       : phase === 'speaking'
-                        ? 'bg-sky-400 animate-pulse'
+                        ? 'bg-cyan-400'
                         : phase === 'thinking'
-                          ? 'bg-amber-400 animate-pulse'
+                          ? 'bg-amber-400'
                           : 'bg-slate-600'
                   }`}
                 />
@@ -923,7 +1225,7 @@ export function VedVoiceOrb({
                 aria-label="📞 Ring Test"
                 title="📞 Ring Test"
                 data-testid="ved-ring-test-btn"
-                className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-800/90 bg-[#0d121d] text-slate-300 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-sky-500/40 hover:text-sky-200 active:scale-[0.96] disabled:opacity-50"
+                className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-800/90 bg-[#0b101b] text-slate-300 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-sky-500/40 hover:text-sky-200 active:scale-[0.96] disabled:opacity-50"
               >
                 <PhoneCall className="h-4 w-4" />
               </button>
@@ -935,7 +1237,7 @@ export function VedVoiceOrb({
                 className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] ${
                   drawerOpen
                     ? 'border-sky-500/50 bg-[#111b2e] text-sky-200'
-                    : 'border-slate-800/90 bg-[#0d121d] text-slate-300 hover:border-slate-700 hover:text-white'
+                    : 'border-slate-800/90 bg-[#0b101b] text-slate-300 hover:border-slate-700 hover:text-white'
                 }`}
               >
                 <MessageSquare className="h-4 w-4" />
@@ -943,75 +1245,47 @@ export function VedVoiceOrb({
             </div>
           </header>
 
-          {/* 2. Center Stage (~65% Viewport): Single Organic Breathing Ambient Orb + Crisp Subtitle */}
-          <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6">
-            <div className="relative flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
-              {/* Outer atmospheric sapphire/indigo aura (GPU transform + opacity only) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-60 w-60 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{
-                  transform: `scale(${haloScale})`,
-                  opacity: phase === 'idle' ? 0.32 : 0.65,
-                  background:
-                    phase === 'listening'
-                      ? 'radial-gradient(circle, rgba(34,211,238,0.42) 0%, rgba(29,78,216,0.22) 48%, rgba(6,8,12,0) 74%)'
-                      : phase === 'speaking'
-                        ? 'radial-gradient(circle, rgba(56,189,248,0.48) 0%, rgba(99,102,241,0.28) 50%, rgba(6,8,12,0) 75%)'
-                        : phase === 'thinking'
-                          ? 'radial-gradient(circle, rgba(129,140,248,0.38) 0%, rgba(30,58,138,0.22) 52%, rgba(6,8,12,0) 75%)'
-                          : 'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(30,64,175,0.16) 52%, rgba(6,8,12,0) 74%)',
-                }}
-              />
-
-              {/* Mid cyan/indigo fluid layer */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute h-44 w-44 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{
-                  transform: `scale(${coreScale * 1.06})`,
-                  opacity: phase === 'idle' ? 0.58 : 0.9,
-                  background:
-                    phase === 'listening'
-                      ? 'radial-gradient(circle at 38% 32%, rgba(103,232,249,0.72) 0%, rgba(37,99,235,0.52) 55%, rgba(15,23,42,0.1) 100%)'
-                      : 'radial-gradient(circle at 38% 32%, rgba(96,165,250,0.72) 0%, rgba(79,70,229,0.56) 58%, rgba(15,23,42,0.12) 100%)',
-                }}
-              />
-
-              {/* Core luminous breathing sphere */}
-              <button
-                type="button"
+          {/* 2. Center Stage (~65% Viewport): Photorealistic 3D WebGL Holographic Core + 32-Bar Waveform */}
+          <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 pb-16">
+            <Suspense
+              fallback={
+                <div
+                  className="flex h-[272px] w-[272px] items-center justify-center rounded-full border border-sky-400/25 bg-[#030508]"
+                  aria-hidden="true"
+                >
+                  <div className="h-32 w-32 rounded-full border border-slate-300/20 bg-[#070b14]" />
+                </div>
+              }
+            >
+              <LazyVedHoloCore
+                phase={phase}
+                audioLevel={audioLevel}
+                analyserRef={activeAnalyserRef}
+                size={272}
+                showWaveform={true}
                 onClick={handleMicButtonTap}
-                aria-label={phase === 'listening' ? 'Stop listening' : 'Tap orb to speak with Ved'}
-                className="relative z-10 h-32 w-32 rounded-full transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-sky-400"
-                style={{
-                  transform: `scale(${coreScale})`,
-                  background:
-                    phase === 'listening'
-                      ? 'radial-gradient(circle at 32% 28%, #a5f3fc 0%, #22d3ee 32%, #2563eb 72%, #0f172a 100%)'
-                      : phase === 'speaking'
-                        ? 'radial-gradient(circle at 32% 28%, #e0f2fe 0%, #38bdf8 34%, #4f46e5 74%, #0f172a 100%)'
-                        : phase === 'thinking'
-                          ? 'radial-gradient(circle at 32% 28%, #c7d2fe 0%, #6366f1 42%, #1e3a8a 80%, #0f172a 100%)'
-                          : 'radial-gradient(circle at 32% 28%, #bae6fd 0%, #0ea5e9 38%, #1d4ed8 76%, #0b1120 100%)',
-                  boxShadow:
-                    phase === 'speaking'
-                      ? '0 0 56px rgba(56, 189, 248, 0.36)'
-                      : phase === 'listening'
-                        ? '0 0 52px rgba(34, 211, 238, 0.34)'
-                        : '0 0 38px rgba(37, 99, 235, 0.26)',
-                }}
+                ariaLabel={
+                  phase === 'listening'
+                    ? 'Stop listening'
+                    : 'Tap Ved holographic core to speak'
+                }
               />
-            </div>
+            </Suspense>
 
             {/* Single Clean Subtitle Area (max 3 lines, generous line-height, calm legibility) */}
-            <div className="mt-6 w-full max-w-md text-center">
+            <div className="mt-4 w-full max-w-md text-center">
               <p
                 className="line-clamp-3 text-lg font-normal leading-relaxed tracking-[-0.01em] text-slate-100 sm:text-xl"
                 aria-live="polite"
               >
                 {subtitleDisplay}
               </p>
+
+              {speakerMuted && (
+                <p className="mt-2 text-xs font-medium text-amber-300/90">
+                  Speaker muted — tap the speaker button to unmute Ved.
+                </p>
+              )}
 
               {audioNotice && (
                 <p className="mt-2.5 text-xs font-medium text-slate-400">
@@ -1028,7 +1302,7 @@ export function VedVoiceOrb({
 
             {/* ASI09 High-Risk 1-Click Confirm / Cancel Bar (only when needed) */}
             {pendingApproval && (
-              <div className="mt-5 w-full max-w-md rounded-2xl border border-amber-500/35 bg-[#12100b] p-4">
+              <div className="mt-4 w-full max-w-md rounded-2xl border border-amber-500/35 bg-[#12100b] p-4">
                 <p className="text-xs leading-relaxed text-amber-100">
                   {pendingApproval.prompt}
                 </p>
@@ -1054,13 +1328,13 @@ export function VedVoiceOrb({
             )}
           </main>
 
-          {/* 3. Thumb-Friendly Bottom Control Dock */}
+          {/* 3. Docked Flanking Controls: Keyboard (left) & Close (right) — Mic & Speaker float freely */}
           <footer className="relative z-20 mx-auto w-full max-w-md px-6 pt-2">
             {/* Optional Sleek Keyboard Input Bar (hidden until Keyboard icon tapped) */}
             {keyboardOpen && (
               <form
                 onSubmit={handleTextSubmit}
-                className="mb-5 flex items-center gap-2 rounded-2xl border border-slate-800 bg-[#0d121d] p-1.5"
+                className="mb-16 flex items-center gap-2 rounded-2xl border border-slate-800 bg-[#0b101b] p-1.5"
               >
                 <input
                   ref={textInputRef}
@@ -1081,8 +1355,7 @@ export function VedVoiceOrb({
               </form>
             )}
 
-            {/* 3 Clean Circular Controls: Keyboard | Large Mic | Red Close (×) */}
-            <div className="flex items-center justify-between px-4">
+            <div className="flex items-center justify-between px-2 pb-1">
               <button
                 type="button"
                 onClick={() => setKeyboardOpen((prev) => !prev)}
@@ -1091,40 +1364,10 @@ export function VedVoiceOrb({
                 className={`flex h-14 w-14 min-h-[48px] min-w-[48px] items-center justify-center rounded-full border transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] ${
                   keyboardOpen
                     ? 'border-sky-400/50 bg-[#132038] text-sky-200'
-                    : 'border-slate-800 bg-[#111622] text-slate-300 hover:text-white'
+                    : 'border-slate-800 bg-[#0d121d] text-slate-300 hover:text-white'
                 }`}
               >
                 <Keyboard className="h-5 w-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleMicButtonTap}
-                disabled={phase === 'thinking'}
-                aria-label={
-                  phase === 'listening'
-                    ? 'Stop recording and send to Ved'
-                    : phase === 'speaking'
-                      ? 'Interrupt Ved and speak'
-                      : 'Speak to Ved'
-                }
-                className={`flex h-[76px] w-[76px] min-h-[48px] min-w-[48px] items-center justify-center rounded-full text-white transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] disabled:opacity-50 ${
-                  phase === 'listening'
-                    ? 'bg-emerald-500 shadow-[0_0_32px_rgba(16,185,129,0.45)]'
-                    : phase === 'speaking'
-                      ? 'bg-sky-500 shadow-[0_0_32px_rgba(14,165,233,0.45)]'
-                      : 'bg-white text-[#06080c] shadow-[0_6px_28px_rgba(255,255,255,0.18)]'
-                }`}
-              >
-                {phase === 'listening' ? (
-                  <Square className="h-7 w-7 fill-current text-white" />
-                ) : (
-                  <Mic
-                    className={`h-7 w-7 ${
-                      phase === 'speaking' ? 'text-white' : 'text-[#06080c]'
-                    }`}
-                  />
-                )}
               </button>
 
               <button
@@ -1138,11 +1381,93 @@ export function VedVoiceOrb({
             </div>
           </footer>
 
-          {/* Optional Collapsed Transcript & Language Drawer */}
+          {/* 4. Draggable Primary Mic Button (`corpos_ved_mic_pos`) */}
+          <button
+            type="button"
+            {...micDrag.handlers}
+            disabled={phase === 'thinking'}
+            data-testid="ved-draggable-mic-btn"
+            aria-label={
+              phase === 'listening'
+                ? 'Stop recording and send to Ved (drag to move)'
+                : phase === 'speaking'
+                  ? 'Interrupt Ved and speak (drag to move)'
+                  : 'Speak to Ved (drag to move)'
+            }
+            className={`fixed left-0 top-0 z-30 flex h-[72px] w-[72px] min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border will-change-transform disabled:opacity-50 ${
+              micDrag.isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            } ${
+              phase === 'listening'
+                ? 'border-sky-300/80 bg-[#0ea5e9] text-white shadow-[0_12px_36px_rgba(14,165,233,0.5)]'
+                : phase === 'speaking'
+                  ? 'border-cyan-300/75 bg-[#0891b2] text-white shadow-[0_12px_36px_rgba(34,211,238,0.45)]'
+                  : 'border-slate-200/75 bg-slate-100 text-[#030508] shadow-[0_10px_32px_rgba(226,232,240,0.22)]'
+            }`}
+            style={{
+              touchAction: 'none',
+              userSelect: 'none',
+              transform: `translate3d(${micDrag.pos.x}px, ${micDrag.pos.y}px, 0) scale(${
+                micDrag.isDragging ? 1.06 : 1
+              })`,
+              transition: micDrag.isDragging
+                ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
+                : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+          >
+            {phase === 'listening' ? (
+              <Square className="h-6 w-6 fill-current text-white" />
+            ) : (
+              <Mic
+                className={`h-7 w-7 ${
+                  phase === 'speaking' ? 'text-white' : 'text-[#030508]'
+                }`}
+              />
+            )}
+          </button>
+
+          {/* 5. Draggable Dedicated Speaker Toggle Button (`corpos_ved_speaker_pos`) */}
+          <button
+            type="button"
+            {...speakerDrag.handlers}
+            data-testid="ved-draggable-speaker-btn"
+            aria-pressed={speakerMuted}
+            aria-label={
+              speakerMuted
+                ? 'Unmute Ved speaker audio (drag to move)'
+                : 'Mute Ved speaker audio (drag to move)'
+            }
+            className={`fixed left-0 top-0 z-30 flex h-14 w-14 min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border will-change-transform ${
+              speakerDrag.isDragging
+                ? 'cursor-grabbing border-sky-300/80 shadow-[0_14px_34px_rgba(56,189,248,0.4)]'
+                : 'cursor-grab'
+            } ${
+              speakerMuted
+                ? 'border-amber-500/60 bg-[#1a1308] text-amber-300 shadow-[0_8px_24px_rgba(245,158,11,0.24)]'
+                : 'border-sky-400/45 bg-[#0b1322] text-sky-200 shadow-[0_8px_24px_rgba(2,6,23,0.75)] hover:border-sky-300/70'
+            }`}
+            style={{
+              touchAction: 'none',
+              userSelect: 'none',
+              transform: `translate3d(${speakerDrag.pos.x}px, ${speakerDrag.pos.y}px, 0) scale(${
+                speakerDrag.isDragging ? 1.06 : 1
+              })`,
+              transition: speakerDrag.isDragging
+                ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
+                : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+            }}
+          >
+            {speakerMuted ? (
+              <VolumeX className="h-5 w-5" />
+            ) : (
+              <Volume2 className="h-5 w-5" />
+            )}
+          </button>
+
+          {/* Optional Collapsed Transcript, Voice & Control Position Drawer */}
           {drawerOpen && (
             <aside
               aria-label="Conversation transcript and settings"
-              className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-h-[72dvh] w-full max-w-xl flex-col rounded-t-3xl border-t border-slate-800 bg-[#0b0f18] px-5 pb-6 pt-4 shadow-[0_-16px_48px_rgba(0,0,0,0.75)]"
+              className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[72dvh] w-full max-w-xl flex-col rounded-t-3xl border-t border-slate-800 bg-[#0b0f18] px-5 pb-6 pt-4 shadow-[0_-16px_48px_rgba(0,0,0,0.75)]"
             >
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-sm font-semibold text-white">Transcript & Voice</span>
@@ -1156,7 +1481,7 @@ export function VedVoiceOrb({
                 </button>
               </div>
 
-              {/* Language Preference (inside collapsed drawer — keeps main canvas uncluttered) */}
+              {/* Language Preference + Ring Test */}
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   {LANGUAGE_OPTIONS.map((opt) => (
@@ -1182,6 +1507,23 @@ export function VedVoiceOrb({
                   className="min-h-[36px] rounded-lg border border-emerald-500/35 bg-emerald-950/60 px-3 text-xs font-semibold text-emerald-200 active:scale-[0.96] disabled:opacity-50"
                 >
                   {ringTesting ? 'Ringing…' : '📞 Ring Test'}
+                </button>
+              </div>
+
+              {/* Subtle Grip Hint & Reset Draggable Positions */}
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-[#0f1523] px-3 py-2 text-xs text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <GripHorizontal className="h-3.5 w-3.5 text-sky-300" />
+                  <span>Drag Mic, Speaker, or Ved button anywhere on screen</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleResetAllDraggablePositions}
+                  data-testid="ved-reset-positions-btn"
+                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-[#161e30] px-2.5 text-[11px] font-medium text-slate-200 hover:border-sky-400/50 hover:text-white active:scale-[0.96]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset
                 </button>
               </div>
 

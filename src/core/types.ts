@@ -518,6 +518,7 @@ export type AuditEventType =
   | 'VED_COMMAND_DELEGATED'
   | 'VED_CONFIRMATION_REQUIRED'
   | 'VED_ACTION_CONFIRMED'
+  | 'OFFICE_SHIFT_SLOT'
   | 'VED_ACTION_CANCELLED';
 
 export interface AuditEntry {

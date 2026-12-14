@@ -1,8 +1,9 @@
 name: Deploy CorpOS PWA to GitHub Pages
 
+# Note: Live hosting for this Private repository is served via Cloudflare Workers/Pages.
+# Trigger this legacy GitHub Pages workflow manually via workflow_dispatch only so
+# main branch pushes never fail with GitHub Pages 404 errors on private repos.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

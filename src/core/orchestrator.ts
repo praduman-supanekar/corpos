@@ -1275,6 +1275,13 @@ export class CorpOSOrchestrator {
     draftOutreach?: string;
     consentGranted?: boolean;
     optedOut?: boolean;
+    email?: string | null;
+    phone?: string | null;
+    website?: string | null;
+    websiteStatus?: 'NO_WEBSITE' | 'HAS_WEBSITE' | null;
+    discoverySource?: string | null;
+    primaryChannel?: CrmLead['primaryChannel'];
+    whatsappE164?: string | null;
   }): Promise<CrmLead> {
     this.assertNotEmergencyStopped('addCrmLead');
     const companyName = input.companyName.trim();
@@ -1309,6 +1316,13 @@ export class CorpOSOrchestrator {
       approvalId: null,
       consentGranted: Boolean(input.consentGranted),
       optedOut: Boolean(input.optedOut),
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+      website: input.website ?? null,
+      websiteStatus: input.websiteStatus ?? null,
+      discoverySource: input.discoverySource ?? null,
+      primaryChannel: input.primaryChannel ?? null,
+      whatsappE164: input.whatsappE164 ?? null,
       createdAt: ts,
       updatedAt: ts,
     };

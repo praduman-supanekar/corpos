@@ -41,6 +41,11 @@ import type {
 } from '../core/types.ts';
 import { runScheduledAcademyTrainingIfDue } from './academySchedule.ts';
 import { syncGmailReplies } from './gmailSync.ts';
+import {
+  runOfficeShiftTick,
+  type OfficeShiftTickOptions,
+  type OfficeShiftTickResult,
+} from './officeShiftScheduler.ts';
 import type { AcademySourceOverrideInput } from './trainingAcademy.ts';
 
 export interface RunAgencyOptions {
@@ -74,6 +79,8 @@ export interface RunAgencyOptions {
   onCycleComplete?: (cycle: RunAgencyCycleResult) => void;
   /** Optional Telegram update hook. */
   onTelegramUpdate?: (outcome: TelegramCommandOutcome) => void;
+  /** Optional Part 28 IST Office Shift hooks (for hermetic testing or custom stubs). */
+  officeShiftOptions?: Omit<OfficeShiftTickOptions, 'now' | 'env' | 'fetchImpl' | 'skipAcademy'>;
 }
 
 export interface RunAgencyCycleResult {
@@ -93,6 +100,7 @@ export interface RunAgencyCycleResult {
   academySkippedReason?: 'EPHEMERAL_CLOUD_RUNNER' | 'SKIPPED_BY_FLAG' | null;
   ownerDigestFlushed?: number;
   nightlySchedulePromptSent?: boolean;
+  officeShift?: OfficeShiftTickResult | null;
   errors: string[];
 }
 
@@ -215,6 +223,7 @@ export async function runAgencyOnce(
   let academySkippedReason: 'EPHEMERAL_CLOUD_RUNNER' | 'SKIPPED_BY_FLAG' | null = null;
   let ownerDigestFlushed = 0;
   let nightlySchedulePromptSent = false;
+  let officeShift: OfficeShiftTickResult | null = null;
 
   if (!options.signal?.aborted && runMaintenance) {
     try {
@@ -352,6 +361,21 @@ export async function runAgencyOnce(
         );
       }
     }
+
+    // Part 28: Fixed 7-Slot IST Office Shift Scheduler (idempotent per IST day & slot)
+    try {
+      officeShift = await runOfficeShiftTick(orchestrator, meetings, {
+        ...options.officeShiftOptions,
+        now: nowDate,
+        env,
+        fetchImpl,
+        skipAcademy: shouldSkipAcademy,
+      });
+    } catch (err) {
+      errors.push(
+        `Office shift tick error: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 
   const result: RunAgencyCycleResult = {
@@ -371,6 +395,7 @@ export async function runAgencyOnce(
     academySkippedReason,
     ownerDigestFlushed,
     nightlySchedulePromptSent,
+    officeShift,
     errors,
   };
   options.onCycleComplete?.(result);

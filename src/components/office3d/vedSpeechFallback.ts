@@ -45,10 +45,23 @@ export interface VedIncomingGreetingHandoff {
 // Single shared HTMLAudioElement + Web Audio analyser graph reused across gestures
 let sharedAudioElement: HTMLAudioElement | null = null;
 let sharedAudioUnlocked = false;
+let sharedAudioMuted = false;
 let sharedAudioObjectUrl: string | null = null;
 let sharedAudioCtx: AudioContext | null = null;
 let sharedAudioSourceNode: MediaElementAudioSourceNode | null = null;
 let sharedAudioAnalyser: AnalyserNode | null = null;
+
+export function isSharedVedAudioMuted(): boolean {
+  return sharedAudioMuted;
+}
+
+export function setSharedVedAudioMuted(muted: boolean): boolean {
+  sharedAudioMuted = Boolean(muted);
+  if (sharedAudioElement) {
+    sharedAudioElement.muted = sharedAudioMuted;
+  }
+  return sharedAudioMuted;
+}
 
 function revokeSharedObjectUrl(): void {
   if (sharedAudioObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
@@ -98,20 +111,20 @@ export function unlockSharedVedAudio(): HTMLAudioElement | null {
         .then(() => {
           el.pause();
           el.currentTime = 0;
-          el.muted = false;
+          el.muted = sharedAudioMuted;
           sharedAudioUnlocked = true;
         })
         .catch(() => {
-          el.muted = false;
+          el.muted = sharedAudioMuted;
         });
     } else {
       el.pause();
       el.currentTime = 0;
-      el.muted = false;
+      el.muted = sharedAudioMuted;
       sharedAudioUnlocked = true;
     }
   } catch {
-    el.muted = false;
+    el.muted = sharedAudioMuted;
   }
   return el;
 }
@@ -237,7 +250,7 @@ export async function playVedServerAudio(
     }
   };
 
-  el.muted = false;
+  el.muted = sharedAudioMuted;
   el.volume = 1;
   el.src = srcUrl;
   el.onended = () => finishOnce(false);

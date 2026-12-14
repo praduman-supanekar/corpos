@@ -112,6 +112,7 @@ function printHelp() {
 Usage:
   node cli.mjs init
   node cli.mjs status
+  node cli.mjs shift status [--json]
   node cli.mjs pricing [quote <service_id> [requested_inr]]
   node cli.mjs outreach prepare <lead_or_deal_id> [--send-telegram] [--service <service_id>] [--lang marathi|hinglish|english]
   node cli.mjs cloud-pulse
@@ -2203,6 +2204,25 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             `  - ${p.provider.padEnd(20)} ${String(p.totalCalls).padStart(4)}/${p.dailyCap} (${p.usagePct}%) | Autopilot Cap: ${p.autopilotCap} | Reserve Left: ${p.reserveRemaining}`,
           );
         }
+      }
+      return;
+    }
+
+    if (cmd === 'shift') {
+      const subCmd = (positionalArgs[0] || 'status').toLowerCase();
+      if (subCmd !== 'status') {
+        throw new Error('Usage: node cli.mjs shift status [--json]');
+      }
+      const asJson = positionalArgs.includes('--json');
+      const {
+        formatOfficeShiftStatusBoard,
+        getOfficeShiftStatusBoard,
+      } = await import('./src/agency/officeShiftScheduler.ts');
+      const board = getOfficeShiftStatusBoard(storage, new Date(), process.env);
+      if (asJson) {
+        console.log(JSON.stringify(board, null, 2));
+      } else {
+        console.log(formatOfficeShiftStatusBoard(board));
       }
       return;
     }
