@@ -1,0 +1,105 @@
+{
+  "project": "CorpOS Digital Studio",
+  "target_directory": "public/assets/agency/mascot/",
+  "spec": {
+    "width": 128,
+    "height": 128,
+    "format": "PNG",
+    "color_mode": "RGBA",
+    "transparent_background": true,
+    "css_rendering": "image-rendering: pixelated;"
+  },
+  "assets": [
+    {
+      "filename": "mascot-idle.png",
+      "path": "public/assets/agency/mascot/mascot-idle.png",
+      "state": "idle",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 11545,
+      "transparent_bg_percent": 76.9,
+      "description": "Idle \u2014 gentle standing/breathing pose",
+      "recommended_usage": "Hero, 41-Agent Studio, Footer"
+    },
+    {
+      "filename": "mascot-welcome.png",
+      "path": "public/assets/agency/mascot/mascot-welcome.png",
+      "state": "welcome",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 12289,
+      "transparent_bg_percent": 75.9,
+      "description": "Welcome \u2014 friendly greeting wave",
+      "recommended_usage": "Hero, Contact Reception"
+    },
+    {
+      "filename": "mascot-working.png",
+      "path": "public/assets/agency/mascot/mascot-working.png",
+      "state": "working",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 12891,
+      "transparent_bg_percent": 75.0,
+      "description": "Working \u2014 typing on floating holographic terminal",
+      "recommended_usage": "41-Agent Studio, Live Blueprint"
+    },
+    {
+      "filename": "mascot-thinking.png",
+      "path": "public/assets/agency/mascot/mascot-thinking.png",
+      "state": "thinking",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 11541,
+      "transparent_bg_percent": 77.2,
+      "description": "Thinking \u2014 hand on chin with gold spark",
+      "recommended_usage": "FAQ, ROI Calculator"
+    },
+    {
+      "filename": "mascot-walking.png",
+      "path": "public/assets/agency/mascot/mascot-walking.png",
+      "state": "walking",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 12351,
+      "transparent_bg_percent": 75.9,
+      "description": "Walking \u2014 isometric mid-stride motion",
+      "recommended_usage": "Workflow, 7-Day Launch Map"
+    },
+    {
+      "filename": "mascot-celebrating.png",
+      "path": "public/assets/agency/mascot/mascot-celebrating.png",
+      "state": "celebrating",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 12913,
+      "transparent_bg_percent": 75.2,
+      "description": "Celebrating \u2014 arms raised success reaction",
+      "recommended_usage": "7-Day Launch Map, Form Success"
+    },
+    {
+      "filename": "mascot-pointing.png",
+      "path": "public/assets/agency/mascot/mascot-pointing.png",
+      "state": "pointing",
+      "width": 128,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "size_bytes": 11875,
+      "transparent_bg_percent": 76.5,
+      "description": "Pointing \u2014 extending arm to highlight feature",
+      "recommended_usage": "Services, Pricing, CTA"
+    }
+  ]
+}
