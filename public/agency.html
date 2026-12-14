@@ -5623,6 +5623,1684 @@
         animation-iteration-count: 1 !important;
       }
     }
+
+    /* =====================================================================
+       MINIMALIST LIGHT "LIQUID GLASS" THEME REFRESH & MOBILE OVERFLOW FIXES
+       Soft Pearl Alabaster Canvas, Translucent Frosted Glass, Pill Radii,
+       Calm Teal (#0F8A7E) & Champagne Gold (#B8893A / #C89D4C) Accents
+       ===================================================================== */
+    :root {
+      --glass-canvas-start: #F6F7FB;
+      --glass-canvas-end: #EEF2F7;
+      --glass-surface: rgba(255, 255, 255, 0.68);
+      --glass-surface-strong: rgba(255, 255, 255, 0.84);
+      --glass-surface-subtle: rgba(255, 255, 255, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-rim: rgba(15, 23, 42, 0.08);
+      --glass-shadow:
+        0 14px 36px rgba(15, 23, 42, 0.065),
+        0 3px 10px rgba(15, 23, 42, 0.035),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      --glass-shadow-hover:
+        0 22px 48px rgba(15, 23, 42, 0.10),
+        0 6px 16px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --glass-shadow-sm:
+        0 6px 18px rgba(15, 23, 42, 0.06),
+        0 1px 3px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+      --accent-gold: #B8893A;
+      --accent-gold-soft: #C89D4C;
+      --accent-gold-tint: rgba(184, 137, 58, 0.12);
+      --accent-teal: #0F8A7E;
+      --accent-teal-hover: #0B7369;
+      --accent-teal-tint: rgba(15, 138, 126, 0.10);
+
+      --radius-card: 26px;
+      --radius-subcard: 20px;
+      --radius-input: 18px;
+      --radius-pill: 9999px;
+
+      /* Active Light Semantic Tokens (legacy hex tokens stay preserved above) */
+      --bg: #F6F7FB;
+      --bg-elevated: #FFFFFF;
+      --surface: rgba(255, 255, 255, 0.68);
+      --surface-solid: #FFFFFF;
+      --surface-hover: rgba(255, 255, 255, 0.86);
+      --brass: #B8893A;
+      --brass-soft: rgba(184, 137, 58, 0.12);
+      --brass-line: rgba(184, 137, 58, 0.34);
+      --hd-gold: #B8893A;
+      --hd-gold-deep: #966B26;
+      --hd-jade: #0F8A7E;
+      --cinema-teal: #0F8A7E;
+      --ink: #0F172A;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --muted: #64748B;
+      --hairline: rgba(15, 23, 42, 0.09);
+      --hairline-strong: rgba(15, 23, 42, 0.16);
+      --radius: 26px;
+      --tile-shadow: var(--glass-shadow);
+      --tile-shadow-hover: var(--glass-shadow-hover);
+    }
+
+    html {
+      background: var(--glass-canvas-start);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 70% 50% at 14% 8%, rgba(200, 157, 76, 0.11) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 48% at 88% 18%, rgba(15, 138, 126, 0.09) 0%, transparent 64%),
+        radial-gradient(ellipse 75% 55% at 50% 92%, rgba(203, 213, 225, 0.28) 0%, transparent 68%),
+        linear-gradient(180deg, #F6F7FB 0%, #F1F4F9 48%, #EEF2F7 100%);
+      color: var(--ink);
+      overflow-x: clip;
+      padding-bottom: 100px;
+    }
+
+    /* Soft Luminous Light Mesh Atmosphere — Zero Dark Vignettes */
+    .hero-mesh-canvas { opacity: 0.75; }
+
+    .cinema-atmo-layer {
+      background:
+        radial-gradient(ellipse 52% 40% at 82% 14%, rgba(200, 157, 76, 0.10) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 36% at 14% 72%, rgba(15, 138, 126, 0.08) 0%, transparent 70%),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.45) 0%, transparent 55%, rgba(238, 242, 247, 0.35) 100%);
+      animation: cinemaAtmoDrift 22s ease-in-out infinite alternate;
+    }
+
+    .world-vignette {
+      background:
+        radial-gradient(ellipse 95% 80% at 50% 20%, rgba(255, 255, 255, 0.10) 0%, rgba(238, 242, 247, 0.32) 100%);
+    }
+
+    .pixel-scroll-rail {
+      height: 3px;
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .pixel-scroll-progress {
+      background: linear-gradient(90deg, #0F8A7E 0%, #C89D4C 100%);
+      box-shadow: 0 0 10px rgba(15, 138, 126, 0.28);
+      border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    }
+
+    /* Typography & Section Rhythm */
+    h1, h2, h3 { color: #0F172A; }
+
+    .micro-label {
+      color: var(--accent-gold);
+      font-weight: 600;
+      letter-spacing: 0.13em;
+    }
+
+    .kinetic-underline::after {
+      height: 2px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-teal) 0%, var(--accent-gold-soft) 68%, transparent 100%);
+    }
+
+    /* Remove harsh corner-bracket wireframe ticks everywhere */
+    .pixel-brackets::after,
+    .svc-visual-pedestal::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    /* Soften decorative ambient world props so layout stays ultra-clean & breathable */
+    .section {
+      padding: 60px 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .section-env {
+      --env-top-blend: rgba(246, 247, 251, 0.55);
+      --env-bot-blend: rgba(238, 242, 247, 0.55);
+      --env-seam-glow: rgba(184, 137, 58, 0.24);
+    }
+
+    .section-env::before {
+      background: linear-gradient(90deg, transparent 0%, rgba(15, 138, 126, 0.14) 22%, rgba(184, 137, 58, 0.22) 50%, rgba(15, 138, 126, 0.14) 78%, transparent 100%);
+    }
+
+    .env-scrim {
+      background: radial-gradient(ellipse 78% 76% at 50% 50%, rgba(246, 247, 251, 0.65) 0%, rgba(246, 247, 251, 0.24) 70%, transparent 100%);
+    }
+
+    .env--demos .env-atmo,
+    .env--services .env-atmo,
+    .env--plans .env-atmo,
+    .env--studio .env-atmo,
+    .env--journey .env-atmo,
+    .env--blueprint .env-atmo,
+    .env--roi .env-atmo,
+    .env--launch .env-atmo,
+    .env--inquiry .env-atmo,
+    .env--faq .env-atmo,
+    .env--footer .env-atmo {
+      background:
+        radial-gradient(ellipse 46% 42% at 88% 20%, rgba(200, 157, 76, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 44% 42% at 12% 80%, rgba(15, 138, 126, 0.07) 0%, transparent 70%);
+    }
+
+    .env-motif { opacity: 0.34; }
+
+    .env-prop,
+    .env-prop--soft,
+    .env-prop--glow-teal,
+    .env-prop--glow-gold {
+      opacity: 0.18;
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.10));
+    }
+
+    .mascot-actor { opacity: 0.62; }
+    .mascot-actor::after {
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.16) 0%, transparent 72%);
+    }
+    .mascot-sprite {
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.14));
+    }
+
+    /* Hide any broken or unloaded image cleanly without empty boxes */
+    img.is-img-missing { display: none !important; }
+    .svc-visual-pedestal.is-empty-stage,
+    .diorama-badge.is-empty-stage {
+      background: linear-gradient(135deg, rgba(15, 138, 126, 0.12) 0%, rgba(200, 157, 76, 0.12) 100%);
+    }
+
+    /* =====================================================================
+       LIQUID GLASS TOP HEADER & FLOATING BOTTOM NAVIGATION DOCK
+       ===================================================================== */
+    .topbar {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        0 8px 28px rgba(15, 23, 42, 0.055),
+        0 1px 0 rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .brand-wordmark { color: #0F172A; }
+
+    .brand-crest-frame {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: var(--glass-shadow-sm);
+      overflow: hidden;
+    }
+
+    .brand-status-dot {
+      border-radius: var(--radius-pill);
+      background: var(--accent-teal);
+      box-shadow: 0 0 0 3px rgba(15, 138, 126, 0.16);
+    }
+
+    .nav-links a {
+      color: #475569;
+      padding: 7px 14px;
+      border-bottom: none;
+      border-radius: var(--radius-pill);
+      transition: background-color 180ms var(--craft-ease-out), color 180ms var(--craft-ease-out);
+    }
+
+    .nav-links a:hover {
+      color: #0F172A;
+      background: rgba(15, 23, 42, 0.05);
+      border-bottom-color: transparent;
+    }
+
+    .header-clock {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.68);
+      color: #475569;
+      box-shadow: var(--glass-shadow-sm);
+      padding: 6px 13px;
+    }
+
+    .header-clock time { color: var(--accent-teal); font-weight: 600; }
+
+    .lang-switcher {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(241, 245, 249, 0.78);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+      padding: 3px;
+    }
+
+    .lang-btn {
+      border-radius: var(--radius-pill);
+      color: #475569;
+      padding: 4px 11px;
+    }
+
+    .lang-btn:hover { color: #0F172A; }
+
+    .lang-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: #0F172A;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+    }
+
+    .nav-toggle {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.78);
+      color: #0F172A;
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    /* Floating Bottom Navigation Bar — Soft White Liquid Glass Pill */
+    .mobile-sticky-bar {
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      box-shadow:
+        0 14px 36px rgba(15, 23, 42, 0.12),
+        0 3px 10px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .dock-link {
+      border-radius: var(--radius-pill);
+      color: #475569;
+      min-height: 40px;
+      padding: 8px 15px;
+      font-weight: 600;
+    }
+
+    .dock-link:hover {
+      color: #0F172A;
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .dock-link.is-active {
+      background: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(15, 138, 126, 0.28);
+    }
+
+    /* =====================================================================
+       PILL BUTTONS, BADGES & LIQUID GLASS INTERACTIVE CONTROLS
+       ===================================================================== */
+    .btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      color: #0F172A;
+      padding: 11px 24px;
+      box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.06),
+        0 1px 2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      transition:
+        transform 200ms var(--craft-ease-velvet),
+        background-color 200ms var(--craft-ease-out),
+        border-color 200ms var(--craft-ease-out),
+        box-shadow 220ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out);
+    }
+
+    .btn-primary {
+      background: var(--accent-teal);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 24px rgba(15, 138, 126, 0.24),
+        0 2px 6px rgba(15, 138, 126, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-teal-hover);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 30px rgba(15, 138, 126, 0.30),
+        0 4px 10px rgba(15, 138, 126, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.975);
+      box-shadow: 0 4px 12px rgba(15, 138, 126, 0.22);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: #0F172A;
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(184, 137, 58, 0.45);
+      color: #0F172A;
+      transform: translateY(-2px);
+      box-shadow:
+        0 12px 26px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .btn-outline:active {
+      transform: scale(0.975);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn-block {
+      width: 100%;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* =====================================================================
+       UNIVERSAL LIQUID GLASS CARDS & CONTAINERS (24px–28px RADII)
+       ===================================================================== */
+    .tile-25d,
+    .hero-stage-card,
+    .niche-picker-box,
+    .demo-card,
+    .service-card,
+    .plan-box,
+    .leader-box,
+    .journey-card,
+    .blueprint-shell,
+    .roi-shell,
+    .launch-step,
+    .inquiry-card,
+    .inquiry-summary,
+    .faq-item,
+    .arch-footer,
+    .fit-modal-dialog,
+    .preview-slot-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid rgba(15, 23, 42, 0.055);
+      outline-offset: -1px;
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow);
+      color: var(--ink);
+    }
+
+    [data-tilt]::before {
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 18%),
+        rgba(255, 255, 255, 0.55),
+        rgba(200, 157, 76, 0.09) 38%,
+        transparent 70%
+      );
+    }
+
+    [data-tilt]:hover,
+    [data-tilt].is-tilting {
+      border-color: rgba(255, 255, 255, 0.96);
+      outline-color: rgba(184, 137, 58, 0.28);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    /* =====================================================================
+       HERO — TIGHTENED, AIRY ABOVE-THE-FOLD LIGHT LIQUID GLASS STAGE
+       ===================================================================== */
+    .hero {
+      padding: 40px 0 38px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      background:
+        radial-gradient(ellipse 68% 58% at 78% 18%, rgba(200, 157, 76, 0.12), transparent 64%),
+        radial-gradient(ellipse 58% 50% at 16% 80%, rgba(15, 138, 126, 0.09), transparent 66%),
+        linear-gradient(180deg, rgba(246, 247, 251, 0.72) 0%, rgba(238, 242, 247, 0.58) 100%);
+    }
+
+    .hero-atmo-beams {
+      background:
+        radial-gradient(ellipse 46% 36% at 82% 20%, rgba(200, 157, 76, 0.14), transparent 72%),
+        radial-gradient(ellipse 42% 34% at 64% 76%, rgba(15, 138, 126, 0.10), transparent 72%);
+    }
+
+    .hero-skyline-svg { opacity: 0.34; }
+    .hero-world-asset { opacity: 0.20 !important; filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.08)) !important; }
+    .hero-readability-scrim {
+      background:
+        linear-gradient(96deg, rgba(246, 247, 251, 0.84) 0%, rgba(246, 247, 251, 0.54) 48%, rgba(246, 247, 251, 0.18) 100%);
+    }
+
+    .hero-grid { gap: 28px; }
+    .hero-copy-col { padding: 8px 0; }
+    .hero-kicker-row { margin-bottom: 14px; }
+
+    .hero-kicker {
+      border-radius: var(--radius-pill);
+      padding: 7px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--accent-gold);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .hero-copy-col h1 {
+      color: #0F172A;
+      text-shadow: none;
+      margin-bottom: 14px;
+      font-size: clamp(2.15rem, 4.1vw, 3.65rem);
+    }
+
+    .hero-copy-col h1 em {
+      color: var(--accent-teal);
+      text-shadow: none;
+    }
+
+    .hero-price-headline {
+      color: #0F172A;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(184, 137, 58, 0.32);
+      border-radius: var(--radius-pill);
+      padding: 8px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .hero-price-headline::before {
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(184, 137, 58, 0.18);
+    }
+
+    .hero-lead {
+      color: #475569;
+      text-shadow: none;
+      margin-bottom: 20px;
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    .hero-lead strong { color: #0F172A; }
+
+    .hero-cta-row {
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .hero-cta-row .btn-primary::after {
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.32) 50%, transparent 80%);
+    }
+
+    .hero-meta-strip {
+      color: #64748B;
+      opacity: 1;
+      font-size: 11.5px;
+    }
+
+    /* Hero Stage Card & 3D Monolith in Light Liquid Glass */
+    .hero-stage-card {
+      padding: 22px;
+      gap: 16px;
+      background: var(--glass-surface);
+    }
+
+    .monolith-stage {
+      min-height: 220px;
+      border-radius: var(--radius-subcard);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background:
+        radial-gradient(ellipse 68% 55% at 50% 34%, rgba(200, 157, 76, 0.14), transparent 66%),
+        radial-gradient(ellipse 56% 52% at 84% 84%, rgba(15, 138, 126, 0.12), transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 242, 247, 0.88) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .monolith-stage::after {
+      background:
+        radial-gradient(circle at 82% 84%, rgba(15, 138, 126, 0.10), transparent 48%),
+        radial-gradient(circle at 20% 18%, rgba(200, 157, 76, 0.10), transparent 52%);
+    }
+
+    .monolith-wire-ring {
+      border-radius: 22px;
+      border: 1px dashed rgba(184, 137, 58, 0.34);
+    }
+
+    .monolith-backplane {
+      border-radius: 18px;
+      background: rgba(200, 157, 76, 0.10);
+      border: 1px solid rgba(184, 137, 58, 0.22);
+    }
+
+    .monolith-frame {
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    }
+
+    .monolith-top-row { color: var(--accent-gold); }
+
+    .monolith-diorama-wrap {
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #F4F6FA;
+    }
+
+    .monolith-title { color: #0F172A; }
+    .monolith-sub { color: var(--accent-teal); }
+    .monolith-bar {
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .monolith-bar-fill {
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-soft);
+    }
+    .monolith-bar-fill--b { background: var(--accent-teal); }
+
+    .monolith-mascot-dock {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+    }
+
+    .monolith-mascot-dock::after {
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, transparent 72%);
+    }
+
+    .monolith-mascot-dock img,
+    .monolith-qr-prop img {
+      filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.14));
+    }
+
+    .aside-points { border-top: 1px solid rgba(15, 23, 42, 0.08); }
+    .aside-points li { color: #475569; }
+    .aside-points strong { color: #0F172A; }
+
+    /* Quick Business Niche Picker */
+    .niche-picker-box {
+      margin-top: 22px;
+      padding: 18px 22px;
+    }
+
+    .niche-tab,
+    .demo-filter-btn,
+    .blueprint-niche-btn,
+    .niche-banner-reset {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      background: rgba(255, 255, 255, 0.72);
+      color: #475569;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      padding: 8px 17px;
+    }
+
+    .niche-tab:hover,
+    .demo-filter-btn:hover,
+    .blueprint-niche-btn:hover:not([aria-pressed="true"]),
+    .niche-banner-reset:hover {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(184, 137, 58, 0.44);
+      color: #0F172A;
+    }
+
+    .niche-tab[aria-pressed="true"],
+    .demo-filter-btn[aria-pressed="true"],
+    .blueprint-niche-btn[aria-pressed="true"] {
+      background: var(--accent-teal);
+      border-color: transparent;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(15, 138, 126, 0.24);
+    }
+
+    .niche-deeplink-banner {
+      border-radius: 20px;
+      border: 1px solid rgba(15, 138, 126, 0.24);
+      background: rgba(15, 138, 126, 0.07);
+      padding: 14px 18px;
+      margin-top: 14px;
+    }
+
+    .niche-banner-copy strong { color: var(--accent-teal); }
+    .niche-banner-copy span { color: #475569; }
+
+    /* =====================================================================
+       SECTION HEADERS & CLEAN GLASS ICON BADGES (ZERO EMPTY DARK SQUARES)
+       ===================================================================== */
+    .section-head {
+      margin-bottom: 26px;
+      align-items: center;
+    }
+
+    .diorama-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .pixel-diorama-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+    }
+
+    .section-sub { color: #475569; font-size: 15px; }
+
+    /* =====================================================================
+       LIVE PREVIEW SLOTS & DEMO SHOWCASE CARDS
+       ===================================================================== */
+    .preview-slot-card {
+      padding: 18px;
+      border-radius: 24px;
+    }
+
+    .preview-slot-card h3 { color: #0F172A; }
+    .preview-slot-card p { color: #475569; }
+    .preview-slot-head { color: var(--accent-gold); }
+    .preview-slot-status { color: var(--accent-teal); }
+
+    .preview-slot-link {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.84);
+      color: #0F172A;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+
+    .preview-slot-link--live {
+      background: var(--accent-teal);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .demo-card.is-highlighted {
+      border-color: rgba(15, 138, 126, 0.45);
+      box-shadow: 0 20px 44px rgba(15, 138, 126, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .demo-num,
+    .journey-num,
+    .launch-day-tag {
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-tint);
+      border: 1px solid rgba(184, 137, 58, 0.30);
+      color: #8A611C;
+      padding: 4px 12px;
+      box-shadow: none;
+    }
+
+    .demo-dna-label { color: #64748B; }
+
+    .demo-stage-preview {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(241, 245, 249, 0.88) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .demo-stage-chrome { color: #64748B; }
+
+    .demo-diorama-canvas {
+      border-radius: 12px;
+      background: #F4F6FA;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+
+    .demo-stage-tag { color: var(--accent-teal); font-weight: 600; }
+    .demo-stage-stat { color: var(--accent-gold); font-weight: 700; }
+    .demo-card h3 { color: #0F172A; }
+    .demo-card p { color: #475569; }
+    .demo-price { color: #0F172A; }
+    .demo-care-note { color: var(--accent-teal); font-weight: 600; }
+
+    .deck-dot {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: rgba(255, 255, 255, 0.80);
+    }
+
+    .deck-dot[aria-current="true"] {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 10px rgba(15, 138, 126, 0.32);
+    }
+
+    /* =====================================================================
+       RATE CARD & 13 SERVICE CARDS (LIGHT LIQUID GLASS)
+       ===================================================================== */
+    .pricing-switch {
+      border-radius: var(--radius-pill);
+      padding: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .plan-tab {
+      border-radius: var(--radius-pill);
+      color: #475569;
+    }
+
+    .plan-tab:hover:not([aria-selected="true"]) {
+      color: #0F172A;
+      background: rgba(15, 23, 42, 0.05);
+      border-color: transparent;
+    }
+
+    .plan-tab[aria-selected="true"] {
+      background: var(--accent-teal);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(15, 138, 126, 0.24);
+    }
+
+    .switch-caption { color: #475569; }
+    .switch-caption strong { color: var(--accent-teal); }
+
+    .group-header {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      margin: 34px 0 20px;
+    }
+
+    .group-header h3 { color: #0F172A; }
+    .group-count { color: var(--accent-gold); font-weight: 600; }
+    .group-header--qr .group-count { color: var(--accent-teal); }
+
+    .service-card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .service-card::after {
+      height: 3px;
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+      background: linear-gradient(90deg, rgba(184, 137, 58, 0.55) 0%, transparent 72%);
+      opacity: 0.55;
+    }
+
+    .service-card--teal::after {
+      background: linear-gradient(90deg, rgba(15, 138, 126, 0.55) 0%, transparent 72%);
+    }
+
+    .service-card--featured {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(251, 248, 241, 0.78) 100%);
+      border-color: rgba(200, 157, 76, 0.45);
+      box-shadow:
+        0 18px 42px rgba(184, 137, 58, 0.11),
+        0 4px 12px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .service-card--featured::after {
+      background: linear-gradient(90deg, #C89D4C 0%, #0F8A7E 100%);
+      opacity: 0.85;
+    }
+
+    .svc-visual-pedestal {
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .svc-visual-pedestal::after {
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.14) 0%, transparent 72%);
+    }
+
+    .svc-sprite {
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.14));
+    }
+
+    .card-kicker { color: var(--accent-gold); font-weight: 600; }
+    .service-card--teal .card-kicker { color: var(--accent-teal); }
+    .service-card h3 { color: #0F172A; }
+    .service-desc { color: #475569; }
+
+    .price-block {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      background: rgba(248, 250, 252, 0.78);
+      padding: 14px 16px;
+    }
+
+    .service-card--featured .price-block {
+      background: rgba(255, 251, 244, 0.86);
+      border-color: rgba(184, 137, 58, 0.22);
+    }
+
+    .market-ref { color: #64748B; }
+    .market-ref del { color: #94A3B8; }
+    .price-main,
+    .service-card--featured .price-main { color: #0F172A; }
+    .price-care { color: var(--accent-teal); font-weight: 600; }
+    .price-alt-note { color: #64748B; }
+
+    .rate-footnote {
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      border-top: 2px solid var(--accent-gold-soft);
+      background: var(--glass-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #475569;
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .rate-footnote strong { color: #0F172A; }
+    .rate-footnote code { color: var(--accent-teal); font-weight: 600; }
+
+    /* =====================================================================
+       PLANS, LEADER PROOF, WORKFLOW & 7-DAY LAUNCH MAP
+       ===================================================================== */
+    .plan-box {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-top: 3px solid var(--accent-teal);
+    }
+
+    .plan-box--recommended {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(251, 248, 241, 0.80) 100%);
+      border-color: rgba(200, 157, 76, 0.45);
+      border-top: 3px solid var(--accent-gold);
+    }
+
+    .plan-box h3 { color: #0F172A; }
+
+    .plan-diorama-stage,
+    .plan-box--recommended .plan-diorama-stage {
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .plan-sprite-main,
+    .plan-sprite-mascot,
+    .journey-sprite-main,
+    .journey-sprite-mascot,
+    .launch-station-sprite,
+    .launch-station-sub,
+    .roi-terminal-sprite,
+    .bp-iso-model {
+      filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.14));
+    }
+
+    .plan-price-banner,
+    .plan-box--recommended .plan-price-banner {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(248, 250, 252, 0.82);
+    }
+
+    .plan-box--recommended .plan-price-banner {
+      background: rgba(255, 251, 244, 0.88);
+      border-color: rgba(184, 137, 58, 0.24);
+    }
+
+    .plan-price-line,
+    .plan-box--recommended .plan-price-line { color: #0F172A; }
+
+    .plan-list li { color: #475569; }
+    .plan-list li::before {
+      border-radius: var(--radius-pill);
+      color: var(--accent-teal);
+      background: rgba(15, 138, 126, 0.12);
+      border-color: rgba(15, 138, 126, 0.30);
+    }
+    .plan-box--recommended .plan-list li::before {
+      color: var(--accent-gold);
+      background: rgba(184, 137, 58, 0.12);
+      border-color: rgba(184, 137, 58, 0.34);
+    }
+
+    .leader-box h3 { color: #0F172A; }
+    .leader-box p { color: #475569; }
+
+    .cartoon-emblem-frame {
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .cartoon-emblem-frame img {
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.14));
+    }
+
+    .proof-row {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      color: #475569;
+    }
+
+    .proof-row strong { color: #0F172A; }
+
+    .journey-conduit-track,
+    .launch-pathway-rail {
+      background: rgba(15, 23, 42, 0.09);
+      border-radius: var(--radius-pill);
+      height: 3px;
+    }
+
+    .journey-conduit-fill,
+    .launch-pathway-beam {
+      background: linear-gradient(90deg, var(--accent-teal) 0%, var(--accent-gold-soft) 100%);
+      box-shadow: none;
+    }
+
+    .journey-node-btn,
+    .launch-milestone-btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.82);
+      color: #475569;
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .journey-node-btn[aria-current="step"],
+    .launch-milestone-btn[aria-current="step"] {
+      background: var(--accent-teal);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(15, 138, 126, 0.25);
+    }
+
+    .journey-node-dot,
+    .launch-milestone-pip { border-radius: var(--radius-pill); }
+
+    .journey-card,
+    .launch-step {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-top: 2px solid rgba(15, 138, 126, 0.30);
+    }
+
+    .journey-card.is-stage-active,
+    .launch-step.is-milestone-active {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 138, 126, 0.36);
+      border-top: 3px solid var(--accent-teal);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    .journey-platform-stage,
+    .launch-station-stage,
+    .journey-card.is-stage-active .journey-platform-stage,
+    .launch-step.is-milestone-active .launch-station-stage {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      background:
+        radial-gradient(circle at 50% 65%, rgba(15, 138, 126, 0.09) 0%, rgba(248, 250, 252, 0.90) 74%);
+    }
+
+    .journey-card h3,
+    .launch-step h3 { color: #0F172A; }
+    .journey-card p,
+    .launch-step p { color: #475569; }
+    .journey-stage-meta,
+    .launch-step-code { color: var(--accent-teal); font-weight: 600; }
+
+    /* =====================================================================
+       BLUEPRINT WORKSPACE (LIGHT LIQUID GLASS)
+       ===================================================================== */
+    .blueprint-shell {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .blueprint-guarantee {
+      border-radius: 20px;
+      border: 1px solid rgba(15, 138, 126, 0.22);
+      border-top: 2px solid var(--accent-teal);
+      background: rgba(255, 255, 255, 0.78);
+      color: #475569;
+    }
+
+    .blueprint-guarantee strong { color: var(--accent-teal); }
+
+    .blueprint-wireframe {
+      border-radius: 22px;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .blueprint-wireframe-bar {
+      background: rgba(248, 250, 252, 0.92);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+    }
+
+    .bp-chrome-ticks span {
+      border-radius: var(--radius-pill);
+      width: 8px;
+      height: 8px;
+    }
+
+    .bp-viewport-toggle {
+      border-radius: var(--radius-pill);
+      background: rgba(241, 245, 249, 0.90);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 3px;
+    }
+
+    .bp-vp-btn {
+      border-radius: var(--radius-pill);
+      color: #475569;
+    }
+
+    .bp-vp-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      border-color: rgba(15, 23, 42, 0.08);
+      color: #0F172A;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .bp-iso-stage {
+      background:
+        radial-gradient(circle at 22% 55%, rgba(200, 157, 76, 0.10) 0%, transparent 56%),
+        radial-gradient(circle at 82% 45%, rgba(15, 138, 126, 0.08) 0%, transparent 58%),
+        rgba(248, 250, 252, 0.86);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .bp-iso-diorama,
+    .bp-floating-frame {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .bp-frame-bar { border-bottom-color: rgba(15, 23, 42, 0.08); color: #64748B; }
+    .bp-frame-url { color: var(--accent-teal); font-weight: 600; }
+
+    .bp-layer-chip {
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(248, 250, 252, 0.88);
+      color: #475569;
+    }
+
+    .bp-layer-chip.is-bp-active {
+      border-color: var(--accent-teal);
+      background: rgba(15, 138, 126, 0.10);
+      color: #0F172A;
+      box-shadow: none;
+    }
+
+    .blueprint-section-item {
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .blueprint-section-item:hover {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(15, 138, 126, 0.34);
+    }
+
+    .blueprint-section-item.is-bp-active {
+      border-color: rgba(15, 138, 126, 0.42);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .blueprint-section-num {
+      border-radius: var(--radius-pill);
+      color: var(--accent-teal);
+      background: rgba(15, 138, 126, 0.10);
+      border-color: rgba(15, 138, 126, 0.28);
+    }
+
+    .blueprint-section-item.is-bp-active .blueprint-section-num {
+      background: var(--accent-teal);
+      color: #FFFFFF;
+      border-color: var(--accent-teal);
+    }
+
+    .blueprint-section-item strong { color: #0F172A; }
+    .blueprint-section-item span.bp-sec-desc { color: #475569; }
+    .blueprint-section-item.is-bp-active .bp-sec-marker { color: var(--accent-gold); }
+
+    /* =====================================================================
+       ROI CALCULATOR — LIQUID GLASS SLIDERS, TOUCH THUMBS & LIVE METRICS
+       ===================================================================== */
+    .roi-shell {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-top: 3px solid var(--accent-teal);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .roi-command-bar {
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .roi-terminal-stage {
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(248, 250, 252, 0.94);
+    }
+
+    .roi-command-title { color: #0F172A; }
+    .roi-command-sub { color: var(--accent-teal); }
+
+    .roi-reset-btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.88);
+      color: #334155;
+      padding: 8px 18px;
+    }
+
+    .roi-reset-btn:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      background: rgba(15, 138, 126, 0.08);
+    }
+
+    .roi-slider-group {
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .roi-slider-group:focus-within,
+    .roi-slider-group:hover {
+      border-color: rgba(15, 138, 126, 0.36);
+      box-shadow: 0 10px 26px rgba(15, 138, 126, 0.08);
+    }
+
+    .roi-slider-head { color: #0F172A; }
+    .roi-slider-val { color: var(--accent-teal); }
+
+    .roi-track-shell { height: 34px; }
+
+    .roi-track-rail {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.09);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .roi-track-fill {
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #0F8A7E 0%, #C89D4C 100%);
+    }
+
+    .roi-range {
+      height: 34px;
+      accent-color: #0F8A7E;
+      touch-action: pan-y;
+    }
+
+    .roi-range::-webkit-slider-runnable-track { height: 8px; }
+
+    .roi-range::-webkit-slider-thumb {
+      width: 26px;
+      height: 26px;
+      margin-top: -9px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 3px solid #0F8A7E;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .roi-range::-moz-range-track { height: 8px; }
+
+    .roi-range::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 3px solid #0F8A7E;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .roi-scale-ticks { color: #64748B; }
+
+    .roi-metric-box {
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      border-top: 2px solid rgba(15, 138, 126, 0.42);
+      background: rgba(255, 255, 255, 0.80);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .roi-metric-box--highlight {
+      border-radius: 24px;
+      border: 1px solid rgba(200, 157, 76, 0.36);
+      border-top: 3px solid var(--accent-gold);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(251, 248, 241, 0.86) 100%);
+      box-shadow: 0 16px 36px rgba(184, 137, 58, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .roi-metric-label { color: #475569; font-weight: 600; }
+    .roi-metric-box--highlight .roi-metric-label { color: var(--accent-gold); }
+    .roi-metric-num,
+    .roi-metric-box--highlight .roi-metric-num { color: #0F172A; }
+
+    .roi-upside-gauge {
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.08);
+      border: none;
+    }
+
+    .roi-upside-gauge-fill {
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #0F8A7E 0%, #C89D4C 100%);
+    }
+
+    .roi-formula-strip {
+      border-top-color: rgba(15, 23, 42, 0.08);
+      color: #475569;
+    }
+
+    .roi-formula-strip strong { color: var(--accent-teal); }
+    .roi-formula-strip span.roi-formula-gold { color: var(--accent-gold); }
+
+    .roi-lead-bars { border-top-color: rgba(15, 23, 42, 0.08); }
+    .roi-lead-bar {
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      border-color: transparent;
+    }
+    .roi-lead-bar.is-lit {
+      background: linear-gradient(180deg, #0F8A7E 0%, rgba(15, 138, 126, 0.45) 100%);
+      border-color: transparent;
+    }
+    .roi-lead-bar.is-peak {
+      background: linear-gradient(180deg, #C89D4C 0%, rgba(184, 137, 58, 0.55) 100%);
+      border-color: transparent;
+    }
+
+    .roi-speed-chart { border-top-color: rgba(15, 23, 42, 0.08); }
+    .roi-speed-row { color: #475569; }
+    .roi-speed-track {
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .roi-speed-fill { border-radius: var(--radius-pill); }
+    .roi-speed-fill--diy { background: #CBD5E1; }
+    .roi-speed-fill--corpos {
+      background: #0F8A7E;
+      box-shadow: 0 0 8px rgba(15, 138, 126, 0.25);
+    }
+
+    .roi-disclaimer {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.66);
+      color: #64748B;
+    }
+
+    /* =====================================================================
+       CONTACT FORM (#inquiry) — LIQUID GLASS + STRICT ZERO MOBILE CLIPPING
+       ===================================================================== */
+    .contact-hero-title strong { color: var(--accent-teal); }
+
+    #inquiry,
+    #inquiry .container,
+    #inquiry .inquiry-layout,
+    #inquiry .inquiry-card,
+    #inquiry .inquiry-summary,
+    #agency-inquiry-form,
+    #inquiry .form-grid,
+    #inquiry .field,
+    #inquiry .field > span,
+    #inquiry .field input,
+    #inquiry .field select,
+    #inquiry .field textarea,
+    #inquiry button[type="submit"],
+    #inquiry .inquiry-result,
+    #inquiry .inquiry-preview-text,
+    #inquiry .safe-contact-note {
+      box-sizing: border-box;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    #inquiry .inquiry-card,
+    #inquiry .inquiry-summary {
+      width: 100%;
+      overflow: hidden;
+      transform: none;
+      transform-style: flat;
+    }
+
+    #inquiry .form-grid {
+      width: 100%;
+    }
+
+    #inquiry .field {
+      width: 100%;
+    }
+
+    .field > span {
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 11px 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid rgba(15, 23, 42, 0.13);
+      background: rgba(255, 255, 255, 0.86);
+      color: #0F172A;
+      font-size: 14.5px;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: #94A3B8; }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent-teal);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(15, 138, 126, 0.16);
+    }
+
+    .form-error {
+      border-radius: 16px;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      background: rgba(254, 242, 242, 0.92);
+      color: #991B1B;
+    }
+
+    .inquiry-result {
+      border-radius: 20px;
+      border: 1px solid rgba(15, 138, 126, 0.30);
+      background: rgba(240, 253, 250, 0.88);
+    }
+
+    .inquiry-result strong { color: var(--accent-teal); }
+
+    .inquiry-preview-text {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: #334155;
+      overflow-wrap: anywhere;
+    }
+
+    .inquiry-summary h3 { color: #0F172A; }
+    .summary-price { color: var(--accent-teal); }
+    .summary-meta { color: #475569; }
+
+    .safe-contact-note {
+      border-radius: 18px;
+      border: 1px solid rgba(184, 137, 58, 0.24);
+      background: rgba(255, 251, 244, 0.82);
+      color: #475569;
+      overflow-wrap: anywhere;
+    }
+
+    .safe-contact-note strong { color: #0F172A; }
+
+    /* =====================================================================
+       FAQ, FOOTER, TOAST & 60-SECOND FIT TEST MODAL (LIGHT LIQUID GLASS)
+       ===================================================================== */
+    .faq-item {
+      border-radius: 22px;
+      background: var(--glass-surface);
+    }
+
+    .faq-trigger { color: #0F172A; }
+    .faq-trigger:hover { color: var(--accent-teal); }
+    .faq-plus {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 138, 126, 0.10);
+      color: var(--accent-teal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .faq-panel {
+      color: #475569;
+      border-top-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .arch-footer { border-radius: 28px; }
+    .arch-footer-top { border-bottom-color: rgba(15, 23, 42, 0.08); }
+    .arch-footer-brand { color: #0F172A; }
+    .arch-footer-sub { color: #475569; }
+    .arch-footer-email {
+      color: var(--accent-teal);
+      border-bottom-color: rgba(15, 138, 126, 0.35);
+      font-weight: 600;
+    }
+    .arch-footer-nav { color: #475569; }
+    .arch-footer-nav a:hover { color: var(--accent-teal); }
+    .arch-footer-bottom { color: #64748B; }
+    .ist-clock-wrap time { color: var(--accent-gold); font-weight: 600; }
+    .back-to-top { color: #475569; }
+    .back-to-top:hover { color: var(--accent-teal); }
+
+    .inline-toast {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #0F172A;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+    }
+
+    .fit-modal-backdrop {
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .fit-modal-dialog {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.18);
+    }
+
+    .fit-modal-close {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.85);
+      color: #0F172A;
+    }
+
+    .fit-step-dots { color: #64748B; }
+    .fit-step-dots [data-active="true"] { color: var(--accent-teal); }
+
+    .fit-option-btn {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      background: rgba(255, 255, 255, 0.82);
+      color: #0F172A;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .fit-option-btn:hover {
+      border-color: var(--accent-teal);
+      background: #FFFFFF;
+    }
+
+    .fit-option-btn[aria-pressed="true"] {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(15, 138, 126, 0.24);
+    }
+
+    .fit-email-box { border-top-color: rgba(15, 23, 42, 0.09); }
+    .fit-dispatch-status { color: var(--accent-teal); }
+
+    /* =====================================================================
+       MOBILE LIQUID GLASS & ZERO-OVERFLOW GUARANTEES (360px – 768px)
+       ===================================================================== */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+        max-width: 100%;
+      }
+
+      .nav-links {
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(22px) saturate(165%);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.09);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+      }
+
+      .nav-links a {
+        color: #0F172A;
+        border-radius: 14px;
+        padding: 12px 14px;
+        border-bottom: none;
+      }
+
+      .hero { padding: 24px 0 28px; }
+      .hero-grid { gap: 18px; }
+      .hero-copy-col h1 {
+        font-size: clamp(1.9rem, 7.6vw, 2.45rem);
+        margin-bottom: 12px;
+      }
+      .hero-price-headline {
+        font-size: 0.9rem;
+        padding: 7px 14px;
+        margin-bottom: 12px;
+      }
+      .hero-lead {
+        font-size: 14.5px;
+        margin-bottom: 16px;
+      }
+      .hero-readability-scrim {
+        background: linear-gradient(180deg, rgba(246, 247, 251, 0.86) 0%, rgba(246, 247, 251, 0.72) 55%, rgba(238, 242, 247, 0.88) 100%);
+      }
+
+      .hero-world-asset,
+      .env-prop,
+      .mascot-actor {
+        display: none !important;
+      }
+
+      .env-scrim {
+        background: linear-gradient(180deg, rgba(246, 247, 251, 0.56) 0%, rgba(246, 247, 251, 0.40) 50%, rgba(238, 242, 247, 0.56) 100%);
+      }
+
+      .section { padding: 44px 0; }
+      .section-head { align-items: flex-start; gap: 12px; }
+      .diorama-badge { width: 52px; height: 52px; border-radius: 16px; }
+      .pixel-diorama-icon { width: 46px; height: 46px; }
+
+      .pricing-switch { border-radius: 22px; }
+      .plan-tab { border-radius: 16px; }
+
+      .journey-grid.swipe-deck-track,
+      .launch-timeline.swipe-deck-track {
+        border-left: 2px solid rgba(15, 138, 126, 0.24);
+      }
+
+      /* Mobile Contact Form: zero right-edge clipping at 360px-412px */
+      #inquiry .container { padding: 0 14px; }
+      #inquiry .inquiry-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      #inquiry .inquiry-card,
+      #inquiry .inquiry-summary {
+        padding: 18px 16px;
+        border-radius: 24px;
+      }
+      #inquiry .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      #inquiry .field--full { grid-column: auto; }
+      #inquiry .field input,
+      #inquiry .field select,
+      #inquiry .field textarea {
+        font-size: 16px;
+        padding: 11px 14px;
+      }
+      #inquiry button[type="submit"] {
+        width: 100%;
+        padding: 13px 16px;
+        font-size: 14px;
+      }
+
+      .roi-range::-webkit-slider-thumb {
+        width: 28px;
+        height: 28px;
+        margin-top: -10px;
+      }
+
+      .roi-range::-moz-range-thumb {
+        width: 28px;
+        height: 28px;
+      }
+
+      .mobile-sticky-bar {
+        padding: 5px;
+        gap: 2px;
+        max-width: calc(100vw - 16px);
+      }
+
+      .dock-link {
+        padding: 8px 10px;
+        font-size: 10.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cinema-atmo-layer { animation: none !important; }
+      .btn,
+      .tile-25d,
+      [data-tilt],
+      .roi-track-fill,
+      .roi-upside-gauge-fill {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -5677,39 +7355,39 @@
           <svg class="hero-skyline-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" focusable="false">
             <defs>
               <linearGradient id="heroSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#131B36" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#090C18" stop-opacity="0.96" />
+                <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.06" />
               </linearGradient>
             </defs>
-            <g fill="url(#heroSkyGrad)" stroke="rgba(226,184,107,0.12)" stroke-width="1">
-              <rect x="24" y="190" width="74" height="170" />
-              <rect x="116" y="138" width="66" height="222" />
-              <rect x="206" y="172" width="84" height="188" />
-              <rect x="330" y="150" width="58" height="210" />
-              <rect x="520" y="180" width="76" height="180" />
-              <rect x="640" y="128" width="68" height="232" />
-              <rect x="860" y="144" width="82" height="216" />
-              <rect x="974" y="96" width="74" height="264" />
-              <rect x="1084" y="120" width="90" height="240" />
-              <rect x="1212" y="84" width="80" height="276" />
-              <rect x="1322" y="136" width="94" height="224" />
+            <g fill="url(#heroSkyGrad)" stroke="rgba(184,137,58,0.16)" stroke-width="1">
+              <rect x="24" y="190" width="74" height="170" rx="6" />
+              <rect x="116" y="138" width="66" height="222" rx="6" />
+              <rect x="206" y="172" width="84" height="188" rx="6" />
+              <rect x="330" y="150" width="58" height="210" rx="6" />
+              <rect x="520" y="180" width="76" height="180" rx="6" />
+              <rect x="640" y="128" width="68" height="232" rx="6" />
+              <rect x="860" y="144" width="82" height="216" rx="6" />
+              <rect x="974" y="96" width="74" height="264" rx="6" />
+              <rect x="1084" y="120" width="90" height="240" rx="6" />
+              <rect x="1212" y="84" width="80" height="276" rx="6" />
+              <rect x="1322" y="136" width="94" height="224" rx="6" />
             </g>
             <!-- Subtle Animated Architectural Window Bands -->
-            <g class="hero-skyline-win" fill="#E2B86B">
-              <rect x="128" y="160" width="42" height="2" />
-              <rect x="128" y="184" width="32" height="2" />
-              <rect x="652" y="154" width="44" height="2" />
-              <rect x="988" y="122" width="46" height="2.5" />
-              <rect x="988" y="150" width="34" height="2.5" />
-              <rect x="1226" y="110" width="52" height="2.5" />
-              <rect x="1226" y="144" width="44" height="2.5" />
+            <g class="hero-skyline-win" fill="#C89D4C" opacity="0.55">
+              <rect x="128" y="160" width="42" height="2" rx="1" />
+              <rect x="128" y="184" width="32" height="2" rx="1" />
+              <rect x="652" y="154" width="44" height="2" rx="1" />
+              <rect x="988" y="122" width="46" height="2.5" rx="1" />
+              <rect x="988" y="150" width="34" height="2.5" rx="1" />
+              <rect x="1226" y="110" width="52" height="2.5" rx="1" />
+              <rect x="1226" y="144" width="44" height="2.5" rx="1" />
             </g>
-            <g class="hero-skyline-win--alt" fill="#2FD4C0">
-              <rect x="220" y="196" width="52" height="2" />
-              <rect x="874" y="170" width="48" height="2" />
-              <rect x="1098" y="148" width="58" height="2.5" />
-              <rect x="1098" y="178" width="42" height="2.5" />
-              <rect x="1338" y="164" width="56" height="2" />
+            <g class="hero-skyline-win--alt" fill="#0F8A7E" opacity="0.45">
+              <rect x="220" y="196" width="52" height="2" rx="1" />
+              <rect x="874" y="170" width="48" height="2" rx="1" />
+              <rect x="1098" y="148" width="58" height="2.5" rx="1" />
+              <rect x="1098" y="178" width="42" height="2.5" rx="1" />
+              <rect x="1338" y="164" width="56" height="2" rx="1" />
             </g>
           </svg>
           <img class="hero-world-asset hero-asset--stars-l" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
@@ -6975,7 +8653,7 @@
               <div class="roi-metric-head">
                 <span class="roi-metric-label">Illustrative Monthly Revenue Upside</span>
               </div>
-              <strong id="roi-monthly-upside" class="roi-metric-num">&#8377;56,250</strong>
+              <strong id="roi-monthly-upside" class="roi-metric-num">&#8377;57,500</strong>
               <div class="roi-upside-gauge" aria-hidden="true">
                 <div class="roi-upside-gauge-fill" id="roi-upside-fill"></div>
               </div>
@@ -7555,7 +9233,7 @@
     var sparkW = 0;
     var sparkH = 0;
     var lastTrailTs = 0;
-    var SPARK_COLORS = ['#E2B86B', '#F7F3E9', '#F4D89A', '#42C997'];
+    var SPARK_COLORS = ['#C89D4C', '#0F8A7E', '#B8893A', '#94A3B8'];
 
     function resizeSparkCanvas() {
       if (!sparkCanvas || !sparkCtx) return;
@@ -7625,7 +9303,7 @@
         var px = Math.round(p.x);
         var py = Math.round(p.y);
         sparkCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
-        sparkCtx.fillStyle = '#131424';
+        sparkCtx.fillStyle = 'rgba(15, 23, 42, 0.14)';
         sparkCtx.fillRect(px + 1, py + 2, p.size, p.size);
         sparkCtx.fillStyle = p.color;
         sparkCtx.fillRect(px, py, p.size, p.size);
@@ -7778,18 +9456,17 @@
       var h = (26 + stories * 14) * scale;
       var pulse = 0.65 + 0.35 * Math.sin(timeSec * 1.6 + stories);
 
-      // Architectural glass-and-midnight tower core
-      drawIsoPrism(c, cx, cy, rx, ry, h, '#222D4E', '#111830', '#182240', 'rgba(226, 184, 107, 0.42)');
+      // Architectural frosted-porcelain glass tower core (Light Liquid Glass)
+      drawIsoPrism(c, cx, cy, rx, ry, h, '#FFFFFF', '#DCE4F0', '#EBF0F7', 'rgba(184, 137, 58, 0.36)');
 
-      // Cantilevered champagne-gold architectural overhang ring
+      // Cantilevered soft champagne-gold architectural overhang ring
       var bandY = cy - h * 0.56;
-      drawIsoPrism(c, cx, bandY, rx * 1.12, ry * 1.12, 4 * scale, '#E2B86B', '#967235', '#6E5124', 'rgba(247, 243, 233, 0.32)');
+      drawIsoPrism(c, cx, bandY, rx * 1.12, ry * 1.12, 4 * scale, '#E8D2A4', '#C89D4C', '#B8893A', 'rgba(255, 255, 255, 0.72)');
 
-      // Illuminated multi-story studio windows (Left = warm champagne interior, Right = cool teal workstation glow)
+      // Daylight studio windows (Left = warm champagne interior, Right = calm teal workstation glow)
       for (var f = 0; f < stories; f += 1) {
         var fy = cy - (12 + f * 13) * scale;
         var shimmer = 0.55 + 0.45 * Math.sin(timeSec * 1.2 + f * 1.7 + stories);
-        // Left face floor ribbon
         c.beginPath();
         c.moveTo(cx - rx * 0.82, fy - ry * 0.14);
         c.lineTo(cx - rx * 0.14, fy + ry * 0.54);
@@ -7797,11 +9474,10 @@
         c.lineTo(cx - rx * 0.82, fy - ry * 0.14 + 5 * scale);
         c.closePath();
         c.fillStyle = (f % 2 === 0)
-          ? 'rgba(226, 184, 107, ' + (0.45 + shimmer * 0.32).toFixed(2) + ')'
-          : 'rgba(247, 243, 233, ' + (0.28 + shimmer * 0.25).toFixed(2) + ')';
+          ? 'rgba(200, 157, 76, ' + (0.28 + shimmer * 0.20).toFixed(2) + ')'
+          : 'rgba(148, 163, 184, ' + (0.22 + shimmer * 0.16).toFixed(2) + ')';
         c.fill();
 
-        // Right face floor ribbon
         c.beginPath();
         c.moveTo(cx + rx * 0.14, fy + ry * 0.54);
         c.lineTo(cx + rx * 0.82, fy - ry * 0.14);
@@ -7809,54 +9485,50 @@
         c.lineTo(cx + rx * 0.14, fy + ry * 0.54 + 5 * scale);
         c.closePath();
         c.fillStyle = (theme === 'lab' || f % 2 === 1)
-          ? 'rgba(47, 212, 192, ' + (0.42 + shimmer * 0.36).toFixed(2) + ')'
-          : 'rgba(226, 184, 107, ' + (0.34 + shimmer * 0.26).toFixed(2) + ')';
+          ? 'rgba(15, 138, 126, ' + (0.24 + shimmer * 0.20).toFixed(2) + ')'
+          : 'rgba(200, 157, 76, ' + (0.22 + shimmer * 0.18).toFixed(2) + ')';
         c.fill();
       }
 
       // Rooftop glass penthouse & signal spire
-      drawIsoPrism(c, cx, cy - h, rx * 0.54, ry * 0.54, 10 * scale, 'rgba(47, 212, 192, 0.35)', 'rgba(17, 24, 48, 0.92)', 'rgba(28, 39, 72, 0.92)', 'rgba(47, 212, 192, 0.55)');
+      drawIsoPrism(c, cx, cy - h, rx * 0.54, ry * 0.54, 10 * scale, 'rgba(15, 138, 126, 0.22)', 'rgba(226, 232, 240, 0.92)', 'rgba(241, 245, 249, 0.94)', 'rgba(15, 138, 126, 0.42)');
       c.beginPath();
       c.moveTo(cx, cy - h - 10 * scale);
       c.lineTo(cx, cy - h - 24 * scale);
-      c.strokeStyle = 'rgba(226, 184, 107, 0.78)';
+      c.strokeStyle = 'rgba(184, 137, 58, 0.65)';
       c.lineWidth = 1.2;
       c.stroke();
 
       c.beginPath();
       c.arc(cx, cy - h - 25 * scale, 2.2 * scale, 0, Math.PI * 2);
-      c.fillStyle = 'rgba(47, 212, 192, ' + pulse.toFixed(2) + ')';
+      c.fillStyle = 'rgba(15, 138, 126, ' + pulse.toFixed(2) + ')';
       c.fill();
     }
 
     function drawCinemaWorkstation(c, x, y, scale, timeSec, accentHex) {
-      // Sleek architectural desk surface
-      drawIsoPrism(c, x, y, 16 * scale, 8 * scale, 5 * scale, '#5E3F2B', '#2C1D13', '#422C1D', 'rgba(226, 184, 107, 0.35)');
-      // Glowing dual-display workstation screen
+      // Soft birch & frosted-glass studio desk
+      drawIsoPrism(c, x, y, 16 * scale, 8 * scale, 5 * scale, '#F5EFE6', '#D6C6B0', '#E4D6C3', 'rgba(184, 137, 58, 0.34)');
       var scan = (timeSec * 12) % 6;
-      c.fillStyle = '#0B1020';
+      c.fillStyle = '#334155';
       c.fillRect(x - 10 * scale, y - 16 * scale, 18 * scale, 11 * scale);
       c.fillStyle = accentHex;
-      c.globalAlpha = 0.85;
+      c.globalAlpha = 0.72;
       c.fillRect(x - 8.5 * scale, y - 14.5 * scale, 15 * scale, 8 * scale);
       c.globalAlpha = 1;
-      // Subtle animated code/design interface bars
-      c.fillStyle = '#F7F3E9';
+      c.fillStyle = '#FFFFFF';
       c.fillRect(x - 7 * scale, y - 13 * scale + (scan * 0.45) * scale, 8 * scale, 1.4 * scale);
       c.fillRect(x - 7 * scale, y - 9.5 * scale, 11 * scale, 1.2 * scale);
-      // Warm champagne studio lamp halo dot
       c.beginPath();
       c.arc(x + 11 * scale, y - 11 * scale, 2.2 * scale, 0, Math.PI * 2);
-      c.fillStyle = '#FFF3CC';
+      c.fillStyle = '#E8D2A4';
       c.fill();
     }
 
     function drawCinemaServerRack(c, x, y, scale, timeSec, seed) {
-      drawIsoPrism(c, x, y, 11 * scale, 5.5 * scale, 26 * scale, '#243054', '#0D1224', '#161F3B', 'rgba(226, 184, 107, 0.32)');
-      // Blinking vertical infrastructure LEDs
+      drawIsoPrism(c, x, y, 11 * scale, 5.5 * scale, 26 * scale, '#F8FAFC', '#CBD5E1', '#E2E8F0', 'rgba(184, 137, 58, 0.30)');
       for (var row = 0; row < 5; row += 1) {
         var blink = Math.sin(timeSec * 3.1 + row * 1.4 + seed) > -0.25;
-        c.fillStyle = blink ? (row % 2 === 0 ? '#2FD4C0' : '#E2B86B') : 'rgba(247, 243, 233, 0.14)';
+        c.fillStyle = blink ? (row % 2 === 0 ? '#0F8A7E' : '#C89D4C') : 'rgba(100, 116, 139, 0.22)';
         c.fillRect(x + 2.5 * scale, y - (22 - row * 4.2) * scale, 5.5 * scale, 1.7 * scale);
       }
     }
@@ -7867,21 +9539,19 @@
       var w = 34 * scale;
       var h = 21 * scale;
       c.save();
-      c.fillStyle = 'rgba(13, 20, 40, 0.68)';
-      c.strokeStyle = 'rgba(47, 212, 192, 0.56)';
+      c.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      c.strokeStyle = 'rgba(15, 138, 126, 0.42)';
       c.lineWidth = 1;
       c.fillRect(x - w * 0.5, hy - h * 0.5, w, h);
       c.strokeRect(x - w * 0.5, hy - h * 0.5, w, h);
 
-      // Header gold accent bar
-      c.fillStyle = 'rgba(226, 184, 107, 0.85)';
+      c.fillStyle = 'rgba(184, 137, 58, 0.75)';
       c.fillRect(x - w * 0.42, hy - h * 0.34, w * 0.46, 2.2 * scale);
-      // Animated UI telemetry bars
       var barA = 0.45 + 0.35 * Math.sin(timeSec * 2 + phase);
       var barB = 0.55 + 0.30 * Math.cos(timeSec * 1.6 + phase);
-      c.fillStyle = 'rgba(47, 212, 192, 0.82)';
+      c.fillStyle = 'rgba(15, 138, 126, 0.68)';
       c.fillRect(x - w * 0.42, hy - h * 0.05, w * 0.74 * barA, 2.5 * scale);
-      c.fillStyle = 'rgba(247, 243, 233, 0.55)';
+      c.fillStyle = 'rgba(71, 85, 105, 0.34)';
       c.fillRect(x - w * 0.42, hy + h * 0.18, w * 0.74 * barB, 2.2 * scale);
       c.restore();
     }
@@ -7892,13 +9562,13 @@
       var ry = isl.ry * scale;
       var d = isl.depth * scale;
 
-      // Soft atmospheric cast shadow below floating campus
-      drawIsoDiamond(c, cx, hoverY + d + 18 * scale, rx * 0.88, ry * 0.80, 'rgba(3, 5, 12, 0.46)');
+      // Soft airy ambient shadow below floating glass campus
+      drawIsoDiamond(c, cx, hoverY + d + 18 * scale, rx * 0.88, ry * 0.80, 'rgba(15, 23, 42, 0.07)');
 
-      // Extruded architectural foundation slab
-      drawIsoPrism(c, cx, hoverY + d, rx, ry, d, '#141B34', '#0C1122', '#171C30', 'rgba(226, 184, 107, 0.44)');
+      // Extruded alabaster architectural foundation slab
+      drawIsoPrism(c, cx, hoverY + d, rx, ry, d, '#FFFFFF', '#DCE4F0', '#EEF2F7', 'rgba(184, 137, 58, 0.32)');
 
-      // Warm bronze architectural perimeter frieze
+      // Soft champagne architectural perimeter frieze
       c.beginPath();
       c.moveTo(cx - rx, hoverY);
       c.lineTo(cx, hoverY + ry);
@@ -7907,36 +9577,35 @@
       c.lineTo(cx, hoverY + ry + 5 * scale);
       c.lineTo(cx - rx, hoverY + 5 * scale);
       c.closePath();
-      c.fillStyle = '#6E4E28';
+      c.fillStyle = 'rgba(200, 157, 76, 0.44)';
       c.fill();
 
-      // Inner architectural plaza deck + illuminated floor lines
-      drawIsoDiamond(c, cx, hoverY, rx * 0.78, ry * 0.78, '#192240', 'rgba(47, 212, 192, 0.22)', 1);
-      drawIsoDiamond(c, cx, hoverY, rx * 0.48, ry * 0.48, 'rgba(226, 184, 107, 0.06)', 'rgba(226, 184, 107, 0.20)', 0.8);
+      // Inner porcelain plaza deck + delicate floor lines
+      drawIsoDiamond(c, cx, hoverY, rx * 0.78, ry * 0.78, '#F8FAFC', 'rgba(15, 138, 126, 0.22)', 1);
+      drawIsoDiamond(c, cx, hoverY, rx * 0.48, ry * 0.48, 'rgba(200, 157, 76, 0.08)', 'rgba(184, 137, 58, 0.20)', 0.8);
 
-      // Architectural Elements: Main Glass Tower + Workstations + Server Rack + Floating Holographic UI
       drawCinemaTower(c, cx - 12 * scale, hoverY - 6 * scale, scale, isl.stories, timeSec, isl.theme);
       drawCinemaServerRack(c, cx + 44 * scale, hoverY + 2 * scale, scale, timeSec, idx * 3);
-      drawCinemaWorkstation(c, cx - 54 * scale, hoverY + 12 * scale, scale, timeSec, '#2FD4C0');
-      drawCinemaWorkstation(c, cx + 14 * scale, hoverY + 24 * scale, scale, timeSec + 1.2, '#E2B86B');
+      drawCinemaWorkstation(c, cx - 54 * scale, hoverY + 12 * scale, scale, timeSec, '#0F8A7E');
+      drawCinemaWorkstation(c, cx + 14 * scale, hoverY + 24 * scale, scale, timeSec + 1.2, '#C89D4C');
       drawFloatingHoloUI(c, cx + 46 * scale, hoverY - 46 * scale, scale, timeSec, idx * 1.4);
 
-      // HD-2D Cinematic Volumetric Radial Lighting Pools (Warm Champagne + Cool Neon Teal)
+      // Soft Luminous Daylight Glow Pools (Warm Champagne + Calm Teal)
       c.save();
       c.globalCompositeOperation = 'lighter';
       var warmGrad = c.createRadialGradient(cx - 10 * scale, hoverY - 18 * scale, 4, cx - 10 * scale, hoverY - 10 * scale, rx * 1.02);
-      warmGrad.addColorStop(0, 'rgba(226, 184, 107, 0.20)');
-      warmGrad.addColorStop(0.55, 'rgba(226, 184, 107, 0.06)');
-      warmGrad.addColorStop(1, 'rgba(226, 184, 107, 0)');
+      warmGrad.addColorStop(0, 'rgba(200, 157, 76, 0.12)');
+      warmGrad.addColorStop(0.55, 'rgba(200, 157, 76, 0.04)');
+      warmGrad.addColorStop(1, 'rgba(200, 157, 76, 0)');
       c.fillStyle = warmGrad;
       c.beginPath();
       c.arc(cx - 10 * scale, hoverY - 10 * scale, rx * 1.02, 0, Math.PI * 2);
       c.fill();
 
       var tealGrad = c.createRadialGradient(cx + 38 * scale, hoverY - 22 * scale, 3, cx + 38 * scale, hoverY - 18 * scale, rx * 0.72);
-      tealGrad.addColorStop(0, 'rgba(47, 212, 192, 0.18)');
-      tealGrad.addColorStop(0.55, 'rgba(47, 212, 192, 0.05)');
-      tealGrad.addColorStop(1, 'rgba(47, 212, 192, 0)');
+      tealGrad.addColorStop(0, 'rgba(15, 138, 126, 0.10)');
+      tealGrad.addColorStop(0.55, 'rgba(15, 138, 126, 0.03)');
+      tealGrad.addColorStop(1, 'rgba(15, 138, 126, 0)');
       c.fillStyle = tealGrad;
       c.beginPath();
       c.arc(cx + 38 * scale, hoverY - 18 * scale, rx * 0.72, 0, Math.PI * 2);
@@ -7948,28 +9617,27 @@
       if (!worldCtx || !vw || !vh) return;
       var timeSec = (nowMs || 0) * 0.001;
       var scale = vw < 640 ? 0.62 : (vw < 1024 ? 0.82 : 1.0);
-      // Exponential damping (lerp = 0.08) for smooth scroll-scrubbed architectural camera glide
       smoothScrollNorm += (targetScrollNorm - smoothScrollNorm) * 0.08;
       var pShiftX = pointerNorm.active ? (pointerNorm.x - 0.5) * 34 : Math.sin(timeSec * 0.25) * 8;
       var pShiftY = pointerNorm.active ? (pointerNorm.y - 0.5) * 20 : Math.cos(timeSec * 0.22) * 5;
 
-      // Layer 0: Deep Midnight Navy Architectural Twilight Sky
+      // Layer 0: Luminous Pearl Alabaster Light Mesh Canvas (#F6F7FB -> #EEF2F7)
       var bgGrad = worldCtx.createLinearGradient(0, 0, 0, vh);
-      bgGrad.addColorStop(0, '#070912');
-      bgGrad.addColorStop(0.45, '#0B1020');
-      bgGrad.addColorStop(0.82, '#111830');
-      bgGrad.addColorStop(1, '#151D38');
+      bgGrad.addColorStop(0, '#F7F8FC');
+      bgGrad.addColorStop(0.45, '#F3F6FA');
+      bgGrad.addColorStop(0.82, '#EEF2F7');
+      bgGrad.addColorStop(1, '#E9EFF6');
       worldCtx.fillStyle = bgGrad;
       worldCtx.fillRect(0, 0, vw, vh);
 
-      // Layer 0A: Subtle Volumetric Architectural Light Shafts (0.10x Parallax)
+      // Layer 0A: Soft Ambient Liquid-Glass Sunbeams (0.10x Parallax)
       worldCtx.save();
       worldCtx.globalCompositeOperation = 'lighter';
       var shaftShift = Math.sin(timeSec * 0.35) * 26 - pShiftX * 0.18;
       var beamGrad = worldCtx.createLinearGradient(vw * 0.72 + shaftShift, 0, vw * 0.32 + shaftShift, vh * 0.85);
-      beamGrad.addColorStop(0, 'rgba(226, 184, 107, 0.09)');
-      beamGrad.addColorStop(0.48, 'rgba(47, 212, 192, 0.04)');
-      beamGrad.addColorStop(1, 'rgba(11, 16, 32, 0)');
+      beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      beamGrad.addColorStop(0.48, 'rgba(200, 157, 76, 0.08)');
+      beamGrad.addColorStop(1, 'rgba(238, 242, 247, 0)');
       worldCtx.fillStyle = beamGrad;
       worldCtx.beginPath();
       worldCtx.moveTo(vw * 0.56 + shaftShift, 0);
@@ -7980,10 +9648,10 @@
       worldCtx.fill();
       worldCtx.restore();
 
-      // Layer 0B: Fine Isometric Architectural Blueprint Grid (0.20x Parallax)
+      // Layer 0B: Ultra-Delicate Isometric Architectural Grid (0.20x Parallax)
       var gridSpacing = vw < 640 ? 64 : 84;
       var gridOffsetY = -(smoothScrollNorm * vh * 0.24) % gridSpacing;
-      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.042)';
+      worldCtx.strokeStyle = 'rgba(15, 23, 42, 0.032)';
       worldCtx.lineWidth = 1;
       for (var gx = -vh; gx < vw + vh; gx += gridSpacing) {
         worldCtx.beginPath();
@@ -7998,41 +9666,40 @@
         worldCtx.stroke();
       }
 
-      // Layer 0C: High-Altitude Starlight (0.12x Parallax)
+      // Layer 0C: Subtle Floating Pearl Dust Specks (0.12x Parallax)
       for (var s = 0; s < stars.length; s += 1) {
         var st = stars[s];
         var sx = ((st.x * vw - pShiftX * 0.18) % vw + vw) % vw;
         var sy = ((st.y * vh - smoothScrollNorm * vh * 0.12) % vh + vh) % vh;
-        var twinkle = 0.28 + 0.72 * Math.abs(Math.sin(timeSec * 1.15 + st.phase));
+        var twinkle = 0.25 + 0.55 * Math.abs(Math.sin(timeSec * 1.15 + st.phase));
         worldCtx.fillStyle = st.gold
-          ? 'rgba(226, 184, 107, ' + (twinkle * 0.65).toFixed(2) + ')'
-          : 'rgba(247, 243, 233, ' + (twinkle * 0.42).toFixed(2) + ')';
+          ? 'rgba(184, 137, 58, ' + (twinkle * 0.34).toFixed(2) + ')'
+          : 'rgba(15, 138, 126, ' + (twinkle * 0.22).toFixed(2) + ')';
         worldCtx.beginPath();
         worldCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
         worldCtx.fill();
       }
 
-      // Layer 1A: Distant Futuristic Architectural Skyline (Back Plane, 0.18x Parallax)
+      // Layer 1A: Distant Misty Architectural Skyline (Back Plane, 0.18x Parallax)
       var horizonBackY = vh * 0.90 - smoothScrollNorm * 34;
       for (var sb = 0; sb < skylineBack.length; sb += 1) {
         var bldg = skylineBack[sb];
         var bx = bldg.u * vw - pShiftX * 0.22;
         var bw = Math.max(28, bldg.wFrac * vw - 6);
         var bh = bldg.h * (vw < 640 ? 0.68 : 1.0);
-        worldCtx.fillStyle = '#0D1326';
+        worldCtx.fillStyle = 'rgba(203, 213, 225, 0.28)';
         worldCtx.fillRect(bx, horizonBackY - bh, bw, bh + 90);
-        worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.10)';
+        worldCtx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
         worldCtx.lineWidth = 1;
         worldCtx.strokeRect(bx + 0.5, horizonBackY - bh + 0.5, bw - 1, bh);
         if (bldg.spire) {
           worldCtx.beginPath();
           worldCtx.moveTo(bx + bw * 0.5, horizonBackY - bh);
           worldCtx.lineTo(bx + bw * 0.5, horizonBackY - bh - 18);
-          worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.28)';
+          worldCtx.strokeStyle = 'rgba(184, 137, 58, 0.28)';
           worldCtx.stroke();
         }
-        // Subtle warm architectural window strips
-        worldCtx.fillStyle = 'rgba(226, 184, 107, 0.16)';
+        worldCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
         for (var wy = 10; wy < bh - 14; wy += 14) {
           if ((wy + bldg.seed) % 3 !== 0) {
             worldCtx.fillRect(bx + 5, horizonBackY - bh + wy, bw - 10, 2);
@@ -8040,25 +9707,25 @@
         }
       }
 
-      // Layer 1B: Mid-Horizon Glass Skyline Silhouettes (0.28x Parallax)
+      // Layer 1B: Mid-Horizon Frosted Glass Skyline Silhouettes (0.28x Parallax)
       var horizonMidY = vh * 0.95 - smoothScrollNorm * 56;
       for (var sm = 0; sm < skylineMid.length; sm += 1) {
         var mb = skylineMid[sm];
         var mx = mb.u * vw - pShiftX * 0.36;
         var mw = Math.max(36, mb.wFrac * vw - 10);
         var mh = mb.h * (vw < 640 ? 0.68 : 1.0);
-        worldCtx.fillStyle = 'rgba(16, 22, 42, 0.88)';
+        worldCtx.fillStyle = 'rgba(226, 232, 240, 0.46)';
         worldCtx.fillRect(mx, horizonMidY - mh, mw, mh + 80);
-        worldCtx.fillStyle = mb.tealAccent ? 'rgba(47, 212, 192, 0.24)' : 'rgba(226, 184, 107, 0.22)';
+        worldCtx.fillStyle = mb.tealAccent ? 'rgba(15, 138, 126, 0.28)' : 'rgba(184, 137, 58, 0.28)';
         worldCtx.fillRect(mx, horizonMidY - mh, mw, 2);
         for (var mwy = 12; mwy < mh - 10; mwy += 16) {
-          worldCtx.fillStyle = mb.tealAccent ? 'rgba(47, 212, 192, 0.16)' : 'rgba(226, 184, 107, 0.14)';
+          worldCtx.fillStyle = mb.tealAccent ? 'rgba(15, 138, 126, 0.14)' : 'rgba(184, 137, 58, 0.14)';
           worldCtx.fillRect(mx + 6, horizonMidY - mh + mwy, mw * 0.36, 2.5);
           worldCtx.fillRect(mx + mw * 0.54, horizonMidY - mh + mwy, mw * 0.34, 2.5);
         }
       }
 
-      // Layer 2: Scroll-Choreographed 2.5D Isometric Architectural Studio Campuses (0.55x-0.85x Parallax)
+      // Layer 2: Scroll-Choreographed 2.5D Isometric Architectural Studio Campuses
       var worldSpanH = vh * 3.15;
       var camY = smoothScrollNorm * (worldSpanH - vh);
       var campusPositions = [];
@@ -8070,9 +9737,9 @@
         campusPositions.push({ x: cx, y: cy });
       }
 
-      // Layer 2A: Illuminated Architectural Skybridge Conduits + Traveling Data Pulses
+      // Layer 2A: Delicate Skybridge Conduits + Traveling Signal Pulses
       worldCtx.save();
-      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.18)';
+      worldCtx.strokeStyle = 'rgba(184, 137, 58, 0.22)';
       worldCtx.lineWidth = 1.2;
       worldCtx.setLineDash([6, 8]);
       worldCtx.beginPath();
@@ -8088,7 +9755,7 @@
         var px = campusPositions[pr].x + (campusPositions[pr + 1].x - campusPositions[pr].x) * tPulse;
         var py = campusPositions[pr].y + (campusPositions[pr + 1].y - campusPositions[pr].y) * tPulse;
         if (py > -40 && py < vh + 40) {
-          worldCtx.fillStyle = pr % 2 === 0 ? 'rgba(47, 212, 192, 0.85)' : 'rgba(226, 184, 107, 0.88)';
+          worldCtx.fillStyle = pr % 2 === 0 ? 'rgba(15, 138, 126, 0.72)' : 'rgba(184, 137, 58, 0.76)';
           worldCtx.beginPath();
           worldCtx.arc(px, py, 2.8, 0, Math.PI * 2);
           worldCtx.fill();
@@ -8103,17 +9770,17 @@
         }
       }
 
-      // Layer 3: Foreground Drifting Champagne & Neon-Teal Atmospheric Particles (1.15x-1.35x Parallax)
+      // Layer 3: Foreground Soft Champagne & Calm-Teal Atmospheric Particles
       for (var dIdx = 0; dIdx < dustMotes.length; dIdx += 1) {
         var dm = dustMotes[dIdx];
         dm.y = (dm.y - dm.speed + 1) % 1;
         dm.x = (dm.x + dm.drift + 1) % 1;
         var dx = ((dm.x * vw - pShiftX * (1.15 * dm.depth)) % vw + vw) % vw;
         var dy = ((dm.y * vh - smoothScrollNorm * vh * (0.34 * dm.depth)) % vh + vh) % vh;
-        var alpha = 0.28 + 0.34 * Math.abs(Math.sin(timeSec * 1.1 + dIdx));
+        var alpha = 0.20 + 0.24 * Math.abs(Math.sin(timeSec * 1.1 + dIdx));
         worldCtx.fillStyle = dm.gold
-          ? 'rgba(226, 184, 107, ' + alpha.toFixed(2) + ')'
-          : 'rgba(47, 212, 192, ' + (alpha * 0.9).toFixed(2) + ')';
+          ? 'rgba(184, 137, 58, ' + alpha.toFixed(2) + ')'
+          : 'rgba(15, 138, 126, ' + (alpha * 0.85).toFixed(2) + ')';
         worldCtx.beginPath();
         worldCtx.arc(dx, dy, dm.r, 0, Math.PI * 2);
         worldCtx.fill();
@@ -8126,6 +9793,28 @@
     var headerDioramas = Array.prototype.slice.call(document.querySelectorAll('[data-pixel-diorama]'));
     var demoDioramas = Array.prototype.slice.call(document.querySelectorAll('[data-demo-diorama]'));
 
+    function drawPixelWorkstation(c, x, y, frame, accentHex) {
+      c.fillStyle = '#CBD5E1';
+      c.fillRect(x - 10, y + 2, 20, 4);
+      c.fillStyle = '#334155';
+      c.fillRect(x - 7, y - 9, 14, 10);
+      c.fillStyle = accentHex || '#0F8A7E';
+      c.fillRect(x - 5, y - 7, 10, 6);
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(x - 4, y - 5 + (frame % 2), 6, 2);
+    }
+
+    function drawPixelBonsai(c, x, y) {
+      c.fillStyle = '#C89D4C';
+      c.fillRect(x - 4, y, 8, 5);
+      c.fillStyle = '#8A6326';
+      c.fillRect(x - 1, y - 5, 2, 5);
+      c.fillStyle = '#0F8A7E';
+      c.fillRect(x - 6, y - 10, 12, 6);
+      c.fillStyle = '#34A89B';
+      c.fillRect(x - 4, y - 12, 8, 3);
+    }
+
     function paintHeaderDiorama(canvas, kind, frame) {
       var c = canvas.getContext ? canvas.getContext('2d') : null;
       if (!c) return;
@@ -8134,150 +9823,147 @@
       c.imageSmoothingEnabled = false;
       c.clearRect(0, 0, w, h);
 
-      // Subtle Obsidian Tile Backdrop
-      c.fillStyle = '#0D0E1B';
+      // Soft Alabaster Porcelain Glass Backdrop
+      c.fillStyle = '#F4F7FB';
       c.fillRect(0, 0, w, h);
 
       if (kind === 'crest') {
         var bobC = frame % 2 === 0 ? 0 : -1;
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(5, 13 + bobC, 14, 6);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(6, 5 + bobC, 12, 9);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(8, 7 + bobC, 8, 5);
-        c.fillStyle = frame % 3 === 0 ? '#42C997' : '#F7F3E9';
+        c.fillStyle = frame % 3 === 0 ? '#0F8A7E' : '#0F172A';
         c.fillRect(10, 9 + bobC, 4, 2);
         return;
       }
 
       if (kind === 'hero_studio') {
-        // Mini 144x92 2.5D Isometric Studio Monolith Scene
-        c.fillStyle = '#131424';
+        // Mini 144x92 2.5D Light Studio Monolith Scene
+        c.fillStyle = '#E8EEF6';
         c.fillRect(0, 56, w, 36);
-        drawIsoDiamond(c, 72, 54, 58, 24, '#1B1D34', '#E2B86B');
-        drawPixelWorkstation(c, 50, 48, frame, '#42C997');
-        drawPixelWorkstation(c, 92, 50, frame + 1, '#E2B86B');
+        drawIsoDiamond(c, 72, 54, 58, 24, '#FFFFFF', '#C89D4C');
+        drawPixelWorkstation(c, 50, 48, frame, '#0F8A7E');
+        drawPixelWorkstation(c, 92, 50, frame + 1, '#C89D4C');
         drawPixelBonsai(c, 28, 54);
-        // Floating QR Signal Packets
         var pktY = 18 - (frame % 4) * 2;
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(68, pktY, 8, 8);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(70, pktY + 2, 4, 4);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(71, pktY + 3, 2, 2);
-        // HD-2D Warm Glow
         c.save();
         c.globalCompositeOperation = 'lighter';
         var hg = c.createRadialGradient(72, 44, 4, 72, 44, 54);
-        hg.addColorStop(0, 'rgba(226, 184, 107, 0.25)');
-        hg.addColorStop(1, 'rgba(226, 184, 107, 0)');
+        hg.addColorStop(0, 'rgba(200, 157, 76, 0.16)');
+        hg.addColorStop(1, 'rgba(200, 157, 76, 0)');
         c.fillStyle = hg;
         c.fillRect(0, 0, w, h);
         c.restore();
         return;
       }
 
-      // 64x64 Section Header Diorama Badges
+      // 64x64 Section Header Diorama Badges (Light Porcelain + Slate + Champagne + Teal)
       var cx = 32;
       var cy = 42;
       var pulse = frame % 2 === 0 ? 0 : -2;
-      drawIsoDiamond(c, cx, cy, 24, 11, '#1A1C32', 'rgba(226, 184, 107, 0.55)');
-      c.fillStyle = '#4E3423';
+      drawIsoDiamond(c, cx, cy, 24, 11, '#FFFFFF', 'rgba(184, 137, 58, 0.45)');
+      c.fillStyle = '#DCE4F0';
       c.fillRect(cx - 22, cy + 4, 44, 4);
 
       if (kind === 'demos') {
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(20, 14 + pulse, 24, 24);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(23, 17 + pulse, 18, 18);
-        c.fillStyle = '#F7F3E9';
+        c.fillStyle = '#1E293B';
         c.fillRect(25, 19 + pulse, 5, 5);
         c.fillRect(34, 19 + pulse, 5, 5);
         c.fillRect(25, 28 + pulse, 5, 5);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(33, 27 + pulse, 6, 6);
       } else if (kind === 'pricing') {
         for (var cIdx = 0; cIdx < 3; cIdx += 1) {
           var oy = 32 - cIdx * 6 + (cIdx === 2 ? pulse : 0);
-          c.fillStyle = '#967235';
+          c.fillStyle = '#B8893A';
           c.fillRect(20, oy + 2, 24, 5);
-          c.fillStyle = '#E2B86B';
+          c.fillStyle = '#E6C88A';
           c.fillRect(20, oy, 24, 3);
         }
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(29, 10 + pulse, 6, 6);
       } else if (kind === 'plans') {
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(14, 22, 16, 16);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(14, 20, 16, 4);
-        c.fillStyle = '#1E243B';
+        c.fillStyle = '#334155';
         c.fillRect(34, 18 + pulse, 16, 20);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(36, 20 + pulse, 12, 4);
       } else if (kind === 'journey') {
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(14, 32, 10, 8);
-        c.fillStyle = '#967235';
+        c.fillStyle = '#C89D4C';
         c.fillRect(26, 26, 10, 14);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(38, 18 + pulse, 12, 22);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#B8893A';
         c.fillRect(42, 12 + pulse, 4, 4);
       } else if (kind === 'blueprint') {
-        c.fillStyle = '#17233A';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(16, 14 + pulse, 32, 24);
-        c.strokeStyle = '#E2B86B';
+        c.strokeStyle = '#B8893A';
         c.strokeRect(16.5, 14.5 + pulse, 31, 23);
-        c.fillStyle = '#F7F3E9';
+        c.fillStyle = '#1E293B';
         c.fillRect(20, 19 + pulse, 16, 2);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(20, 24 + pulse, 22, 3);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(20, 30 + pulse, 12, 3);
       } else if (kind === 'roi') {
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(16, 30, 7, 10);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(27, 23, 7, 17);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(38, 14 + pulse, 9, 26 - pulse);
       } else if (kind === 'launch') {
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(26, 14 + pulse, 12, 20);
-        c.fillStyle = '#F7F3E9';
+        c.fillStyle = '#1E293B';
         c.fillRect(29, 10 + pulse, 6, 5);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(29, 34, 6, 4 + (frame % 3) * 2);
       } else if (kind === 'inquiry') {
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(16, 18 + pulse, 32, 20);
-        c.fillStyle = '#131424';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(18, 20 + pulse, 28, 16);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(20, 22 + pulse, 4, 2);
         c.fillRect(24, 24 + pulse, 4, 2);
         c.fillRect(28, 26 + pulse, 8, 2);
         c.fillRect(36, 24 + pulse, 4, 2);
         c.fillRect(40, 22 + pulse, 4, 2);
       } else {
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(24, 14 + pulse, 16, 16);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(27, 17 + pulse, 10, 10);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(30, 19 + pulse, 4, 4);
         c.fillRect(30, 32 + pulse, 4, 4);
       }
 
-      // Warm Corner Rim Glow
       c.save();
       c.globalCompositeOperation = 'lighter';
       var g = c.createRadialGradient(32, 26, 2, 32, 28, 26);
-      g.addColorStop(0, 'rgba(226, 184, 107, 0.24)');
-      g.addColorStop(1, 'rgba(226, 184, 107, 0)');
+      g.addColorStop(0, 'rgba(200, 157, 76, 0.16)');
+      g.addColorStop(1, 'rgba(200, 157, 76, 0)');
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       c.restore();
@@ -8289,92 +9975,84 @@
       var w = canvas.width;
       var h = canvas.height;
       c.imageSmoothingEnabled = false;
-      c.fillStyle = '#0B0C16';
+      c.fillStyle = '#F4F7FB';
       c.fillRect(0, 0, w, h);
 
-      // Isometric Floor Plinth
-      drawIsoDiamond(c, 120, 56, 86, 22, '#16182C', 'rgba(226, 184, 107, 0.42)');
+      // Isometric Porcelain Plinth
+      drawIsoDiamond(c, 120, 56, 86, 22, '#FFFFFF', 'rgba(184, 137, 58, 0.42)');
       var bob = frame % 2 === 0 ? 0 : -2;
 
       if (kind === 'hotel') {
-        // Fine-Dine Walnut Table + Golden Table QR Standee + Rising Steam Pixels
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#C89D4C';
         c.fillRect(82, 42, 76, 12);
-        c.fillStyle = '#6D4B32';
+        c.fillStyle = '#E6C88A';
         c.fillRect(82, 40, 76, 4);
-        c.fillStyle = '#F7F3E9';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(92, 35, 16, 5);
         c.fillRect(132, 35, 16, 5);
-        // Signed QR Table Standee
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#B8893A';
         c.fillRect(114, 22, 12, 18);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(116, 24, 8, 8);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(118, 26, 4, 4);
-        // Animated Warm Aroma Pixels
-        c.fillStyle = 'rgba(247, 243, 233, 0.72)';
+        c.fillStyle = 'rgba(15, 23, 42, 0.35)';
         c.fillRect(98, 26 + bob, 2, 4);
         c.fillRect(138, 24 - bob, 2, 4);
       } else if (kind === 'clinic') {
-        // Calm Clinical Reception Desk + Emerald Cross + Live Token Display
-        c.fillStyle = '#1E243B';
+        c.fillStyle = '#DCE4F0';
         c.fillRect(74, 38, 92, 18);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(74, 36, 92, 3);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(104, 14, 32, 18);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(118, 17, 4, 12);
         c.fillRect(114, 21, 12, 4);
-        c.fillStyle = frame % 2 === 0 ? '#E2B86B' : '#F7F3E9';
+        c.fillStyle = frame % 2 === 0 ? '#C89D4C' : '#334155';
         c.fillRect(148, 24 + bob, 14, 10);
       } else if (kind === 'salon') {
-        // Illuminated Studio Mirror + Brass Chair + Slot Beacon
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(84, 14, 28, 34);
-        c.fillStyle = '#1C223B';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(87, 17, 22, 28);
-        c.fillStyle = '#F7F3E9';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(90, 20 + bob, 4, 14);
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#475569';
         c.fillRect(128, 32, 24, 20);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(132, 22 + bob, 16, 6);
       } else if (kind === 'coaching') {
-        // Academy Syllabus Board + 6 Glowing Module Bars + Podium
-        c.fillStyle = '#182436';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(78, 12, 84, 32);
-        c.strokeStyle = '#E2B86B';
+        c.strokeStyle = '#C89D4C';
         c.strokeRect(78.5, 12.5, 83, 31);
         for (var mod = 0; mod < 3; mod += 1) {
-          c.fillStyle = mod === frame % 3 ? '#42C997' : '#E2B86B';
+          c.fillStyle = mod === frame % 3 ? '#0F8A7E' : '#C89D4C';
           c.fillRect(86, 18 + mod * 7, 28 + (mod * 9), 3);
         }
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#475569';
         c.fillRect(110, 44, 20, 14);
       } else if (kind === 'midc') {
-        // Industrial Spec Crates + Animated Brass Gear + RFQ Scanner
-        c.fillStyle = '#4E3423';
+        c.fillStyle = '#94A3B8';
         c.fillRect(78, 36, 26, 20);
-        c.fillStyle = '#967235';
+        c.fillStyle = '#C89D4C';
         c.fillRect(108, 30, 28, 26);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#B8893A';
         c.fillRect(142, 22 + bob, 18, 18);
-        c.fillStyle = '#09090F';
+        c.fillStyle = '#FFFFFF';
         c.fillRect(146, 26 + bob, 10, 10);
-        c.fillStyle = '#42C997';
+        c.fillStyle = '#0F8A7E';
         c.fillRect(84, 26 + bob, 14, 4);
       } else {
-        // Real Estate Isometric Twin Luxury Towers + Warm Lit Windows
-        c.fillStyle = '#1E2138';
+        c.fillStyle = '#CBD5E1';
         c.fillRect(88, 14, 26, 44);
         c.fillRect(122, 22, 28, 36);
-        c.fillStyle = '#E2B86B';
+        c.fillStyle = '#C89D4C';
         c.fillRect(88, 12, 26, 3);
         c.fillRect(122, 20, 28, 3);
         for (var wr = 0; wr < 4; wr += 1) {
-          c.fillStyle = (wr + frame) % 2 === 0 ? '#E2B86B' : '#42C997';
+          c.fillStyle = (wr + frame) % 2 === 0 ? '#0F8A7E' : '#FFFFFF';
           c.fillRect(93, 19 + wr * 8, 6, 4);
           c.fillRect(103, 19 + wr * 8, 6, 4);
           c.fillRect(127, 27 + wr * 7, 6, 4);
@@ -8382,12 +10060,11 @@
         }
       }
 
-      // HD-2D Warm Pool Overlay
       c.save();
       c.globalCompositeOperation = 'lighter';
       var dg = c.createRadialGradient(120, 38, 4, 120, 40, 74);
-      dg.addColorStop(0, 'rgba(226, 184, 107, 0.22)');
-      dg.addColorStop(1, 'rgba(226, 184, 107, 0)');
+      dg.addColorStop(0, 'rgba(200, 157, 76, 0.16)');
+      dg.addColorStop(1, 'rgba(200, 157, 76, 0)');
       c.fillStyle = dg;
       c.fillRect(0, 0, w, h);
       c.restore();
@@ -8399,17 +10076,38 @@
         var hc = headerDioramas[i];
         var r = hc.getBoundingClientRect();
         if (r.bottom >= -60 && r.top <= viewH + 60) {
-          paintHeaderDiorama(hc, hc.getAttribute('data-pixel-diorama') || 'demos', frame);
+          try {
+            paintHeaderDiorama(hc, hc.getAttribute('data-pixel-diorama') || 'demos', frame);
+          } catch (_e1) {}
         }
       }
       for (var j = 0; j < demoDioramas.length; j += 1) {
         var dc = demoDioramas[j];
         var dr = dc.getBoundingClientRect();
         if (dr.bottom >= -60 && dr.top <= viewH + 60) {
-          paintDemoDiorama(dc, dc.getAttribute('data-demo-diorama') || 'hotel', frame);
+          try {
+            paintDemoDiorama(dc, dc.getAttribute('data-demo-diorama') || 'hotel', frame);
+          } catch (_e2) {}
         }
       }
     }
+
+    // Broken-image guard: collapse any failed decorative sprite gracefully instead of rendering blank boxes
+    (function guardDecorativeImages() {
+      var imgs = document.querySelectorAll('.svc-visual-img, .diorama-art-img, .studio-hero-artwork');
+      function markMissing(img) {
+        if (!img) return;
+        img.classList.add('is-img-missing');
+        var stage = img.closest ? img.closest('.svc-visual-pedestal, .diorama-badge') : null;
+        if (stage) stage.classList.add('is-empty-stage');
+      }
+      for (var i = 0; i < imgs.length; i += 1) {
+        (function (im) {
+          im.addEventListener('error', function () { markMissing(im); });
+          if (im.complete && im.naturalWidth === 0) markMissing(im);
+        })(imgs[i]);
+      }
+    })();
 
     // Master 60fps Loop (World Canvas + Pixel Sparks + Throttled 6fps Diorama Sprite Tick)
     // Android/Mobile Power Optimization: pauses continuous full-screen canvas redraws during active touch scroll
@@ -9909,13 +11607,17 @@
     var roiHasInit = false;
 
     function renderRoiNumbers(leadsNum, upsideNum) {
-      if (roiLeadsOut) roiLeadsOut.textContent = '+' + Math.round(leadsNum).toLocaleString('en-IN') + ' leads';
-      if (roiUpsideOut) roiUpsideOut.textContent = formatInr(Math.round(upsideNum));
+      var cleanLeads = Math.max(1, Math.round(leadsNum));
+      var cleanUpside = Math.max(0, Math.round(upsideNum));
+      if (roiLeadsOut) roiLeadsOut.textContent = '+' + cleanLeads.toLocaleString('en-IN') + ' leads';
+      if (roiUpsideOut) roiUpsideOut.textContent = formatInr(cleanUpside);
     }
 
     function updateRoiCalculator(animateCounter) {
       var visitors = Number((roiVisitorsEl && roiVisitorsEl.value) || 1500);
       var avgVal = Number((roiAvgValEl && roiAvgValEl.value) || 2500);
+      if (!isFinite(visitors) || visitors < 200) visitors = 1500;
+      if (!isFinite(avgVal) || avgVal < 500) avgVal = 2500;
       var recoveredLeads = Math.max(1, Math.round(visitors * 0.015));
       var monthlyUpside = recoveredLeads * avgVal;
 
@@ -9932,7 +11634,7 @@
         roiAvgFill.style.setProperty('--roi-ratio', aRatio.toFixed(4));
       }
 
-      // Update transparent formula breakdown & upside intensity gauge (exact domain 1,500 to 7,500,000)
+      // Single source of truth: headline and breakdown equation always match exact rounded leads × avgVal
       if (roiFormulaLeads) roiFormulaLeads.textContent = '+' + recoveredLeads.toLocaleString('en-IN') + ' leads';
       if (roiFormulaVal) roiFormulaVal.textContent = formatInr(avgVal);
       if (roiFormulaTotal) roiFormulaTotal.textContent = formatInr(monthlyUpside) + ' / mo';
@@ -9962,43 +11664,33 @@
         roiAnimFrame = 0;
       }
 
-      if (!animateCounter || !roiHasInit || reducedMotion || typeof requestAnimationFrame !== 'function') {
-        roiDisplayedLeads = recoveredLeads;
-        roiDisplayedUpside = monthlyUpside;
-        roiHasInit = true;
-        renderRoiNumbers(recoveredLeads, monthlyUpside);
-        return;
+      // Immediate synchronous sync guarantees headline & equation strip never disagree during dragging, resets, or quick taps
+      roiDisplayedLeads = recoveredLeads;
+      roiDisplayedUpside = monthlyUpside;
+      roiHasInit = true;
+      renderRoiNumbers(recoveredLeads, monthlyUpside);
+      if (animateCounter && roiUpsideOut) {
+        roiUpsideOut.setAttribute('data-roi-sync', String(monthlyUpside));
       }
-
-      var startLeads = roiDisplayedLeads;
-      var startUpside = roiDisplayedUpside;
-      var startTs = performance.now();
-      var duration = 180;
-      function stepCounter(now) {
-        var t = Math.min(1, (now - startTs) / duration);
-        var eased = 1 - Math.pow(1 - t, 3);
-        roiDisplayedLeads = startLeads + (recoveredLeads - startLeads) * eased;
-        roiDisplayedUpside = startUpside + (monthlyUpside - startUpside) * eased;
-        renderRoiNumbers(roiDisplayedLeads, roiDisplayedUpside);
-        if (t < 1) {
-          roiAnimFrame = requestAnimationFrame(stepCounter);
-        } else {
-          roiDisplayedLeads = recoveredLeads;
-          roiDisplayedUpside = monthlyUpside;
-          renderRoiNumbers(recoveredLeads, monthlyUpside);
-          roiAnimFrame = 0;
-        }
-      }
-      roiAnimFrame = requestAnimationFrame(stepCounter);
     }
 
-    if (roiVisitorsEl) roiVisitorsEl.addEventListener('input', function () { updateRoiCalculator(true); });
-    if (roiAvgValEl) roiAvgValEl.addEventListener('input', function () { updateRoiCalculator(true); });
+    function onRoiInputChange() {
+      updateRoiCalculator(true);
+    }
+
+    if (roiVisitorsEl) {
+      roiVisitorsEl.addEventListener('input', onRoiInputChange);
+      roiVisitorsEl.addEventListener('change', onRoiInputChange);
+    }
+    if (roiAvgValEl) {
+      roiAvgValEl.addEventListener('input', onRoiInputChange);
+      roiAvgValEl.addEventListener('change', onRoiInputChange);
+    }
     if (roiResetBtn) {
       roiResetBtn.addEventListener('click', function () {
         if (roiVisitorsEl) roiVisitorsEl.value = '1500';
         if (roiAvgValEl) roiAvgValEl.value = '2500';
-        updateRoiCalculator(true);
+        updateRoiCalculator(false);
       });
     }
     updateRoiCalculator(false);
