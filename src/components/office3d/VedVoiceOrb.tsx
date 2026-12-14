@@ -85,6 +85,7 @@ export interface VedVoiceOrbProps {
   onDelegatedAgentChange?: (agentId: string | null) => void;
   onFocusAgent?: (agentId: string) => void;
   onRingTest?: () => Promise<boolean | void> | void;
+  askPromptSignal?: { seq: number; prompt: string } | null;
 }
 
 const LANGUAGE_OPTIONS: ReadonlyArray<{ id: VedLanguageChoice; label: string }> = [
@@ -408,6 +409,7 @@ export function VedVoiceOrb({
   onDelegatedAgentChange,
   onFocusAgent,
   onRingTest,
+  askPromptSignal = null,
 }: VedVoiceOrbProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -991,6 +993,19 @@ export function VedVoiceOrb({
       void startListening();
     }
   }, [liveListenSignal, startListening]);
+
+  // Open Ved Live and submit contextual question when "Ask Ved" is tapped in Agent Inspector
+  const lastAskPromptSeqRef = useRef<number>(0);
+  useEffect(() => {
+    if (askPromptSignal && askPromptSignal.seq > lastAskPromptSeqRef.current) {
+      lastAskPromptSeqRef.current = askPromptSignal.seq;
+      const trimmed = askPromptSignal.prompt.trim();
+      if (trimmed) {
+        setIsOpen(true);
+        void sendVedCommand({ text: trimmed });
+      }
+    }
+  }, [askPromptSignal, sendVedCommand]);
 
   const handleCloseFullScreen = useCallback(() => {
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {

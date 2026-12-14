@@ -32,20 +32,31 @@ import {
 import type { VedIncomingGreetingHandoff } from './office3d/vedSpeechFallback.ts';
 import {
   buildDesk3DLayout,
+  computeAisleWaypoints,
   deriveScrumState3D,
+  getAgentGenderModel,
+  isIstNightStandby,
   OFFICE_FLOOR_3D,
   OFFICE_ZONES_3D,
   SCRUM_TABLE_3D,
+  ZONE_3D_BY_ID,
   ZONE_CAMERA_PRESETS_3D,
+  type Vec2XZ,
 } from '../core/virtualOffice3d.ts';
 import {
+  createAcademyBookshelf,
   createConcretePlanter,
   createCurvedWorkstation,
+  createFinanceVaultDoor,
   createHolographicWarRoom,
   createOffice3DAssetKit,
   createSculptedDroidAvatar,
   createSocServerRacks,
 } from './office3d/proceduralModels.ts';
+import {
+  loadCorpOsGlbAssets,
+  type LoadedGlbAssetPack,
+} from './office3d/glbAssetLoader.ts';
 import {
   createCompactNameTexture,
   createContactShadowTexture,
@@ -79,25 +90,31 @@ export interface VirtualOffice3DProps {
   onDismissIncomingVedCall?: () => void;
   /** 1-tap founder preview & live SSE trigger for Samsung One UI Call screen */
   onTriggerVedRingTest?: () => void | Promise<void>;
+  /** Optional 1-click "Ask Ved about this agent" prompt handoff from Agent Inspector */
+  askVedPromptSignal?: { seq: number; prompt: string } | null;
 }
 
-type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'soc';
+type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'studio' | 'soc';
 
 const CAMERA_PRESETS: Record<
   CameraPresetId,
   { pos: [number, number, number]; target: [number, number, number]; label: string }
 > = {
-  isometric: { pos: [21.5, 18.6, 22.8], target: [0, 0.85, 0.3], label: 'Isometric' },
-  scrum: { pos: [7.6, 8.2, 8.8], target: [0, 1.35, 0.4], label: 'Scrum' },
-  sales: { pos: [-18.2, 11.4, 10.8], target: [-10.3, 0.85, 0.6], label: 'Sales' },
-  soc: { pos: [0.6, 9.8, 3.8], target: [0, 1.15, -8.1], label: 'SOC' },
+  isometric: { pos: [24.8, 20.6, 25.8], target: [0, 0.85, 0.2], label: 'HQ' },
+  scrum: { pos: [7.8, 8.2, 9.0], target: [0, 1.35, 0.4], label: 'Scrum' },
+  sales: { pos: [-20.8, 12.2, 4.4], target: [-12.8, 0.85, -6.8], label: 'Sales' },
+  studio: { pos: [-20.2, 11.4, 15.8], target: [-12.6, 0.85, 6.4], label: 'Studio' },
+  soc: { pos: [0.6, 10.6, 18.8], target: [0, 0.95, 8.3], label: 'SOC' },
 };
 
-// Module-scoped scratch vectors for zero-GC animation ticks
+// Module-scoped scratch vectors & quaternions for zero-GC animation ticks
 const _camPosTarget = new THREE.Vector3();
 const _camLookTarget = new THREE.Vector3();
 const _pointerNdc = new THREE.Vector2();
-const _actorPosScratch = new THREE.Vector3();
+const _upAxis = new THREE.Vector3(0, 1, 0);
+const _targetQuat = new THREE.Quaternion();
+const _dayBgColor = new THREE.Color('#05070A');
+const _nightBgColor = new THREE.Color('#030508');
 
 function detectWebGLCapability(): { available: boolean; isSoftwareGl: boolean } {
   try {
@@ -139,9 +156,13 @@ function shortestAngleDelta(from: number, to: number): number {
 
 interface AgentActor3D {
   agentId: string;
+  agentName: string;
   actorIndex: number;
   zoneId: OfficeZoneId;
   root: THREE.Group;
+  mascotRig: THREE.Group;
+  proceduralBodyGroup: THREE.Group;
+  hasGlbMascot: boolean;
   bodyGroup: THREE.Group;
   headGroup: THREE.Group;
   leftLeg: THREE.Group;
@@ -153,10 +174,17 @@ interface AgentActor3D {
   visorMesh: THREE.Mesh;
   haloMesh: THREE.Mesh;
   pulseRingMesh: THREE.Mesh;
+  approvalHaloMesh: THREE.Mesh;
   badgeSprite: THREE.Sprite;
   monitorScreens: [THREE.Mesh, THREE.Mesh];
+  deskRoot: THREE.Group;
+  proceduralDeskGroup: THREE.Group;
+  lampGlowMat: THREE.MeshStandardMaterial;
+  lampHaloMat: THREE.MeshBasicMaterial;
   hitProxy: THREE.Mesh;
   deskPos: { x: number; z: number; yaw: number };
+  standPos: { x: number; z: number; yaw: number };
+  waypoints: Vec2XZ[];
   currentX: number;
   currentZ: number;
   currentYaw: number;
@@ -184,6 +212,7 @@ export function VirtualOffice3D({
   incomingVedCall = null,
   onDismissIncomingVedCall,
   onTriggerVedRingTest,
+  askVedPromptSignal = null,
 }: VirtualOffice3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [delegatedAgentId, setDelegatedAgentId] = useState<string | null>(null);
@@ -290,7 +319,7 @@ export function VirtualOffice3D({
       if (isSoftwareGl) return 1;
       const raw = window.devicePixelRatio || 1;
       if (mobileDevice) return Math.min(raw, mode === 'ultra' ? 1.5 : 1.25);
-      return Math.min(raw, mode === 'ultra' ? 1.75 : 1.4);
+      return Math.min(raw, 2);
     };
 
     const initW = Math.max(320, container.clientWidth);
@@ -313,10 +342,10 @@ export function VirtualOffice3D({
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    // === SCENE, HORIZON FOG & STUDIO ROOM ENVIRONMENT (PBR Reflections) ===
+    // === SCENE, DEEP VOID FOG & STUDIO ROOM ENVIRONMENT (PBR Reflections) ===
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#060a12');
-    scene.fog = new THREE.FogExp2('#060a12', 0.0095);
+    scene.background = new THREE.Color('#05070A');
+    scene.fog = new THREE.FogExp2('#05070A', 0.0085);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -338,26 +367,26 @@ export function VirtualOffice3D({
       CAMERA_PRESETS.isometric.pos[2] * portraitScale,
     );
 
-    // Touch-friendly OrbitControls
+    // Smooth Damped Architectural OrbitControls (safe polar bounds prevent under-floor clipping)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(...CAMERA_PRESETS.isometric.target);
     controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.075;
+    controls.dampingFactor = 0.06;
     controls.enablePan = true;
     controls.enableZoom = true;
     controls.enableRotate = true;
     controls.screenSpacePanning = false;
     controls.minDistance = 6.5;
-    controls.maxDistance = 56;
-    controls.maxPolarAngle = Math.PI / 2.22;
-    controls.minPolarAngle = 0.25;
+    controls.maxDistance = 54;
+    controls.maxPolarAngle = Math.PI / 2.24;
+    controls.minPolarAngle = 0.28;
     controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
       TWO: THREE.TOUCH.DOLLY_PAN,
     };
     controls.update();
 
-    // === SELECTIVE CINEMATIC BLOOM COMPOSER (Ultra mode on GPU; auto-skipped on SwiftShader/Balanced) ===
+    // === RESTRAINED SELECTIVE BLOOM COMPOSER (Ultra mode on GPU; auto-skipped on SwiftShader/Balanced) ===
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
     if (!isSoftwareGl) {
@@ -367,9 +396,9 @@ export function VirtualOffice3D({
 
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(initW, initH),
-        0.45, // strength
-        0.35, // radius
-        0.72, // threshold: ONLY emissive holograms, visors, LED strips & screens bloom
+        0.24, // subtle architectural luminance halo
+        0.28,
+        0.84, // high threshold so ONLY warm coves & active signals bloom delicately
       );
       composer.addPass(bloomPass);
 
@@ -391,29 +420,43 @@ export function VirtualOffice3D({
       }
     };
 
-    // === 3-POINT ARCHITECTURAL LIGHTING RIG (Warm Key + Cool Hemisphere + Crisp Cyan Rim) ===
-    const hemiLight = new THREE.HemisphereLight('#93c5fd', '#090e1a', 0.85);
+    // === ARCHITECTURAL LIGHTING RIG (RoomEnvironment + Warm 3200K Key + Soft Cool Fill) ===
+    const hemiLight = new THREE.HemisphereLight('#c4d6e8', '#0a0d12', 0.82);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#fff2e2', 1.65);
-    keyLight.position.set(17, 27, 19);
+    const keyLight = new THREE.DirectionalLight('#ffeed9', 1.65);
+    keyLight.position.set(18, 28, 20);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(1024, 1024);
-      keyLight.shadow.camera.left = -21;
-      keyLight.shadow.camera.right = 21;
-      keyLight.shadow.camera.top = 17;
-      keyLight.shadow.camera.bottom = -17;
+      keyLight.shadow.camera.left = -24;
+      keyLight.shadow.camera.right = 24;
+      keyLight.shadow.camera.top = 18;
+      keyLight.shadow.camera.bottom = -18;
       keyLight.shadow.camera.near = 6;
-      keyLight.shadow.camera.far = 68;
+      keyLight.shadow.camera.far = 72;
       keyLight.shadow.bias = -0.0005;
       keyLight.shadow.normalBias = 0.02;
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.78);
-    rimLight.position.set(-19, 13, -17);
+    const rimLight = new THREE.DirectionalLight('#8ca6c6', 0.62);
+    rimLight.position.set(-21, 14, -18);
     scene.add(rimLight);
+
+    // Warm 3200K architectural ceiling washes over west & east studio wings
+    const warmWestLight = new THREE.PointLight('#ffd7a8', 1.3, 20, 1.7);
+    warmWestLight.position.set(-12.6, 4.6, 0.2);
+    scene.add(warmWestLight);
+
+    const warmEastLight = new THREE.PointLight('#ffd7a8', 1.3, 20, 1.7);
+    warmEastLight.position.set(12.8, 4.6, 0.2);
+    scene.add(warmEastLight);
+
+    // Dedicated warm brushed-brass Executive Command Pod beacon (stays softly lit during Night Standby)
+    const vedPodLight = new THREE.PointLight('#f5c97a', 1.5, 13, 1.65);
+    vedPodLight.position.set(0, 3.3, -4.2);
+    scene.add(vedPodLight);
 
     // Track disposable resources for leak-free unmount
     const geometries: THREE.BufferGeometry[] = [];
@@ -428,7 +471,7 @@ export function VirtualOffice3D({
       textures,
     );
 
-    // === POLISHED OBSIDIAN-SLATE REFLECTIVE FLOOR SLAB ===
+    // === HONED DARK MATTE BASALT ARCHITECTURAL FLOOR SLAB (roughness: 0.42, metalness: 0.15) ===
     const slateTex = createObsidianSlateFloorTextures(maxAnisotropy);
     kit.trackTex(slateTex.map);
     kit.trackTex(slateTex.bumpMap);
@@ -440,21 +483,21 @@ export function VirtualOffice3D({
     );
     const floorTopMat = kit.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#dde6f2',
+        color: '#d2dae6',
         map: slateTex.map,
         bumpMap: slateTex.bumpMap,
-        bumpScale: 0.022,
+        bumpScale: 0.016,
         roughnessMap: slateTex.roughnessMap,
-        roughness: 0.30,
-        metalness: 0.26,
-        envMapIntensity: 0.55,
+        roughness: 0.42,
+        metalness: 0.15,
+        envMapIntensity: 0.46,
       }),
     );
     const floorSideMat = kit.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#0b111e',
-        roughness: 0.45,
-        metalness: 0.55,
+        color: '#080b10',
+        roughness: 0.52,
+        metalness: 0.35,
       }),
     );
     const floorMesh = new THREE.Mesh(floorSlabGeo, [
@@ -469,195 +512,250 @@ export function VirtualOffice3D({
     floorMesh.receiveShadow = !isSoftwareGl;
     scene.add(floorMesh);
 
-    // Subtle outer architectural plinth trim with soft ambient perimeter glow
+    // Architectural dark gunmetal perimeter plinth
     const plinthLip = new THREE.Mesh(
-      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width + 0.5, 0.14, OFFICE_FLOOR_3D.depth + 0.5)),
+      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width + 0.45, 0.14, OFFICE_FLOOR_3D.depth + 0.45)),
       kit.gunmetalMat,
     );
     plinthLip.position.set(0, -0.37, 0.2);
     scene.add(plinthLip);
 
-    // Architectural North Back-Wall + Recessed Cove Lighting
+    // Architectural North Back-Wall + Warm 3200K Recessed Linear Cove Lighting
     const wallMat = kit.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#0e1626',
-        roughness: 0.65,
-        metalness: 0.32,
+        color: '#0d1118',
+        roughness: 0.68,
+        metalness: 0.22,
       }),
     );
     const northWall = new THREE.Mesh(
-      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width, 2.5, 0.3)),
+      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width, 2.55, 0.3)),
       wallMat,
     );
-    northWall.position.set(0, 1.25, -OFFICE_FLOOR_3D.depth / 2 + 0.35);
+    northWall.position.set(0, 1.275, -OFFICE_FLOOR_3D.depth / 2 + 0.35);
     northWall.receiveShadow = !isSoftwareGl;
     scene.add(northWall);
 
     const northWallCap = new THREE.Mesh(
-      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width, 0.09, 0.36)),
+      kit.trackGeo(new THREE.BoxGeometry(OFFICE_FLOOR_3D.width, 0.08, 0.36)),
       kit.gunmetalMat,
     );
-    northWallCap.position.set(0, 2.52, -OFFICE_FLOOR_3D.depth / 2 + 0.35);
+    northWallCap.position.set(0, 2.56, -OFFICE_FLOOR_3D.depth / 2 + 0.35);
     scene.add(northWallCap);
 
-    // Color-coded cove strips along North Wing wall (Ice Blue | Crimson | Electric Cyan)
-    const addWallCove = (cx: number, width: number, hex: string) => {
-      const cove = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(width, 0.048, 0.05)),
-        kit.trackMat(
-          new THREE.MeshStandardMaterial({
-            color: hex,
-            emissive: hex,
-            emissiveIntensity: 1.4,
-            roughness: 0.2,
-            metalness: 0.2,
-          }),
-        ),
-      );
-      cove.position.set(cx, 2.34, -OFFICE_FLOOR_3D.depth / 2 + 0.52);
-      scene.add(cove);
-    };
-    addWallCove(-10.5, 9.0, '#38BDF8');
-    addWallCove(0, 9.2, '#F43F5E');
-    addWallCove(10.5, 9.0, '#06B6D4');
-
-    // === DARK-TINTED FROSTED GLASS PARTITIONS WITH BRUSHED GUNMETAL FRAMES ===
-    const frostedGlassMat = kit.trackMat(
+    // Warm 3200K Linear Ceiling/Wall Cove Diffuser Material
+    const warmCoveMat = kit.trackMat(
       new THREE.MeshStandardMaterial({
-        color: '#1e3a5f',
-        emissive: '#0c2740',
-        emissiveIntensity: 0.18,
-        transparent: true,
-        opacity: 0.24,
-        roughness: 0.22,
-        metalness: 0.42,
-        depthWrite: false,
-        side: THREE.DoubleSide,
+        color: '#ffe4c4',
+        emissive: '#ffd29d',
+        emissiveIntensity: 0.92,
+        roughness: 0.3,
+        metalness: 0.05,
       }),
     );
 
-    const addFrostedGlassPartition = (
+    const addWarmWallCove = (cx: number, width: number) => {
+      const cove = new THREE.Mesh(
+        kit.trackGeo(new THREE.BoxGeometry(width, 0.032, 0.04)),
+        warmCoveMat,
+      );
+      cove.position.set(cx, 2.38, -OFFICE_FLOOR_3D.depth / 2 + 0.52);
+      scene.add(cove);
+    };
+    addWarmWallCove(-12.8, 11.4);
+    addWarmWallCove(0, 8.8);
+    addWarmWallCove(13.0, 12.0);
+
+    // === LOW-PROFILE SMOKED ARCHITECTURAL GLASS PARTITIONS (Zero Neon Base Strips) ===
+    const addSmokedGlassPartition = (
       x: number,
       z: number,
       length: number,
       rotY: number,
-      accentHex: string,
-      height = 1.95,
+      isExecutiveBrass = false,
+      height = 1.85,
     ) => {
       const part = new THREE.Group();
       part.position.set(x, 0, z);
       part.rotation.y = rotY;
 
       const pane = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(length, height, 0.042)),
-        frostedGlassMat,
+        kit.trackGeo(new THREE.BoxGeometry(length, height, 0.036)),
+        kit.darkGlassMat,
       );
-      pane.position.y = height / 2 + 0.08;
+      pane.position.y = height / 2 + 0.06;
 
       const bottomRail = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(length + 0.08, 0.1, 0.11)),
+        kit.trackGeo(new THREE.BoxGeometry(length + 0.06, 0.075, 0.095)),
         kit.gunmetalMat,
       );
-      bottomRail.position.y = 0.05;
+      bottomRail.position.y = 0.038;
 
       const topRail = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(length + 0.08, 0.065, 0.095)),
+        kit.trackGeo(new THREE.BoxGeometry(length + 0.06, 0.048, 0.08)),
         kit.gunmetalMat,
       );
-      topRail.position.y = height + 0.09;
+      topRail.position.y = height + 0.075;
 
-      const ledBaseStrip = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(length - 0.12, 0.025, 0.12)),
-        kit.trackMat(
-          new THREE.MeshStandardMaterial({
-            color: accentHex,
-            emissive: accentHex,
-            emissiveIntensity: 1.25,
-            roughness: 0.22,
-            metalness: 0.2,
-          }),
-        ),
+      // Subtle 1px edge highlight trim (brushed brass for Executive, anodized silver-slate elsewhere)
+      const edgeHighlightMat = isExecutiveBrass ? kit.brassAccentMat : kit.brushedAlumMat;
+      const topEdgeHighlight = new THREE.Mesh(
+        kit.trackGeo(new THREE.BoxGeometry(length - 0.06, 0.012, 0.086)),
+        edgeHighlightMat,
       );
-      ledBaseStrip.position.y = 0.022;
+      topEdgeHighlight.position.y = height + 0.102;
 
-      const postGeo = kit.trackGeo(new THREE.BoxGeometry(0.085, height + 0.12, 0.11));
+      const postGeo = kit.trackGeo(new THREE.BoxGeometry(0.068, height + 0.1, 0.095));
       const postL = new THREE.Mesh(postGeo, kit.gunmetalMat);
-      postL.position.set(-length / 2, height / 2 + 0.06, 0);
+      postL.position.set(-length / 2, height / 2 + 0.05, 0);
       const postR = new THREE.Mesh(postGeo, kit.gunmetalMat);
-      postR.position.set(length / 2, height / 2 + 0.06, 0);
+      postR.position.set(length / 2, height / 2 + 0.05, 0);
       const postMid = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(0.05, height + 0.06, 0.08)),
+        kit.trackGeo(new THREE.BoxGeometry(0.042, height + 0.04, 0.068)),
         kit.gunmetalMat,
       );
-      postMid.position.set(0, height / 2 + 0.06, 0);
+      postMid.position.set(0, height / 2 + 0.05, 0);
 
-      part.add(pane, bottomRail, topRail, ledBaseStrip, postL, postR, postMid);
+      part.add(pane, bottomRail, topRail, topEdgeHighlight, postL, postR, postMid);
       scene.add(part);
     };
 
-    // North Wing dividers: Executive | SOC | Engineering
-    addFrostedGlassPartition(-5.3, -7.8, 5.4, Math.PI / 2, '#38BDF8', 2.0);
-    addFrostedGlassPartition(5.3, -7.8, 5.4, Math.PI / 2, '#06B6D4', 2.0);
-    // Wing dividers separating Sales (West) & R&D (East) from North Wing
-    addFrostedGlassPartition(-10.8, -4.65, 7.2, 0, '#10B981', 1.55);
-    addFrostedGlassPartition(10.8, -4.65, 7.2, 0, '#F59E0B', 1.55);
-    // Low architectural frosted glass framing South Ops Wing
-    addFrostedGlassPartition(-11.45, 8.4, 4.6, Math.PI / 2, '#A855F7', 1.35);
-    addFrostedGlassPartition(11.45, 8.4, 4.6, Math.PI / 2, '#A855F7', 1.35);
+    // Smoked glass wing dividers along the dark honed-slate walkways (`#0A0D12`)
+    addSmokedGlassPartition(-5.45, -7.1, 4.2, Math.PI / 2, true, 1.75);
+    addSmokedGlassPartition(5.45, -7.1, 4.2, Math.PI / 2, true, 1.75);
+    addSmokedGlassPartition(-12.6, -0.35, 9.6, 0, false, 1.3);
+    addSmokedGlassPartition(12.8, -0.95, 9.6, 0, false, 1.3);
+    addSmokedGlassPartition(-5.7, 8.3, 4.4, Math.PI / 2, false, 1.35);
+    addSmokedGlassPartition(5.7, 8.3, 4.4, Math.PI / 2, false, 1.35);
 
-    // === 6 COLOR-CODED ZONE PADS, GLOWING LED FLOOR BORDERS & GLASSMORPHIC PILLS ===
+    // Dark honed-slate (`#0A0D12`) architectural cross-walkways connecting all 6 zones to Center Pod
+    const walkwayMat = kit.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#0A0D12',
+        roughness: 0.42,
+        metalness: 0.15,
+      }),
+    );
+    const walkwayH = new THREE.Mesh(
+      kit.trackGeo(new THREE.BoxGeometry(36.0, 0.024, 2.5)),
+      walkwayMat,
+    );
+    walkwayH.position.set(0, 0.012, 0.4);
+    walkwayH.receiveShadow = !isSoftwareGl;
+    const walkwayV = new THREE.Mesh(
+      kit.trackGeo(new THREE.BoxGeometry(2.5, 0.024, 20.5)),
+      walkwayMat,
+    );
+    walkwayV.position.set(0, 0.012, 0.4);
+    walkwayV.receiveShadow = !isSoftwareGl;
+    scene.add(walkwayH, walkwayV);
+
+    // === 6 COLOR-CODED ARCHITECTURAL FLOOR ISLANDS, WARM 3200K CEILING COVES & PLATES ===
     const zoneCountById = new Map(OFFICE_ZONES.map((z) => [z.id, z.agentIds.length]));
     const zoneSigns: THREE.Sprite[] = [];
 
     const zonePillLabels: Record<OfficeZoneId, string> = {
-      executive: 'EXECUTIVE SUITE',
-      cybersecurity: 'CYBERSECURITY SOC',
-      engineering: 'ENGINEERING & QA LAB',
-      sales_growth: 'SALES & GROWTH',
-      ops_admin: 'OPS · HR · FINANCE · LEGAL',
-      rnd_data: 'R&D · PRODUCT · DATA',
+      executive: '01 · EXECUTIVE & VED POD',
+      sales_growth: '02 · SALES & PROSPECTOR',
+      engineering: '03 · WEB STUDIO & LAB',
+      ops_admin: '04 · ENGINEERING & OPS',
+      rnd_data: '05 · ACADEMY & LIBRARY',
+      cybersecurity: '06 · SOC & FINANCE VAULT',
     };
+
+    const islandWallMat = kit.trackMat(
+      new THREE.MeshStandardMaterial({
+        color: '#202630',
+        roughness: 0.64,
+        metalness: 0.18,
+      }),
+    );
 
     for (const zDef of OFFICE_ZONES_3D) {
       const zoneGroup = new THREE.Group();
 
-      // Subtle translucent dark matte zone tint so beveled obsidian-slate floor tiles stay visible without white-out glare
+      // Stepped architectural dark plinth under each floor island
+      const islandPlinth = new THREE.Mesh(
+        kit.trackGeo(new THREE.BoxGeometry(zDef.width + 0.16, 0.06, zDef.depth + 0.16)),
+        kit.basaltStoneMat,
+      );
+      islandPlinth.position.set(zDef.cx, 0.03, zDef.cz);
+      islandPlinth.receiveShadow = !isSoftwareGl;
+      zoneGroup.add(islandPlinth);
+
+      // Matte Department-Tinted Architectural Floor Surface (matches 6-zone blueprint colors)
       const pad = new THREE.Mesh(
         kit.trackGeo(new THREE.PlaneGeometry(zDef.width - 0.14, zDef.depth - 0.14)),
         kit.trackMat(
           new THREE.MeshStandardMaterial({
-            color: '#070d19',
-            emissive: zDef.accentHex,
-            emissiveIntensity: 0.05,
-            transparent: true,
-            opacity: 0.32,
-            roughness: 0.88,
-            metalness: 0.04,
-            envMapIntensity: 0.12,
-            depthWrite: false,
+            color: zDef.floorTintHex,
+            roughness: 0.78,
+            metalness: 0.06,
+            envMapIntensity: 0.22,
           }),
         ),
       );
       pad.rotation.x = -Math.PI / 2;
-      pad.position.set(zDef.cx, 0.012, zDef.cz);
+      pad.position.set(zDef.cx, 0.064, zDef.cz);
+      pad.receiveShadow = !isSoftwareGl;
       zoneGroup.add(pad);
 
-      // Glowing 4-sided LED floor borders
-      const borderMat = kit.zoneAccentMats.get(zDef.id) ?? kit.gunmetalMat;
-      const hBarGeo = kit.trackGeo(new THREE.BoxGeometry(zDef.width, 0.044, 0.08));
-      const vBarGeo = kit.trackGeo(new THREE.BoxGeometry(0.08, 0.044, zDef.depth));
+      // Department Color-Coded Hairline Architectural Perimeter Inlay
+      const inlayMat = kit.trackMat(
+        new THREE.MeshStandardMaterial({
+          color: zDef.accentHex,
+          emissive: zDef.accentHex,
+          emissiveIntensity: zDef.id === 'executive' ? 0.42 : 0.24,
+          roughness: 0.32,
+          metalness: 0.68,
+        }),
+      );
+      const hBarGeo = kit.trackGeo(new THREE.BoxGeometry(zDef.width, 0.016, 0.045));
+      const vBarGeo = kit.trackGeo(new THREE.BoxGeometry(0.045, 0.016, zDef.depth));
 
-      const topBar = new THREE.Mesh(hBarGeo, borderMat);
-      topBar.position.set(zDef.cx, 0.028, zDef.cz - zDef.depth / 2 + 0.04);
-      const botBar = new THREE.Mesh(hBarGeo, borderMat);
-      botBar.position.set(zDef.cx, 0.028, zDef.cz + zDef.depth / 2 - 0.04);
-      const leftBar = new THREE.Mesh(vBarGeo, borderMat);
-      leftBar.position.set(zDef.cx - zDef.width / 2 + 0.04, 0.028, zDef.cz);
-      const rightBar = new THREE.Mesh(vBarGeo, borderMat);
-      rightBar.position.set(zDef.cx + zDef.width / 2 - 0.04, 0.028, zDef.cz);
+      const topBar = new THREE.Mesh(hBarGeo, inlayMat);
+      topBar.position.set(zDef.cx, 0.068, zDef.cz - zDef.depth / 2 + 0.025);
+      const botBar = new THREE.Mesh(hBarGeo, inlayMat);
+      botBar.position.set(zDef.cx, 0.068, zDef.cz + zDef.depth / 2 - 0.025);
+      const leftBar = new THREE.Mesh(vBarGeo, inlayMat);
+      leftBar.position.set(zDef.cx - zDef.width / 2 + 0.025, 0.068, zDef.cz);
+      const rightBar = new THREE.Mesh(vBarGeo, inlayMat);
+      rightBar.position.set(zDef.cx + zDef.width / 2 - 0.025, 0.068, zDef.cz);
       zoneGroup.add(topBar, botBar, leftBar, rightBar);
 
-      // Clean non-overlapping glassmorphic Department Pill positioned cleanly above back edge
+      // Low Cutaway Outer Architectural Walls framing outer perimeter edges (blueprint look)
+      const wallH = 1.45;
+      if (zDef.cx < -4) {
+        const outerWallW = new THREE.Mesh(
+          kit.trackGeo(new THREE.BoxGeometry(0.18, wallH, zDef.depth)),
+          islandWallMat,
+        );
+        outerWallW.position.set(zDef.cx - zDef.width / 2, wallH / 2 + 0.06, zDef.cz);
+        zoneGroup.add(outerWallW);
+      } else if (zDef.cx > 4) {
+        const outerWallE = new THREE.Mesh(
+          kit.trackGeo(new THREE.BoxGeometry(0.18, wallH, zDef.depth)),
+          islandWallMat,
+        );
+        outerWallE.position.set(zDef.cx + zDef.width / 2, wallH / 2 + 0.06, zDef.cz);
+        zoneGroup.add(outerWallE);
+      }
+
+      // Suspended Warm 3200K Architectural Linear Ceiling Fixture above each zone
+      const lightFixtureLen = Math.min(zDef.width * 0.56, 6.2);
+      const fixtureHousing = new THREE.Mesh(
+        kit.trackGeo(new THREE.BoxGeometry(lightFixtureLen, 0.045, 0.12)),
+        kit.gunmetalMat,
+      );
+      fixtureHousing.position.set(zDef.cx, 4.25, zDef.cz);
+      const fixtureDiffuser = new THREE.Mesh(
+        kit.trackGeo(new THREE.BoxGeometry(lightFixtureLen - 0.08, 0.018, 0.08)),
+        warmCoveMat,
+      );
+      fixtureDiffuser.position.set(zDef.cx, 4.222, zDef.cz);
+      zoneGroup.add(fixtureHousing, fixtureDiffuser);
+
+      // Clean Obsidian Architectural Zone Nameplate
       const signTex = kit.trackTex(
         createZonePillTexture(
           zonePillLabels[zDef.id] ?? zDef.name,
@@ -670,41 +768,56 @@ export function VirtualOffice3D({
         new THREE.SpriteMaterial({
           map: signTex,
           transparent: true,
+          opacity: 0.92,
           depthWrite: false,
         }),
       );
       const signSprite = new THREE.Sprite(signMat);
-      const signY = zDef.id === 'ops_admin' ? 2.65 : 3.05;
+      const signY = zDef.id === 'cybersecurity' ? 2.65 : 3.05;
       const signZ =
-        zDef.id === 'ops_admin'
+        zDef.cz > 2
           ? zDef.cz + zDef.depth / 2 - 0.18
-          : zDef.cz - zDef.depth / 2 + 0.25;
+          : zDef.cz - zDef.depth / 2 + 0.24;
       signSprite.position.set(zDef.cx, signY, signZ);
-      signSprite.scale.set(4.75, 0.72, 1);
+      signSprite.scale.set(4.8, 0.62, 1);
       zoneGroup.add(signSprite);
       zoneSigns.push(signSprite);
 
       scene.add(zoneGroup);
     }
 
-    // === CENTRAL HOLOGRAPHIC WAR-ROOM TABLE ===
+    // === ZONE 01 CENTER: CIRCULAR SMOKED-GLASS EXECUTIVE POD + SUSPENDED BRASS HALO ===
     const warRoom = createHolographicWarRoom(kit);
     scene.add(warRoom.group);
 
-    // === CYBERSECURITY SOC SERVER CABINETS ===
+    // === ZONE 04: ENGINEERING & OPS SERVER CABINETS ===
     const socRacks = createSocServerRacks(kit);
     scene.add(socRacks.group);
 
-    // === MINIMALIST CONCRETE PLANTERS FRAMING WAR ROOM & CORNERS ===
+    // === ZONE 05: TRAINING ACADEMY & BRAIN LIBRARY BOOKSHELVES ===
+    const shelfA = createAcademyBookshelf(kit);
+    shelfA.position.set(18.2, 0.06, 3.6);
+    shelfA.rotation.y = -Math.PI / 2;
+    const shelfB = createAcademyBookshelf(kit);
+    shelfB.position.set(18.2, 0.06, 6.8);
+    shelfB.rotation.y = -Math.PI / 2;
+    scene.add(shelfA, shelfB);
+
+    // === ZONE 06: SECURITY SOC & FINANCE VAULT DOOR ===
+    const vaultDoor = createFinanceVaultDoor(kit);
+    vaultDoor.position.set(0, 0.06, 10.45);
+    scene.add(vaultDoor);
+
+    // === ARCHITECTURAL PLANTERS FRAMING CENTRAL GLASS POD WALKWAYS & OUTER CORNERS ===
     const planterCoords: [number, number, number][] = [
-      [-4.65, -3.55, 0.92],
-      [4.65, -3.55, 0.92],
-      [-4.65, 4.35, 0.92],
-      [4.65, 4.35, 0.92],
-      [-15.7, -10.3, 1.1],
-      [15.7, -10.3, 1.1],
-      [-15.6, 10.2, 1.05],
-      [15.6, 10.2, 1.05],
+      [-5.1, -3.6, 0.92],
+      [5.1, -3.6, 0.92],
+      [-5.1, 4.4, 0.92],
+      [5.1, 4.4, 0.92],
+      [-19.2, -10.4, 1.08],
+      [19.4, -10.4, 1.08],
+      [-18.8, 10.1, 1.04],
+      [18.8, 10.1, 1.04],
     ];
     planterCoords.forEach(([px, pz, sc]) => {
       const planter = createConcretePlanter(kit, sc);
@@ -712,11 +825,15 @@ export function VirtualOffice3D({
       scene.add(planter);
     });
 
-    // Shared actor floor shadows, status halos, pulse rings & raycast proxies
+    // Shared actor floor shadows, status halos, pulse rings, ASI09 overhead ring, desk lamp bulbs & raycast proxies
     const haloGeo = kit.trackGeo(new THREE.RingGeometry(0.42, 0.54, 28));
     const pulseRingGeo = kit.trackGeo(new THREE.RingGeometry(0.56, 0.66, 28));
-    const contactGeo = kit.trackGeo(new THREE.CircleGeometry(0.5, 22));
-    const hitProxyGeo = kit.trackGeo(new THREE.CylinderGeometry(0.62, 0.62, 2.35, 10));
+    const approvalOverheadGeo = kit.trackGeo(new THREE.TorusGeometry(0.32, 0.028, 10, 32));
+    const lampBulbGeo = kit.trackGeo(new THREE.SphereGeometry(0.068, 12, 10));
+    const lampConeHaloGeo = kit.trackGeo(new THREE.CircleGeometry(0.24, 18));
+    const contactGeo = kit.trackGeo(new THREE.CircleGeometry(0.54, 22));
+    const deskShadowGeo = kit.trackGeo(new THREE.CircleGeometry(1.05, 22));
+    const hitProxyGeo = kit.trackGeo(new THREE.CylinderGeometry(0.68, 0.68, 2.35, 10));
 
     const contactMat = kit.trackMat(
       new THREE.MeshBasicMaterial({
@@ -728,13 +845,16 @@ export function VirtualOffice3D({
     );
     const hitProxyMat = kit.trackMat(new THREE.MeshBasicMaterial({ visible: false }));
 
-    // === BUILD ALL 41 CURVED WORKSTATIONS + 41 SCULPTED DROID SPECIALISTS ===
+    // === BUILD ALL 42 WORKSTATIONS + 42 STYLIZED AGENTS (Procedural Instant Boot -> GLB Hot-Swap) ===
     const deskLayout = buildDesk3DLayout();
     const actors = new Map<string, AgentActor3D>();
     const hitTargets: THREE.Object3D[] = [];
+    let loadedGlbPack: LoadedGlbAssetPack | null = null;
+    const glbAbortController = new AbortController();
 
     presencesRef.current.forEach((p, actorIndex) => {
       const zone = getZoneForAgentId(p.agent.id);
+      const zone3d = ZONE_3D_BY_ID[zone.id];
       const pose = deskLayout[p.agent.id] ?? {
         agentId: p.agent.id,
         zoneId: zone.id,
@@ -743,13 +863,13 @@ export function VirtualOffice3D({
         facingYaw: 0,
       };
 
-      // Live Procedural Emissive Monitor Screen Material (per workstation so real status modulates brightness)
+      // Live Procedural Emissive Monitor Screen Material (used by procedural fallback)
       const deptScreenTex = kit.deptScreenTextures.get(zone.id) ?? null;
       const screenMat = kit.trackMat(
         new THREE.MeshStandardMaterial({
           color: 0xffffff,
           map: deptScreenTex,
-          emissive: zone.accentHex,
+          emissive: zone3d?.accentHex ?? zone.accentHex,
           emissiveMap: deptScreenTex,
           emissiveIntensity: 0.95,
           roughness: 0.16,
@@ -757,28 +877,78 @@ export function VirtualOffice3D({
         }),
       );
 
-      // Curved Workstation + Ergonomic Mesh Swivel Chair
-      const workstation = createCurvedWorkstation(kit, zone, screenMat);
-      workstation.group.position.set(pose.x, 0, pose.z);
-      workstation.group.rotation.y = pose.facingYaw;
-      scene.add(workstation.group);
+      // Desk root container positioned on the island floor (`y = 0.065`)
+      const deskRoot = new THREE.Group();
+      deskRoot.position.set(pose.x, 0.065, pose.z);
+      deskRoot.rotation.y = pose.facingYaw;
 
-      // Sculpted Humanoid-Droid Specialist (grounded bottom-center at y = 0)
+      // Grounding contact shadow beneath desk pod
+      const deskShadow = new THREE.Mesh(deskShadowGeo, contactMat);
+      deskShadow.rotation.x = -Math.PI / 2;
+      deskShadow.position.y = 0.008;
+      deskRoot.add(deskShadow);
+
+      // Procedural Workstation (renders immediately; seamlessly swapped when desk-pod.glb finishes loading)
+      const workstation = createCurvedWorkstation(kit, zone, screenMat);
+      deskRoot.add(workstation.group);
+
+      // Live Emissive Status Lamp Glow Point at Desk Lamp Corner (emerald active / amber ASI09 / dim slate standby)
+      const lampGlowMat = kit.trackMat(
+        new THREE.MeshStandardMaterial({
+          color: '#334155',
+          emissive: '#334155',
+          emissiveIntensity: 0.35,
+          roughness: 0.2,
+          metalness: 0.05,
+        }),
+      );
+      const lampBulb = new THREE.Mesh(lampBulbGeo, lampGlowMat);
+      lampBulb.position.set(-0.54, 1.06, 0.24);
+      deskRoot.add(lampBulb);
+
+      const lampHaloMat = kit.trackMat(
+        new THREE.MeshBasicMaterial({
+          color: '#334155',
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+        }),
+      );
+      const lampGlowSpot = new THREE.Mesh(lampConeHaloGeo, lampHaloMat);
+      lampGlowSpot.rotation.x = -Math.PI / 2;
+      lampGlowSpot.position.set(-0.54, 0.74, 0.24);
+      deskRoot.add(lampGlowSpot);
+
+      scene.add(deskRoot);
+
+      // Agent Root Container (grounded at island floor `y = 0.065`)
       const charRoot = new THREE.Group();
-      const seatOffsetX = -Math.sin(pose.facingYaw) * 0.28;
-      const seatOffsetZ = -Math.cos(pose.facingYaw) * 0.28;
+      const seatOffsetX = -Math.sin(pose.facingYaw) * 0.34;
+      const seatOffsetZ = -Math.cos(pose.facingYaw) * 0.34;
       const homeX = pose.x + seatOffsetX;
       const homeZ = pose.z + seatOffsetZ;
-      charRoot.position.set(homeX, 0, homeZ);
-      charRoot.rotation.y = pose.facingYaw;
 
+      // Stand-beside-desk coordinates for WAITING_APPROVAL (ASI09)
+      const sideDirX = Math.cos(pose.facingYaw);
+      const sideDirZ = -Math.sin(pose.facingYaw);
+      const standX = pose.x + sideDirX * 0.92;
+      const standZ = pose.z + sideDirZ * 0.92;
+
+      charRoot.position.set(homeX, 0.065, homeZ);
+      charRoot.quaternion.setFromAxisAngle(_upAxis, pose.facingYaw);
+
+      // Inner Mascot Animation Rig (drives typing bounce, head-tilt sway, walk hop, conversational bob)
+      const mascotRig = new THREE.Group();
+      charRoot.add(mascotRig);
+
+      // Procedural Droid Fallback (hidden once agent-male.glb or agent-female.glb attaches)
       const droid = createSculptedDroidAvatar(kit, zone);
-      charRoot.add(droid.bodyGroup);
+      mascotRig.add(droid.bodyGroup);
 
       // Grounding Contact Shadow
       const shadowDisc = new THREE.Mesh(contactGeo, contactMat);
       shadowDisc.rotation.x = -Math.PI / 2;
-      shadowDisc.position.y = 0.044;
+      shadowDisc.position.y = 0.015;
       charRoot.add(shadowDisc);
 
       // Base Status Halo Ring
@@ -794,7 +964,7 @@ export function VirtualOffice3D({
       );
       const haloMesh = new THREE.Mesh(haloGeo, haloMat);
       haloMesh.rotation.x = -Math.PI / 2;
-      haloMesh.position.y = 0.058;
+      haloMesh.position.y = 0.025;
       charRoot.add(haloMesh);
 
       // Active Pulse Ring (TRUTHFULLY visible ONLY when status is WORKING or AWAITING_APPROVAL)
@@ -809,11 +979,29 @@ export function VirtualOffice3D({
       );
       const pulseRingMesh = new THREE.Mesh(pulseRingGeo, pulseMat);
       pulseRingMesh.rotation.x = -Math.PI / 2;
-      pulseRingMesh.position.y = 0.062;
+      pulseRingMesh.position.y = 0.03;
       pulseRingMesh.visible = false;
       charRoot.add(pulseRingMesh);
 
-      // Distance-Aware Label Sprite
+      // Overhead Warm-Amber Pulsing Halo Ring for WAITING_APPROVAL (ASI09)
+      const approvalHaloMat = kit.trackMat(
+        new THREE.MeshStandardMaterial({
+          color: '#F59E0B',
+          emissive: '#F59E0B',
+          emissiveIntensity: 1.35,
+          transparent: true,
+          opacity: 0.92,
+          roughness: 0.2,
+          metalness: 0.2,
+        }),
+      );
+      const approvalHaloMesh = new THREE.Mesh(approvalOverheadGeo, approvalHaloMat);
+      approvalHaloMesh.rotation.x = Math.PI / 2;
+      approvalHaloMesh.position.y = 1.48;
+      approvalHaloMesh.visible = false;
+      charRoot.add(approvalHaloMesh);
+
+      // Distance-Aware Label Sprite (hidden on idle; shown on hover/tap/active/approval/selected)
       const initExpanded =
         p.visualState === 'WORKING' || p.visualState === 'AWAITING_APPROVAL';
       const badgeTex = kit.trackTex(
@@ -838,7 +1026,7 @@ export function VirtualOffice3D({
       );
       const badgeSprite = new THREE.Sprite(badgeMat);
       const staggerY = (actorIndex % 3) * 0.05;
-      badgeSprite.position.set(0, initExpanded ? 2.15 : 1.76 + staggerY, 0);
+      badgeSprite.position.set(0, initExpanded ? 2.02 : 1.65 + staggerY, 0);
       badgeSprite.scale.set(
         initExpanded ? 2.18 : 1.12,
         initExpanded ? 0.8 : 0.28,
@@ -848,7 +1036,7 @@ export function VirtualOffice3D({
 
       // Dedicated Invisible Raycast Hit Proxy
       const hitProxy = new THREE.Mesh(hitProxyGeo, hitProxyMat);
-      hitProxy.position.set(0, 1.05, 0);
+      hitProxy.position.set(0, 1.0, 0);
       hitProxy.userData.agentId = p.agent.id;
       hitProxy.userData.agentName = p.agent.name;
       charRoot.add(hitProxy);
@@ -858,9 +1046,13 @@ export function VirtualOffice3D({
 
       actors.set(p.agent.id, {
         agentId: p.agent.id,
+        agentName: p.agent.name,
         actorIndex,
         zoneId: zone.id,
         root: charRoot,
+        mascotRig,
+        proceduralBodyGroup: droid.bodyGroup,
+        hasGlbMascot: false,
         bodyGroup: droid.bodyGroup,
         headGroup: droid.headGroup,
         leftLeg: droid.leftLeg,
@@ -872,10 +1064,17 @@ export function VirtualOffice3D({
         visorMesh: droid.visorMesh,
         haloMesh,
         pulseRingMesh,
+        approvalHaloMesh,
         badgeSprite,
         monitorScreens: workstation.screens,
+        deskRoot,
+        proceduralDeskGroup: workstation.group,
+        lampGlowMat,
+        lampHaloMat,
         hitProxy,
         deskPos: { x: homeX, z: homeZ, yaw: pose.facingYaw },
+        standPos: { x: standX, z: standZ, yaw: pose.facingYaw },
+        waypoints: [],
         currentX: homeX,
         currentZ: homeZ,
         currentYaw: pose.facingYaw,
@@ -891,7 +1090,47 @@ export function VirtualOffice3D({
       });
     });
 
-    // === SYNC REACT STATE -> 3D ACTORS (Truthful Status Semantics) ===
+    // === ASYNC LOAD CUSTOM STYLIZED GLB MODELS ONCE & CLONE WITH SHARED BUFFERGEOMETRY ===
+    void loadCorpOsGlbAssets(glbAbortController.signal).then((pack) => {
+      if (disposed) {
+        pack.dispose();
+        return;
+      }
+      loadedGlbPack = pack;
+
+      for (const actor of actors.values()) {
+        // Mount shared-geometry walnut desk-pod.glb if loaded
+        if (pack.deskPod) {
+          const deskMesh = new THREE.Mesh(pack.deskPod.geometry, pack.deskMaterial);
+          deskMesh.receiveShadow = !isSoftwareGl;
+          deskMesh.castShadow = false; // Contact shadow grounding keeps 60fps on mobile
+          deskMesh.frustumCulled = true;
+          actor.proceduralDeskGroup.visible = false;
+          actor.deskRoot.add(deskMesh);
+        }
+
+        // Route automatically to agent-female.glb or agent-male.glb via getAgentGenderModel()
+        const gender = getAgentGenderModel(actor.agentName);
+        const mascotAsset = gender === 'female' ? pack.agentFemale : pack.agentMale;
+        const deptMat =
+          pack.departmentMascotMaterials.get(actor.zoneId) ??
+          pack.departmentMascotMaterials.get('executive');
+
+        if (mascotAsset && deptMat) {
+          const mascotMesh = new THREE.Mesh(mascotAsset.geometry, deptMat);
+          mascotMesh.receiveShadow = !isSoftwareGl;
+          mascotMesh.castShadow = false;
+          mascotMesh.frustumCulled = true;
+          actor.proceduralBodyGroup.visible = false;
+          actor.mascotRig.add(mascotMesh);
+          actor.hasGlbMascot = true;
+        }
+      }
+    });
+
+    let nightStandbyActive = isIstNightStandby();
+
+    // === SYNC REACT STATE -> 3D ACTORS (Truthful Status Semantics, Waypoints & Lamp Glow) ===
     const syncActors = () => {
       const visible = visibleIdsRef.current;
       const selected = selectedIdRef.current;
@@ -909,69 +1148,144 @@ export function VirtualOffice3D({
         actor.visualState = p.visualState;
 
         const scrumSeat = scrum.active ? scrum.seats[p.agent.id] : undefined;
+        const wasInScrum = actor.inScrum;
         actor.inScrum = Boolean(scrumSeat);
 
+        let nextTargetX = actor.deskPos.x;
+        let nextTargetZ = actor.deskPos.z;
+        let nextTargetYaw = actor.deskPos.yaw;
+
         if (scrumSeat) {
-          actor.targetX = scrumSeat.x;
-          actor.targetZ = scrumSeat.z;
-          actor.targetYaw = scrumSeat.facingYaw;
-        } else {
-          actor.targetX = actor.deskPos.x;
-          actor.targetZ = actor.deskPos.z;
-          actor.targetYaw = actor.deskPos.yaw;
+          nextTargetX = scrumSeat.x;
+          nextTargetZ = scrumSeat.z;
+          nextTargetYaw = scrumSeat.facingYaw;
+        } else if (p.visualState === 'AWAITING_APPROVAL') {
+          // ASI09: Stand beside desk with pulsing overhead warm-amber halo ring
+          nextTargetX = actor.standPos.x;
+          nextTargetZ = actor.standPos.z;
+          nextTargetYaw = actor.standPos.yaw;
+        }
+
+        const destChanged =
+          Math.abs(nextTargetX - actor.targetX) > 0.05 ||
+          Math.abs(nextTargetZ - actor.targetZ) > 0.05;
+
+        if (destChanged || wasInScrum !== actor.inScrum) {
+          actor.targetX = nextTargetX;
+          actor.targetZ = nextTargetZ;
+          actor.targetYaw = nextTargetYaw;
+          if (actor.inScrum !== wasInScrum) {
+            actor.waypoints = computeAisleWaypoints(
+              actor.zoneId,
+              { x: actor.currentX, z: actor.currentZ },
+              { x: nextTargetX, z: nextTargetZ },
+              actor.inScrum,
+            );
+          } else {
+            actor.waypoints = [{ x: nextTargetX, z: nextTargetZ }];
+          }
         }
 
         const isSelected = selected === p.agent.id;
         const isHovered = hovered === p.agent.id;
         const isDelegated = delegated === p.agent.id;
         const isVedPod = p.agent.id === 'ops-chief-of-staff';
-        const isActiveWork =
-          p.visualState === 'WORKING' || p.visualState === 'AWAITING_APPROVAL' || isDelegated;
+        const isAwaiting = p.visualState === 'AWAITING_APPROVAL';
+        const isActiveWork = p.visualState === 'WORKING' || isAwaiting || isDelegated;
 
         const statusHex = isDelegated
-          ? '#F59E0B'
+          ? '#D4A853'
           : isSelected
             ? '#38BDF8'
-            : isVedPod && p.visualState === 'IDLE'
-              ? '#FBBF24'
-              : statusHexForState(p.visualState);
+            : isAwaiting
+              ? '#F59E0B'
+              : isVedPod && p.visualState === 'IDLE'
+                ? '#D4A853'
+                : statusHexForState(p.visualState);
         const haloMat = actor.haloMesh.material as THREE.MeshBasicMaterial;
         haloMat.color.set(statusHex);
-        haloMat.opacity = isDelegated || isSelected || isHovered || isActiveWork ? 0.95 : isVedPod ? 0.65 : 0.4;
+        haloMat.opacity =
+          isDelegated || isSelected || isHovered || isActiveWork
+            ? 0.92
+            : isVedPod
+              ? 0.62
+              : nightStandbyActive
+                ? 0.16
+                : 0.3;
 
         // Truthful Status != Animation: Active pulse ring ONLY on real active/awaiting/delegated agents
         actor.pulseRingMesh.visible = isActiveWork || isSelected || isDelegated;
         const pulseMat = actor.pulseRingMesh.material as THREE.MeshBasicMaterial;
         pulseMat.color.set(statusHex);
 
-        // Emissive Monitor Intensity reflects real agent status
-        const screenMat = actor.monitorScreens[0].material as THREE.MeshStandardMaterial;
-        const zone = getZoneForAgentId(p.agent.id);
+        // Overhead warm-amber pulsing halo ring exclusively for WAITING_APPROVAL (ASI09)
+        actor.approvalHaloMesh.visible = isAwaiting;
+
+        // Live Desk Lamp Corner Emissive Glow (emerald working / amber ASI09 / brass Ved / dim slate standby)
         if (isDelegated) {
-          screenMat.emissive.set('#F59E0B');
-          screenMat.emissiveIntensity = 1.65;
+          actor.lampGlowMat.color.set('#D4A853');
+          actor.lampGlowMat.emissive.set('#D4A853');
+          actor.lampGlowMat.emissiveIntensity = 1.65;
+          actor.lampHaloMat.color.set('#D4A853');
+          actor.lampHaloMat.opacity = 0.42;
         } else if (p.visualState === 'WORKING') {
-          screenMat.emissive.set('#22D3EE');
-          screenMat.emissiveIntensity = 1.45;
-        } else if (p.visualState === 'AWAITING_APPROVAL') {
-          screenMat.emissive.set('#F59E0B');
-          screenMat.emissiveIntensity = 1.4;
-        } else if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
-          screenMat.emissive.set('#0f172a');
-          screenMat.emissiveIntensity = 0.08;
+          actor.lampGlowMat.color.set('#10B981');
+          actor.lampGlowMat.emissive.set('#10B981');
+          actor.lampGlowMat.emissiveIntensity = 1.5;
+          actor.lampHaloMat.color.set('#10B981');
+          actor.lampHaloMat.opacity = 0.38;
+        } else if (isAwaiting) {
+          actor.lampGlowMat.color.set('#F59E0B');
+          actor.lampGlowMat.emissive.set('#F59E0B');
+          actor.lampGlowMat.emissiveIntensity = 1.65;
+          actor.lampHaloMat.color.set('#F59E0B');
+          actor.lampHaloMat.opacity = 0.44;
+        } else if (isVedPod) {
+          // Ved stays softly illuminated inside the Executive Command Pod even in Night Standby
+          actor.lampGlowMat.color.set('#D4A853');
+          actor.lampGlowMat.emissive.set('#D4A853');
+          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 1.25 : 0.95;
+          actor.lampHaloMat.color.set('#D4A853');
+          actor.lampHaloMat.opacity = nightStandbyActive ? 0.34 : 0.26;
         } else {
-          screenMat.emissive.set(isVedPod ? '#F59E0B' : zone.accentHex);
-          screenMat.emissiveIntensity = isVedPod ? 0.95 : 0.72;
+          // Standby (dimmer during 20:00–09:00 IST Night Standby)
+          actor.lampGlowMat.color.set('#334155');
+          actor.lampGlowMat.emissive.set('#334155');
+          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 0.08 : 0.32;
+          actor.lampHaloMat.color.set('#334155');
+          actor.lampHaloMat.opacity = nightStandbyActive ? 0.05 : 0.14;
         }
 
-        // Visor glow reflects real status (bright emissive when active/standby, dimmed when paused/quarantined)
+        // Subtle Live-Status Monitor Glow (procedural fallback)
+        const screenMat = actor.monitorScreens[0].material as THREE.MeshStandardMaterial;
+        if (isDelegated) {
+          screenMat.emissive.set('#D4A853');
+          screenMat.emissiveIntensity = 0.85;
+        } else if (p.visualState === 'WORKING') {
+          screenMat.emissive.set('#10B981');
+          screenMat.emissiveIntensity = 0.72;
+        } else if (isAwaiting) {
+          screenMat.emissive.set('#F59E0B');
+          screenMat.emissiveIntensity = 0.82;
+        } else if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
+          screenMat.emissive.set('#0b0e14');
+          screenMat.emissiveIntensity = 0.06;
+        } else {
+          screenMat.emissive.set(isVedPod ? '#D4A853' : '#94a3b8');
+          screenMat.emissiveIntensity = isVedPod ? 0.52 : nightStandbyActive ? 0.09 : 0.28;
+        }
+
+        // Visor glow reflects real status cleanly (procedural fallback)
         const visorMat = actor.visorMesh.material as THREE.MeshStandardMaterial;
         if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
-          visorMat.emissiveIntensity = 0.14;
+          visorMat.emissive.set('#334155');
+          visorMat.emissiveIntensity = 0.12;
         } else if (isActiveWork || isDelegated) {
-          visorMat.emissiveIntensity = 1.65;
+          visorMat.emissive.set(statusHex);
+          visorMat.emissiveIntensity = 0.92;
         } else {
-          visorMat.emissiveIntensity = 0.95;
+          visorMat.emissive.set(isVedPod ? '#D4A853' : '#94a3b8');
+          visorMat.emissiveIntensity = 0.34;
         }
 
         const shouldExpand = isActiveWork || isSelected || isHovered || isDelegated;
@@ -1002,7 +1316,7 @@ export function VirtualOffice3D({
           if (oldMap) oldMap.dispose();
 
           const staggerY = (actor.actorIndex % 3) * 0.05;
-          actor.badgeSprite.position.set(0, shouldExpand ? 2.18 : 1.76 + staggerY, 0);
+          actor.badgeSprite.position.set(0, shouldExpand ? 2.02 : 1.65 + staggerY, 0);
           actor.badgeSprite.scale.set(
             shouldExpand ? 2.18 : 1.12,
             shouldExpand ? 0.8 : 0.28,
@@ -1238,7 +1552,63 @@ export function VirtualOffice3D({
         controls.target.z = THREE.MathUtils.damp(controls.target.z, 0.3, 2.5, dt);
       }
 
-      // === CENTRAL HOLOGRAPHIC WAR-ROOM CORE ANIMATION ===
+      // === NIGHT STANDBY LIGHTING TRANSITION (20:00–09:00 IST) ===
+      if (Math.floor(elapsed) % 5 === 0 && elapsed > 0.2) {
+        const nextNight = isIstNightStandby();
+        if (nextNight !== nightStandbyActive) {
+          nightStandbyActive = nextNight;
+          syncActors();
+        }
+      }
+      const nightFactor = nightStandbyActive ? 1 : 0;
+      hemiLight.intensity = THREE.MathUtils.damp(
+        hemiLight.intensity,
+        nightFactor ? 0.34 : 0.82,
+        2.0,
+        dt,
+      );
+      keyLight.intensity = THREE.MathUtils.damp(
+        keyLight.intensity,
+        nightFactor ? 0.62 : 1.65,
+        2.0,
+        dt,
+      );
+      warmWestLight.intensity = THREE.MathUtils.damp(
+        warmWestLight.intensity,
+        nightFactor ? 0.38 : 1.3,
+        2.0,
+        dt,
+      );
+      warmEastLight.intensity = THREE.MathUtils.damp(
+        warmEastLight.intensity,
+        nightFactor ? 0.38 : 1.3,
+        2.0,
+        dt,
+      );
+      warmCoveMat.emissiveIntensity = THREE.MathUtils.damp(
+        warmCoveMat.emissiveIntensity,
+        nightFactor ? 0.28 : 0.92,
+        2.0,
+        dt,
+      );
+      // Central Executive & Ved Command Pod stays warmly lit during Night Standby
+      vedPodLight.intensity = THREE.MathUtils.damp(
+        vedPodLight.intensity,
+        nightFactor ? 2.25 : 1.5,
+        2.0,
+        dt,
+      );
+      warRoom.brassHaloMat.emissiveIntensity = THREE.MathUtils.damp(
+        warRoom.brassHaloMat.emissiveIntensity,
+        nightFactor ? 1.18 : 0.78,
+        2.0,
+        dt,
+      );
+      if (scene.background instanceof THREE.Color) {
+        scene.background.lerp(nightFactor ? _nightBgColor : _dayBgColor, Math.min(1, dt * 2.0));
+      }
+
+      // === CENTRAL CIRCULAR GLASS POD & HOLOGRAPHIC CORE ANIMATION ===
       const scrumOn = scrumStateRef.current.active;
       warRoom.globeMesh.rotation.y += dt * (scrumOn ? 0.55 : 0.28) * motionScale;
       warRoom.orbitRingA.rotation.z += dt * 0.65 * motionScale;
@@ -1252,9 +1622,9 @@ export function VirtualOffice3D({
       warRoom.holoCenterMat.emissiveIntensity = scrumOn
         ? 2.1 + Math.sin(elapsed * 3.2) * 0.35 * motionScale
         : 1.55 + Math.sin(elapsed * 1.8) * 0.18 * motionScale;
-      warRoom.holoPointLight.intensity = scrumOn ? 3.5 : 2.6;
+      warRoom.holoPointLight.intensity = scrumOn ? 3.5 : nightFactor ? 2.9 : 2.5;
 
-      // === SOC SERVER CABINET BLINKING LEDS ===
+      // === SOC / OPS SERVER CABINET BLINKING LEDS ===
       for (let i = 0; i < socRacks.blinkLeds.length; i += 1) {
         const led = socRacks.blinkLeds[i];
         const wave = Math.sin(elapsed * led.speed + led.phase);
@@ -1266,112 +1636,179 @@ export function VirtualOffice3D({
               : 0.2;
       }
 
-      // === 41 SCULPTED DROID SPECIALISTS (Truthful Status != Animation & Distance-Aware Labels) ===
+      // === 42 STYLIZED GLB AGENTS (Waypoint Walking, Quaternion Facing & Live SQLite Behaviors) ===
       let idx = 0;
       for (const actor of actors.values()) {
         idx += 1;
-        const dx = actor.targetX - actor.currentX;
-        const dz = actor.targetZ - actor.currentZ;
-        const distSq = dx * dx + dz * dz;
 
-        if (distSq > 0.0025) {
-          // Smooth walk to/from Central Holographic War Room
-          const moveRate = reducedMotion ? 60 : 2.8;
-          actor.currentX = THREE.MathUtils.damp(actor.currentX, actor.targetX, moveRate, dt);
-          actor.currentZ = THREE.MathUtils.damp(actor.currentZ, actor.targetZ, moveRate, dt);
+        // Resolve active waypoint (aisle exit -> pod entrance -> final target)
+        const activeWp = actor.waypoints.length > 0 ? actor.waypoints[0] : null;
+        const stepTargetX = activeWp ? activeWp.x : actor.targetX;
+        const stepTargetZ = activeWp ? activeWp.z : actor.targetZ;
+        const dx = stepTargetX - actor.currentX;
+        const dz = stepTargetZ - actor.currentZ;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist > 0.08) {
+          // Collision-free aisle walking with playful stride hop/sway & smooth quaternion facing
+          const walkSpeed = reducedMotion ? 40 : 3.4;
+          const stepLen = Math.min(dist, walkSpeed * dt);
+          actor.currentX += (dx / dist) * stepLen;
+          actor.currentZ += (dz / dist) * stepLen;
+
+          if (dist - stepLen <= 0.12 && actor.waypoints.length > 1) {
+            actor.waypoints.shift();
+          }
+
           const walkYaw = Math.atan2(dx, dz);
           actor.currentYaw +=
-            shortestAngleDelta(actor.currentYaw, walkYaw) * Math.min(1, dt * 8);
+            shortestAngleDelta(actor.currentYaw, walkYaw) * Math.min(1, dt * 10);
+          _targetQuat.setFromAxisAngle(_upAxis, actor.currentYaw);
+          actor.root.quaternion.slerp(_targetQuat, Math.min(1, dt * 10));
 
-          const stride = Math.sin(elapsed * 9.5 + idx) * 0.42 * motionScale;
-          actor.leftLeg.rotation.x = stride;
-          actor.rightLeg.rotation.x = -stride;
-          actor.leftArmPivot.rotation.x = -stride * 0.78;
-          actor.rightArmPivot.rotation.x = stride * 0.78;
-          actor.leftForearmPivot.rotation.x = -0.35;
-          actor.rightForearmPivot.rotation.x = -0.35;
-          actor.bodyGroup.position.y = Math.abs(Math.sin(elapsed * 9.5 + idx)) * 0.06 * motionScale;
+          const stridePhase = elapsed * 10.5 + idx;
+          actor.mascotRig.position.y = Math.abs(Math.sin(stridePhase)) * 0.072 * motionScale;
+          actor.mascotRig.rotation.z = Math.sin(stridePhase) * 0.085 * motionScale;
+          actor.mascotRig.rotation.x = 0.075 * motionScale;
+          actor.mascotRig.rotation.y = 0;
+          actor.mascotRig.scale.set(1, 1, 1);
+
+          // Procedural fallback limb swing (if GLB not mounted)
+          if (!actor.hasGlbMascot) {
+            const stride = Math.sin(stridePhase) * 0.42 * motionScale;
+            actor.leftLeg.rotation.x = stride;
+            actor.rightLeg.rotation.x = -stride;
+            actor.leftArmPivot.rotation.x = -stride * 0.78;
+            actor.rightArmPivot.rotation.x = stride * 0.78;
+            actor.leftForearmPivot.rotation.x = -0.35;
+            actor.rightForearmPivot.rotation.x = -0.35;
+          }
         } else {
-          actor.currentX = actor.targetX;
-          actor.currentZ = actor.targetZ;
+          if (actor.waypoints.length > 1) {
+            actor.waypoints.shift();
+          } else {
+            actor.waypoints.length = 0;
+            actor.currentX = actor.targetX;
+            actor.currentZ = actor.targetZ;
+          }
+
           actor.currentYaw +=
-            shortestAngleDelta(actor.currentYaw, actor.targetYaw) * Math.min(1, dt * 6);
+            shortestAngleDelta(actor.currentYaw, actor.targetYaw) * Math.min(1, dt * 7);
+          _targetQuat.setFromAxisAngle(_upAxis, actor.currentYaw);
+          actor.root.quaternion.slerp(_targetQuat, Math.min(1, dt * 8));
 
-          // Seated ergonomic leg angle when at workstation or Scrum chair
-          actor.leftLeg.rotation.x = THREE.MathUtils.damp(actor.leftLeg.rotation.x, -0.58, 8, dt);
-          actor.rightLeg.rotation.x = THREE.MathUtils.damp(actor.rightLeg.rotation.x, -0.58, 8, dt);
+          if (!actor.hasGlbMascot) {
+            actor.leftLeg.rotation.x = THREE.MathUtils.damp(actor.leftLeg.rotation.x, -0.58, 8, dt);
+            actor.rightLeg.rotation.x = THREE.MathUtils.damp(actor.rightLeg.rotation.x, -0.58, 8, dt);
+          }
 
-          if (actor.visualState === 'WORKING') {
-            // ACTIVE WORKING: articulated forearms typing + subtle focused head scan + active pulse ring
-            const typeWave = Math.sin(elapsed * 11.5 + idx * 1.4) * motionScale;
-            actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.68, 8, dt);
-            actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.68, 8, dt);
-            actor.leftForearmPivot.rotation.x = -0.62 + typeWave * 0.16;
-            actor.rightForearmPivot.rotation.x = -0.62 - typeWave * 0.16;
-            actor.headGroup.rotation.y = Math.sin(elapsed * 1.4 + idx) * 0.14 * motionScale;
-            actor.bodyGroup.position.y = -0.08 + Math.sin(elapsed * 4.5 + idx) * 0.018 * motionScale;
+          if (actor.inScrum) {
+            // MEETING / SCRUM: conversational bobbing & attentive micro-sway around Central Round Table
+            const talkBob = Math.abs(Math.sin(elapsed * 4.4 + idx * 1.1)) * 0.036 * motionScale;
+            actor.mascotRig.position.y = talkBob;
+            actor.mascotRig.rotation.y = Math.sin(elapsed * 1.9 + idx * 0.9) * 0.14 * motionScale;
+            actor.mascotRig.rotation.z = Math.sin(elapsed * 2.6 + idx) * 0.045 * motionScale;
+            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0.03 * motionScale, 8, dt);
+            actor.mascotRig.scale.set(1, 1 + talkBob * 0.35, 1);
+          } else if (actor.visualState === 'WORKING') {
+            // WORKING AT DESK: rhythmic typing bounce + gentle head-tilt/breathing micro-sway + emerald pulse
+            const typeBounce = Math.sin(elapsed * 10.2 + idx * 1.4) * 0.016 * motionScale;
+            const headSway = Math.sin(elapsed * 1.7 + idx) * 0.065 * motionScale;
+            actor.mascotRig.position.y = 0.02 + Math.abs(typeBounce);
+            actor.mascotRig.rotation.z = headSway * 0.7;
+            actor.mascotRig.rotation.y = Math.sin(elapsed * 1.3 + idx * 0.8) * 0.09 * motionScale;
+            actor.mascotRig.rotation.x = 0.055 * motionScale + typeBounce * 0.8;
+            actor.mascotRig.scale.set(1, 1 + typeBounce * 0.6, 1);
 
-            const pulseT = ((elapsed * 1.15 + idx * 0.17) % 1);
+            if (!actor.hasGlbMascot) {
+              const typeWave = Math.sin(elapsed * 11.5 + idx * 1.4) * motionScale;
+              actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.68, 8, dt);
+              actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.68, 8, dt);
+              actor.leftForearmPivot.rotation.x = -0.62 + typeWave * 0.16;
+              actor.rightForearmPivot.rotation.x = -0.62 - typeWave * 0.16;
+              actor.headGroup.rotation.y = Math.sin(elapsed * 1.4 + idx) * 0.14 * motionScale;
+            }
+
+            const pulseT = (elapsed * 1.15 + idx * 0.17) % 1;
             const s = 0.92 + pulseT * 0.42;
             actor.pulseRingMesh.scale.set(s, s, 1);
             (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
               (1 - pulseT) * 0.85;
           } else if (actor.visualState === 'AWAITING_APPROVAL') {
-            // AWAITING OWNER APPROVAL: raised alert forearm + pulsing amber ring
-            actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.35, 6, dt);
-            actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(
-              actor.rightArmPivot.rotation.x,
-              -1.75 + Math.sin(elapsed * 6 + idx) * 0.18 * motionScale,
-              8,
-              dt,
-            );
-            actor.leftForearmPivot.rotation.x = -0.45;
-            actor.rightForearmPivot.rotation.x = -0.35;
-            actor.headGroup.rotation.y = Math.sin(elapsed * 2.2 + idx) * 0.18 * motionScale;
-            actor.bodyGroup.position.y = -0.06 + Math.abs(Math.sin(elapsed * 3.8 + idx)) * 0.05 * motionScale;
+            // WAITING_APPROVAL (ASI09): stands beside desk with warm-amber pulsing overhead halo ring
+            const alertHop = Math.abs(Math.sin(elapsed * 4.2 + idx)) * 0.055 * motionScale;
+            actor.mascotRig.position.y = alertHop;
+            actor.mascotRig.rotation.z = Math.sin(elapsed * 3.1 + idx) * 0.075 * motionScale;
+            actor.mascotRig.rotation.y = Math.sin(elapsed * 2.1 + idx) * 0.16 * motionScale;
+            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 8, dt);
+            actor.mascotRig.scale.set(1, 1, 1);
 
-            const pulseT = ((elapsed * 1.4 + idx * 0.21) % 1);
+            // Animate overhead warm-amber ASI09 attention ring
+            const ringPulse = 1 + Math.sin(elapsed * 4.8 + idx) * 0.14 * motionScale;
+            actor.approvalHaloMesh.scale.set(ringPulse, ringPulse, 1);
+            actor.approvalHaloMesh.position.y = 1.48 + Math.sin(elapsed * 3.4 + idx) * 0.045 * motionScale;
+            actor.approvalHaloMesh.rotation.z += dt * 1.4 * motionScale;
+
+            if (!actor.hasGlbMascot) {
+              actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.35, 6, dt);
+              actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(
+                actor.rightArmPivot.rotation.x,
+                -1.75 + Math.sin(elapsed * 6 + idx) * 0.18 * motionScale,
+                8,
+                dt,
+              );
+              actor.leftForearmPivot.rotation.x = -0.45;
+              actor.rightForearmPivot.rotation.x = -0.35;
+              actor.headGroup.rotation.y = Math.sin(elapsed * 2.2 + idx) * 0.18 * motionScale;
+            }
+
+            const pulseT = (elapsed * 1.4 + idx * 0.21) % 1;
             const s = 0.95 + pulseT * 0.52;
             actor.pulseRingMesh.scale.set(s, s, 1);
             (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
               (1 - pulseT) * 0.95;
           } else if (actor.visualState === 'IDLE') {
-            // STANDBY / IDLE: calmly seated, subtle breathing ONLY — NO fake typing or pulse ring!
-            const breath = Math.sin(elapsed * 1.6 + idx * 0.65) * motionScale;
-            actor.bodyGroup.position.y = -0.08 + breath * 0.01;
-            actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.34, 6, dt);
-            actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.34, 6, dt);
-            actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.52, 6, dt);
-            actor.rightForearmPivot.rotation.x = THREE.MathUtils.damp(actor.rightForearmPivot.rotation.x, -0.52, 6, dt);
-            actor.headGroup.rotation.y = THREE.MathUtils.damp(actor.headGroup.rotation.y, 0, 5, dt);
+            // STANDBY / IDLE: calm seated breathing micro-sway only — zero fake typing
+            const breath = Math.sin(elapsed * 1.65 + idx * 0.65) * motionScale;
+            actor.mascotRig.position.y = 0.008 * breath;
+            actor.mascotRig.rotation.z = THREE.MathUtils.damp(actor.mascotRig.rotation.z, breath * 0.018, 6, dt);
+            actor.mascotRig.rotation.y = THREE.MathUtils.damp(actor.mascotRig.rotation.y, 0, 5, dt);
+            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 5, dt);
+            actor.mascotRig.scale.set(1, 1 + breath * 0.012, 1);
+
+            if (!actor.hasGlbMascot) {
+              actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.34, 6, dt);
+              actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.34, 6, dt);
+              actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.52, 6, dt);
+              actor.rightForearmPivot.rotation.x = THREE.MathUtils.damp(actor.rightForearmPivot.rotation.x, -0.52, 6, dt);
+              actor.headGroup.rotation.y = THREE.MathUtils.damp(actor.headGroup.rotation.y, 0, 5, dt);
+            }
           } else {
             // PAUSED / QUARANTINED: completely still & dimmed
-            actor.bodyGroup.position.y = -0.08;
-            actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.1, 6, dt);
-            actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.1, 6, dt);
-            actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.15, 6, dt);
-            actor.rightForearmPivot.rotation.x = THREE.MathUtils.damp(actor.rightForearmPivot.rotation.x, -0.15, 6, dt);
-            actor.headGroup.rotation.y = 0;
+            actor.mascotRig.position.y = 0;
+            actor.mascotRig.rotation.set(0, 0, 0);
+            actor.mascotRig.scale.set(1, 1, 1);
+            if (!actor.hasGlbMascot) {
+              actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.1, 6, dt);
+              actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.1, 6, dt);
+              actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.15, 6, dt);
+              actor.rightForearmPivot.rotation.x = THREE.MathUtils.damp(actor.rightForearmPivot.rotation.x, -0.15, 6, dt);
+              actor.headGroup.rotation.y = 0;
+            }
           }
         }
 
-        actor.root.position.set(actor.currentX, 0, actor.currentZ);
-        actor.root.rotation.y = actor.currentYaw;
+        actor.root.position.set(actor.currentX, 0.065, actor.currentZ);
 
-        // Distance-Aware Non-Overlapping Labels:
-        // Expanded badges (Working, Approval, Selected, Hovered) always remain crystal-clear;
-        // Compact Standby pills softly fade out when camera is zoomed far away so desks stay clean.
-        _actorPosScratch.set(actor.currentX, 1.7, actor.currentZ);
-        const camDist = camera.position.distanceTo(_actorPosScratch);
+        // Zero Cluttered Floating Text Labels:
+        // Show crisp architectural tooltips ONLY on hover/tap or for actively working /
+        // awaiting-approval / delegated / selected agents — idle desks stay cleanly unobstructed.
         const badgeMat = actor.badgeSprite.material as THREE.SpriteMaterial;
         if (actor.isExpandedBadge) {
           actor.badgeSprite.visible = true;
           badgeMat.opacity = 1;
-        } else if (camDist > 34) {
-          actor.badgeSprite.visible = false;
         } else {
-          actor.badgeSprite.visible = true;
-          badgeMat.opacity = THREE.MathUtils.clamp((34 - camDist) / 10, 0.25, 0.92);
+          actor.badgeSprite.visible = false;
         }
       }
 
@@ -1404,6 +1841,7 @@ export function VirtualOffice3D({
 
     return () => {
       disposed = true;
+      glbAbortController.abort();
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -1416,6 +1854,7 @@ export function VirtualOffice3D({
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       composer?.dispose();
+      loadedGlbPack?.dispose();
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
@@ -1488,8 +1927,8 @@ export function VirtualOffice3D({
       data-autotour={autoTour ? 'true' : 'false'}
       className={
         fullScreen
-          ? 'relative h-dvh w-screen overflow-hidden bg-[#060a12]'
-          : 'w-full overflow-hidden rounded-xl border border-slate-800 bg-[#060a12]'
+          ? 'relative h-dvh w-screen overflow-hidden bg-[#05070A]'
+          : 'w-full overflow-hidden rounded-[12px] border border-white/[0.08] bg-[#05070A]'
       }
     >
       {/* Relative Canvas Stage */}
@@ -1501,23 +1940,23 @@ export function VirtualOffice3D({
               ? 'h-full w-full'
               : 'h-[480px] w-full sm:h-[560px] lg:h-[640px]'
           }
-          aria-label={`Interactive 3D Virtual Company Office with ${presences.length} Agents and Central Holographic War Room`}
+          aria-label={`Interactive 3D Virtual Company Office with ${presences.length} Agents and Executive Conference Table`}
         />
 
         {/* Embedded mode context strip (hidden in fullScreen where HqCommandBar renders top HUD) */}
         {!fullScreen && (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/90 bg-[#070c17]/94 px-3 py-1.5 text-[11px] text-slate-300">
-            <span className="font-semibold text-slate-100">3D Virtual HQ</span>
-            <span aria-hidden="true" className="text-slate-600">·</span>
-            <span className="font-mono text-slate-400">
+          <div className="arch-glass pointer-events-none absolute left-3 top-3 z-10 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[10px] px-3 py-1.5 text-[11px] text-[#8B95A7]">
+            <span className="font-semibold text-[#F4F6FA]">3D Virtual HQ</span>
+            <span aria-hidden="true" className="text-[#556072]">·</span>
+            <span className="font-mono tabular-nums text-[#8B95A7]">
               {scrumState.active
                 ? `${scrumState.reason} (${scrumState.participantIds.length} at table)`
-                : `${presences.length} desks · Drag to orbit · Pinch to zoom · Tap any specialist`}
+                : `${presences.length} specialists · Drag to orbit · Tap any desk`}
             </span>
             {hoveredName && (
               <>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className="font-semibold text-sky-300">{hoveredName}</span>
+                <span aria-hidden="true" className="text-[#556072]">·</span>
+                <span className="font-medium text-[#38BDF8]">{hoveredName}</span>
               </>
             )}
           </div>
@@ -1525,15 +1964,17 @@ export function VirtualOffice3D({
 
         {/* Subtle desktop hover readout in fullScreen */}
         {fullScreen && hoveredName && (
-          <div className="pointer-events-none absolute left-1/2 top-[68px] z-20 -translate-x-1/2 rounded-lg border border-sky-500/45 bg-[#070c17]/94 px-3 py-1 text-xs font-medium text-sky-200 shadow-lg">
-            Click to inspect <span className="font-semibold text-white">{hoveredName}</span>
+          <div className="arch-glass pointer-events-none absolute left-1/2 top-[68px] z-20 -translate-x-1/2 rounded-[8px] px-3 py-1 text-[11px] font-medium text-[#8B95A7] shadow-lg">
+            Inspect <span className="font-semibold text-[#F4F6FA]">{hoveredName}</span>
           </div>
         )}
 
-        {/* Unified Collapsible Bottom Camera & Department Control Dock (solid rgba — zero backdrop-filter over WebGL) */}
+        {/* Sleek Single-Row Bottom Zone Dock (Obsidian Architectural Glass, clear of Ved launcher) */}
         <div
-          className={`pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-1.5 px-2.5 ${
-            fullScreen ? 'bottom-3.5 pb-safe' : 'bottom-3'
+          className={`pointer-events-none z-20 flex flex-col items-center ${
+            fullScreen
+              ? 'fixed bottom-4 left-1/2 -translate-x-1/2 pb-safe'
+              : 'absolute bottom-3 left-1/2 -translate-x-1/2'
           }`}
         >
           {dockCollapsed ? (
@@ -1542,110 +1983,59 @@ export function VirtualOffice3D({
               onClick={() => setDockCollapsed(false)}
               aria-expanded={false}
               aria-label="Expand 3D camera controls"
-              className="pointer-events-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-700/90 bg-[#070c17]/95 px-4 py-1.5 text-xs font-medium text-slate-200 shadow-xl hover:border-sky-500/60 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400"
+              className="arch-glass pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-xs font-medium text-[#F4F6FA] shadow-2xl hover:border-white/[0.18] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
             >
-              <Compass className="h-3.5 w-3.5 text-sky-400" />
-              <span>Camera & Zones</span>
-              <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              <Compass className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <span>Zones</span>
+              <ChevronUp className="h-3.5 w-3.5 text-[#8B95A7]" />
             </button>
           ) : (
             <div
               data-testid="3d-floating-pill-bar"
-              className="pointer-events-auto flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-700/85 bg-[#070c17]/95 px-2 py-1.5 shadow-2xl sm:flex-nowrap sm:rounded-full sm:px-2.5"
+              className="arch-glass no-scrollbar pointer-events-auto flex max-w-[92vw] items-center gap-1 overflow-x-auto rounded-[12px] p-1 shadow-[0_16px_48px_rgba(0,0,0,0.6)]"
             >
-              {/* Primary Camera Presets: Isometric, Scrum, Sales, SOC */}
-              {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setAutoTour(false);
-                    setActivePreset(id);
-                    triggerPresetRef.current?.(id);
-                  }}
-                  className={`min-h-[36px] shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:min-h-[34px] ${
-                    activePreset === id
-                      ? 'bg-sky-600 text-white'
-                      : 'text-slate-300 hover:bg-slate-800/90 hover:text-white'
-                  }`}
-                >
-                  {CAMERA_PRESETS[id].label}
-                </button>
-              ))}
-
-              <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px shrink-0 bg-slate-700/80 sm:inline-block" />
-
-              {/* Quick Department Swatches (Executive, Eng, Ops, R&D) on wider screens */}
-              <div className="hidden items-center gap-1 lg:flex" role="group" aria-label="Quick department focus">
-                {(
-                  [
-                    { id: 'executive', label: 'Exec', hex: '#38BDF8' },
-                    { id: 'engineering', label: 'Eng', hex: '#06B6D4' },
-                    { id: 'ops_admin', label: 'Ops', hex: '#A855F7' },
-                    { id: 'rnd_data', label: 'R&D', hex: '#F59E0B' },
-                  ] as const
-                ).map((z) => (
+              {/* Primary Architectural Zone Presets: HQ · Scrum · Sales · Studio · SOC */}
+              {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((id) => {
+                const isActive = activePreset === id;
+                return (
                   <button
-                    key={z.id}
+                    key={id}
                     type="button"
                     onClick={() => {
                       setAutoTour(false);
-                      setActivePreset(z.id);
-                      triggerZoneFocusRef.current?.(z.id);
+                      setActivePreset(id);
+                      triggerPresetRef.current?.(id);
                     }}
-                    className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                      activePreset === z.id
-                        ? 'bg-slate-800 text-white ring-1 ring-slate-600'
-                        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100'
+                    className={`min-h-[34px] shrink-0 rounded-[8px] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:px-3 ${
+                      isActive
+                        ? 'bg-white/[0.11] text-[#F4F6FA] ring-1 ring-[#38BDF8]/45'
+                        : 'text-[#8B95A7] hover:bg-white/[0.06] hover:text-[#F4F6FA]'
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: z.hex }}
-                    />
-                    <span>{z.label}</span>
+                    {CAMERA_PRESETS[id].label}
                   </button>
-                ))}
-                <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-slate-700/80" />
-              </div>
+                );
+              })}
 
-              {/* Gather at Holographic War-Room Table */}
+              <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-white/[0.08]" />
+
+              {/* Gather at Executive Conference Table */}
               <button
                 type="button"
                 onClick={() => setManualScrum((v) => !v)}
                 aria-pressed={manualScrum}
-                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:min-h-[34px] ${
+                title={manualScrum ? 'Return specialists to desks' : 'Gather team at Executive Table'}
+                className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
                   scrumState.active
-                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
-                    : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                    ? 'bg-[#D4A853]/15 text-[#D4A853] ring-1 ring-[#D4A853]/35'
+                    : 'text-[#8B95A7] hover:bg-white/[0.06] hover:text-[#F4F6FA]'
                 }`}
               >
                 <Users className="h-3.5 w-3.5 shrink-0" />
-                <span>{manualScrum ? 'Desks' : 'Gather'}</span>
+                <span className="hidden sm:inline">{manualScrum ? 'Desks' : 'Gather'}</span>
               </button>
 
-              {/* Optional User-Triggered Auto-Tour Toggle */}
-              <button
-                type="button"
-                onClick={() => setAutoTour((v) => !v)}
-                aria-pressed={autoTour}
-                aria-label={autoTour ? 'Stop camera auto-tour' : 'Start camera auto-tour'}
-                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:min-h-[34px] ${
-                  autoTour
-                    ? 'border-cyan-400/70 bg-cyan-500/20 text-cyan-200'
-                    : 'border-slate-700/90 bg-slate-900/70 text-slate-300 hover:border-slate-500 hover:text-white'
-                }`}
-              >
-                {autoTour ? (
-                  <Square className="h-3 w-3 shrink-0" />
-                ) : (
-                  <Play className="h-3 w-3 shrink-0" />
-                )}
-                <span className="hidden sm:inline">Auto-Tour</span>
-              </button>
-
-              {/* Reset View */}
+              {/* Reset Camera */}
               <button
                 type="button"
                 onClick={() => {
@@ -1654,10 +2044,31 @@ export function VirtualOffice3D({
                   triggerPresetRef.current?.('isometric');
                 }}
                 aria-label="Reset 3D camera view"
-                title="Reset View"
-                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400 sm:min-h-[34px] sm:min-w-[34px]"
+                title="Reset Cam"
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-medium text-[#8B95A7] whitespace-nowrap hover:bg-white/[0.06] hover:text-[#F4F6FA] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">Reset Cam</span>
+              </button>
+
+              {/* Optional Auto-Tour (desktop) */}
+              <button
+                type="button"
+                onClick={() => setAutoTour((v) => !v)}
+                aria-pressed={autoTour}
+                aria-label={autoTour ? 'Stop camera auto-tour' : 'Start camera auto-tour'}
+                title={autoTour ? 'Stop Orbit' : 'Gentle Orbit'}
+                className={`hidden min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-[8px] focus-visible:outline-2 focus-visible:outline-[#38BDF8] md:inline-flex ${
+                  autoTour
+                    ? 'bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]/35'
+                    : 'text-[#556072] hover:bg-white/[0.06] hover:text-[#F4F6FA]'
+                }`}
+              >
+                {autoTour ? (
+                  <Square className="h-3 w-3 shrink-0" />
+                ) : (
+                  <Play className="h-3 w-3 shrink-0" />
+                )}
               </button>
 
               {/* Collapse Dock */}
@@ -1666,8 +2077,8 @@ export function VirtualOffice3D({
                 onClick={() => setDockCollapsed(true)}
                 aria-expanded={true}
                 aria-label="Collapse 3D camera controls"
-                title="Hide Controls (H)"
-                className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400 sm:min-h-[34px] sm:min-w-[34px]"
+                title="Hide Dock (H)"
+                className="inline-flex min-h-[34px] min-w-[32px] shrink-0 items-center justify-center rounded-[8px] text-[#556072] hover:bg-white/[0.06] hover:text-[#F4F6FA] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               >
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
@@ -1682,6 +2093,7 @@ export function VirtualOffice3D({
           fullScreen={fullScreen}
           liveListenSignal={vedLiveListenSignal}
           incomingHandoff={vedIncomingHandoff}
+          askPromptSignal={askVedPromptSignal}
           onDelegatedAgentChange={setDelegatedAgentId}
           onRingTest={onTriggerVedRingTest}
           onFocusAgent={(agentId) => {
@@ -1707,10 +2119,10 @@ export function VirtualOffice3D({
 
       {/* Static Legend Footer (only shown in embedded Control Center mode) */}
       {!fullScreen && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-[#070b14] px-4 py-2 text-[11px] text-slate-400">
-          <span>Tap any 3D specialist workstation to inspect status, logs & authorized controls.</span>
-          <span className="font-mono text-slate-500">
-            Cyan Working · Amber Needs Approval · Emerald Standby · Red Quarantined
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#05070A] px-4 py-2 text-[11px] text-[#8B95A7]">
+          <span>Tap any 3D specialist workstation to inspect status, SOP & authorized controls.</span>
+          <span className="font-mono text-[#556072]">
+            Emerald Active · Gold Approval · Slate Standby · Red Critical
           </span>
         </div>
       )}

@@ -41,6 +41,7 @@ import {
   VedIncomingCallOverlay,
   type IncomingVedCallEvent,
 } from './components/office3d/VedIncomingCallOverlay.tsx';
+import { TelemetryShiftSheet } from './components/TelemetryShiftSheet.tsx';
 import { VirtualOfficeView } from './components/VirtualOfficeView.tsx';
 import {
   buildVirtualOfficePresences,
@@ -203,7 +204,12 @@ export default function App() {
   const [graphicsMode, setGraphicsMode] = useState<GraphicsQualityMode>('ultra');
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [gatewayDrawerOpen, setGatewayDrawerOpen] = useState(false);
+  const [telemetrySheetOpen, setTelemetrySheetOpen] = useState(false);
   const [hqSelectedAgentId, setHqSelectedAgentId] = useState<string | null>(null);
+  const [askVedPromptSignal, setAskVedPromptSignal] = useState<{
+    seq: number;
+    prompt: string;
+  } | null>(null);
   const [focusAgentRequest, setFocusAgentRequest] = useState<{
     agentId: string;
     seq: number;
@@ -273,6 +279,15 @@ export default function App() {
     setFocusZoneRequest((prev) => ({ zoneId, seq: (prev?.seq ?? 0) + 1 }));
   }
 
+  function handleAskVedAboutAgent(_agentId: string, agentName: string, roleTag: string) {
+    setHqSelectedAgentId(null);
+    setHqViewMode('3d');
+    setAskVedPromptSignal((prev) => ({
+      seq: (prev?.seq ?? 0) + 1,
+      prompt: `Give me a quick live status brief on ${agentName} (${roleTag}).`,
+    }));
+  }
+
   if (standaloneVedCall) {
     return (
       <VedIncomingCallOverlay
@@ -286,14 +301,14 @@ export default function App() {
 
   if (!corp.ready || !corp.state || !corp.chainStatus) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070B14] p-6 text-slate-300">
-        <div className="w-full max-w-sm rounded-xl border border-slate-800 bg-[#0F1624] p-6">
-          <div className="text-base font-semibold text-slate-100">
-            Initializing CorpOS HQ v4.7
+      <div className="flex min-h-screen items-center justify-center bg-[#05070A] p-6 text-[#8B95A7]">
+        <div className="arch-glass w-full max-w-sm rounded-[12px] p-6">
+          <div className="font-display text-sm font-semibold tracking-[-0.025em] text-[#F4F6FA]">
+            Initializing CorpOS Studio
           </div>
-          <p className="mt-2 text-xs text-slate-400">
-            Verifying 41 signed agent manifests across 12 departments, 45 MCP
-            tool hashes, 19 L0–L5 policy rules, and SHA-256 audit chain...
+          <p className="mt-2 text-xs leading-relaxed text-[#8B95A7]">
+            Verifying signed specialist manifests across 12 departments, MCP tool
+            hashes, L0–L5 policy rules, and SHA-256 audit chain…
           </p>
         </div>
       </div>
@@ -315,9 +330,9 @@ export default function App() {
     return (
       <div
         data-testid="fullscreen-3d-hq"
-        className="fixed inset-0 h-dvh w-screen overflow-hidden bg-[#060B15] text-[#E2E8F0]"
+        className="fixed inset-0 h-dvh w-screen overflow-hidden bg-[#05070A] text-[#F4F6FA]"
       >
-        {/* Top Enterprise Command Bar (solid obsidian rgba — zero backdrop-filter over WebGL) */}
+        {/* Single Hairline Floating Top Bar (max 48px, Obsidian Architectural Glass) */}
         <HqCommandBar
           state={corp.state}
           presences={officePresences}
@@ -330,15 +345,20 @@ export default function App() {
             setGraphicsMode((prev) => (prev === 'ultra' ? 'balanced' : 'ultra'))
           }
           onSelectSearchAgent={handleSearchSelectAgent}
+          onOpenTelemetrySheet={() => {
+            setHqSelectedAgentId(null);
+            setTelemetrySheetOpen(true);
+          }}
           onOpenControlCenter={(tab) => {
             setHqSelectedAgentId(null);
+            setTelemetrySheetOpen(false);
             if (tab) setActiveTab(tab);
             setShellMode('control_center');
           }}
           onToggleKillSwitch={() => corp.toggleKillSwitch()}
         />
 
-        {/* Main HQ Surface: AAA 3D Virtual HQ OR Keyboard-Navigable 2D List View */}
+        {/* Main Spatial Surface: Photorealistic 3D Virtual HQ OR 2D Spatial Floorplan */}
         {hqViewMode === '3d' ? (
           <VirtualOffice3DBoundary
             fullScreen
@@ -346,13 +366,13 @@ export default function App() {
           >
             <Suspense
               fallback={
-                <div className="flex h-dvh w-screen flex-col items-center justify-center gap-2 bg-[#060B15] text-center">
-                  <Box className="h-7 w-7 text-sky-400" />
-                  <div className="text-sm font-semibold text-slate-100">
-                    Loading AAA 3D Virtual HQ...
+                <div className="flex h-dvh w-screen flex-col items-center justify-center gap-2 bg-[#05070A] text-center">
+                  <Box className="h-6 w-6 text-[#D4A853]" />
+                  <div className="font-display text-sm font-semibold tracking-[-0.025em] text-[#F4F6FA]">
+                    Loading CorpOS Spatial Studio…
                   </div>
-                  <div className="text-xs text-slate-400">
-                    {corp.state.agents.length} sculpted specialists · 6 architectural zones · Holographic War Room
+                  <div className="font-mono text-[11px] tabular-nums text-[#8B95A7]">
+                    {corp.state.agents.length} specialists · 6 architectural zones
                   </div>
                 </div>
               }
@@ -366,11 +386,15 @@ export default function App() {
                 graphicsMode={graphicsMode}
                 focusAgentRequest={focusAgentRequest}
                 focusZoneRequest={focusZoneRequest}
+                askVedPromptSignal={askVedPromptSignal}
                 kernelConfig={corp.kernelConfig}
                 incomingVedCall={corp.incomingVedCall}
                 onDismissIncomingVedCall={corp.dismissIncomingVedCall}
                 onTriggerVedRingTest={corp.triggerVedRingTest}
-                onSelectAgent={setHqSelectedAgentId}
+                onSelectAgent={(id) => {
+                  setTelemetrySheetOpen(false);
+                  setHqSelectedAgentId(id);
+                }}
                 onFallbackTo2D={() => setHqViewMode('2d')}
               />
             </Suspense>
@@ -380,7 +404,10 @@ export default function App() {
             state={corp.state}
             presences={officePresences}
             selectedAgentId={hqSelectedAgentId}
-            onSelectAgent={setHqSelectedAgentId}
+            onSelectAgent={(id) => {
+              setTelemetrySheetOpen(false);
+              setHqSelectedAgentId(id);
+            }}
             onFocusZoneIn3D={handleFocusZoneIn3D}
             onFocusAgentIn3D={handleFocusAgentIn3D}
           />
@@ -390,20 +417,36 @@ export default function App() {
         {corp.error && (
           <div
             role="alert"
-            className="fixed left-1/2 top-[76px] z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-xl border border-rose-500/50 bg-[#1B0D14]/95 px-4 py-2.5 text-xs text-rose-200 shadow-xl"
+            className="arch-glass-strong fixed left-1/2 top-[72px] z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-3 rounded-[10px] border-[#EF4444]/45 px-4 py-2 text-xs text-[#F4F6FA] shadow-xl"
           >
             <span className="truncate">{corp.error}</span>
             <button
               type="button"
               onClick={corp.clearError}
-              className="font-semibold text-rose-300 hover:text-white whitespace-nowrap"
+              className="font-semibold text-[#EF4444] hover:text-[#F4F6FA] whitespace-nowrap"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* In-Place 1-Click Agent Detail Panel / Mobile Bottom Sheet */}
+        {/* Minimal 3-Tab Shift Telemetry, Approvals & Pipeline Sheet */}
+        <TelemetryShiftSheet
+          open={telemetrySheetOpen}
+          state={corp.state}
+          auditValid={corp.chainStatus.valid}
+          busy={corp.busy}
+          onClose={() => setTelemetrySheetOpen(false)}
+          onDecideApproval={corp.decideApproval}
+          onRunDealAction={corp.runAgencyDealAction}
+          onOpenControlCenter={(tab) => {
+            setTelemetrySheetOpen(false);
+            if (tab) setActiveTab(tab);
+            setShellMode('control_center');
+          }}
+        />
+
+        {/* Slide-Over / Mobile Bottom-Sheet Agent Inspector */}
         {selectedHqPresence && (
           <AgentDeskDrawer
             presence={selectedHqPresence}
@@ -411,6 +454,7 @@ export default function App() {
             busy={corp.busy}
             onClose={() => setHqSelectedAgentId(null)}
             onLocateIn3D={handleFocusAgentIn3D}
+            onAskVedAboutAgent={handleAskVedAboutAgent}
             onSetAgentStatus={corp.setAgentStatus}
             onRollbackPrompt={corp.rollbackAgentPrompt}
             onDecideApproval={corp.decideApproval}
@@ -429,10 +473,10 @@ export default function App() {
   // FULL CORPOS CONTROL CENTER (Sticky ← 3D HQ button jumps right back)
   // =========================================================================
   return (
-    <div className="min-h-screen bg-[#090D16] text-[#E2E8F0]">
+    <div className="min-h-screen bg-[#05070A] text-[#F4F6FA]">
       <div className="flex min-h-screen">
         {/* Desktop Sidebar (256px) */}
-        <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-800 bg-[#0B111D] lg:flex">
+        <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0B0E14] lg:flex">
           <div>
             <div className="flex h-14 items-center justify-between border-b border-slate-800 px-6">
               <span className="font-display text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap">

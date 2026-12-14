@@ -6,6 +6,7 @@ import {
   History,
   Lock,
   MessageCircle,
+  Mic,
   Pause,
   Play,
   RotateCcw,
@@ -36,6 +37,7 @@ interface AgentDeskDrawerProps {
   busy: boolean;
   onClose: () => void;
   onLocateIn3D?: (agentId: string) => void;
+  onAskVedAboutAgent?: (agentId: string, agentName: string, roleTag: string) => void;
   onSetAgentStatus: (agentId: string, status: AgentStatus) => Promise<void>;
   onRollbackPrompt: (agentId: string, version: number) => Promise<void>;
   onDecideApproval: (
@@ -59,11 +61,11 @@ interface AgentDeskDrawerProps {
 }
 
 /**
- * Reusable crisp SVG character portrait used inside the Drawer header & 2D Roster.
+ * Minimalist architectural SVG specialist bust used inside Inspector & 2D Floorplan.
  */
 export function AgentPortraitSvg({
   presence,
-  size = 52,
+  size = 48,
 }: {
   presence: AgentOfficePresence;
   size?: number;
@@ -75,12 +77,22 @@ export function AgentPortraitSvg({
   const isApproval = visualState === 'AWAITING_APPROVAL';
 
   const ringColor = isApproval
-    ? '#F59E0B'
+    ? '#D4A853'
     : isWorking
-      ? '#22D3EE'
+      ? '#10B981'
       : isLocked
-        ? '#475569'
-        : zone.accentHex;
+        ? '#556072'
+        : zone.id === 'executive'
+          ? '#D4A853'
+          : 'rgba(255,255,255,0.22)';
+
+  const visorFill = isLocked
+    ? '#556072'
+    : isWorking
+      ? '#10B981'
+      : isApproval
+        ? '#D4A853'
+        : '#8B95A7';
 
   return (
     <svg
@@ -91,15 +103,14 @@ export function AgentPortraitSvg({
       aria-hidden="true"
       className="shrink-0"
     >
-      {/* Status Halo Ring */}
       <circle
         cx="32"
         cy="32"
         r="29"
-        fill="#080E1B"
+        fill="#0B0E14"
         stroke={ringColor}
-        strokeWidth={isApproval || isWorking ? '2.2' : '1.4'}
-        strokeOpacity={isLocked ? 0.45 : 0.9}
+        strokeWidth={isApproval || isWorking ? '1.8' : '1.2'}
+        strokeOpacity={isLocked ? 0.5 : 0.9}
         className={
           isApproval
             ? 'office-anim-approval'
@@ -109,9 +120,8 @@ export function AgentPortraitSvg({
         }
       />
 
-      {/* Sculpted Droid Character Figure */}
       <g
-        opacity={isLocked ? 0.48 : 1}
+        opacity={isLocked ? 0.45 : 1}
         className={
           isWorking
             ? 'office-anim-working'
@@ -120,56 +130,51 @@ export function AgentPortraitSvg({
               : undefined
         }
       >
-        {/* Shoulders / Executive Armor Jacket */}
         <path
           d="M17 48C17 39.5 23.2 35 32 35C40.8 35 47 39.5 47 48V51H17V48Z"
-          fill={zone.jacketHex}
-          stroke={zone.accentHex}
-          strokeWidth="1.25"
+          fill={zone.id === 'executive' ? '#252B37' : '#161B25'}
+          stroke="rgba(255,255,255,0.16)"
+          strokeWidth="1.1"
         />
-        {/* Jacket Lapel Accent */}
-        <path
-          d="M27.5 36L32 43.5L36.5 36"
-          stroke={zone.visorHex}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <line
+          x1="32"
+          y1="36"
+          x2="32"
+          y2="48"
+          stroke={zone.id === 'executive' ? '#D4A853' : 'rgba(255,255,255,0.2)'}
+          strokeWidth="1.2"
         />
-        {/* Rounded Sculpted Helmet */}
         <ellipse
           cx="32"
           cy="23.5"
-          rx="9.5"
-          ry="10.2"
-          fill="#1B2538"
-          stroke={zone.accentHex}
-          strokeWidth="1.25"
+          rx="9.2"
+          ry="10"
+          fill="#1B212D"
+          stroke="rgba(255,255,255,0.18)"
+          strokeWidth="1.1"
         />
-        {/* Glossy Curved Visor */}
         <path
-          d="M25.5 22.2C27.5 20.8 36.5 20.8 38.5 22.2C38.8 24.4 37.8 26.2 32 26.5C26.2 26.2 25.2 24.4 25.5 22.2Z"
-          fill={isLocked ? '#64748B' : zone.visorHex}
-          fillOpacity={isLocked ? 0.6 : 0.92}
+          d="M25.5 22.4C27.5 21.2 36.5 21.2 38.5 22.4C38.7 24.4 37.6 25.8 32 26.1C26.4 25.8 25.3 24.4 25.5 22.4Z"
+          fill={visorFill}
+          fillOpacity={isLocked ? 0.55 : 0.88}
         />
-        {/* Desk Bar */}
-        <rect x="13" y="49" width="38" height="4" rx="2" fill="#27344A" />
+        <rect x="14" y="49" width="36" height="3.5" rx="1.75" fill="#232A36" />
       </g>
 
-      {/* Lock/Shield Overlay for Quarantined / Paused */}
       {isLocked && (
         <g transform="translate(42, 41)">
           <circle
             cx="8"
             cy="8"
             r="8"
-            fill={visualState === 'QUARANTINED' ? '#881337' : '#1E293B'}
-            stroke={visualState === 'QUARANTINED' ? '#FB7185' : '#64748B'}
-            strokeWidth="1.2"
+            fill={visualState === 'QUARANTINED' ? '#3B0F17' : '#161B25'}
+            stroke={visualState === 'QUARANTINED' ? '#EF4444' : '#556072'}
+            strokeWidth="1.1"
           />
-          <rect x="5" y="7.5" width="6" height="4.5" rx="1" fill="#E2E8F0" />
+          <rect x="5" y="7.5" width="6" height="4.5" rx="1" fill="#F4F6FA" />
           <path
             d="M6.2 7.5V6.2C6.2 5.2 7 4.5 8 4.5C9 4.5 9.8 5.2 9.8 6.2V7.5"
-            stroke="#E2E8F0"
+            stroke="#F4F6FA"
             strokeWidth="1.1"
           />
         </g>
@@ -184,6 +189,7 @@ export function AgentDeskDrawer({
   busy,
   onClose,
   onLocateIn3D,
+  onAskVedAboutAgent,
   onSetAgentStatus,
   onRollbackPrompt,
   onDecideApproval,
@@ -249,7 +255,7 @@ export function AgentDeskDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-end bg-black/75 sm:items-stretch"
+      className="fixed inset-0 z-50 flex items-end justify-end bg-black/65 sm:items-stretch"
       role="dialog"
       aria-modal="true"
       aria-label={`${agent.name} Agent Detail Panel`}
@@ -258,172 +264,171 @@ export function AgentDeskDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="office-drawer-enter flex max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-700/85 bg-[#080E1B] text-slate-100 shadow-2xl pb-safe sm:h-full sm:max-h-none sm:w-[448px] sm:rounded-none sm:border-l sm:border-t-0">
-        {/* Zone Accent Hairline */}
+      <div className="arch-glass-strong office-drawer-enter flex max-h-[65dvh] w-full flex-col overflow-hidden rounded-t-[14px] text-[#F4F6FA] shadow-[0_24px_80px_rgba(0,0,0,0.8)] pb-safe sm:h-full sm:max-h-none sm:w-[360px] sm:rounded-none sm:border-y-0 sm:border-r-0">
+        {/* Subtle 1px Architectural Hairline */}
         <div
-          className="h-[2px] w-full shrink-0"
-          style={{ backgroundColor: zone.accentHex }}
+          className="h-px w-full shrink-0"
+          style={{
+            background:
+              zone.id === 'executive'
+                ? 'linear-gradient(90deg, rgba(212,168,83,0.12) 0%, rgba(212,168,83,0.75) 50%, rgba(212,168,83,0.12) 100%)'
+                : 'rgba(255,255,255,0.14)',
+          }}
           aria-hidden="true"
         />
 
-        {/* Top Mobile Drag Handle */}
+        {/* Mobile Drag Handle */}
         <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
-          <div className="h-1.5 w-11 rounded-full bg-slate-700" />
+          <div className="h-1 w-10 rounded-full bg-white/15" />
         </div>
 
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800/90 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <AgentPortraitSvg presence={presence} size={56} />
+        <div className="flex items-start justify-between gap-2.5 border-b border-white/[0.08] px-4 py-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <AgentPortraitSvg presence={presence} size={48} />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate font-display text-base font-bold text-slate-100">
-                  {agent.name}
-                </h2>
-              </div>
-              <p className="mt-0.5 truncate text-xs text-slate-400">{agent.title}</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <h2 className="truncate font-display text-sm font-semibold tracking-[-0.025em] text-[#F4F6FA]">
+                {agent.name}
+              </h2>
+              <p className="mt-0.5 truncate text-[11px] text-[#8B95A7]">{agent.title}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <AgentStatusIndicator visualState={presence.visualState} />
-                <span
-                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300"
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: zone.accentHex }}
-                    aria-hidden="true"
-                  />
-                  <span>{zone.name}</span>
+                <span aria-hidden="true" className="text-[#556072]">·</span>
+                <span className="truncate font-mono text-[10px] text-[#8B95A7]">
+                  SOP v{agent.activePromptVersion}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close agent detail panel"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-white/[0.08] bg-white/[0.03] text-[#8B95A7] hover:border-white/[0.18] hover:text-[#F4F6FA] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* 1-Click Spatial Action Bar: Focus Camera + Ask Ved */}
+        {(onLocateIn3D || onAskVedAboutAgent) && (
+          <div className="grid grid-cols-2 gap-2 border-b border-white/[0.08] bg-[#05070A]/45 px-4 py-2.5">
             {onLocateIn3D && (
               <button
                 type="button"
                 onClick={() => onLocateIn3D(agent.id)}
                 aria-label={`Focus 3D camera on ${agent.name}`}
-                title="Focus camera on desk"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/85 bg-[#0D1526] text-sky-300 transition-colors hover:border-sky-500/60 hover:bg-sky-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-white/[0.1] bg-white/[0.04] px-2.5 text-[11px] font-medium text-[#F4F6FA] hover:border-[#38BDF8]/50 hover:bg-[#38BDF8]/10 focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
               >
-                <Crosshair className="h-4 w-4" />
+                <Crosshair className="h-3.5 w-3.5 text-[#38BDF8]" />
+                <span>Focus Camera</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close agent detail panel"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/85 bg-[#0D1526] text-slate-300 transition-colors hover:border-slate-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            {onAskVedAboutAgent && (
+              <button
+                type="button"
+                data-testid="inspector-ask-ved-btn"
+                onClick={() =>
+                  onAskVedAboutAgent(agent.id, presence.shortName, presence.roleTag)
+                }
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-[#D4A853]/35 bg-[#D4A853]/12 px-2.5 text-[11px] font-medium text-[#D4A853] hover:border-[#D4A853]/60 hover:bg-[#D4A853]/20 focus-visible:outline-2 focus-visible:outline-[#D4A853]"
+              >
+                <Mic className="h-3.5 w-3.5" />
+                <span>Ask Ved</span>
+              </button>
+            )}
           </div>
-        </div>
+        )}
 
-        {/* Scrollable Drawer Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {/* Current Task / Live Assignment Card */}
-          <div className="rounded-xl border border-slate-800/90 bg-[#0D1526] p-3.5">
-            <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        {/* Scrollable Inspector Body */}
+        <div className="flex-1 space-y-3.5 overflow-y-auto px-4 py-3.5">
+          {/* Department & Current/Last Task Card */}
+          <div className="rounded-[10px] border border-white/[0.08] bg-[#05070A]/65 p-3">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-wider text-[#556072]">
               <span className="inline-flex items-center gap-1.5">
-                <Briefcase className="h-3.5 w-3.5 text-sky-400" />
-                Current Task
+                <Briefcase className="h-3 w-3 text-[#38BDF8]" />
+                Current / Last Task
               </span>
-              <span className="font-mono text-slate-500">
-                {agent.department} · v{agent.activePromptVersion}
-              </span>
+              <span className="truncate font-mono text-[#8B95A7]">{agent.department}</span>
             </div>
-            <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-100">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#F4F6FA]">
               {currentTaskTitle ??
                 (presence.visualState === 'PAUSED'
                   ? 'Agent paused by Owner — ready to resume on command.'
                   : presence.visualState === 'QUARANTINED'
                     ? 'Agent quarantined under ASI03 lock — review audit logs before re-enabling.'
-                    : 'No active task assigned — Standing by at desk.')}
+                    : 'Standing by cleanly at workstation.')}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/[0.06] pt-2 text-[11px] text-[#8B95A7]">
               <span>
-                Manager:{' '}
-                <strong className="font-medium text-slate-200">
-                  {metrics.managerName}
-                </strong>
+                Reports to <strong className="font-medium text-[#F4F6FA]">{metrics.managerName}</strong>
               </span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
-              <span className="font-mono tabular-nums text-slate-300">
-                {metrics.toolCount} RBAC tools
+              <span aria-hidden="true" className="text-[#556072]">·</span>
+              <span className="font-mono tabular-nums text-[#8B95A7]">
+                {metrics.toolCount} tools
               </span>
             </div>
           </div>
 
-          {/* Action Feedback Banner */}
+          {/* Feedback Banner */}
           {feedback && (
-            <div className="rounded-xl border border-sky-500/35 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-200">
+            <div className="rounded-[8px] border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-2 text-xs text-[#F4F6FA]">
               {feedback}
             </div>
           )}
 
-          {/* Real SQLite Performance Metrics */}
-          <div className="grid grid-cols-4 gap-2 rounded-xl border border-slate-800/90 bg-[#0D1526] p-3">
+          {/* Tabular Telemetry Counters */}
+          <div className="grid grid-cols-4 gap-2 rounded-[10px] border border-white/[0.08] bg-[#05070A]/65 p-2.5">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                Tasks
-              </div>
-              <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-100">
+              <div className="text-[10px] uppercase tracking-wider text-[#556072]">Tasks</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#F4F6FA]">
                 {metrics.totalTasks}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                Verified
-              </div>
-              <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-emerald-400">
+              <div className="text-[10px] uppercase tracking-wider text-[#556072]">Done</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#10B981]">
                 {metrics.verifiedTasks}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                Active
-              </div>
-              <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-cyan-400">
+              <div className="text-[10px] uppercase tracking-wider text-[#556072]">Live</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#38BDF8]">
                 {metrics.inProgressTasks}
               </div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                Tokens
-              </div>
-              <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-200">
+              <div className="text-[10px] uppercase tracking-wider text-[#556072]">Tokens</div>
+              <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#8B95A7]">
                 {metrics.tokensBurned.toLocaleString('en-IN')}
               </div>
             </div>
           </div>
 
-          {/* Pending 1-Click Approval Gate (ASI09 Ticket or Agency Deal Gate) */}
+          {/* Pending 1-Click Approval Gate */}
           {(metrics.pendingApprovals.length > 0 || presence.pendingDeal) && (
-            <section className="space-y-2.5 rounded-xl border border-amber-500/35 bg-amber-950/20 p-3.5">
+            <section className="space-y-2.5 rounded-[10px] border border-[#D4A853]/35 bg-[#D4A853]/[0.06] p-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                  Pending 1-Click Owner Gate
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#D4A853]">
+                  Pending Owner Gate
                 </h3>
-                <span className="font-mono text-[11px] text-amber-400">
-                  ASI09 / Deal Gate
-                </span>
+                <span className="font-mono text-[10px] text-[#8B95A7]">ASI09</span>
               </div>
 
               {metrics.pendingApprovals.map((ticket) => (
                 <div
                   key={ticket.id}
-                  className="space-y-2 rounded-lg border border-slate-800 bg-[#0B111D] p-3"
+                  className="space-y-2 rounded-[8px] border border-white/[0.08] bg-[#05070A]/80 p-2.5"
                 >
-                  <div className="text-xs font-semibold text-slate-100">
+                  <div className="text-xs font-semibold text-[#F4F6FA]">
                     {ticket.riskCategory} · {ticket.targetResource}
                   </div>
-                  <p className="text-xs text-slate-300">{ticket.agentSummary}</p>
-                  <pre className="overflow-x-auto rounded border border-slate-800 bg-[#080C14] p-2 font-mono text-[10px] text-amber-200">
+                  <p className="text-[11px] text-[#8B95A7]">{ticket.agentSummary}</p>
+                  <pre className="overflow-x-auto rounded-[6px] border border-white/[0.06] bg-[#05070A] p-2 font-mono text-[10px] text-[#D4A853]">
                     {ticket.rawActionPreview}
                   </pre>
-                  <div className="flex gap-2 pt-1">
+                  <div className="flex gap-2 pt-0.5">
                     <button
                       type="button"
                       disabled={busy}
@@ -431,14 +436,14 @@ export function AgentDeskDrawer({
                         await onDecideApproval(
                           ticket.id,
                           'APPROVED',
-                          'Approved via Virtual Office 1-Click Drawer',
+                          'Approved via Virtual Office Inspector',
                         );
                         setFeedback(`Approved ticket ${ticket.id}.`);
                       }}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[7px] bg-[#10B981] px-3 text-xs font-semibold text-[#05070A] hover:bg-[#10B981]/90 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Approve Ticket
+                      Approve
                     </button>
                     <button
                       type="button"
@@ -447,11 +452,11 @@ export function AgentDeskDrawer({
                         await onDecideApproval(
                           ticket.id,
                           'REJECTED',
-                          'Rejected via Virtual Office Drawer',
+                          'Rejected via Virtual Office Inspector',
                         );
                         setFeedback(`Rejected ticket ${ticket.id}.`);
                       }}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                      className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[7px] border border-[#EF4444]/35 bg-[#EF4444]/10 px-3 text-xs font-medium text-[#EF4444] hover:bg-[#EF4444]/20 disabled:opacity-50"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       Reject
@@ -461,21 +466,21 @@ export function AgentDeskDrawer({
               ))}
 
               {presence.pendingDeal && (
-                <div className="space-y-2 rounded-lg border border-slate-800 bg-[#0B111D] p-3">
+                <div className="space-y-2 rounded-[8px] border border-white/[0.08] bg-[#05070A]/80 p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-slate-100">
+                    <span className="truncate text-xs font-semibold text-[#F4F6FA]">
                       {presence.pendingDeal.clientName}
                     </span>
-                    <span className="font-mono text-xs tabular-nums text-emerald-400">
+                    <span className="font-mono text-xs tabular-nums text-[#10B981]">
                       ₹{presence.pendingDeal.amountInr.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-400">
+                  <div className="font-mono text-[10px] text-[#8B95A7]">
                     {presence.pendingDeal.dealId} ·{' '}
                     {presence.pendingDeal.status.replace(/_/g, ' ')}
                   </div>
                   {presence.pendingDealAction && presence.pendingDealActionLabel ? (
-                    <div className="flex gap-2 pt-1">
+                    <div className="flex gap-2 pt-0.5">
                       <button
                         type="button"
                         disabled={busy}
@@ -485,7 +490,7 @@ export function AgentDeskDrawer({
                             presence.pendingDealAction!,
                           )
                         }
-                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                        className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-[7px] bg-[#D4A853] px-3 text-xs font-semibold text-[#05070A] hover:bg-[#D4A853]/90 disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {presence.pendingDealActionLabel}
@@ -500,14 +505,14 @@ export function AgentDeskDrawer({
                               'lead_reject',
                             )
                           }
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+                          className="inline-flex min-h-[36px] items-center justify-center rounded-[7px] border border-[#EF4444]/35 bg-[#EF4444]/10 px-3 text-xs font-medium text-[#EF4444] hover:bg-[#EF4444]/20 disabled:opacity-50"
                         >
                           Reject
                         </button>
                       )}
                     </div>
                   ) : presence.pendingDeal.status === 'OUTREACH_SENT' ? (
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-0.5">
                       <button
                         type="button"
                         disabled={busy}
@@ -517,9 +522,9 @@ export function AgentDeskDrawer({
                             'Yes, sounds good — let us proceed with the mobile booking portal build.',
                           )
                         }
-                        className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
+                        className="inline-flex min-h-[34px] flex-1 items-center justify-center rounded-[7px] border border-[#10B981]/35 bg-[#10B981]/12 px-2.5 text-[11px] font-semibold text-[#10B981] hover:bg-[#10B981]/20 disabled:opacity-50"
                       >
-                        Log Client “Yes” Reply
+                        Log Client “Yes”
                       </button>
                       <button
                         type="button"
@@ -530,13 +535,13 @@ export function AgentDeskDrawer({
                             'Not sure right now, budget is tight — can you send a sample?',
                           )
                         }
-                        className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                        className="inline-flex min-h-[34px] items-center justify-center rounded-[7px] border border-white/[0.1] bg-white/[0.04] px-2.5 text-[11px] font-medium text-[#8B95A7] hover:text-[#F4F6FA] disabled:opacity-50"
                       >
-                        Soft Objection
+                        Objection
                       </button>
                     </div>
                   ) : null}
-                  {/* 1-Click WhatsApp Outreach Link */}
+
                   {(() => {
                     const waText = `Hi ${presence.pendingDeal.contactName || 'there'}, quick note regarding ${presence.pendingDeal.clientName} — we prepared a lightweight ${presence.pendingDeal.niche} preview for you.`;
                     const phoneMatch = `${presence.pendingDeal.requirementsText || ''} ${presence.pendingDeal.outreachBody || ''}`.match(
@@ -546,17 +551,15 @@ export function AgentDeskDrawer({
                       buildWaMeLink(phoneMatch?.[0], waText) ||
                       `https://wa.me/?text=${encodeURIComponent(waText)}`;
                     return (
-                      <div className="pt-1">
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          <span>Send on WhatsApp (1-Click)</span>
-                        </a>
-                      </div>
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[7px] border border-[#10B981]/35 bg-[#10B981]/10 px-3 text-[11px] font-medium text-[#10B981] hover:bg-[#10B981]/18"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        <span>Send on WhatsApp</span>
+                      </a>
                     );
                   })()}
                 </div>
@@ -564,34 +567,34 @@ export function AgentDeskDrawer({
             </section>
           )}
 
-          {/* 1-Click Assign Quick Task */}
-          <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Assign Quick Task
+          {/* Quick Task Assignment */}
+          <section className="space-y-1.5">
+            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[#556072]">
+              Assign Directive
             </h3>
-            <form onSubmit={handleAssignQuickTask} className="flex gap-2">
+            <form onSubmit={handleAssignQuickTask} className="flex gap-1.5">
               <input
                 type="text"
                 value={quickTaskTitle}
                 onChange={(e) => setQuickTaskTitle(e.target.value)}
-                placeholder={`Give ${presence.shortName} a quick directive...`}
-                className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-700/85 bg-[#0D1526] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                placeholder={`Task for ${presence.shortName}…`}
+                className="min-h-[38px] min-w-0 flex-1 rounded-[8px] border border-white/[0.1] bg-[#05070A]/75 px-3 text-xs text-[#F4F6FA] placeholder-[#556072] focus:border-[#38BDF8] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={busy || !quickTaskTitle.trim()}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-500 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[8px] bg-[#38BDF8] px-3 text-xs font-semibold text-[#05070A] hover:bg-[#38BDF8]/90 disabled:opacity-40"
               >
                 <Send className="h-3.5 w-3.5" />
-                Assign
+                <span>Send</span>
               </button>
             </form>
           </section>
 
-          {/* 1-Click Status Controls (Pause / Activate / Quarantine) */}
-          <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Agent Status Control
+          {/* Status Controls */}
+          <section className="space-y-1.5">
+            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[#556072]">
+              Governance Control
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {agent.status === 'ACTIVE' ? (
@@ -602,10 +605,10 @@ export function AgentDeskDrawer({
                     await onSetAgentStatus(agent.id, 'PAUSED');
                     setFeedback(`${presence.shortName} paused.`);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-700/85 bg-[#0D1526] px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-amber-500/50 hover:text-amber-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-white/[0.1] bg-white/[0.04] px-3 text-xs font-medium text-[#F4F6FA] hover:border-[#D4A853]/45 hover:text-[#D4A853] disabled:opacity-50"
                 >
                   <Pause className="h-3.5 w-3.5" />
-                  Pause Agent
+                  Pause
                 </button>
               ) : (
                 <button
@@ -615,10 +618,10 @@ export function AgentDeskDrawer({
                     await onSetAgentStatus(agent.id, 'ACTIVE');
                     setFeedback(`${presence.shortName} activated.`);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-[#10B981]/35 bg-[#10B981]/12 px-3 text-xs font-medium text-[#10B981] hover:bg-[#10B981]/20 disabled:opacity-50"
                 >
                   <Play className="h-3.5 w-3.5" />
-                  Activate Agent
+                  Activate
                 </button>
               )}
 
@@ -629,118 +632,99 @@ export function AgentDeskDrawer({
                   await onSetAgentStatus(agent.id, 'QUARANTINED');
                   setFeedback(`${presence.shortName} quarantined (ASI03 lock).`);
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 text-xs font-medium text-[#EF4444] hover:bg-[#EF4444]/20 disabled:opacity-40"
               >
                 {agent.status === 'QUARANTINED' ? (
                   <Lock className="h-3.5 w-3.5" />
                 ) : (
                   <ShieldAlert className="h-3.5 w-3.5" />
                 )}
-                {agent.status === 'QUARANTINED' ? 'Quarantined' : 'Quarantine'}
+                {agent.status === 'QUARANTINED' ? 'Locked' : 'Quarantine'}
               </button>
             </div>
           </section>
 
-          {/* Inspector Sub-Tabs: Memory & Audit Logs vs Prompt Version History */}
-          <section className="space-y-3">
-            <div className="flex border-b border-slate-800">
+          {/* Inspector Sub-Tabs: Memory & Audit vs SOP Prompts */}
+          <section className="space-y-2.5">
+            <div className="flex border-b border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setDrawerTab('logs')}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 border-b-2 px-3 text-xs font-semibold ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 border-b-2 px-3 text-[11px] font-medium ${
                   drawerTab === 'logs'
-                    ? 'border-sky-400 text-sky-300'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-[#38BDF8] text-[#F4F6FA]'
+                    : 'border-transparent text-[#8B95A7] hover:text-[#F4F6FA]'
                 }`}
               >
                 <Terminal className="h-3.5 w-3.5" />
-                Memory & Audit ({metrics.recentMemory.length + metrics.recentAudits.length})
+                Logs ({metrics.recentMemory.length + metrics.recentAudits.length})
               </button>
               <button
                 type="button"
                 onClick={() => setDrawerTab('prompts')}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 border-b-2 px-3 text-xs font-semibold ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 border-b-2 px-3 text-[11px] font-medium ${
                   drawerTab === 'prompts'
-                    ? 'border-sky-400 text-sky-300'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                    ? 'border-[#38BDF8] text-[#F4F6FA]'
+                    : 'border-transparent text-[#8B95A7] hover:text-[#F4F6FA]'
                 }`}
               >
                 <History className="h-3.5 w-3.5" />
-                Prompts ({metrics.promptVersions.length})
+                SOP ({metrics.promptVersions.length})
               </button>
             </div>
 
             {drawerTab === 'logs' ? (
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Recent Memory Entries
-                  </div>
-                  {metrics.recentMemory.length === 0 ? (
-                    <p className="rounded-lg border border-slate-800/80 bg-[#0F1624] px-3 py-2.5 text-xs text-slate-500">
-                      No scoped memory records written by {presence.shortName} yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {metrics.recentMemory.map((m) => (
-                        <div
-                          key={m.id}
-                          className="rounded-lg border border-slate-800 bg-[#0F1624] px-3 py-2 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-slate-500">
-                            <span className="truncate">{m.namespace}</span>
-                            <span className="shrink-0">{m.createdAt.slice(11, 19)}</span>
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-slate-300">{m.content}</p>
+              <div className="space-y-2.5">
+                {metrics.recentAudits.length === 0 && metrics.recentMemory.length === 0 ? (
+                  <p className="rounded-[8px] border border-white/[0.06] bg-[#05070A]/55 px-3 py-2.5 text-[11px] text-[#556072]">
+                    No audit or memory entries recorded for {presence.shortName} yet.
+                  </p>
+                ) : (
+                  <>
+                    {metrics.recentMemory.slice(0, 3).map((m) => (
+                      <div
+                        key={m.id}
+                        className="rounded-[8px] border border-white/[0.07] bg-[#05070A]/60 px-3 py-2 text-[11px]"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-[#556072]">
+                          <span className="truncate">{m.namespace}</span>
+                          <span className="shrink-0 tabular-nums">{m.createdAt.slice(11, 19)}</span>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Recent Hash-Chained Audit Logs
-                  </div>
-                  {metrics.recentAudits.length === 0 ? (
-                    <p className="rounded-lg border border-slate-800/80 bg-[#0F1624] px-3 py-2.5 text-xs text-slate-500">
-                      No direct audit rows logged for {presence.shortName} yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {metrics.recentAudits.map((entry) => (
-                        <div
-                          key={entry.seq}
-                          className="rounded-lg border border-slate-800 bg-[#0F1624] px-3 py-2 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                            <span className="font-semibold text-sky-400">
-                              #{entry.seq} · {entry.eventType}
-                            </span>
-                            <span
-                              className={
-                                entry.outcome === 'DENY'
-                                  ? 'text-rose-400'
-                                  : entry.outcome === 'PAUSED'
-                                    ? 'text-amber-400'
-                                    : 'text-emerald-400'
-                              }
-                            >
-                              {entry.outcome}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-slate-300">{entry.details}</p>
+                        <p className="mt-1 line-clamp-2 text-[#8B95A7]">{m.content}</p>
+                      </div>
+                    ))}
+                    {metrics.recentAudits.slice(0, 4).map((entry) => (
+                      <div
+                        key={entry.seq}
+                        className="rounded-[8px] border border-white/[0.07] bg-[#05070A]/60 px-3 py-2 text-[11px]"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                          <span className="font-medium text-[#38BDF8]">
+                            #{entry.seq} · {entry.eventType}
+                          </span>
+                          <span
+                            className={
+                              entry.outcome === 'DENY'
+                                ? 'text-[#EF4444]'
+                                : entry.outcome === 'PAUSED'
+                                  ? 'text-[#D4A853]'
+                                  : 'text-[#10B981]'
+                            }
+                          >
+                            {entry.outcome}
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                        <p className="mt-1 text-[#8B95A7]">{entry.details}</p>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
             ) : (
               <div className="space-y-2">
                 {metrics.promptVersions.length === 0 ? (
-                  <p className="rounded-lg border border-slate-800/80 bg-[#0F1624] px-3 py-2.5 text-xs text-slate-500">
-                    Active system prompt v{agent.activePromptVersion} is baseline-signed.
+                  <p className="rounded-[8px] border border-white/[0.06] bg-[#05070A]/55 px-3 py-2.5 text-[11px] text-[#8B95A7]">
+                    Active SOP v{agent.activePromptVersion} is baseline-signed.
                   </p>
                 ) : (
                   metrics.promptVersions.map((pv) => {
@@ -748,13 +732,13 @@ export function AgentDeskDrawer({
                     return (
                       <div
                         key={pv.id}
-                        className="rounded-lg border border-slate-800 bg-[#0F1624] p-3 text-xs"
+                        className="rounded-[8px] border border-white/[0.07] bg-[#05070A]/60 p-2.5 text-xs"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-semibold text-slate-200">
+                          <span className="font-mono text-[11px] font-semibold text-[#F4F6FA]">
                             v{pv.version}{' '}
                             {isCurrent && (
-                              <span className="font-sans font-medium text-emerald-400">
+                              <span className="font-sans font-medium text-[#10B981]">
                                 · Active
                               </span>
                             )}
@@ -766,20 +750,20 @@ export function AgentDeskDrawer({
                               onClick={async () => {
                                 await onRollbackPrompt(agent.id, pv.version);
                                 setFeedback(
-                                  `Rolled back ${presence.shortName} to prompt v${pv.version}.`,
+                                  `Rolled back ${presence.shortName} to SOP v${pv.version}.`,
                                 );
                               }}
-                              className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20 disabled:opacity-50"
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-[6px] border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2 text-[10px] font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/20 disabled:opacity-50"
                             >
                               <RotateCcw className="h-3 w-3" />
                               Rollback
                             </button>
                           )}
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-400">
+                        <p className="mt-1 text-[10px] text-[#8B95A7]">
                           {pv.label} · {pv.authoredBy}
                         </p>
-                        <p className="mt-1.5 line-clamp-3 font-mono text-[11px] text-slate-300">
+                        <p className="mt-1 line-clamp-3 font-mono text-[10px] text-[#556072]">
                           {pv.systemPrompt}
                         </p>
                       </div>

@@ -4,13 +4,11 @@ import {
   Box,
   CheckCircle2,
   CheckSquare,
-  LayoutDashboard,
-  List,
-  ListChecks,
+  Command,
+  LayoutGrid,
   Search,
   ShieldAlert,
-  ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
   Users,
   X,
 } from 'lucide-react';
@@ -20,6 +18,7 @@ import {
   type AgentOfficePresence,
 } from '../core/virtualOffice.ts';
 import type { GraphicsQualityMode } from './VirtualOffice3D.tsx';
+import { getCurrentIstShiftSummary } from './TelemetryShiftSheet.tsx';
 
 export type HqSurfaceMode = '3d' | '2d';
 
@@ -33,20 +32,21 @@ interface HqCommandBarProps {
   onChangeHqViewMode: (mode: HqSurfaceMode) => void;
   onToggleGraphicsMode: () => void;
   onSelectSearchAgent: (agentId: string) => void;
+  onOpenTelemetrySheet: () => void;
   onOpenControlCenter: (initialTab?: 'overview' | 'approvals' | 'objectives' | 'security') => void;
   onToggleKillSwitch: () => void;
 }
 
-function shortStatusText(state: AgentOfficePresence['visualState']): string {
-  switch (state) {
+function shortStatusText(visualState: AgentOfficePresence['visualState']): string {
+  switch (visualState) {
     case 'WORKING':
-      return 'Working';
+      return 'Active';
     case 'AWAITING_APPROVAL':
       return 'Approval';
     case 'PAUSED':
       return 'Paused';
     case 'QUARANTINED':
-      return 'Quarantined';
+      return 'Locked';
     case 'IDLE':
     default:
       return 'Standby';
@@ -56,43 +56,34 @@ function shortStatusText(state: AgentOfficePresence['visualState']): string {
 export function HqCommandBar({
   state,
   presences,
-  auditValid,
   busy,
   hqViewMode,
-  graphicsMode,
   onChangeHqViewMode,
-  onToggleGraphicsMode,
   onSelectSearchAgent,
-  onOpenControlCenter,
+  onOpenTelemetrySheet,
   onToggleKillSwitch,
 }: HqCommandBarProps) {
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [killPopoverOpen, setKillPopoverOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileSearchExpanded, setMobileSearchExpanded] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);
-  const searchWrapRef = useRef<HTMLDivElement | null>(null);
-  const mobileInputRef = useRef<HTMLInputElement | null>(null);
+  const [clockTick, setClockTick] = useState(() => Date.now());
+  const commandInputRef = useRef<HTMLInputElement | null>(null);
+  const killPopoverRef = useRef<HTMLDivElement | null>(null);
+
+  const shiftSummary = useMemo(
+    () => getCurrentIstShiftSummary(new Date(clockTick)),
+    [clockTick],
+  );
 
   const pendingApprovals = useMemo(
     () => state.approvals.filter((a) => a.status === 'PENDING').length,
     [state.approvals],
   );
-  const activeTasksCount = useMemo(
-    () =>
-      state.tasks.filter(
-        (t) =>
-          t.status === 'IN_PROGRESS' ||
-          t.status === 'QUEUED' ||
-          t.status === 'ESCALATED',
-      ).length,
-    [state.tasks],
-  );
-  const totalTasksCount = state.tasks.length;
-  const auditCount = state.auditLog.length;
 
   const filteredMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return presences.slice(0, 8);
+    if (!q) return presences.slice(0, 10);
     return presences
       .filter((p) => {
         const zone = getZoneForAgentId(p.agent.id);
@@ -105,49 +96,70 @@ export function HqCommandBar({
           zone.name.toLowerCase().includes(q)
         );
       })
-      .slice(0, 8);
+      .slice(0, 10);
   }, [presences, query]);
 
   useEffect(() => {
     setHighlightIdx(0);
   }, [query]);
 
+  // Refresh IST shift label every 60s
   useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (
-        searchWrapRef.current &&
-        !searchWrapRef.current.contains(e.target as Node)
-      ) {
-        setSearchOpen(false);
+    const id = window.setInterval(() => setClockTick(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Global Cmd/Ctrl+K shortcut for Quick Agent / Command Search
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+        setKillPopoverOpen(false);
+      } else if (e.key === 'Escape') {
+        setCommandOpen(false);
+        setKillPopoverOpen(false);
       }
     };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
   }, []);
 
   useEffect(() => {
-    if (mobileSearchExpanded) {
-      mobileInputRef.current?.focus();
+    if (commandOpen) {
+      window.setTimeout(() => commandInputRef.current?.focus(), 20);
     }
-  }, [mobileSearchExpanded]);
+  }, [commandOpen]);
+
+  // Close 2-step Kill Switch popover on outside click
+  useEffect(() => {
+    if (!killPopoverOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (
+        killPopoverRef.current &&
+        !killPopoverRef.current.contains(e.target as Node)
+      ) {
+        setKillPopoverOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, [killPopoverOpen]);
 
   function commitSelection(agentId: string) {
     onSelectSearchAgent(agentId);
     setQuery('');
-    setSearchOpen(false);
-    setMobileSearchExpanded(false);
+    setCommandOpen(false);
   }
 
   function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSearchOpen(true);
       setHighlightIdx((i) =>
         filteredMatches.length > 0 ? (i + 1) % filteredMatches.length : 0,
       );
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSearchOpen(true);
       setHighlightIdx((i) =>
         filteredMatches.length > 0
           ? (i - 1 + filteredMatches.length) % filteredMatches.length
@@ -157,408 +169,340 @@ export function HqCommandBar({
       e.preventDefault();
       commitSelection(filteredMatches[highlightIdx].agent.id);
     } else if (e.key === 'Escape') {
-      setSearchOpen(false);
-      setMobileSearchExpanded(false);
+      setCommandOpen(false);
     }
   }
 
   const emergencyStopped = Boolean(state.company.emergencyStopped);
 
   return (
-    <header
-      data-testid="hq-command-bar"
-      className="pointer-events-auto fixed inset-x-0 top-0 z-30 border-b border-slate-800/90 bg-[#070C17]/95 shadow-2xl"
-    >
-      <div className="mx-auto flex h-[56px] w-full max-w-[1600px] items-center justify-between gap-2 px-2.5 sm:px-4">
-        {/* LEFT ZONE: Brand Emblem + CorpOS HQ + Real KPIs */}
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+    <>
+      {/* Single Hairline Floating Top Bar (max height 48px, Obsidian Architectural Glass) */}
+      <header
+        data-testid="hq-command-bar"
+        className="arch-glass pointer-events-auto fixed inset-x-3 top-3 z-30 mx-auto flex h-12 max-h-[48px] max-w-[1440px] items-center justify-between gap-2 rounded-[12px] px-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.45)] sm:px-3.5"
+      >
+        {/* LEFT: Minimal Geometric Mark + CorpOS Wordmark + Live Pulse Count + IST Shift Badge */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <div className="flex shrink-0 items-center gap-2">
-            {/* Geometric Hexagonal HQ Emblem */}
             <svg
-              width="28"
-              height="28"
+              width="22"
+              height="22"
               viewBox="0 0 32 32"
               fill="none"
               aria-hidden="true"
               className="shrink-0"
             >
               <path
-                d="M16 2.5L27.5 9.2V22.8L16 29.5L4.5 22.8V9.2L16 2.5Z"
-                fill="#0B192E"
-                stroke="#38BDF8"
-                strokeWidth="2"
+                d="M16 3L27.5 9.6V22.4L16 29L4.5 22.4V9.6L16 3Z"
+                fill="#0B0E14"
+                stroke="#D4A853"
+                strokeWidth="1.6"
               />
               <path
-                d="M16 8.5L22.5 12.2V19.8L16 23.5L9.5 19.8V12.2L16 8.5Z"
-                fill="#0EA5E9"
-                fillOpacity="0.24"
-                stroke="#22D3EE"
-                strokeWidth="1.5"
+                d="M16 9.5L21.8 12.8V19.2L16 22.5L10.2 19.2V12.8L16 9.5Z"
+                stroke="#F4F6FA"
+                strokeOpacity="0.65"
+                strokeWidth="1.3"
               />
-              <circle cx="16" cy="16" r="2.6" fill="#38BDF8" />
+              <circle cx="16" cy="16" r="2.2" fill="#D4A853" />
             </svg>
-            <div className="min-w-0 leading-tight">
-              <div className="font-display text-sm font-bold tracking-tight text-slate-100 whitespace-nowrap sm:text-[15px]">
-                CorpOS HQ
-              </div>
-              <div className="font-mono text-[10px] tabular-nums text-slate-400 whitespace-nowrap">
-                {state.agents.length} Agents
-                {emergencyStopped ? ' · STOPPED' : ''}
-              </div>
-            </div>
+            <span className="font-display text-sm font-semibold tracking-[-0.025em] text-[#F4F6FA] whitespace-nowrap">
+              CorpOS
+            </span>
           </div>
 
           <span
             aria-hidden="true"
-            className="hidden h-6 w-px shrink-0 bg-slate-800 xl:inline-block"
+            className="h-3.5 w-px shrink-0 bg-white/[0.08]"
           />
 
-          {/* Real Telemetry Indicators (Strictly derived from state; clickable to real Control Center views) */}
-          <div className="hidden items-center gap-1.5 xl:flex">
-            <button
-              type="button"
-              onClick={() => onOpenControlCenter('security')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                emergencyStopped
-                  ? 'border-rose-500/50 bg-rose-950/50 text-rose-300'
-                  : auditValid
-                    ? 'border-slate-800 bg-[#0B1220] text-slate-200 hover:border-emerald-500/50'
-                    : 'border-rose-500/50 bg-rose-950/50 text-rose-300'
-              }`}
-              title="Open Security & Audit Chain"
-            >
-              {emergencyStopped || !auditValid ? (
-                <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-              ) : (
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              )}
-              <span className="font-mono tabular-nums">
-                {emergencyStopped
-                  ? 'Stopped'
-                  : auditValid
-                    ? `Audit ${auditCount}`
-                    : 'Audit Alert'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenControlCenter('approvals')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                pendingApprovals > 0
-                  ? 'border-amber-500/50 bg-amber-950/35 text-amber-200 hover:border-amber-400'
-                  : 'border-slate-800 bg-[#0B1220] text-slate-300 hover:border-slate-600'
-              }`}
-              title="Open Approval Center"
-            >
-              <CheckSquare className="h-3.5 w-3.5 text-amber-400" />
-              <span className="font-mono tabular-nums">
-                {pendingApprovals} Approvals
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenControlCenter('objectives')}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0B1220] px-2.5 py-1 text-xs font-medium text-slate-300 whitespace-nowrap transition-colors hover:border-sky-500/50 focus-visible:outline-2 focus-visible:outline-sky-400"
-              title="Open Objectives & Tasks"
-            >
-              <ListChecks className="h-3.5 w-3.5 text-sky-400" />
-              <span className="font-mono tabular-nums">
-                {activeTasksCount > 0 ? `${activeTasksCount} Active` : `${totalTasksCount} Tasks`}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* CENTER-RIGHT: Agent Search + 2D/3D Switch + Graphics Toggle + Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Desktop Live Agent Search */}
-          <div ref={searchWrapRef} className="relative hidden md:block">
-            <label htmlFor="hq-agent-search" className="sr-only">
-              Search agents by name or role
-            </label>
-            <div className="relative flex items-center">
-              <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
-              <input
-                id="hq-agent-search"
-                data-testid="hq-agent-search-input"
-                type="search"
-                value={query}
-                onFocus={() => setSearchOpen(true)}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSearchOpen(true);
-                }}
-                onKeyDown={handleSearchKeyDown}
-                placeholder="Search agent or role…"
-                autoComplete="off"
-                className="h-[36px] w-[180px] rounded-lg border border-slate-700/90 bg-[#0B1220] pl-8 pr-7 text-xs text-slate-100 placeholder-slate-400 focus:border-sky-500 focus:outline-none lg:w-[225px]"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Clear agent search"
-                  onClick={() => {
-                    setQuery('');
-                    setSearchOpen(false);
-                  }}
-                  className="absolute right-2 text-slate-400 hover:text-slate-100"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            {searchOpen && (
-              <div
-                role="listbox"
-                aria-label="Agent search results"
-                className="absolute right-0 top-[42px] z-50 w-[300px] overflow-hidden rounded-xl border border-slate-700/90 bg-[#090F1D] shadow-2xl"
-              >
-                {filteredMatches.length === 0 ? (
-                  <div className="px-3.5 py-3 text-xs text-slate-400">
-                    No matching agents found for “{query}”.
-                  </div>
-                ) : (
-                  <ul className="max-h-[300px] divide-y divide-slate-800/70 overflow-y-auto">
-                    {filteredMatches.map((p, idx) => {
-                      const zone = getZoneForAgentId(p.agent.id);
-                      const isActive = idx === highlightIdx;
-                      return (
-                        <li key={p.agent.id}>
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={isActive}
-                            onClick={() => commitSelection(p.agent.id)}
-                            onMouseEnter={() => setHighlightIdx(idx)}
-                            className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors ${
-                              isActive
-                                ? 'bg-sky-500/15 text-white'
-                                : 'text-slate-200 hover:bg-slate-800/70'
-                            }`}
-                          >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                aria-hidden="true"
-                                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: zone.accentHex }}
-                              />
-                              <div className="min-w-0">
-                                <div className="truncate text-xs font-semibold text-slate-100">
-                                  {p.shortName}{' '}
-                                  <span className="font-mono text-[10px] font-normal text-slate-400">
-                                    ({p.roleTag})
-                                  </span>
-                                </div>
-                                <div className="truncate text-[10px] text-slate-400">
-                                  {zone.name}
-                                </div>
-                              </div>
-                            </div>
-                            <span className="shrink-0 font-mono text-[10px] text-slate-300">
-                              {shortStatusText(p.visualState)}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Mobile Search Toggle Button (>= 44px touch target) */}
+          {/* Live subtle pulse dot + Agent count + Current IST Shift */}
           <button
             type="button"
-            aria-label="Search agents"
-            aria-expanded={mobileSearchExpanded}
-            onClick={() => setMobileSearchExpanded((v) => !v)}
-            className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg border border-slate-700/90 bg-[#0B1220] text-slate-200 hover:border-sky-500/60 focus-visible:outline-2 focus-visible:outline-sky-400 md:hidden"
+            onClick={onOpenTelemetrySheet}
+            title="View 7-Slot IST Shift & Telemetry"
+            className="flex min-w-0 items-center gap-1.5 rounded-[6px] px-1.5 py-1 text-left hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
           >
-            {mobileSearchExpanded ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <Search className="h-4 w-4" />
-            )}
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                emergencyStopped ? 'bg-[#EF4444]' : 'bg-[#10B981]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[11px] font-medium tabular-nums text-[#F4F6FA] whitespace-nowrap">
+              {state.agents.length}
+            </span>
+            <span
+              aria-hidden="true"
+              className="hidden text-[#556072] sm:inline"
+            >
+              ·
+            </span>
+            <span className="hidden truncate font-mono text-[11px] tabular-nums text-[#8B95A7] sm:inline">
+              {emergencyStopped ? 'HALTED' : shiftSummary.badgeText}
+            </span>
           </button>
+        </div>
 
-          {/* 2D List / 3D HQ Segmented Switch */}
+        {/* RIGHT: Segmented 3D | 2D · ⌘K Search · Shift/Telemetry Drawer · Muted 2-Step Kill Switch */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {/* Segmented 3D | 2D Toggle */}
           <div
             role="group"
-            aria-label="Switch between 3D HQ and 2D List"
-            className="inline-flex shrink-0 rounded-lg border border-slate-700/90 bg-[#0B1220] p-0.5"
+            aria-label="Switch between 3D spatial view and 2D floorplan"
+            className="inline-flex shrink-0 rounded-[8px] border border-white/[0.08] bg-[#05070A]/75 p-0.5"
           >
             <button
               type="button"
               data-testid="hq-switch-3d"
               aria-pressed={hqViewMode === '3d'}
               onClick={() => onChangeHqViewMode('3d')}
-              className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:px-2.5 ${
+              className={`inline-flex h-[30px] items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
                 hqViewMode === '3d'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-400 hover:text-slate-100'
+                  ? 'bg-white/[0.12] text-[#F4F6FA]'
+                  : 'text-[#8B95A7] hover:text-[#F4F6FA]'
               }`}
             >
-              <Box className="h-3.5 w-3.5 shrink-0" />
-              <span className="sm:hidden">3D</span>
-              <span className="hidden sm:inline">3D HQ</span>
+              <Box className="h-3 w-3 shrink-0" />
+              <span>3D</span>
             </button>
             <button
               type="button"
               data-testid="hq-switch-2d"
               aria-pressed={hqViewMode === '2d'}
               onClick={() => onChangeHqViewMode('2d')}
-              className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:px-2.5 ${
+              className={`inline-flex h-[30px] items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
                 hqViewMode === '2d'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-400 hover:text-slate-100'
+                  ? 'bg-white/[0.12] text-[#F4F6FA]'
+                  : 'text-[#8B95A7] hover:text-[#F4F6FA]'
               }`}
             >
-              <List className="h-3.5 w-3.5 shrink-0" />
-              <span className="sm:hidden">2D</span>
-              <span className="hidden sm:inline">2D List</span>
+              <LayoutGrid className="h-3 w-3 shrink-0" />
+              <span>2D</span>
             </button>
           </div>
 
-          {/* Graphics: Ultra / Balanced Toggle (visible in 3D HQ mode) */}
-          {hqViewMode === '3d' && (
-            <button
-              type="button"
-              data-testid="hq-graphics-toggle"
-              onClick={onToggleGraphicsMode}
-              aria-label={`Graphics quality: ${graphicsMode === 'ultra' ? 'Ultra' : 'Balanced'}. Click to switch.`}
-              title="Toggle 3D Graphics Quality (Ultra Bloom vs Balanced)"
-              className={`hidden min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky-400 sm:inline-flex ${
-                graphicsMode === 'ultra'
-                  ? 'border-cyan-500/55 bg-cyan-500/12 text-cyan-200 hover:bg-cyan-500/20'
-                  : 'border-slate-700 bg-[#0B1220] text-slate-300 hover:border-slate-500'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              <span>{graphicsMode === 'ultra' ? 'Ultra' : 'Balanced'}</span>
-            </button>
-          )}
-
-          {/* Control Center Button */}
+          {/* ⌘K Quick Agent / Command Search Trigger */}
           <button
             type="button"
-            data-testid="open-control-center-btn"
-            onClick={() => onOpenControlCenter('overview')}
-            aria-label="Open Control Center"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-sky-500/55 bg-sky-500/12 px-2.5 py-1.5 text-xs font-semibold text-sky-100 hover:bg-sky-500/22 focus-visible:outline-2 focus-visible:outline-sky-400 whitespace-nowrap sm:px-3"
+            data-testid="hq-command-search-trigger"
+            onClick={() => {
+              setKillPopoverOpen(false);
+              setCommandOpen(true);
+            }}
+            aria-label="Quick agent and command search (Cmd+K)"
+            title="Search specialists (⌘K)"
+            className="inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-white/[0.08] bg-[#05070A]/65 px-2 text-[11px] font-medium text-[#8B95A7] hover:border-white/[0.18] hover:text-[#F4F6FA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:px-2.5"
           >
-            <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-            <span className="hidden sm:inline">Control Center</span>
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden font-mono text-[10px] text-[#556072] sm:inline">
+              ⌘K
+            </span>
+          </button>
+
+          {/* Shift / Telemetry Drawer Toggle (with subtle gold badge dot when ASI09 approvals pending) */}
+          <button
+            type="button"
+            data-testid="open-telemetry-sheet-btn"
+            onClick={() => {
+              setKillPopoverOpen(false);
+              onOpenTelemetrySheet();
+            }}
+            aria-label="Open Shift, Telemetry, Approvals & Pipeline"
+            title="Shift & Telemetry"
+            className="relative inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-white/[0.08] bg-[#05070A]/65 px-2 text-[11px] font-medium text-[#8B95A7] hover:border-white/[0.18] hover:text-[#F4F6FA] focus-visible:outline-2 focus-visible:outline-[#38BDF8] sm:px-2.5"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden md:inline">Telemetry</span>
             {pendingApprovals > 0 && (
-              <span className="font-mono text-[10px] font-bold tabular-nums text-amber-300">
-                {pendingApprovals}
-              </span>
+              <span
+                aria-label={`${pendingApprovals} pending approvals`}
+                className="h-1.5 w-1.5 rounded-full bg-[#D4A853]"
+              />
             )}
           </button>
 
-          {/* Emergency Kill Switch */}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onToggleKillSwitch}
-            aria-label={
-              emergencyStopped
-                ? 'Resume operations'
-                : 'Engage emergency kill switch'
-            }
-            title={
-              emergencyStopped ? 'Resume Operations' : 'Emergency Kill Switch'
-            }
-            className={`inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-rose-400 ${
-              emergencyStopped
-                ? 'border border-emerald-400/70 bg-emerald-600 text-white hover:bg-emerald-500'
-                : 'border border-rose-500/50 bg-[#1B0D14] text-rose-300 hover:bg-rose-950'
-            }`}
-          >
-            <ShieldAlert className="h-4 w-4 shrink-0" />
-            <span className="hidden lg:inline">
-              {emergencyStopped ? 'Resume' : 'Kill Switch'}
-            </span>
-          </button>
-        </div>
-      </div>
+          {/* Muted Kill Switch Shield with 2-Step Confirm Popover */}
+          <div ref={killPopoverRef} className="relative">
+            <button
+              type="button"
+              data-testid="hq-kill-switch-trigger"
+              disabled={busy}
+              onClick={() => setKillPopoverOpen((v) => !v)}
+              aria-expanded={killPopoverOpen}
+              aria-label={
+                emergencyStopped
+                  ? 'Company halted — open resume confirmation'
+                  : 'Open emergency kill switch confirmation'
+              }
+              title={emergencyStopped ? 'Company Halted — Tap to Resume' : 'Emergency Kill Switch'}
+              className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border focus-visible:outline-2 focus-visible:outline-[#EF4444] ${
+                emergencyStopped
+                  ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#EF4444]'
+                  : killPopoverOpen
+                    ? 'border-[#EF4444]/50 bg-[#EF4444]/10 text-[#EF4444]'
+                    : 'border-white/[0.08] bg-[#05070A]/65 text-[#556072] hover:border-[#EF4444]/40 hover:text-[#EF4444]'
+              }`}
+            >
+              <ShieldAlert className="h-3.5 w-3.5" />
+            </button>
 
-      {/* Expandable Mobile Search Bar + Graphics Toggle Row */}
-      {mobileSearchExpanded && (
-        <div className="border-t border-slate-800 bg-[#070C17] px-3 py-2.5 md:hidden">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            {killPopoverOpen && (
+              <div
+                role="dialog"
+                aria-label="Confirm emergency stop"
+                data-testid="kill-switch-confirm-popover"
+                className="arch-glass-strong absolute right-0 top-[42px] z-50 w-[248px] rounded-[12px] p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.75)]"
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#F4F6FA]">
+                  <ShieldAlert className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <span>
+                    {emergencyStopped ? 'Resume CorpOS Ops?' : 'Engage Kill Switch?'}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#8B95A7]">
+                  {emergencyStopped
+                    ? 'Restore autonomous shifts and unlock paused specialists.'
+                    : 'Immediately halts all autonomous outreach, builds, and shift ticks.'}
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setKillPopoverOpen(false)}
+                    className="inline-flex min-h-[34px] flex-1 items-center justify-center rounded-[7px] border border-white/[0.08] bg-white/[0.04] px-2.5 text-[11px] font-medium text-[#8B95A7] hover:text-[#F4F6FA]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="kill-switch-confirm-btn"
+                    disabled={busy}
+                    onClick={() => {
+                      setKillPopoverOpen(false);
+                      onToggleKillSwitch();
+                    }}
+                    className={`inline-flex min-h-[34px] flex-1 items-center justify-center rounded-[7px] px-2.5 text-[11px] font-semibold disabled:opacity-50 ${
+                      emergencyStopped
+                        ? 'bg-[#10B981] text-[#05070A] hover:bg-[#10B981]/90'
+                        : 'bg-[#EF4444] text-white hover:bg-[#EF4444]/90'
+                    }`}
+                  >
+                    {emergencyStopped ? 'Resume' : 'Confirm Halt'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* ⌘K Quick Agent & Command Search Modal */}
+      {commandOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-3 pt-[12vh]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick specialist search"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCommandOpen(false);
+          }}
+        >
+          <div className="arch-glass-strong w-full max-w-[440px] overflow-hidden rounded-[14px] shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+            <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-3.5 py-2.5">
+              <Command className="h-4 w-4 shrink-0 text-[#556072]" />
               <input
-                ref={mobileInputRef}
+                ref={commandInputRef}
+                data-testid="hq-agent-search-input"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search 41 agents by name or role…"
-                className="min-h-[44px] w-full rounded-lg border border-slate-700 bg-[#0B1220] pl-9 pr-3 text-sm text-slate-100 placeholder-slate-400 focus:border-sky-500 focus:outline-none"
+                placeholder={`Jump to any of ${state.agents.length} specialists or zone…`}
+                autoComplete="off"
+                className="h-8 flex-1 bg-transparent text-xs text-[#F4F6FA] placeholder-[#556072] focus:outline-none"
               />
-            </div>
-            {hqViewMode === '3d' && (
               <button
                 type="button"
-                onClick={onToggleGraphicsMode}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-[#0B1220] px-3 text-xs font-semibold text-cyan-200"
+                aria-label="Close search"
+                onClick={() => setCommandOpen(false)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#8B95A7] hover:bg-white/[0.06] hover:text-[#F4F6FA]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{graphicsMode === 'ultra' ? 'Ultra' : 'Balanced'}</span>
+                <X className="h-3.5 w-3.5" />
               </button>
+            </div>
+
+            {filteredMatches.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-[#8B95A7]">
+                No specialist matches &ldquo;{query}&rdquo;.
+              </div>
+            ) : (
+              <ul
+                role="listbox"
+                aria-label="Agent search results"
+                className="max-h-[320px] divide-y divide-white/[0.05] overflow-y-auto p-1.5"
+              >
+                {filteredMatches.map((p, idx) => {
+                  const zone = getZoneForAgentId(p.agent.id);
+                  const isActive = idx === highlightIdx;
+                  const statusDot =
+                    p.visualState === 'WORKING'
+                      ? '#10B981'
+                      : p.visualState === 'AWAITING_APPROVAL'
+                        ? '#D4A853'
+                        : p.visualState === 'QUARANTINED'
+                          ? '#EF4444'
+                          : '#556072';
+                  return (
+                    <li key={p.agent.id}>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        onClick={() => commitSelection(p.agent.id)}
+                        onMouseEnter={() => setHighlightIdx(idx)}
+                        className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left ${
+                          isActive
+                            ? 'bg-white/[0.08] text-[#F4F6FA]'
+                            : 'text-[#F4F6FA] hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: statusDot }}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-medium text-[#F4F6FA]">
+                              {p.shortName}{' '}
+                              <span className="font-mono text-[10px] text-[#556072]">
+                                {p.roleTag}
+                              </span>
+                            </div>
+                            <div className="truncate text-[10px] text-[#8B95A7]">
+                              {zone.name}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] text-[#8B95A7]">
+                          {shortStatusText(p.visualState)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
-
-          <ul className="mt-2 max-h-[240px] divide-y divide-slate-800/70 overflow-y-auto rounded-lg border border-slate-800 bg-[#090F1D]">
-            {filteredMatches.length === 0 ? (
-              <li className="px-3 py-3 text-xs text-slate-400">
-                No matching agents found.
-              </li>
-            ) : (
-              filteredMatches.map((p) => {
-                const zone = getZoneForAgentId(p.agent.id);
-                return (
-                  <li key={p.agent.id}>
-                    <button
-                      type="button"
-                      onClick={() => commitSelection(p.agent.id)}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs text-slate-100 hover:bg-slate-800/70"
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: zone.accentHex }}
-                        />
-                        <span className="truncate font-semibold">
-                          {p.shortName}
-                        </span>
-                        <span className="truncate font-mono text-[10px] text-slate-400">
-                          {p.roleTag}
-                        </span>
-                      </span>
-                      <span className="shrink-0 font-mono text-[10px] text-slate-300">
-                        {shortStatusText(p.visualState)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })
-            )}
-          </ul>
         </div>
       )}
-    </header>
+    </>
   );
 }
 
 /**
- * Compact static icon + label badge used across 2D List and Agent Detail Panel
- * (never hue-only; accessible WCAG AA contrast; zero pulsating dots).
+ * Compact icon + label status badge used across 2D Floorplan and Agent Inspector.
  */
 export function AgentStatusIndicator({
   visualState,
@@ -567,39 +511,39 @@ export function AgentStatusIndicator({
 }) {
   if (visualState === 'WORKING') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-cyan-300">
-        <Activity className="h-3.5 w-3.5 shrink-0" />
-        <span>Working</span>
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#10B981]">
+        <Activity className="h-3 w-3 shrink-0" />
+        <span>Active</span>
       </span>
     );
   }
   if (visualState === 'AWAITING_APPROVAL') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-amber-300">
-        <CheckSquare className="h-3.5 w-3.5 shrink-0" />
-        <span>Needs Approval</span>
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#D4A853]">
+        <CheckSquare className="h-3 w-3 shrink-0" />
+        <span>Approval</span>
       </span>
     );
   }
   if (visualState === 'QUARANTINED') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-rose-400">
-        <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-        <span>Quarantined</span>
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#EF4444]">
+        <ShieldAlert className="h-3 w-3 shrink-0" />
+        <span>Locked</span>
       </span>
     );
   }
   if (visualState === 'PAUSED') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-400">
-        <Users className="h-3.5 w-3.5 shrink-0" />
+      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#556072]">
+        <Users className="h-3 w-3 shrink-0" />
         <span>Paused</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-emerald-400">
-      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#8B95A7]">
+      <CheckCircle2 className="h-3 w-3 shrink-0 text-[#556072]" />
       <span>Standby</span>
     </span>
   );

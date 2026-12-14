@@ -1,9 +1,8 @@
 /**
- * Procedural Zero-Dependency Three.js CanvasTextures for CorpOS AAA 3D Virtual HQ.
+ * Procedural Zero-Dependency Three.js CanvasTextures for CorpOS Architectural 3D Virtual HQ.
  *
- * Zero external URLs / CDN dependencies — 100% offline-safe for GitHub Pages PWA.
- * Every color texture uses THREE.SRGBColorSpace + maxAnisotropy; data maps (bump/roughness)
- * stay in linear space.
+ * Aesthetic: Obsidian Architectural Studio (honed dark basalt slabs, restrained brass/glass
+ * nomenclature, crisp status signals, zero external CDN assets — 100% offline-safe).
  */
 
 import * as THREE from 'three';
@@ -12,16 +11,16 @@ import type { AgentVisualState, OfficeZoneId } from '../../core/virtualOffice.ts
 export function statusHexForState(visualState: AgentVisualState): string {
   switch (visualState) {
     case 'WORKING':
-      return '#22D3EE'; // Electric Cyan
+      return '#10B981'; // Emerald Live Active
     case 'AWAITING_APPROVAL':
-      return '#F59E0B'; // Warm Amber
+      return '#D4A853'; // Executive Gold / Amber Thinking & Approval
     case 'QUARANTINED':
-      return '#F43F5E'; // Crimson Red
+      return '#EF4444'; // Critical Red
     case 'PAUSED':
-      return '#64748B'; // Slate
+      return '#475569'; // Muted Architectural Slate
     case 'IDLE':
     default:
-      return '#10B981'; // Emerald
+      return '#475569'; // Calm Muted Slate Standby
   }
 }
 
@@ -48,8 +47,9 @@ export function drawRoundedRect(
 }
 
 /**
- * Generates high-resolution beveled dark obsidian-slate floor tiles (albedo + bump + roughness)
- * so LED strips, screens, and the central hologram cast crisp architectural specular reflections.
+ * Generates honed dark matte basalt / architectural slate floor slabs
+ * (albedo + bump + roughness) with subtle architectural expansion joints.
+ * Calibrated for matte basalt realism (roughness ~0.42, metalness ~0.15) — zero neon grid glare.
  */
 export function createObsidianSlateFloorTextures(maxAnisotropy: number): {
   map: THREE.CanvasTexture;
@@ -60,35 +60,31 @@ export function createObsidianSlateFloorTextures(maxAnisotropy: number): {
   const tiles = 4;
   const tileSize = size / tiles;
 
-  // 1. Albedo Canvas (Obsidian Slate with micro-mineral grain and beveled grout lines)
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = size;
   albedoCanvas.height = size;
   const ctx = albedoCanvas.getContext('2d');
 
-  // 2. Bump Canvas (Beveled joints + subtle honed slate micro-relief)
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = size;
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d');
 
-  // 3. Roughness Canvas (Polished stone centers, slightly rougher bevel seams)
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = size;
   roughCanvas.height = size;
   const rCtx = roughCanvas.getContext('2d');
 
   if (ctx && bCtx && rCtx) {
-    // Deep obsidian grout base
-    ctx.fillStyle = '#060a12';
+    // Deep architectural expansion joint channel
+    ctx.fillStyle = '#05070A';
     ctx.fillRect(0, 0, size, size);
-    bCtx.fillStyle = '#181818';
+    bCtx.fillStyle = '#1c1c1c';
     bCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#c8c8c8'; // Grout is matte
+    rCtx.fillStyle = '#dcdcdc'; // Matte expansion seam
     rCtx.fillRect(0, 0, size, size);
 
-    // Deterministic pseudo-random generator for natural mineral texture
-    let seed = 4219;
+    let seed = 7331;
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
@@ -98,78 +94,88 @@ export function createObsidianSlateFloorTextures(maxAnisotropy: number): {
       for (let tx = 0; tx < tiles; tx += 1) {
         const x = tx * tileSize;
         const y = ty * tileSize;
-        const inset = 5;
+        const inset = 3; // Crisp architectural hairline expansion joint
         const w = tileSize - inset * 2;
         const h = tileSize - inset * 2;
 
-        // Subtle tile-to-tile tonal variance
-        const shadeDelta = ((tx + ty) % 2 === 0 ? 4 : -2) + Math.floor(rand() * 5);
+        // Subtle honed basalt slab tonal variation (cool charcoal / dark basalt)
+        const shadeDelta = ((tx + ty) % 2 === 0 ? 2 : -1) + Math.floor(rand() * 4);
         const rCol = 15 + shadeDelta;
-        const gCol = 22 + shadeDelta;
-        const bCol = 34 + shadeDelta;
+        const gCol = 18 + shadeDelta;
+        const bCol = 24 + shadeDelta;
 
         const grad = ctx.createLinearGradient(x, y, x + tileSize, y + tileSize);
-        grad.addColorStop(0, `rgb(${rCol + 5}, ${gCol + 6}, ${bCol + 9})`);
-        grad.addColorStop(0.5, `rgb(${rCol}, ${gCol}, ${bCol})`);
-        grad.addColorStop(1, `rgb(${Math.max(8, rCol - 4)}, ${Math.max(12, gCol - 4)}, ${Math.max(20, bCol - 5)})`);
+        grad.addColorStop(0, `rgb(${rCol + 3}, ${gCol + 3}, ${bCol + 4})`);
+        grad.addColorStop(0.55, `rgb(${rCol}, ${gCol}, ${bCol})`);
+        grad.addColorStop(
+          1,
+          `rgb(${Math.max(8, rCol - 3)}, ${Math.max(10, gCol - 3)}, ${Math.max(14, bCol - 3)})`,
+        );
 
         ctx.fillStyle = grad;
         ctx.fillRect(x + inset, y + inset, w, h);
 
-        // Subtle diagonal mineral veins across honed obsidian slate
+        // Subtle organic basalt mineral grain (no neon tint)
         ctx.save();
         ctx.beginPath();
         ctx.rect(x + inset, y + inset, w, h);
         ctx.clip();
-        for (let v = 0; v < 4; v += 1) {
+        for (let v = 0; v < 3; v += 1) {
           ctx.beginPath();
           const vx0 = x + rand() * tileSize;
           const vy0 = y + rand() * tileSize;
           ctx.moveTo(vx0, vy0);
           ctx.bezierCurveTo(
-            vx0 + (rand() - 0.5) * 160,
-            vy0 + (rand() - 0.5) * 160,
-            vx0 + (rand() - 0.5) * 200,
-            vy0 + (rand() - 0.5) * 200,
-            vx0 + (rand() - 0.5) * 240,
-            vy0 + (rand() - 0.5) * 240,
+            vx0 + (rand() - 0.5) * 140,
+            vy0 + (rand() - 0.5) * 140,
+            vx0 + (rand() - 0.5) * 180,
+            vy0 + (rand() - 0.5) * 180,
+            vx0 + (rand() - 0.5) * 210,
+            vy0 + (rand() - 0.5) * 210,
           );
-          ctx.strokeStyle =
-            v % 2 === 0 ? 'rgba(148, 163, 184, 0.055)' : 'rgba(56, 189, 248, 0.032)';
-          ctx.lineWidth = 1.2 + rand() * 1.8;
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.028)';
+          ctx.lineWidth = 1.0 + rand() * 1.4;
           ctx.stroke();
+        }
+        // Fine honed stone speckle
+        for (let s = 0; s < 32; s += 1) {
+          const sx = x + inset + rand() * w;
+          const sy = y + inset + rand() * h;
+          const alpha = 0.014 + rand() * 0.018;
+          ctx.fillStyle = s % 2 === 0 ? `rgba(244,246,250,${alpha})` : `rgba(2,4,8,${alpha * 1.8})`;
+          ctx.fillRect(sx, sy, 2, 2);
         }
         ctx.restore();
 
-        // Crisp architectural bevel highlight on top/left tile edge
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-        ctx.lineWidth = 1.5;
+        // Micro-chamfer hairline edge highlight
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x + inset, y + inset + h);
         ctx.lineTo(x + inset, y + inset);
         ctx.lineTo(x + inset + w, y + inset);
         ctx.stroke();
 
-        // Subtle dark bevel shadow on bottom/right edge
-        ctx.strokeStyle = 'rgba(2, 6, 14, 0.75)';
-        ctx.lineWidth = 2;
+        // Subtle bevel shadow
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(x + inset + w, y + inset);
         ctx.lineTo(x + inset + w, y + inset + h);
         ctx.lineTo(x + inset, y + inset + h);
         ctx.stroke();
 
-        // Bump map raised tile face
-        bCtx.fillStyle = '#dcdcdc';
-        bCtx.fillRect(x + inset + 2, y + inset + 2, w - 4, h - 4);
-        bCtx.strokeStyle = '#909090';
-        bCtx.lineWidth = 3;
-        bCtx.strokeRect(x + inset + 1, y + inset + 1, w - 2, h - 2);
+        // Bump map raised honed slab
+        bCtx.fillStyle = '#cfcfcf';
+        bCtx.fillRect(x + inset + 1, y + inset + 1, w - 2, h - 2);
+        bCtx.strokeStyle = '#808080';
+        bCtx.lineWidth = 2;
+        bCtx.strokeRect(x + inset, y + inset, w, h);
 
-        // Roughness map polished center (darker = glossier, ~0.24 effective)
-        const roughBase = 48 + Math.floor(rand() * 20);
+        // Roughness map (~0.42 matte-honed basalt sheen)
+        const roughBase = 98 + Math.floor(rand() * 24);
         rCtx.fillStyle = `rgb(${roughBase}, ${roughBase}, ${roughBase})`;
-        rCtx.fillRect(x + inset + 3, y + inset + 3, w - 6, h - 6);
+        rCtx.fillRect(x + inset + 2, y + inset + 2, w - 4, h - 4);
       }
     }
   }
@@ -178,26 +184,26 @@ export function createObsidianSlateFloorTextures(maxAnisotropy: number): {
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(6, 4.5);
+  map.repeat.set(5, 3.75);
   map.anisotropy = Math.min(8, maxAnisotropy);
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.wrapS = THREE.RepeatWrapping;
   bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(6, 4.5);
+  bumpMap.repeat.set(5, 3.75);
   bumpMap.anisotropy = Math.min(4, maxAnisotropy);
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.wrapS = THREE.RepeatWrapping;
   roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(6, 4.5);
+  roughnessMap.repeat.set(5, 3.75);
   roughnessMap.anisotropy = Math.min(4, maxAnisotropy);
 
   return { map, bumpMap, roughnessMap };
 }
 
 /**
- * Generates live procedural monitor screen UI textures unique to each of the 6 departments.
+ * Generates restrained architectural studio monitor screen textures per department.
  */
 export function createDepartmentScreenTexture(
   zoneId: OfficeZoneId,
@@ -211,204 +217,164 @@ export function createDepartmentScreenTexture(
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Deep obsidian monitor canvas
-    ctx.fillStyle = '#060c18';
+    ctx.fillStyle = '#070A10';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle scanline grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+    // Hairline architectural grid
+    ctx.strokeStyle = 'rgba(244, 246, 250, 0.04)';
     ctx.lineWidth = 1;
-    for (let y = 0; y < h; y += 24) {
+    for (let y = 0; y < h; y += 28) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
       ctx.stroke();
     }
 
+    // Minimal dark title bar
+    ctx.fillStyle = '#0E131D';
+    ctx.fillRect(0, 0, w, 26);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(0, 25, w, 1);
+
     if (zoneId === 'engineering') {
-      // Electric Cyan: IDE Code Editor + Terminal Build Output
-      ctx.fillStyle = '#0b1526';
-      ctx.fillRect(0, 0, 96, h);
-      ctx.fillStyle = '#06B6D4';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#06111e';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('CORPOS // BUILD & QA PIPELINE', 12, 16);
+      ctx.fillStyle = '#0B0F17';
+      ctx.fillRect(0, 26, 92, h - 26);
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('STUDIO // BUILD & QA PIPELINE', 14, 17);
 
-      // Left sidebar file tree lines
       for (let i = 0; i < 8; i += 1) {
-        ctx.fillStyle = i === 2 ? '#22d3ee' : '#334155';
-        ctx.fillRect(14, 42 + i * 24, 54 + ((i * 19) % 24), 7);
+        ctx.fillStyle = i === 2 ? '#38BDF8' : '#2A3342';
+        ctx.fillRect(14, 44 + i * 24, 52 + ((i * 19) % 24), 5);
       }
 
-      // Syntax-highlighted code lines
-      const codeColors = ['#38bdf8', '#22d3ee', '#a5f3fc', '#34d399', '#e2e8f0'];
+      const codeColors = ['#8B95A7', '#38BDF8', '#CBD5E1', '#10B981', '#64748B'];
       for (let line = 0; line < 10; line += 1) {
-        const y = 44 + line * 17;
-        const indent = (line % 3) * 16;
+        const y = 46 + line * 17;
+        const indent = (line % 3) * 14;
         ctx.fillStyle = codeColors[line % codeColors.length];
-        ctx.fillRect(114 + indent, y, 60 + ((line * 37) % 120), 6);
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(184 + indent + ((line * 29) % 80), y, 48 + ((line * 17) % 70), 6);
+        ctx.fillRect(112 + indent, y, 56 + ((line * 37) % 116), 5);
+        ctx.fillStyle = '#2A3342';
+        ctx.fillRect(180 + indent + ((line * 29) % 72), y, 42 + ((line * 17) % 66), 5);
       }
 
-      // Terminal pass bar at bottom
-      ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
-      ctx.fillRect(108, 224, w - 122, 50);
-      ctx.strokeStyle = '#06B6D4';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(108, 224, w - 122, 50);
-      ctx.fillStyle = '#67e8f9';
-      ctx.font = '700 14px monospace';
-      ctx.fillText('PASS · 130/130 HERMETIC TESTS · 0 ERR', 122, 254);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.fillRect(108, 228, w - 122, 44);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(108, 228, w - 122, 44);
+      ctx.fillStyle = '#10B981';
+      ctx.font = '600 13px monospace';
+      ctx.fillText('VERIFIED · ZERO REGRESSIONS · 0 ERR', 124, 255);
     } else if (zoneId === 'cybersecurity') {
-      // Crimson Red: Threat Radar Sweep + OWASP ASI01-ASI10 Matrix
-      ctx.fillStyle = '#180912';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#F43F5E';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#fff1f2';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('SOC THREAT RADAR // OWASP ASI01-ASI10', 12, 16);
+      ctx.fillStyle = '#EF4444';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('SOC // OWASP ASI01-ASI10 SENTINEL', 14, 17);
 
-      // Radar circle
       const cx = 148;
       const cy = 156;
-      [92, 66, 40, 16].forEach((r) => {
+      [88, 62, 36, 14].forEach((r) => {
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.34)';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
       });
-      // Crosshairs + sweep wedge
       ctx.beginPath();
-      ctx.moveTo(cx - 98, cy);
-      ctx.lineTo(cx + 98, cy);
-      ctx.moveTo(cx, cy - 98);
-      ctx.lineTo(cx, cy + 98);
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.32)';
+      ctx.moveTo(cx - 94, cy);
+      ctx.lineTo(cx + 94, cy);
+      ctx.moveTo(cx, cy - 94);
+      ctx.lineTo(cx, cy + 94);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.stroke();
 
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, 92, -0.7, 0.25);
+      ctx.arc(cx, cy, 88, -0.7, 0.25);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
       ctx.fill();
 
-      // Blips
-      [
-        [cx + 36, cy - 28],
-        [cx - 48, cy + 20],
-        [cx + 18, cy + 52],
-      ].forEach(([bx, by]) => {
-        ctx.beginPath();
-        ctx.arc(bx, by, 5, 0, Math.PI * 2);
-        ctx.fillStyle = '#fb7185';
-        ctx.fill();
-      });
-
-      // Right-hand telemetry bars
       for (let i = 0; i < 6; i += 1) {
         const y = 52 + i * 34;
-        ctx.fillStyle = '#2d1220';
-        ctx.fillRect(276, y, 214, 22);
-        ctx.fillStyle = i === 1 ? '#fb7185' : '#f43f5e';
-        ctx.fillRect(276, y, 90 + ((i * 43) % 110), 22);
+        ctx.fillStyle = '#131924';
+        ctx.fillRect(276, y, 212, 20);
+        ctx.fillStyle = i === 1 ? '#D4A853' : '#10B981';
+        ctx.fillRect(276, y, 88 + ((i * 41) % 108), 20);
       }
     } else if (zoneId === 'sales_growth') {
-      // Emerald Green: Deal Pipeline Funnel & Conversion Charts
       ctx.fillStyle = '#10B981';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#041f17';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('SALES & GROWTH // LIVE DEAL PIPELINE', 12, 16);
+      ctx.font = '600 12px monospace';
+      ctx.fillText('SALES & GROWTH // DEAL PIPELINE', 14, 17);
 
-      // Bar chart
-      const bars = [0.42, 0.64, 0.56, 0.78, 0.92, 0.84, 0.96];
+      const bars = [0.4, 0.58, 0.52, 0.72, 0.86, 0.8, 0.94];
       bars.forEach((ratio, idx) => {
-        const bh = Math.round(ratio * 150);
-        const bx = 26 + idx * 38;
-        ctx.fillStyle = idx >= 4 ? '#34d399' : '#10b981';
-        ctx.fillRect(bx, 232 - bh, 24, bh);
+        const bh = Math.round(ratio * 145);
+        const bx = 28 + idx * 38;
+        ctx.fillStyle = idx >= 5 ? '#10B981' : '#334155';
+        ctx.fillRect(bx, 234 - bh, 22, bh);
       });
 
-      // Right-hand Funnel Stages
-      const stages = [180, 150, 122, 96, 76];
+      const stages = [174, 144, 118, 92, 72];
       stages.forEach((sw, idx) => {
-        ctx.fillStyle = idx === 4 ? '#6ee7b7' : 'rgba(16, 185, 129, 0.65)';
-        drawRoundedRect(ctx, 314 + (180 - sw) / 2, 54 + idx * 38, sw, 26, 6);
+        ctx.fillStyle = idx === 4 ? '#D4A853' : 'rgba(16, 185, 129, 0.42)';
+        drawRoundedRect(ctx, 314 + (174 - sw) / 2, 54 + idx * 38, sw, 24, 5);
         ctx.fill();
       });
     } else if (zoneId === 'executive') {
-      // Ice Blue: Executive KPI Cards & Growth Trajectory
-      ctx.fillStyle = '#38BDF8';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#051526';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('EXECUTIVE SUITE // BOARD KPI OVERVIEW', 12, 16);
+      ctx.fillStyle = '#D4A853';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('EXECUTIVE SUITE // BOARD TELEMETRY', 14, 17);
 
-      // 3 KPI top blocks
       for (let i = 0; i < 3; i += 1) {
-        drawRoundedRect(ctx, 18 + i * 162, 42, 148, 64, 8);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        drawRoundedRect(ctx, 18 + i * 162, 44, 148, 62, 8);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
         ctx.fill();
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = i === 2 ? 'rgba(212, 168, 83, 0.45)' : 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = '#e0f2fe';
-        ctx.font = '700 22px monospace';
-        ctx.fillText(i === 0 ? '41' : i === 1 ? '100%' : '₹0/M', 32 + i * 162, 84);
+        ctx.fillStyle = '#F4F6FA';
+        ctx.font = '600 20px monospace';
+        ctx.fillText(i === 0 ? '42' : i === 1 ? '100%' : '₹0/M', 32 + i * 162, 83);
       }
 
-      // Smooth trajectory line
       ctx.beginPath();
-      ctx.moveTo(24, 246);
-      ctx.bezierCurveTo(140, 230, 210, 150, 310, 166);
-      ctx.bezierCurveTo(380, 178, 430, 126, 488, 134);
-      ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 4;
+      ctx.moveTo(24, 244);
+      ctx.bezierCurveTo(140, 228, 210, 152, 310, 166);
+      ctx.bezierCurveTo(380, 176, 430, 126, 488, 134);
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 2.5;
       ctx.stroke();
-
-      ctx.lineTo(488, 262);
-      ctx.lineTo(24, 262);
+      ctx.lineTo(488, 260);
+      ctx.lineTo(24, 260);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
       ctx.fill();
     } else if (zoneId === 'ops_admin') {
-      // Royal Violet: Operations Kanban, Governance & Ledger Tracker
-      ctx.fillStyle = '#A855F7';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#19082b';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('OPS · FINANCE · LEGAL // SLA LEDGER', 12, 16);
+      ctx.fillStyle = '#8B95A7';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('OPS · FINANCE · LEGAL // LEDGER', 14, 17);
 
-      // 3 Kanban columns
       for (let col = 0; col < 3; col += 1) {
         const cx = 18 + col * 162;
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.1)';
-        drawRoundedRect(ctx, cx, 40, 148, 230, 8);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        drawRoundedRect(ctx, cx, 42, 148, 226, 8);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
         ctx.stroke();
 
         for (let card = 0; card < 4; card += 1) {
-          ctx.fillStyle = card === 0 ? '#a855f7' : 'rgba(192, 132, 252, 0.35)';
-          drawRoundedRect(ctx, cx + 10, 56 + card * 48, 128, 34, 6);
+          ctx.fillStyle = card === 0 ? 'rgba(212, 168, 83, 0.42)' : 'rgba(139, 149, 167, 0.22)';
+          drawRoundedRect(ctx, cx + 10, 56 + card * 48, 128, 32, 5);
           ctx.fill();
         }
       }
     } else {
-      // Warm Amber (`rnd_data`): Analytics Scatter & Research Knowledge Graph
-      ctx.fillStyle = '#F59E0B';
-      ctx.fillRect(0, 0, w, 24);
-      ctx.fillStyle = '#241403';
-      ctx.font = '700 13px monospace';
-      ctx.fillText('R&D · DATA · ACADEMY // KNOWLEDGE LAB', 12, 16);
+      ctx.fillStyle = '#D4A853';
+      ctx.font = '600 12px monospace';
+      ctx.fillText('R&D · DATA · ACADEMY // LAB', 14, 17);
 
-      // Connected node graph
       const nodes: [number, number][] = [
         [86, 110],
         [176, 86],
@@ -418,27 +384,18 @@ export function createDepartmentScreenTexture(
         [374, 212],
         [446, 148],
       ];
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.36)';
+      ctx.lineWidth = 1.5;
       for (let i = 0; i < nodes.length - 1; i += 1) {
         ctx.beginPath();
         ctx.moveTo(nodes[i][0], nodes[i][1]);
         ctx.lineTo(nodes[i + 1][0], nodes[i + 1][1]);
         ctx.stroke();
       }
-      ctx.beginPath();
-      ctx.moveTo(nodes[0][0], nodes[0][1]);
-      ctx.lineTo(nodes[2][0], nodes[2][1]);
-      ctx.moveTo(nodes[1][0], nodes[1][1]);
-      ctx.lineTo(nodes[3][0], nodes[3][1]);
-      ctx.moveTo(nodes[3][0], nodes[3][1]);
-      ctx.lineTo(nodes[5][0], nodes[5][1]);
-      ctx.stroke();
-
       nodes.forEach(([nx, ny], idx) => {
         ctx.beginPath();
-        ctx.arc(nx, ny, idx === 3 ? 13 : 8, 0, Math.PI * 2);
-        ctx.fillStyle = idx === 3 ? '#fde68a' : '#f59e0b';
+        ctx.arc(nx, ny, idx === 3 ? 11 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 3 ? '#D4A853' : '#8B95A7';
         ctx.fill();
       });
     }
@@ -451,7 +408,8 @@ export function createDepartmentScreenTexture(
 }
 
 /**
- * Generates radial concentric HUD texture for the Central Holographic War-Room Table glass top.
+ * Generates dark honed basalt stone surface with recessed executive brass calibration rings
+ * for the signature Round Executive Conference Table.
  */
 export function createHologramTableTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
@@ -463,42 +421,45 @@ export function createHologramTableTexture(maxAnisotropy: number): THREE.CanvasT
     const c = size / 2;
     ctx.clearRect(0, 0, size, size);
 
-    // Subtle dark sapphire tinted glass fill
-    const bg = ctx.createRadialGradient(c, c, 12, c, c, c);
-    bg.addColorStop(0, 'rgba(34, 211, 238, 0.34)');
-    bg.addColorStop(0.32, 'rgba(14, 116, 144, 0.22)');
-    bg.addColorStop(0.85, 'rgba(10, 20, 38, 0.72)');
-    bg.addColorStop(1, 'rgba(56, 189, 248, 0.55)');
+    // Dark honed stone gradient
+    const bg = ctx.createRadialGradient(c, c, 14, c, c, c);
+    bg.addColorStop(0, 'rgba(24, 31, 44, 0.96)');
+    bg.addColorStop(0.28, 'rgba(15, 19, 28, 0.98)');
+    bg.addColorStop(0.86, 'rgba(10, 13, 20, 0.99)');
+    bg.addColorStop(1, 'rgba(212, 168, 83, 0.35)');
     ctx.fillStyle = bg;
     ctx.beginPath();
-    ctx.arc(c, c, c - 4, 0, Math.PI * 2);
+    ctx.arc(c, c, c - 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Concentric calibration rings
-    [244, 216, 170, 122, 74].forEach((r, idx) => {
+    // Precision architectural brass & titanium inlay rings
+    [244, 214, 166, 118, 72].forEach((r, idx) => {
       ctx.beginPath();
       ctx.arc(c, c, r, 0, Math.PI * 2);
       ctx.strokeStyle =
-        idx === 0 || idx === 4
-          ? 'rgba(103, 232, 249, 0.85)'
-          : 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = idx === 0 ? 4 : 1.6;
-      if (idx === 2) ctx.setLineDash([14, 10]);
+        idx === 0
+          ? 'rgba(212, 168, 83, 0.72)'
+          : idx === 4
+            ? 'rgba(56, 189, 248, 0.55)'
+            : 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = idx === 0 ? 2.5 : 1.1;
+      if (idx === 2) ctx.setLineDash([10, 12]);
       else ctx.setLineDash([]);
       ctx.stroke();
     });
     ctx.setLineDash([]);
 
-    // Radial tick marks around outer perimeter
+    // Minimal architectural compass ticks
     for (let i = 0; i < 36; i += 1) {
       const ang = (i / 36) * Math.PI * 2;
-      const r0 = i % 3 === 0 ? 204 : 216;
-      const r1 = 232;
+      const r0 = i % 3 === 0 ? 204 : 210;
+      const r1 = 224;
       ctx.beginPath();
       ctx.moveTo(c + Math.cos(ang) * r0, c + Math.sin(ang) * r0);
       ctx.lineTo(c + Math.cos(ang) * r1, c + Math.sin(ang) * r1);
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.52)';
-      ctx.lineWidth = i % 3 === 0 ? 2.5 : 1.2;
+      ctx.strokeStyle =
+        i % 3 === 0 ? 'rgba(212, 168, 83, 0.45)' : 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = i % 3 === 0 ? 1.8 : 1;
       ctx.stroke();
     }
   }
@@ -516,8 +477,8 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(size / 2, size / 2, 4, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, 'rgba(0, 0, 0, 0.62)');
-    grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.25)');
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.68)');
+    grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.28)');
     grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -526,7 +487,7 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Sleek glassmorphic department pill sign for 3D zones (crisp, legible, non-overlapping).
+ * Refined Obsidian Architectural Zone Plate (subtle frosted obsidian + 1px hairline + brass/signal dot).
  */
 export function createZonePillTexture(
   label: string,
@@ -535,7 +496,7 @@ export function createZonePillTexture(
   maxAnisotropy: number,
 ): THREE.CanvasTexture {
   const width = 560;
-  const height = 84;
+  const height = 76;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -543,31 +504,30 @@ export function createZonePillTexture(
   if (ctx) {
     ctx.clearRect(0, 0, width, height);
 
-    // Sleek dark obsidian pill body
-    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 18);
-    ctx.fillStyle = 'rgba(7, 12, 23, 0.90)';
+    drawRoundedRect(ctx, 10, 10, width - 20, height - 20, 12);
+    ctx.fillStyle = 'rgba(11, 14, 20, 0.84)';
     ctx.fill();
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.stroke();
 
-    // Accent icon badge circle on left
+    // Subtle left indicator dot
     ctx.beginPath();
-    ctx.arc(44, height / 2, 11, 0, Math.PI * 2);
+    ctx.arc(38, height / 2, 6, 0, Math.PI * 2);
     ctx.fillStyle = accentHex;
     ctx.fill();
 
-    // Department Title
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+    // Architectural uppercase title
+    ctx.fillStyle = '#F4F6FA';
+    ctx.font = '600 20px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const shortTitle = label.length > 29 ? `${label.slice(0, 28)}…` : label;
-    ctx.fillText(shortTitle.toUpperCase(), 68, height / 2 + 1);
+    ctx.fillText(shortTitle.toUpperCase(), 58, height / 2 + 1);
 
-    // Desk count badge on right
-    ctx.fillStyle = accentHex;
-    ctx.font = '700 21px "JetBrains Mono", monospace';
+    // Tabular desk count in secondary brass/slate ink
+    ctx.fillStyle = '#8B95A7';
+    ctx.font = '600 18px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(`${agentCount}`, width - 28, height / 2 + 1);
   }
@@ -578,7 +538,7 @@ export function createZonePillTexture(
 }
 
 /**
- * Compact dark-glass Name pill for Standby/Idle agents (distance-culled when zoomed far out).
+ * Minimalist compact tooltip texture (kept for API compatibility; hidden for idle agents).
  */
 export function createCompactNameTexture(
   shortName: string,
@@ -586,7 +546,7 @@ export function createCompactNameTexture(
   maxAnisotropy: number,
 ): THREE.CanvasTexture {
   const width = 188;
-  const height = 46;
+  const height = 44;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -595,20 +555,20 @@ export function createCompactNameTexture(
     ctx.clearRect(0, 0, width, height);
     const accent = statusHexForState(visualState);
 
-    drawRoundedRect(ctx, 5, 5, width - 10, height - 10, 14);
-    ctx.fillStyle = 'rgba(7, 12, 23, 0.88)';
+    drawRoundedRect(ctx, 5, 5, width - 10, height - 10, 10);
+    ctx.fillStyle = 'rgba(11, 14, 20, 0.88)';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(22, height / 2, 4.5, 0, Math.PI * 2);
+    ctx.arc(22, height / 2, 4, 0, Math.PI * 2);
     ctx.fillStyle = accent;
     ctx.fill();
 
-    ctx.fillStyle = '#F1F5F9';
-    ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle = '#F4F6FA';
+    ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(shortName.slice(0, 11), width / 2 + 8, height / 2 + 1);
@@ -620,7 +580,8 @@ export function createCompactNameTexture(
 }
 
 /**
- * Expanded glassmorphic live badge for WORKING, AWAITING_APPROVAL, Selected, or Hovered agents.
+ * Crisp Obsidian Architectural Hover/Active Tooltip Card
+ * (shown ONLY on hover/tap or for actively working / awaiting-approval / delegated / selected agents).
  */
 export function createExpandedBadgeTexture(
   shortName: string,
@@ -632,59 +593,58 @@ export function createExpandedBadgeTexture(
   maxAnisotropy: number,
 ): THREE.CanvasTexture {
   const width = 340;
-  const height = 124;
+  const height = 116;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, width, height);
-    const borderHex = isSelected ? '#38BDF8' : statusHexForState(visualState);
+    const signalHex = isSelected ? '#38BDF8' : statusHexForState(visualState);
 
     const cleanBubble = (
       visualState === 'AWAITING_APPROVAL'
-        ? 'Needs Owner Approval'
-        : bubbleText || (inScrum ? 'In Executive Scrum' : 'Standby')
+        ? 'Approval Needed'
+        : bubbleText || (inScrum ? 'Executive Scrum' : visualState === 'WORKING' ? 'Active' : 'Standby')
     ).slice(0, 28);
 
-    drawRoundedRect(ctx, 20, 6, width - 40, 34, 10);
-    ctx.fillStyle =
-      visualState === 'AWAITING_APPROVAL'
-        ? 'rgba(245, 158, 11, 0.94)'
-        : visualState === 'WORKING'
-          ? 'rgba(6, 182, 212, 0.92)'
-          : 'rgba(13, 21, 38, 0.95)';
+    // Subtle status pill header
+    drawRoundedRect(ctx, 36, 6, width - 72, 30, 8);
+    ctx.fillStyle = 'rgba(11, 14, 20, 0.94)';
     ctx.fill();
-    ctx.lineWidth = 1.8;
-    ctx.strokeStyle = borderHex;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = signalHex;
     ctx.stroke();
 
-    ctx.fillStyle = visualState === 'AWAITING_APPROVAL' ? '#090D16' : '#F8FAFC';
-    ctx.font = '700 17px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillStyle =
+      visualState === 'AWAITING_APPROVAL'
+        ? '#D4A853'
+        : visualState === 'WORKING'
+          ? '#10B981'
+          : isSelected
+            ? '#38BDF8'
+            : '#8B95A7';
+    ctx.font = '600 15px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(cleanBubble, width / 2, 23);
+    ctx.fillText(cleanBubble, width / 2, 21);
 
-    drawRoundedRect(ctx, 10, 46, width - 20, 70, 14);
-    ctx.fillStyle = 'rgba(7, 12, 23, 0.94)';
+    // Main Obsidian Tooltip Plate
+    drawRoundedRect(ctx, 12, 42, width - 24, 66, 12);
+    ctx.fillStyle = 'rgba(11, 14, 20, 0.94)';
     ctx.fill();
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = borderHex;
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = isSelected ? '#38BDF8' : 'rgba(255, 255, 255, 0.16)';
     ctx.stroke();
 
-    ctx.fillStyle = '#F8FAFC';
-    ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(shortName.slice(0, 14), width / 2, 71);
+    ctx.fillStyle = '#F4F6FA';
+    ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(shortName.slice(0, 14), width / 2, 66);
 
     const subtitle = inScrum ? `${roleTag} · Scrum` : roleTag;
-    ctx.fillStyle =
-      visualState === 'AWAITING_APPROVAL'
-        ? '#FDE68A'
-        : visualState === 'WORKING'
-          ? '#67E8F9'
-          : '#94A3B8';
-    ctx.font = '600 17px "JetBrains Mono", monospace';
-    ctx.fillText(subtitle.slice(0, 22), width / 2, 98);
+    ctx.fillStyle = '#8B95A7';
+    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.fillText(subtitle.slice(0, 22), width / 2, 92);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

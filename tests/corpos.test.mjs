@@ -448,7 +448,10 @@ import {
 } from '../src/core/virtualOffice.ts';
 import {
   buildDesk3DLayout,
+  computeAisleWaypoints,
   deriveScrumState3D,
+  getAgentGenderModel,
+  isIstNightStandby,
   OFFICE_ZONES_3D,
   SCRUM_TABLE_3D,
 } from '../src/core/virtualOffice3d.ts';
@@ -22957,6 +22960,225 @@ test('202. Ved UI Upgrade — 3D WebGL Holographic Acoustic Core (VedHoloCore.ts
   assert.doesNotMatch(overlaySrc, /backdrop-blur|backdropFilter/);
   assert.doesNotMatch(overlaySrc, /speechSynthesis\.speak\(/);
 });
+
+test('203. Part 29 — Obsidian Architectural Studio Spatial UI, Photorealistic 3D Virtual HQ, Hairline HUD & 3-Tab Telemetry Sheet', () => {
+  // 1. Design Tokens & Typography in src/index.css & index.html
+  const cssSrc = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+  assert.match(cssSrc, /#05070A/i);
+  assert.match(cssSrc, /rgba\(11,\s*14,\s*20,\s*0\.72\)/);
+  assert.match(cssSrc, /backdrop-filter:\s*blur\(20px\)\s*saturate\(140%\)/);
+  assert.match(cssSrc, /rgba\(255,\s*255,\s*255,\s*0\.08\)/);
+  assert.match(cssSrc, /#F4F6FA/i);
+  assert.match(cssSrc, /#8B95A7/i);
+  assert.match(cssSrc, /#D4A853/i);
+  assert.match(cssSrc, /cubic-bezier\(0\.23,\s*1,\s*0\.32,\s*1\)/);
+  assert.match(cssSrc, /scale\(0\.97\)/);
+  assert.match(cssSrc, /prefers-reduced-motion:\s*reduce/);
+  assert.match(cssSrc, /\.no-scrollbar/);
+
+  const htmlSrc = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.match(htmlSrc, /#05070A/i);
+  assert.match(htmlSrc, /Plus\+Jakarta\+Sans/);
+  assert.match(htmlSrc, /JetBrains\+Mono/);
+
+  // 2. Photorealistic 3D Architectural HQ (VirtualOffice3D.tsx & proceduralModels.ts)
+  const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
+  assert.match(office3dSrc, /new THREE\.Color\('#05070A'\)/);
+  assert.match(office3dSrc, /new RoomEnvironment\(\)/);
+  assert.match(office3dSrc, /dampingFactor = 0\.06/);
+  assert.match(office3dSrc, /roughness:\s*0\.42/);
+  assert.match(office3dSrc, /metalness:\s*0\.15/);
+  assert.match(office3dSrc, /addSmokedGlassPartition/);
+  assert.match(office3dSrc, /warmCoveMat/);
+  assert.match(office3dSrc, /actor\.badgeSprite\.visible = false/);
+  assert.match(office3dSrc, /label:\s*'HQ'/);
+  assert.match(office3dSrc, /label:\s*'Scrum'/);
+  assert.match(office3dSrc, /label:\s*'Sales'/);
+  assert.match(office3dSrc, /label:\s*'Studio'/);
+  assert.match(office3dSrc, /label:\s*'SOC'/);
+  assert.match(office3dSrc, /Reset Cam/);
+  assert.match(office3dSrc, /askVedPromptSignal/);
+
+  const modelsSrc = fs.readFileSync(path.resolve('src/components/office3d/proceduralModels.ts'), 'utf8');
+  assert.match(modelsSrc, /walnutWoodMat/);
+  assert.match(modelsSrc, /brassAccentMat/);
+  assert.match(modelsSrc, /basaltStoneMat/);
+  assert.match(modelsSrc, /MeshPhysicalMaterial/);
+
+  // 3. Single Hairline Floating Top Bar, Cmd+K Search & 2-Step Kill Switch Confirm
+  const barSrc = fs.readFileSync(path.resolve('src/components/HqCommandBar.tsx'), 'utf8');
+  assert.match(barSrc, /max-h-\[48px\]/);
+  assert.match(barSrc, /hq-switch-3d/);
+  assert.match(barSrc, /hq-switch-2d/);
+  assert.match(barSrc, /hq-command-search-trigger/);
+  assert.match(barSrc, /⌘K/);
+  assert.match(barSrc, /open-telemetry-sheet-btn/);
+  assert.match(barSrc, /kill-switch-confirm-popover/);
+  assert.match(barSrc, /kill-switch-confirm-btn/);
+  assert.match(barSrc, /Confirm Halt/);
+
+  // 4. Minimal 3-Tab TelemetryShiftSheet (7-Slot IST Shift + 70%/30% Quota + Approvals + Pipeline)
+  const sheetPath = path.resolve('src/components/TelemetryShiftSheet.tsx');
+  assert.equal(fs.existsSync(sheetPath), true, 'src/components/TelemetryShiftSheet.tsx must exist');
+  const sheetSrc = fs.readFileSync(sheetPath, 'utf8');
+  assert.match(sheetSrc, /IST_OFFICE_SHIFTS/);
+  assert.match(sheetSrc, /Overview & Shift/);
+  assert.match(sheetSrc, /Approvals/);
+  assert.match(sheetSrc, /Pipeline/);
+  assert.match(sheetSrc, /70% Client Pipeline/);
+  assert.match(sheetSrc, /30% Academy/);
+  assert.match(sheetSrc, /open-control-center-btn/);
+
+  // 5. Agent Inspector (360px right drawer / 65dvh mobile bottom sheet + SOP + Focus Camera + Ask Ved)
+  const drawerSrc = fs.readFileSync(path.resolve('src/components/AgentDeskDrawer.tsx'), 'utf8');
+  assert.match(drawerSrc, /max-h-\[65dvh\]/);
+  assert.match(drawerSrc, /sm:w-\[360px\]/);
+  assert.match(drawerSrc, /SOP v\{agent\.activePromptVersion\}/);
+  assert.match(drawerSrc, /Focus Camera/);
+  assert.match(drawerSrc, /inspector-ask-ved-btn/);
+  assert.match(drawerSrc, /Ask Ved/);
+});
+
+test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-female), 6-Zone Color-Coded 42-Desk Zero-Collision HQ, Gender Model Routing & Live Behaviors', async () => {
+  // 1. Verify all 3 handcrafted GLB binaries exist & have valid glTF v2 headers
+  const glbFiles = [
+    'public/models/desk-pod.glb',
+    'public/models/agent-male.glb',
+    'public/models/agent-female.glb',
+  ];
+  for (const relPath of glbFiles) {
+    const absPath = path.resolve(relPath);
+    assert.equal(fs.existsSync(absPath), true, `${relPath} must exist`);
+    const buf = fs.readFileSync(absPath);
+    assert.ok(buf.length > 1000, `${relPath} must be non-empty`);
+    assert.equal(buf.toString('ascii', 0, 4), 'glTF', `${relPath} must have valid glTF magic`);
+    assert.equal(buf.readUInt32LE(4), 2, `${relPath} must be glTF version 2`);
+  }
+
+  // 2. Verify exact 6-Zone Color-Coded Architectural Floor Islands
+  assert.equal(OFFICE_ZONES_3D.length, 6);
+  const accentByZone = Object.fromEntries(OFFICE_ZONES_3D.map((z) => [z.id, z.accentHex]));
+  assert.equal(accentByZone.executive, '#D4A853', 'Zone 01 Executive must be Brushed Brass Gold');
+  assert.equal(accentByZone.sales_growth, '#C86446', 'Zone 02 Sales must be Warm Terracotta');
+  assert.equal(accentByZone.engineering, '#D99B38', 'Zone 03 Web Studio must be Warm Amber');
+  assert.equal(accentByZone.ops_admin, '#38A3B8', 'Zone 04 Ops Deck must be Slate Cyan-Teal');
+  assert.equal(accentByZone.rnd_data, '#6B9E78', 'Zone 05 Academy must be Sage Green');
+  assert.equal(accentByZone.cybersecurity, '#8A7356', 'Zone 06 SOC & Vault must be Obsidian Bronze');
+
+  // 3. Verify all 42 desks have ZERO collisions (>= 1.85m clearance for 1.75m desk-pod.glb)
+  //    and zero overlap with the Central Circular Smoked-Glass Pod
+  const layout = buildDesk3DLayout();
+  const poses = Object.values(layout);
+  assert.equal(poses.length, 42, 'All 42 agents must have 3D desk poses');
+
+  for (let i = 0; i < poses.length; i += 1) {
+    const a = poses[i];
+    const distFromPodCenter = Math.hypot(a.x - SCRUM_TABLE_3D.cx, a.z - SCRUM_TABLE_3D.cz);
+    assert.ok(
+      distFromPodCenter > SCRUM_TABLE_3D.podGlassRadius + 1.0,
+      `Desk ${a.agentId} overlaps central circular glass pod (dist=${distFromPodCenter.toFixed(2)}m)`,
+    );
+    for (let j = i + 1; j < poses.length; j += 1) {
+      const b = poses[j];
+      const dist = Math.hypot(a.x - b.x, a.z - b.z);
+      assert.ok(
+        dist >= 1.85,
+        `Desks ${a.agentId} and ${b.agentId} collided (dist=${dist.toFixed(2)}m < 1.85m)`,
+      );
+    }
+  }
+
+  // 4. Verify getAgentGenderModel() across ALL 42 live CorpOS agents + extra female/male names
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-part30-gender-'));
+  const storage = new SqliteStorageAdapter(path.join(dir, 'corpos.sqlite'));
+  try {
+    await storage.init();
+    createOfflineOrchestrator(storage);
+    const allAgents = storage.getState().agents;
+    assert.equal(allAgents.length, 42, 'Registry must contain all 42 agents');
+
+    const expectedFemaleIds = new Set([
+      'ops-coo', // Neha
+      'ops-continuity', // Devika
+      'hr-manager', // Pooja
+      'hr-evaluator', // Riya
+      'eng-qa', // Isha
+      'qa-design-critic', // Zoya
+      'fin-cost', // Tara
+      'mkt-director', // Anjali
+      'mkt-content', // Sana
+      'sales-support', // Priya
+      'sales-copywriter', // Meera
+      'sales-portfolio', // Ananya
+      'sales-auditor', // Kavya
+      'rnd-researcher', // Diya
+      'academy-distiller', // Meenakshi
+      'legal-manager', // Meenakshi
+      'legal-policy', // Shruti
+      'prod-docs', // Tanvi
+      'prod-ux', // Aditi
+      'data-analyst', // Naina
+    ]);
+
+    for (const agent of allAgents) {
+      const actual = getAgentGenderModel(agent.name);
+      const expected = expectedFemaleIds.has(agent.id) ? 'female' : 'male';
+      assert.equal(
+        actual,
+        expected,
+        `Agent ${agent.id} (${agent.name}) expected gender "${expected}", got "${actual}"`,
+      );
+    }
+  } finally {
+    storage.close();
+  }
+
+  for (const name of ['Meera', 'Zoya', 'Priya', 'Kavya', 'Ananya', 'Aditi', 'Naina', 'Meenakshi', 'Devika', 'Riya', 'Tara', 'Sanya', 'Neha', 'Pooja', 'Isha', 'Kriti', 'Shruti', 'Simran', 'Diya', 'Aisha']) {
+    assert.equal(getAgentGenderModel(name), 'female', `${name} must map to female`);
+  }
+  for (const name of ['Ved', 'Aarav', 'Raghav', 'Kabir', 'Devansh', 'Aryan', 'Sameer', 'Nikhil', 'Arjun', 'Karan', 'Siddharth', 'Harsh', 'Rajesh', 'Vikrant']) {
+    assert.equal(getAgentGenderModel(name), 'male', `${name} must map to male`);
+  }
+
+  // 5. Verify collision-free aisle waypoints & IST Night Standby window (20:00–09:00 IST)
+  const enterPath = computeAisleWaypoints('sales_growth', { x: -15, z: -8 }, { x: -2.5, z: 0.4 }, true);
+  assert.equal(enterPath.length, 3, 'Scrum entry path must route via aisle exit and pod entrance');
+  const exitPath = computeAisleWaypoints('sales_growth', { x: -2.5, z: 0.4 }, { x: -15, z: -8 }, false);
+  assert.equal(exitPath.length, 3, 'Scrum return path must route via pod entrance and aisle exit');
+
+  assert.equal(isIstNightStandby(new Date('2026-12-13T16:30:00Z')), true, '22:00 IST must be Night Standby');
+  assert.equal(isIstNightStandby(new Date('2026-12-13T02:00:00Z')), true, '07:30 IST must be Night Standby');
+  assert.equal(isIstNightStandby(new Date('2026-12-13T05:30:00Z')), false, '11:00 IST must be Day Shift');
+  assert.equal(isIstNightStandby(new Date('2026-12-13T14:00:00Z')), false, '19:30 IST must be Day Shift');
+
+  // 6. Verify GLB loader, Box3 normalization, tactile PBR shading, lamp glow, ASI09 halo & Vite three-vendor chunk
+  const glbLoaderSrc = fs.readFileSync(path.resolve('src/components/office3d/glbAssetLoader.ts'), 'utf8');
+  assert.match(glbLoaderSrc, /GLTFLoader/);
+  assert.match(glbLoaderSrc, /\/models\/desk-pod\.glb/);
+  assert.match(glbLoaderSrc, /\/models\/agent-male\.glb/);
+  assert.match(glbLoaderSrc, /\/models\/agent-female\.glb/);
+  assert.match(glbLoaderSrc, /DESK_TARGET_WIDTH = 1\.75/);
+  assert.match(glbLoaderSrc, /AGENT_TARGET_HEIGHT = 1\.15/);
+  assert.match(glbLoaderSrc, /computeVertexNormals/);
+  assert.match(glbLoaderSrc, /computeBoundingBox/);
+  assert.match(glbLoaderSrc, /#5C4030/);
+  assert.match(glbLoaderSrc, /roughness:\s*0\.62/);
+  assert.match(glbLoaderSrc, /metalness:\s*0\.08/);
+
+  const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
+  assert.match(office3dSrc, /loadCorpOsGlbAssets/);
+  assert.match(office3dSrc, /getAgentGenderModel/);
+  assert.match(office3dSrc, /computeAisleWaypoints/);
+  assert.match(office3dSrc, /isIstNightStandby/);
+  assert.match(office3dSrc, /approvalHaloMesh/);
+  assert.match(office3dSrc, /lampGlowMat/);
+  assert.match(office3dSrc, /quaternion\.slerp/);
+  assert.match(office3dSrc, /loadedGlbPack\?\.dispose\(\)/);
+
+  const viteCfgSrc = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
+  assert.match(viteCfgSrc, /three-vendor/);
+});
+
 
 
 

@@ -60,8 +60,8 @@ export class VirtualOffice3DBoundary extends Component<
     }
 
     const containerClass = this.props.fullScreen
-      ? 'flex h-dvh w-screen flex-col items-center justify-center gap-3 bg-[#060B15] px-6 text-center'
-      : 'flex h-[460px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#070b14] p-6 text-center sm:h-[540px]';
+      ? 'flex h-dvh w-screen flex-col items-center justify-center gap-3 bg-[#05070A] px-6 text-center'
+      : 'flex h-[460px] w-full flex-col items-center justify-center gap-3 rounded-[12px] border border-white/[0.08] bg-[#05070A] p-6 text-center sm:h-[540px]';
 
     return (
       <div className={containerClass} role="alert">
