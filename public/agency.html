@@ -1188,33 +1188,201 @@
     .monolith-mascot-dock {
       right: 10px;
       bottom: 10px;
-      width: 68px;
-      height: 68px;
-      border-color: rgba(47, 212, 192, 0.42);
+      width: 76px;
+      height: 76px;
+      border-color: rgba(47, 212, 192, 0.46);
       background:
-        radial-gradient(circle at 50% 66%, rgba(47, 212, 192, 0.26), rgba(11, 16, 32, 0.84) 74%);
+        radial-gradient(circle at 50% 68%, rgba(47, 212, 192, 0.24), rgba(11, 16, 32, 0.88) 76%);
       pointer-events: auto;
       cursor: pointer;
-      transition: transform 220ms var(--craft-ease-out), border-color 220ms var(--craft-ease-out), box-shadow 220ms var(--craft-ease-out);
+      transition: transform 240ms var(--craft-ease-out), border-color 240ms var(--craft-ease-out), box-shadow 240ms var(--craft-ease-out);
+    }
+
+    .monolith-mascot-dock::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 6px;
+      height: 7px;
+      background: radial-gradient(ellipse at center, rgba(3, 5, 14, 0.72) 0%, transparent 72%);
+      pointer-events: none;
     }
 
     .monolith-mascot-dock img {
-      width: 60px;
-      height: 60px;
-      transition: transform 220ms var(--craft-ease-out);
+      width: 68px;
+      height: 68px;
+      position: relative;
+      z-index: 1;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      transform-origin: 50% 92%;
+      transition: opacity 180ms ease, transform 240ms var(--craft-ease-out);
     }
 
     .monolith-mascot-dock:hover,
+    .monolith-mascot-dock:focus-visible,
     .monolith-mascot-dock.is-reacting {
       border-color: var(--hd-gold);
       box-shadow:
         0 10px 24px rgba(4, 6, 14, 0.75),
-        0 0 18px rgba(47, 212, 192, 0.28),
-        inset 0 1px 0 rgba(247, 243, 233, 0.26);
+        0 0 20px rgba(226, 184, 107, 0.28),
+        inset 0 1px 0 rgba(247, 243, 233, 0.28);
+      outline: none;
+    }
+
+    .monolith-mascot-dock.is-celebrating {
+      border-color: var(--hd-gold);
+      box-shadow:
+        0 12px 26px rgba(4, 6, 14, 0.78),
+        0 0 24px rgba(226, 184, 107, 0.42),
+        0 0 12px rgba(47, 212, 192, 0.26);
     }
 
     .monolith-mascot-dock.is-reacting img {
-      transform: translate3d(0, -3px, 0) scale(1.05);
+      transform: translate3d(0, -3px, 0) scale(1.04);
+    }
+
+    /* =====================================================================
+       SIGNATURE 2.5D MASCOT CHARACTER ANIMATION SYSTEM (7 STATES)
+       Native 128x128 RGBA PNG sprites, nearest-neighbor pixelated rendering,
+       grounded architectural shadow, viewport-gated GPU transforms.
+       ===================================================================== */
+    .mascot-actor {
+      position: absolute;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      opacity: var(--prop-op, 0.78);
+      transition: opacity 280ms var(--craft-ease-out), filter 280ms var(--craft-ease-out);
+    }
+
+    .mascot-actor--interactive {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .mascot-actor::after {
+      content: "";
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 2px;
+      height: 10px;
+      background: radial-gradient(ellipse at center, rgba(3, 5, 14, 0.76) 0%, rgba(3, 5, 14, 0.26) 52%, transparent 76%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mascot-sprite {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      -webkit-user-drag: none;
+      transform-origin: 50% 92%;
+      filter:
+        drop-shadow(0 0 14px rgba(47, 212, 192, 0.16))
+        drop-shadow(0 10px 18px rgba(3, 5, 14, 0.74));
+      transition: opacity 180ms ease, transform 240ms var(--craft-ease-out), filter 240ms ease;
+      animation-play-state: paused;
+    }
+
+    .mascot-actor.is-in-view .mascot-sprite,
+    .monolith-mascot-dock.is-in-view .mascot-sprite {
+      animation-play-state: running;
+    }
+
+    .mascot-sprite.is-pose-swapping {
+      opacity: 0.45;
+      transform: translate3d(0, 2px, 0) scale(0.96);
+    }
+
+    .mascot-actor.is-celebrating .mascot-sprite,
+    .monolith-mascot-dock.is-celebrating .mascot-sprite {
+      filter:
+        drop-shadow(0 0 18px rgba(226, 184, 107, 0.42))
+        drop-shadow(0 0 10px rgba(47, 212, 192, 0.24))
+        drop-shadow(0 12px 18px rgba(3, 5, 14, 0.76));
+    }
+
+    .mascot-actor--interactive:hover .mascot-sprite,
+    .mascot-actor--interactive:focus-visible .mascot-sprite {
+      filter:
+        drop-shadow(0 0 16px rgba(226, 184, 107, 0.34))
+        drop-shadow(0 12px 20px rgba(3, 5, 14, 0.78));
+      outline: none;
+    }
+
+    /* 7 Character State Micro-Animations (Natural, Restrained, Non-Repetitive) */
+    .mascot-sprite[data-mascot-state="idle"] {
+      animation: mascotBreath 5.6s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="welcome"] {
+      animation: mascotWelcome 4.8s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="working"] {
+      animation: mascotWork 4.2s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="thinking"] {
+      animation: mascotThink 6.4s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="walking"] {
+      animation: mascotWalk 4.0s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="celebrating"] {
+      animation: mascotCelebrate 4.4s ease-in-out infinite;
+    }
+    .mascot-sprite[data-mascot-state="pointing"] {
+      animation: mascotPoint 5.0s ease-in-out infinite;
+    }
+
+    @keyframes mascotBreath {
+      0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+      50% { transform: translate3d(0, -2px, 0) scaleY(1.018); }
+    }
+
+    @keyframes mascotWelcome {
+      0%, 58%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      70% { transform: translate3d(0, -3px, 0) rotate(-2.2deg); }
+      82% { transform: translate3d(0, -2px, 0) rotate(1.6deg); }
+      92% { transform: translate3d(0, -1px, 0) rotate(-0.8deg); }
+    }
+
+    @keyframes mascotWork {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      25% { transform: translate3d(0, -1.5px, 0) rotate(-1deg); }
+      52% { transform: translate3d(0, 0, 0) rotate(0.8deg); }
+      78% { transform: translate3d(0, -1.5px, 0) rotate(-0.6deg); }
+    }
+
+    @keyframes mascotThink {
+      0%, 42%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      65%, 82% { transform: translate3d(0, -2px, 0) rotate(-2.4deg); }
+    }
+
+    @keyframes mascotWalk {
+      0%, 100% { transform: translate3d(-4px, 0, 0) rotate(-1.2deg); }
+      25% { transform: translate3d(0, -2.5px, 0) rotate(0deg); }
+      50% { transform: translate3d(4px, 0, 0) rotate(1.2deg); }
+      75% { transform: translate3d(0, -2.5px, 0) rotate(0deg); }
+    }
+
+    @keyframes mascotCelebrate {
+      0%, 54%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      68% { transform: translate3d(0, -5px, 0) scale(1.03); }
+      80% { transform: translate3d(0, -1px, 0) scale(1.005); }
+      90% { transform: translate3d(0, -3px, 0) scale(1.02); }
+    }
+
+    @keyframes mascotPoint {
+      0%, 52%, 100% { transform: translate3d(0, 0, 0); }
+      68%, 82% { transform: translate3d(3.5px, -1.5px, 0); }
     }
 
     .monolith-rig {
@@ -2135,59 +2303,106 @@
     }
 
     /* =====================================================================
-       PRICING LEDGER — ALL 13 SYNCED SERVICES
+       TASK 06 — PREMIUM ARCHITECTURAL SERVICES & PRICING PRESENTATION
        ===================================================================== */
     .pricing-switch-wrap {
-      margin-bottom: 30px;
+      margin-bottom: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .pricing-switch {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       padding: 6px;
-      border: 1px solid rgba(226, 184, 107, 0.3);
-      background: rgba(15, 16, 28, 0.92);
-      box-shadow: 0 4px 0 #131424;
-      margin-bottom: 12px;
+      border: 1px solid rgba(226, 184, 107, 0.34);
+      border-top-color: rgba(247, 243, 233, 0.24);
+      background: linear-gradient(180deg, rgba(16, 18, 32, 0.96) 0%, rgba(10, 11, 21, 0.98) 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(247, 243, 233, 0.08);
+      border-radius: 2px;
     }
 
     .plan-tab {
-      min-height: 44px;
-      padding: 10px 18px;
+      position: relative;
+      min-height: 46px;
+      padding: 11px 20px;
       border: 1px solid transparent;
+      border-radius: 2px;
       background: transparent;
       color: var(--ink-secondary);
+      font-family: var(--font-body);
       font-size: 13.5px;
       font-weight: 600;
+      letter-spacing: 0.01em;
       cursor: pointer;
+      transition:
+        background-color 180ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out),
+        border-color 180ms var(--craft-ease-out),
+        box-shadow 180ms var(--craft-ease-out),
+        transform 160ms var(--craft-ease-out);
+    }
+
+    .plan-tab:hover:not([aria-selected="true"]) {
+      color: var(--ink);
+      background: rgba(226, 184, 107, 0.08);
+      border-color: rgba(226, 184, 107, 0.24);
     }
 
     .plan-tab[aria-selected="true"] {
-      background: var(--hd-gold);
+      background: linear-gradient(180deg, #EBC880 0%, #D4AA5B 100%);
       color: #09090F;
-      border-color: #F4DCAA;
-      box-shadow: 0 3px 0 #6B4D1E;
+      border-color: #F7E4BA;
+      box-shadow: 0 3px 0 #6B4D1E, 0 8px 20px rgba(226, 184, 107, 0.22);
+    }
+
+    .plan-tab:active {
+      transform: translateY(1px);
     }
 
     .switch-caption {
       font-size: 13.5px;
+      line-height: 1.55;
       color: var(--ink-secondary);
+      max-width: 72ch;
     }
 
     .switch-caption strong { color: var(--hd-gold); }
 
     .group-header {
+      position: relative;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 12px;
-      margin: 34px 0 20px;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      padding-bottom: 14px;
+      margin: 42px 0 24px;
       border-bottom: 1px solid rgba(226, 184, 107, 0.22);
     }
 
-    .group-header h3 { font-size: 21px; }
+    .group-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 96px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--hd-gold) 0%, rgba(226, 184, 107, 0) 100%);
+    }
+
+    .group-header--qr::after {
+      background: linear-gradient(90deg, var(--hd-jade) 0%, rgba(66, 201, 151, 0) 100%);
+    }
+
+    .group-header h3 {
+      font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
 
     .group-count {
       font-family: var(--font-mono);
@@ -2195,51 +2410,291 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--hd-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .group-header--qr .group-count {
+      color: var(--hd-jade);
     }
 
     .rate-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    /* Balanced 6-column Architectural Bento Grid for 7 Website Services (2 + 3 + 2, zero orphan slots) */
+    .rate-grid--websites {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .rate-grid--websites > .service-card {
+      grid-column: span 2;
+    }
+
+    .rate-grid--websites > .service-card--flagship,
+    .rate-grid--websites > .service-card--wide {
+      grid-column: span 3;
     }
 
     .service-card {
-      padding: 22px;
+      --svc-accent: rgba(226, 184, 107, 0.72);
+      --svc-glow: rgba(226, 184, 107, 0.16);
+      --svc-tint: rgba(226, 184, 107, 0.08);
+      padding: 24px 24px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 20px;
+      background:
+        radial-gradient(120% 70% at 100% 0%, var(--svc-tint) 0%, transparent 62%),
+        linear-gradient(180deg, rgba(19, 21, 38, 0.94) 0%, rgba(11, 12, 23, 0.97) 100%);
+      border: 1px solid rgba(226, 184, 107, 0.22);
+      border-top-color: rgba(247, 243, 233, 0.18);
+      border-bottom-color: rgba(58, 44, 34, 0.82);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(247, 243, 233, 0.07);
+      transition:
+        transform 200ms var(--craft-ease-out),
+        border-color 200ms var(--craft-ease-out),
+        box-shadow 220ms var(--craft-ease-out);
+    }
+
+    .service-card--teal {
+      --svc-accent: rgba(66, 201, 151, 0.72);
+      --svc-glow: rgba(66, 201, 151, 0.16);
+      --svc-tint: rgba(66, 201, 151, 0.07);
+      border-color: rgba(140, 178, 198, 0.22);
+      border-top-color: rgba(212, 244, 234, 0.18);
+    }
+
+    .service-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--svc-accent) 0%, rgba(226, 184, 107, 0.12) 64%, transparent 100%);
+      opacity: 0.72;
+      pointer-events: none;
+      transition: opacity 200ms var(--craft-ease-out);
+      z-index: 3;
     }
 
     .service-card--featured {
-      border-color: rgba(226, 184, 107, 0.62);
-      background: linear-gradient(180deg, rgba(44, 32, 24, 0.92) 0%, rgba(14, 15, 28, 0.94) 100%);
+      --svc-accent: rgba(235, 198, 122, 0.98);
+      --svc-glow: rgba(226, 184, 107, 0.24);
+      --svc-tint: rgba(226, 184, 107, 0.14);
+      border-color: rgba(226, 184, 107, 0.64);
+      border-top-color: rgba(247, 232, 196, 0.56);
+      background:
+        radial-gradient(95% 75% at 100% 0%, rgba(226, 184, 107, 0.17) 0%, transparent 62%),
+        linear-gradient(175deg, rgba(42, 31, 22, 0.95) 0%, rgba(16, 17, 32, 0.97) 52%, rgba(11, 12, 23, 0.98) 100%);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.52),
+        0 0 28px rgba(226, 184, 107, 0.08),
+        inset 0 1px 0 rgba(247, 232, 196, 0.18);
+    }
+
+    .service-card--featured::after {
+      height: 3px;
+      opacity: 1;
+      background: linear-gradient(90deg, #F4DCAA 0%, #E2B86B 55%, rgba(66, 201, 151, 0.55) 100%);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(226, 184, 107, 0.56);
+        box-shadow:
+          0 22px 44px rgba(0, 0, 0, 0.56),
+          0 0 22px rgba(226, 184, 107, 0.10),
+          inset 0 1px 0 rgba(247, 243, 233, 0.14);
+      }
+
+      .service-card--teal:hover {
+        border-color: rgba(66, 201, 151, 0.52);
+        box-shadow:
+          0 22px 44px rgba(0, 0, 0, 0.56),
+          0 0 22px rgba(66, 201, 151, 0.10),
+          inset 0 1px 0 rgba(212, 244, 234, 0.14);
+      }
+
+      .service-card:hover::after {
+        opacity: 1;
+      }
+
+      .service-card:hover .svc-sprite {
+        transform: translate3d(0, -3px, 0);
+      }
+
+      .service-card:hover .svc-visual-pedestal {
+        border-color: var(--svc-accent);
+      }
+    }
+
+    .svc-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .svc-card-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .svc-visual-pedestal {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 62%, var(--svc-glow) 0%, rgba(9, 10, 20, 0.94) 72%),
+        linear-gradient(180deg, rgba(16, 19, 36, 0.96) 0%, rgba(8, 9, 18, 0.98) 100%);
+      border: 1px solid rgba(226, 184, 107, 0.28);
+      border-radius: 2px;
+      box-shadow:
+        inset 0 -10px 16px rgba(0, 0, 0, 0.48),
+        0 6px 14px rgba(0, 0, 0, 0.36);
+      overflow: hidden;
+      transition: border-color 200ms var(--craft-ease-out);
+    }
+
+    .service-card--featured .svc-visual-pedestal {
+      width: 72px;
+      height: 72px;
+      border-color: rgba(226, 184, 107, 0.56);
+    }
+
+    .service-card--teal .svc-visual-pedestal {
+      border-color: rgba(66, 201, 151, 0.32);
+    }
+
+    .svc-visual-pedestal::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--svc-accent), var(--svc-accent)) top left / 5px 1px no-repeat,
+        linear-gradient(var(--svc-accent), var(--svc-accent)) top left / 1px 5px no-repeat,
+        linear-gradient(var(--svc-accent), var(--svc-accent)) bottom right / 5px 1px no-repeat,
+        linear-gradient(var(--svc-accent), var(--svc-accent)) bottom right / 1px 5px no-repeat;
+      opacity: 0.72;
+    }
+
+    .svc-visual-pedestal::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 6px;
+      height: 6px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .svc-sprite {
+      position: relative;
+      z-index: 2;
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.52));
+      transition: transform 220ms var(--craft-ease-out);
+    }
+
+    .service-card--featured .svc-sprite {
+      width: 60px;
+      height: 60px;
+    }
+
+    .svc-head-meta {
+      min-width: 0;
+    }
+
+    .svc-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .svc-index {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .service-card--featured .svc-index {
+      color: var(--hd-gold);
     }
 
     .card-kicker {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--hd-gold);
-      margin-bottom: 8px;
+      margin-bottom: 0;
+      line-height: 1.35;
+    }
+
+    .service-card--teal .card-kicker {
+      color: var(--hd-jade);
     }
 
     .service-card h3 {
       font-size: 18.5px;
-      line-height: 1.28;
-      margin-bottom: 8px;
+      line-height: 1.3;
+      margin-bottom: 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .service-card--flagship h3 {
+      font-size: 20px;
     }
 
     .service-desc {
-      font-size: 13.5px;
+      font-size: 13.75px;
+      line-height: 1.58;
       color: var(--ink-secondary);
     }
 
+    .svc-card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: auto;
+    }
+
     .price-block {
-      border-top: 1px solid var(--hairline);
-      padding-top: 14px;
-      margin-bottom: 14px;
+      border-top: 1px solid rgba(245, 241, 232, 0.10);
+      padding: 15px 14px 13px;
+      margin-bottom: 0;
+      background: linear-gradient(180deg, rgba(8, 9, 18, 0.58) 0%, rgba(12, 14, 26, 0.34) 100%);
+      border-bottom: 1px solid rgba(245, 241, 232, 0.06);
+    }
+
+    .service-card--featured .price-block {
+      border-top-color: rgba(226, 184, 107, 0.30);
+      background: linear-gradient(180deg, rgba(32, 23, 15, 0.52) 0%, rgba(12, 13, 24, 0.42) 100%);
     }
 
     .market-ref {
@@ -2247,26 +2702,36 @@
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
 
-    .market-ref del { color: #B4ACA0; }
+    .market-ref del {
+      color: #B4ACA0;
+      text-decoration-thickness: 1.5px;
+    }
 
     .active-price-row {
       display: flex;
       align-items: baseline;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 10px;
     }
 
     .price-main {
       font-family: var(--font-heading);
-      font-size: 28px;
+      font-size: 30px;
+      line-height: 1.1;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
       transition: opacity 150ms var(--craft-ease-out), transform 150ms var(--craft-ease-out);
+    }
+
+    .service-card--featured .price-main {
+      font-size: 34px;
+      color: #FBF4E4;
     }
 
     .price-main.is-updating {
@@ -2276,28 +2741,41 @@
 
     .price-care {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--hd-gold);
       font-variant-numeric: tabular-nums;
     }
 
     .price-alt-note {
       display: block;
-      margin-top: 5px;
+      margin-top: 7px;
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
+      font-size: 11.25px;
+      color: #ACA7B8;
       font-variant-numeric: tabular-nums;
     }
 
+    .card-cta-row .btn {
+      min-height: 46px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
     .rate-footnote {
-      margin-top: 22px;
-      padding: 14px 18px;
-      border-left: 3px solid var(--hd-gold);
-      background: rgba(19, 20, 36, 0.72);
+      margin-top: 26px;
+      padding: 16px 20px;
+      border: 1px solid rgba(226, 184, 107, 0.24);
+      border-top: 2px solid var(--hd-gold);
+      background: linear-gradient(180deg, rgba(18, 20, 36, 0.86) 0%, rgba(11, 12, 23, 0.90) 100%);
       font-size: 13.5px;
+      line-height: 1.58;
       color: var(--ink-secondary);
       max-width: none;
+    }
+
+    .rate-footnote strong {
+      color: var(--ink);
     }
 
     .rate-footnote code {
@@ -2306,60 +2784,228 @@
     }
 
     /* =====================================================================
-       PLANS, LEADER PROOF, 3-STEP JOURNEY
+       PLANS — DISTINCT ARCHITECTURAL PRESENTATION FRAMES
        ===================================================================== */
     .plans-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
+      gap: 28px;
+      align-items: stretch;
     }
 
     .plan-box {
-      padding: 28px;
+      padding: 32px 30px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 22px;
+      gap: 24px;
+      background:
+        radial-gradient(95% 65% at 100% 0%, rgba(66, 201, 151, 0.08) 0%, transparent 60%),
+        linear-gradient(170deg, rgba(16, 22, 39, 0.95) 0%, rgba(11, 13, 25, 0.98) 100%);
+      border: 1px solid rgba(140, 182, 198, 0.28);
+      border-top: 2px solid rgba(66, 201, 151, 0.56);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(212, 244, 234, 0.10);
+      transition:
+        transform 200ms var(--craft-ease-out),
+        border-color 200ms var(--craft-ease-out),
+        box-shadow 220ms var(--craft-ease-out);
     }
 
     .plan-box--recommended {
-      border-color: rgba(226, 184, 107, 0.6);
-      background: linear-gradient(180deg, rgba(46, 33, 24, 0.92) 0%, rgba(13, 14, 26, 0.94) 100%);
+      border-color: rgba(226, 184, 107, 0.68);
+      border-top: 3px solid var(--hd-gold);
+      background:
+        radial-gradient(90% 65% at 92% 0%, rgba(226, 184, 107, 0.18) 0%, transparent 62%),
+        linear-gradient(168deg, rgba(44, 32, 21, 0.95) 0%, rgba(16, 18, 34, 0.97) 48%, rgba(10, 11, 21, 0.99) 100%);
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.56),
+        0 0 34px rgba(226, 184, 107, 0.10),
+        inset 0 1px 0 rgba(247, 232, 196, 0.22);
     }
 
-    .plan-box h3 { font-size: 23px; margin: 8px 0 8px; }
+    @media (hover: hover) and (pointer: fine) {
+      .plan-box:hover {
+        transform: translateY(-4px);
+        border-color: rgba(66, 201, 151, 0.56);
+        box-shadow:
+          0 24px 48px rgba(0, 0, 0, 0.58),
+          0 0 24px rgba(66, 201, 151, 0.10);
+      }
+
+      .plan-box--recommended:hover {
+        border-color: rgba(235, 198, 122, 0.88);
+        box-shadow:
+          0 26px 54px rgba(0, 0, 0, 0.62),
+          0 0 38px rgba(226, 184, 107, 0.16);
+      }
+
+      .plan-box:hover .plan-sprite-main {
+        transform: translate3d(0, -3px, 0);
+      }
+
+      .plan-box:hover .plan-sprite-mascot {
+        transform: translate3d(0, -4px, 0);
+      }
+    }
+
+    .plan-header-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .plan-box .micro-label {
+      color: var(--hd-jade);
+      margin-bottom: 8px;
+    }
+
+    .plan-box--recommended .micro-label {
+      color: var(--hd-gold);
+    }
+
+    .plan-box h3 {
+      font-size: clamp(1.38rem, 2.2vw, 1.65rem);
+      line-height: 1.24;
+      margin: 0;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .plan-diorama-stage {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(66, 201, 151, 0.18) 0%, rgba(9, 10, 20, 0.94) 74%),
+        linear-gradient(180deg, rgba(15, 21, 38, 0.96) 0%, rgba(8, 9, 18, 0.98) 100%);
+      border: 1px solid rgba(66, 201, 151, 0.34);
+      border-radius: 2px;
+      box-shadow: inset 0 -12px 18px rgba(0, 0, 0, 0.52), 0 8px 18px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+    }
+
+    .plan-box--recommended .plan-diorama-stage {
+      width: 96px;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(226, 184, 107, 0.24) 0%, rgba(12, 11, 20, 0.94) 74%),
+        linear-gradient(180deg, rgba(32, 24, 18, 0.96) 0%, rgba(10, 11, 21, 0.98) 100%);
+      border-color: rgba(226, 184, 107, 0.54);
+    }
+
+    .plan-sprite-main {
+      position: relative;
+      z-index: 2;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+      transition: transform 220ms var(--craft-ease-out);
+    }
+
+    .plan-box--recommended .plan-sprite-main {
+      width: 60px;
+      height: 60px;
+      transform: translateX(-8px);
+    }
+
+    .plan-sprite-mascot {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+      transition: transform 240ms var(--craft-ease-out);
+    }
+
+    .plan-price-banner {
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      border-top: 1px solid rgba(245, 241, 232, 0.12);
+      border-bottom: 1px solid rgba(245, 241, 232, 0.10);
+      background: linear-gradient(90deg, rgba(8, 10, 20, 0.72) 0%, rgba(14, 18, 34, 0.44) 100%);
+    }
+
+    .plan-box--recommended .plan-price-banner {
+      border-top-color: rgba(226, 184, 107, 0.34);
+      border-bottom-color: rgba(226, 184, 107, 0.22);
+      background: linear-gradient(90deg, rgba(36, 25, 14, 0.68) 0%, rgba(15, 16, 30, 0.44) 100%);
+    }
 
     .plan-price-line {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--hd-gold);
-      margin-bottom: 16px;
+      font-family: var(--font-heading);
+      font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin: 0;
       font-variant-numeric: tabular-nums;
+    }
+
+    .plan-box--recommended .plan-price-line {
+      color: #F4DCAA;
     }
 
     .plan-list {
       list-style: none;
       display: grid;
-      gap: 10px;
+      gap: 13px;
     }
 
     .plan-list li {
       position: relative;
-      padding-left: 18px;
-      font-size: 14px;
+      padding-left: 28px;
+      font-size: 14.25px;
+      line-height: 1.55;
       color: var(--ink-secondary);
     }
 
     .plan-list li::before {
-      content: "";
+      content: "\2713";
       position: absolute;
       left: 0;
-      top: 9px;
-      width: 6px;
-      height: 6px;
-      background: var(--hd-jade);
-      box-shadow: 0 0 6px rgba(66, 201, 151, 0.7);
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--hd-jade);
+      background: rgba(66, 201, 151, 0.10);
+      border: 1px solid rgba(66, 201, 151, 0.42);
+      border-radius: 2px;
+    }
+
+    .plan-box--recommended .plan-list li::before {
+      color: #F4DCAA;
+      background: rgba(226, 184, 107, 0.14);
+      border-color: rgba(226, 184, 107, 0.50);
+    }
+
+    .plan-box .btn {
+      width: 100%;
+      min-height: 50px;
+      font-size: 14.5px;
+      font-weight: 600;
     }
 
     .leader-box {
@@ -2402,42 +3048,304 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .journey-grid {
+    /* =====================================================================
+       TASK 07 — INTERACTIVE 2.5D WORKFLOW PLATFORMS (#journey)
+       ===================================================================== */
+    .journey-stage-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .journey-conduit-bar {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
+      align-items: center;
+      gap: 22px;
+      padding: 0 24px;
+    }
+
+    .journey-conduit-track {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: rgba(226, 184, 107, 0.16);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .journey-conduit-fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(var(--journey-progress, 0.12));
+      background: linear-gradient(90deg, var(--hd-gold) 0%, var(--hd-jade) 100%);
+      box-shadow: 0 0 12px rgba(66, 201, 151, 0.52);
+      transition: transform 340ms var(--craft-ease-out);
+    }
+
+    .journey-conduit-pulse {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 64px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #F4DCAA, var(--hd-jade), transparent);
+      opacity: 0.75;
+      animation: bpConduitFlow 4.2s linear infinite;
+    }
+
+    .journey-node-btn {
+      position: relative;
+      z-index: 2;
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 6px 14px;
+      background: linear-gradient(180deg, rgba(16, 19, 36, 0.96) 0%, rgba(9, 10, 20, 0.98) 100%);
+      border: 1px solid rgba(226, 184, 107, 0.30);
+      border-radius: 2px;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition:
+        border-color 180ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out),
+        background-color 180ms var(--craft-ease-out),
+        transform 180ms var(--craft-ease-out);
+    }
+
+    .journey-node-btn:hover {
+      border-color: rgba(226, 184, 107, 0.64);
+      color: var(--ink);
+    }
+
+    .journey-node-btn.is-passed {
+      border-color: rgba(66, 201, 151, 0.48);
+      color: var(--hd-jade);
+    }
+
+    .journey-node-btn[aria-current="step"] {
+      background: linear-gradient(180deg, rgba(44, 32, 20, 0.96) 0%, rgba(16, 17, 32, 0.98) 100%);
+      border-color: var(--hd-gold);
+      color: #F4DCAA;
+      box-shadow: 0 0 18px rgba(226, 184, 107, 0.18);
+    }
+
+    .journey-node-dot {
+      width: 7px;
+      height: 7px;
+      background: rgba(226, 184, 107, 0.38);
+      border: 1px solid rgba(226, 184, 107, 0.72);
+      flex-shrink: 0;
+    }
+
+    .journey-node-btn.is-passed .journey-node-dot {
+      background: var(--hd-jade);
+      border-color: #B4F5DC;
+    }
+
+    .journey-node-btn[aria-current="step"] .journey-node-dot {
+      background: var(--hd-gold);
+      border-color: #F7E4BA;
+    }
+
+    .journey-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
     }
 
     .journey-card {
-      padding: 24px;
+      position: relative;
+      padding: 24px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      cursor: pointer;
+      background:
+        radial-gradient(110% 70% at 88% 0%, rgba(66, 201, 151, 0.08) 0%, transparent 62%),
+        linear-gradient(178deg, rgba(18, 21, 38, 0.94) 0%, rgba(10, 11, 22, 0.98) 100%);
+      border: 1px solid rgba(226, 184, 107, 0.24);
+      border-top: 2px solid rgba(226, 184, 107, 0.34);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(247, 243, 233, 0.07);
+      transition:
+        transform 200ms var(--craft-ease-out),
+        border-color 200ms var(--craft-ease-out),
+        box-shadow 220ms var(--craft-ease-out);
+    }
+
+    .journey-card.is-stage-active {
+      border-color: rgba(226, 184, 107, 0.72);
+      border-top: 3px solid var(--hd-gold);
+      background:
+        radial-gradient(95% 70% at 90% 0%, rgba(226, 184, 107, 0.16) 0%, transparent 62%),
+        linear-gradient(172deg, rgba(40, 30, 21, 0.94) 0%, rgba(14, 16, 30, 0.98) 54%, rgba(10, 11, 21, 0.99) 100%);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.56), 0 0 28px rgba(226, 184, 107, 0.10);
+    }
+
+    .journey-card.is-stage-passed:not(.is-stage-active) {
+      border-top-color: rgba(66, 201, 151, 0.62);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .journey-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(226, 184, 107, 0.58);
+      }
+
+      .journey-card:hover .journey-sprite-main {
+        transform: translate3d(0, -4px, 0);
+      }
+
+      .journey-card:hover .journey-sprite-mascot {
+        transform: translate3d(0, -3px, 0);
+      }
+    }
+
+    .journey-card:focus-visible {
+      outline: 2px solid var(--hd-gold);
+      outline-offset: 2px;
+    }
+
+    .journey-platform-stage {
+      position: relative;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(90deg, rgba(66, 201, 151, 0.045) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(0deg, rgba(226, 184, 107, 0.04) 0 1px, transparent 1px 22px),
+        radial-gradient(circle at 50% 68%, rgba(226, 184, 107, 0.16) 0%, rgba(8, 10, 20, 0.94) 72%);
+      border: 1px solid rgba(226, 184, 107, 0.20);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .journey-card.is-stage-active .journey-platform-stage {
+      border-color: rgba(226, 184, 107, 0.46);
+      background:
+        repeating-linear-gradient(90deg, rgba(226, 184, 107, 0.06) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(0deg, rgba(66, 201, 151, 0.045) 0 1px, transparent 1px 22px),
+        radial-gradient(circle at 50% 68%, rgba(226, 184, 107, 0.24) 0%, rgba(10, 11, 22, 0.94) 72%);
+    }
+
+    .journey-platform-base {
+      position: absolute;
+      bottom: -8px;
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .journey-sprite-main {
+      position: relative;
+      z-index: 2;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.58));
+      transform: translateX(-10px);
+      transition: transform 220ms var(--craft-ease-out);
+    }
+
+    .journey-sprite-mascot {
+      position: absolute;
+      right: calc(50% - 58px);
+      bottom: 10px;
+      z-index: 3;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.6));
+      transition: transform 240ms var(--craft-ease-out);
+    }
+
+    .journey-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .journey-num {
       display: inline-block;
       font-family: var(--font-mono);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: #09090F;
-      background: var(--hd-gold);
-      padding: 3px 10px;
-      margin-bottom: 14px;
+      background: linear-gradient(180deg, #EBC880 0%, #D4AA5B 100%);
+      padding: 3px 11px;
+      margin-bottom: 0;
       box-shadow: 0 3px 0 #6B4D1E;
       font-variant-numeric: tabular-nums;
     }
 
-    .journey-card h3 { font-size: 19px; margin-bottom: 8px; }
-    .journey-card p { font-size: 14px; color: var(--ink-secondary); }
+    .journey-stage-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--hd-jade);
+    }
+
+    .journey-card h3 {
+      font-size: 19px;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .journey-card p {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
 
     /* =====================================================================
-       PART 32 CONVERSION ENGINES: BLUEPRINT, ROI CALCULATOR, 7-DAY LAUNCH MAP
+       TASK 07 — INTERACTIVE 2.5D ARCHITECTURAL BLUEPRINT WORKSPACE
        ===================================================================== */
     .blueprint-shell,
     .roi-shell {
-      padding: 28px;
+      padding: 30px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.16fr);
       gap: 28px;
       align-items: start;
+    }
+
+    .blueprint-shell {
+      background:
+        repeating-linear-gradient(90deg, rgba(66, 201, 151, 0.038) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, rgba(226, 184, 107, 0.032) 0 1px, transparent 1px 28px),
+        radial-gradient(75% 65% at 88% 8%, rgba(66, 201, 151, 0.10) 0%, transparent 62%),
+        radial-gradient(65% 60% at 12% 96%, rgba(226, 184, 107, 0.10) 0%, transparent 62%),
+        linear-gradient(170deg, rgba(13, 17, 34, 0.96) 0%, rgba(8, 10, 20, 0.98) 100%);
+      border-color: rgba(226, 184, 107, 0.36);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(247, 243, 233, 0.10);
     }
 
     .blueprint-controls,
@@ -2455,145 +3363,777 @@
 
     .blueprint-niche-btn {
       min-height: 44px;
-      padding: 8px 14px;
+      padding: 9px 15px;
       border: 1px solid rgba(226, 184, 107, 0.28);
-      background: rgba(14, 15, 28, 0.92);
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(16, 20, 38, 0.94) 0%, rgba(10, 12, 24, 0.96) 100%);
       color: var(--ink-secondary);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       box-shadow: 0 3px 0 #131424;
+      transition:
+        background-color 180ms var(--craft-ease-out),
+        border-color 180ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out),
+        transform 160ms var(--craft-ease-out);
+    }
+
+    .blueprint-niche-btn:hover:not([aria-pressed="true"]) {
+      color: var(--ink);
+      border-color: rgba(66, 201, 151, 0.52);
+      background: rgba(20, 28, 48, 0.95);
     }
 
     .blueprint-niche-btn[aria-pressed="true"] {
-      background: var(--hd-gold);
+      background: linear-gradient(180deg, #EBC880 0%, #D4AA5B 100%);
       color: #09090F;
       border-color: #F4DCAA;
-      font-weight: 600;
-      box-shadow: 0 3px 0 #6B4D1E;
+      font-weight: 700;
+      box-shadow: 0 3px 0 #6B4D1E, 0 8px 18px rgba(226, 184, 107, 0.20);
     }
 
     .blueprint-guarantee {
-      padding: 14px 16px;
+      padding: 15px 17px;
       border: 1px solid rgba(66, 201, 151, 0.32);
-      background: rgba(13, 24, 24, 0.78);
+      border-top: 2px solid var(--hd-jade);
+      background: linear-gradient(180deg, rgba(12, 26, 28, 0.84) 0%, rgba(9, 14, 22, 0.88) 100%);
       font-size: 13.5px;
+      line-height: 1.56;
       color: var(--ink-secondary);
     }
 
     .blueprint-guarantee strong {
       display: block;
       color: var(--hd-jade);
-      margin-bottom: 4px;
-      font-size: 13px;
-      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       font-family: var(--font-mono);
     }
 
     .blueprint-wireframe {
-      border: 1px solid rgba(226, 184, 107, 0.32);
-      background: rgba(9, 9, 15, 0.88);
-      box-shadow: 0 4px 0 #131424;
+      position: relative;
+      border: 1px solid rgba(226, 184, 107, 0.36);
+      border-top-color: rgba(247, 243, 233, 0.26);
+      background: linear-gradient(180deg, rgba(11, 14, 28, 0.96) 0%, rgba(8, 9, 18, 0.98) 100%);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(247, 243, 233, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
     }
 
     .blueprint-wireframe-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 10px 14px;
       padding: 12px 16px;
-      border-bottom: 1px solid rgba(226, 184, 107, 0.22);
-      background: rgba(19, 20, 36, 0.9);
+      border-bottom: 1px solid rgba(226, 184, 107, 0.24);
+      background: linear-gradient(180deg, rgba(20, 24, 44, 0.96) 0%, rgba(14, 16, 32, 0.96) 100%);
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--hd-gold);
     }
 
-    .blueprint-section-list {
-      list-style: none;
-      padding: 14px 16px;
-      display: grid;
+    .bp-chrome-left {
+      display: flex;
+      align-items: center;
       gap: 10px;
+      min-width: 0;
+    }
+
+    .bp-chrome-ticks {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .bp-chrome-ticks span {
+      width: 6px;
+      height: 6px;
+      background: rgba(226, 184, 107, 0.45);
+      border: 1px solid rgba(226, 184, 107, 0.72);
+    }
+
+    .bp-chrome-ticks span:last-child {
+      background: rgba(66, 201, 151, 0.65);
+      border-color: var(--hd-jade);
+    }
+
+    .bp-chrome-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bp-viewport-toggle {
+      display: inline-flex;
+      gap: 3px;
+      padding: 2px;
+      background: rgba(8, 10, 20, 0.88);
+      border: 1px solid rgba(226, 184, 107, 0.28);
+      border-radius: 2px;
+    }
+
+    .bp-vp-btn {
+      min-height: 30px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 160ms var(--craft-ease-out), color 160ms var(--craft-ease-out);
+    }
+
+    .bp-vp-btn[aria-pressed="true"] {
+      background: rgba(226, 184, 107, 0.18);
+      border-color: rgba(226, 184, 107, 0.52);
+      color: #F4DCAA;
+    }
+
+    /* Interactive 2.5D Architectural Isometric Elevation & Floating Browser Stage */
+    .bp-iso-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 164px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      padding: 18px 16px 16px;
+      border-bottom: 1px solid rgba(226, 184, 107, 0.18);
+      background:
+        repeating-linear-gradient(90deg, rgba(66, 201, 151, 0.05) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(0deg, rgba(66, 201, 151, 0.04) 0 1px, transparent 1px 20px),
+        radial-gradient(circle at 22% 55%, rgba(226, 184, 107, 0.16) 0%, transparent 56%),
+        radial-gradient(circle at 82% 45%, rgba(66, 201, 151, 0.12) 0%, transparent 58%),
+        rgba(8, 10, 21, 0.92);
+      overflow: hidden;
+    }
+
+    .bp-trace-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bp-trace-line {
+      fill: none;
+      stroke: rgba(66, 201, 151, 0.42);
+      stroke-width: 1.25;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 0;
+      transition: stroke 220ms var(--craft-ease-out);
+    }
+
+    .bp-trace-line--gold {
+      stroke: rgba(226, 184, 107, 0.62);
+    }
+
+    .bp-iso-stage.is-drawing .bp-trace-line {
+      animation: bpTraceDraw 560ms var(--craft-ease-out) both;
+    }
+
+    .bp-iso-diorama {
+      position: relative;
+      z-index: 2;
+      height: 146px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(226, 184, 107, 0.28);
+      background:
+        radial-gradient(circle at 50% 62%, rgba(226, 184, 107, 0.18) 0%, rgba(9, 11, 22, 0.94) 72%);
+      border-radius: 2px;
+      box-shadow: inset 0 -14px 22px rgba(0, 0, 0, 0.54), 0 10px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .bp-iso-plinth {
+      position: absolute;
+      bottom: 6px;
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      opacity: 0.44;
+      pointer-events: none;
+    }
+
+    .bp-iso-model {
+      position: relative;
+      z-index: 2;
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.62));
+      animation: bpFloatGentle 4.8s ease-in-out infinite;
+      transition: opacity 180ms var(--craft-ease-out), transform 200ms var(--craft-ease-out);
+    }
+
+    .bp-iso-model.is-swapping {
+      opacity: 0.2;
+      transform: translateY(5px) scale(0.94);
+    }
+
+    .bp-iso-caption {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      right: 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--hd-jade);
+      z-index: 3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating Interactive Browser Frame inside Blueprint Stage */
+    .bp-floating-frame {
+      position: relative;
+      z-index: 2;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(226, 184, 107, 0.34);
+      background: linear-gradient(180deg, rgba(16, 20, 38, 0.94) 0%, rgba(10, 12, 24, 0.97) 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(247, 243, 233, 0.08);
+      border-radius: 2px;
+      transition: transform 220ms var(--craft-ease-out), border-color 200ms var(--craft-ease-out);
+    }
+
+    .bp-floating-frame[data-bp-viewport="mobile"] {
+      max-width: 248px;
+    }
+
+    .bp-frame-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(245, 241, 232, 0.10);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+    }
+
+    .bp-frame-url {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #F4DCAA;
+    }
+
+    .bp-frame-layers {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .bp-floating-frame[data-bp-viewport="desktop"] .bp-frame-layers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bp-floating-frame[data-bp-viewport="desktop"] .bp-layer-chip:first-child,
+    .bp-floating-frame[data-bp-viewport="desktop"] .bp-layer-chip:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .bp-layer-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid rgba(245, 241, 232, 0.10);
+      background: rgba(12, 15, 28, 0.86);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition:
+        border-color 160ms var(--craft-ease-out),
+        background-color 160ms var(--craft-ease-out),
+        color 160ms var(--craft-ease-out);
+    }
+
+    .bp-layer-chip:hover {
+      border-color: rgba(66, 201, 151, 0.56);
+      color: var(--ink);
+    }
+
+    .bp-layer-chip.is-bp-active {
+      border-color: var(--hd-gold);
+      background: rgba(226, 184, 107, 0.16);
+      color: #F7F3E9;
+      box-shadow: inset 0 0 10px rgba(226, 184, 107, 0.12);
+    }
+
+    .bp-layer-idx {
+      color: var(--hd-gold);
+      font-weight: 700;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bp-layer-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .blueprint-section-list {
+      position: relative;
+      list-style: none;
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 9px;
+      transition: opacity 160ms var(--craft-ease-out);
+    }
+
+    .blueprint-section-list.is-swapping {
+      opacity: 0.35;
     }
 
     .blueprint-section-item {
-      display: grid;
-      grid-template-columns: 34px minmax(0, 1fr);
-      gap: 12px;
-      padding: 11px 12px;
+      position: relative;
       border: 1px solid var(--hairline);
-      background: rgba(17, 18, 32, 0.75);
+      background: rgba(16, 18, 34, 0.78);
+      transition:
+        border-color 180ms var(--craft-ease-out),
+        background-color 180ms var(--craft-ease-out),
+        transform 180ms var(--craft-ease-out);
+    }
+
+    .blueprint-section-item:hover {
+      border-color: rgba(66, 201, 151, 0.44);
+      background: rgba(20, 26, 46, 0.86);
+    }
+
+    .blueprint-section-item.is-bp-active {
+      border-color: rgba(226, 184, 107, 0.68);
+      background: linear-gradient(90deg, rgba(44, 32, 20, 0.82) 0%, rgba(16, 19, 36, 0.90) 100%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+
+    .bp-section-trigger {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      width: 100%;
+      padding: 12px 13px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+
+    .bp-section-trigger:focus-visible {
+      outline: 2px solid var(--hd-gold);
+      outline-offset: -2px;
     }
 
     .blueprint-section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 24px;
       font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--hd-gold);
+      background: rgba(226, 184, 107, 0.10);
+      border: 1px solid rgba(226, 184, 107, 0.34);
       font-variant-numeric: tabular-nums;
+    }
+
+    .blueprint-section-item.is-bp-active .blueprint-section-num {
+      background: var(--hd-gold);
+      color: #09090F;
+      border-color: #F4DCAA;
     }
 
     .blueprint-section-item strong {
       display: block;
       font-size: 14px;
+      line-height: 1.35;
       color: var(--ink);
       margin-bottom: 3px;
     }
 
-    .blueprint-section-item span {
+    .blueprint-section-item span.bp-sec-desc {
       display: block;
       font-size: 12.8px;
+      line-height: 1.5;
       color: var(--ink-secondary);
     }
 
-    /* ROI Calculator */
+    .bp-sec-marker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--hd-jade);
+      opacity: 0.45;
+      align-self: center;
+      transition: opacity 180ms var(--craft-ease-out);
+    }
+
+    .blueprint-section-item.is-bp-active .bp-sec-marker {
+      opacity: 1;
+      color: #F4DCAA;
+    }
+
+    @keyframes bpTraceDraw {
+      from { stroke-dashoffset: 220; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes bpFloatGentle {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -5px, 0); }
+    }
+
+    @keyframes bpConduitFlow {
+      0% { transform: translateX(-80px); opacity: 0; }
+      18% { opacity: 0.8; }
+      82% { opacity: 0.8; }
+      100% { transform: translateX(760px); opacity: 0; }
+    }
+
+    /* =====================================================================
+       TASK 08 — PREMIUM CINEMATIC 2.5D FINANCIAL ROI DASHBOARD (#roi-calculator)
+       ===================================================================== */
+    .roi-shell {
+      position: relative;
+      background:
+        repeating-linear-gradient(90deg, rgba(66, 201, 151, 0.036) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, rgba(226, 184, 107, 0.030) 0 1px, transparent 1px 28px),
+        radial-gradient(75% 60% at 88% 8%, rgba(226, 184, 107, 0.12) 0%, transparent 62%),
+        radial-gradient(65% 58% at 10% 94%, rgba(66, 201, 151, 0.11) 0%, transparent 62%),
+        linear-gradient(168deg, rgba(13, 17, 34, 0.96) 0%, rgba(8, 10, 20, 0.99) 100%);
+      border-color: rgba(226, 184, 107, 0.36);
+      border-top: 2px solid rgba(226, 184, 107, 0.58);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(247, 243, 233, 0.10);
+    }
+
+    .roi-command-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      padding: 12px 16px;
+      border: 1px solid rgba(226, 184, 107, 0.24);
+      background: linear-gradient(90deg, rgba(18, 22, 42, 0.94) 0%, rgba(11, 14, 28, 0.92) 100%);
+      border-radius: 2px;
+    }
+
+    .roi-command-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .roi-terminal-stage {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(66, 201, 151, 0.36);
+      background: radial-gradient(circle at 50% 60%, rgba(66, 201, 151, 0.20) 0%, rgba(8, 10, 20, 0.95) 76%);
+      border-radius: 2px;
+    }
+
+    .roi-terminal-sprite {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+    }
+
+    .roi-command-title {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .roi-command-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--hd-jade);
+      margin-top: 2px;
+    }
+
+    .roi-command-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .roi-reset-btn {
+      min-height: 38px;
+      padding: 7px 14px;
+      border: 1px solid rgba(226, 184, 107, 0.34);
+      border-radius: 2px;
+      background: rgba(10, 12, 24, 0.90);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition:
+        border-color 180ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out),
+        background-color 180ms var(--craft-ease-out),
+        transform 150ms var(--craft-ease-out);
+    }
+
+    .roi-reset-btn:hover {
+      border-color: var(--hd-gold);
+      color: #F4DCAA;
+      background: rgba(226, 184, 107, 0.10);
+    }
+
+    .roi-reset-btn:active {
+      transform: translateY(1px);
+    }
+
+    .roi-reset-btn:focus-visible {
+      outline: 2px solid var(--hd-gold);
+      outline-offset: 2px;
+    }
+
     .roi-slider-group {
-      padding: 14px 16px;
-      border: 1px solid var(--hairline);
-      background: rgba(9, 9, 15, 0.7);
+      position: relative;
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(226, 184, 107, 0.24);
+      border-top-color: rgba(247, 243, 233, 0.16);
+      background: linear-gradient(180deg, rgba(16, 20, 38, 0.92) 0%, rgba(10, 12, 24, 0.96) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(247, 243, 233, 0.06);
+      border-radius: 2px;
+      transition: border-color 180ms var(--craft-ease-out), box-shadow 200ms var(--craft-ease-out);
+    }
+
+    .roi-slider-group:focus-within,
+    .roi-slider-group:hover {
+      border-color: rgba(226, 184, 107, 0.56);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44), 0 0 18px rgba(226, 184, 107, 0.08);
     }
 
     .roi-slider-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-bottom: 14px;
       font-size: 13.5px;
-      color: var(--ink-secondary);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .roi-slider-head label {
+      cursor: pointer;
     }
 
     .roi-slider-val {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--hd-gold);
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #F4DCAA;
       font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .roi-track-shell {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .roi-track-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: rgba(245, 241, 232, 0.10);
+      border: 1px solid rgba(226, 184, 107, 0.22);
+      border-radius: 1px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .roi-track-fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(var(--roi-ratio, 0.13));
+      background: linear-gradient(90deg, var(--hd-jade) 0%, var(--hd-gold) 100%);
+      transition: transform 120ms var(--craft-ease-out);
     }
 
     .roi-range {
+      position: relative;
+      z-index: 2;
       width: 100%;
+      height: 28px;
+      margin: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
       accent-color: var(--hd-gold);
       cursor: pointer;
+    }
+
+    .roi-range:focus-visible {
+      outline: 2px solid var(--hd-gold);
+      outline-offset: 4px;
+    }
+
+    .roi-range::-webkit-slider-runnable-track {
+      height: 6px;
+      background: transparent;
+    }
+
+    .roi-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -7px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #F4DCAA 0%, #D4AA5B 100%);
+      border: 2px solid #09090F;
+      box-shadow: 0 0 0 1px rgba(244, 220, 170, 0.72), 0 4px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 150ms var(--craft-ease-out);
+    }
+
+    .roi-range:hover::-webkit-slider-thumb,
+    .roi-range:active::-webkit-slider-thumb {
+      transform: scale(1.1);
+    }
+
+    .roi-range::-moz-range-track {
+      height: 6px;
+      background: transparent;
+      border: 0;
+    }
+
+    .roi-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #F4DCAA 0%, #D4AA5B 100%);
+      border: 2px solid #09090F;
+      box-shadow: 0 0 0 1px rgba(244, 220, 170, 0.72), 0 4px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .roi-scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .roi-results-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
+      align-content: start;
     }
 
     .roi-metric-box {
-      padding: 18px;
-      border: 1px solid rgba(226, 184, 107, 0.24);
-      background: rgba(9, 9, 15, 0.84);
-      box-shadow: 0 3px 0 #131424;
+      position: relative;
+      padding: 20px;
+      border: 1px solid rgba(140, 180, 198, 0.24);
+      border-top: 2px solid rgba(66, 201, 151, 0.48);
+      background:
+        radial-gradient(100% 70% at 95% 0%, rgba(66, 201, 151, 0.08) 0%, transparent 62%),
+        linear-gradient(178deg, rgba(15, 20, 38, 0.94) 0%, rgba(9, 11, 22, 0.98) 100%);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(247, 243, 233, 0.07);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 200ms var(--craft-ease-out), border-color 200ms var(--craft-ease-out);
     }
 
     .roi-metric-box--highlight {
       grid-column: span 2;
-      border-color: rgba(226, 184, 107, 0.56);
-      background: linear-gradient(180deg, rgba(46, 33, 24, 0.9) 0%, rgba(12, 13, 24, 0.94) 100%);
+      padding: 24px 22px 20px;
+      border-color: rgba(226, 184, 107, 0.64);
+      border-top: 3px solid var(--hd-gold);
+      background:
+        radial-gradient(95% 75% at 92% 0%, rgba(226, 184, 107, 0.20) 0%, transparent 62%),
+        linear-gradient(172deg, rgba(44, 32, 20, 0.94) 0%, rgba(15, 17, 32, 0.97) 52%, rgba(9, 11, 21, 0.99) 100%);
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.54),
+        0 0 32px rgba(226, 184, 107, 0.10),
+        inset 0 1px 0 rgba(247, 232, 196, 0.20);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .roi-metric-box:hover {
+        transform: translateY(-3px);
+        border-color: rgba(226, 184, 107, 0.56);
+      }
+
+      .roi-metric-box--highlight:hover {
+        border-color: rgba(235, 198, 122, 0.86);
+      }
+    }
+
+    .roi-metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .roi-metric-label {
@@ -2602,51 +4142,414 @@
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
+      color: var(--ink-secondary);
+      margin-bottom: 0;
+    }
+
+    .roi-metric-box--highlight .roi-metric-label {
+      color: #E2B86B;
     }
 
     .roi-metric-num {
       font-family: var(--font-heading);
-      font-size: clamp(1.55rem, 2.8vw, 2.3rem);
-      color: var(--hd-gold);
+      font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .roi-metric-box--highlight .roi-metric-num {
+      font-size: clamp(2rem, 3.6vw, 2.95rem);
+      color: #FBF2DE;
+    }
+
+    .roi-formula-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(226, 184, 107, 0.20);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roi-formula-strip strong {
+      color: var(--hd-jade);
+      font-weight: 600;
+    }
+
+    .roi-formula-strip span.roi-formula-gold {
+      color: #F4DCAA;
+      font-weight: 600;
+    }
+
+    .roi-upside-gauge {
+      position: relative;
+      height: 8px;
+      background: rgba(8, 10, 20, 0.85);
+      border: 1px solid rgba(226, 184, 107, 0.26);
+      overflow: hidden;
+    }
+
+    .roi-upside-gauge-fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(var(--roi-upside-ratio, 0.38));
+      background: linear-gradient(90deg, var(--hd-jade) 0%, #E2B86B 68%, #F7E4BA 100%);
+      transition: transform 240ms var(--craft-ease-out);
+    }
+
+    /* 10-Bar Lead Recovery Spectrum (driven strictly by recoveredLeads) */
+    .roi-lead-bars {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      align-items: end;
+      gap: 4px;
+      height: 36px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(245, 241, 232, 0.08);
+    }
+
+    .roi-lead-bar {
+      height: 100%;
+      background: rgba(245, 241, 232, 0.09);
+      border: 1px solid rgba(66, 201, 151, 0.16);
+      transform-origin: bottom center;
+      transform: scaleY(0.28);
+      transition: transform 240ms var(--craft-ease-out), background-color 180ms var(--craft-ease-out), border-color 180ms var(--craft-ease-out);
+    }
+
+    .roi-lead-bar.is-lit {
+      background: linear-gradient(180deg, #6CE3B5 0%, rgba(66, 201, 151, 0.45) 100%);
+      border-color: rgba(66, 201, 151, 0.72);
+    }
+
+    .roi-lead-bar.is-peak {
+      background: linear-gradient(180deg, #F4DCAA 0%, rgba(226, 184, 107, 0.55) 100%);
+      border-color: rgba(226, 184, 107, 0.85);
+    }
+
+    /* Proportional Load-Time Comparison Chart (exact 5.8s vs 1.4s = 24.1%) */
+    .roi-speed-chart {
+      display: grid;
+      gap: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(245, 241, 232, 0.08);
+    }
+
+    .roi-speed-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 34px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roi-speed-track {
+      position: relative;
+      height: 7px;
+      background: rgba(245, 241, 232, 0.08);
+      overflow: hidden;
+    }
+
+    .roi-speed-fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+    }
+
+    .roi-speed-fill--diy {
+      transform: scaleX(1);
+      background: linear-gradient(90deg, rgba(180, 134, 88, 0.55) 0%, rgba(212, 160, 104, 0.82) 100%);
+    }
+
+    .roi-speed-fill--corpos {
+      transform: scaleX(0.241);
+      background: linear-gradient(90deg, var(--hd-jade) 0%, #86F0C8 100%);
+      box-shadow: 0 0 10px rgba(66, 201, 151, 0.48);
     }
 
     .roi-disclaimer {
       grid-column: span 2;
+      padding: 12px 14px;
+      border: 1px solid rgba(245, 241, 232, 0.09);
+      background: rgba(8, 10, 20, 0.62);
       font-size: 12.2px;
-      color: var(--muted);
+      line-height: 1.55;
+      color: #A7A3B5;
       max-width: none;
     }
 
-    /* 7-Day Launch Map */
+    /* =====================================================================
+       TASK 07 — INTERACTIVE 2.5D 7-DAY LAUNCH PATHWAY (#launch-map)
+       ===================================================================== */
+    .launch-journey-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .launch-pathway-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      gap: 18px;
+      padding: 8px 14px;
+    }
+
+    .launch-pathway-rail {
+      position: absolute;
+      left: 11%;
+      right: 11%;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: rgba(66, 201, 151, 0.16);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .launch-pathway-beam {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(var(--launch-progress, 0.12));
+      background: linear-gradient(90deg, var(--hd-jade) 0%, var(--hd-gold) 100%);
+      box-shadow: 0 0 12px rgba(226, 184, 107, 0.52);
+      transition: transform 340ms var(--craft-ease-out);
+    }
+
+    .launch-pathway-pulse {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 68px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--hd-jade), #F4DCAA, transparent);
+      opacity: 0.72;
+      animation: bpConduitFlow 4.8s linear infinite;
+    }
+
+    .launch-milestone-btn {
+      position: relative;
+      z-index: 2;
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 40px;
+      padding: 6px 14px;
+      border: 1px solid rgba(66, 201, 151, 0.30);
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba(14, 20, 38, 0.96) 0%, rgba(9, 10, 20, 0.98) 100%);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition:
+        border-color 180ms var(--craft-ease-out),
+        color 180ms var(--craft-ease-out),
+        background-color 180ms var(--craft-ease-out);
+    }
+
+    .launch-milestone-btn:hover {
+      border-color: rgba(226, 184, 107, 0.58);
+      color: var(--ink);
+    }
+
+    .launch-milestone-btn.is-passed {
+      border-color: rgba(66, 201, 151, 0.56);
+      color: var(--hd-jade);
+    }
+
+    .launch-milestone-btn[aria-current="step"] {
+      background: linear-gradient(180deg, rgba(44, 32, 20, 0.96) 0%, rgba(16, 17, 32, 0.98) 100%);
+      border-color: var(--hd-gold);
+      color: #F4DCAA;
+      box-shadow: 0 0 18px rgba(226, 184, 107, 0.20);
+    }
+
+    .launch-milestone-pip {
+      width: 7px;
+      height: 7px;
+      background: rgba(66, 201, 151, 0.35);
+      border: 1px solid rgba(66, 201, 151, 0.72);
+      flex-shrink: 0;
+    }
+
+    .launch-milestone-btn.is-passed .launch-milestone-pip {
+      background: var(--hd-jade);
+      border-color: #B4F5DC;
+    }
+
+    .launch-milestone-btn[aria-current="step"] .launch-milestone-pip {
+      background: var(--hd-gold);
+      border-color: #F7E4BA;
+    }
+
     .launch-timeline {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
+      align-items: stretch;
     }
 
     .launch-step {
-      padding: 22px;
+      position: relative;
+      padding: 22px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      background:
+        radial-gradient(110% 70% at 88% 0%, rgba(66, 201, 151, 0.08) 0%, transparent 62%),
+        linear-gradient(178deg, rgba(17, 20, 38, 0.94) 0%, rgba(10, 11, 22, 0.98) 100%);
+      border: 1px solid rgba(140, 180, 198, 0.24);
+      border-top: 2px solid rgba(66, 201, 151, 0.44);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(247, 243, 233, 0.07);
+      transition:
+        transform 200ms var(--craft-ease-out),
+        border-color 200ms var(--craft-ease-out),
+        box-shadow 220ms var(--craft-ease-out);
+    }
+
+    .launch-step.is-milestone-active {
+      border-color: rgba(226, 184, 107, 0.72);
+      border-top: 3px solid var(--hd-gold);
+      background:
+        radial-gradient(95% 70% at 90% 0%, rgba(226, 184, 107, 0.17) 0%, transparent 62%),
+        linear-gradient(172deg, rgba(42, 31, 20, 0.94) 0%, rgba(15, 17, 32, 0.98) 54%, rgba(10, 11, 21, 0.99) 100%);
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.56), 0 0 28px rgba(226, 184, 107, 0.10);
+    }
+
+    .launch-step.is-milestone-passed:not(.is-milestone-active) {
+      border-color: rgba(66, 201, 151, 0.42);
+      border-top-color: var(--hd-jade);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .launch-step:hover {
+        transform: translateY(-4px);
+        border-color: rgba(226, 184, 107, 0.58);
+      }
+
+      .launch-step:hover .launch-station-sprite {
+        transform: translate3d(0, -4px, 0);
+      }
+    }
+
+    .launch-step:focus-visible {
+      outline: 2px solid var(--hd-gold);
+      outline-offset: 2px;
+    }
+
+    .launch-station-stage {
+      position: relative;
+      height: 98px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(90deg, rgba(66, 201, 151, 0.045) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(0deg, rgba(226, 184, 107, 0.04) 0 1px, transparent 1px 18px),
+        radial-gradient(circle at 50% 68%, rgba(66, 201, 151, 0.16) 0%, rgba(8, 10, 20, 0.94) 74%);
+      border: 1px solid rgba(66, 201, 151, 0.22);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .launch-step.is-milestone-active .launch-station-stage {
+      border-color: rgba(226, 184, 107, 0.48);
+      background:
+        repeating-linear-gradient(90deg, rgba(226, 184, 107, 0.06) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(0deg, rgba(66, 201, 151, 0.045) 0 1px, transparent 1px 18px),
+        radial-gradient(circle at 50% 68%, rgba(226, 184, 107, 0.24) 0%, rgba(10, 11, 22, 0.94) 74%);
+    }
+
+    .launch-station-sprite {
+      position: relative;
+      z-index: 2;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.56));
+      transition: transform 220ms var(--craft-ease-out);
+    }
+
+    .launch-station-sub {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      z-index: 3;
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+    }
+
+    .launch-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .launch-day-tag {
       display: inline-block;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #09090F;
-      background: var(--hd-gold);
-      padding: 3px 9px;
-      margin-bottom: 12px;
+      background: linear-gradient(180deg, #EBC880 0%, #D4AA5B 100%);
+      padding: 3px 10px;
+      margin-bottom: 0;
       box-shadow: 0 2px 0 #6B4D1E;
+      font-variant-numeric: tabular-nums;
     }
 
-    .launch-step h3 { font-size: 18px; margin-bottom: 8px; }
-    .launch-step p { font-size: 13.5px; color: var(--ink-secondary); }
+    .launch-step-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--hd-jade);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .launch-step h3 {
+      font-size: 18px;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .launch-step p {
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
 
     /* =====================================================================
        INQUIRY DESK (STRICT EMAIL-ONLY) + FAQ + FOOTER
@@ -3078,8 +4981,19 @@
       }
 
       .demo-index-grid,
-      .rate-grid {
+      .rate-grid,
+      .rate-grid--websites {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .rate-grid--websites > .service-card,
+      .rate-grid--websites > .service-card--flagship,
+      .rate-grid--websites > .service-card--wide {
+        grid-column: span 1;
+      }
+
+      .rate-grid--websites > .service-card--featured {
+        grid-column: 1 / -1;
       }
 
       .launch-timeline {
@@ -3331,8 +5245,8 @@
           linear-gradient(180deg, rgba(9, 12, 24, 0.82) 0%, rgba(11, 16, 32, 0.68) 54%, rgba(9, 9, 15, 0.86) 100%);
       }
       .monolith-stage { min-height: 224px; }
-      .monolith-mascot-dock { width: 58px; height: 58px; right: 8px; bottom: 8px; }
-      .monolith-mascot-dock img { width: 50px; height: 50px; }
+      .monolith-mascot-dock { width: 62px; height: 62px; right: 8px; bottom: 8px; }
+      .monolith-mascot-dock img { width: 54px; height: 54px; }
       .monolith-qr-prop { width: 38px; height: 38px; left: 8px; bottom: 8px; }
       .monolith-qr-prop img { width: 36px; height: 36px; }
 
@@ -3341,7 +5255,7 @@
       .diorama-badge { width: 54px; height: 54px; }
       .pixel-diorama-icon { width: 50px; height: 50px; }
 
-      /* Mobile Android-First Environment Optimization: prune Layer 3 & heavy flanks, keep readability pristine */
+      /* Mobile Android-First Environment & Mascot Optimization: prune Layer 3 & desktop flanks, disable idle loops */
       .env-l3,
       .env-prop--desktop-only,
       .env-ledge {
@@ -3352,9 +5266,12 @@
         scale: 0.68;
         animation: none !important;
       }
-      .env-prop--mascot {
-        opacity: 0.42;
-        scale: 0.72;
+      .env-prop--mascot,
+      .mascot-actor {
+        opacity: 0.56;
+        scale: 0.74;
+      }
+      .mascot-actor .mascot-sprite {
         animation: none !important;
       }
       .env-scrim {
@@ -3362,10 +5279,145 @@
           linear-gradient(180deg, rgba(9, 11, 22, 0.72) 0%, rgba(9, 11, 22, 0.56) 50%, rgba(9, 11, 22, 0.74) 100%);
       }
 
+      .pricing-switch {
+        display: grid;
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .plan-tab {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .group-header {
+        margin: 30px 0 16px;
+        padding-bottom: 10px;
+      }
+
       .rate-grid,
+      .rate-grid--websites,
       .form-grid,
       .roi-results-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .rate-grid--websites > .service-card,
+      .rate-grid--websites > .service-card--featured,
+      .rate-grid--websites > .service-card--flagship,
+      .rate-grid--websites > .service-card--wide {
+        grid-column: span 1;
+      }
+
+      .service-card {
+        padding: 20px 18px 18px;
+        gap: 16px;
+      }
+
+      .svc-card-head {
+        gap: 13px;
+      }
+
+      .svc-visual-pedestal,
+      .service-card--featured .svc-visual-pedestal {
+        width: 54px;
+        height: 54px;
+      }
+
+      .svc-sprite,
+      .service-card--featured .svc-sprite {
+        width: 44px;
+        height: 44px;
+      }
+
+      .service-card h3,
+      .service-card--flagship h3 {
+        font-size: 17.5px;
+      }
+
+      .price-main {
+        font-size: 27px;
+      }
+
+      .service-card--featured .price-main {
+        font-size: 30px;
+      }
+
+      .card-cta-row .btn {
+        min-height: 48px;
+      }
+
+      /* Mobile Android-First Pricing Plans: crisp single-column vertical comparison, zero horizontal clipping */
+      .plans-grid.swipe-deck-track {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        overflow-x: visible;
+        padding: 0;
+        gap: 18px;
+      }
+
+      .plans-grid.swipe-deck-track > * {
+        flex: none;
+        min-width: 0;
+        transform: none;
+        opacity: 1;
+      }
+
+      .plans-grid.swipe-deck-track > *.is-deck-active {
+        transform: none;
+      }
+
+      [data-deck-dots="plans"] {
+        display: none !important;
+      }
+
+      .plan-box {
+        padding: 24px 20px 22px;
+        gap: 20px;
+      }
+
+      .plan-header-stage {
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .plan-diorama-stage,
+      .plan-box--recommended .plan-diorama-stage {
+        width: 64px;
+        height: 64px;
+      }
+
+      .plan-sprite-main,
+      .plan-box--recommended .plan-sprite-main {
+        width: 50px;
+        height: 50px;
+        transform: none;
+      }
+
+      .plan-sprite-mascot {
+        display: none;
+      }
+
+      .plan-price-banner {
+        padding: 13px 14px;
+        margin-bottom: 16px;
+      }
+
+      .plan-price-line {
+        font-size: 17px;
+      }
+
+      .plan-list {
+        gap: 11px;
+      }
+
+      .plan-list li {
+        font-size: 13.75px;
       }
 
       .field--full,
@@ -3381,7 +5433,143 @@
       .leader-box,
       .inquiry-card,
       .inquiry-summary {
-        padding: 20px;
+        padding: 18px;
+      }
+
+      /* Mobile Android-First Blueprint, Workflow & 7-Day Launch Pathway */
+      .bp-iso-stage {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 14px 12px;
+      }
+
+      .bp-iso-diorama {
+        height: 112px;
+      }
+
+      .bp-iso-model {
+        width: 72px;
+        height: 72px;
+        animation: none;
+      }
+
+      .bp-floating-frame,
+      .bp-floating-frame[data-bp-viewport="mobile"] {
+        max-width: 100%;
+      }
+
+      .bp-section-trigger {
+        grid-template-columns: 32px minmax(0, 1fr);
+        padding: 12px 11px;
+      }
+
+      .bp-sec-marker {
+        display: none;
+      }
+
+      .journey-conduit-bar,
+      .launch-pathway-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 0;
+      }
+
+      .journey-conduit-track,
+      .launch-pathway-rail {
+        display: none;
+      }
+
+      .journey-node-btn,
+      .launch-milestone-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 42px;
+        padding: 6px 10px;
+      }
+
+      .journey-grid.swipe-deck-track,
+      .launch-timeline.swipe-deck-track {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        overflow-x: visible;
+        padding: 0 0 0 18px;
+        gap: 16px;
+        border-left: 2px solid rgba(226, 184, 107, 0.28);
+      }
+
+      .journey-grid.swipe-deck-track > *,
+      .launch-timeline.swipe-deck-track > * {
+        flex: none;
+        min-width: 0;
+        transform: none;
+        opacity: 1;
+      }
+
+      .journey-grid.swipe-deck-track > *.is-deck-active,
+      .launch-timeline.swipe-deck-track > *.is-deck-active {
+        transform: none;
+      }
+
+      [data-deck-dots="journey"],
+      [data-deck-dots="launch"] {
+        display: none !important;
+      }
+
+      .journey-platform-stage {
+        height: 92px;
+      }
+
+      .launch-station-stage {
+        height: 84px;
+      }
+
+      /* Mobile Android-First ROI Financial Dashboard */
+      .roi-command-bar {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .roi-command-actions {
+        width: 100%;
+      }
+
+      .roi-reset-btn {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .roi-slider-group {
+        padding: 16px 14px 14px;
+      }
+
+      .roi-slider-val {
+        font-size: 20px;
+      }
+
+      .roi-range {
+        height: 36px;
+      }
+
+      .roi-range::-webkit-slider-thumb {
+        width: 26px;
+        height: 26px;
+        margin-top: -10px;
+      }
+
+      .roi-range::-moz-range-thumb {
+        width: 26px;
+        height: 26px;
+      }
+
+      .roi-metric-box,
+      .roi-metric-box--highlight {
+        padding: 18px 16px;
+      }
+
+      .roi-metric-box--highlight .roi-metric-num {
+        font-size: clamp(1.85rem, 8vw, 2.45rem);
       }
 
       .dock-link {
@@ -3399,6 +5587,11 @@
       .env-prop--float,
       .env-prop--float-slow,
       .env-prop--mascot,
+      .mascot-sprite,
+      .bp-iso-model,
+      .bp-trace-line,
+      .journey-conduit-pulse,
+      .launch-pathway-pulse,
       .brand-status-dot,
       .cinema-atmo-layer,
       .monolith-mascot-dock,
@@ -3560,9 +5753,9 @@
               Inspect your custom live preview on your phone first &mdash; confirm only if you love it.
             </p>
             <div class="hero-cta-row">
-              <a class="btn btn-primary" href="#inquiry" data-i18n="hero_cta_primary" data-hero-mascot-cue="welcoming">Book Free Demo</a>
+              <a class="btn btn-primary" href="#inquiry" data-i18n="hero_cta_primary" data-hero-mascot-cue="welcome">Book Free Demo</a>
               <button type="button" class="btn btn-outline" data-open-fit-test data-hero-mascot-cue="thinking">60-Second Fit Test</button>
-              <a class="btn btn-outline" href="#demos" data-i18n="hero_cta_secondary" data-hero-mascot-cue="working">Explore 01&ndash;06 Demos</a>
+              <a class="btn btn-outline" href="#demos" data-i18n="hero_cta_secondary" data-hero-mascot-cue="pointing">Explore 01&ndash;06 Demos</a>
             </div>
             <div class="hero-meta-strip">
               <span>All 13 local services</span>
@@ -3603,8 +5796,8 @@
                   </div>
                 </div>
               </div>
-              <div class="monolith-mascot-dock" id="hero-mascot-dock" aria-hidden="true">
-                <img id="hero-mascot-img" class="cartoon-accent-128" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/mascot/corpos-mascot-welcoming.png" />
+              <div class="monolith-mascot-dock is-in-view" id="hero-mascot-dock" data-mascot-actor="hero" role="button" tabindex="0" aria-label="CorpOS Studio Mascot">
+                <img id="hero-mascot-img" class="cartoon-accent-128 mascot-sprite" data-mascot-state="welcome" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/mascot/mascot-welcome.png" />
               </div>
             </div>
 
@@ -3667,7 +5860,6 @@
           <img class="env-prop env-prop--float" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;top:48%;right:max(12px, calc(50% - 716px));--prop-op:0.38;" />
         </div>
         <div class="env-layer env-l4">
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-standing.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;top:102px;right:max(98px, calc(50% - 624px));--prop-op:0.58;" />
           <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:54px;right:max(12px, calc(50% - 706px));--prop-op:0.38;" />
         </div>
       </div>
@@ -3908,8 +6100,10 @@
           <img class="env-prop env-prop--glow-gold" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;bottom:112px;right:max(14px, calc(50% - 706px));--prop-op:0.42;" />
         </div>
         <div class="env-layer env-l4">
+          <div class="mascot-actor env-prop--desktop-only" data-mascot-actor="services" data-mascot-base="pointing" style="width:88px;height:88px;top:104px;left:max(10px, calc(50% - 712px));--prop-op:0.78;">
+            <img class="mascot-sprite" data-mascot-state="pointing" src="./assets/agency/mascot/mascot-pointing.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
           <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:84px;height:84px;bottom:76px;left:max(16px, calc(50% - 708px));--prop-op:0.40;" />
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-working.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;bottom:58px;right:max(22px, calc(50% - 696px));--prop-op:0.56;" />
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -3944,14 +6138,24 @@
           <span class="group-count">7 Services</span>
         </div>
 
-        <div class="rate-grid" id="websites-grid">
-          <article class="service-card service-card--featured" data-tilt data-service-id="boutique_website" data-service-name="Boutique Single-Page Website + QR" data-live-setup="499" data-live-care="299" data-html-only="999">
-            <div>
-              <p class="card-kicker">Most Popular &middot; Local Business Flagship</p>
-              <h3>Boutique Single-Page Website + QR</h3>
+        <div class="rate-grid rate-grid--websites" id="websites-grid">
+          <article class="service-card service-card--featured service-card--flagship" data-tilt data-reveal style="--reveal-delay: 0ms" data-service-id="boutique_website" data-service-name="Boutique Single-Page Website + QR" data-live-setup="499" data-live-care="299" data-html-only="999">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Most Popular &middot; Local Business Flagship</p>
+                    <span class="svc-index" aria-hidden="true">01</span>
+                  </div>
+                  <h3>Boutique Single-Page Website + QR</h3>
+                </div>
+              </div>
               <p class="service-desc">Mobile-first single-page site with services ledger, transparent INR pricing, FAQs, inquiry desk, and a printable Counter QR Standee.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;25,000</del></span>
                 <div class="active-price-row">
@@ -3966,13 +6170,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="multipage_website" data-service-name="Multi-Page Website (10–15 Pages) + QR" data-live-setup="1499" data-live-care="399" data-html-only="2499">
-            <div>
-              <p class="card-kicker">Multi-Service &amp; SEO Architecture</p>
-              <h3>Multi-Page Website (10&ndash;15 Pages) + QR</h3>
+          <article class="service-card service-card--flagship" data-tilt data-reveal style="--reveal-delay: 60ms" data-service-id="multipage_website" data-service-name="Multi-Page Website (10–15 Pages) + QR" data-live-setup="1499" data-live-care="399" data-html-only="2499">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/architecture/glass-architectural-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Multi-Service &amp; SEO Architecture</p>
+                    <span class="svc-index" aria-hidden="true">02</span>
+                  </div>
+                  <h3>Multi-Page Website (10&ndash;15 Pages) + QR</h3>
+                </div>
+              </div>
               <p class="service-desc">Interlinked multi-page architecture with dedicated service routes, team profiles, gallery, structured SEO schema, and Counter QR.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;60,000</del></span>
                 <div class="active-price-row">
@@ -3987,13 +6201,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="website_redesign" data-service-name="Existing Website Redesign + Mobile Fix" data-live-setup="499" data-live-care="299" data-html-only="999">
-            <div>
-              <p class="card-kicker">Speed &amp; Mobile Conversion Overhaul</p>
-              <h3>Existing Website Redesign + Mobile Fix</h3>
+          <article class="service-card service-card--teal" data-tilt data-reveal style="--reveal-delay: 0ms" data-service-id="website_redesign" data-service-name="Existing Website Redesign + Mobile Fix" data-live-setup="499" data-live-care="299" data-html-only="999">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/technology/desktop-monitor-studio.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Speed &amp; Mobile Conversion Overhaul</p>
+                    <span class="svc-index" aria-hidden="true">03</span>
+                  </div>
+                  <h3>Existing Website Redesign + Mobile Fix</h3>
+                </div>
+              </div>
               <p class="service-desc">Rebuild an outdated or slow website into a fast, responsive layout with clean visual hierarchy and direct lead capture.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;20,000</del></span>
                 <div class="active-price-row">
@@ -4008,13 +6232,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="landing_page" data-service-name="High-Converting Landing Page" data-live-setup="399" data-live-care="199" data-html-only="699">
-            <div>
-              <p class="card-kicker">Campaigns &amp; Paid Ads Funnel</p>
-              <h3>High-Converting Landing Page</h3>
+          <article class="service-card" data-tilt data-reveal style="--reveal-delay: 50ms" data-service-id="landing_page" data-service-name="High-Converting Landing Page" data-live-setup="399" data-live-care="199" data-html-only="699">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Campaigns &amp; Paid Ads Funnel</p>
+                    <span class="svc-index" aria-hidden="true">04</span>
+                  </div>
+                  <h3>High-Converting Landing Page</h3>
+                </div>
+              </div>
               <p class="service-desc">Single-offer conversion page built for Google Ads, Instagram traffic, and referral campaigns with instant lead qualification.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;12,000</del></span>
                 <div class="active-price-row">
@@ -4029,13 +6263,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="gmb_local_seo" data-service-name="Google Maps SEO + Printable Review QR Kit" data-live-setup="299" data-live-care="0" data-html-only="299">
-            <div>
-              <p class="card-kicker">One-Time Local Visibility Kit</p>
-              <h3>Google Maps SEO + Printable Review QR Kit</h3>
+          <article class="service-card service-card--teal" data-tilt data-reveal style="--reveal-delay: 100ms" data-service-id="gmb_local_seo" data-service-name="Google Maps SEO + Printable Review QR Kit" data-live-setup="299" data-live-care="0" data-html-only="299">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/architecture/miniature-city-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">One-Time Local Visibility Kit</p>
+                    <span class="svc-index" aria-hidden="true">05</span>
+                  </div>
+                  <h3>Google Maps SEO + Printable Review QR Kit</h3>
+                </div>
+              </div>
               <p class="service-desc">Google Business Profile keyword tuning paired with a print-ready 5-Star Google Review Counter QR Card for walk-in patrons.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;10,000</del></span>
                 <div class="active-price-row">
@@ -4050,13 +6294,23 @@
             </div>
           </article>
 
-          <article class="service-card service-card--wide" data-tilt data-service-id="whatsapp_email_followup" data-service-name="Automated Email &amp; Lead Follow-up Setup" data-live-setup="399" data-live-care="0" data-html-only="399">
-            <div>
-              <p class="card-kicker">One-Time Lead Automation</p>
-              <h3>Automated Email &amp; Lead Follow-up Setup</h3>
+          <article class="service-card service-card--wide service-card--teal" data-tilt data-reveal style="--reveal-delay: 0ms" data-service-id="whatsapp_email_followup" data-service-name="Automated Email &amp; Lead Follow-up Setup" data-live-setup="399" data-live-care="0" data-html-only="399">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">One-Time Lead Automation</p>
+                    <span class="svc-index" aria-hidden="true">06</span>
+                  </div>
+                  <h3>Automated Email &amp; Lead Follow-up Setup</h3>
+                </div>
+              </div>
               <p class="service-desc">Structured email quick replies, inquiry scripts, and automated follow-up cadence so every inbound local lead gets a prompt response.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;15,000</del></span>
                 <div class="active-price-row">
@@ -4071,13 +6325,23 @@
             </div>
           </article>
 
-          <article class="service-card service-card--wide" data-tilt data-service-id="audit_report" data-service-name="Website & Growth Audit Report" data-live-setup="149" data-live-care="0" data-html-only="149">
-            <div>
-              <p class="card-kicker">Free Hook on Any Website Deal</p>
-              <h3>Website &amp; Growth Audit Report</h3>
+          <article class="service-card service-card--wide" data-tilt data-reveal style="--reveal-delay: 60ms" data-service-id="audit_report" data-service-name="Website & Growth Audit Report" data-live-setup="149" data-live-care="0" data-html-only="149">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Free Hook on Any Website Deal</p>
+                    <span class="svc-index" aria-hidden="true">07</span>
+                  </div>
+                  <h3>Website &amp; Growth Audit Report</h3>
+                </div>
+              </div>
               <p class="service-desc">Practical mobile usability, load-speed, local Maps SEO, and conversion checklist prepared specifically for your neighborhood market.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;5,000</del></span>
                 <div class="active-price-row">
@@ -4093,19 +6357,29 @@
           </article>
         </div>
 
-        <div class="group-header" id="qr-apps">
+        <div class="group-header group-header--qr" id="qr-apps">
           <h3 data-i18n="group_qr">02. 6 Tamper-Proof QR Micro-Apps for Local Businesses</h3>
           <span class="group-count">6 Archetypes</span>
         </div>
 
         <div class="rate-grid" id="qr-apps-grid">
-          <article class="service-card" data-tilt data-service-id="hotel_qr_menu" data-service-name="Hotel / Restaurant Signed QR Table Menu" data-live-setup="799" data-live-care="299" data-html-only="1499">
-            <div>
-              <p class="card-kicker">Signed Per-Table QR Sheet Included</p>
-              <h3>Hotel / Restaurant Signed QR Table Menu</h3>
+          <article class="service-card" data-tilt data-reveal style="--reveal-delay: 0ms" data-service-id="hotel_qr_menu" data-service-name="Hotel / Restaurant Signed QR Table Menu" data-live-setup="799" data-live-care="299" data-html-only="1499">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Signed Per-Table QR Sheet Included</p>
+                    <span class="svc-index" aria-hidden="true">08</span>
+                  </div>
+                  <h3>Hotel / Restaurant Signed QR Table Menu</h3>
+                </div>
+              </div>
               <p class="service-desc">Veg/Non-Veg menu filters, live INR bill cart, anti-tamper signed table tokens, and printable dining table QR standees.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;35,000</del></span>
                 <div class="active-price-row">
@@ -4120,13 +6394,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="clinic_qr_token" data-service-name="Clinic / Lab QR Reception Pass & Appointment" data-live-setup="599" data-live-care="299" data-html-only="1199">
-            <div>
-              <p class="card-kicker">OPD &amp; Diagnostics Desk</p>
-              <h3>Clinic / Lab QR Reception Pass &amp; Appointment</h3>
+          <article class="service-card service-card--teal" data-tilt data-reveal style="--reveal-delay: 50ms" data-service-id="clinic_qr_token" data-service-name="Clinic / Lab QR Reception Pass & Appointment" data-live-setup="599" data-live-care="299" data-html-only="1199">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/architecture/office-building-mini.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">OPD &amp; Diagnostics Desk</p>
+                    <span class="svc-index" aria-hidden="true">09</span>
+                  </div>
+                  <h3>Clinic / Lab QR Reception Pass &amp; Appointment</h3>
+                </div>
+              </div>
               <p class="service-desc">Doctor credentials, treatment directory, slot picker, instant Digital Visit Token Pass, and reception confirmation summary.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;30,000</del></span>
                 <div class="active-price-row">
@@ -4141,13 +6425,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="salon_gym_qr_booking" data-service-name="Salon / Spa / Gym / Turf QR Rate Card & Slot Booking" data-live-setup="599" data-live-care="299" data-html-only="1199">
-            <div>
-              <p class="card-kicker">Studios, Wellness &amp; Sports Turfs</p>
-              <h3>Salon / Spa / Gym / Turf QR Rate Card &amp; Slot Booking</h3>
+          <article class="service-card" data-tilt data-reveal style="--reveal-delay: 100ms" data-service-id="salon_gym_qr_booking" data-service-name="Salon / Spa / Gym / Turf QR Rate Card & Slot Booking" data-live-setup="599" data-live-care="299" data-html-only="1199">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/environment/decorative-holo-totem.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Studios, Wellness &amp; Sports Turfs</p>
+                    <span class="svc-index" aria-hidden="true">10</span>
+                  </div>
+                  <h3>Salon / Spa / Gym / Turf QR Rate Card &amp; Slot Booking</h3>
+                </div>
+              </div>
               <p class="service-desc">Clear INR service tariffs, membership options, stylist or turf court slot selector, and instant booking summary pass.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;30,000</del></span>
                 <div class="active-price-row">
@@ -4162,13 +6456,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="coaching_qr_admission" data-service-name="Coaching Class QR Admission, Syllabus PDF & Demo Pass" data-live-setup="699" data-live-care="299" data-html-only="1299">
-            <div>
-              <p class="card-kicker">Institutes &amp; Tuition Academies</p>
-              <h3>Coaching Class QR Admission, Syllabus PDF &amp; Demo Pass</h3>
+          <article class="service-card" data-tilt data-reveal style="--reveal-delay: 0ms" data-service-id="coaching_qr_admission" data-service-name="Coaching Class QR Admission, Syllabus PDF & Demo Pass" data-live-setup="699" data-live-care="299" data-html-only="1299">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Institutes &amp; Tuition Academies</p>
+                    <span class="svc-index" aria-hidden="true">11</span>
+                  </div>
+                  <h3>Coaching Class QR Admission, Syllabus PDF &amp; Demo Pass</h3>
+                </div>
+              </div>
               <p class="service-desc">Batch schedules, topper proof, interactive syllabus module tabs, downloadable syllabus slot, and Free Demo Class pass.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;35,000</del></span>
                 <div class="active-price-row">
@@ -4183,13 +6487,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="midc_qr_catalog" data-service-name="MIDC / Retail Store QR Digital Catalog & Bulk Quote Cart" data-live-setup="799" data-live-care="299" data-html-only="1499">
-            <div>
-              <p class="card-kicker">B2B Wholesale &amp; Industrial</p>
-              <h3>MIDC / Retail Store QR Digital Catalog &amp; Bulk Quote Cart</h3>
+          <article class="service-card service-card--teal" data-tilt data-reveal style="--reveal-delay: 50ms" data-service-id="midc_qr_catalog" data-service-name="MIDC / Retail Store QR Digital Catalog & Bulk Quote Cart" data-live-setup="799" data-live-care="299" data-html-only="1499">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/technology/server-rack-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">B2B Wholesale &amp; Industrial</p>
+                    <span class="svc-index" aria-hidden="true">12</span>
+                  </div>
+                  <h3>MIDC / Retail Store QR Digital Catalog &amp; Bulk Quote Cart</h3>
+                </div>
+              </div>
               <p class="service-desc">Searchable industrial SKU &amp; technical spec ledger with MOQ filters, multi-item Bulk Quote Cart, and structured RFQ dispatch.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;40,000</del></span>
                 <div class="active-price-row">
@@ -4204,13 +6518,23 @@
             </div>
           </article>
 
-          <article class="service-card" data-tilt data-service-id="realestate_qr_showcase" data-service-name="Real Estate QR Property Showcase + Live EMI Calculator" data-live-setup="799" data-live-care="299" data-html-only="1499">
-            <div>
-              <p class="card-kicker">Builders &amp; Experience Centers</p>
-              <h3>Real Estate QR Property Showcase + Live EMI Calculator</h3>
+          <article class="service-card" data-tilt data-reveal style="--reveal-delay: 100ms" data-service-id="realestate_qr_showcase" data-service-name="Real Estate QR Property Showcase + Live EMI Calculator" data-live-setup="799" data-live-care="299" data-html-only="1499">
+            <div class="svc-card-top">
+              <div class="svc-card-head">
+                <div class="svc-visual-pedestal" aria-hidden="true">
+                  <img class="svc-sprite" src="./assets/agency/architecture/tech-building-small.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+                <div class="svc-head-meta">
+                  <div class="svc-kicker-row">
+                    <p class="card-kicker">Builders &amp; Experience Centers</p>
+                    <span class="svc-index" aria-hidden="true">13</span>
+                  </div>
+                  <h3>Real Estate QR Property Showcase + Live EMI Calculator</h3>
+                </div>
+              </div>
               <p class="service-desc">2BHK/3BHK residence plans, interactive INR Home Loan EMI calculator, downloadable brochure slot, and private site-visit booking.</p>
             </div>
-            <div>
+            <div class="svc-card-bottom">
               <div class="price-block">
                 <span class="market-ref">Typical agency rate: <del>&#8377;40,000</del></span>
                 <div class="active-price-row">
@@ -4265,9 +6589,19 @@
         <div class="plans-grid swipe-deck-track" id="plans-deck" data-swipe-deck="plans">
           <div class="plan-box plan-box--recommended pixel-brackets is-deck-active" data-tilt data-reveal style="--reveal-delay: 0ms">
             <div>
-              <p class="micro-label">Recommended &middot; Lowest Upfront Setup</p>
-              <h3>Managed Live + Monthly Care</h3>
-              <p class="plan-price-line">&#8377;399 &ndash; &#8377;1,499 setup + &#8377;199 &ndash; &#8377;399/mo</p>
+              <div class="plan-header-stage">
+                <div>
+                  <p class="micro-label">Recommended &middot; Lowest Upfront Setup</p>
+                  <h3>Managed Live + Monthly Care</h3>
+                </div>
+                <div class="plan-diorama-stage" aria-hidden="true">
+                  <img class="plan-sprite-main" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                  <img class="plan-sprite-mascot" src="./assets/agency/mascot/mascot-pointing.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+              </div>
+              <div class="plan-price-banner">
+                <p class="plan-price-line">&#8377;399 &ndash; &#8377;1,499 setup + &#8377;199 &ndash; &#8377;399/mo</p>
+              </div>
               <ul class="plan-list">
                 <li>Lowest impulse-buy setup price across all websites and QR web-apps</li>
                 <li>Live global HTTPS link hosted on Cloudflare Pages</li>
@@ -4281,9 +6615,18 @@
 
           <div class="plan-box pixel-brackets" data-tilt data-reveal style="--reveal-delay: 80ms">
             <div>
-              <p class="micro-label">One-Time Ownership &middot; Zero Recurring Fees</p>
-              <h3>Self-Hosted HTML File Only (One-Time)</h3>
-              <p class="plan-price-line">&#8377;699 &ndash; &#8377;2,499 one-time (&#8377;0/mo)</p>
+              <div class="plan-header-stage">
+                <div>
+                  <p class="micro-label">One-Time Ownership &middot; Zero Recurring Fees</p>
+                  <h3>Self-Hosted HTML File Only (One-Time)</h3>
+                </div>
+                <div class="plan-diorama-stage" aria-hidden="true">
+                  <img class="plan-sprite-main" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                </div>
+              </div>
+              <div class="plan-price-banner">
+                <p class="plan-price-line">&#8377;699 &ndash; &#8377;2,499 one-time (&#8377;0/mo)</p>
+              </div>
               <ul class="plan-list">
                 <li>Complete clean single-page or multi-page HTML/CSS/JS bundle handed over</li>
                 <li>Zero recurring monthly fee &mdash; host on your own server or hosting panel</li>
@@ -4315,7 +6658,9 @@
         </div>
         <div class="env-layer env-l4">
           <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/computer-workstation-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:32px;left:max(16px, calc(50% - 706px));--prop-op:0.44;" />
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-working.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;top:92px;right:max(24px, calc(50% - 696px));--prop-op:0.56;" />
+          <div class="mascot-actor env-prop--desktop-only" data-mascot-actor="studio" data-mascot-base="working" style="width:92px;height:92px;top:86px;right:max(14px, calc(50% - 706px));--prop-op:0.82;">
+            <img class="mascot-sprite" data-mascot-state="working" src="./assets/agency/mascot/mascot-working.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -4360,7 +6705,9 @@
           <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:48px;right:max(18px, calc(50% - 698px));--prop-op:0.42;" />
         </div>
         <div class="env-layer env-l4">
-          <img class="env-prop env-prop--mascot" src="./assets/agency/mascot/corpos-mascot-walking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;bottom:44px;left:max(22px, calc(50% - 692px));--prop-op:0.58;" />
+          <div class="mascot-actor env-prop--desktop-only" data-mascot-actor="workflow" data-mascot-base="walking" style="width:86px;height:86px;bottom:42px;left:max(14px, calc(50% - 704px));--prop-op:0.80;">
+            <img class="mascot-sprite" data-mascot-state="walking" src="./assets/agency/mascot/mascot-walking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -4374,24 +6721,68 @@
             <h2 class="kinetic-underline">Live Preview First, Confirmation Second</h2>
           </div>
         </div>
-        <div class="journey-grid swipe-deck-track" id="journey-deck" data-swipe-deck="journey">
-          <div class="journey-card pixel-brackets is-deck-active" data-tilt data-reveal style="--reveal-delay: 0ms">
-            <div class="journey-num">01</div>
-            <h3>Share Basic Business Details</h3>
-            <p>Pick your service below and leave your business name plus your email address in under 60 seconds.</p>
+        <div class="journey-stage-shell" id="journey-stage-shell" style="--journey-progress: 0.16;">
+          <div class="journey-conduit-bar" role="navigation" aria-label="3-Step workflow stages">
+            <div class="journey-conduit-track" aria-hidden="true">
+              <div class="journey-conduit-fill"></div>
+              <div class="journey-conduit-pulse"></div>
+            </div>
+            <button type="button" class="journey-node-btn" data-journey-node="0" aria-current="step">
+              <span class="journey-node-dot" aria-hidden="true"></span>
+              <span>Step 01</span>
+            </button>
+            <button type="button" class="journey-node-btn" data-journey-node="1">
+              <span class="journey-node-dot" aria-hidden="true"></span>
+              <span>Step 02</span>
+            </button>
+            <button type="button" class="journey-node-btn" data-journey-node="2">
+              <span class="journey-node-dot" aria-hidden="true"></span>
+              <span>Step 03</span>
+            </button>
           </div>
-          <div class="journey-card pixel-brackets" data-tilt data-reveal style="--reveal-delay: 70ms">
-            <div class="journey-num">02</div>
-            <h3>Review Your Live Preview</h3>
-            <p>We craft your mobile-first website or tamper-proof QR micro-app and email you a private live preview link.</p>
+          <div class="journey-grid swipe-deck-track" id="journey-deck" data-swipe-deck="journey">
+            <div class="journey-card pixel-brackets is-deck-active is-stage-active" data-journey-step="0" tabindex="0" data-tilt data-reveal style="--reveal-delay: 0ms">
+              <div class="journey-platform-stage" aria-hidden="true">
+                <img class="journey-platform-base" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-main" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-mascot" src="./assets/agency/mascot/mascot-welcome.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="journey-step-head">
+                <div class="journey-num">01</div>
+                <span class="journey-stage-meta" aria-hidden="true">Intake Desk</span>
+              </div>
+              <h3>Share Basic Business Details</h3>
+              <p>Pick your service below and leave your business name plus your email address in under 60 seconds.</p>
+            </div>
+            <div class="journey-card pixel-brackets" data-journey-step="1" tabindex="0" data-tilt data-reveal style="--reveal-delay: 70ms">
+              <div class="journey-platform-stage" aria-hidden="true">
+                <img class="journey-platform-base" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-main" src="./assets/agency/technology/desktop-monitor-studio.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-mascot" src="./assets/agency/mascot/mascot-pointing.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="journey-step-head">
+                <div class="journey-num">02</div>
+                <span class="journey-stage-meta" aria-hidden="true">Preview Stage</span>
+              </div>
+              <h3>Review Your Live Preview</h3>
+              <p>We craft your mobile-first website or tamper-proof QR micro-app and email you a private live preview link.</p>
+            </div>
+            <div class="journey-card pixel-brackets" data-journey-step="2" tabindex="0" data-tilt data-reveal style="--reveal-delay: 140ms">
+              <div class="journey-platform-stage" aria-hidden="true">
+                <img class="journey-platform-base" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-main" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="journey-sprite-mascot" src="./assets/agency/mascot/mascot-celebrating.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="journey-step-head">
+                <div class="journey-num">03</div>
+                <span class="journey-stage-meta" aria-hidden="true">Live Launch</span>
+              </div>
+              <h3>Go Live with Counter QR</h3>
+              <p>Confirm only when you love it. Go live on HTTPS with your printable Counter QR Standee ready to display.</p>
+            </div>
           </div>
-          <div class="journey-card pixel-brackets" data-tilt data-reveal style="--reveal-delay: 140ms">
-            <div class="journey-num">03</div>
-            <h3>Go Live with Counter QR</h3>
-            <p>Confirm only when you love it. Go live on HTTPS with your printable Counter QR Standee ready to display.</p>
-          </div>
+          <div class="deck-dots" data-deck-dots="journey" aria-label="Journey deck pagination"></div>
         </div>
-        <div class="deck-dots" data-deck-dots="journey" aria-label="Journey deck pagination"></div>
       </div>
     </section>
 
@@ -4412,7 +6803,6 @@
         </div>
         <div class="env-layer env-l4">
           <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/desktop-monitor-studio.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:92px;height:92px;bottom:52px;right:max(14px, calc(50% - 712px));--prop-op:0.44;" />
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-thinking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:72px;height:72px;bottom:56px;right:max(102px, calc(50% - 624px));--prop-op:0.56;" />
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -4454,8 +6844,36 @@
           </div>
           <div class="blueprint-wireframe" aria-live="polite">
             <div class="blueprint-wireframe-bar">
-              <span id="bp-preview-brand">Your Brand &middot; Restaurant Blueprint</span>
-              <span id="bp-preview-badge">5-Section Mobile Flow</span>
+              <div class="bp-chrome-left">
+                <span class="bp-chrome-ticks" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="bp-preview-brand">Your Brand &middot; Restaurant Blueprint</span>
+              </div>
+              <div class="bp-chrome-right">
+                <span id="bp-preview-badge">5-Section Mobile Flow</span>
+                <div class="bp-viewport-toggle" role="group" aria-label="Blueprint preview viewport">
+                  <button type="button" class="bp-vp-btn" data-bp-viewport-btn="mobile" aria-pressed="true">Mobile</button>
+                  <button type="button" class="bp-vp-btn" data-bp-viewport-btn="desktop" aria-pressed="false">Desktop</button>
+                </div>
+              </div>
+            </div>
+            <div class="bp-iso-stage" id="bp-iso-stage">
+              <svg class="bp-trace-svg" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
+                <path class="bp-trace-line bp-trace-line--gold" d="M 154 54 L 196 54 L 214 38 L 254 38" />
+                <path class="bp-trace-line" d="M 154 92 L 254 92" />
+                <path class="bp-trace-line bp-trace-line--gold" d="M 154 130 L 196 130 L 214 146 L 254 146" />
+              </svg>
+              <div class="bp-iso-diorama" aria-hidden="true">
+                <img class="bp-iso-plinth" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="bp-iso-model" id="bp-iso-model" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <span class="bp-iso-caption" id="bp-iso-caption">Restaurant &middot; QR Architecture</span>
+              </div>
+              <div class="bp-floating-frame" id="bp-floating-frame" data-bp-viewport="mobile">
+                <div class="bp-frame-bar">
+                  <span class="bp-frame-url" id="bp-frame-url">https://your-business.corpos.in</span>
+                  <span>HTTPS</span>
+                </div>
+                <div class="bp-frame-layers" id="bp-frame-layers" role="group" aria-label="Interactive wireframe layers"></div>
+              </div>
             </div>
             <ol id="bp-sections-list" class="blueprint-section-list"></ol>
           </div>
@@ -4494,39 +6912,116 @@
           </div>
         </div>
         <div class="roi-shell pixel-brackets">
+          <div class="roi-command-bar">
+            <div class="roi-command-brand">
+              <div class="roi-terminal-stage" aria-hidden="true">
+                <img class="roi-terminal-sprite" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div>
+                <span class="roi-command-title">Mobile Conversion &amp; Speed Ledger</span>
+                <span class="roi-command-sub">Interactive Financial Estimator &middot; +1.5% Recovery Model</span>
+              </div>
+            </div>
+            <div class="roi-command-actions">
+              <button type="button" class="roi-reset-btn" id="roi-reset-btn">Reset Defaults</button>
+            </div>
+          </div>
+
           <div class="roi-controls">
             <div class="roi-slider-group">
               <div class="roi-slider-head">
                 <label for="roi-visitors">Monthly Mobile Visitors</label>
                 <span id="roi-visitors-val" class="roi-slider-val">1,500</span>
               </div>
-              <input id="roi-visitors" class="roi-range" type="range" min="200" max="10000" step="100" value="1500" />
+              <div class="roi-track-shell">
+                <div class="roi-track-rail" aria-hidden="true">
+                  <div class="roi-track-fill" id="roi-visitors-fill"></div>
+                </div>
+                <input id="roi-visitors" class="roi-range" type="range" min="200" max="10000" step="100" value="1500" />
+              </div>
+              <div class="roi-scale-ticks" aria-hidden="true">
+                <span>200</span>
+                <span>5,000</span>
+                <span>10,000</span>
+              </div>
             </div>
+
             <div class="roi-slider-group">
               <div class="roi-slider-head">
                 <label for="roi-avg-value">Average Customer Value (&#8377;)</label>
                 <span id="roi-avg-value-val" class="roi-slider-val">&#8377;2,500</span>
               </div>
-              <input id="roi-avg-value" class="roi-range" type="range" min="500" max="50000" step="500" value="2500" />
+              <div class="roi-track-shell">
+                <div class="roi-track-rail" aria-hidden="true">
+                  <div class="roi-track-fill" id="roi-avg-fill"></div>
+                </div>
+                <input id="roi-avg-value" class="roi-range" type="range" min="500" max="50000" step="500" value="2500" />
+              </div>
+              <div class="roi-scale-ticks" aria-hidden="true">
+                <span>&#8377;500</span>
+                <span>&#8377;25,000</span>
+                <span>&#8377;50,000</span>
+              </div>
             </div>
+
             <div class="blueprint-guarantee">
               <strong>Why Speed &amp; Clarity Win on 4G Mobile</strong>
               Typical DIY/template pages load in ~5.8s with buried contact links. CorpOS architectural builds target ~1.4s mobile load with above-the-fold inquiry paths.
             </div>
           </div>
+
           <div class="roi-results-grid" aria-live="polite">
             <div class="roi-metric-box roi-metric-box--highlight">
-              <span class="roi-metric-label">Illustrative Monthly Revenue Upside</span>
+              <div class="roi-metric-head">
+                <span class="roi-metric-label">Illustrative Monthly Revenue Upside</span>
+              </div>
               <strong id="roi-monthly-upside" class="roi-metric-num">&#8377;56,250</strong>
+              <div class="roi-upside-gauge" aria-hidden="true">
+                <div class="roi-upside-gauge-fill" id="roi-upside-fill"></div>
+              </div>
+              <div class="roi-formula-strip" id="roi-formula-strip">
+                <strong id="roi-f-leads">+23 leads</strong>
+                <span aria-hidden="true">&times;</span>
+                <span class="roi-formula-gold" id="roi-f-val">&#8377;2,500</span>
+                <span aria-hidden="true">=</span>
+                <span id="roi-f-total">&#8377;57,500 / mo</span>
+              </div>
             </div>
+
             <div class="roi-metric-box">
               <span class="roi-metric-label">Est. Leads Recovered / Month</span>
               <strong id="roi-leads-recovered" class="roi-metric-num">+23 leads</strong>
+              <div class="roi-lead-bars" id="roi-lead-bars" aria-hidden="true">
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+                <span class="roi-lead-bar"></span>
+              </div>
             </div>
+
             <div class="roi-metric-box">
               <span class="roi-metric-label">Mobile Speed Lift</span>
               <strong id="roi-speed-lift" class="roi-metric-num">5.8s &rarr; 1.4s</strong>
+              <div class="roi-speed-chart" aria-hidden="true">
+                <div class="roi-speed-row">
+                  <span>DIY</span>
+                  <div class="roi-speed-track"><div class="roi-speed-fill roi-speed-fill--diy"></div></div>
+                  <span>~5.8s</span>
+                </div>
+                <div class="roi-speed-row">
+                  <span>CorpOS</span>
+                  <div class="roi-speed-track"><div class="roi-speed-fill roi-speed-fill--corpos"></div></div>
+                  <span>~1.4s</span>
+                </div>
+              </div>
             </div>
+
             <p class="roi-disclaimer">
               Illustrative estimate only (assumes conservative +1.5% mobile inquiry recovery from faster load times and clearer booking UX). Actual results vary by local demand, pricing, and offer.
             </p>
@@ -4550,8 +7045,10 @@
           <img class="env-prop env-prop--glow-gold" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;bottom:42px;right:max(16px, calc(50% - 706px));--prop-op:0.44;" />
         </div>
         <div class="env-layer env-l4">
-          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:76px;height:76px;bottom:44px;right:max(94px, calc(50% - 624px));--prop-op:0.44;" />
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-walking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:70px;height:70px;top:76px;left:max(20px, calc(50% - 696px));--prop-op:0.56;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:76px;height:76px;bottom:44px;right:max(106px, calc(50% - 614px));--prop-op:0.44;" />
+          <div class="mascot-actor env-prop--desktop-only" data-mascot-actor="launch" data-mascot-base="celebrating" style="width:88px;height:88px;bottom:40px;right:max(14px, calc(50% - 708px));--prop-op:0.82;">
+            <img class="mascot-sprite" data-mascot-state="celebrating" src="./assets/agency/mascot/mascot-celebrating.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -4566,29 +7063,78 @@
             <p class="section-sub">No endless agency meetings. You see a real interactive preview on your phone before confirming payment.</p>
           </div>
         </div>
-        <div class="launch-timeline swipe-deck-track" id="launch-deck" data-swipe-deck="launch">
-          <article class="launch-step pixel-brackets is-deck-active" data-tilt data-reveal style="--reveal-delay: 0ms">
-            <span class="launch-day-tag">Day 1</span>
-            <h3>5-Item Real Asset Checklist</h3>
-            <p>Email your logo, 5&ndash;8 real photos, top services/menu, business address, and preferred visual style.</p>
-          </article>
-          <article class="launch-step pixel-brackets" data-tilt data-reveal style="--reveal-delay: 60ms">
-            <span class="launch-day-tag">Day 3</span>
-            <h3>Private Live Mobile Preview</h3>
-            <p>Test your working architectural site and QR flow directly on your phone with zero upfront payment.</p>
-          </article>
-          <article class="launch-step pixel-brackets" data-tilt data-reveal style="--reveal-delay: 120ms">
-            <span class="launch-day-tag">Day 5</span>
-            <h3>Refinements &amp; Speed Audit</h3>
-            <p>Apply your text or photo tweaks, verify mobile PageSpeed performance, and lock security headers.</p>
-          </article>
-          <article class="launch-step pixel-brackets" data-tilt data-reveal style="--reveal-delay: 180ms">
-            <span class="launch-day-tag">Day 7</span>
-            <h3>Live HTTPS + Counter QR</h3>
-            <p>Go live on fast HTTPS hosting with your printable Counter QR Standee ready for walk-in customers.</p>
-          </article>
+        <div class="launch-journey-shell" id="launch-journey-shell" style="--launch-progress: 0.10;">
+          <div class="launch-pathway-bar" role="navigation" aria-label="7-Day launch milestones">
+            <div class="launch-pathway-rail" aria-hidden="true">
+              <div class="launch-pathway-beam"></div>
+              <div class="launch-pathway-pulse"></div>
+            </div>
+            <button type="button" class="launch-milestone-btn" data-launch-node="0" aria-current="step">
+              <span class="launch-milestone-pip" aria-hidden="true"></span>
+              <span>Day 1</span>
+            </button>
+            <button type="button" class="launch-milestone-btn" data-launch-node="1">
+              <span class="launch-milestone-pip" aria-hidden="true"></span>
+              <span>Day 3</span>
+            </button>
+            <button type="button" class="launch-milestone-btn" data-launch-node="2">
+              <span class="launch-milestone-pip" aria-hidden="true"></span>
+              <span>Day 5</span>
+            </button>
+            <button type="button" class="launch-milestone-btn" data-launch-node="3">
+              <span class="launch-milestone-pip" aria-hidden="true"></span>
+              <span>Day 7</span>
+            </button>
+          </div>
+          <div class="launch-timeline swipe-deck-track" id="launch-deck" data-swipe-deck="launch">
+            <article class="launch-step pixel-brackets is-deck-active is-milestone-active" data-launch-step="0" tabindex="0" data-tilt data-reveal style="--reveal-delay: 0ms">
+              <div class="launch-station-stage" aria-hidden="true">
+                <img class="launch-station-sprite" src="./assets/agency/technology/computer-workstation-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="launch-step-head">
+                <span class="launch-day-tag">Day 1</span>
+                <span class="launch-step-code" aria-hidden="true">01 / 04</span>
+              </div>
+              <h3>5-Item Real Asset Checklist</h3>
+              <p>Email your logo, 5&ndash;8 real photos, top services/menu, business address, and preferred visual style.</p>
+            </article>
+            <article class="launch-step pixel-brackets" data-launch-step="1" tabindex="0" data-tilt data-reveal style="--reveal-delay: 60ms">
+              <div class="launch-station-stage" aria-hidden="true">
+                <img class="launch-station-sprite" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="launch-step-head">
+                <span class="launch-day-tag">Day 3</span>
+                <span class="launch-step-code" aria-hidden="true">02 / 04</span>
+              </div>
+              <h3>Private Live Mobile Preview</h3>
+              <p>Test your working architectural site and QR flow directly on your phone with zero upfront payment.</p>
+            </article>
+            <article class="launch-step pixel-brackets" data-launch-step="2" tabindex="0" data-tilt data-reveal style="--reveal-delay: 120ms">
+              <div class="launch-station-stage" aria-hidden="true">
+                <img class="launch-station-sprite" src="./assets/agency/technology/server-rack-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="launch-step-head">
+                <span class="launch-day-tag">Day 5</span>
+                <span class="launch-step-code" aria-hidden="true">03 / 04</span>
+              </div>
+              <h3>Refinements &amp; Speed Audit</h3>
+              <p>Apply your text or photo tweaks, verify mobile PageSpeed performance, and lock security headers.</p>
+            </article>
+            <article class="launch-step pixel-brackets" data-launch-step="3" tabindex="0" data-tilt data-reveal style="--reveal-delay: 180ms">
+              <div class="launch-station-stage" aria-hidden="true">
+                <img class="launch-station-sprite" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img class="launch-station-sub" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              </div>
+              <div class="launch-step-head">
+                <span class="launch-day-tag">Day 7</span>
+                <span class="launch-step-code" aria-hidden="true">04 / 04</span>
+              </div>
+              <h3>Live HTTPS + Counter QR</h3>
+              <p>Go live on fast HTTPS hosting with your printable Counter QR Standee ready for walk-in customers.</p>
+            </article>
+          </div>
+          <div class="deck-dots" data-deck-dots="launch" aria-label="Launch map deck pagination"></div>
         </div>
-        <div class="deck-dots" data-deck-dots="launch" aria-label="Launch map deck pagination"></div>
       </div>
     </section>
 
@@ -4608,7 +7154,9 @@
           <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:94px;height:94px;top:172px;right:max(14px, calc(50% - 706px));--prop-op:0.46;" />
         </div>
         <div class="env-layer env-l4">
-          <img class="env-prop env-prop--mascot" src="./assets/agency/mascot/corpos-mascot-welcoming.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:78px;height:78px;bottom:46px;right:max(18px, calc(50% - 704px));--prop-op:0.62;" />
+          <div class="mascot-actor mascot-actor--interactive" data-mascot-actor="contact" data-mascot-base="welcome" style="width:94px;height:94px;bottom:44px;right:max(12px, calc(50% - 710px));--prop-op:0.86;">
+            <img class="mascot-sprite" data-mascot-state="welcome" src="./assets/agency/mascot/mascot-welcome.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
           <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:80px;height:80px;bottom:52px;left:max(92px, calc(50% - 624px));--prop-op:0.40;" />
         </div>
       </div>
@@ -4724,7 +7272,9 @@
           <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;top:38px;left:max(16px, calc(50% - 702px));--prop-op:0.36;" />
         </div>
         <div class="env-layer env-l4">
-          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-thinking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:68px;height:68px;bottom:38px;left:max(20px, calc(50% - 696px));--prop-op:0.46;" />
+          <div class="mascot-actor env-prop--desktop-only" data-mascot-actor="faq" data-mascot-base="thinking" style="width:84px;height:84px;bottom:34px;left:max(14px, calc(50% - 704px));--prop-op:0.74;">
+            <img class="mascot-sprite" data-mascot-state="thinking" src="./assets/agency/mascot/mascot-thinking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          </div>
         </div>
       </div>
       <div class="env-scrim" aria-hidden="true"></div>
@@ -5983,43 +8533,158 @@
     var heroStage = document.getElementById('hero-3d-stage');
     var heroViewport = document.getElementById('hero-3d-viewport');
 
-    var HERO_MASCOT_POSES = {
-      welcoming: './assets/agency/mascot/corpos-mascot-welcoming.png',
-      working: './assets/agency/mascot/corpos-mascot-working.png',
-      thinking: './assets/agency/mascot/corpos-mascot-thinking.png',
-      standing: './assets/agency/mascot/corpos-mascot-standing.png'
+    var MASCOT_SPRITES = {
+      idle: './assets/agency/mascot/mascot-idle.png',
+      welcome: './assets/agency/mascot/mascot-welcome.png',
+      working: './assets/agency/mascot/mascot-working.png',
+      thinking: './assets/agency/mascot/mascot-thinking.png',
+      walking: './assets/agency/mascot/mascot-walking.png',
+      celebrating: './assets/agency/mascot/mascot-celebrating.png',
+      pointing: './assets/agency/mascot/mascot-pointing.png'
     };
-    var heroMascotTimer = 0;
 
-    function cueHeroMascot(poseKey) {
-      if (!heroMascotImg || !HERO_MASCOT_POSES[poseKey]) return;
-      var nextSrc = HERO_MASCOT_POSES[poseKey];
-      if (heroMascotImg.getAttribute('src') !== nextSrc) {
-        heroMascotImg.setAttribute('src', nextSrc);
+    var mascotTimers = {};
+
+    function setMascotState(actorName, stateKey, holdMs) {
+      var spriteSrc = MASCOT_SPRITES[stateKey];
+      if (!spriteSrc) return;
+      var actorEl = document.querySelector('[data-mascot-actor="' + actorName + '"]');
+      if (!actorEl) return;
+      var imgEl = actorEl.querySelector('.mascot-sprite');
+      if (!imgEl) return;
+
+      var prevState = imgEl.getAttribute('data-mascot-state');
+      if (prevState !== stateKey) {
+        if (!isLiteMode) {
+          imgEl.classList.add('is-pose-swapping');
+          window.setTimeout(function () {
+            imgEl.setAttribute('src', spriteSrc);
+            imgEl.setAttribute('data-mascot-state', stateKey);
+            imgEl.classList.remove('is-pose-swapping');
+          }, 90);
+        } else {
+          imgEl.setAttribute('src', spriteSrc);
+          imgEl.setAttribute('data-mascot-state', stateKey);
+        }
       }
-      if (heroMascotDock && !isLiteMode) {
-        heroMascotDock.classList.add('is-reacting');
-        if (heroMascotTimer) window.clearTimeout(heroMascotTimer);
-        heroMascotTimer = window.setTimeout(function () {
-          heroMascotDock.classList.remove('is-reacting');
-        }, 420);
+
+      actorEl.classList.toggle('is-celebrating', stateKey === 'celebrating');
+      if (!isLiteMode) {
+        actorEl.classList.add('is-reacting');
+        window.setTimeout(function () { actorEl.classList.remove('is-reacting'); }, 360);
+      }
+
+      if (mascotTimers[actorName]) {
+        window.clearTimeout(mascotTimers[actorName]);
+        mascotTimers[actorName] = 0;
+      }
+
+      if (holdMs && holdMs > 0) {
+        var baseState = actorEl.getAttribute('data-mascot-base') || 'idle';
+        mascotTimers[actorName] = window.setTimeout(function () {
+          setMascotState(actorName, baseState, 0);
+        }, holdMs);
       }
     }
 
+    function cueHeroMascot(poseKey, holdMs) {
+      setMascotState('hero', poseKey, holdMs || 0);
+    }
+
+    // Viewport-gated animation playback so only visible mascots animate (max 1-2 active at once)
+    (function initMascotSystem() {
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var actors = document.querySelectorAll('[data-mascot-actor]');
+      if (!actors.length) return;
+
+      // Background preload all 7 lightweight 128x128 PNG states so pose transitions are instant
+      if (!isLiteMode && typeof window.Image === 'function') {
+        Object.keys(MASCOT_SPRITES).forEach(function (k) {
+          var pre = new Image();
+          pre.decoding = 'async';
+          pre.src = MASCOT_SPRITES[k];
+        });
+      }
+
+      if (!isLiteMode && !reducedMotion && typeof window.IntersectionObserver === 'function') {
+        var mascotObserver = new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i += 1) {
+            entries[i].target.classList.toggle('is-in-view', entries[i].isIntersecting);
+          }
+        }, { rootMargin: '60px 0px 60px 0px', threshold: 0.05 });
+
+        actors.forEach(function (el) { mascotObserver.observe(el); });
+      } else {
+        actors.forEach(function (el) { el.classList.add('is-in-view'); });
+      }
+
+      // Hero mascot opens with a polite welcome wave, then naturally settles into calm idle
+      if (heroMascotDock) {
+        heroMascotDock.setAttribute('data-mascot-base', 'idle');
+        if (!isLiteMode && !reducedMotion) {
+          mascotTimers.hero = window.setTimeout(function () {
+            cueHeroMascot('idle', 0);
+          }, 4200);
+        }
+      }
+
+      // Interactive Contact concierge mascot reacts gently on tap/click
+      var contactActor = document.querySelector('[data-mascot-actor="contact"]');
+      if (contactActor) {
+        contactActor.addEventListener('click', function () {
+          setMascotState('contact', 'celebrating', 2400);
+        });
+      }
+
+      // Subtle contextual reactions across existing interactive website sections (zero chatbot UI)
+      var inquiryFormEl = document.getElementById('agency-inquiry-form');
+      if (inquiryFormEl) {
+        inquiryFormEl.addEventListener('focusin', function () {
+          setMascotState('contact', 'working', 0);
+        });
+        inquiryFormEl.addEventListener('focusout', function () {
+          window.setTimeout(function () {
+            if (!inquiryFormEl.contains(document.activeElement)) {
+              setMascotState('contact', 'welcome', 0);
+            }
+          }, 120);
+        });
+      }
+
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMascotState('faq', 'pointing', 2600);
+        });
+      });
+
+      document.querySelectorAll('[data-pick-service], [data-pick-plan], #bp-apply-inquiry').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMascotState('contact', 'celebrating', 3200);
+        });
+      });
+    })();
+
     if (heroSection) {
       heroSection.querySelectorAll('[data-hero-mascot-cue]').forEach(function (ctrl) {
-        var cue = ctrl.getAttribute('data-hero-mascot-cue') || 'welcoming';
-        ctrl.addEventListener('pointerenter', function () { cueHeroMascot(cue); });
-        ctrl.addEventListener('focus', function () { cueHeroMascot(cue); });
-        ctrl.addEventListener('pointerleave', function () { cueHeroMascot('welcoming'); });
+        var cue = ctrl.getAttribute('data-hero-mascot-cue') || 'welcome';
+        ctrl.addEventListener('pointerenter', function () { cueHeroMascot(cue, 0); });
+        ctrl.addEventListener('focus', function () { cueHeroMascot(cue, 0); });
+        ctrl.addEventListener('pointerleave', function () { cueHeroMascot('idle', 0); });
       });
 
       if (heroMascotDock) {
-        var mascotCycle = ['welcoming', 'working', 'thinking', 'standing'];
+        var mascotCycle = ['welcome', 'working', 'thinking', 'pointing', 'celebrating', 'walking', 'idle'];
         var mascotIdx = 0;
-        heroMascotDock.addEventListener('click', function () {
+        var cycleHeroMascot = function () {
           mascotIdx = (mascotIdx + 1) % mascotCycle.length;
-          cueHeroMascot(mascotCycle[mascotIdx]);
+          cueHeroMascot(mascotCycle[mascotIdx], 5200);
+        };
+        heroMascotDock.addEventListener('click', cycleHeroMascot);
+        heroMascotDock.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            cycleHeroMascot();
+          }
         });
       }
 
@@ -6098,18 +8763,20 @@
 
     if (!isLiteMode) {
       document.querySelectorAll('[data-tilt]').forEach(function (card) {
+        var isRestrainedCard = card.classList.contains('service-card') || card.classList.contains('plan-box') || card.classList.contains('journey-card') || card.classList.contains('launch-step');
         var applyTilt = function (clientX, clientY, isTouch) {
+          if (isTouch && isRestrainedCard) return;
           var r = card.getBoundingClientRect();
           if (!r.width || !r.height) return;
           var px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
           var py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
-          var maxDeg = isTouch ? 5 : 6.5;
+          var maxDeg = isRestrainedCard ? 2.2 : (isTouch ? 5 : 6.5);
           var rx = (py - 0.5) * -maxDeg;
           var ry = (px - 0.5) * maxDeg;
           card.classList.add('is-tilting');
           card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
           card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-          card.style.transform = 'perspective(950px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-2px)';
+          card.style.transform = 'perspective(1100px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(' + (isRestrainedCard ? '-4px' : '-2px') + ')';
         };
         var clearTilt = function () {
           card.classList.remove('is-tilting');
@@ -6689,6 +9356,8 @@
         }
 
         if (resultBox) resultBox.hidden = false;
+        setMascotState('contact', 'celebrating', 4000);
+        setMascotState('hero', 'celebrating', 4000);
       });
     }
 
@@ -6699,6 +9368,7 @@
           navigator.clipboard.writeText(lastMessageText).then(function () {
             copyBtn.textContent = 'Copied';
             showToast('Request summary copied to clipboard.');
+            setMascotState('contact', 'celebrating', 2600);
             setTimeout(function () { copyBtn.textContent = 'Copy Request Summary'; }, 1800);
           }).catch(function () {});
         }
@@ -6904,6 +9574,8 @@
       restaurant: {
         label: 'Restaurant',
         serviceId: 'hotel_qr_menu',
+        modelSrc: './assets/agency/technology/qr-technology-stand.png',
+        modelCaption: 'Restaurant \u00B7 QR Architecture',
         sections: [
           { title: 'Atmospheric Hero + Table QR Hook', desc: 'Fast mobile opener with instant Dine-In Menu & Table Reservation path.' },
           { title: 'Signature Dishes (Luxury Typographic Ledger)', desc: 'Crisp tabular INR pricing & Veg/Non-Veg filter — zero fake AI food photos.' },
@@ -6915,6 +9587,8 @@
       clinic: {
         label: 'Clinic',
         serviceId: 'clinic_qr_token',
+        modelSrc: './assets/agency/architecture/office-building-mini.png',
+        modelCaption: 'Clinic \u00B7 Reception Pass',
         sections: [
           { title: 'Calm Clinical Hero + Instant OPD Slot CTA', desc: 'Builds immediate patient trust with sub-2s mobile load and zero clutter.' },
           { title: 'Doctor Credentials & Real Portrait Frame', desc: 'Verified qualifications, years of practice, and real doctor photo slot.' },
@@ -6926,6 +9600,8 @@
       realestate: {
         label: 'Real Estate',
         serviceId: 'realestate_qr_showcase',
+        modelSrc: './assets/agency/architecture/glass-architectural-tower.png',
+        modelCaption: 'Real Estate \u00B7 Tower Showcase',
         sections: [
           { title: 'Architectural Elevation Hero + RERA Strip', desc: 'Clean obsidian-and-brass header highlighting possession date and locality.' },
           { title: '2/3 BHK Floor Plans & Spec Ledger', desc: 'Carpet area, configuration comparisons, and real site-progress photo slots.' },
@@ -6937,6 +9613,8 @@
       salon_gym: {
         label: 'Salon / Gym',
         serviceId: 'salon_gym_qr_booking',
+        modelSrc: './assets/agency/environment/decorative-holo-totem.png',
+        modelCaption: 'Studio \u00B7 Booking Kiosk',
         sections: [
           { title: 'Editorial Studio Hero + Trial / Slot CTA', desc: 'Sharp mobile-first showcase designed for walk-in and Instagram visitors.' },
           { title: 'Rate Card & Membership Tier Ledger', desc: 'Typographic service/batch pricing with tabular INR figures and zero guesswork.' },
@@ -6948,6 +9626,8 @@
       retail: {
         label: 'Retail',
         serviceId: 'midc_qr_catalog',
+        modelSrc: './assets/agency/technology/server-rack-tower.png',
+        modelCaption: 'Retail \u00B7 SKU Catalog Engine',
         sections: [
           { title: 'Storefront Hero + Bulk / Local Order CTA', desc: 'Fast-loading catalog opener built for buyers searching on mobile.' },
           { title: 'Structured Product & Price Ledger', desc: 'Typographic SKU cards ready for your real phone product photographs.' },
@@ -6961,37 +9641,160 @@
     var bpInput = document.getElementById('bp-business-name');
     var bpNicheBtns = document.querySelectorAll('[data-bp-niche]');
     var bpBrandEl = document.getElementById('bp-preview-brand');
+    var bpBadgeEl = document.getElementById('bp-preview-badge');
     var bpListEl = document.getElementById('bp-sections-list');
     var bpApplyBtn = document.getElementById('bp-apply-inquiry');
+    var bpIsoStage = document.getElementById('bp-iso-stage');
+    var bpIsoModel = document.getElementById('bp-iso-model');
+    var bpIsoCaption = document.getElementById('bp-iso-caption');
+    var bpFloatingFrame = document.getElementById('bp-floating-frame');
+    var bpFrameUrl = document.getElementById('bp-frame-url');
+    var bpFrameLayers = document.getElementById('bp-frame-layers');
+    var bpViewportBtns = document.querySelectorAll('[data-bp-viewport-btn]');
     var activeBpNiche = 'restaurant';
+    var activeBpSection = 0;
+    var activeBpViewport = 'mobile';
 
-    function renderBlueprintPreview() {
+    function slugifyBrand(raw) {
+      var cleaned = String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return cleaned ? cleaned.slice(0, 26) : 'your-business';
+    }
+
+    function triggerBlueprintTrace() {
+      if (!bpIsoStage || reducedMotion) return;
+      bpIsoStage.classList.remove('is-drawing');
+      void bpIsoStage.offsetWidth;
+      bpIsoStage.classList.add('is-drawing');
+    }
+
+    function syncBlueprintSelection(idx) {
+      activeBpSection = Math.max(0, Math.min(4, Number(idx) || 0));
+      if (bpFrameLayers) {
+        bpFrameLayers.querySelectorAll('[data-bp-layer-idx]').forEach(function (chip) {
+          var isAct = Number(chip.getAttribute('data-bp-layer-idx')) === activeBpSection;
+          chip.classList.toggle('is-bp-active', isAct);
+          chip.setAttribute('aria-pressed', String(isAct));
+        });
+      }
+      if (bpListEl) {
+        bpListEl.querySelectorAll('.blueprint-section-item').forEach(function (item) {
+          var isAct = Number(item.getAttribute('data-bp-sec-idx')) === activeBpSection;
+          item.classList.toggle('is-bp-active', isAct);
+          var btn = item.querySelector('.bp-section-trigger');
+          if (btn) btn.setAttribute('aria-current', isAct ? 'step' : 'false');
+          var marker = item.querySelector('.bp-sec-marker');
+          if (marker) marker.textContent = isAct ? 'Active' : 'Inspect';
+        });
+      }
+    }
+
+    function renderBlueprintPreview(animateSwap) {
       var cfg = BLUEPRINT_NICHES[activeBpNiche] || BLUEPRINT_NICHES.restaurant;
       var brand = String((bpInput && bpInput.value) || '').trim() || 'Your Business';
       if (bpBrandEl) {
         bpBrandEl.textContent = brand + ' \u00B7 ' + cfg.label + ' Blueprint';
       }
-      if (bpListEl) {
-        bpListEl.innerHTML = cfg.sections.map(function (sec, idx) {
-          var num = '0' + (idx + 1);
-          var safeTitle = sec.title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          var safeDesc = sec.desc.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          return '<li class="blueprint-section-item"><span class="blueprint-section-num">' + num + '</span><div><strong>' + safeTitle + '</strong><span>' + safeDesc + '</span></div></li>';
-        }).join('');
+      if (bpBadgeEl) {
+        bpBadgeEl.textContent = activeBpViewport === 'desktop' ? '5-Section Desktop Flow' : '5-Section Mobile Flow';
+      }
+      if (bpFrameUrl) {
+        bpFrameUrl.textContent = 'https://' + slugifyBrand(brand) + '.corpos.in';
+      }
+      if (bpIsoCaption) {
+        bpIsoCaption.textContent = cfg.modelCaption;
+      }
+
+      var applyDom = function () {
+        if (bpIsoModel && cfg.modelSrc) {
+          bpIsoModel.setAttribute('src', cfg.modelSrc);
+          bpIsoModel.classList.remove('is-swapping');
+        }
+        if (bpFrameLayers) {
+          bpFrameLayers.innerHTML = cfg.sections.map(function (sec, idx) {
+            var num = '0' + (idx + 1);
+            var safeTitle = sec.title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            var isAct = idx === activeBpSection;
+            return '<button type="button" class="bp-layer-chip' + (isAct ? ' is-bp-active' : '') + '" data-bp-layer-idx="' + idx + '" aria-pressed="' + String(isAct) + '"><span class="bp-layer-idx">' + num + '</span><span class="bp-layer-title">' + safeTitle + '</span></button>';
+          }).join('');
+        }
+        if (bpListEl) {
+          bpListEl.innerHTML = cfg.sections.map(function (sec, idx) {
+            var num = '0' + (idx + 1);
+            var safeTitle = sec.title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            var safeDesc = sec.desc.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            var isAct = idx === activeBpSection;
+            return '<li class="blueprint-section-item' + (isAct ? ' is-bp-active' : '') + '" data-bp-sec-idx="' + idx + '"><button type="button" class="bp-section-trigger" data-bp-sec-btn="' + idx + '" aria-current="' + (isAct ? 'step' : 'false') + '"><span class="blueprint-section-num">' + num + '</span><span><strong>' + safeTitle + '</strong><span class="bp-sec-desc">' + safeDesc + '</span></span><span class="bp-sec-marker" aria-hidden="true">' + (isAct ? 'Active' : 'Inspect') + '</span></button></li>';
+          }).join('');
+          bpListEl.classList.remove('is-swapping');
+        }
+        triggerBlueprintTrace();
+      };
+
+      if (animateSwap && !reducedMotion && bpListEl) {
+        bpListEl.classList.add('is-swapping');
+        if (bpIsoModel) bpIsoModel.classList.add('is-swapping');
+        setTimeout(applyDom, 110);
+      } else {
+        applyDom();
       }
     }
+
+    if (bpFrameLayers) {
+      bpFrameLayers.addEventListener('click', function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest('[data-bp-layer-idx]') : null;
+        if (!chip) return;
+        syncBlueprintSelection(chip.getAttribute('data-bp-layer-idx'));
+        triggerBlueprintTrace();
+      });
+    }
+
+    if (bpListEl) {
+      bpListEl.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-bp-sec-btn]') : null;
+        if (!btn) return;
+        syncBlueprintSelection(btn.getAttribute('data-bp-sec-btn'));
+        triggerBlueprintTrace();
+      });
+      bpListEl.addEventListener('pointerover', function (ev) {
+        if (ev.pointerType !== 'mouse') return;
+        var item = ev.target && ev.target.closest ? ev.target.closest('[data-bp-sec-idx]') : null;
+        if (!item) return;
+        var nextIdx = Number(item.getAttribute('data-bp-sec-idx'));
+        if (nextIdx !== activeBpSection) syncBlueprintSelection(nextIdx);
+      }, { passive: true });
+    }
+
+    bpViewportBtns.forEach(function (vbtn) {
+      vbtn.addEventListener('click', function () {
+        activeBpViewport = vbtn.getAttribute('data-bp-viewport-btn') === 'desktop' ? 'desktop' : 'mobile';
+        bpViewportBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-bp-viewport-btn') === activeBpViewport));
+        });
+        if (bpFloatingFrame) bpFloatingFrame.setAttribute('data-bp-viewport', activeBpViewport);
+        if (bpBadgeEl) {
+          bpBadgeEl.textContent = activeBpViewport === 'desktop' ? '5-Section Desktop Flow' : '5-Section Mobile Flow';
+        }
+        triggerBlueprintTrace();
+      });
+    });
 
     bpNicheBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeBpNiche = btn.getAttribute('data-bp-niche') || 'restaurant';
+        activeBpSection = 0;
         bpNicheBtns.forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-bp-niche') === activeBpNiche));
         });
-        renderBlueprintPreview();
+        renderBlueprintPreview(true);
       });
     });
     if (bpInput) {
-      bpInput.addEventListener('input', renderBlueprintPreview);
+      bpInput.addEventListener('input', function () {
+        var cfg = BLUEPRINT_NICHES[activeBpNiche] || BLUEPRINT_NICHES.restaurant;
+        var brand = String(bpInput.value || '').trim() || 'Your Business';
+        if (bpBrandEl) bpBrandEl.textContent = brand + ' \u00B7 ' + cfg.label + ' Blueprint';
+        if (bpFrameUrl) bpFrameUrl.textContent = 'https://' + slugifyBrand(brand) + '.corpos.in';
+      });
     }
     if (bpApplyBtn) {
       bpApplyBtn.addEventListener('click', function () {
@@ -7012,29 +9815,193 @@
         }
       });
     }
-    renderBlueprintPreview();
+    renderBlueprintPreview(false);
 
-    // ROI Calculator
+    // Task 07: Interactive Connected Workflow Platforms (#journey) & 7-Day Launch Pathway (#launch-map)
+    (function initStagePathways() {
+      function bindPathway(opts) {
+        var shell = document.getElementById(opts.shellId);
+        if (!shell) return;
+        var nodes = Array.prototype.slice.call(shell.querySelectorAll(opts.nodeSel));
+        var steps = Array.prototype.slice.call(shell.querySelectorAll(opts.stepSel));
+        if (!steps.length) return;
+        var total = steps.length;
+        var activeIdx = 0;
+
+        function setStage(idx) {
+          activeIdx = Math.max(0, Math.min(total - 1, Number(idx) || 0));
+          var ratio = total <= 1 ? 1 : (activeIdx === 0 ? 0.14 : activeIdx / (total - 1));
+          shell.style.setProperty(opts.cssVar, String(ratio));
+          nodes.forEach(function (n, i) {
+            if (i === activeIdx) n.setAttribute('aria-current', 'step');
+            else n.removeAttribute('aria-current');
+            n.classList.toggle('is-passed', i < activeIdx);
+          });
+          steps.forEach(function (s, i) {
+            s.classList.toggle(opts.activeClass, i === activeIdx);
+            s.classList.toggle(opts.passedClass, i < activeIdx);
+          });
+        }
+
+        nodes.forEach(function (n, i) {
+          n.addEventListener('click', function () { setStage(i); });
+        });
+        steps.forEach(function (s, i) {
+          s.addEventListener('click', function () { setStage(i); });
+          s.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              setStage(i);
+            } else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              var next = Math.min(total - 1, i + 1);
+              setStage(next);
+              if (steps[next]) steps[next].focus();
+            } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              var prev = Math.max(0, i - 1);
+              setStage(prev);
+              if (steps[prev]) steps[prev].focus();
+            }
+          });
+        });
+
+        setStage(0);
+      }
+
+      bindPathway({
+        shellId: 'journey-stage-shell',
+        nodeSel: '[data-journey-node]',
+        stepSel: '[data-journey-step]',
+        cssVar: '--journey-progress',
+        activeClass: 'is-stage-active',
+        passedClass: 'is-stage-passed'
+      });
+
+      bindPathway({
+        shellId: 'launch-journey-shell',
+        nodeSel: '[data-launch-node]',
+        stepSel: '[data-launch-step]',
+        cssVar: '--launch-progress',
+        activeClass: 'is-milestone-active',
+        passedClass: 'is-milestone-passed'
+      });
+    })();
+
+    // ROI Calculator (Exact original formulas preserved; enhanced with live visual meters & smooth counters)
     var roiVisitorsEl = document.getElementById('roi-visitors');
     var roiAvgValEl = document.getElementById('roi-avg-value');
     var roiVisitorsOut = document.getElementById('roi-visitors-val');
     var roiAvgOut = document.getElementById('roi-avg-value-val');
     var roiUpsideOut = document.getElementById('roi-monthly-upside');
     var roiLeadsOut = document.getElementById('roi-leads-recovered');
+    var roiVisitorsFill = document.getElementById('roi-visitors-fill');
+    var roiAvgFill = document.getElementById('roi-avg-fill');
+    var roiUpsideFill = document.getElementById('roi-upside-fill');
+    var roiFormulaLeads = document.getElementById('roi-f-leads');
+    var roiFormulaVal = document.getElementById('roi-f-val');
+    var roiFormulaTotal = document.getElementById('roi-f-total');
+    var roiLeadBars = document.querySelectorAll('#roi-lead-bars .roi-lead-bar');
+    var roiResetBtn = document.getElementById('roi-reset-btn');
+    var roiDisplayedUpside = 0;
+    var roiDisplayedLeads = 0;
+    var roiAnimFrame = 0;
+    var roiHasInit = false;
 
-    function updateRoiCalculator() {
+    function renderRoiNumbers(leadsNum, upsideNum) {
+      if (roiLeadsOut) roiLeadsOut.textContent = '+' + Math.round(leadsNum).toLocaleString('en-IN') + ' leads';
+      if (roiUpsideOut) roiUpsideOut.textContent = formatInr(Math.round(upsideNum));
+    }
+
+    function updateRoiCalculator(animateCounter) {
       var visitors = Number((roiVisitorsEl && roiVisitorsEl.value) || 1500);
       var avgVal = Number((roiAvgValEl && roiAvgValEl.value) || 2500);
       var recoveredLeads = Math.max(1, Math.round(visitors * 0.015));
       var monthlyUpside = recoveredLeads * avgVal;
+
       if (roiVisitorsOut) roiVisitorsOut.textContent = visitors.toLocaleString('en-IN');
       if (roiAvgOut) roiAvgOut.textContent = formatInr(avgVal);
-      if (roiLeadsOut) roiLeadsOut.textContent = '+' + recoveredLeads.toLocaleString('en-IN') + ' leads';
-      if (roiUpsideOut) roiUpsideOut.textContent = formatInr(monthlyUpside);
+
+      // Update precision GPU range track fills (exact min/max bounds)
+      if (roiVisitorsFill) {
+        var vRatio = Math.max(0.02, Math.min(1, (visitors - 200) / (10000 - 200)));
+        roiVisitorsFill.style.setProperty('--roi-ratio', vRatio.toFixed(4));
+      }
+      if (roiAvgFill) {
+        var aRatio = Math.max(0.02, Math.min(1, (avgVal - 500) / (50000 - 500)));
+        roiAvgFill.style.setProperty('--roi-ratio', aRatio.toFixed(4));
+      }
+
+      // Update transparent formula breakdown & upside intensity gauge (exact domain 1,500 to 7,500,000)
+      if (roiFormulaLeads) roiFormulaLeads.textContent = '+' + recoveredLeads.toLocaleString('en-IN') + ' leads';
+      if (roiFormulaVal) roiFormulaVal.textContent = formatInr(avgVal);
+      if (roiFormulaTotal) roiFormulaTotal.textContent = formatInr(monthlyUpside) + ' / mo';
+      if (roiUpsideFill) {
+        var logMin = Math.log(1500);
+        var logMax = Math.log(7500000);
+        var uRatio = Math.max(0.06, Math.min(1, (Math.log(Math.max(1500, monthlyUpside)) - logMin) / (logMax - logMin)));
+        roiUpsideFill.style.setProperty('--roi-upside-ratio', uRatio.toFixed(4));
+      }
+
+      // Update 10-bar lead recovery spectrum strictly from recoveredLeads (range 3..150)
+      if (roiLeadBars && roiLeadBars.length) {
+        var leadNorm = Math.max(0.04, Math.min(1, recoveredLeads / 150));
+        var litCount = Math.max(1, Math.round(leadNorm * roiLeadBars.length));
+        roiLeadBars.forEach(function (bar, idx) {
+          var isLit = idx < litCount;
+          var isPeak = idx === litCount - 1;
+          var heightScale = isLit ? (0.34 + ((idx + 1) / roiLeadBars.length) * 0.66) : 0.22;
+          bar.classList.toggle('is-lit', isLit && !isPeak);
+          bar.classList.toggle('is-peak', isPeak);
+          bar.style.transform = 'scaleY(' + heightScale.toFixed(3) + ')';
+        });
+      }
+
+      if (roiAnimFrame) {
+        cancelAnimationFrame(roiAnimFrame);
+        roiAnimFrame = 0;
+      }
+
+      if (!animateCounter || !roiHasInit || reducedMotion || typeof requestAnimationFrame !== 'function') {
+        roiDisplayedLeads = recoveredLeads;
+        roiDisplayedUpside = monthlyUpside;
+        roiHasInit = true;
+        renderRoiNumbers(recoveredLeads, monthlyUpside);
+        return;
+      }
+
+      var startLeads = roiDisplayedLeads;
+      var startUpside = roiDisplayedUpside;
+      var startTs = performance.now();
+      var duration = 180;
+      function stepCounter(now) {
+        var t = Math.min(1, (now - startTs) / duration);
+        var eased = 1 - Math.pow(1 - t, 3);
+        roiDisplayedLeads = startLeads + (recoveredLeads - startLeads) * eased;
+        roiDisplayedUpside = startUpside + (monthlyUpside - startUpside) * eased;
+        renderRoiNumbers(roiDisplayedLeads, roiDisplayedUpside);
+        if (t < 1) {
+          roiAnimFrame = requestAnimationFrame(stepCounter);
+        } else {
+          roiDisplayedLeads = recoveredLeads;
+          roiDisplayedUpside = monthlyUpside;
+          renderRoiNumbers(recoveredLeads, monthlyUpside);
+          roiAnimFrame = 0;
+        }
+      }
+      roiAnimFrame = requestAnimationFrame(stepCounter);
     }
-    if (roiVisitorsEl) roiVisitorsEl.addEventListener('input', updateRoiCalculator);
-    if (roiAvgValEl) roiAvgValEl.addEventListener('input', updateRoiCalculator);
-    updateRoiCalculator();
+
+    if (roiVisitorsEl) roiVisitorsEl.addEventListener('input', function () { updateRoiCalculator(true); });
+    if (roiAvgValEl) roiAvgValEl.addEventListener('input', function () { updateRoiCalculator(true); });
+    if (roiResetBtn) {
+      roiResetBtn.addEventListener('click', function () {
+        if (roiVisitorsEl) roiVisitorsEl.value = '1500';
+        if (roiAvgValEl) roiAvgValEl.value = '2500';
+        updateRoiCalculator(true);
+      });
+    }
+    updateRoiCalculator(false);
 
     // 4 Dedicated Live Preview Slots Renderer (wired to PREVIEW_SLOTS)
     var previewSlotsEl = document.getElementById('live-preview-slots');
