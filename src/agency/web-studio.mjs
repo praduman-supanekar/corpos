@@ -35,11 +35,21 @@ import {
 import {
   BANNED_ROBOTIC_COPY_PATTERNS,
   DELEGATION_LOOP_STAGES,
+  PRICING_COMPARISON_ROW_LIMITS,
+  VANITY_PRICING_TIER_NAMES,
   auditDelegationProofChecklist,
+  auditProDesignGuardrails,
+  validatePricingCardsContract,
 } from './websiteQualityContract.ts';
 import {
+  COLOR_60_30_10_MODES,
   CRAFT_SKILLS_SHARED_CSS,
+  LOCKED_TYPE_SCALE_TOKENS,
+  MOBILE_NO_HOVER_REVEAL_CSS,
+  PRO_DESIGN_GUARDRAILS,
+  UNIFIED_PHOTO_COLOR_GRADE_PRESETS,
   auditCraftDesignSkills,
+  getUnifiedPhotoColorGrade,
 } from './craftDesignSkills.ts';
 import { resolveDelegationPlaybookBundle } from './nicheCraftPlaybooks.ts';
 import {
@@ -74,7 +84,17 @@ export {
   renderCreativeMatrixRuntimeBundle,
   renderScrollytelling25DModule,
   DELEGATION_LOOP_STAGES,
+  PRICING_COMPARISON_ROW_LIMITS,
+  VANITY_PRICING_TIER_NAMES,
   auditDelegationProofChecklist,
+  auditProDesignGuardrails,
+  validatePricingCardsContract,
+  COLOR_60_30_10_MODES,
+  LOCKED_TYPE_SCALE_TOKENS,
+  MOBILE_NO_HOVER_REVEAL_CSS,
+  PRO_DESIGN_GUARDRAILS,
+  UNIFIED_PHOTO_COLOR_GRADE_PRESETS,
+  getUnifiedPhotoColorGrade,
   resolveDelegationPlaybookBundle,
 };
 
@@ -4470,6 +4490,23 @@ export function runExecutableHtmlQa(html, context = {}) {
   }
   checks.delegationProofChecklist = proofChecklist.passed;
 
+  // 22. Conversion-Grade Pricing Card Contract & 8 Pro Design Guardrails QA
+  const pricingCardsContract = validatePricingCardsContract(source, {
+    requirePlanToggle: Boolean(context?.requirePlanToggle),
+  });
+  for (const pf of pricingCardsContract.hardFails) {
+    defects.push(pf);
+  }
+  checks.pricingCardsContract = pricingCardsContract.passed;
+
+  const proDesignGuardrails = auditProDesignGuardrails(source, {
+    strictProGuardrails: Boolean(context?.strictProGuardrails),
+  });
+  for (const gf of proDesignGuardrails.hardFails) {
+    defects.push(gf);
+  }
+  checks.proDesignGuardrails = proDesignGuardrails.passed;
+
   const uniqueDefects = [...new Set(defects)];
   const penaltyPerDefect = 15;
   const score =
@@ -4483,6 +4520,8 @@ export function runExecutableHtmlQa(html, context = {}) {
     tasteScore: craftAudit.tasteScore,
     craftAudit,
     proofChecklist,
+    pricingCardsContract,
+    proDesignGuardrails,
     defects: uniqueDefects,
     checks,
     byteSize,

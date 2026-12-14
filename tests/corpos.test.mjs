@@ -23995,4 +23995,238 @@ test('212. Master Upgrade — Unified Media Guardrail in autoMediaEngine, 5 Moti
   assert.equal(firedAfterReply.checklist?.items.length, 5);
 });
 
+test('213. Pro Design & Agency Selling Upgrade (Ayzz Studio Playbook) — 8 Pro Design Guardrails, Unified Photo Color-Grading, Pricing Card Contract QA, 2-Moodboard Clarity, Homepage-First Gate & Brand Story Hook', async () => {
+  // 1. 8 Pro Design Guardrails, Locked Type Scale, 60-30-10 Modes, Unified Photo Color-Grading & Mobile No-Hover Rule
+  const craftSkills = await import('../src/agency/craftDesignSkills.ts');
+  assert.equal(craftSkills.PRO_DESIGN_GUARDRAILS.length, 8);
+  assert.deepEqual(
+    craftSkills.PRO_DESIGN_GUARDRAILS.map((g) => g.number),
+    [1, 2, 3, 4, 5, 6, 7, 8],
+  );
+  assert.deepEqual(Object.keys(craftSkills.LOCKED_TYPE_SCALE_TOKENS), [
+    'H1',
+    'H2',
+    'H3',
+    'H4',
+    'Body1',
+    'Body2',
+    'Button',
+    'Link',
+  ]);
+  assert.deepEqual(Object.keys(craftSkills.COLOR_60_30_10_MODES), [
+    'minimal',
+    'expressive',
+    'maximalist',
+  ]);
+  assert.equal(craftSkills.COLOR_60_30_10_MODES.minimal.primaryCtaHighestContrast, true);
+  assert.equal(craftSkills.COMPONENT_CONSISTENCY_LIMITS.maxPrimaryButtonStyles, 1);
+  assert.equal(craftSkills.COMPONENT_CONSISTENCY_LIMITS.maxSecondaryButtonStyles, 1);
+  assert.equal(craftSkills.COMPONENT_CONSISTENCY_LIMITS.maxCardStyles, 2);
+
+  const warmGrade = craftSkills.getUnifiedPhotoColorGrade('editorial_warm');
+  assert.equal(warmGrade.id, 'editorial_warm');
+  assert.match(warmGrade.css, /--craft-photo-filter:/);
+  assert.match(warmGrade.css, /--craft-photo-grain-opacity:/);
+  assert.match(warmGrade.css, /\.craft-graded-photo/);
+  assert.match(craftSkills.MOBILE_NO_HOVER_REVEAL_CSS, /@media\s*\(hover:\s*none\)/);
+  assert.match(craftSkills.CRAFT_SKILLS_SHARED_CSS, /--type-h1:/);
+  assert.match(craftSkills.CRAFT_SKILLS_SHARED_CSS, /--craft-photo-filter:/);
+  assert.match(craftSkills.CRAFT_SKILLS_SHARED_CSS, /@media\s*\(hover:\s*none\)/);
+
+  const gradedClientPhoto = craftSkills.enforceZeroFakeMediaSlot({
+    slot: 'menu_dish',
+    title: 'Authentic Kolhapuri Misal',
+    clientPhotoUrl: 'https://cdn.example.org/misal.jpg',
+  });
+  assert.equal(gradedClientPhoto.renderMode, 'client_photo');
+  assert.match(gradedClientPhoto.html, /class="craft-graded-photo"/);
+  assert.match(gradedClientPhoto.html, /data-photo-grade="editorial_warm"/);
+
+  // 2. Conversion-Grade Pricing Card Contract & 8 Pro Guardrails Automated QA
+  const contractMod = await import('../src/agency/websiteQualityContract.ts');
+
+  const badPricingStructured = contractMod.validatePricingCardsContract({
+    tiers: [
+      { name: 'Gold Plan', priceText: 'Contact us for pricing' },
+      { name: 'Platinum Tier', priceText: 'Contact us for pricing' },
+      { name: 'Diamond Package', priceText: 'Call for pricing' },
+    ],
+    comparisonRows: Array.from({ length: 22 }, (_, i) => `Feature Row ${i + 1}`),
+    hasPlanToggle: false,
+    requirePlanToggle: true,
+  });
+  assert.equal(badPricingStructured.passed, false);
+  assert.equal(badPricingStructured.checks.hasExplicitStartingPrice, false);
+  assert.equal(badPricingStructured.checks.usesUseCaseTierNames, false);
+  assert.equal(badPricingStructured.checks.comparisonRowsWithinLimit, false);
+  assert.equal(badPricingStructured.checks.hasPlanToggleSupport, false);
+  assert.ok(badPricingStructured.hardFails.includes('VAGUE_CONTACT_US_WITHOUT_PRICE'));
+  assert.ok(badPricingStructured.hardFails.includes('VANITY_PRICING_TIER_NAME_DETECTED'));
+  assert.ok(badPricingStructured.hardFails.includes('EXCESSIVE_PRICING_COMPARISON_ROWS'));
+  assert.ok(badPricingStructured.hardFails.includes('MISSING_PLAN_TOGGLE_SUPPORT'));
+  assert.equal(badPricingStructured.flaggedVanityTiers.length, 3);
+
+  const badPricingHtml = `
+    <section id="pricing">
+      <div class="pricing-tier"><h3 class="tier-title">Gold Plan</h3><p>Contact us for pricing</p></div>
+      <div class="pricing-tier"><h3 class="tier-title">Platinum Plan</h3><p>Contact us for pricing</p></div>
+      <table class="pricing-comparison"><tbody>
+        ${Array.from({ length: 14 }, (_, i) => `<tr><td>Row ${i + 1}</td></tr>`).join('')}
+      </tbody></table>
+    </section>
+  `;
+  const badPricingHtmlResult = contractMod.validatePricingCardsContract(badPricingHtml);
+  assert.equal(badPricingHtmlResult.passed, false);
+  assert.ok(badPricingHtmlResult.hardFails.includes('VAGUE_CONTACT_US_WITHOUT_PRICE'));
+  assert.ok(badPricingHtmlResult.hardFails.includes('VANITY_PRICING_TIER_NAME_DETECTED'));
+  assert.ok(badPricingHtmlResult.hardFails.includes('EXCESSIVE_PRICING_COMPARISON_ROWS'));
+
+  const goodPricing = contractMod.validatePricingCardsContract({
+    tiers: [
+      { name: 'Boutique Local Launch', priceText: '₹499 setup + ₹299/mo Care' },
+      { name: 'Multi-Page Growth Studio', priceText: '₹1,499 setup + ₹399/mo Care' },
+    ],
+    comparisonRows: [
+      'Mobile PageSpeed 90+ Architecture',
+      'Direct Booking & WhatsApp Flow',
+      'Unified Photo Color-Grading',
+      'Printable Counter QR Standee',
+      'Cloudflare Global Security Headers',
+      'Monthly Content & Offer Updates',
+      'One-Time Self-Hosted Handoff Option',
+    ],
+    hasPlanToggle: true,
+    requirePlanToggle: true,
+  });
+  assert.equal(goodPricing.passed, true);
+  assert.equal(goodPricing.checks.hasExplicitStartingPrice, true);
+  assert.equal(goodPricing.checks.usesUseCaseTierNames, true);
+  assert.equal(goodPricing.checks.comparisonRowsWithinLimit, true);
+  assert.equal(goodPricing.checks.hasPlanToggleSupport, true);
+
+  const badGuardrailHtml = `<!doctype html><html><head><style>
+    .hover-reveal-media { opacity: 0; }
+    .card:hover .hover-reveal-media { opacity: 1; }
+  </style></head><body>
+    <button class="btn-primary-a">A</button>
+    <button class="btn-primary-b">B</button>
+    <div data-card-style="minimal"></div>
+    <div data-card-style="glass"></div>
+    <div data-card-style="editorial"></div>
+    <img src="https://cdn.example.org/photo.jpg" alt="Real photo" />
+  </body></html>`;
+  const badGuardrailAudit = contractMod.auditProDesignGuardrails(badGuardrailHtml, {
+    strictProGuardrails: true,
+  });
+  assert.equal(badGuardrailAudit.passed, false);
+  assert.equal(badGuardrailAudit.checks.componentStyleLimitsRespected, false);
+  assert.equal(badGuardrailAudit.checks.mobileHoverMediaVisible, false);
+  assert.equal(badGuardrailAudit.checks.unifiedPhotoColorGradingPresent, false);
+  assert.ok(badGuardrailAudit.hardFails.includes('EXCESSIVE_COMPONENT_STYLE_VARIANTS'));
+  assert.ok(badGuardrailAudit.hardFails.includes('HOVER_ONLY_HIDDEN_MOBILE_MEDIA'));
+  assert.ok(badGuardrailAudit.hardFails.includes('MISSING_UNIFIED_PHOTO_COLOR_GRADING'));
+
+  // 3. 2-Moodboard Clarity, Homepage-First Approval Gate, Animated Preview Policy, Starting Price Filter & Brand Story Hook
+  const onboardingMod = await import('../src/agency/clientOnboarding.ts');
+  const outreachMod = await import('../src/agency/omnichannelOutreach.ts');
+  const playbooksMod = await import('../src/agency/nicheCraftPlaybooks.ts');
+
+  const moodboardPrompt = onboardingMod.buildTwoMoodboardSelectionPrompt({
+    clientName: 'Royal Maratha Spice',
+    niche: 'fine dining restaurant',
+    firstName: 'Amit',
+  });
+  assert.equal(moodboardPrompt.directions.length, 2);
+  assert.equal(moodboardPrompt.previewPolicy, 'live_interactive_animated_preview');
+  assert.equal(moodboardPrompt.recommendedDirection, 'editorial_rich_luxury');
+  assert.match(moodboardPrompt.promptText, /Clean \/ Modern Premium/);
+  assert.match(moodboardPrompt.promptText, /Editorial \/ Rich Luxury/);
+  assert.equal(
+    onboardingMod.parseMoodboardDirectionChoice('Option 1 - Clean Modern Premium'),
+    'clean_modern_premium',
+  );
+  assert.equal(
+    onboardingMod.parseMoodboardDirectionChoice('Let us go with Editorial Rich Luxury'),
+    'editorial_rich_luxury',
+  );
+
+  const initialGate = onboardingMod.createHomepageApprovalGate({
+    dealId: 'deal-213',
+    clientName: 'Royal Maratha Spice',
+    selectedMoodboard: 'editorial_rich_luxury',
+    homepagePreviewUrl: 'https://preview.example.org/royal-maratha',
+  });
+  assert.equal(initialGate.homepage_approved, false);
+  assert.equal(initialGate.previewFormat, 'live_interactive_animated_preview');
+  const blockedInner = onboardingMod.canGenerateInnerPages(initialGate);
+  assert.equal(blockedInner.allowed, false);
+  assert.equal(blockedInner.requiredMilestone, 'homepage_approved');
+  assert.equal(blockedInner.reason, 'HOMEPAGE_APPROVAL_REQUIRED');
+
+  const approvedGate = onboardingMod.approveHomepageMilestone(initialGate, {
+    approvedBy: 'Amit Deshmukh',
+  });
+  assert.equal(approvedGate.homepage_approved, true);
+  const unlockedInner = onboardingMod.canGenerateInnerPages(approvedGate);
+  assert.equal(unlockedInner.allowed, true);
+  assert.equal(unlockedInner.reason, 'HOMEPAGE_APPROVED');
+
+  const filteredOutLowBudget = onboardingMod.evaluateStartingPriceLeadFilter({
+    serviceId: 'boutique_website',
+    deliveryMode: 'managed_live',
+    statedBudgetInr: 150,
+  });
+  assert.equal(filteredOutLowBudget.qualified, false);
+  assert.equal(filteredOutLowBudget.startingPriceInr, 499);
+  assert.equal(filteredOutLowBudget.hardFloorInr, 399);
+  assert.equal(filteredOutLowBudget.reason, 'BELOW_MINIMUM_STARTING_FLOOR');
+
+  const qualifiedLead = onboardingMod.evaluateStartingPriceLeadFilter({
+    serviceId: 'boutique_website',
+    deliveryMode: 'managed_live',
+    statedBudgetInr: 499,
+  });
+  assert.equal(qualifiedLead.qualified, true);
+  assert.match(qualifiedLead.visibleStartingPriceLine, /₹499/);
+
+  assert.equal(outreachMod.PREVIEW_DELIVERY_POLICY.format, 'live_interactive_animated_preview');
+  assert.equal(outreachMod.PREVIEW_DELIVERY_POLICY.forbidStaticScreenshots, true);
+  const step1Draft = outreachMod.buildStep1ColdOutreachEmail({
+    clientName: 'Arogya Dental Studio',
+    contactName: 'Dr. Rohan Patil',
+    niche: 'clinic',
+    pageSpeedScore: 44,
+    lcpSeconds: 5.2,
+  });
+  assert.equal(step1Draft.previewFormat, 'live_interactive_animated_preview');
+  assert.equal(step1Draft.audit.passed, true);
+  assert.equal(step1Draft.audit.avoidsStaticMockupPitch, true);
+  assert.match(step1Draft.body, /interactive animated/i);
+  assert.match(step1Draft.startingPriceNote, /₹499/);
+
+  const staticMockupPitchAudit = outreachMod.auditStep1ColdOutreach(
+    'Hi Rohan, Mobile PageSpeed is 42/100. I attached a static screenshot mockup here: https://example.org/demo — want to chat?',
+  );
+  assert.equal(staticMockupPitchAudit.avoidsStaticMockupPitch, false);
+  assert.equal(staticMockupPitchAudit.passed, false);
+
+  // Every vertical playbook carries 1 bespoke brandStoryHook exposed in bundle & prompt brief
+  assert.equal(playbooksMod.NICHE_CRAFT_PLAYBOOKS.length, 8);
+  for (const pb of playbooksMod.NICHE_CRAFT_PLAYBOOKS) {
+    assert.ok(
+      typeof pb.brandStoryHook === 'string' && pb.brandStoryHook.length >= 40,
+      `Missing brandStoryHook on vertical "${pb.verticalId}"`,
+    );
+  }
+  const bundle = playbooksMod.resolveDelegationPlaybookBundle({
+    company: 'Deccan Spice Bistro',
+    niche: 'restaurant',
+  });
+  assert.ok(bundle.brandStoryHook.length >= 40);
+  assert.match(bundle.promptBrief, /Signature Brand Story Hook/);
+  assert.match(bundle.promptBrief, /PRICING CARD CONTRACT/);
+  assert.match(bundle.promptBrief, /8 PRO DESIGN GUARDRAILS/);
+});
+
+
 

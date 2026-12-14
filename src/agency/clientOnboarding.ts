@@ -1144,7 +1144,7 @@ export function buildOnboardingQuestionnaireEmail(input: {
     '2. Business WhatsApp Number: Which phone/WhatsApp number should the booking button connect to?',
     '3. Top Services / Offerings: What are the main 3-5 services or treatments you want highlighted?',
     '4. Working Hours & Address: What are your opening days/timings and address?',
-    '5. Preferred Colors & Style: Any brand colors or visual feel you love (e.g., medical teal, navy blue, warm gold, clean minimal)?',
+    '5. Preferred Colors & 2-Moodboard Direction: Pick either Clean/Modern Premium OR Editorial/Rich Luxury, plus any brand colors you love (e.g., medical teal, navy blue, warm gold, clean minimal).',
     '6. Doctor / Founder Name & Experience (Optional): Would you like us to feature the doctor or founder name, degrees, and experience (e.g., Dr. Name, BDS/MDS, 10 yrs)?',
     `7. Real Brand Media & Links (Optional — reply with links or attachments): ${photoPolicy.askClientFor.join(', ')} (plus optional YouTube/MP4 Video link, PDF Brochure/Menu, and Google Maps link). Note: ${photoPolicy.reassuranceLine}`,
     '8. Extra Specs or Features: Any specific sections you would like included (e.g., pricing list, doctor/team profile, FAQs, or testimonials)?',
@@ -1855,7 +1855,7 @@ export function buildPostInterestOnboardingChecklist(
     '',
     ...numberedLines,
     '',
-    `Once we receive these, you will get your private mobile live preview link by Day 3 — zero upfront payment required.`,
+    `Once we receive these, you will get your private interactive animated mobile live preview link (never flat static mockups) for homepage sign-off by Day 3 — zero upfront payment required.`,
     '',
     `Warm regards,`,
     signOff,
@@ -1931,6 +1931,254 @@ export function triggerPostInterestOnboarding(input: PostInterestOnboardingInput
     }),
   };
 }
+
+// ============================================================================
+// CorpOS Studio Selling Upgrade — 2-Moodboard Clarity, Homepage-First Approval
+// Gate (`homepage_approved`), Animated Preview Policy & Starting Price Filter
+// ============================================================================
+
+export type MoodboardDirectionId = 'clean_modern_premium' | 'editorial_rich_luxury';
+
+export interface VisualMoodboardDirection {
+  readonly id: MoodboardDirectionId;
+  readonly label: string;
+  readonly positioning: string;
+  readonly colorMood: string;
+  readonly typographyMood: string;
+  readonly motionCharacter: string;
+  readonly photoGradePreset: 'clean_studio_neutral' | 'editorial_warm';
+  readonly bestFor: readonly string[];
+}
+
+export const VISUAL_MOODBOARD_DIRECTIONS: Readonly<
+  Record<MoodboardDirectionId, VisualMoodboardDirection>
+> = Object.freeze({
+  clean_modern_premium: Object.freeze({
+    id: 'clean_modern_premium',
+    label: 'Clean / Modern Premium',
+    positioning: 'Crisp architectural studio clarity, generous breathing room, high-contrast scannable trust.',
+    colorMood: 'Light ivory/slate 60-30-10 split with one sharp Primary CTA accent.',
+    typographyMood: 'Geometric sans or modern editorial display paired with clean sans body.',
+    motionCharacter: 'Fast, crisp GPU ease-out reveals and calm micro-interactions.',
+    photoGradePreset: 'clean_studio_neutral',
+    bestFor: Object.freeze(['Clinics & Dental', 'Coaching Academies', 'MIDC & B2B Engineering', 'Modern Local Services']),
+  }),
+  editorial_rich_luxury: Object.freeze({
+    id: 'editorial_rich_luxury',
+    label: 'Editorial / Rich Luxury',
+    positioning: 'Atmospheric obsidian/warm walnut depth, bespoke serif voice, gallery-grade storytelling.',
+    colorMood: 'Deep obsidian or warm archival tone (60%) + tactile surface contrast (30%) + luminous CTA (10%).',
+    typographyMood: 'High-contrast editorial serif display headings paired with disciplined sans body.',
+    motionCharacter: 'Deliberate split-curtain reveals and 1 signature brand-story scroll moment.',
+    photoGradePreset: 'editorial_warm',
+    bestFor: Object.freeze(['Fine Dining & Cafes', 'Salons & Bridal Studios', 'Luxury Real Estate', 'Jewellery & Boutiques']),
+  }),
+});
+
+export interface TwoMoodboardSelectionPrompt {
+  readonly clientName: string;
+  readonly previewPolicy: 'live_interactive_animated_preview';
+  readonly directions: readonly [VisualMoodboardDirection, VisualMoodboardDirection];
+  readonly recommendedDirection: MoodboardDirectionId;
+  readonly promptText: string;
+}
+
+/**
+ * Generates the 2-Moodboard visual clarity step ("Clean/Modern Premium" vs "Editorial/Rich Luxury")
+ * so client taste is locked BEFORE full production build begins.
+ */
+export function buildTwoMoodboardSelectionPrompt(input: {
+  clientName: string;
+  niche?: string | null;
+  firstName?: string | null;
+}): TwoMoodboardSelectionPrompt {
+  const client = String(input.clientName || 'your business').trim() || 'your business';
+  const first = String(input.firstName || 'there').trim() || 'there';
+  const nicheLower = String(input.niche || '').toLowerCase();
+  const recommendedDirection: MoodboardDirectionId =
+    /\b(?:restaurant|hotel|cafe|dining|salon|bridal|spa|villa|luxury|jewellery|jewelry|boutique|resort)\b/.test(
+      nicheLower,
+    )
+      ? 'editorial_rich_luxury'
+      : 'clean_modern_premium';
+
+  const directions: readonly [VisualMoodboardDirection, VisualMoodboardDirection] = Object.freeze([
+    VISUAL_MOODBOARD_DIRECTIONS.clean_modern_premium,
+    VISUAL_MOODBOARD_DIRECTIONS.editorial_rich_luxury,
+  ]);
+
+  const promptText = [
+    `Hi ${first}, before we build ${client}'s interactive animated homepage preview, please pick which of these 2 visual directions feels closest to your brand:`,
+    `1) ${directions[0].label} — ${directions[0].positioning}`,
+    `2) ${directions[1].label} — ${directions[1].positioning}`,
+    `Recommended for ${client}: ${VISUAL_MOODBOARD_DIRECTIONS[recommendedDirection].label}. Reply 1 or 2 and we will lock the moodboard and send your live animated homepage preview first (never flat static mockups).`,
+  ].join('\n');
+
+  return Object.freeze({
+    clientName: client,
+    previewPolicy: 'live_interactive_animated_preview',
+    directions,
+    recommendedDirection,
+    promptText,
+  });
+}
+
+/**
+ * Deterministically parses a client's 2-moodboard selection reply into `clean_modern_premium`
+ * or `editorial_rich_luxury` (returns null if ambiguous).
+ */
+export function parseMoodboardDirectionChoice(replyText: string): MoodboardDirectionId | null {
+  const text = String(replyText || '').trim().toLowerCase();
+  if (!text) return null;
+  if (
+    /\b(?:editorial|rich\s+luxury|luxury|moodboard\s*2|option\s*2|direction\s*2)\b/.test(text) ||
+    text === '2'
+  ) {
+    return 'editorial_rich_luxury';
+  }
+  if (
+    /\b(?:clean|modern\s+premium|premium|minimal|moodboard\s*1|option\s*1|direction\s*1)\b/.test(text) ||
+    text === '1'
+  ) {
+    return 'clean_modern_premium';
+  }
+  return null;
+}
+
+export interface HomepageApprovalState {
+  readonly dealId: string;
+  readonly clientName: string;
+  readonly selectedMoodboard: MoodboardDirectionId | null;
+  readonly homepagePreviewUrl: string | null;
+  readonly previewFormat: 'live_interactive_animated_preview';
+  readonly homepage_approved: boolean;
+  readonly approvedAt: string | null;
+  readonly approvedBy: string | null;
+}
+
+/**
+ * Creates a fresh Homepage-First Approval Gate (`homepage_approved: false`) so inner pages
+ * are NEVER generated until the client explicitly approves the interactive animated homepage.
+ */
+export function createHomepageApprovalGate(input: {
+  dealId: string;
+  clientName: string;
+  selectedMoodboard?: MoodboardDirectionId | null;
+  homepagePreviewUrl?: string | null;
+}): HomepageApprovalState {
+  return Object.freeze({
+    dealId: String(input.dealId || '').trim() || 'deal-unspecified',
+    clientName: String(input.clientName || 'Client').trim() || 'Client',
+    selectedMoodboard: input.selectedMoodboard ?? null,
+    homepagePreviewUrl: String(input.homepagePreviewUrl || '').trim() || null,
+    previewFormat: 'live_interactive_animated_preview',
+    homepage_approved: false,
+    approvedAt: null,
+    approvedBy: null,
+  });
+}
+
+/**
+ * Records explicit client sign-off on the interactive animated homepage (`homepage_approved: true`).
+ */
+export function approveHomepageMilestone(
+  state: HomepageApprovalState,
+  input: {
+    approvedBy?: string;
+    selectedMoodboard?: MoodboardDirectionId | null;
+    approvedAt?: string;
+  } = {},
+): HomepageApprovalState {
+  return Object.freeze({
+    ...state,
+    selectedMoodboard: input.selectedMoodboard ?? state.selectedMoodboard,
+    homepage_approved: true,
+    approvedAt: input.approvedAt || new Date().toISOString(),
+    approvedBy: String(input.approvedBy || 'client').trim() || 'client',
+  });
+}
+
+/**
+ * Strict Homepage-First build gate: blocks inner-page generation until `homepage_approved === true`.
+ */
+export function canGenerateInnerPages(state: HomepageApprovalState | null | undefined): {
+  allowed: boolean;
+  requiredMilestone: 'homepage_approved';
+  reason: 'HOMEPAGE_APPROVED' | 'HOMEPAGE_APPROVAL_REQUIRED';
+  message: string;
+} {
+  if (state?.homepage_approved === true) {
+    return {
+      allowed: true,
+      requiredMilestone: 'homepage_approved',
+      reason: 'HOMEPAGE_APPROVED',
+      message: `Homepage milestone approved for ${state.clientName}; inner-page generation unlocked.`,
+    };
+  }
+  return {
+    allowed: false,
+    requiredMilestone: 'homepage_approved',
+    reason: 'HOMEPAGE_APPROVAL_REQUIRED',
+    message:
+      'Homepage-First Approval Gate active: deliver the live interactive animated homepage preview and secure `homepage_approved` before generating inner pages.',
+  };
+}
+
+export interface StartingPriceLeadFilterResult {
+  readonly qualified: boolean;
+  readonly serviceId: AgencyServiceId;
+  readonly serviceName: string;
+  readonly deliveryMode: 'managed_live' | 'file_handoff';
+  readonly startingPriceInr: number;
+  readonly hardFloorInr: number;
+  readonly monthlyCareInr: number;
+  readonly statedBudgetInr: number | null;
+  readonly reason: 'MEETS_STARTING_PRICE_FILTER' | 'BELOW_MINIMUM_STARTING_FLOOR';
+  readonly visibleStartingPriceLine: string;
+}
+
+/**
+ * Transparent Minimum Starting Price Lead Filter grounded strictly in verified
+ * `src/core/pricingCatalog.ts` rates (NEVER invents new prices).
+ */
+export function evaluateStartingPriceLeadFilter(input: {
+  serviceId?: AgencyServiceId;
+  deliveryMode?: 'managed_live' | 'file_handoff';
+  statedBudgetInr?: number | null;
+}): StartingPriceLeadFilterResult {
+  const serviceId: AgencyServiceId = input.serviceId ?? 'boutique_website';
+  const deliveryMode = input.deliveryMode ?? 'managed_live';
+  const breakdown = calculateDeliveryPricing(serviceId, deliveryMode);
+  const startingPriceInr = breakdown.oneTimeInr;
+  const hardFloorInr = breakdown.floorInr;
+  const monthlyCareInr = breakdown.monthlyCareInr;
+
+  const statedBudgetInr =
+    typeof input.statedBudgetInr === 'number' && Number.isFinite(input.statedBudgetInr)
+      ? Math.max(0, Math.round(input.statedBudgetInr))
+      : null;
+
+  const visibleStartingPriceLine =
+    deliveryMode === 'managed_live' && monthlyCareInr > 0
+      ? `${breakdown.serviceName} starts at ₹${formatInr(startingPriceInr)} setup + ₹${formatInr(monthlyCareInr)}/mo Managed Care (or ₹${formatInr(getPricingService(serviceId)?.htmlFileOnlyInr ?? startingPriceInr)} one-time self-hosted HTML handoff).`
+      : `${breakdown.serviceName} starts at ₹${formatInr(startingPriceInr)} one-time.`;
+
+  const qualified = statedBudgetInr === null || statedBudgetInr >= hardFloorInr;
+
+  return Object.freeze({
+    qualified,
+    serviceId: breakdown.serviceId,
+    serviceName: breakdown.serviceName,
+    deliveryMode,
+    startingPriceInr,
+    hardFloorInr,
+    monthlyCareInr,
+    statedBudgetInr,
+    reason: qualified ? 'MEETS_STARTING_PRICE_FILTER' : 'BELOW_MINIMUM_STARTING_FLOOR',
+    visibleStartingPriceLine,
+  });
+}
+
 
 
 

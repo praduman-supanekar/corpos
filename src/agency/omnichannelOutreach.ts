@@ -595,10 +595,10 @@ export function prepareOmnichannelOutreach(
       `I came across ${clientName} (${niche}) and would love to build a custom mobile website with 1-click WhatsApp booking for you.`,
       `Because we operate as a ${AGENCY_POSITIONING_TAGLINE}, our Founding Client quote for ${service.serviceName} is ₹${formatInr(service.standardQuoteInr)} (${FREE_HOSTING_DOMAIN_NOTE}).`,
       previewUrl
-        ? `Preview link: ${previewUrl}`
-        : `We create your live preview first — you only pay if you love it.`,
+        ? `Interactive live animated preview: ${previewUrl}`
+        : `We send a live interactive animated preview first (never flat static mockups) — you only pay if you love it.`,
       '',
-      `Would you like me to share a quick preview for ${clientName}?`,
+      `Would you like me to share a quick interactive preview for ${clientName}?`,
       `Live industry demo & rate card: ${targetedShowcaseUrl}`,
       '',
       `Warm regards,`,
@@ -1004,12 +1004,20 @@ export interface Step1ColdOutreachInput {
   env?: Record<string, string | undefined>;
 }
 
+export const PREVIEW_DELIVERY_POLICY = Object.freeze({
+  format: 'live_interactive_animated_preview' as const,
+  forbidStaticScreenshots: true,
+  policyLine:
+    'Always pitch and seek sign-off with a live interactive animated preview link — never flat static screenshots or PDF mockups.',
+});
+
 export interface Step1ColdOutreachAudit {
   passed: boolean;
   questionCount: number;
   hasLivePreviewOrShowcaseLink: boolean;
   hasDataBackedHook: boolean;
   avoidsUpfrontAssetAsk: boolean;
+  avoidsStaticMockupPitch: boolean;
   violations: string[];
 }
 
@@ -1018,15 +1026,31 @@ export interface Step1ColdOutreachDraft {
   subject: string;
   body: string;
   liveLink: string;
+  previewFormat: 'live_interactive_animated_preview';
+  startingPriceNote: string;
   audit: Step1ColdOutreachAudit;
+}
+
+/**
+ * Transparent verified starting-price note grounded strictly in `src/core/pricingCatalog.ts`
+ * so qualification naturally filters non-serious low-budget leads without inventing prices.
+ */
+export function buildStartingPriceQualificationNote(
+  serviceId: AgencyServiceId = 'boutique_website',
+): string {
+  const service = getPricingService(serviceId) ?? getPricingService('boutique_website')!;
+  return service.monthlyCareInr > 0
+    ? `${service.serviceName} starts at ₹${formatInr(service.managedLiveSetupInr)} setup + ₹${formatInr(service.monthlyCareInr)}/mo Care (or ₹${formatInr(service.htmlFileOnlyInr)} one-time self-hosted).`
+    : `${service.serviceName} starts at ₹${formatInr(service.managedLiveSetupInr)} one-time.`;
 }
 
 /**
  * Deterministic Step 1 Cold Outreach validator:
  *  - <= 1 low-friction yes/no CTA question
- *  - Includes a live preview or `CORPOS_AGENCY_PUBLIC_URL` showcase link
+ *  - Includes a live interactive animated preview or `CORPOS_AGENCY_PUBLIC_URL` showcase link
  *  - Leads with a data-backed UX/PageSpeed hook
  *  - NEVER asks for logos, menus, or photos upfront in cold contact
+ *  - NEVER pitches flat static screenshots / PDF mockups over interactive live previews
  */
 export function auditStep1ColdOutreach(body: string): Step1ColdOutreachAudit {
   const text = String(body || '');
@@ -1037,6 +1061,10 @@ export function auditStep1ColdOutreach(body: string): Step1ColdOutreachAudit {
     /PageSpeed|LCP|mobile\s+(?:speed|load|presence)|high-converting\s+UX/i.test(text);
   const avoidsUpfrontAssetAsk =
     !/(?:send|share|attach|email|provide)\s+(?:us\s+)?(?:your\s+)?(?:logo|menu|photos|images|pictures)/i.test(
+      text,
+    );
+  const avoidsStaticMockupPitch =
+    !/(?:attached?\s+(?:a\s+)?(?:static|flat)\s+(?:screenshot|mockup|image|pdf)|send\s+(?:you\s+)?(?:a\s+)?static\s+(?:mockup|screenshot|pdf))/i.test(
       text,
     );
 
@@ -1053,6 +1081,9 @@ export function auditStep1ColdOutreach(body: string): Step1ColdOutreachAudit {
   if (!avoidsUpfrontAssetAsk) {
     violations.push('Step 1 cold outreach must NEVER ask for logos, menus, or photos upfront.');
   }
+  if (!avoidsStaticMockupPitch) {
+    violations.push('Step 1 cold outreach must pitch a live interactive animated preview, never flat static mockups.');
+  }
 
   return {
     passed: violations.length === 0,
@@ -1060,17 +1091,19 @@ export function auditStep1ColdOutreach(body: string): Step1ColdOutreachAudit {
     hasLivePreviewOrShowcaseLink,
     hasDataBackedHook,
     avoidsUpfrontAssetAsk,
+    avoidsStaticMockupPitch,
     violations,
   };
 }
 
 /**
  * Builds a concise, human-tone Step 1 Cold Outreach email (Meera standard):
- * 1 verified issue + 1 live preview / `CORPOS_AGENCY_PUBLIC_URL` + data-backed hook +
- * 1 low-friction yes/no CTA. Zero multi-question interrogation and zero upfront asset asks.
+ * 1 verified issue + 1 live interactive animated preview / `CORPOS_AGENCY_PUBLIC_URL` +
+ * data-backed hook + transparent verified starting price + 1 low-friction yes/no CTA.
+ * Zero multi-question interrogation, zero upfront asset asks, and zero flat static mockups.
  */
 export function buildStep1ColdOutreachEmail(
-  input: Step1ColdOutreachInput,
+  input: Step1ColdOutreachInput & { serviceId?: AgencyServiceId },
 ): Step1ColdOutreachDraft {
   const client = String(input.clientName || 'your business').trim();
   const contact = String(input.contactName || 'there').trim().split(/\s+/)[0] || 'there';
@@ -1078,6 +1111,7 @@ export function buildStep1ColdOutreachEmail(
   const sender = String(input.senderName || 'Meera').trim();
   const showcaseUrl = buildTargetedAgencyShowcaseUrl(niche, input.env);
   const liveLink = String(input.previewUrl || '').trim() || showcaseUrl;
+  const startingPriceNote = buildStartingPriceQualificationNote(input.serviceId ?? 'boutique_website');
 
   const speedSnippet =
     typeof input.pageSpeedScore === 'number' && Number.isFinite(input.pageSpeedScore)
@@ -1092,14 +1126,14 @@ export function buildStep1ColdOutreachEmail(
     String(input.verifiedIssue || '').trim() ||
     `I checked ${client}'s mobile presence in ${niche}: ${speedSnippet}`;
 
-  const subject = `Quick mobile preview idea for ${client}`;
+  const subject = `Quick live animated preview idea for ${client}`;
   const body = [
     `Hi ${contact},`,
     '',
     issueLine,
-    `We combine proven high-converting UX patterns with live PageSpeed proof so local customers convert on 4G mobile — inspect a working ${niche} preview here: ${liveLink}.`,
+    `We combine proven high-converting UX patterns with live PageSpeed proof so local customers convert on 4G mobile — inspect a working interactive animated ${niche} preview here: ${liveLink} (${startingPriceNote}).`,
     '',
-    `Reply YES if you would like to see a private preview built for ${client} in 7 days?`,
+    `Reply YES if you would like to see a private interactive animated preview built for ${client} in 7 days?`,
     '',
     `Warm regards,`,
     sender,
@@ -1110,7 +1144,10 @@ export function buildStep1ColdOutreachEmail(
     subject,
     body,
     liveLink,
+    previewFormat: PREVIEW_DELIVERY_POLICY.format,
+    startingPriceNote,
     audit: auditStep1ColdOutreach(body),
   };
 }
+
 

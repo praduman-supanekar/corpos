@@ -75,6 +75,7 @@ export interface NicheCraftPlaybook {
   styleVariants: readonly NicheStyleVariant[];
   mandatorySections: readonly string[];
   conversionWidget: string;
+  brandStoryHook: string;
   trustSignals: readonly string[];
   antiCheapnessRules: readonly string[];
 }
@@ -229,6 +230,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Direct WhatsApp & Location Access',
     ],
     conversionWidget: 'Interactive Live Order Slip with +/- quantity steppers, exact INR total, guest/table input & WhatsApp confirmation',
+    brandStoryHook: '1 Signature Spice-to-Plate Heritage Reveal: a single tactile scroll/curtain transition pairing the kitchen origin story with unified warm-film real dish photography.',
     trustSignals: [
       'FSSAI Hygiene & Fresh-Batch Kitchen Promise',
       'Family & Group Dining Seating Details',
@@ -358,6 +360,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Location Connectivity & RERA / Trust Credentials',
     ],
     conversionWidget: 'Interactive 2.5D Floor Selector + Live INR Home Loan EMI Calculator & VIP Site Visit Booking',
+    brandStoryHook: '1 Signature Skyline Elevation Unfold: a scroll-linked architectural horizon reveal tracing daylight across the actual floor plan and neighborhood landmark.',
     trustSignals: [
       'MahaRERA / Statutory Transparency Ready',
       'Approved Bank Home Loan Desk',
@@ -489,6 +492,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Sterilization Standards & Clinic Timings',
     ],
     conversionWidget: 'Interactive Treatment Timeline + Priority Appointment Booking Form & Instant WhatsApp Slot Request',
+    brandStoryHook: '1 Signature Calm Care Pathway Reveal: a gentle scroll-paced transition from the lead doctor’s real philosophy into step-by-step transparent clinical care.',
     trustSignals: [
       'Verified Specialist Qualifications (BDS/MDS/MD/BPT)',
       'Class-B Autoclave Sterilization & Hygiene Protocol',
@@ -618,6 +622,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Master Stylist Hygiene & Product Authenticity Promise',
     ],
     conversionWidget: 'Interactive Makeover Split Lens / Package Selector + Instant WhatsApp Slot Booking',
+    brandStoryHook: '1 Signature Atelier Curtain Reveal: a tactile split-curtain motion moment highlighting the studio’s real craft ritual and signature makeover aesthetic.',
     trustSignals: [
       'Authentic Salon-Grade International Formulations',
       'Dedicated Private Bridal & VIP Styling Suite',
@@ -745,6 +750,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Certified Coaches & Facility Equipment Highlights',
     ],
     conversionWidget: 'Interactive Program Selector + Free Trial Pass / Body Assessment WhatsApp Booking',
+    brandStoryHook: '1 Signature Progressive Strength Kinetic Reveal: a scroll-driven cadence bar connecting the founder’s coaching ethos to measurable member milestones.',
     trustSignals: [
       'Certified Strength, Conditioning & Nutrition Coaches',
       'Biomechanical Form-First Personal Training',
@@ -876,6 +882,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Parent Progress Updates & Transparent Batch Timings',
     ],
     conversionWidget: 'Interactive Batch / Course Selector + Free Demo Class & Counseling Slot Booking',
+    brandStoryHook: '1 Signature Mastery Roadmap Unfold: one bespoke scroll progression showing how students advance from Foundation concepts to confident exam execution.',
     trustSignals: [
       'Small Focused Batch Size for 1-on-1 Doubt Solving',
       'Weekly Structured Assessment & Parent Progress Review',
@@ -1007,6 +1014,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Quality Inspection & GST / Delivery Compliance',
     ],
     conversionWidget: 'Interactive CAD Wireframe/Metal Toggle + B2B RFQ Quote Cart & Direct WhatsApp Plant Desk',
+    brandStoryHook: '1 Signature Precision Assembly Lock: a scroll-synchronized CAD-to-machined reveal anchoring the plant’s real engineering tolerance and batch discipline.',
     trustSignals: [
       'ISO-Aligned Quality Inspection & Tolerance Traceability',
       'On-Time MIDC & Pan-India B2B Dispatch Readiness',
@@ -1139,6 +1147,7 @@ export const NICHE_CRAFT_PLAYBOOKS: readonly NicheCraftPlaybook[] = Object.freez
       'Hallmark / Craftsmanship Authenticity & Store Hours',
     ],
     conversionWidget: 'Interactive Collection Wishlist / Enquiry Slip + Private Showroom Appointment Booking',
+    brandStoryHook: '1 Signature Heirloom Craft Spotlight: a single quiet parallax/curtain showcase celebrating the atelier’s real craftsmanship lineage and material authenticity.',
     trustSignals: [
       'BIS Hallmark / Authentic Craftsmanship Certification Ready',
       'Private 1-on-1 Showroom & Video Styling Appointments',
@@ -1238,6 +1247,7 @@ export function formatPlaybookPromptBrief(
     `WCAG-AAA Palette (${p.themeMode} mode): bg=${p.bg}, surface=${p.surface}, accent=${p.accent}, text=${p.text}, muted=${p.muted}`,
     `Paired Editorial Fonts: Heading="Cormorant Garamond / ${variant.headingFont}" + Body="${variant.bodyFont}"`,
     `Conversion Widget Focus: ${playbook.conversionWidget}`,
+    `Signature Brand Story Hook (1 Bespoke Motion Moment): ${playbook.brandStoryHook}`,
     'Mandatory Sections:',
     ...playbook.mandatorySections.map((s) => `  - ${s}`),
     'Vertical Trust Signals (use truthfully without fabricating licenses/numbers):',
@@ -1247,6 +1257,8 @@ export function formatPlaybookPromptBrief(
     '  - ZERO circular/diamond CSS or SVG monogram logo badges; use a pure tracked serif typographic wordmark + tiny uppercase location sub-label.',
     '  - ZERO metallic gold-gradient buttons or double gold-foil wedding-card frames; use sharp 0px/2px architectural rectangles (#F4EFE6 matte ivory or 1px hairline ghost buttons).',
     '  - ZERO deprecated book-flip/StPageFlip gimmicks; use full-bleed edge-to-edge editorial photography and open 1px hairline grids.',
+    '  - PRICING CARD CONTRACT: Never hide rates behind vague "Contact us for pricing", never use vanity tier names (Gold/Platinum/Diamond — use clear use-case names), and cap feature comparison rows to 6–10 high-signal differentiators.',
+    '  - 8 PRO DESIGN GUARDRAILS: Max 1 Primary Button style, 1 Secondary Button style, 1–2 Card styles; 60-30-10 color contrast peaking on Primary CTA; locked semantic type scale (H1–H4, Body1, Body2, Button, Link); unified CSS color-grading across real client photos; mobile no-hover visibility for all hover-revealed media.',
     `  - ZERO FAKE AI PHOTOS: AI backdrops allowed ONLY for [${ALLOWED_AI_SLOTS.join(', ')}]; HARD BLOCK AI generation for [${BLOCKED_AI_SLOTS.join(', ')}] — use Luxury Typographic Cards or Client-Photo-Ready slots until real client photos arrive.`,
     `  - APPROVED ₹0 TOOLBOX: shaders=[${CORPOS_TOOLBOX.shaderIds.join(', ')}], motion=[${CORPOS_TOOLBOX.motionRecipeIds.join(', ')}], micro-components=[${CORPOS_TOOLBOX.microComponentNames.join(', ')}].`,
     ...playbook.antiCheapnessRules.map((r) => `  - ${r}`),
@@ -1324,6 +1336,7 @@ const VERTICAL_TOOLBOX_DEFAULTS: Readonly<
 export interface DelegationPlaybookBundle {
   readonly playbook: NicheCraftPlaybook;
   readonly variant: NicheStyleVariant;
+  readonly brandStoryHook: string;
   readonly mediaSlotPolicy: MediaSlotPolicy;
   readonly recommendedShader: WebglShaderPresetId;
   readonly recommendedMotion: MotionRecipeId;
@@ -1335,7 +1348,7 @@ export interface DelegationPlaybookBundle {
 /**
  * Step 1 + Step 2 of the AI Delegation Loop:
  * Resolves the vertical Playbook, enforces Zero-Fake Media Policy & 2-Step Outreach rules,
- * and pulls the approved ₹0 Shader + Motion + Micro-Component Toolbox pairing.
+ * includes the 1 Signature Brand Story Hook, and pulls the approved ₹0 Shader + Motion + Micro-Component Toolbox pairing.
  */
 export function resolveDelegationPlaybookBundle(
   brief: { company: string; niche: string },
@@ -1346,6 +1359,7 @@ export function resolveDelegationPlaybookBundle(
   return Object.freeze({
     playbook,
     variant,
+    brandStoryHook: playbook.brandStoryHook,
     mediaSlotPolicy: MEDIA_SLOT_POLICY,
     recommendedShader: toolbox.shaderPreset,
     recommendedMotion: toolbox.motionRecipe,

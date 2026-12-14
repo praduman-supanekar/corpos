@@ -11,14 +11,77 @@
  */
 
 import { BLOCKED_AI_SLOTS } from './mediaGuardrail.ts';
+import { COMPONENT_CONSISTENCY_LIMITS } from './craftDesignSkills.ts';
 
-export const WEBSITE_CRAFT_CONTRACT_VERSION = '19.0.0';
+export const WEBSITE_CRAFT_CONTRACT_VERSION = '34.0.0';
 
 export const DELEGATION_LOOP_STAGES = Object.freeze([
   'playbook',
   'toolbox',
   'proof_checklist',
 ] as const);
+
+export const VANITY_PRICING_TIER_NAMES = Object.freeze([
+  'gold',
+  'platinum',
+  'diamond',
+  'silver',
+  'bronze',
+] as const);
+
+export const PRICING_COMPARISON_ROW_LIMITS = Object.freeze({
+  minRecommended: 6,
+  maxAllowed: 10,
+} as const);
+
+export interface PricingTierDescriptor {
+  name: string;
+  priceText?: string | null;
+  features?: readonly string[];
+}
+
+export interface PricingCardsContractInput {
+  tiers?: readonly PricingTierDescriptor[];
+  comparisonRows?: readonly string[] | number;
+  hasPlanToggle?: boolean;
+  contactUsWithoutPrice?: boolean;
+  requirePlanToggle?: boolean;
+}
+
+export interface PricingCardsContractResult {
+  passed: boolean;
+  hardFails: string[];
+  warnings: string[];
+  details: string[];
+  flaggedVanityTiers: string[];
+  comparisonRowCount: number;
+  checks: {
+    hasExplicitStartingPrice: boolean;
+    usesUseCaseTierNames: boolean;
+    comparisonRowsWithinLimit: boolean;
+    hasPlanToggleSupport: boolean;
+  };
+}
+
+export interface ProDesignGuardrailsAuditResult {
+  passed: boolean;
+  hardFails: string[];
+  warnings: string[];
+  details: string[];
+  counts: {
+    primaryButtonStyles: number;
+    secondaryButtonStyles: number;
+    cardStyles: number;
+    adHocInlineFontSizes: number;
+  };
+  checks: {
+    componentStyleLimitsRespected: boolean;
+    lockedTypeScalePresent: boolean;
+    mobileHoverMediaVisible: boolean;
+    unifiedPhotoColorGradingPresent: boolean;
+    scannableCopyStructure: boolean;
+  };
+}
 
 export interface DelegationProofChecklistResult {
   passed: boolean;
@@ -74,6 +137,8 @@ export interface WebsiteQualityContractAudit {
     zeroAlertOrConfirmPopups: boolean;
   };
   proofChecklist?: DelegationProofChecklistResult;
+  pricingCardsContract?: PricingCardsContractResult;
+  proDesignGuardrails?: ProDesignGuardrailsAuditResult;
 }
 
 /**
@@ -499,6 +564,8 @@ export function auditWebsiteQualityContract(
     services?: string[];
     strictMobileHeader?: boolean;
     emailOnly?: boolean;
+    strictProGuardrails?: boolean;
+    requirePlanToggle?: boolean;
   } = {},
 ): WebsiteQualityContractAudit {
   const full = String(html || '');
@@ -721,6 +788,26 @@ export function auditWebsiteQualityContract(
     details.push(...proofChecklist.details.filter((d) => /email-only|WhatsApp|phone/i.test(d)));
   }
 
+  const pricingCardsContract = validatePricingCardsContract(full, {
+    requirePlanToggle: Boolean(context.requirePlanToggle),
+  });
+  for (const pf of pricingCardsContract.hardFails) {
+    hardFails.push(pf);
+  }
+  if (!pricingCardsContract.passed) {
+    details.push(...pricingCardsContract.details);
+  }
+
+  const proDesignGuardrails = auditProDesignGuardrails(full, {
+    strictProGuardrails: Boolean(context.strictProGuardrails),
+  });
+  for (const gf of proDesignGuardrails.hardFails) {
+    hardFails.push(gf);
+  }
+  if (!proDesignGuardrails.passed) {
+    details.push(...proDesignGuardrails.details);
+  }
+
   return {
     passed: hardFails.length === 0,
     hardFails: [...new Set(hardFails)],
@@ -736,6 +823,8 @@ export function auditWebsiteQualityContract(
       zeroAlertOrConfirmPopups,
     },
     proofChecklist,
+    pricingCardsContract,
+    proDesignGuardrails,
   };
 }
 
@@ -857,4 +946,362 @@ export function auditDelegationProofChecklist(
     },
   };
 }
+
+const VANITY_TIER_HEADING_RE =
+  /\b(gold|platinum|diamond|silver|bronze)\b(?:\s*(?:plan|tier|pack(?:age)?|membership|edition|bundle))?/i;
+
+const VAGUE_CONTACT_FOR_PRICING_RE =
+  /\b(?:contact\s+us\s+for\s+pricing|call\s+for\s+pricing|request\s+a\s+custom\s+quote|pricing\s+on\s+request\s+only|get\s+in\s+touch\s+for\s+rates)\b/i;
+
+const EXPLICIT_PRICE_TOKEN_RE = /(?:₹|&#8377;|Rs\.?|\$|€|£)\s*\d[\d,]*/i;
+
+/**
+ * Conversion-Grade Pricing Card Contract validator (`validatePricingCardsContract`).
+ * Accepts either rendered HTML or a structured `PricingCardsContractInput` object:
+ *   1. Rejects vague "Contact us for pricing" blocks that omit any explicit price or starting range.
+ *   2. Flags generic vanity tier names (Gold, Platinum, Diamond, Silver, Bronze) — enforces use-case naming.
+ *   3. Caps comparison rows at <= 10 high-signal differentiators (recommended 6–10; flags bloated 11+/20+ tables).
+ *   4. Verifies clear plan toggle support (One-Time vs Care / Managed vs Self-Hosted / Monthly vs Annual) when applicable.
+ */
+export function validatePricingCardsContract(
+  input: string | PricingCardsContractInput,
+  options: { requirePlanToggle?: boolean } = {},
+): PricingCardsContractResult {
+  const hardFails: string[] = [];
+  const warnings: string[] = [];
+  const details: string[] = [];
+  const flaggedVanityTiers: string[] = [];
+
+  let hasExplicitStartingPrice = true;
+  let usesUseCaseTierNames = true;
+  let comparisonRowCount = 0;
+  let hasPlanToggleSupport = false;
+
+  if (typeof input === 'string') {
+    const full = String(input || '');
+    const visible = full
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+
+    // Locate pricing section(s) cleanly without truncating at inner </div> tags
+    const pricingSectionBlocks = [
+      ...visible.matchAll(
+        /<section\b[^>]*(?:id|class|data-micro-component)\s*=\s*["'][^"']*(?:pricing|rate-?card|TierPricingCards|plans?)[^"']*["'][^>]*>[\s\S]*?<\/section>/gi,
+      ),
+    ].map((m) => m[0]);
+    const pricingSurface = pricingSectionBlocks.length > 0 ? pricingSectionBlocks.join('\n') : visible;
+
+    // 1. Reject vague "Contact us for pricing" when no explicit starting price appears alongside it
+    if (VAGUE_CONTACT_FOR_PRICING_RE.test(pricingSurface) && !EXPLICIT_PRICE_TOKEN_RE.test(pricingSurface)) {
+      hasExplicitStartingPrice = false;
+      hardFails.push('VAGUE_CONTACT_US_WITHOUT_PRICE');
+      details.push(
+        'Pricing section contains vague "Contact us for pricing" copy without any visible starting price or range.',
+      );
+    }
+
+    // 2. Flag vanity tier names (Gold / Platinum / Diamond) inside pricing tier cards or headings
+    const tierHeadingMatches = [
+      ...pricingSurface.matchAll(
+        /<(?:h[2-5]|th|div|span)\b[^>]*(?:class\s*=\s*["'][^"']*(?:tier|plan|pricing|pkg|package)[^"']*["'])?[^>]*>([^<]{2,60})<\/(?:h[2-5]|th|div|span)>/gi,
+      ),
+    ];
+    for (const m of tierHeadingMatches) {
+      const fullTag = m[0];
+      const text = String(m[1] || '').trim();
+      const isPricingContext =
+        pricingSectionBlocks.length > 0 ||
+        /\b(?:tier|plan|pricing|pkg|package)\b/i.test(fullTag) ||
+        /\b(?:gold|platinum|diamond|silver|bronze)\s+(?:plan|tier|pack(?:age)?|membership)\b/i.test(text);
+      if (isPricingContext && VANITY_TIER_HEADING_RE.test(text)) {
+        const cleaned = text.replace(/\s+/g, ' ').trim();
+        // Avoid false positives on real jewellery products like "22K Gold Necklace" unless explicitly a plan/tier
+        const isJewelleryItem = /\b(?:necklace|bangle|ring|earring|chain|bridal|karat|22k|24k|18k)\b/i.test(cleaned);
+        if (!isJewelleryItem) {
+          usesUseCaseTierNames = false;
+          if (!flaggedVanityTiers.includes(cleaned)) {
+            flaggedVanityTiers.push(cleaned);
+          }
+        }
+      }
+    }
+    if (!usesUseCaseTierNames) {
+      hardFails.push('VANITY_PRICING_TIER_NAME_DETECTED');
+      details.push(
+        `Generic vanity pricing tier name(s) detected (${flaggedVanityTiers.join(', ')}); use clear use-case tier names instead.`,
+      );
+    }
+
+    // 3. Cap comparison table rows at 6–10 high-signal differentiators (hard-fail > 10)
+    const comparisonTableMatches = [
+      ...visible.matchAll(
+        /<table\b[^>]*(?:class|id)\s*=\s*["'][^"']*(?:pricing|compare|comparison|plan|feature)[^"']*["'][^>]*>([\s\S]*?)<\/table>/gi,
+      ),
+    ];
+    for (const tm of comparisonTableMatches) {
+      const bodyMatch = tm[1].match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i);
+      const rowSurface = bodyMatch ? bodyMatch[1] : tm[1];
+      const rowCount = (rowSurface.match(/<tr\b/gi) || []).length;
+      if (rowCount > comparisonRowCount) {
+        comparisonRowCount = rowCount;
+      }
+    }
+    if (comparisonRowCount === 0) {
+      const dataCompareRows = (visible.match(/\bdata-comparison-row\b/gi) || []).length;
+      comparisonRowCount = dataCompareRows;
+    }
+
+    // 4. Plan toggle support (Managed Live vs Self-Hosted / One-Time vs Care / Monthly vs Annual)
+    hasPlanToggleSupport =
+      /data-billing-toggle|data-delivery-toggle|data-plan-toggle|role\s*=\s*["']switch["']|role\s*=\s*["']tablist["']/i.test(
+        pricingSurface,
+      ) ||
+      (/(?:one[- ]?time|self[- ]?hosted|html\s+file|monthly)/i.test(pricingSurface) &&
+        /(?:managed\s+live|monthly\s+care|annual|yearly)/i.test(pricingSurface));
+  } else {
+    const tiers = Array.isArray(input.tiers) ? input.tiers : [];
+    const hasAnyPrice = tiers.some((t) => EXPLICIT_PRICE_TOKEN_RE.test(String(t.priceText || '')));
+    const hasContactUsWithoutPrice =
+      Boolean(input.contactUsWithoutPrice) ||
+      tiers.some((t) => {
+        const pt = String(t.priceText || '').trim();
+        return VAGUE_CONTACT_FOR_PRICING_RE.test(pt) && !EXPLICIT_PRICE_TOKEN_RE.test(pt);
+      }) ||
+      (tiers.length > 0 && !hasAnyPrice);
+
+    if (hasContactUsWithoutPrice) {
+      hasExplicitStartingPrice = false;
+      hardFails.push('VAGUE_CONTACT_US_WITHOUT_PRICE');
+      details.push(
+        'Pricing cards omit explicit prices or rely on vague "Contact us for pricing" copy without a starting range.',
+      );
+    }
+
+    for (const tier of tiers) {
+      const name = String(tier.name || '').trim();
+      if (name && VANITY_TIER_HEADING_RE.test(name)) {
+        usesUseCaseTierNames = false;
+        flaggedVanityTiers.push(name);
+      }
+    }
+    if (!usesUseCaseTierNames) {
+      hardFails.push('VANITY_PRICING_TIER_NAME_DETECTED');
+      details.push(
+        `Generic vanity pricing tier name(s) detected (${flaggedVanityTiers.join(', ')}); use clear use-case tier names instead.`,
+      );
+    }
+
+    comparisonRowCount = Array.isArray(input.comparisonRows)
+      ? input.comparisonRows.length
+      : typeof input.comparisonRows === 'number'
+        ? input.comparisonRows
+        : 0;
+
+    hasPlanToggleSupport = Boolean(input.hasPlanToggle);
+  }
+
+  const comparisonRowsWithinLimit = comparisonRowCount <= PRICING_COMPARISON_ROW_LIMITS.maxAllowed;
+  if (!comparisonRowsWithinLimit) {
+    hardFails.push('EXCESSIVE_PRICING_COMPARISON_ROWS');
+    details.push(
+      `Pricing comparison table has ${comparisonRowCount} rows (max ${PRICING_COMPARISON_ROW_LIMITS.maxAllowed} high-signal differentiators allowed; avoid 20+ row bloat).`,
+    );
+  } else if (comparisonRowCount > 0 && comparisonRowCount < PRICING_COMPARISON_ROW_LIMITS.minRecommended) {
+    warnings.push(
+      `Pricing comparison has ${comparisonRowCount} rows; aim for ${PRICING_COMPARISON_ROW_LIMITS.minRecommended}–${PRICING_COMPARISON_ROW_LIMITS.maxAllowed} high-signal differentiators.`,
+    );
+  }
+
+  const requireToggle =
+    Boolean(options.requirePlanToggle) ||
+    (typeof input !== 'string' && Boolean(input.requirePlanToggle));
+  if (requireToggle && !hasPlanToggleSupport) {
+    hardFails.push('MISSING_PLAN_TOGGLE_SUPPORT');
+    details.push(
+      'Pricing block requires a clear plan toggle (e.g., One-Time vs Managed Care or Monthly vs Annual).',
+    );
+  }
+
+  return {
+    passed: hardFails.length === 0,
+    hardFails: [...new Set(hardFails)],
+    warnings,
+    details,
+    flaggedVanityTiers,
+    comparisonRowCount,
+    checks: {
+      hasExplicitStartingPrice,
+      usesUseCaseTierNames,
+      comparisonRowsWithinLimit,
+      hasPlanToggleSupport,
+    },
+  };
+}
+
+/**
+ * Automated QA verifier for the 8 Pro Design Guardrails:
+ *   - Component consistency limits (max 1 primary button style, 1 secondary button style, 1–2 card styles)
+ *   - Locked semantic type scale (`--type-h1`..`--type-link` / clamp hierarchy, zero excessive ad-hoc font sizes)
+ *   - Mobile No-Hover Rule (hover-revealed media must stay visible on touchscreens / mobile viewports)
+ *   - Unified photo color-grading tokens on real client photography
+ *   - Scannable copy structure (no giant unbroken wall-of-text paragraphs)
+ */
+export function auditProDesignGuardrails(
+  html: string,
+  options: { strictProGuardrails?: boolean } = {},
+): ProDesignGuardrailsAuditResult {
+  const full = String(html || '');
+  const styleBlocks = [...full.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] || '')
+    .join('\n');
+  const visibleMarkup = full
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+
+  const hardFails: string[] = [];
+  const warnings: string[] = [];
+  const details: string[] = [];
+
+  // 1. Strict Component Consistency (max 1 Primary Button style, 1 Secondary Button style, 1–2 Card styles)
+  const primaryBtnVariants = new Set<string>();
+  const secondaryBtnVariants = new Set<string>();
+  const cardStyleVariants = new Set<string>();
+
+  for (const m of visibleMarkup.matchAll(/\bdata-btn-variant\s*=\s*["'](primary-[a-z0-9_-]+)["']/gi)) {
+    primaryBtnVariants.add(m[1].toLowerCase());
+  }
+  for (const m of visibleMarkup.matchAll(/\bclass\s*=\s*["'][^"']*\b(btn-primary-[a-z0-9_-]+)\b/gi)) {
+    primaryBtnVariants.add(m[1].toLowerCase());
+  }
+  for (const m of visibleMarkup.matchAll(/\bdata-btn-variant\s*=\s*["'](secondary-[a-z0-9_-]+)["']/gi)) {
+    secondaryBtnVariants.add(m[1].toLowerCase());
+  }
+  for (const m of visibleMarkup.matchAll(/\bclass\s*=\s*["'][^"']*\b(btn-secondary-[a-z0-9_-]+)\b/gi)) {
+    secondaryBtnVariants.add(m[1].toLowerCase());
+  }
+  for (const m of visibleMarkup.matchAll(/\bdata-card-style\s*=\s*["']([a-z0-9_-]+)["']/gi)) {
+    cardStyleVariants.add(m[1].toLowerCase());
+  }
+  for (const m of visibleMarkup.matchAll(/\bclass\s*=\s*["'][^"']*\b(card-style-[a-z0-9_-]+|card-variant-[a-z0-9_-]+)\b/gi)) {
+    cardStyleVariants.add(m[1].toLowerCase());
+  }
+
+  const primaryButtonStyles = Math.max(primaryBtnVariants.size, /\bsig-btn-primary\b|\bbtn-primary\b/i.test(visibleMarkup) ? 1 : 0);
+  const secondaryButtonStyles = Math.max(secondaryBtnVariants.size, /\bsig-btn-ghost\b|\bbtn-secondary\b/i.test(visibleMarkup) ? 1 : 0);
+  const cardStyles = cardStyleVariants.size;
+
+  const componentStyleLimitsRespected =
+    primaryButtonStyles <= COMPONENT_CONSISTENCY_LIMITS.maxPrimaryButtonStyles &&
+    secondaryButtonStyles <= COMPONENT_CONSISTENCY_LIMITS.maxSecondaryButtonStyles &&
+    cardStyles <= COMPONENT_CONSISTENCY_LIMITS.maxCardStyles;
+
+  if (!componentStyleLimitsRespected) {
+    hardFails.push('EXCESSIVE_COMPONENT_STYLE_VARIANTS');
+    details.push(
+      `Component consistency limit exceeded (primaryButtons=${primaryButtonStyles}/${COMPONENT_CONSISTENCY_LIMITS.maxPrimaryButtonStyles}, secondaryButtons=${secondaryButtonStyles}/${COMPONENT_CONSISTENCY_LIMITS.maxSecondaryButtonStyles}, cardStyles=${cardStyles}/${COMPONENT_CONSISTENCY_LIMITS.maxCardStyles}).`,
+    );
+  }
+
+  // 2. Locked Type Scale (semantic --type-* tokens or disciplined clamp() + low ad-hoc inline font-size count)
+  const adHocInlineFontSizes = (
+    visibleMarkup.match(/style\s*=\s*["'][^"']*font-size\s*:\s*\d+(?:\.\d+)?(?:px|rem|em)/gi) || []
+  ).length;
+  const hasLockedScaleVars =
+    /--type-h1\b/i.test(styleBlocks) &&
+    /--type-h2\b/i.test(styleBlocks) &&
+    /--type-body1\b/i.test(styleBlocks) &&
+    /--type-button\b/i.test(styleBlocks);
+  const lockedTypeScalePresent =
+    (hasLockedScaleVars || /clamp\(\s*[\d.]+(?:rem|px)\s*,/i.test(styleBlocks)) &&
+    adHocInlineFontSizes <= 4;
+
+  if (!lockedTypeScalePresent) {
+    const msg =
+      adHocInlineFontSizes > 4
+        ? `Detected ${adHocInlineFontSizes} ad-hoc inline font-size overrides; use the locked semantic type scale (H1–H4, Body1, Body2, Button, Link).`
+        : 'Locked semantic type scale tokens (--type-h1..--type-link) are missing.';
+    if (options.strictProGuardrails) {
+      hardFails.push('LOCKED_TYPE_SCALE_VIOLATION');
+      details.push(msg);
+    } else {
+      warnings.push(msg);
+    }
+  }
+
+  // 3. Mobile No-Hover Rule (any desktop hover-revealed media MUST have a mobile/no-hover visibility override)
+  const hasHoverHiddenMedia =
+    /(?:data-hover-reveal|hover-reveal-media|card-hover-media|hover-media-overlay)[^{}]*\{[^{}]*(?:opacity\s*:\s*0|visibility\s*:\s*hidden|display\s*:\s*none)/i.test(
+      styleBlocks,
+    );
+  const hasMobileHoverOverride =
+    /@media\s*[^{]*(?:hover\s*:\s*none|pointer\s*:\s*coarse|max-width\s*:\s*(?:76[0-8]|640|480)px)[^{]*\{[\s\S]*?(?:hover-reveal|card-hover-media|hover-media-overlay)[\s\S]*?opacity\s*:\s*1/i.test(
+      styleBlocks,
+    );
+  const mobileHoverMediaVisible = !hasHoverHiddenMedia || hasMobileHoverOverride;
+  if (!mobileHoverMediaVisible) {
+    hardFails.push('HOVER_ONLY_HIDDEN_MOBILE_MEDIA');
+    details.push(
+      'Hover-revealed media is hidden by default without an @media (hover: none) / mobile visibility override.',
+    );
+  }
+
+  // 4. Unified Photo Color-Grading Tokens
+  const hasRealClientPhotos =
+    /<img\b[^>]*>/i.test(visibleMarkup) || /craft-client-media|craft-graded-photo|corpos-graded-photo/i.test(visibleMarkup);
+  const hasPhotoGradingTokens =
+    /--(?:craft|corpos)-photo-filter\b/i.test(styleBlocks) ||
+    /\.(?:craft|corpos)-graded-photo\b[^{}]*\{[^{}]*filter\s*:/i.test(styleBlocks);
+  const unifiedPhotoColorGradingPresent = !hasRealClientPhotos || hasPhotoGradingTokens;
+  if (!unifiedPhotoColorGradingPresent) {
+    const msg =
+      'Real client photos should share a unified CSS color-grading filter preset (--craft-photo-filter / .craft-graded-photo).';
+    if (options.strictProGuardrails) {
+      hardFails.push('MISSING_UNIFIED_PHOTO_COLOR_GRADING');
+      details.push(msg);
+    } else {
+      warnings.push(msg);
+    }
+  }
+
+  // 5. Scannable Copy Structure (flag massive wall-of-text paragraphs > 520 visible characters)
+  let scannableCopyStructure = true;
+  for (const pm of visibleMarkup.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const plain = String(pm[1] || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (plain.length > 520) {
+      scannableCopyStructure = false;
+      const msg = `Unscannable wall-of-text paragraph (${plain.length} chars) detected; split into concise paragraphs with clear subheadings.`;
+      if (options.strictProGuardrails) {
+        hardFails.push('UNSCANNABLE_WALL_OF_TEXT');
+        details.push(msg);
+      } else {
+        warnings.push(msg);
+      }
+      break;
+    }
+  }
+
+  return {
+    passed: hardFails.length === 0,
+    hardFails: [...new Set(hardFails)],
+    warnings,
+    details,
+    counts: {
+      primaryButtonStyles,
+      secondaryButtonStyles,
+      cardStyles,
+      adHocInlineFontSizes,
+    },
+    checks: {
+      componentStyleLimitsRespected,
+      lockedTypeScalePresent,
+      mobileHoverMediaVisible,
+      unifiedPhotoColorGradingPresent,
+      scannableCopyStructure,
+    },
+  };
+}
+
 

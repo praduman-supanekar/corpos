@@ -51,7 +51,7 @@ export function enforceZeroFakeMediaSlot(options: {
     return {
       allowedAiBackdrop: false,
       renderMode: 'client_photo',
-      html: `<figure class="corpos-real-client-media" data-media-source="client_photo" data-media-slot="${options.slot}"><img src="${realUrl}" alt="${options.title}" loading="lazy" /></figure>`,
+      html: `<figure class="craft-client-media" data-media-source="client_photo" data-media-slot="${options.slot}" data-photo-grade="editorial_warm"><img class="craft-graded-photo" src="${realUrl}" alt="${options.title}" loading="lazy" /></figure>`,
     };
   }
   const check = validateMediaSlot(options.slot);
@@ -213,8 +213,302 @@ export const TASTE_ANTI_SLOP_SKILL: CraftSkillDefinition = Object.freeze({
   ]),
 });
 
+export type ColorRatioModeId = 'minimal' | 'expressive' | 'maximalist';
+
+export type UnifiedPhotoGradePresetId =
+  | 'editorial_warm'
+  | 'clean_studio_neutral'
+  | 'moody_obsidian_film';
+
+export interface UnifiedPhotoColorGradePreset {
+  readonly id: UnifiedPhotoGradePresetId;
+  readonly label: string;
+  readonly warmthDeg: string;
+  readonly contrast: number;
+  readonly saturation: number;
+  readonly brightness: number;
+  readonly sepia: number;
+  readonly microGrainOpacity: number;
+  readonly cssFilter: string;
+  readonly overlayTint: string;
+}
+
+export const UNIFIED_PHOTO_COLOR_GRADE_PRESETS: Readonly<
+  Record<UnifiedPhotoGradePresetId, UnifiedPhotoColorGradePreset>
+> = Object.freeze({
+  editorial_warm: Object.freeze({
+    id: 'editorial_warm',
+    label: 'Editorial Warm Film (Hospitality, Luxury & Atelier)',
+    warmthDeg: '-2deg',
+    contrast: 1.06,
+    saturation: 0.94,
+    brightness: 0.99,
+    sepia: 0.08,
+    microGrainOpacity: 0.045,
+    cssFilter: 'contrast(1.06) saturate(0.94) brightness(0.99) sepia(0.08) hue-rotate(-2deg)',
+    overlayTint: 'rgba(212, 168, 83, 0.05)',
+  }),
+  clean_studio_neutral: Object.freeze({
+    id: 'clean_studio_neutral',
+    label: 'Clean Studio Neutral (Clinics, Coaching & Modern B2B)',
+    warmthDeg: '0deg',
+    contrast: 1.04,
+    saturation: 0.96,
+    brightness: 1.01,
+    sepia: 0.02,
+    microGrainOpacity: 0.025,
+    cssFilter: 'contrast(1.04) saturate(0.96) brightness(1.01) sepia(0.02)',
+    overlayTint: 'rgba(15, 23, 42, 0.02)',
+  }),
+  moody_obsidian_film: Object.freeze({
+    id: 'moody_obsidian_film',
+    label: 'Moody Obsidian Film (Dark Luxury, Fine Dining & Architecture)',
+    warmthDeg: '-3deg',
+    contrast: 1.1,
+    saturation: 0.9,
+    brightness: 0.95,
+    sepia: 0.06,
+    microGrainOpacity: 0.055,
+    cssFilter: 'contrast(1.1) saturate(0.9) brightness(0.95) sepia(0.06) hue-rotate(-3deg)',
+    overlayTint: 'rgba(12, 10, 9, 0.08)',
+  }),
+});
+
+/**
+ * Returns the cohesive CSS color-grading preset and ready-to-inject stylesheet block
+ * so mixed real client phone-camera photos look like one unified studio shoot.
+ */
+export function getUnifiedPhotoColorGrade(
+  presetId: UnifiedPhotoGradePresetId | string = 'editorial_warm',
+): UnifiedPhotoColorGradePreset & { css: string } {
+  const key = (
+    presetId in UNIFIED_PHOTO_COLOR_GRADE_PRESETS ? presetId : 'editorial_warm'
+  ) as UnifiedPhotoGradePresetId;
+  const preset = UNIFIED_PHOTO_COLOR_GRADE_PRESETS[key];
+  const css = [
+    `:root {`,
+    `  --craft-photo-grade-preset: "${preset.id}";`,
+    `  --craft-photo-filter: ${preset.cssFilter};`,
+    `  --craft-photo-warmth: ${preset.warmthDeg};`,
+    `  --craft-photo-contrast: ${preset.contrast};`,
+    `  --craft-photo-saturation: ${preset.saturation};`,
+    `  --craft-photo-grain-opacity: ${preset.microGrainOpacity};`,
+    `  --craft-photo-overlay-tint: ${preset.overlayTint};`,
+    `}`,
+    `.craft-graded-photo, .craft-client-media img {`,
+    `  filter: var(--craft-photo-filter);`,
+    `  transition: filter 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 280ms cubic-bezier(0.23, 1, 0.32, 1);`,
+    `}`,
+    `.craft-client-media {`,
+    `  position: relative;`,
+    `  overflow: hidden;`,
+    `}`,
+    `.craft-client-media::after {`,
+    `  content: "";`,
+    `  position: absolute;`,
+    `  inset: 0;`,
+    `  pointer-events: none;`,
+    `  background: var(--craft-photo-overlay-tint);`,
+    `  opacity: calc(var(--craft-photo-grain-opacity) * 8);`,
+    `  mix-blend-mode: soft-light;`,
+    `}`,
+  ].join('\n');
+
+  return Object.freeze({ ...preset, css });
+}
+
+export const LOCKED_TYPE_SCALE_TOKENS = Object.freeze({
+  H1: Object.freeze({
+    token: '--type-h1',
+    size: 'clamp(2.2rem, 5vw, 4.4rem)',
+    lineHeight: 1.08,
+    weight: 700,
+    letterSpacing: '-0.02em',
+  }),
+  H2: Object.freeze({
+    token: '--type-h2',
+    size: 'clamp(1.6rem, 3vw, 2.75rem)',
+    lineHeight: 1.16,
+    weight: 600,
+    letterSpacing: '-0.015em',
+  }),
+  H3: Object.freeze({
+    token: '--type-h3',
+    size: 'clamp(1.25rem, 2vw, 1.65rem)',
+    lineHeight: 1.25,
+    weight: 600,
+    letterSpacing: '-0.01em',
+  }),
+  H4: Object.freeze({
+    token: '--type-h4',
+    size: '1.0625rem',
+    lineHeight: 1.35,
+    weight: 600,
+    letterSpacing: '0em',
+  }),
+  Body1: Object.freeze({
+    token: '--type-body1',
+    size: '1rem',
+    lineHeight: 1.6,
+    weight: 400,
+    letterSpacing: '0em',
+  }),
+  Body2: Object.freeze({
+    token: '--type-body2',
+    size: '0.875rem',
+    lineHeight: 1.55,
+    weight: 400,
+    letterSpacing: '0.005em',
+  }),
+  Button: Object.freeze({
+    token: '--type-button',
+    size: '0.875rem',
+    lineHeight: 1.2,
+    weight: 600,
+    letterSpacing: '0.04em',
+  }),
+  Link: Object.freeze({
+    token: '--type-link',
+    size: '0.9375rem',
+    lineHeight: 1.4,
+    weight: 500,
+    letterSpacing: '0.01em',
+  }),
+} as const);
+
+export const COLOR_60_30_10_MODES = Object.freeze({
+  minimal: Object.freeze({
+    id: 'minimal' as ColorRatioModeId,
+    primaryBasePct: 60,
+    secondarySurfacePct: 30,
+    accentCtaPct: 10,
+    primaryCtaHighestContrast: true,
+    description: 'Calm monochrome canvas (60%) + architectural surface (30%) + single high-contrast Primary CTA accent (10%).',
+  }),
+  expressive: Object.freeze({
+    id: 'expressive' as ColorRatioModeId,
+    primaryBasePct: 60,
+    secondarySurfacePct: 30,
+    accentCtaPct: 10,
+    primaryCtaHighestContrast: true,
+    description: 'Editorial ground (60%) + rich tonal band/typography contrast (30%) + high-contrast signature Primary CTA (10%).',
+  }),
+  maximalist: Object.freeze({
+    id: 'maximalist' as ColorRatioModeId,
+    primaryBasePct: 60,
+    secondarySurfacePct: 30,
+    accentCtaPct: 10,
+    primaryCtaHighestContrast: true,
+    description: 'Deep brand canvas (60%) + layered craft textures/color-graded photography (30%) + unmistakable Primary CTA peak contrast (10%).',
+  }),
+});
+
+export const COMPONENT_CONSISTENCY_LIMITS = Object.freeze({
+  maxPrimaryButtonStyles: 1,
+  maxSecondaryButtonStyles: 1,
+  maxCardStyles: 2,
+});
+
+export const VISUAL_LANGUAGE_LOCK_TOKENS = Object.freeze({
+  cornerRadiusToken: '--craft-radius-lock',
+  shadowDepthToken: '--craft-shadow-lock',
+  spacingScaleToken: '--craft-space-1',
+  iconStrokeToken: '--craft-icon-stroke',
+  mobileNoHoverMediaQuery: '@media (hover: none), (pointer: coarse), (max-width: 768px)',
+});
+
+export const MOBILE_NO_HOVER_REVEAL_CSS = `
+    /* Guardrail 8: Mobile No-Hover Rule — desktop hover-revealed media must stay visible on touchscreens */
+    @media (hover: none), (pointer: coarse), (max-width: 768px) {
+      [data-hover-reveal],
+      .hover-reveal-media,
+      .card-hover-media,
+      .hover-media-overlay {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        max-height: none !important;
+      }
+    }
+`;
+
+export interface ProDesignGuardrailRule {
+  readonly number: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  readonly id:
+    | 'visual_hierarchy_over_fixed_patterns'
+    | 'strict_component_consistency'
+    | 'contrast_and_readability'
+    | 'color_ratio_60_30_10'
+    | 'locked_type_scale'
+    | 'scannable_copy_structure'
+    | 'unified_photo_color_grading'
+    | 'full_visual_language_and_mobile_no_hover';
+  readonly title: string;
+  readonly rule: string;
+  readonly tokens: Readonly<Record<string, unknown>>;
+}
+
+export const PRO_DESIGN_GUARDRAILS: readonly ProDesignGuardrailRule[] = Object.freeze([
+  Object.freeze({
+    number: 1,
+    id: 'visual_hierarchy_over_fixed_patterns',
+    title: 'Visual Hierarchy Over Fixed Patterns',
+    rule: 'Drive natural eye-flow through deliberate size, weight, spacing, and contrast hierarchy instead of rigid copy-paste F-pattern templates.',
+    tokens: Object.freeze({ prioritizeDeliberateContrastFlow: true, rejectRigidFPatternBoilerplate: true }),
+  }),
+  Object.freeze({
+    number: 2,
+    id: 'strict_component_consistency',
+    title: 'Strict Component Consistency',
+    rule: 'Cap every site to at most 1 Primary Button style, 1 Secondary Button style, and 1–2 Card styles.',
+    tokens: COMPONENT_CONSISTENCY_LIMITS,
+  }),
+  Object.freeze({
+    number: 3,
+    id: 'contrast_and_readability',
+    title: 'Contrast & Readability',
+    rule: 'Enforce accessible WCAG AA/AAA text-to-background contrast across both light and dark themes.',
+    tokens: Object.freeze({ minNormalTextContrast: 4.5, minLargeTextContrast: 3.0, themes: Object.freeze(['light', 'dark']) }),
+  }),
+  Object.freeze({
+    number: 4,
+    id: 'color_ratio_60_30_10',
+    title: '60-30-10 Color Application',
+    rule: 'Support Minimal, Expressive, and Maximalist 60-30-10 splits while guaranteeing the highest visual contrast on the Primary CTA.',
+    tokens: COLOR_60_30_10_MODES,
+  }),
+  Object.freeze({
+    number: 5,
+    id: 'locked_type_scale',
+    title: 'Locked Type Scale',
+    rule: 'Use fixed semantic type tokens (H1, H2, H3, H4, Body1, Body2, Button, Link) with zero arbitrary ad-hoc font sizes.',
+    tokens: LOCKED_TYPE_SCALE_TOKENS,
+  }),
+  Object.freeze({
+    number: 6,
+    id: 'scannable_copy_structure',
+    title: 'Scannable Copy Structure',
+    rule: 'Break long copy into concise scannable paragraphs (<= 62ch measure, <= 3 sentences) paired with clear subheadings.',
+    tokens: Object.freeze({ maxParagraphChars: 420, maxMeasureCh: 62, requireClearSubheadings: true }),
+  }),
+  Object.freeze({
+    number: 7,
+    id: 'unified_photo_color_grading',
+    title: 'Unified Photo Color-Grading Utility',
+    rule: 'Apply one cohesive CSS color-grade filter preset (warmth, contrast, saturation, subtle micro-grain) across all real client photos so phone shots read as a single studio shoot.',
+    tokens: UNIFIED_PHOTO_COLOR_GRADE_PRESETS,
+  }),
+  Object.freeze({
+    number: 8,
+    id: 'full_visual_language_and_mobile_no_hover',
+    title: 'Full Visual Language & Mobile No-Hover Rule',
+    rule: 'Lock corner radius, shadow depth, spacing scale, and icon stroke together across all sections, and ensure desktop hover-revealed media stays cleanly visible on mobile touchscreens.',
+    tokens: VISUAL_LANGUAGE_LOCK_TOKENS,
+  }),
+]);
+
 export const CRAFT_SKILLS_PACK = Object.freeze({
-  version: '32.0.0',
+  version: '34.0.0',
   packName: 'CorpOS Agency Craft Skills Pack',
   targetAgents: Object.freeze(['eng-frontend', 'qa-design-critic']),
   passingThresholds: Object.freeze({
@@ -222,6 +516,11 @@ export const CRAFT_SKILLS_PACK = Object.freeze({
     proVisualCraftScore: 95,
   }),
   mediaSlotPolicy: MEDIA_SLOT_POLICY,
+  proDesignGuardrails: PRO_DESIGN_GUARDRAILS,
+  lockedTypeScale: LOCKED_TYPE_SCALE_TOKENS,
+  color603010Modes: COLOR_60_30_10_MODES,
+  photoColorGradePresets: UNIFIED_PHOTO_COLOR_GRADE_PRESETS,
+  componentConsistencyLimits: COMPONENT_CONSISTENCY_LIMITS,
   skills: Object.freeze({
     emilMotion: EMIL_MOTION_SKILL,
     impeccablePolish: IMPECCABLE_POLISH_SKILL,
@@ -234,11 +533,12 @@ export const CRAFT_SKILLS_PACK = Object.freeze({
  * `buildCreativeDesignPrompt`, and `buildProCreativePrompt`.
  */
 export const CRAFT_SKILLS_DIRECTIVE = [
-  '=== CORPOS AGENCY CRAFT SKILLS PACK (EMIL MOTION + IMPECCABLE POLISH + TASTE ANTI-AI-SLOP + MEDIA GUARDRAIL) ===',
+  '=== CORPOS AGENCY CRAFT SKILLS PACK (EMIL MOTION + IMPECCABLE POLISH + TASTE ANTI-AI-SLOP + 8 PRO GUARDRAILS + MEDIA GUARDRAIL) ===',
   '1. EMIL MOTION ENGINEERING: Animate ONLY GPU-composited `transform` and `opacity` (NEVER animate `width`, `height`, `top`, `left`, or `margin`). Use strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` (`220ms–450ms` max for entrances/drawers, `150ms–200ms` for micro-interactions), tactile `:active { transform: scale(0.97); }` press feedback on every interactive button/stepper, ZERO bouncy keyframes, ZERO linear UI easing, and mandatory `@media (prefers-reduced-motion: reduce)`.',
-  '2. IMPECCABLE POLISH: Enforce strict 8px spatial rhythm (`8px, 16px, 24px, 32px, 48px, 72px, 104px`), 4-step `clamp()` editorial type scale (Display Hero `clamp(2.2rem, 5vw, 4.4rem)` with `-0.02em` optical tracking, Body `15px–16px` / `line-height: 1.6` / `max-width: 62ch`, Micro-label `11px` uppercase `letter-spacing: 0.16em`), `font-variant-numeric: tabular-nums` on every ₹ price & cart total, WCAG AA/AAA contrast, max 1 `1px solid` hairline divider, and ZERO nested box-inside-box borders.',
+  '2. IMPECCABLE POLISH: Enforce strict 8px spatial rhythm (`8px, 16px, 24px, 32px, 48px, 72px, 104px`), locked semantic type scale (`H1`, `H2`, `H3`, `H4`, `Body1`, `Body2`, `Button`, `Link`) with zero arbitrary ad-hoc font sizes, `font-variant-numeric: tabular-nums` on every ₹ price & cart total, WCAG AA/AAA contrast, max 1 `1px solid` hairline divider, and ZERO nested box-inside-box borders.',
   '3. TASTE ANTI-AI-SLOP: HARD BAN on purple/indigo-to-pink gradients, neon dark-mode SaaS glows, repetitive 3-column icon-in-a-circle feature cards, glassmorphism clutter over busy photos, and cheesy clichés ("Elevate your experience", "Unleash the power", "Crafted to perfection", "Dedicated Specialist Team"). Use asymmetric editorial layouts and grounded Indian SMB copy.',
   MEDIA_AUTHENTICITY_DIRECTIVE,
+  '5. 8 PRO STUDIO DESIGN GUARDRAILS: (1) Visual hierarchy via size/weight/contrast over rigid F-pattern templates; (2) Strict component consistency — max 1 Primary Button style, 1 Secondary Button style, and 1–2 Card styles; (3) WCAG AA/AAA contrast in light & dark themes; (4) 60-30-10 color split (Minimal/Expressive/Maximalist) with highest contrast reserved for Primary CTA; (5) Locked semantic type scale (H1–H4, Body1, Body2, Button, Link); (6) Scannable copy paragraphs with clear subheadings; (7) Unified photo color-grading CSS filter + micro-grain across all real client photos; (8) Locked corner radius/shadow/spacing/icon stroke + Mobile No-Hover Rule so desktop hover-revealed media stays visible on touchscreens.',
 ].join('\n');
 
 /**
@@ -258,6 +558,40 @@ export const CRAFT_SKILLS_SHARED_CSS = `
       --craft-space-6: 48px;
       --craft-space-9: 72px;
       --craft-space-13: 104px;
+      --craft-radius-lock: 2px;
+      --craft-shadow-lock: 0 12px 32px -18px rgba(0, 0, 0, 0.28);
+      --craft-icon-stroke: 1.5px;
+      --type-h1: clamp(2.2rem, 5vw, 4.4rem);
+      --type-h2: clamp(1.6rem, 3vw, 2.75rem);
+      --type-h3: clamp(1.25rem, 2vw, 1.65rem);
+      --type-h4: 1.0625rem;
+      --type-body1: 1rem;
+      --type-body2: 0.875rem;
+      --type-button: 0.875rem;
+      --type-link: 0.9375rem;
+      --craft-photo-filter: contrast(1.06) saturate(0.94) brightness(0.99) sepia(0.08) hue-rotate(-2deg);
+      --craft-photo-grain-opacity: 0.045;
+      --craft-photo-overlay-tint: rgba(212, 168, 83, 0.05);
+    }
+
+    .craft-graded-photo,
+    .craft-client-media img {
+      filter: var(--craft-photo-filter);
+    }
+
+    .craft-client-media {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .craft-client-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--craft-photo-overlay-tint);
+      opacity: calc(var(--craft-photo-grain-opacity) * 8);
+      mix-blend-mode: soft-light;
     }
 
     h1, .hero-title, .sig-display-serif {
@@ -305,6 +639,18 @@ export const CRAFT_SKILLS_SHARED_CSS = `
     .filter-pill:active,
     .faq-trigger:active {
       transform: scale(0.97);
+    }
+
+    @media (hover: none), (pointer: coarse), (max-width: 768px) {
+      [data-hover-reveal],
+      .hover-reveal-media,
+      .card-hover-media,
+      .hover-media-overlay {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        max-height: none !important;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
