@@ -25,7 +25,14 @@
   </script>
   <style>
     :root {
-      /* 2.5D HD-2D Hi-Bit Luxury Palette */
+      /* Cinematic 2.5D Architectural Digital Studio + Preserved HD-2D Luxury Tokens */
+      --cinema-midnight: #0B1020;
+      --cinema-navy: #111830;
+      --cinema-bronze: #967235;
+      --cinema-teal: #2FD4C0;
+      --cinema-glass: rgba(13, 18, 36, 0.80);
+      --cinema-glass-strong: rgba(16, 22, 42, 0.90);
+
       --hd-obsidian: #09090F;
       --hd-velvet: #131424;
       --hd-walnut: #4E3423;
@@ -38,10 +45,10 @@
       /* Preserved Core Studio Tokens for Backwards Contract Integrity */
       --bg: #09090F;
       --bg-legacy: #08080A;
-      --bg-elevated: #10111D;
-      --surface: rgba(15, 16, 28, 0.84);
-      --surface-solid: #111220;
-      --surface-hover: rgba(23, 24, 40, 0.92);
+      --bg-elevated: #0E1426;
+      --surface: rgba(13, 18, 36, 0.82);
+      --surface-solid: #10162B;
+      --surface-hover: rgba(20, 27, 50, 0.92);
       --brass: #E2B86B;
       --brass-legacy: #D4B47C;
       --brass-soft: rgba(226, 184, 107, 0.14);
@@ -67,19 +74,19 @@
       --radius: 2px;
       --radius-sharp: 0px;
 
-      /* 2.5D Extruded Tile Depth Shadows */
+      /* 2.5D Extruded Architectural Depth Shadows */
       --tile-shadow:
-        inset 0 1px 0 rgba(247, 243, 233, 0.14),
-        inset 0 -1px 0 rgba(78, 52, 35, 0.45),
-        0 5px 0 #131424,
+        inset 0 1px 0 rgba(247, 243, 233, 0.16),
+        inset 0 -1px 0 rgba(150, 114, 53, 0.36),
+        0 5px 0 #0D1224,
         0 6px 0 rgba(226, 184, 107, 0.24),
-        0 18px 36px rgba(4, 4, 10, 0.62);
+        0 20px 42px rgba(4, 6, 14, 0.68);
       --tile-shadow-hover:
-        inset 0 1px 0 rgba(247, 243, 233, 0.22),
-        inset 0 -1px 0 rgba(226, 184, 107, 0.35),
-        0 7px 0 #131424,
-        0 8px 0 rgba(226, 184, 107, 0.48),
-        0 24px 48px rgba(4, 4, 10, 0.72);
+        inset 0 1px 0 rgba(247, 243, 233, 0.24),
+        inset 0 -1px 0 rgba(47, 212, 192, 0.28),
+        0 7px 0 #0D1224,
+        0 8px 0 rgba(226, 184, 107, 0.50),
+        0 28px 56px rgba(4, 6, 14, 0.78);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -87,13 +94,13 @@
     html {
       scroll-behavior: smooth;
       overflow-x: clip;
-      background: var(--hd-obsidian);
+      background: var(--cinema-midnight);
       color: var(--ink);
     }
 
     body {
       font-family: var(--font-body);
-      background: var(--hd-obsidian);
+      background: linear-gradient(180deg, #09090F 0%, #0B1020 48%, #09090F 100%);
       color: var(--ink);
       font-size: 15.5px;
       line-height: 1.62;
@@ -115,7 +122,7 @@
     }
 
     /* =====================================================================
-       FIXED 2.5D ISOMETRIC WORLD STAGE + HD-2D VIGNETTE + SPARK ENGINE
+       FIXED CINEMATIC 2.5D ARCHITECTURAL WORLD + VOLUMETRIC ATMOSPHERE
        ===================================================================== */
     .hero-mesh-canvas {
       position: fixed;
@@ -124,9 +131,20 @@
       height: 100vh;
       z-index: 0;
       pointer-events: none;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      opacity: 0.94;
+      opacity: 0.96;
+    }
+
+    .cinema-atmo-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 56% 42% at 78% 16%, rgba(226, 184, 107, 0.12) 0%, rgba(226, 184, 107, 0.03) 44%, transparent 72%),
+        radial-gradient(ellipse 48% 38% at 16% 68%, rgba(47, 212, 192, 0.10) 0%, rgba(47, 212, 192, 0.02) 48%, transparent 74%),
+        linear-gradient(115deg, transparent 22%, rgba(226, 184, 107, 0.035) 48%, transparent 66%);
+      animation: cinemaAtmoDrift 18s ease-in-out infinite alternate;
+      will-change: opacity, transform;
     }
 
     .world-vignette {
@@ -135,8 +153,8 @@
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 88% 72% at 50% 18%, rgba(9, 9, 15, 0.24) 0%, rgba(9, 9, 15, 0.68) 70%, rgba(9, 9, 15, 0.88) 100%),
-        linear-gradient(180deg, rgba(9, 9, 15, 0.52) 0%, rgba(9, 9, 15, 0.34) 38%, rgba(9, 9, 15, 0.72) 100%);
+        radial-gradient(ellipse 90% 74% at 50% 18%, rgba(11, 16, 32, 0.16) 0%, rgba(9, 9, 15, 0.56) 68%, rgba(9, 9, 15, 0.86) 100%),
+        linear-gradient(180deg, rgba(9, 9, 15, 0.46) 0%, rgba(11, 16, 32, 0.24) 36%, rgba(9, 9, 15, 0.68) 100%);
     }
 
     .pixel-spark-canvas {
@@ -245,14 +263,104 @@
       transform: scaleX(0);
     }
 
-    /* Pixel Art Crispness Utility */
+    /* Pixel Art Crispness & Cinematic Cartoon Accent Utilities */
     .pixel-diorama-icon,
     .demo-diorama-canvas,
     .monolith-diorama-canvas,
-    .brand-crest-canvas {
+    .brand-crest-canvas,
+    .cartoon-accent-128 {
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       display: block;
+    }
+
+    @keyframes cinemaAtmoDrift {
+      0% { opacity: 0.76; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 1; transform: translate3d(-1.5%, 1%, 0) scale(1.03); }
+    }
+
+    @keyframes cinemaFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+
+    @keyframes cinemaStageGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+
+    .monolith-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 82% 84%, rgba(47, 212, 192, 0.18), transparent 46%),
+        radial-gradient(circle at 20% 18%, rgba(226, 184, 107, 0.14), transparent 50%);
+      animation: cinemaStageGlow 6.5s ease-in-out infinite;
+    }
+
+    .monolith-mascot-dock {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 4;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(226, 184, 107, 0.36);
+      background: radial-gradient(circle at 50% 60%, rgba(47, 212, 192, 0.22), rgba(11, 16, 32, 0.88) 76%);
+      box-shadow:
+        0 8px 20px rgba(4, 6, 14, 0.65),
+        inset 0 1px 0 rgba(247, 243, 233, 0.2);
+      pointer-events: none;
+      animation: cinemaFloat 4.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .monolith-mascot-dock img {
+      width: 50px;
+      height: 50px;
+      filter: drop-shadow(0 4px 8px rgba(4, 6, 14, 0.72));
+    }
+
+    .leader-head-row,
+    .inquiry-summary-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cartoon-emblem-frame {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(226, 184, 107, 0.34);
+      background:
+        radial-gradient(circle at 50% 55%, rgba(47, 212, 192, 0.16), rgba(11, 16, 32, 0.86) 76%);
+      box-shadow:
+        0 4px 0 #0D1224,
+        0 10px 22px rgba(4, 6, 14, 0.55),
+        inset 0 1px 0 rgba(247, 243, 233, 0.14);
+      transition: transform 260ms var(--craft-ease-out), border-color 260ms var(--craft-ease-out);
+    }
+
+    .cartoon-emblem-frame img {
+      width: 48px;
+      height: 48px;
+      filter: drop-shadow(0 3px 6px rgba(4, 6, 14, 0.6));
+    }
+
+    .leader-box:hover .cartoon-emblem-frame,
+    .inquiry-summary:hover .cartoon-emblem-frame {
+      transform: translate3d(0, -3px, 0);
+      border-color: rgba(47, 212, 192, 0.55);
     }
 
     /* =====================================================================
@@ -609,12 +717,271 @@
     }
 
     /* =====================================================================
-       HERO SECTION — 2.5D HD-2D STUDIO STAGE
+       HERO SECTION — AWARD-WORTHY CINEMATIC 2.5D DIGITAL STUDIO WORLD
+       3-Layer Depth Parallax + Task 02 128x128 RGBA Assets + Editorial Type
        ===================================================================== */
     .hero {
       position: relative;
-      padding: 64px 0 48px;
-      border-bottom: 1px solid rgba(226, 184, 107, 0.16);
+      padding: 72px 0 56px;
+      border-bottom: 1px solid rgba(226, 184, 107, 0.20);
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 74% 62% at 76% 24%, rgba(226, 184, 107, 0.11), transparent 64%),
+        radial-gradient(ellipse 62% 54% at 18% 78%, rgba(47, 212, 192, 0.09), transparent 66%),
+        linear-gradient(180deg, rgba(8, 11, 22, 0.62) 0%, rgba(11, 16, 32, 0.78) 54%, rgba(9, 9, 15, 0.88) 100%);
+    }
+
+    /* 3-Layer Cinematic 2.5D Miniature Architectural Backdrop */
+    .hero-cinema-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      --hero-px: 0px;
+      --hero-py: 0px;
+    }
+
+    .hero-depth-layer {
+      position: absolute;
+      inset: -24px;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .hero-layer--bg {
+      transform: translate3d(calc(var(--hero-px) * 0.26), calc(var(--hero-py) * 0.22), 0);
+      animation: heroCamDriftBg 24s ease-in-out infinite alternate;
+    }
+
+    .hero-layer--mid {
+      transform: translate3d(calc(var(--hero-px) * 0.62), calc(var(--hero-py) * 0.50), 0);
+      animation: heroCamDriftMid 19s ease-in-out infinite alternate;
+    }
+
+    .hero-layer--fg {
+      transform: translate3d(calc(var(--hero-px) * 1.05), calc(var(--hero-py) * 0.85), 0);
+      animation: heroCamDriftFg 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes heroCamDriftBg {
+      0% { translate: 0px 0px; }
+      100% { translate: -10px 5px; }
+    }
+
+    @keyframes heroCamDriftMid {
+      0% { translate: 0px 0px; }
+      100% { translate: 12px -6px; }
+    }
+
+    @keyframes heroCamDriftFg {
+      0% { translate: 0px 0px; }
+      100% { translate: -14px -8px; }
+    }
+
+    @keyframes heroFloatSlow {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, -7px, 0); }
+    }
+
+    @keyframes heroFloatAlt {
+      0%, 100% { transform: translate3d(0, 0px, 0); }
+      50% { transform: translate3d(0, 6px, 0); }
+    }
+
+    @keyframes heroWinPulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.92; }
+    }
+
+    @keyframes heroEntrance {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Background Layer: Volumetric Twilight Shafts + Distant City Skyline SVG */
+    .hero-atmo-beams {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(122deg, transparent 18%, rgba(226, 184, 107, 0.08) 44%, transparent 62%),
+        linear-gradient(62deg, transparent 34%, rgba(47, 212, 192, 0.065) 56%, transparent 74%),
+        radial-gradient(ellipse 46% 36% at 84% 22%, rgba(226, 184, 107, 0.16), transparent 70%),
+        radial-gradient(ellipse 40% 34% at 62% 74%, rgba(47, 212, 192, 0.12), transparent 72%);
+    }
+
+    .hero-skyline-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 58%;
+      opacity: 0.72;
+    }
+
+    .hero-skyline-win {
+      animation: heroWinPulse 5.2s ease-in-out infinite;
+    }
+
+    .hero-skyline-win--alt {
+      animation: heroWinPulse 6.8s ease-in-out infinite reverse;
+    }
+
+    /* Native 128x128 RGBA32 World Assets Composed in 2.5D Depth */
+    .hero-world-asset {
+      position: absolute;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hero-asset--stars-l {
+      top: 7%;
+      left: 3%;
+      width: 108px;
+      height: 108px;
+      opacity: 0.42;
+      animation: heroFloatSlow 11s ease-in-out infinite;
+    }
+
+    .hero-asset--stars-r {
+      top: 5%;
+      right: 5%;
+      width: 116px;
+      height: 116px;
+      opacity: 0.48;
+      animation: heroFloatAlt 13s ease-in-out infinite;
+    }
+
+    .hero-asset--glass-tower {
+      top: 6%;
+      right: 2%;
+      width: 132px;
+      height: 132px;
+      opacity: 0.62;
+      filter: drop-shadow(0 16px 26px rgba(4, 6, 14, 0.7)) drop-shadow(0 0 18px rgba(47, 212, 192, 0.18));
+      animation: heroFloatSlow 9.5s ease-in-out infinite;
+    }
+
+    .hero-asset--studio-bldg {
+      bottom: 18%;
+      right: 1.5%;
+      width: 136px;
+      height: 136px;
+      opacity: 0.70;
+      filter: drop-shadow(0 18px 28px rgba(4, 6, 14, 0.76)) drop-shadow(0 0 22px rgba(226, 184, 107, 0.22));
+      animation: heroFloatAlt 8.6s ease-in-out infinite;
+    }
+
+    .hero-asset--office-mini {
+      top: 10%;
+      left: 43%;
+      width: 104px;
+      height: 104px;
+      opacity: 0.42;
+      filter: drop-shadow(0 12px 22px rgba(4, 6, 14, 0.65));
+      animation: heroFloatSlow 10.4s ease-in-out infinite;
+    }
+
+    .hero-asset--city-cluster {
+      bottom: 14%;
+      left: 1%;
+      width: 128px;
+      height: 128px;
+      opacity: 0.42;
+      filter: drop-shadow(0 16px 24px rgba(4, 6, 14, 0.72));
+      animation: heroFloatAlt 11.2s ease-in-out infinite;
+    }
+
+    .hero-asset--platform-r {
+      bottom: 6%;
+      right: 11%;
+      width: 118px;
+      height: 118px;
+      opacity: 0.56;
+      filter: drop-shadow(0 14px 20px rgba(4, 6, 14, 0.7));
+      animation: heroFloatSlow 7.8s ease-in-out infinite;
+    }
+
+    .hero-asset--server {
+      bottom: 11%;
+      right: 19%;
+      width: 84px;
+      height: 84px;
+      opacity: 0.52;
+      filter: drop-shadow(0 10px 18px rgba(47, 212, 192, 0.22));
+      animation: heroFloatSlow 8.2s ease-in-out infinite;
+    }
+
+    .hero-asset--workstation {
+      bottom: 15%;
+      left: 44%;
+      width: 92px;
+      height: 92px;
+      opacity: 0.48;
+      filter: drop-shadow(0 12px 18px rgba(226, 184, 107, 0.18));
+      animation: heroFloatAlt 9.2s ease-in-out infinite;
+    }
+
+    /* Foreground Layer: Subtle Atmospheric Particles & Promenade Props */
+    .hero-asset--particles-gold {
+      top: 16%;
+      right: 30%;
+      width: 112px;
+      height: 112px;
+      opacity: 0.54;
+      animation: heroFloatSlow 7.4s ease-in-out infinite;
+    }
+
+    .hero-asset--particles-teal {
+      bottom: 24%;
+      left: 38%;
+      width: 104px;
+      height: 104px;
+      opacity: 0.46;
+      animation: heroFloatAlt 8.1s ease-in-out infinite;
+    }
+
+    .hero-asset--light-pillar {
+      bottom: 4%;
+      left: 2.5%;
+      width: 72px;
+      height: 72px;
+      opacity: 0.52;
+      filter: drop-shadow(0 0 18px rgba(226, 184, 107, 0.3));
+    }
+
+    .hero-asset--node-r {
+      top: 38%;
+      right: 1%;
+      width: 74px;
+      height: 74px;
+      opacity: 0.56;
+      filter: drop-shadow(0 0 16px rgba(47, 212, 192, 0.3));
+      animation: heroFloatSlow 6.8s ease-in-out infinite;
+    }
+
+    .hero-asset--planter-fg {
+      bottom: 3%;
+      right: 2.5%;
+      width: 68px;
+      height: 68px;
+      opacity: 0.62;
+      filter: drop-shadow(0 10px 16px rgba(4, 6, 14, 0.7));
+    }
+
+    /* Readability Contrast Scrim Over Hero 2.5D Environment */
+    .hero-readability-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(96deg, rgba(9, 12, 24, 0.90) 0%, rgba(11, 16, 32, 0.74) 44%, rgba(11, 16, 32, 0.24) 76%, rgba(9, 12, 24, 0.46) 100%),
+        linear-gradient(180deg, rgba(9, 9, 15, 0.22) 0%, transparent 26%, transparent 78%, rgba(9, 9, 15, 0.72) 100%);
     }
 
     .hero-inner {
@@ -625,7 +992,7 @@
     .hero-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
-      gap: 36px;
+      gap: 40px;
       align-items: stretch;
     }
 
@@ -633,64 +1000,82 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 14px 0;
+      padding: 18px 0;
     }
 
     .hero-kicker-row {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      animation: heroEntrance 480ms var(--craft-ease-velvet) both;
     }
 
     .hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border: 1px solid rgba(226, 184, 107, 0.34);
-      background: rgba(19, 20, 36, 0.82);
-      box-shadow: 0 3px 0 #131424;
+      padding: 7px 14px;
+      border: 1px solid rgba(226, 184, 107, 0.38);
+      background: rgba(13, 18, 36, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow:
+        inset 0 1px 0 rgba(247, 243, 233, 0.14),
+        0 4px 0 #0D1224,
+        0 10px 24px rgba(4, 6, 14, 0.45);
     }
 
     .hero-copy-col h1 {
-      font-size: clamp(2.25rem, 4.4vw, 3.85rem);
-      line-height: 1.07;
-      margin-bottom: 18px;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+      font-size: clamp(2.35rem, 4.5vw, 4.05rem);
+      line-height: 1.05;
+      letter-spacing: -0.028em;
+      max-width: 15.5ch;
+      margin-bottom: 20px;
+      text-shadow: 0 6px 32px rgba(4, 6, 16, 0.82);
+      animation: heroEntrance 560ms 60ms var(--craft-ease-velvet) both;
     }
 
     .hero-copy-col h1 em {
       font-style: italic;
       color: var(--hd-gold);
+      text-shadow: 0 0 28px rgba(226, 184, 107, 0.28);
     }
 
     .hero-price-headline {
       font-family: var(--font-mono);
-      font-size: clamp(0.95rem, 1.5vw, 1.16rem);
+      font-size: clamp(0.96rem, 1.45vw, 1.16rem);
       font-weight: 600;
       color: var(--hd-gold);
-      letter-spacing: 0.04em;
-      margin-bottom: 14px;
+      letter-spacing: 0.045em;
+      margin-bottom: 16px;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(226, 184, 107, 0.22);
+      align-self: flex-start;
+      animation: heroEntrance 600ms 110ms var(--craft-ease-velvet) both;
     }
 
     .hero-price-headline::before {
       content: "";
       width: 8px;
       height: 8px;
-      background: var(--hd-jade);
-      box-shadow: 0 0 10px rgba(66, 201, 151, 0.85);
+      background: var(--cinema-teal);
+      box-shadow: 0 0 12px rgba(47, 212, 192, 0.85);
       flex-shrink: 0;
     }
 
     .hero-lead {
-      font-size: 15.8px;
+      font-size: 16px;
+      line-height: 1.66;
+      max-width: 54ch;
       color: var(--ink-secondary);
-      margin-bottom: 24px;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 14px rgba(4, 6, 14, 0.72);
+      animation: heroEntrance 620ms 150ms var(--craft-ease-velvet) both;
     }
 
     .hero-lead strong { color: var(--ink); font-weight: 600; }
@@ -699,7 +1084,41 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
+      animation: heroEntrance 640ms 190ms var(--craft-ease-velvet) both;
+    }
+
+    .hero-cta-row .btn-primary {
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 224, 0.65),
+        0 4px 0 #7C5C24,
+        0 14px 32px rgba(226, 184, 107, 0.28);
+    }
+
+    .hero-cta-row .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 250, 232, 0.36) 50%, transparent 80%);
+      transform: translate3d(-120%, 0, 0);
+      transition: transform 520ms var(--craft-ease-velvet);
+      pointer-events: none;
+    }
+
+    .hero-cta-row .btn-primary:hover::after {
+      transform: translate3d(120%, 0, 0);
+    }
+
+    .hero-cta-row .btn-outline {
+      background: rgba(13, 18, 36, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .hero-cta-row .btn-outline:hover {
+      border-color: rgba(226, 184, 107, 0.64);
+      background: rgba(20, 27, 50, 0.94);
     }
 
     .hero-meta-strip {
@@ -709,8 +1128,10 @@
       gap: 10px;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--ink-secondary);
+      opacity: 0.86;
       letter-spacing: 0.04em;
+      animation: heroEntrance 660ms 230ms var(--craft-ease-velvet) both;
     }
 
     /* Hero 2.5D Monolith Stage Card */
@@ -721,26 +1142,84 @@
       justify-content: space-between;
       gap: 20px;
       perspective: 1100px;
+      background: linear-gradient(180deg, rgba(15, 21, 42, 0.88) 0%, rgba(10, 14, 28, 0.92) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: heroEntrance 680ms 160ms var(--craft-ease-velvet) both;
     }
 
     .monolith-stage {
       position: relative;
-      min-height: 238px;
-      border: 1px solid rgba(226, 184, 107, 0.3);
+      min-height: 252px;
+      border: 1px solid rgba(226, 184, 107, 0.34);
       background:
-        radial-gradient(circle at 50% 34%, rgba(226, 184, 107, 0.16), transparent 62%),
-        linear-gradient(180deg, #131424 0%, #09090F 100%);
+        radial-gradient(ellipse 68% 50% at 50% 34%, rgba(226, 184, 107, 0.16), transparent 62%),
+        radial-gradient(ellipse 52% 46% at 84% 84%, rgba(47, 212, 192, 0.16), transparent 60%),
+        linear-gradient(180deg, #101730 0%, #090C18 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       perspective: 1000px;
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 0 42px rgba(3, 5, 12, 0.72);
+    }
+
+    .monolith-qr-prop {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 3;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.86;
+      pointer-events: none;
+      animation: heroFloatAlt 5.6s ease-in-out infinite;
+    }
+
+    .monolith-qr-prop img {
+      width: 44px;
+      height: 44px;
+      filter: drop-shadow(0 6px 10px rgba(4, 6, 14, 0.75));
+    }
+
+    .monolith-mascot-dock {
+      right: 10px;
+      bottom: 10px;
+      width: 68px;
+      height: 68px;
+      border-color: rgba(47, 212, 192, 0.42);
+      background:
+        radial-gradient(circle at 50% 66%, rgba(47, 212, 192, 0.26), rgba(11, 16, 32, 0.84) 74%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 220ms var(--craft-ease-out), border-color 220ms var(--craft-ease-out), box-shadow 220ms var(--craft-ease-out);
+    }
+
+    .monolith-mascot-dock img {
+      width: 60px;
+      height: 60px;
+      transition: transform 220ms var(--craft-ease-out);
+    }
+
+    .monolith-mascot-dock:hover,
+    .monolith-mascot-dock.is-reacting {
+      border-color: var(--hd-gold);
+      box-shadow:
+        0 10px 24px rgba(4, 6, 14, 0.75),
+        0 0 18px rgba(47, 212, 192, 0.28),
+        inset 0 1px 0 rgba(247, 243, 233, 0.26);
+    }
+
+    .monolith-mascot-dock.is-reacting img {
+      transform: translate3d(0, -3px, 0) scale(1.05);
     }
 
     .monolith-rig {
       width: 100%;
-      max-width: 310px;
+      max-width: 300px;
       padding: 16px;
       transform-style: preserve-3d;
       transform: rotateX(-8deg) rotateY(14deg);
@@ -992,6 +1471,391 @@
     .section {
       padding: 76px 0;
       border-bottom: 1px solid rgba(226, 184, 107, 0.12);
+    }
+
+    /* =====================================================================
+       CONTINUOUS 4-LAYER CINEMATIC 2.5D WORLD ENVIRONMENTS (SECTION ZONES)
+       Layer 1 (.env-l1): Distant lighting atmosphere, architectural grids & pathways
+       Layer 2 (.env-l2): Main miniature architectural structures & infrastructure
+       Layer 3 (.env-l3): Foreground decorative particles, pillars & nodes (pruned on mobile)
+       Layer 4 (.env-l4): Small pixel-art CorpOS mascot & contextual tech props
+       ===================================================================== */
+    .section-env {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      --env-p: 0px;
+      --env-top-blend: rgba(9, 12, 24, 0.62);
+      --env-bot-blend: rgba(9, 12, 24, 0.68);
+      --env-seam-glow: rgba(226, 184, 107, 0.34);
+    }
+
+    /* Smooth feathered architectural transition bridge between connected studio zones */
+    .section-env::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(47, 212, 192, 0.16) 18%,
+        var(--env-seam-glow) 50%,
+        rgba(47, 212, 192, 0.16) 82%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .section-env::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, var(--env-top-blend) 0%, transparent 14%, transparent 86%, var(--env-bot-blend) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .section-env > .container {
+      position: relative;
+      z-index: 2;
+    }
+
+    .env-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      contain: layout style paint;
+    }
+
+    /* Subtle central readability scrim so text & cards stay razor-sharp */
+    .env-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 72% at 50% 50%, rgba(9, 11, 22, 0.62) 0%, rgba(9, 11, 22, 0.28) 66%, rgba(7, 9, 18, 0.08) 100%);
+    }
+
+    .env-layer {
+      position: absolute;
+      inset: -32px 0;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .env-l1 {
+      z-index: 1;
+      transform: translate3d(0, calc(var(--env-p) * 0.16), 0);
+    }
+
+    .env-l2 {
+      z-index: 2;
+      transform: translate3d(0, calc(var(--env-p) * 0.36), 0);
+    }
+
+    .env-l3 {
+      z-index: 3;
+      transform: translate3d(0, calc(var(--env-p) * 0.58), 0);
+    }
+
+    .env-l4 {
+      z-index: 4;
+      transform: translate3d(0, calc(var(--env-p) * 0.46), 0);
+    }
+
+    /* Layer 1 architectural atmosphere & geometric motifs */
+    .env-atmo {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .env-motif {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    /* Pixel-art 128x128 environmental objects (strict nearest-neighbor rendering) */
+    .env-prop {
+      position: absolute;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 14px 22px rgba(3, 5, 14, 0.68));
+      opacity: var(--prop-op, 0.46);
+    }
+
+    .env-prop--soft {
+      opacity: var(--prop-op, 0.34);
+      filter: drop-shadow(0 12px 18px rgba(3, 5, 14, 0.56));
+    }
+
+    .env-prop--glow-teal {
+      filter:
+        drop-shadow(0 0 18px rgba(47, 212, 192, 0.22))
+        drop-shadow(0 14px 22px rgba(3, 5, 14, 0.66));
+    }
+
+    .env-prop--glow-gold {
+      filter:
+        drop-shadow(0 0 18px rgba(226, 184, 107, 0.24))
+        drop-shadow(0 14px 22px rgba(3, 5, 14, 0.66));
+    }
+
+    .env-prop--float {
+      animation: envPropHover 7.4s ease-in-out infinite;
+    }
+
+    .env-prop--float-slow {
+      animation: envPropHover 10.6s ease-in-out infinite reverse;
+    }
+
+    .env-prop--mascot {
+      opacity: var(--prop-op, 0.62);
+      filter:
+        drop-shadow(0 0 14px rgba(226, 184, 107, 0.22))
+        drop-shadow(0 12px 18px rgba(3, 5, 14, 0.72));
+      animation: envMascotBob 5.8s ease-in-out infinite;
+    }
+
+    @keyframes envPropHover {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+
+    @keyframes envMascotBob {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+
+    /* Subtle architectural floor ledge under grounded buildings/mascots */
+    .env-ledge {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(226, 184, 107, 0.36), rgba(47, 212, 192, 0.28), transparent);
+      opacity: 0.52;
+    }
+
+    /* ---------------------------------------------------------------------
+       SECTION-BY-SECTION ATMOSPHERES (UNIFIED DIGITAL STUDIO WORLD)
+       --------------------------------------------------------------------- */
+
+    /* 2. QR MICRO-APPS (#demos) — Interactive Technology Pavilion */
+    .env--demos {
+      --env-seam-glow: rgba(47, 212, 192, 0.42);
+    }
+    .env--demos .env-atmo {
+      background:
+        radial-gradient(ellipse 46% 38% at 88% 18%, rgba(47, 212, 192, 0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 42% 36% at 10% 82%, rgba(226, 184, 107, 0.11) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(11, 18, 36, 0.34) 0%, rgba(9, 13, 28, 0.18) 100%);
+    }
+    .env--demos .env-motif {
+      background-image:
+        linear-gradient(rgba(47, 212, 192, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47, 212, 192, 0.055) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse 88% 72% at 84% 16%, #000 0%, transparent 66%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 72% at 84% 16%, #000 0%, transparent 66%);
+    }
+
+    /* 3. SERVICES / RATE CARD (#rate-card) — Architectural Showcase Platforms */
+    .env--services {
+      --env-seam-glow: rgba(226, 184, 107, 0.40);
+    }
+    .env--services .env-atmo {
+      background:
+        radial-gradient(ellipse 44% 32% at 12% 24%, rgba(226, 184, 107, 0.12) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 34% at 90% 76%, rgba(47, 212, 192, 0.10) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(13, 17, 34, 0.28) 0%, rgba(9, 11, 22, 0.34) 100%);
+    }
+    .env--services .env-motif {
+      background:
+        repeating-linear-gradient(
+          -18deg,
+          rgba(226, 184, 107, 0.032) 0px,
+          rgba(226, 184, 107, 0.032) 1px,
+          transparent 1px,
+          transparent 64px
+        );
+    }
+
+    /* 4. PRICING (#plans) — Champagne Gold Architectural Presentation */
+    .env--plans {
+      --env-seam-glow: rgba(226, 184, 107, 0.48);
+    }
+    .env--plans .env-atmo {
+      background:
+        radial-gradient(ellipse 52% 48% at 50% 12%, rgba(226, 184, 107, 0.13) 0%, transparent 68%),
+        radial-gradient(ellipse 36% 42% at 8% 78%, rgba(226, 184, 107, 0.09) 0%, transparent 66%),
+        radial-gradient(ellipse 36% 42% at 92% 78%, rgba(47, 212, 192, 0.08) 0%, transparent 66%);
+    }
+    .env--plans .env-motif {
+      background:
+        linear-gradient(90deg, transparent 8%, rgba(226, 184, 107, 0.09) 8.15%, transparent 8.3%, transparent 91.7%, rgba(226, 184, 107, 0.09) 91.85%, transparent 92%);
+    }
+
+    /* 5. 41-AGENT STUDIO (#leader) — Miniature Digital Production Floor */
+    .env--studio {
+      --env-seam-glow: rgba(47, 212, 192, 0.38);
+    }
+    .env--studio .env-atmo {
+      background:
+        radial-gradient(ellipse 46% 52% at 14% 52%, rgba(47, 212, 192, 0.13) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 52% at 86% 48%, rgba(226, 184, 107, 0.12) 0%, transparent 68%),
+        linear-gradient(180deg, rgba(11, 16, 33, 0.42) 0%, rgba(9, 12, 24, 0.24) 100%);
+    }
+    .env--studio .env-motif {
+      background:
+        linear-gradient(180deg, transparent 28%, rgba(47, 212, 192, 0.07) 28.4%, transparent 29%, transparent 72%, rgba(226, 184, 107, 0.07) 72.4%, transparent 73%);
+    }
+
+    /* 6. WORKFLOW (#journey) — Connected Futuristic Skybridge Pathway */
+    .env--journey {
+      --env-seam-glow: rgba(226, 184, 107, 0.38);
+    }
+    .env--journey .env-atmo {
+      background:
+        radial-gradient(ellipse 38% 48% at 15% 58%, rgba(226, 184, 107, 0.11) 0%, transparent 66%),
+        radial-gradient(ellipse 42% 48% at 50% 58%, rgba(47, 212, 192, 0.08) 0%, transparent 68%),
+        radial-gradient(ellipse 38% 48% at 85% 58%, rgba(47, 212, 192, 0.13) 0%, transparent 66%);
+    }
+    .env--journey .env-motif::before {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 58%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(226, 184, 107, 0.34) 18%, rgba(47, 212, 192, 0.42) 52%, rgba(226, 184, 107, 0.34) 84%, transparent 100%);
+      box-shadow: 0 0 18px rgba(47, 212, 192, 0.24);
+    }
+
+    /* 7. LIVE WEBSITE BLUEPRINT (#blueprint-preview) — Architectural Drafting Studio */
+    .env--blueprint {
+      --env-seam-glow: rgba(47, 212, 192, 0.44);
+    }
+    .env--blueprint .env-atmo {
+      background:
+        radial-gradient(ellipse 46% 44% at 82% 24%, rgba(47, 212, 192, 0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 42% 44% at 16% 80%, rgba(226, 184, 107, 0.10) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(10, 17, 36, 0.40) 0%, rgba(9, 13, 27, 0.28) 100%);
+    }
+    .env--blueprint .env-motif {
+      background-image:
+        linear-gradient(rgba(47, 212, 192, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47, 212, 192, 0.065) 1px, transparent 1px),
+        linear-gradient(rgba(226, 184, 107, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 184, 107, 0.032) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 18%, rgba(0, 0, 0, 0.85) 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 18%, rgba(0, 0, 0, 0.85) 82%, transparent 100%);
+    }
+
+    /* 8. ROI CALCULATOR (#roi-calculator) — Digital Control-Room Atmosphere */
+    .env--roi {
+      --env-seam-glow: rgba(47, 212, 192, 0.36);
+    }
+    .env--roi .env-atmo {
+      background:
+        radial-gradient(ellipse 44% 44% at 12% 32%, rgba(47, 212, 192, 0.13) 0%, transparent 68%),
+        radial-gradient(ellipse 44% 44% at 88% 72%, rgba(226, 184, 107, 0.11) 0%, transparent 68%),
+        linear-gradient(180deg, rgba(10, 14, 29, 0.44) 0%, rgba(8, 11, 22, 0.30) 100%);
+    }
+    .env--roi .env-motif {
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(47, 212, 192, 0.04) 0px,
+          rgba(47, 212, 192, 0.04) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+      mask-image: radial-gradient(ellipse 92% 76% at 50% 50%, #000 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 92% 76% at 50% 50%, #000 0%, transparent 78%);
+    }
+
+    /* 9. 7-DAY LAUNCH MAP (#launch-map) — Miniature Architectural Journey */
+    .env--launch {
+      --env-seam-glow: rgba(226, 184, 107, 0.44);
+    }
+    .env--launch .env-atmo {
+      background:
+        radial-gradient(ellipse 44% 44% at 16% 72%, rgba(47, 212, 192, 0.10) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 46% at 86% 36%, rgba(226, 184, 107, 0.15) 0%, transparent 70%);
+    }
+    .env--launch .env-motif::before {
+      content: "";
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 24%;
+      height: 1px;
+      background: repeating-linear-gradient(90deg, rgba(226, 184, 107, 0.36) 0 10px, transparent 10px 20px);
+      opacity: 0.72;
+    }
+
+    /* 10. CONTACT (#inquiry) — Welcoming Futuristic Digital Reception */
+    .env--inquiry {
+      --env-seam-glow: rgba(226, 184, 107, 0.46);
+    }
+    .env--inquiry .env-atmo {
+      background:
+        radial-gradient(ellipse 52% 48% at 82% 28%, rgba(226, 184, 107, 0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 42% 46% at 14% 74%, rgba(47, 212, 192, 0.10) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(13, 17, 34, 0.34) 0%, rgba(10, 12, 24, 0.36) 100%);
+    }
+    .env--inquiry .env-motif {
+      background:
+        linear-gradient(125deg, transparent 18%, rgba(226, 184, 107, 0.045) 36%, transparent 52%);
+    }
+
+    /* 11. FAQ (#faq) — Quiet Architectural Continuation */
+    .env--faq {
+      --env-seam-glow: rgba(226, 184, 107, 0.24);
+    }
+    .env--faq .env-atmo {
+      background:
+        radial-gradient(ellipse 48% 46% at 84% 52%, rgba(226, 184, 107, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 44% 46% at 14% 48%, rgba(47, 212, 192, 0.07) 0%, transparent 70%);
+    }
+
+    /* 12. FOOTER (.footer-shell) — Quiet Horizon Continuation */
+    .env--footer {
+      --env-seam-glow: rgba(226, 184, 107, 0.30);
+      --env-top-blend: rgba(9, 11, 22, 0.56);
+      --env-bot-blend: rgba(6, 7, 13, 0.88);
+    }
+    .env--footer .env-atmo {
+      background:
+        radial-gradient(ellipse 58% 60% at 80% 72%, rgba(226, 184, 107, 0.09) 0%, transparent 70%),
+        radial-gradient(ellipse 48% 54% at 18% 42%, rgba(47, 212, 192, 0.07) 0%, transparent 68%),
+        linear-gradient(180deg, rgba(9, 11, 22, 0.40) 0%, rgba(6, 7, 14, 0.82) 100%);
+    }
+
+    /* Peripheral alcove sizing & responsive scaling for medium screens */
+    @media (max-width: 1260px) {
+      .env-prop {
+        opacity: calc(var(--prop-op, 0.44) * 0.68);
+        scale: 0.86;
+      }
+      .env-prop--mascot {
+        opacity: calc(var(--prop-op, 0.60) * 0.72);
+        scale: 0.88;
+      }
     }
 
     .section-head {
@@ -2409,11 +3273,94 @@
       .nav-links.is-open { display: flex; }
       .nav-links a { padding: 12px 4px; border-bottom: 1px solid var(--hairline); }
 
-      .hero { padding: 36px 0 34px; }
+      .hero { padding: 34px 0 36px; }
+      .hero-grid { gap: 24px; }
+      .hero-copy-col { padding: 4px 0; }
+      .hero-copy-col h1 {
+        font-size: clamp(2.05rem, 8.2vw, 2.65rem);
+        max-width: none;
+        margin-bottom: 14px;
+      }
+      .hero-lead {
+        font-size: 15px;
+        margin-bottom: 20px;
+      }
+      .hero-cta-row {
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .hero-cta-row .btn {
+        flex: 1 1 auto;
+      }
+
+      /* Mobile-First Recomposed 2.5D Hero Scene (Battery & Readability Optimized) */
+      .hero-layer--bg,
+      .hero-layer--mid {
+        animation: none;
+      }
+      .hero-layer--fg,
+      .hero-asset--office-mini,
+      .hero-asset--workstation,
+      .hero-asset--server,
+      .hero-asset--city-cluster {
+        display: none;
+      }
+      .hero-asset--glass-tower {
+        top: 12px;
+        right: -8px;
+        width: 92px;
+        height: 92px;
+        opacity: 0.42;
+      }
+      .hero-asset--studio-bldg {
+        bottom: 24%;
+        right: -12px;
+        width: 96px;
+        height: 96px;
+        opacity: 0.44;
+      }
+      .hero-asset--platform-r {
+        bottom: 8%;
+        right: 4%;
+        width: 84px;
+        height: 84px;
+        opacity: 0.34;
+      }
+      .hero-readability-scrim {
+        background:
+          linear-gradient(180deg, rgba(9, 12, 24, 0.82) 0%, rgba(11, 16, 32, 0.68) 54%, rgba(9, 9, 15, 0.86) 100%);
+      }
+      .monolith-stage { min-height: 224px; }
+      .monolith-mascot-dock { width: 58px; height: 58px; right: 8px; bottom: 8px; }
+      .monolith-mascot-dock img { width: 50px; height: 50px; }
+      .monolith-qr-prop { width: 38px; height: 38px; left: 8px; bottom: 8px; }
+      .monolith-qr-prop img { width: 36px; height: 36px; }
+
       .section { padding: 54px 0; }
       .section-head { gap: 14px; }
       .diorama-badge { width: 54px; height: 54px; }
       .pixel-diorama-icon { width: 50px; height: 50px; }
+
+      /* Mobile Android-First Environment Optimization: prune Layer 3 & heavy flanks, keep readability pristine */
+      .env-l3,
+      .env-prop--desktop-only,
+      .env-ledge {
+        display: none !important;
+      }
+      .env-prop {
+        opacity: calc(var(--prop-op, 0.44) * 0.42);
+        scale: 0.68;
+        animation: none !important;
+      }
+      .env-prop--mascot {
+        opacity: 0.42;
+        scale: 0.72;
+        animation: none !important;
+      }
+      .env-scrim {
+        background:
+          linear-gradient(180deg, rgba(9, 11, 22, 0.72) 0%, rgba(9, 11, 22, 0.56) 50%, rgba(9, 11, 22, 0.74) 100%);
+      }
 
       .rate-grid,
       .form-grid,
@@ -2446,7 +3393,28 @@
     /* Auto-Lite & Prefers-Reduced-Motion Compliance */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .brand-status-dot { animation: none; }
+      .section-env { --env-p: 0px !important; }
+      .env-layer { transform: none !important; will-change: auto; }
+      .env-prop,
+      .env-prop--float,
+      .env-prop--float-slow,
+      .env-prop--mascot,
+      .brand-status-dot,
+      .cinema-atmo-layer,
+      .monolith-mascot-dock,
+      .monolith-qr-prop,
+      .monolith-stage::after,
+      .hero-depth-layer,
+      .hero-world-asset,
+      .hero-skyline-win,
+      .hero-skyline-win--alt,
+      .hero-kicker-row,
+      .hero-copy-col h1,
+      .hero-price-headline,
+      .hero-lead,
+      .hero-cta-row,
+      .hero-meta-strip,
+      .hero-stage-card { animation: none !important; }
       .reveal-ready [data-reveal] {
         opacity: 1;
         transform: none;
@@ -2469,6 +3437,7 @@
     <div id="pixel-scroll-progress" class="pixel-scroll-progress"></div>
   </div>
   <canvas id="hero-mesh-canvas" class="hero-mesh-canvas" aria-hidden="true"></canvas>
+  <div class="cinema-atmo-layer" aria-hidden="true"></div>
   <div class="world-vignette" aria-hidden="true"></div>
   <canvas id="pixel-spark-canvas" class="pixel-spark-canvas" aria-hidden="true"></canvas>
 
@@ -2506,7 +3475,78 @@
   </header>
 
   <main id="top">
-    <section class="hero">
+    <section class="hero" id="hero-cinema-section">
+      <!-- 3-Layer Cinematic 2.5D Miniature Architectural Digital Studio Backdrop -->
+      <div class="hero-cinema-backdrop" id="hero-cinema-backdrop" aria-hidden="true">
+        <!-- DEPTH LAYER 1: BACKGROUND (Distant Futuristic City + Volumetric Lighting + Stars) -->
+        <div class="hero-depth-layer hero-layer--bg">
+          <div class="hero-atmo-beams"></div>
+          <svg class="hero-skyline-svg" viewBox="0 0 1440 360" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="heroSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#131B36" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#090C18" stop-opacity="0.96" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#heroSkyGrad)" stroke="rgba(226,184,107,0.12)" stroke-width="1">
+              <rect x="24" y="190" width="74" height="170" />
+              <rect x="116" y="138" width="66" height="222" />
+              <rect x="206" y="172" width="84" height="188" />
+              <rect x="330" y="150" width="58" height="210" />
+              <rect x="520" y="180" width="76" height="180" />
+              <rect x="640" y="128" width="68" height="232" />
+              <rect x="860" y="144" width="82" height="216" />
+              <rect x="974" y="96" width="74" height="264" />
+              <rect x="1084" y="120" width="90" height="240" />
+              <rect x="1212" y="84" width="80" height="276" />
+              <rect x="1322" y="136" width="94" height="224" />
+            </g>
+            <!-- Subtle Animated Architectural Window Bands -->
+            <g class="hero-skyline-win" fill="#E2B86B">
+              <rect x="128" y="160" width="42" height="2" />
+              <rect x="128" y="184" width="32" height="2" />
+              <rect x="652" y="154" width="44" height="2" />
+              <rect x="988" y="122" width="46" height="2.5" />
+              <rect x="988" y="150" width="34" height="2.5" />
+              <rect x="1226" y="110" width="52" height="2.5" />
+              <rect x="1226" y="144" width="44" height="2.5" />
+            </g>
+            <g class="hero-skyline-win--alt" fill="#2FD4C0">
+              <rect x="220" y="196" width="52" height="2" />
+              <rect x="874" y="170" width="48" height="2" />
+              <rect x="1098" y="148" width="58" height="2.5" />
+              <rect x="1098" y="178" width="42" height="2.5" />
+              <rect x="1338" y="164" width="56" height="2" />
+            </g>
+          </svg>
+          <img class="hero-world-asset hero-asset--stars-l" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--stars-r" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+        </div>
+
+        <!-- DEPTH LAYER 2: MIDDLE GROUND (Futuristic Studio Architecture, Platforms, Servers & Workstations) -->
+        <div class="hero-depth-layer hero-layer--mid">
+          <img class="hero-world-asset hero-asset--glass-tower" src="./assets/agency/architecture/glass-architectural-tower.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--studio-bldg" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--office-mini" src="./assets/agency/architecture/office-building-mini.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--city-cluster" src="./assets/agency/architecture/miniature-city-cluster.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--platform-r" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--server" src="./assets/agency/technology/server-rack-tower.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--workstation" src="./assets/agency/technology/computer-workstation-iso.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+        </div>
+
+        <!-- DEPTH LAYER 3: FOREGROUND (Atmospheric Particles & Decorative Studio Props — Desktop Enhanced) -->
+        <div class="hero-depth-layer hero-layer--fg">
+          <img class="hero-world-asset hero-asset--particles-gold" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--particles-teal" src="./assets/agency/particles/teal-light-particles.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--light-pillar" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--node-r" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+          <img class="hero-world-asset hero-asset--planter-fg" src="./assets/agency/environment/studio-plant-planter.png" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" />
+        </div>
+      </div>
+
+      <!-- Contrast Protection Scrim for Effortless Typography Readability -->
+      <div class="hero-readability-scrim" aria-hidden="true"></div>
+
       <div class="container hero-inner">
         <div class="hero-grid">
           <div class="hero-copy-col">
@@ -2520,9 +3560,9 @@
               Inspect your custom live preview on your phone first &mdash; confirm only if you love it.
             </p>
             <div class="hero-cta-row">
-              <a class="btn btn-primary" href="#inquiry" data-i18n="hero_cta_primary">Book Free Demo</a>
-              <button type="button" class="btn btn-outline" data-open-fit-test>60-Second Fit Test</button>
-              <a class="btn btn-outline" href="#demos" data-i18n="hero_cta_secondary">Explore 01&ndash;06 Demos</a>
+              <a class="btn btn-primary" href="#inquiry" data-i18n="hero_cta_primary" data-hero-mascot-cue="welcoming">Book Free Demo</a>
+              <button type="button" class="btn btn-outline" data-open-fit-test data-hero-mascot-cue="thinking">60-Second Fit Test</button>
+              <a class="btn btn-outline" href="#demos" data-i18n="hero_cta_secondary" data-hero-mascot-cue="working">Explore 01&ndash;06 Demos</a>
             </div>
             <div class="hero-meta-strip">
               <span>All 13 local services</span>
@@ -2535,6 +3575,9 @@
 
           <aside class="hero-stage-card pixel-brackets" id="hero-3d-stage" data-tilt aria-label="Why So Affordable">
             <div class="monolith-stage">
+              <div class="monolith-qr-prop" aria-hidden="true">
+                <img class="cartoon-accent-128" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/technology/qr-technology-stand.png" />
+              </div>
               <div class="monolith-rig" id="hero-3d-viewport" aria-hidden="true">
                 <div class="monolith-orbit">
                   <div class="monolith-wire-ring"></div>
@@ -2559,6 +3602,9 @@
                     </div>
                   </div>
                 </div>
+              </div>
+              <div class="monolith-mascot-dock" id="hero-mascot-dock" aria-hidden="true">
+                <img id="hero-mascot-img" class="cartoon-accent-128" width="128" height="128" alt="" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/mascot/corpos-mascot-welcoming.png" />
               </div>
             </div>
 
@@ -2605,7 +3651,27 @@
       </div>
     </section>
 
-    <section class="section" id="demos">
+    <section class="section section-env env--demos" id="demos" data-env-zone="demos">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-teal" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:118px;height:118px;top:46px;right:max(10px, calc(50% - 708px));--prop-op:0.50;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/tech-building-small.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:128px;height:128px;bottom:48px;left:max(8px, calc(50% - 720px));--prop-op:0.40;" />
+          <div class="env-ledge" style="width:180px;top:164px;right:max(0px, calc(50% - 734px));"></div>
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/teal-light-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:96px;height:96px;top:76px;left:max(12px, calc(50% - 700px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--float" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;top:48%;right:max(12px, calc(50% - 716px));--prop-op:0.38;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-standing.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;top:102px;right:max(98px, calc(50% - 624px));--prop-op:0.58;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:54px;right:max(12px, calc(50% - 706px));--prop-op:0.38;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -2826,7 +3892,27 @@
       </div>
     </section>
 
-    <section class="section" id="rate-card">
+    <section class="section section-env env--services" id="rate-card" data-env-zone="services">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/architecture/office-building-mini.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:128px;height:128px;top:52px;right:max(8px, calc(50% - 720px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:122px;height:122px;top:148px;right:max(14px, calc(50% - 716px));--prop-op:0.34;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/glass-architectural-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:136px;height:136px;top:44%;left:max(4px, calc(50% - 734px));--prop-op:0.38;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:94px;height:94px;top:72px;left:max(14px, calc(50% - 702px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;bottom:112px;right:max(14px, calc(50% - 706px));--prop-op:0.42;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:84px;height:84px;bottom:76px;left:max(16px, calc(50% - 708px));--prop-op:0.40;" />
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-working.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;bottom:58px;right:max(22px, calc(50% - 696px));--prop-op:0.56;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3146,7 +4232,25 @@
       </div>
     </section>
 
-    <section class="section" id="plans">
+    <section class="section section-env env--plans" id="plans" data-env-zone="plans">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-gold env-prop--desktop-only" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:118px;height:118px;bottom:48px;left:max(10px, calc(50% - 716px));--prop-op:0.38;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/architecture/glass-architectural-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:128px;height:128px;top:44px;right:max(8px, calc(50% - 718px));--prop-op:0.44;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:84px;height:84px;top:64px;left:max(16px, calc(50% - 704px));--prop-op:0.42;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:92px;height:92px;bottom:92px;right:max(18px, calc(50% - 702px));--prop-op:0.46;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--float env-prop--desktop-only" src="./assets/agency/environment/decorative-holo-totem.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;bottom:46px;right:max(16px, calc(50% - 704px));--prop-op:0.44;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3195,12 +4299,38 @@
       </div>
     </section>
 
-    <section class="section" id="leader">
+    <section class="section section-env env--studio" id="leader" data-env-zone="studio">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-teal env-prop--desktop-only" src="./assets/agency/technology/server-rack-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:118px;height:118px;top:48px;left:max(8px, calc(50% - 720px));--prop-op:0.46;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:128px;height:128px;bottom:34px;right:max(8px, calc(50% - 722px));--prop-op:0.48;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;top:42px;right:max(18px, calc(50% - 702px));--prop-op:0.40;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/teal-light-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:90px;height:90px;bottom:48px;left:max(20px, calc(50% - 698px));--prop-op:0.42;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/computer-workstation-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:32px;left:max(16px, calc(50% - 706px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-working.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;top:92px;right:max(24px, calc(50% - 696px));--prop-op:0.56;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="leader-box pixel-brackets" data-tilt data-reveal>
           <div>
-            <p class="micro-label">Our Digital Production Studio</p>
-            <h3>41 Coordinated AI Specialists Built for Local Indian Businesses</h3>
+            <div class="leader-head-row">
+              <div>
+                <p class="micro-label">Our Digital Production Studio</p>
+                <h3>41 Coordinated AI Specialists Built for Local Indian Businesses</h3>
+              </div>
+              <div class="cartoon-emblem-frame" aria-hidden="true">
+                <img class="cartoon-accent-128" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/architecture/digital-studio-building.png" />
+              </div>
+            </div>
             <p>
               Instead of paying for downtown office leases and traditional agency markups, our automated UX, architectural layout, copywriting, security, and quality-review specialists deliver bespoke previews fast&mdash;verified against strict mobile usability and security checks before you pay a rupee.
             </p>
@@ -3215,7 +4345,25 @@
       </div>
     </section>
 
-    <section class="section" id="journey">
+    <section class="section section-env env--journey" id="journey" data-env-zone="journey">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:112px;height:112px;bottom:34px;left:max(8px, calc(50% - 716px));--prop-op:0.38;" />
+          <img class="env-prop env-prop--glow-teal" src="./assets/agency/architecture/tech-building-small.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:118px;height:118px;top:38px;right:max(8px, calc(50% - 718px));--prop-op:0.44;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:76px;height:76px;top:46px;left:max(18px, calc(50% - 702px));--prop-op:0.38;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;bottom:48px;right:max(18px, calc(50% - 698px));--prop-op:0.42;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--mascot" src="./assets/agency/mascot/corpos-mascot-walking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:74px;height:74px;bottom:44px;left:max(22px, calc(50% - 692px));--prop-op:0.58;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3247,7 +4395,27 @@
       </div>
     </section>
 
-    <section class="section" id="blueprint-preview">
+    <section class="section section-env env--blueprint" id="blueprint-preview" data-env-zone="blueprint">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-teal" src="./assets/agency/architecture/miniature-city-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:136px;height:136px;top:40px;right:max(6px, calc(50% - 728px));--prop-op:0.48;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/office-building-mini.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:118px;height:118px;bottom:42px;left:max(8px, calc(50% - 718px));--prop-op:0.40;" />
+          <div class="env-ledge" style="width:190px;top:174px;right:max(0px, calc(50% - 736px));"></div>
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float" src="./assets/agency/environment/decorative-holo-totem.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;top:86px;left:max(14px, calc(50% - 708px));--prop-op:0.42;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:88px;height:88px;top:186px;right:max(18px, calc(50% - 706px));--prop-op:0.44;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/desktop-monitor-studio.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:92px;height:92px;bottom:52px;right:max(14px, calc(50% - 712px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-thinking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:72px;height:72px;bottom:56px;right:max(102px, calc(50% - 624px));--prop-op:0.56;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3295,7 +4463,25 @@
       </div>
     </section>
 
-    <section class="section" id="roi-calculator">
+    <section class="section section-env env--roi" id="roi-calculator" data-env-zone="roi">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--glow-teal env-prop--desktop-only" src="./assets/agency/technology/server-rack-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:120px;height:120px;top:52px;left:max(8px, calc(50% - 720px));--prop-op:0.46;" />
+          <img class="env-prop env-prop--glow-teal" src="./assets/agency/technology/cloud-infrastructure-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:116px;height:116px;top:46px;right:max(10px, calc(50% - 716px));--prop-op:0.46;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float" src="./assets/agency/environment/digital-connection-node.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:80px;height:80px;bottom:64px;left:max(16px, calc(50% - 704px));--prop-op:0.40;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/teal-light-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:92px;height:92px;bottom:84px;right:max(18px, calc(50% - 702px));--prop-op:0.42;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--glow-gold env-prop--desktop-only" src="./assets/agency/technology/digital-dashboard-terminal.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:94px;height:94px;bottom:42px;right:max(14px, calc(50% - 710px));--prop-op:0.46;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3349,7 +4535,26 @@
       </div>
     </section>
 
-    <section class="section" id="launch-map">
+    <section class="section section-env env--launch" id="launch-map" data-env-zone="launch">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/decorative-platform-iso.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:114px;height:114px;bottom:42px;left:max(8px, calc(50% - 718px));--prop-op:0.38;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/architecture/miniature-city-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:132px;height:132px;top:36px;right:max(6px, calc(50% - 726px));--prop-op:0.46;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:90px;height:90px;top:44px;left:max(16px, calc(50% - 704px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/environment/architectural-light-pillar.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;bottom:42px;right:max(16px, calc(50% - 706px));--prop-op:0.44;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/qr-technology-stand.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:76px;height:76px;bottom:44px;right:max(94px, calc(50% - 624px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-walking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:70px;height:70px;top:76px;left:max(20px, calc(50% - 696px));--prop-op:0.56;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3387,7 +4592,27 @@
       </div>
     </section>
 
-    <section class="section" id="inquiry">
+    <section class="section section-env env--inquiry" id="inquiry" data-env-zone="inquiry">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+          <div class="env-motif"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/architecture/digital-studio-building.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:126px;height:126px;top:52px;left:max(6px, calc(50% - 724px));--prop-op:0.42;" />
+          <img class="env-prop env-prop--glow-gold" src="./assets/agency/architecture/glass-architectural-tower.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:128px;height:128px;top:40px;right:max(8px, calc(50% - 720px));--prop-op:0.46;" />
+          <div class="env-ledge" style="width:170px;bottom:44px;right:max(0px, calc(50% - 730px));"></div>
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--soft" src="./assets/agency/environment/studio-plant-planter.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:82px;height:82px;bottom:48px;left:max(14px, calc(50% - 708px));--prop-op:0.44;" />
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/floating-gold-particles.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:94px;height:94px;top:172px;right:max(14px, calc(50% - 706px));--prop-op:0.46;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--mascot" src="./assets/agency/mascot/corpos-mascot-welcoming.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:78px;height:78px;bottom:46px;right:max(18px, calc(50% - 704px));--prop-op:0.62;" />
+          <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/technology/laptop-architect.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:80px;height:80px;bottom:52px;left:max(92px, calc(50% - 624px));--prop-op:0.40;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3463,8 +4688,15 @@
           </div>
 
           <aside class="inquiry-summary pixel-brackets" aria-label="Selected plan summary">
-            <p class="micro-label">Selected Quote Estimate</p>
-            <h3 id="summary-service-name">Boutique Single-Page Website + QR</h3>
+            <div class="inquiry-summary-head">
+              <div>
+                <p class="micro-label">Selected Quote Estimate</p>
+                <h3 id="summary-service-name">Boutique Single-Page Website + QR</h3>
+              </div>
+              <div class="cartoon-emblem-frame" aria-hidden="true">
+                <img class="cartoon-accent-128" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="./assets/agency/technology/qr-technology-stand.png" />
+              </div>
+            </div>
             <div class="summary-price" id="summary-price-line">&#8377;499 + &#8377;299/mo</div>
             <p class="summary-meta" id="summary-plan-desc">
               Managed Live Hosting on HTTPS + Universal Security Shield + Printable Counter QR Standee + quick updates.
@@ -3480,7 +4712,22 @@
       </div>
     </section>
 
-    <section class="section" id="faq">
+    <section class="section section-env env--faq" id="faq" data-env-zone="faq">
+      <div class="env-stage" aria-hidden="true">
+        <div class="env-layer env-l1">
+          <div class="env-atmo"></div>
+        </div>
+        <div class="env-layer env-l2">
+          <img class="env-prop env-prop--soft" src="./assets/agency/architecture/office-building-mini.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:112px;height:112px;bottom:34px;right:max(10px, calc(50% - 714px));--prop-op:0.32;" />
+        </div>
+        <div class="env-layer env-l3">
+          <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:86px;height:86px;top:38px;left:max(16px, calc(50% - 702px));--prop-op:0.36;" />
+        </div>
+        <div class="env-layer env-l4">
+          <img class="env-prop env-prop--mascot env-prop--desktop-only" src="./assets/agency/mascot/corpos-mascot-thinking.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:68px;height:68px;bottom:38px;left:max(20px, calc(50% - 696px));--prop-op:0.46;" />
+        </div>
+      </div>
+      <div class="env-scrim" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head" data-reveal>
           <div class="diorama-badge" aria-hidden="true">
@@ -3524,7 +4771,22 @@
     </section>
   </main>
 
-  <footer class="footer-shell">
+  <footer class="footer-shell section-env env--footer" data-env-zone="footer">
+    <div class="env-stage" aria-hidden="true">
+      <div class="env-layer env-l1">
+        <div class="env-atmo"></div>
+      </div>
+      <div class="env-layer env-l2">
+        <img class="env-prop env-prop--soft" src="./assets/agency/architecture/miniature-city-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:124px;height:124px;bottom:14px;right:max(10px, calc(50% - 720px));--prop-op:0.30;" />
+      </div>
+      <div class="env-layer env-l3">
+        <img class="env-prop env-prop--float-slow" src="./assets/agency/particles/tiny-stars-cluster.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:84px;height:84px;top:16px;left:max(16px, calc(50% - 702px));--prop-op:0.34;" />
+      </div>
+      <div class="env-layer env-l4">
+        <img class="env-prop env-prop--soft env-prop--desktop-only" src="./assets/agency/environment/studio-plant-planter.png" width="128" height="128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:70px;height:70px;bottom:16px;left:max(18px, calc(50% - 698px));--prop-op:0.34;" />
+      </div>
+    </div>
+    <div class="env-scrim" aria-hidden="true"></div>
     <div class="container">
       <div class="arch-footer pixel-brackets">
         <div class="arch-footer-top">
@@ -3822,225 +5084,312 @@
     }
 
     // =========================================================================
-    // 2. FULL-VIEWPORT 2.5D ISOMETRIC HI-BIT STUDIO WORLD (#hero-mesh-canvas)
+    // 2. FULL-VIEWPORT CINEMATIC 2.5D ARCHITECTURAL DIGITAL STUDIO WORLD
+    //    Layered Parallax: Distant Futuristic Skyline -> Isometric Studio
+    //    Campuses (Glass Towers, Workstations, Server Racks, Floating UI)
+    //    -> Foreground Atmospheric Bokeh Particles
     // =========================================================================
     var meshCanvas = document.getElementById('hero-mesh-canvas');
     var worldCtx = meshCanvas && meshCanvas.getContext ? meshCanvas.getContext('2d') : null;
     var vw = 0;
     var vh = 0;
-    var PIXEL_SCALE = 2;
+    var worldDpr = 1;
     var stars = [];
     var dustMotes = [];
-    var ISLANDS = [
-      { id: 'loft', xFrac: 0.78, yWorld: 0.14, rx: 86, ry: 44, depth: 22, theme: 'loft', workers: 2 },
-      { id: 'qr_lab', xFrac: 0.18, yWorld: 0.34, rx: 78, ry: 40, depth: 20, theme: 'lab', workers: 2 },
-      { id: 'vault', xFrac: 0.82, yWorld: 0.56, rx: 84, ry: 43, depth: 24, theme: 'vault', workers: 2 },
-      { id: 'atelier', xFrac: 0.20, yWorld: 0.76, rx: 80, ry: 41, depth: 20, theme: 'atelier', workers: 2 },
-      { id: 'rooftop', xFrac: 0.76, yWorld: 0.94, rx: 86, ry: 44, depth: 24, theme: 'rooftop', workers: 2 }
+    var skylineBack = [];
+    var skylineMid = [];
+    var CAMPUSES = [
+      { id: 'loft', xFrac: 0.80, yWorld: 0.13, rx: 148, ry: 74, depth: 34, theme: 'loft', stories: 4 },
+      { id: 'qr_lab', xFrac: 0.16, yWorld: 0.34, rx: 138, ry: 68, depth: 30, theme: 'lab', stories: 3 },
+      { id: 'vault', xFrac: 0.83, yWorld: 0.56, rx: 146, ry: 72, depth: 34, theme: 'vault', stories: 5 },
+      { id: 'atelier', xFrac: 0.18, yWorld: 0.77, rx: 140, ry: 70, depth: 30, theme: 'atelier', stories: 3 },
+      { id: 'rooftop', xFrac: 0.78, yWorld: 0.94, rx: 152, ry: 76, depth: 36, theme: 'rooftop', stories: 4 }
     ];
 
     function buildWorldParticles() {
       stars = [];
       dustMotes = [];
-      var starCount = vw < 400 ? 34 : 58;
+      skylineBack = [];
+      skylineMid = [];
+      var isCompact = vw < 640;
+      var starCount = isCompact ? 32 : 68;
       for (var i = 0; i < starCount; i += 1) {
         stars.push({
           x: ((i * 97 + 19) % 1000) / 1000,
-          y: ((i * 53 + 11) % 1000) / 1000,
+          y: ((i * 53 + 11) % 620) / 1000,
           phase: i * 0.73,
-          big: i % 5 === 0
+          r: i % 6 === 0 ? 1.6 : 0.9,
+          gold: i % 4 === 0
         });
       }
-      var moteCount = vw < 400 ? 18 : 32;
+      var moteCount = isCompact ? 20 : 40;
       for (var j = 0; j < moteCount; j += 1) {
         dustMotes.push({
           x: ((j * 71 + 7) % 1000) / 1000,
           y: ((j * 113 + 31) % 1000) / 1000,
-          speed: 0.00018 + (j % 5) * 0.00006,
-          drift: (j % 3 - 1) * 0.0001,
+          speed: 0.00014 + (j % 5) * 0.00005,
+          drift: ((j % 3) - 1) * 0.00008,
+          r: 1.2 + (j % 3) * 0.85,
+          depth: 0.75 + (j % 4) * 0.25,
           gold: j % 3 !== 0
+        });
+      }
+      var backCount = isCompact ? 11 : 18;
+      for (var b = 0; b < backCount; b += 1) {
+        skylineBack.push({
+          u: b / backCount,
+          wFrac: 1 / (backCount - 1.5),
+          h: 85 + ((b * 47 + 23) % 120),
+          spire: b % 3 === 0,
+          seed: b * 17
+        });
+      }
+      var midCount = isCompact ? 8 : 13;
+      for (var m = 0; m < midCount; m += 1) {
+        skylineMid.push({
+          u: (m + 0.2) / midCount,
+          wFrac: 1 / (midCount - 0.5),
+          h: 64 + ((m * 39 + 15) % 92),
+          tealAccent: m % 2 === 0,
+          seed: m * 31
         });
       }
     }
 
     function resizeWorldCanvas() {
       if (!meshCanvas || !worldCtx) return;
-      var w = window.innerWidth || 960;
-      var h = window.innerHeight || 640;
-      PIXEL_SCALE = w < 640 ? 2 : 3;
-      vw = Math.max(200, Math.floor(w / PIXEL_SCALE));
-      vh = Math.max(160, Math.floor(h / PIXEL_SCALE));
-      meshCanvas.width = vw;
-      meshCanvas.height = vh;
-      worldCtx.imageSmoothingEnabled = false;
+      vw = window.innerWidth || 960;
+      vh = window.innerHeight || 640;
+      var rawDpr = window.devicePixelRatio || 1;
+      worldDpr = vw < 640 ? Math.min(rawDpr, 1.35) : Math.min(rawDpr, 1.75);
+      meshCanvas.width = Math.round(vw * worldDpr);
+      meshCanvas.height = Math.round(vh * worldDpr);
+      worldCtx.setTransform(worldDpr, 0, 0, worldDpr, 0, 0);
+      worldCtx.imageSmoothingEnabled = true;
       buildWorldParticles();
     }
 
-    function drawIsoDiamond(c, cx, cy, rx, ry, fillTop, strokeRim) {
+    function drawIsoDiamond(c, cx, cy, rx, ry, fillTop, strokeRim, lineWidth) {
       c.beginPath();
-      c.moveTo(Math.round(cx), Math.round(cy - ry));
-      c.lineTo(Math.round(cx + rx), Math.round(cy));
-      c.lineTo(Math.round(cx), Math.round(cy + ry));
-      c.lineTo(Math.round(cx - rx), Math.round(cy));
+      c.moveTo(cx, cy - ry);
+      c.lineTo(cx + rx, cy);
+      c.lineTo(cx, cy + ry);
+      c.lineTo(cx - rx, cy);
       c.closePath();
-      c.fillStyle = fillTop;
-      c.fill();
+      if (fillTop) {
+        c.fillStyle = fillTop;
+        c.fill();
+      }
       if (strokeRim) {
         c.strokeStyle = strokeRim;
-        c.lineWidth = 1;
+        c.lineWidth = lineWidth || 1;
         c.stroke();
       }
     }
 
-    function drawPixelWorkstation(c, x, y, tick, accentColor) {
-      var px = Math.round(x);
-      var py = Math.round(y);
-      // Warm Walnut 2.5D Isometric Desk
-      c.fillStyle = '#2C1D13';
-      c.fillRect(px - 10, py + 2, 20, 6);
-      c.fillStyle = '#4E3423';
-      c.fillRect(px - 11, py - 2, 22, 5);
-      c.fillStyle = '#6B4830';
-      c.fillRect(px - 10, py - 2, 20, 1);
+    function drawIsoPrism(c, cx, cy, rx, ry, h, topFill, leftFill, rightFill, rimColor) {
+      // Left architectural facade
+      c.beginPath();
+      c.moveTo(cx - rx, cy - h);
+      c.lineTo(cx, cy + ry - h);
+      c.lineTo(cx, cy + ry);
+      c.lineTo(cx - rx, cy);
+      c.closePath();
+      c.fillStyle = leftFill;
+      c.fill();
 
-      // Glowing Monitor + Screen Flicker
-      c.fillStyle = '#131424';
-      c.fillRect(px - 6, py - 10, 11, 8);
-      c.fillStyle = accentColor;
-      c.fillRect(px - 5, py - 9, 9, 6);
+      // Right architectural facade
+      c.beginPath();
+      c.moveTo(cx + rx, cy - h);
+      c.lineTo(cx, cy + ry - h);
+      c.lineTo(cx, cy + ry);
+      c.lineTo(cx + rx, cy);
+      c.closePath();
+      c.fillStyle = rightFill;
+      c.fill();
+
+      // Roof deck
+      drawIsoDiamond(c, cx, cy - h, rx, ry, topFill, rimColor, 1);
+
+      // Vertical central architectural edge highlight
+      if (rimColor) {
+        c.beginPath();
+        c.moveTo(cx, cy + ry - h);
+        c.lineTo(cx, cy + ry);
+        c.strokeStyle = rimColor;
+        c.lineWidth = 0.85;
+        c.stroke();
+      }
+    }
+
+    function drawCinemaTower(c, cx, cy, scale, stories, timeSec, theme) {
+      var rx = 28 * scale;
+      var ry = 14 * scale;
+      var h = (26 + stories * 14) * scale;
+      var pulse = 0.65 + 0.35 * Math.sin(timeSec * 1.6 + stories);
+
+      // Architectural glass-and-midnight tower core
+      drawIsoPrism(c, cx, cy, rx, ry, h, '#222D4E', '#111830', '#182240', 'rgba(226, 184, 107, 0.42)');
+
+      // Cantilevered champagne-gold architectural overhang ring
+      var bandY = cy - h * 0.56;
+      drawIsoPrism(c, cx, bandY, rx * 1.12, ry * 1.12, 4 * scale, '#E2B86B', '#967235', '#6E5124', 'rgba(247, 243, 233, 0.32)');
+
+      // Illuminated multi-story studio windows (Left = warm champagne interior, Right = cool teal workstation glow)
+      for (var f = 0; f < stories; f += 1) {
+        var fy = cy - (12 + f * 13) * scale;
+        var shimmer = 0.55 + 0.45 * Math.sin(timeSec * 1.2 + f * 1.7 + stories);
+        // Left face floor ribbon
+        c.beginPath();
+        c.moveTo(cx - rx * 0.82, fy - ry * 0.14);
+        c.lineTo(cx - rx * 0.14, fy + ry * 0.54);
+        c.lineTo(cx - rx * 0.14, fy + ry * 0.54 + 5 * scale);
+        c.lineTo(cx - rx * 0.82, fy - ry * 0.14 + 5 * scale);
+        c.closePath();
+        c.fillStyle = (f % 2 === 0)
+          ? 'rgba(226, 184, 107, ' + (0.45 + shimmer * 0.32).toFixed(2) + ')'
+          : 'rgba(247, 243, 233, ' + (0.28 + shimmer * 0.25).toFixed(2) + ')';
+        c.fill();
+
+        // Right face floor ribbon
+        c.beginPath();
+        c.moveTo(cx + rx * 0.14, fy + ry * 0.54);
+        c.lineTo(cx + rx * 0.82, fy - ry * 0.14);
+        c.lineTo(cx + rx * 0.82, fy - ry * 0.14 + 5 * scale);
+        c.lineTo(cx + rx * 0.14, fy + ry * 0.54 + 5 * scale);
+        c.closePath();
+        c.fillStyle = (theme === 'lab' || f % 2 === 1)
+          ? 'rgba(47, 212, 192, ' + (0.42 + shimmer * 0.36).toFixed(2) + ')'
+          : 'rgba(226, 184, 107, ' + (0.34 + shimmer * 0.26).toFixed(2) + ')';
+        c.fill();
+      }
+
+      // Rooftop glass penthouse & signal spire
+      drawIsoPrism(c, cx, cy - h, rx * 0.54, ry * 0.54, 10 * scale, 'rgba(47, 212, 192, 0.35)', 'rgba(17, 24, 48, 0.92)', 'rgba(28, 39, 72, 0.92)', 'rgba(47, 212, 192, 0.55)');
+      c.beginPath();
+      c.moveTo(cx, cy - h - 10 * scale);
+      c.lineTo(cx, cy - h - 24 * scale);
+      c.strokeStyle = 'rgba(226, 184, 107, 0.78)';
+      c.lineWidth = 1.2;
+      c.stroke();
+
+      c.beginPath();
+      c.arc(cx, cy - h - 25 * scale, 2.2 * scale, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(47, 212, 192, ' + pulse.toFixed(2) + ')';
+      c.fill();
+    }
+
+    function drawCinemaWorkstation(c, x, y, scale, timeSec, accentHex) {
+      // Sleek architectural desk surface
+      drawIsoPrism(c, x, y, 16 * scale, 8 * scale, 5 * scale, '#5E3F2B', '#2C1D13', '#422C1D', 'rgba(226, 184, 107, 0.35)');
+      // Glowing dual-display workstation screen
+      var scan = (timeSec * 12) % 6;
+      c.fillStyle = '#0B1020';
+      c.fillRect(x - 10 * scale, y - 16 * scale, 18 * scale, 11 * scale);
+      c.fillStyle = accentHex;
+      c.globalAlpha = 0.85;
+      c.fillRect(x - 8.5 * scale, y - 14.5 * scale, 15 * scale, 8 * scale);
+      c.globalAlpha = 1;
+      // Subtle animated code/design interface bars
       c.fillStyle = '#F7F3E9';
-      c.fillRect(px - 4, py - 8 + (tick % 3), 5, 1);
-      c.fillRect(px - 4, py - 5, 3 + (tick % 4), 1);
-
-      // Brass Architect Desk Lamp
-      c.fillStyle = '#967235';
-      c.fillRect(px + 6, py - 7, 2, 6);
-      c.fillStyle = '#E2B86B';
-      c.fillRect(px + 4, py - 9, 5, 2);
+      c.fillRect(x - 7 * scale, y - 13 * scale + (scan * 0.45) * scale, 8 * scale, 1.4 * scale);
+      c.fillRect(x - 7 * scale, y - 9.5 * scale, 11 * scale, 1.2 * scale);
+      // Warm champagne studio lamp halo dot
+      c.beginPath();
+      c.arc(x + 11 * scale, y - 11 * scale, 2.2 * scale, 0, Math.PI * 2);
       c.fillStyle = '#FFF3CC';
-      c.fillRect(px + 5, py - 7, 3, 1);
-
-      // Animated Hi-Bit Craftsperson Typing
-      var bob = tick % 2 === 0 ? 0 : -1;
-      c.fillStyle = '#1A1C33';
-      c.fillRect(px - 4, py + 4 + bob, 8, 7);
-      c.fillStyle = '#E2B86B';
-      c.fillRect(px - 3, py + 5 + bob, 6, 1);
-      c.fillStyle = '#E8C5A0';
-      c.fillRect(px - 3, py - 1 + bob, 6, 5);
-      c.fillStyle = '#141320';
-      c.fillRect(px - 3, py - 2 + bob, 6, 2);
-      // Typing arms micro-motion
-      c.fillStyle = '#F7F3E9';
-      c.fillRect(px - 5, py + 4 + (tick % 2), 2, 2);
-      c.fillRect(px + 3, py + 4 + ((tick + 1) % 2), 2, 2);
+      c.fill();
     }
 
-    function drawPixelBonsai(c, x, y) {
-      var px = Math.round(x);
-      var py = Math.round(y);
-      c.fillStyle = '#4E3423';
-      c.fillRect(px - 4, py + 1, 8, 4);
-      c.fillStyle = '#E2B86B';
-      c.fillRect(px - 4, py + 1, 8, 1);
-      c.fillStyle = '#6A4429';
-      c.fillRect(px - 1, py - 4, 2, 5);
-      c.fillStyle = '#257C5D';
-      c.fillRect(px - 5, py - 8, 10, 5);
-      c.fillStyle = '#42C997';
-      c.fillRect(px - 4, py - 10, 7, 4);
-      c.fillStyle = '#8FF0C7';
-      c.fillRect(px - 2, py - 10, 3, 1);
+    function drawCinemaServerRack(c, x, y, scale, timeSec, seed) {
+      drawIsoPrism(c, x, y, 11 * scale, 5.5 * scale, 26 * scale, '#243054', '#0D1224', '#161F3B', 'rgba(226, 184, 107, 0.32)');
+      // Blinking vertical infrastructure LEDs
+      for (var row = 0; row < 5; row += 1) {
+        var blink = Math.sin(timeSec * 3.1 + row * 1.4 + seed) > -0.25;
+        c.fillStyle = blink ? (row % 2 === 0 ? '#2FD4C0' : '#E2B86B') : 'rgba(247, 243, 233, 0.14)';
+        c.fillRect(x + 2.5 * scale, y - (22 - row * 4.2) * scale, 5.5 * scale, 1.7 * scale);
+      }
     }
 
-    function drawFloatingIsland(c, isl, cx, cy, tick, timeSec) {
-      var hoverY = Math.round(cy + Math.sin(timeSec * 1.15 + isl.yWorld * 9) * 3.5);
-      var rx = isl.rx;
-      var ry = isl.ry;
-      var d = isl.depth;
+    function drawFloatingHoloUI(c, x, y, scale, timeSec, phase) {
+      var lift = Math.sin(timeSec * 1.7 + phase) * 4.5 * scale;
+      var hy = y + lift;
+      var w = 34 * scale;
+      var h = 21 * scale;
+      c.save();
+      c.fillStyle = 'rgba(13, 20, 40, 0.68)';
+      c.strokeStyle = 'rgba(47, 212, 192, 0.56)';
+      c.lineWidth = 1;
+      c.fillRect(x - w * 0.5, hy - h * 0.5, w, h);
+      c.strokeRect(x - w * 0.5, hy - h * 0.5, w, h);
 
-      // Cast Drop Shadow Below Floating Slab
-      c.fillStyle = 'rgba(4, 4, 10, 0.42)';
-      drawIsoDiamond(c, cx, hoverY + d + 10, rx * 0.84, ry * 0.78, 'rgba(4, 4, 10, 0.36)');
+      // Header gold accent bar
+      c.fillStyle = 'rgba(226, 184, 107, 0.85)';
+      c.fillRect(x - w * 0.42, hy - h * 0.34, w * 0.46, 2.2 * scale);
+      // Animated UI telemetry bars
+      var barA = 0.45 + 0.35 * Math.sin(timeSec * 2 + phase);
+      var barB = 0.55 + 0.30 * Math.cos(timeSec * 1.6 + phase);
+      c.fillStyle = 'rgba(47, 212, 192, 0.82)';
+      c.fillRect(x - w * 0.42, hy - h * 0.05, w * 0.74 * barA, 2.5 * scale);
+      c.fillStyle = 'rgba(247, 243, 233, 0.55)';
+      c.fillRect(x - w * 0.42, hy + h * 0.18, w * 0.74 * barB, 2.2 * scale);
+      c.restore();
+    }
 
-      // Left Extruded Velvet Indigo Cliff Face
+    function drawCinemaCampus(c, isl, cx, cy, scale, timeSec, idx) {
+      var hoverY = cy + Math.sin(timeSec * 0.95 + isl.yWorld * 8) * 5.5 * scale;
+      var rx = isl.rx * scale;
+      var ry = isl.ry * scale;
+      var d = isl.depth * scale;
+
+      // Soft atmospheric cast shadow below floating campus
+      drawIsoDiamond(c, cx, hoverY + d + 18 * scale, rx * 0.88, ry * 0.80, 'rgba(3, 5, 12, 0.46)');
+
+      // Extruded architectural foundation slab
+      drawIsoPrism(c, cx, hoverY + d, rx, ry, d, '#141B34', '#0C1122', '#171C30', 'rgba(226, 184, 107, 0.44)');
+
+      // Warm bronze architectural perimeter frieze
       c.beginPath();
-      c.moveTo(Math.round(cx - rx), Math.round(hoverY));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry + d));
-      c.lineTo(Math.round(cx - rx), Math.round(hoverY + d));
+      c.moveTo(cx - rx, hoverY);
+      c.lineTo(cx, hoverY + ry);
+      c.lineTo(cx + rx, hoverY);
+      c.lineTo(cx + rx, hoverY + 5 * scale);
+      c.lineTo(cx, hoverY + ry + 5 * scale);
+      c.lineTo(cx - rx, hoverY + 5 * scale);
       c.closePath();
-      c.fillStyle = '#131424';
+      c.fillStyle = '#6E4E28';
       c.fill();
 
-      // Right Extruded Deep Walnut-Obsidian Cliff Face
-      c.beginPath();
-      c.moveTo(Math.round(cx + rx), Math.round(hoverY));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry + d));
-      c.lineTo(Math.round(cx + rx), Math.round(hoverY + d));
-      c.closePath();
-      c.fillStyle = '#1E1826';
-      c.fill();
+      // Inner architectural plaza deck + illuminated floor lines
+      drawIsoDiamond(c, cx, hoverY, rx * 0.78, ry * 0.78, '#192240', 'rgba(47, 212, 192, 0.22)', 1);
+      drawIsoDiamond(c, cx, hoverY, rx * 0.48, ry * 0.48, 'rgba(226, 184, 107, 0.06)', 'rgba(226, 184, 107, 0.20)', 0.8);
 
-      // Warm Walnut Rim Band
-      c.beginPath();
-      c.moveTo(Math.round(cx - rx), Math.round(hoverY));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry));
-      c.lineTo(Math.round(cx + rx), Math.round(hoverY));
-      c.lineTo(Math.round(cx + rx), Math.round(hoverY + 4));
-      c.lineTo(Math.round(cx), Math.round(hoverY + ry + 4));
-      c.lineTo(Math.round(cx - rx), Math.round(hoverY + 4));
-      c.closePath();
-      c.fillStyle = '#4E3423';
-      c.fill();
+      // Architectural Elements: Main Glass Tower + Workstations + Server Rack + Floating Holographic UI
+      drawCinemaTower(c, cx - 12 * scale, hoverY - 6 * scale, scale, isl.stories, timeSec, isl.theme);
+      drawCinemaServerRack(c, cx + 44 * scale, hoverY + 2 * scale, scale, timeSec, idx * 3);
+      drawCinemaWorkstation(c, cx - 54 * scale, hoverY + 12 * scale, scale, timeSec, '#2FD4C0');
+      drawCinemaWorkstation(c, cx + 14 * scale, hoverY + 24 * scale, scale, timeSec + 1.2, '#E2B86B');
+      drawFloatingHoloUI(c, cx + 46 * scale, hoverY - 46 * scale, scale, timeSec, idx * 1.4);
 
-      // Top Architectural Obsidian Floor Deck + Gold Rim
-      drawIsoDiamond(c, cx, hoverY, rx, ry, '#141626', 'rgba(226, 184, 107, 0.45)');
-      drawIsoDiamond(c, cx, hoverY, rx * 0.72, ry * 0.72, '#1A1C30', 'rgba(226, 184, 107, 0.16)');
-
-      // Subtle Checkered Isometric Floor Accents
-      c.fillStyle = 'rgba(226, 184, 107, 0.08)';
-      c.fillRect(Math.round(cx - 18), Math.round(hoverY - 4), 10, 4);
-      c.fillRect(Math.round(cx + 8), Math.round(hoverY + 2), 10, 4);
-
-      // Studio Props: Desks, Craftspeople, Bonsai, and Theme Landmark
-      drawPixelWorkstation(c, cx - 22, hoverY - 4, tick, '#42C997');
-      drawPixelWorkstation(c, cx + 18, hoverY + 4, tick + 1, '#E2B86B');
-      drawPixelBonsai(c, cx - 44, hoverY + 4);
-
-      // Central Glowing Architectural Pedestal (QR Beacon / Gold Ledger / Envelope)
-      var beaconY = Math.round(hoverY - 14 + Math.sin(timeSec * 2.4 + isl.yWorld * 6) * 2);
-      c.fillStyle = '#4E3423';
-      c.fillRect(Math.round(cx - 5), Math.round(hoverY - 8), 10, 7);
-      c.fillStyle = '#E2B86B';
-      c.fillRect(Math.round(cx - 6), beaconY - 8, 12, 10);
-      c.fillStyle = '#09090F';
-      c.fillRect(Math.round(cx - 4), beaconY - 6, 8, 6);
-      c.fillStyle = isl.theme === 'lab' || isl.theme === 'atelier' ? '#42C997' : '#F7F3E9';
-      c.fillRect(Math.round(cx - 3), beaconY - 5, 2, 2);
-      c.fillRect(Math.round(cx + 1), beaconY - 5, 2, 2);
-      c.fillRect(Math.round(cx - 3), beaconY - 2, 2, 2);
-      c.fillRect(Math.round(cx), beaconY - 3, 3, 2);
-
-      // HD-2D Cinematic Radial Warm Lamp & Jade Monitor Light Pools
+      // HD-2D Cinematic Volumetric Radial Lighting Pools (Warm Champagne + Cool Neon Teal)
       c.save();
       c.globalCompositeOperation = 'lighter';
-      var warmGrad = c.createRadialGradient(cx, hoverY - 10, 3, cx, hoverY - 6, rx * 0.92);
-      warmGrad.addColorStop(0, 'rgba(226, 184, 107, 0.24)');
-      warmGrad.addColorStop(0.55, 'rgba(226, 184, 107, 0.08)');
+      var warmGrad = c.createRadialGradient(cx - 10 * scale, hoverY - 18 * scale, 4, cx - 10 * scale, hoverY - 10 * scale, rx * 1.02);
+      warmGrad.addColorStop(0, 'rgba(226, 184, 107, 0.20)');
+      warmGrad.addColorStop(0.55, 'rgba(226, 184, 107, 0.06)');
       warmGrad.addColorStop(1, 'rgba(226, 184, 107, 0)');
       c.fillStyle = warmGrad;
       c.beginPath();
-      c.arc(cx, hoverY - 6, rx * 0.92, 0, Math.PI * 2);
+      c.arc(cx - 10 * scale, hoverY - 10 * scale, rx * 1.02, 0, Math.PI * 2);
       c.fill();
 
-      var jadeGrad = c.createRadialGradient(cx - 22, hoverY - 10, 2, cx - 22, hoverY - 8, 34);
-      jadeGrad.addColorStop(0, 'rgba(66, 201, 151, 0.22)');
-      jadeGrad.addColorStop(1, 'rgba(66, 201, 151, 0)');
-      c.fillStyle = jadeGrad;
+      var tealGrad = c.createRadialGradient(cx + 38 * scale, hoverY - 22 * scale, 3, cx + 38 * scale, hoverY - 18 * scale, rx * 0.72);
+      tealGrad.addColorStop(0, 'rgba(47, 212, 192, 0.18)');
+      tealGrad.addColorStop(0.55, 'rgba(47, 212, 192, 0.05)');
+      tealGrad.addColorStop(1, 'rgba(47, 212, 192, 0)');
+      c.fillStyle = tealGrad;
       c.beginPath();
-      c.arc(cx - 22, hoverY - 8, 34, 0, Math.PI * 2);
+      c.arc(cx + 38 * scale, hoverY - 18 * scale, rx * 0.72, 0, Math.PI * 2);
       c.fill();
       c.restore();
     }
@@ -4048,102 +5397,176 @@
     function renderWorldFrame(nowMs) {
       if (!worldCtx || !vw || !vh) return;
       var timeSec = (nowMs || 0) * 0.001;
-      var tick = Math.floor(timeSec * 3.5);
-      // Exponential damping (lerp = 0.08) for scroll-scrubbed camera glide
+      var scale = vw < 640 ? 0.62 : (vw < 1024 ? 0.82 : 1.0);
+      // Exponential damping (lerp = 0.08) for smooth scroll-scrubbed architectural camera glide
       smoothScrollNorm += (targetScrollNorm - smoothScrollNorm) * 0.08;
-      var pShiftX = pointerNorm.active ? (pointerNorm.x - 0.5) * 14 : 0;
-      var pShiftY = pointerNorm.active ? (pointerNorm.y - 0.5) * 9 : 0;
+      var pShiftX = pointerNorm.active ? (pointerNorm.x - 0.5) * 34 : Math.sin(timeSec * 0.25) * 8;
+      var pShiftY = pointerNorm.active ? (pointerNorm.y - 0.5) * 20 : Math.cos(timeSec * 0.22) * 5;
 
-      worldCtx.imageSmoothingEnabled = false;
-
-      // Layer 0: Deep Warm Obsidian to Velvet Indigo Sky Gradient
+      // Layer 0: Deep Midnight Navy Architectural Twilight Sky
       var bgGrad = worldCtx.createLinearGradient(0, 0, 0, vh);
-      bgGrad.addColorStop(0, '#09090F');
-      bgGrad.addColorStop(0.58, '#101122');
-      bgGrad.addColorStop(1, '#131424');
+      bgGrad.addColorStop(0, '#070912');
+      bgGrad.addColorStop(0.45, '#0B1020');
+      bgGrad.addColorStop(0.82, '#111830');
+      bgGrad.addColorStop(1, '#151D38');
       worldCtx.fillStyle = bgGrad;
       worldCtx.fillRect(0, 0, vw, vh);
 
-      // Subtle Isometric Grid Lines (0.28x Parallax)
-      var gridOffsetY = -(smoothScrollNorm * vh * 0.28) % 24;
-      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.045)';
+      // Layer 0A: Subtle Volumetric Architectural Light Shafts (0.10x Parallax)
+      worldCtx.save();
+      worldCtx.globalCompositeOperation = 'lighter';
+      var shaftShift = Math.sin(timeSec * 0.35) * 26 - pShiftX * 0.18;
+      var beamGrad = worldCtx.createLinearGradient(vw * 0.72 + shaftShift, 0, vw * 0.32 + shaftShift, vh * 0.85);
+      beamGrad.addColorStop(0, 'rgba(226, 184, 107, 0.09)');
+      beamGrad.addColorStop(0.48, 'rgba(47, 212, 192, 0.04)');
+      beamGrad.addColorStop(1, 'rgba(11, 16, 32, 0)');
+      worldCtx.fillStyle = beamGrad;
+      worldCtx.beginPath();
+      worldCtx.moveTo(vw * 0.56 + shaftShift, 0);
+      worldCtx.lineTo(vw * 0.92 + shaftShift, 0);
+      worldCtx.lineTo(vw * 0.52 + shaftShift, vh);
+      worldCtx.lineTo(vw * 0.16 + shaftShift, vh);
+      worldCtx.closePath();
+      worldCtx.fill();
+      worldCtx.restore();
+
+      // Layer 0B: Fine Isometric Architectural Blueprint Grid (0.20x Parallax)
+      var gridSpacing = vw < 640 ? 64 : 84;
+      var gridOffsetY = -(smoothScrollNorm * vh * 0.24) % gridSpacing;
+      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.042)';
       worldCtx.lineWidth = 1;
-      for (var gx = -vh; gx < vw + vh; gx += 44) {
+      for (var gx = -vh; gx < vw + vh; gx += gridSpacing) {
         worldCtx.beginPath();
-        worldCtx.moveTo(Math.round(gx), 0);
-        worldCtx.lineTo(Math.round(gx + vh * 1.1), vh);
+        worldCtx.moveTo(gx - pShiftX * 0.14, 0);
+        worldCtx.lineTo(gx + vh * 1.15 - pShiftX * 0.14, vh);
         worldCtx.stroke();
       }
-      for (var gy = gridOffsetY; gy < vh; gy += 36) {
+      for (var gy = gridOffsetY; gy < vh; gy += gridSpacing * 0.72) {
         worldCtx.beginPath();
-        worldCtx.moveTo(0, Math.round(gy));
-        worldCtx.lineTo(vw, Math.round(gy));
+        worldCtx.moveTo(0, gy);
+        worldCtx.lineTo(vw, gy);
         worldCtx.stroke();
       }
 
-      // Layer 0B: Twinkling Skyline Stars (0.15x Parallax)
+      // Layer 0C: High-Altitude Starlight (0.12x Parallax)
       for (var s = 0; s < stars.length; s += 1) {
         var st = stars[s];
-        var sx = Math.round((st.x * vw - pShiftX * 0.2 + vw) % vw);
-        var sy = Math.round(((st.y * vh - smoothScrollNorm * vh * 0.15) % vh + vh) % vh);
-        var twinkle = 0.3 + 0.7 * Math.abs(Math.sin(timeSec * 1.4 + st.phase));
-        worldCtx.fillStyle = st.big ? 'rgba(226, 184, 107, ' + (twinkle * 0.75).toFixed(2) + ')' : 'rgba(247, 243, 233, ' + (twinkle * 0.45).toFixed(2) + ')';
-        worldCtx.fillRect(sx, sy, st.big ? 2 : 1, st.big ? 2 : 1);
+        var sx = ((st.x * vw - pShiftX * 0.18) % vw + vw) % vw;
+        var sy = ((st.y * vh - smoothScrollNorm * vh * 0.12) % vh + vh) % vh;
+        var twinkle = 0.28 + 0.72 * Math.abs(Math.sin(timeSec * 1.15 + st.phase));
+        worldCtx.fillStyle = st.gold
+          ? 'rgba(226, 184, 107, ' + (twinkle * 0.65).toFixed(2) + ')'
+          : 'rgba(247, 243, 233, ' + (twinkle * 0.42).toFixed(2) + ')';
+        worldCtx.beginPath();
+        worldCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        worldCtx.fill();
       }
 
-      // Distant Pune Architectural Skyline Silhouettes (0.22x Parallax)
-      var horizonY = Math.round(vh * 0.86 - smoothScrollNorm * 22);
-      worldCtx.fillStyle = '#0D0E1B';
-      for (var t = 0; t < 12; t += 1) {
-        var bx = Math.round((t / 12) * vw - pShiftX * 0.3);
-        var bw = Math.round(vw / 11);
-        var bh = 24 + ((t * 19) % 34);
-        worldCtx.fillRect(bx, horizonY - bh, bw - 3, bh + 40);
-        worldCtx.fillStyle = 'rgba(226, 184, 107, 0.22)';
-        worldCtx.fillRect(bx + 3, horizonY - bh + 5, 2, 2);
-        worldCtx.fillRect(bx + 8, horizonY - bh + 11, 2, 2);
-        worldCtx.fillStyle = '#0D0E1B';
+      // Layer 1A: Distant Futuristic Architectural Skyline (Back Plane, 0.18x Parallax)
+      var horizonBackY = vh * 0.90 - smoothScrollNorm * 34;
+      for (var sb = 0; sb < skylineBack.length; sb += 1) {
+        var bldg = skylineBack[sb];
+        var bx = bldg.u * vw - pShiftX * 0.22;
+        var bw = Math.max(28, bldg.wFrac * vw - 6);
+        var bh = bldg.h * (vw < 640 ? 0.68 : 1.0);
+        worldCtx.fillStyle = '#0D1326';
+        worldCtx.fillRect(bx, horizonBackY - bh, bw, bh + 90);
+        worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.10)';
+        worldCtx.lineWidth = 1;
+        worldCtx.strokeRect(bx + 0.5, horizonBackY - bh + 0.5, bw - 1, bh);
+        if (bldg.spire) {
+          worldCtx.beginPath();
+          worldCtx.moveTo(bx + bw * 0.5, horizonBackY - bh);
+          worldCtx.lineTo(bx + bw * 0.5, horizonBackY - bh - 18);
+          worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.28)';
+          worldCtx.stroke();
+        }
+        // Subtle warm architectural window strips
+        worldCtx.fillStyle = 'rgba(226, 184, 107, 0.16)';
+        for (var wy = 10; wy < bh - 14; wy += 14) {
+          if ((wy + bldg.seed) % 3 !== 0) {
+            worldCtx.fillRect(bx + 5, horizonBackY - bh + wy, bw - 10, 2);
+          }
+        }
       }
 
-      // Layer 2: Scroll-Scrubbed 2.5D Floating Studio Islands
-      var worldSpanH = vh * 3.1;
+      // Layer 1B: Mid-Horizon Glass Skyline Silhouettes (0.28x Parallax)
+      var horizonMidY = vh * 0.95 - smoothScrollNorm * 56;
+      for (var sm = 0; sm < skylineMid.length; sm += 1) {
+        var mb = skylineMid[sm];
+        var mx = mb.u * vw - pShiftX * 0.36;
+        var mw = Math.max(36, mb.wFrac * vw - 10);
+        var mh = mb.h * (vw < 640 ? 0.68 : 1.0);
+        worldCtx.fillStyle = 'rgba(16, 22, 42, 0.88)';
+        worldCtx.fillRect(mx, horizonMidY - mh, mw, mh + 80);
+        worldCtx.fillStyle = mb.tealAccent ? 'rgba(47, 212, 192, 0.24)' : 'rgba(226, 184, 107, 0.22)';
+        worldCtx.fillRect(mx, horizonMidY - mh, mw, 2);
+        for (var mwy = 12; mwy < mh - 10; mwy += 16) {
+          worldCtx.fillStyle = mb.tealAccent ? 'rgba(47, 212, 192, 0.16)' : 'rgba(226, 184, 107, 0.14)';
+          worldCtx.fillRect(mx + 6, horizonMidY - mh + mwy, mw * 0.36, 2.5);
+          worldCtx.fillRect(mx + mw * 0.54, horizonMidY - mh + mwy, mw * 0.34, 2.5);
+        }
+      }
+
+      // Layer 2: Scroll-Choreographed 2.5D Isometric Architectural Studio Campuses (0.55x-0.85x Parallax)
+      var worldSpanH = vh * 3.15;
       var camY = smoothScrollNorm * (worldSpanH - vh);
-      var visiblePositions = [];
+      var campusPositions = [];
 
-      for (var k = 0; k < ISLANDS.length; k += 1) {
-        var isl = ISLANDS[k];
-        var ix = Math.round(isl.xFrac * vw - pShiftX * 0.9);
-        var iy = Math.round(isl.yWorld * worldSpanH - camY - pShiftY * 0.6);
-        visiblePositions.push({ x: ix, y: iy });
+      for (var k = 0; k < CAMPUSES.length; k += 1) {
+        var camp = CAMPUSES[k];
+        var cx = camp.xFrac * vw - pShiftX * 0.88;
+        var cy = camp.yWorld * worldSpanH - camY - pShiftY * 0.55;
+        campusPositions.push({ x: cx, y: cy });
       }
 
-      // Layer 1B: Dotted Champagne-Gold Sky Bridges Between Studio Islands
-      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.16)';
-      worldCtx.setLineDash([3, 5]);
+      // Layer 2A: Illuminated Architectural Skybridge Conduits + Traveling Data Pulses
+      worldCtx.save();
+      worldCtx.strokeStyle = 'rgba(226, 184, 107, 0.18)';
+      worldCtx.lineWidth = 1.2;
+      worldCtx.setLineDash([6, 8]);
       worldCtx.beginPath();
-      for (var b = 0; b < visiblePositions.length - 1; b += 1) {
-        worldCtx.moveTo(visiblePositions[b].x, visiblePositions[b].y);
-        worldCtx.lineTo(visiblePositions[b + 1].x, visiblePositions[b + 1].y);
+      for (var br = 0; br < campusPositions.length - 1; br += 1) {
+        worldCtx.moveTo(campusPositions[br].x, campusPositions[br].y);
+        worldCtx.lineTo(campusPositions[br + 1].x, campusPositions[br + 1].y);
       }
       worldCtx.stroke();
       worldCtx.setLineDash([]);
 
-      for (var m = 0; m < ISLANDS.length; m += 1) {
-        var pos = visiblePositions[m];
-        if (pos.y > -120 && pos.y < vh + 120) {
-          drawFloatingIsland(worldCtx, ISLANDS[m], pos.x, pos.y, tick + m, timeSec);
+      for (var pr = 0; pr < campusPositions.length - 1; pr += 1) {
+        var tPulse = (timeSec * 0.24 + pr * 0.31) % 1;
+        var px = campusPositions[pr].x + (campusPositions[pr + 1].x - campusPositions[pr].x) * tPulse;
+        var py = campusPositions[pr].y + (campusPositions[pr + 1].y - campusPositions[pr].y) * tPulse;
+        if (py > -40 && py < vh + 40) {
+          worldCtx.fillStyle = pr % 2 === 0 ? 'rgba(47, 212, 192, 0.85)' : 'rgba(226, 184, 107, 0.88)';
+          worldCtx.beginPath();
+          worldCtx.arc(px, py, 2.8, 0, Math.PI * 2);
+          worldCtx.fill();
+        }
+      }
+      worldCtx.restore();
+
+      for (var mIdx = 0; mIdx < CAMPUSES.length; mIdx += 1) {
+        var pos = campusPositions[mIdx];
+        if (pos.y > -240 && pos.y < vh + 240) {
+          drawCinemaCampus(worldCtx, CAMPUSES[mIdx], pos.x, pos.y, scale, timeSec, mIdx);
         }
       }
 
-      // Layer 4: Foreground Drifting Golden Dust Motes (1.35x Parallax)
+      // Layer 3: Foreground Drifting Champagne & Neon-Teal Atmospheric Particles (1.15x-1.35x Parallax)
       for (var dIdx = 0; dIdx < dustMotes.length; dIdx += 1) {
         var dm = dustMotes[dIdx];
         dm.y = (dm.y - dm.speed + 1) % 1;
         dm.x = (dm.x + dm.drift + 1) % 1;
-        var dx = Math.round((dm.x * vw - pShiftX * 1.35 + vw) % vw);
-        var dy = Math.round(((dm.y * vh - smoothScrollNorm * vh * 0.35) % vh + vh) % vh);
-        worldCtx.fillStyle = dm.gold ? 'rgba(226, 184, 107, 0.55)' : 'rgba(66, 201, 151, 0.42)';
-        worldCtx.fillRect(dx, dy, 2, 2);
+        var dx = ((dm.x * vw - pShiftX * (1.15 * dm.depth)) % vw + vw) % vw;
+        var dy = ((dm.y * vh - smoothScrollNorm * vh * (0.34 * dm.depth)) % vh + vh) % vh;
+        var alpha = 0.28 + 0.34 * Math.abs(Math.sin(timeSec * 1.1 + dIdx));
+        worldCtx.fillStyle = dm.gold
+          ? 'rgba(226, 184, 107, ' + alpha.toFixed(2) + ')'
+          : 'rgba(47, 212, 192, ' + (alpha * 0.9).toFixed(2) + ')';
+        worldCtx.beginPath();
+        worldCtx.arc(dx, dy, dm.r, 0, Math.PI * 2);
+        worldCtx.fill();
       }
     }
 
@@ -4439,21 +5862,38 @@
     }
 
     // Master 60fps Loop (World Canvas + Pixel Sparks + Throttled 6fps Diorama Sprite Tick)
+    // Android/Mobile Power Optimization: pauses continuous full-screen canvas redraws during active touch scroll
+    // and throttles background canvas frames on <768px viewports so scrolling stays silky-smooth.
     var masterRafId = 0;
     var lastDioramaMs = 0;
+    var lastWorldMs = 0;
+    var lastScrollActiveMs = 0;
     var dioramaTick = 0;
+
+    window.addEventListener('scroll', function () {
+      lastScrollActiveMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    }, { passive: true });
 
     if (meshCanvas && worldCtx) {
       resizeWorldCanvas();
-      window.addEventListener('resize', resizeWorldCanvas, { passive: true });
+      window.addEventListener('resize', function () {
+        resizeWorldCanvas();
+        renderWorldFrame(lastWorldMs || 0);
+      }, { passive: true });
       renderWorldFrame(0);
       paintVisibleDioramas(0);
 
       if (!isLiteMode && typeof window.requestAnimationFrame === 'function') {
         function masterFrame(nowMs) {
-          renderWorldFrame(nowMs);
-          stepSparks();
-          if (nowMs - lastDioramaMs > 180) {
+          var isCompactMobile = vw < 768;
+          if (!isCompactMobile) {
+            renderWorldFrame(nowMs);
+            stepSparks();
+          } else if (nowMs - lastScrollActiveMs > 240 && nowMs - lastWorldMs > 120) {
+            lastWorldMs = nowMs;
+            renderWorldFrame(nowMs);
+          }
+          if (nowMs - lastDioramaMs > (isCompactMobile ? 260 : 180)) {
             lastDioramaMs = nowMs;
             dioramaTick += 1;
             paintVisibleDioramas(dioramaTick);
@@ -4477,10 +5917,154 @@
     }
 
     // =========================================================================
-    // 4. 2.5D PERSPECTIVE TILT ON BOTH TOUCH & HOVER + HERO MONOLITH RIG
+    // 3B. CONTINUOUS 4-LAYER SECTION ENVIRONMENT SCROLL PARALLAX ENGINE
+    //     IntersectionObserver-scoped: computes GPU --env-p ONLY for visible
+    //     sections, with restrained desktop travel (±24px) & gentle mobile (±8px).
     // =========================================================================
+    (function initSectionEnvParallax() {
+      var envSections = document.querySelectorAll('.section-env');
+      if (!envSections.length || isLiteMode) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var visibleSections = new Set();
+      var envRaf = 0;
+
+      function updateVisibleEnvParallax() {
+        envRaf = 0;
+        var winH = window.innerHeight || 800;
+        var winW = window.innerWidth || 1024;
+        var maxShift = winW <= 768 ? 8 : 24;
+
+        visibleSections.forEach(function (sec) {
+          var rect = sec.getBoundingClientRect();
+          var centerOffset = (rect.top + rect.height * 0.5) - (winH * 0.5);
+          var norm = Math.max(-1, Math.min(1, centerOffset / (winH * 0.85)));
+          sec.style.setProperty('--env-p', (norm * maxShift).toFixed(2) + 'px');
+        });
+      }
+
+      function scheduleEnvUpdate() {
+        if (!envRaf && visibleSections.size > 0 && !document.hidden) {
+          envRaf = window.requestAnimationFrame(updateVisibleEnvParallax);
+        }
+      }
+
+      if (typeof window.IntersectionObserver === 'function') {
+        var envObserver = new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i += 1) {
+            var entry = entries[i];
+            if (entry.isIntersecting) {
+              visibleSections.add(entry.target);
+            } else {
+              visibleSections.delete(entry.target);
+            }
+          }
+          scheduleEnvUpdate();
+        }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 });
+
+        envSections.forEach(function (sec) { envObserver.observe(sec); });
+      } else {
+        envSections.forEach(function (sec) { visibleSections.add(sec); });
+        scheduleEnvUpdate();
+      }
+
+      window.addEventListener('scroll', scheduleEnvUpdate, { passive: true });
+      window.addEventListener('resize', scheduleEnvUpdate, { passive: true });
+    })();
+
+    // =========================================================================
+    // 4. 2.5D PERSPECTIVE TILT ON BOTH TOUCH & HOVER + HERO MONOLITH RIG
+    //    + 3-LAYER HERO DEPTH PARALLAX & SUBTLE MASCOT REACTION
+    // =========================================================================
+    var heroSection = document.getElementById('hero-cinema-section');
+    var heroBackdrop = document.getElementById('hero-cinema-backdrop');
+    var heroMascotDock = document.getElementById('hero-mascot-dock');
+    var heroMascotImg = document.getElementById('hero-mascot-img');
     var heroStage = document.getElementById('hero-3d-stage');
     var heroViewport = document.getElementById('hero-3d-viewport');
+
+    var HERO_MASCOT_POSES = {
+      welcoming: './assets/agency/mascot/corpos-mascot-welcoming.png',
+      working: './assets/agency/mascot/corpos-mascot-working.png',
+      thinking: './assets/agency/mascot/corpos-mascot-thinking.png',
+      standing: './assets/agency/mascot/corpos-mascot-standing.png'
+    };
+    var heroMascotTimer = 0;
+
+    function cueHeroMascot(poseKey) {
+      if (!heroMascotImg || !HERO_MASCOT_POSES[poseKey]) return;
+      var nextSrc = HERO_MASCOT_POSES[poseKey];
+      if (heroMascotImg.getAttribute('src') !== nextSrc) {
+        heroMascotImg.setAttribute('src', nextSrc);
+      }
+      if (heroMascotDock && !isLiteMode) {
+        heroMascotDock.classList.add('is-reacting');
+        if (heroMascotTimer) window.clearTimeout(heroMascotTimer);
+        heroMascotTimer = window.setTimeout(function () {
+          heroMascotDock.classList.remove('is-reacting');
+        }, 420);
+      }
+    }
+
+    if (heroSection) {
+      heroSection.querySelectorAll('[data-hero-mascot-cue]').forEach(function (ctrl) {
+        var cue = ctrl.getAttribute('data-hero-mascot-cue') || 'welcoming';
+        ctrl.addEventListener('pointerenter', function () { cueHeroMascot(cue); });
+        ctrl.addEventListener('focus', function () { cueHeroMascot(cue); });
+        ctrl.addEventListener('pointerleave', function () { cueHeroMascot('welcoming'); });
+      });
+
+      if (heroMascotDock) {
+        var mascotCycle = ['welcoming', 'working', 'thinking', 'standing'];
+        var mascotIdx = 0;
+        heroMascotDock.addEventListener('click', function () {
+          mascotIdx = (mascotIdx + 1) % mascotCycle.length;
+          cueHeroMascot(mascotCycle[mascotIdx]);
+        });
+      }
+
+      // Desktop subtle mouse-responsive 3-layer depth parallax (skipped on mobile/reduced-motion)
+      if (!isLiteMode && heroBackdrop && window.matchMedia && window.matchMedia('(hover: hover) and (min-width: 769px)').matches) {
+        var heroPxTarget = 0;
+        var heroPyTarget = 0;
+        var heroPxCurr = 0;
+        var heroPyCurr = 0;
+        var heroParallaxRaf = 0;
+
+        var stepHeroParallax = function () {
+          heroPxCurr += (heroPxTarget - heroPxCurr) * 0.09;
+          heroPyCurr += (heroPyTarget - heroPyCurr) * 0.09;
+          heroBackdrop.style.setProperty('--hero-px', heroPxCurr.toFixed(2) + 'px');
+          heroBackdrop.style.setProperty('--hero-py', heroPyCurr.toFixed(2) + 'px');
+          if (Math.abs(heroPxTarget - heroPxCurr) > 0.08 || Math.abs(heroPyTarget - heroPyCurr) > 0.08) {
+            heroParallaxRaf = window.requestAnimationFrame(stepHeroParallax);
+          } else {
+            heroParallaxRaf = 0;
+          }
+        };
+
+        heroSection.addEventListener('pointermove', function (ev) {
+          if (ev.pointerType === 'touch') return;
+          var rect = heroSection.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var nx = ((ev.clientX - rect.left) / rect.width) - 0.5;
+          var ny = ((ev.clientY - rect.top) / rect.height) - 0.5;
+          heroPxTarget = -nx * 24;
+          heroPyTarget = -ny * 14;
+          if (!heroParallaxRaf && !document.hidden) {
+            heroParallaxRaf = window.requestAnimationFrame(stepHeroParallax);
+          }
+        }, { passive: true });
+
+        heroSection.addEventListener('pointerleave', function () {
+          heroPxTarget = 0;
+          heroPyTarget = 0;
+          if (!heroParallaxRaf && !document.hidden) {
+            heroParallaxRaf = window.requestAnimationFrame(stepHeroParallax);
+          }
+        });
+      }
+    }
 
     if (heroStage) {
       if (isLiteMode) {

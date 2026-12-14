@@ -1,0 +1,502 @@
+{
+  "project": "CorpOS Digital Studio",
+  "libraryVersion": "1.0.0",
+  "specification": {
+    "width": 128,
+    "height": 128,
+    "format": "PNG",
+    "colorMode": "RGBA (32-bit)",
+    "nativeResolution": true,
+    "lightingDirection": "Top-Left",
+    "palette": {
+      "midnightNavy": "#0B1020",
+      "deepNavy": "#131A33",
+      "champagneGold": "#E2B86B",
+      "mutedBronze": "#967235",
+      "neonTeal": "#2FD4C0",
+      "ivoryWhite": "#F7F3E9"
+    },
+    "cssRenderingHint": "image-rendering: pixelated; image-rendering: crisp-edges;"
+  },
+  "totalAssets": 25,
+  "totalBytes": 27864,
+  "verifiedAllUnique": true,
+  "verifiedAllTransparentCorners": true,
+  "assets": [
+    {
+      "id": "corpos-mascot-standing",
+      "title": "CorpOS Mascot — Standing Pose",
+      "category": "mascot",
+      "path": "public/assets/agency/mascot/corpos-mascot-standing.png",
+      "publicUrl": "/assets/agency/mascot/corpos-mascot-standing.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 63.3,
+      "bytes": 1056,
+      "sha256": "3279b172cf82e3a7",
+      "intendedUsage": "Primary neutral studio companion pose for hero cards and feature anchors"
+    },
+    {
+      "id": "corpos-mascot-working",
+      "title": "CorpOS Mascot — Working Pose",
+      "category": "mascot",
+      "path": "public/assets/agency/mascot/corpos-mascot-working.png",
+      "publicUrl": "/assets/agency/mascot/corpos-mascot-working.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 61.7,
+      "bytes": 1035,
+      "sha256": "da1453b8e4e03e78",
+      "intendedUsage": "Active production companion with luminous laptop for 41-Agent & workflow sections"
+    },
+    {
+      "id": "corpos-mascot-walking",
+      "title": "CorpOS Mascot — Walking Pose",
+      "category": "mascot",
+      "path": "public/assets/agency/mascot/corpos-mascot-walking.png",
+      "publicUrl": "/assets/agency/mascot/corpos-mascot-walking.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 63.3,
+      "bytes": 1072,
+      "sha256": "df083137a99b710e",
+      "intendedUsage": "Forward-stride transition pose for 3-Step Journey and 7-Day Launch Map"
+    },
+    {
+      "id": "corpos-mascot-thinking",
+      "title": "CorpOS Mascot — Thinking Pose",
+      "category": "mascot",
+      "path": "public/assets/agency/mascot/corpos-mascot-thinking.png",
+      "publicUrl": "/assets/agency/mascot/corpos-mascot-thinking.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 60.7,
+      "bytes": 1128,
+      "sha256": "025cfefcfc494e10",
+      "intendedUsage": "Analytical consultation pose for ROI Calculator, Fit Test, and FAQ"
+    },
+    {
+      "id": "corpos-mascot-welcoming",
+      "title": "CorpOS Mascot — Welcoming Pose",
+      "category": "mascot",
+      "path": "public/assets/agency/mascot/corpos-mascot-welcoming.png",
+      "publicUrl": "/assets/agency/mascot/corpos-mascot-welcoming.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 62.6,
+      "bytes": 1181,
+      "sha256": "aa122e5d6ccd44f1",
+      "intendedUsage": "Friendly waving greeting pose for Hero stage and Inquiry Desk"
+    },
+    {
+      "id": "office-building-mini",
+      "title": "Futuristic Miniature Office Building",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/office-building-mini.png",
+      "publicUrl": "/assets/agency/architecture/office-building-mini.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 58.8,
+      "bytes": 1589,
+      "sha256": "f8756520e33d5b22",
+      "intendedUsage": "Isometric studio headquarters landmark for architectural scene accents"
+    },
+    {
+      "id": "digital-studio-building",
+      "title": "Digital Studio Building",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/digital-studio-building.png",
+      "publicUrl": "/assets/agency/architecture/digital-studio-building.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 55,
+      "bytes": 1457,
+      "sha256": "c410c2be1906421c",
+      "intendedUsage": "Creative loft studio centerpiece for 41-Agent Digital Production Studio section"
+    },
+    {
+      "id": "glass-architectural-tower",
+      "title": "Glass Architectural Tower",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/glass-architectural-tower.png",
+      "publicUrl": "/assets/agency/architecture/glass-architectural-tower.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 66.5,
+      "bytes": 1342,
+      "sha256": "d8628974d66e0596",
+      "intendedUsage": "Vertical skyline accent for mid-ground architectural layering"
+    },
+    {
+      "id": "tech-building-small",
+      "title": "Small Technology Building",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/tech-building-small.png",
+      "publicUrl": "/assets/agency/architecture/tech-building-small.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 66.8,
+      "bytes": 1217,
+      "sha256": "d9e650ecbcc37c89",
+      "intendedUsage": "Modular R&D lab block for technical delivery & hosting cards"
+    },
+    {
+      "id": "decorative-platform-iso",
+      "title": "Decorative Isometric Platform",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/decorative-platform-iso.png",
+      "publicUrl": "/assets/agency/architecture/decorative-platform-iso.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 62.6,
+      "bytes": 893,
+      "sha256": "edabe12143160855",
+      "intendedUsage": "Cantilevered exhibition dais beneath featured icons or mascot anchors"
+    },
+    {
+      "id": "miniature-city-cluster",
+      "title": "Miniature City Structures Cluster",
+      "category": "architecture",
+      "path": "public/assets/agency/architecture/miniature-city-cluster.png",
+      "publicUrl": "/assets/agency/architecture/miniature-city-cluster.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 55.9,
+      "bytes": 1458,
+      "sha256": "6f2110b91e8666c5",
+      "intendedUsage": "Pune local-business skyline cluster for hero or footer framing"
+    },
+    {
+      "id": "computer-workstation-iso",
+      "title": "Isometric Computer Workstation",
+      "category": "technology",
+      "path": "public/assets/agency/technology/computer-workstation-iso.png",
+      "publicUrl": "/assets/agency/technology/computer-workstation-iso.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 65.7,
+      "bytes": 1316,
+      "sha256": "c777833907033618",
+      "intendedUsage": "Designer/engineer desk prop for workflow and production proof"
+    },
+    {
+      "id": "desktop-monitor-studio",
+      "title": "Studio Desktop Monitor",
+      "category": "technology",
+      "path": "public/assets/agency/technology/desktop-monitor-studio.png",
+      "publicUrl": "/assets/agency/technology/desktop-monitor-studio.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 50.6,
+      "bytes": 797,
+      "sha256": "25a1a9744005f5cc",
+      "intendedUsage": "Website showcase badge for Live Blueprint Preview and Demos"
+    },
+    {
+      "id": "laptop-architect",
+      "title": "Architect Laptop",
+      "category": "technology",
+      "path": "public/assets/agency/technology/laptop-architect.png",
+      "publicUrl": "/assets/agency/technology/laptop-architect.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 52.9,
+      "bytes": 662,
+      "sha256": "461c329b78d65fa7",
+      "intendedUsage": "Portable preview accent for Managed Live & HTML-Only handoff"
+    },
+    {
+      "id": "server-rack-tower",
+      "title": "Enterprise Server Rack",
+      "category": "technology",
+      "path": "public/assets/agency/technology/server-rack-tower.png",
+      "publicUrl": "/assets/agency/technology/server-rack-tower.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 66.7,
+      "bytes": 1195,
+      "sha256": "5aa5081f81ada238",
+      "intendedUsage": "Managed HTTPS hosting & Universal Security Shield infrastructure icon"
+    },
+    {
+      "id": "cloud-infrastructure-node",
+      "title": "Cloud Infrastructure Symbol",
+      "category": "technology",
+      "path": "public/assets/agency/technology/cloud-infrastructure-node.png",
+      "publicUrl": "/assets/agency/technology/cloud-infrastructure-node.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 72.3,
+      "bytes": 879,
+      "sha256": "03759f5f03a7b225",
+      "intendedUsage": "Zero-downtime deployment and live updates visual emblem"
+    },
+    {
+      "id": "qr-technology-stand",
+      "title": "QR Technology Counter Stand",
+      "category": "technology",
+      "path": "public/assets/agency/technology/qr-technology-stand.png",
+      "publicUrl": "/assets/agency/technology/qr-technology-stand.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 60,
+      "bytes": 858,
+      "sha256": "7e521087c5dae105",
+      "intendedUsage": "Tamper-proof QR Micro-App & printable counter standee badge"
+    },
+    {
+      "id": "digital-dashboard-terminal",
+      "title": "Digital Dashboard Terminal",
+      "category": "technology",
+      "path": "public/assets/agency/technology/digital-dashboard-terminal.png",
+      "publicUrl": "/assets/agency/technology/digital-dashboard-terminal.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 50,
+      "bytes": 952,
+      "sha256": "5c0902f8c9e6f199",
+      "intendedUsage": "ROI Calculator & business analytics visual accent"
+    },
+    {
+      "id": "architectural-light-pillar",
+      "title": "Architectural Light Pillar",
+      "category": "environment",
+      "path": "public/assets/agency/environment/architectural-light-pillar.png",
+      "publicUrl": "/assets/agency/environment/architectural-light-pillar.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 78,
+      "bytes": 1150,
+      "sha256": "f051a73db8aeea8b",
+      "intendedUsage": "Ambient gold pathway bollard for section dividers and hero framing"
+    },
+    {
+      "id": "digital-connection-node",
+      "title": "Digital Connection Node",
+      "category": "environment",
+      "path": "public/assets/agency/environment/digital-connection-node.png",
+      "publicUrl": "/assets/agency/environment/digital-connection-node.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 80.9,
+      "bytes": 1052,
+      "sha256": "442b01f6336d9004",
+      "intendedUsage": "41-Agent coordination network and automation workflow accent"
+    },
+    {
+      "id": "studio-plant-planter",
+      "title": "Studio Architectural Planter",
+      "category": "environment",
+      "path": "public/assets/agency/environment/studio-plant-planter.png",
+      "publicUrl": "/assets/agency/environment/studio-plant-planter.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 72,
+      "bytes": 1171,
+      "sha256": "73e99b1521d43e62",
+      "intendedUsage": "Warm organic terrace detail balancing glass-and-navy geometry"
+    },
+    {
+      "id": "decorative-holo-totem",
+      "title": "Decorative Holographic Totem",
+      "category": "environment",
+      "path": "public/assets/agency/environment/decorative-holo-totem.png",
+      "publicUrl": "/assets/agency/environment/decorative-holo-totem.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 77.8,
+      "bytes": 1086,
+      "sha256": "4fbc26deb81434f1",
+      "intendedUsage": "Luxury futuristic landmark prop for stage corners"
+    },
+    {
+      "id": "floating-gold-particles",
+      "title": "Floating Gold Particles",
+      "category": "particles",
+      "path": "public/assets/agency/particles/floating-gold-particles.png",
+      "publicUrl": "/assets/agency/particles/floating-gold-particles.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 84.1,
+      "bytes": 1081,
+      "sha256": "bcb9b5a0462905ca",
+      "intendedUsage": "Lightweight decorative champagne sparkle accent overlay"
+    },
+    {
+      "id": "teal-light-particles",
+      "title": "Teal Light Particles",
+      "category": "particles",
+      "path": "public/assets/agency/particles/teal-light-particles.png",
+      "publicUrl": "/assets/agency/particles/teal-light-particles.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 83,
+      "bytes": 1174,
+      "sha256": "c097fff4595ec140",
+      "intendedUsage": "Subtle neon-teal technology glow accent overlay"
+    },
+    {
+      "id": "tiny-stars-cluster",
+      "title": "Tiny Stars Cluster",
+      "category": "particles",
+      "path": "public/assets/agency/particles/tiny-stars-cluster.png",
+      "publicUrl": "/assets/agency/particles/tiny-stars-cluster.png",
+      "format": "PNG",
+      "colorMode": "RGBA (32-bit, 8-bit/channel)",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "nativeResolution": true,
+      "transparentBackground": true,
+      "transparentPercent": 87.2,
+      "bytes": 1063,
+      "sha256": "dc9f12696c837fbc",
+      "intendedUsage": "Atmospheric night-sky accent for hero and dark section corners"
+    }
+  ]
+}
