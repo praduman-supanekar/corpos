@@ -23162,8 +23162,8 @@ test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-f
   assert.match(glbLoaderSrc, /computeVertexNormals/);
   assert.match(glbLoaderSrc, /computeBoundingBox/);
   assert.match(glbLoaderSrc, /#5C4030/);
-  assert.match(glbLoaderSrc, /roughness:\s*0\.62/);
-  assert.match(glbLoaderSrc, /metalness:\s*0\.08/);
+  assert.match(glbLoaderSrc, /roughness:\s*0\.(65|72)/);
+  assert.match(glbLoaderSrc, /metalness:\s*0\.0[56]/);
 
   const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
   assert.match(office3dSrc, /loadCorpOsGlbAssets/);
@@ -23178,6 +23178,126 @@ test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-f
   const viteCfgSrc = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
   assert.match(viteCfgSrc, /three-vendor/);
 });
+
+test('205. Part 31 — Real Skeletal Animations (SkeletonUtils + 7 Clips), Core 10 Hero Studio Mode & Cinematic Bloom Fix', async () => {
+  const {
+    CORE_HERO_10_AGENT_IDS,
+    CORE_HERO_10_SET,
+    buildHero10Desk3DLayout,
+    SCRUM_TABLE_3D,
+  } = await import('../src/core/virtualOffice3d.ts');
+
+  // 1. Inspect both rigged GLB files directly to verify SkinnedMesh skins + all 7 embedded animation clips
+  const readGlbJson = (relPath) => {
+    const buf = fs.readFileSync(path.resolve(relPath));
+    assert.equal(buf.toString('utf8', 0, 4), 'glTF', `${relPath} must have valid glTF magic`);
+    const jsonLen = buf.readUInt32LE(12);
+    return JSON.parse(buf.toString('utf8', 20, 20 + jsonLen));
+  };
+
+  for (const relPath of ['public/models/agent-male.glb', 'public/models/agent-female.glb']) {
+    const gltf = readGlbJson(relPath);
+    assert.ok(Array.isArray(gltf.skins) && gltf.skins.length >= 1, `${relPath} must include rigged skeleton skin`);
+    const clipNames = new Set((gltf.animations || []).map((a) => String(a.name || '').toLowerCase()));
+    for (const expected of ['idle', 'walk', 'run', 'walk-cartoon', 'run-cartoon', 'wave', 'jump']) {
+      assert.ok(clipNames.has(expected), `${relPath} missing embedded skeletal clip "${expected}"`);
+    }
+  }
+
+  // 2. Verify glbAssetLoader.ts uses SkeletonUtils.clone + THREE.AnimationMixer + 0.05s delta clamp + matte PBR
+  const glbLoaderSrc = fs.readFileSync(path.resolve('src/components/office3d/glbAssetLoader.ts'), 'utf8');
+  assert.match(glbLoaderSrc, /three\/addons\/utils\/SkeletonUtils\.js/);
+  assert.match(glbLoaderSrc, /SkeletonUtils\.clone\(/);
+  assert.match(glbLoaderSrc, /new THREE\.AnimationMixer\(/);
+  assert.match(glbLoaderSrc, /crossFadeTo\(/);
+  assert.match(glbLoaderSrc, /mapEmbeddedAnimationClips/);
+  assert.match(glbLoaderSrc, /instantiateRiggedAgent/);
+  assert.match(glbLoaderSrc, /0\.05/);
+  assert.match(glbLoaderSrc, /roughness:\s*0\.72/);
+  assert.match(glbLoaderSrc, /roughness:\s*0\.65/);
+  assert.match(glbLoaderSrc, /metalness:\s*0\.05/);
+
+  // 3. Verify Core 10 Hero Studio canonical IDs exist in 42-agent registry and have spacious collision-free layout
+  assert.equal(CORE_HERO_10_AGENT_IDS.length, 10, 'Core Hero Studio must have exactly 10 canonical agents');
+  assert.equal(CORE_HERO_10_SET.size, 10);
+  const expectedHeroIds = [
+    'ops-chief-of-staff',
+    'sales-prospector',
+    'sales-auditor',
+    'sales-copywriter',
+    'sales-followup',
+    'sales-support',
+    'eng-frontend',
+    'qa-design-critic',
+    'ops-auth-keeper',
+    'sec-appsec',
+  ];
+  assert.deepEqual([...CORE_HERO_10_AGENT_IDS], expectedHeroIds);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-part31-hero10-'));
+  const storage = new SqliteStorageAdapter(path.join(dir, 'corpos.sqlite'));
+  try {
+    await storage.init();
+    createOfflineOrchestrator(storage);
+    const registryIds = new Set(storage.getState().agents.map((a) => a.id));
+    assert.equal(registryIds.size, 42, 'Backend SQLite registry must keep all 42 agents active');
+    for (const heroId of CORE_HERO_10_AGENT_IDS) {
+      assert.ok(registryIds.has(heroId), `Hero ID ${heroId} must exist in live 42-agent registry`);
+    }
+  } finally {
+    storage.close();
+  }
+
+  const heroLayout = buildHero10Desk3DLayout();
+  const heroPoses = Object.values(heroLayout);
+  assert.equal(heroPoses.length, 10, 'Hero 10 layout must return 10 spacious desk poses');
+  for (let i = 0; i < heroPoses.length; i += 1) {
+    const a = heroPoses[i];
+    const distFromPod = Math.hypot(a.x - SCRUM_TABLE_3D.cx, a.z - SCRUM_TABLE_3D.cz);
+    assert.ok(
+      distFromPod > SCRUM_TABLE_3D.podGlassRadius + 1.0,
+      `Hero desk ${a.agentId} overlaps central pod (${distFromPod.toFixed(2)}m)`,
+    );
+    for (let j = i + 1; j < heroPoses.length; j += 1) {
+      const b = heroPoses[j];
+      const d = Math.hypot(a.x - b.x, a.z - b.z);
+      assert.ok(
+        d >= 2.8,
+        `Hero desks ${a.agentId} and ${b.agentId} too close (${d.toFixed(2)}m < 2.8m)`,
+      );
+    }
+  }
+
+  // 4. Verify VirtualOffice3D.tsx wires Hero 10 default toggle, skeletal clips, bloom threshold >= 0.85,
+  //    ACESFilmic 0.90 exposure, emissive <= 0.35 caps, and removes stray floating bars
+  const office3dSrc = fs.readFileSync(path.resolve('src/components/VirtualOffice3D.tsx'), 'utf8');
+  assert.match(office3dSrc, /useState<StudioViewMode>\('hero10'\)/);
+  assert.match(office3dSrc, /Hero 10/);
+  assert.match(office3dSrc, /All 42/);
+  assert.match(office3dSrc, /instantiateRiggedAgent\(/);
+  assert.match(office3dSrc, /playLoop\(isUrgentDispatch \? 'cartoonRun' : 'cartoonWalk'/);
+  assert.match(office3dSrc, /playLoop\('wave'/);
+  assert.match(office3dSrc, /playOneShot\('wave'/);
+  assert.match(office3dSrc, /playOneShot\('jump'/);
+  assert.match(office3dSrc, /toneMappingExposure = 0\.90/);
+  assert.match(office3dSrc, /ACESFilmicToneMapping/);
+
+  const bloomCallMatch = office3dSrc.match(/new\s+(?:THREE\.)?UnrealBloomPass\(([\s\S]*?)\);/);
+  assert.ok(bloomCallMatch, 'UnrealBloomPass configuration must exist');
+  const bloomArgsNoComments = bloomCallMatch[1].replace(/\/\/[^\n]*/g, '');
+  const bloomNums = bloomArgsNoComments.match(/new\s+THREE\.Vector2\([^)]*\)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/);
+  assert.ok(bloomNums, 'UnrealBloomPass must pass (resolution, strength, radius, threshold)');
+  const strength = Number(bloomNums[1]);
+  const threshold = Number(bloomNums[3]);
+  assert.ok(strength <= 0.20, `Bloom strength must be <= 0.20 (got ${strength})`);
+  assert.ok(threshold >= 0.85, `Bloom threshold must be >= 0.85 to eliminate white glare (got ${threshold})`);
+
+  // Ensure stray floating ceiling fixtures and walkway-crossing 9.6m bars were removed
+  assert.doesNotMatch(office3dSrc, /fixtureHousing|fixtureDiffuser/);
+  assert.doesNotMatch(office3dSrc, /addSmokedGlassPartition\(-12\.6, -0\.35, 9\.6/);
+  assert.doesNotMatch(office3dSrc, /addSmokedGlassPartition\(12\.8, -0\.95, 9\.6/);
+});
+
 
 
 

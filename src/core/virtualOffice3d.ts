@@ -262,6 +262,104 @@ export function isIstNightStandby(now: Date = new Date()): boolean {
 }
 
 /**
+ * Part 31 — Core 10 Hero Studio Roster (default spacious 3D view; all 42 agents remain
+ * active in SQLite, 2D view, Search, and when toggling to "All 42" in the 3D dock).
+ */
+export const CORE_HERO_10_AGENT_IDS: readonly string[] = [
+  'ops-chief-of-staff', // Ved (Executive Center)
+  'sales-prospector', // Raghav (Sales Prospector)
+  'sales-auditor', // Kavya (Auditor)
+  'sales-copywriter', // Meera (Copywriter)
+  'sales-followup', // Kabir (Follow-Up)
+  'sales-support', // Priya (Client Onboarding)
+  'eng-frontend', // Devansh (Web Studio)
+  'qa-design-critic', // Zoya (Design Critic)
+  'ops-auth-keeper', // Aryan (Ops / Health)
+  'sec-appsec', // Arjun (Security SOC)
+] as const;
+
+export const CORE_HERO_10_SET: ReadonlySet<string> = new Set(CORE_HERO_10_AGENT_IDS);
+
+/**
+ * Spacious, zoomed-in workstation ring around the Central Circular Smoked-Glass Executive Pod
+ * for Core 10 Hero Studio Mode (guaranteed >= 3.0m pairwise desk spacing and generous pod clearance).
+ */
+export function buildHero10Desk3DLayout(): Record<string, Desk3DPose> {
+  return {
+    'ops-chief-of-staff': {
+      agentId: 'ops-chief-of-staff',
+      zoneId: 'executive',
+      x: 0,
+      z: -6.5,
+      facingYaw: 0,
+    },
+    'sales-prospector': {
+      agentId: 'sales-prospector',
+      zoneId: 'sales_growth',
+      x: -7.2,
+      z: -5.4,
+      facingYaw: Math.PI * 0.28,
+    },
+    'sales-auditor': {
+      agentId: 'sales-auditor',
+      zoneId: 'sales_growth',
+      x: -10.5,
+      z: -3.2,
+      facingYaw: Math.PI * 0.36,
+    },
+    'sales-copywriter': {
+      agentId: 'sales-copywriter',
+      zoneId: 'sales_growth',
+      x: -7.6,
+      z: -1.1,
+      facingYaw: Math.PI * 0.45,
+    },
+    'sales-followup': {
+      agentId: 'sales-followup',
+      zoneId: 'sales_growth',
+      x: -7.6,
+      z: 3.1,
+      facingYaw: Math.PI * 0.62,
+    },
+    'sales-support': {
+      agentId: 'sales-support',
+      zoneId: 'sales_growth',
+      x: -10.4,
+      z: 5.8,
+      facingYaw: Math.PI * 0.68,
+    },
+    'eng-frontend': {
+      agentId: 'eng-frontend',
+      zoneId: 'engineering',
+      x: 7.6,
+      z: 3.1,
+      facingYaw: -Math.PI * 0.62,
+    },
+    'qa-design-critic': {
+      agentId: 'qa-design-critic',
+      zoneId: 'engineering',
+      x: 10.4,
+      z: 5.8,
+      facingYaw: -Math.PI * 0.68,
+    },
+    'ops-auth-keeper': {
+      agentId: 'ops-auth-keeper',
+      zoneId: 'ops_admin',
+      x: 7.6,
+      z: -4.2,
+      facingYaw: -Math.PI * 0.34,
+    },
+    'sec-appsec': {
+      agentId: 'sec-appsec',
+      zoneId: 'cybersecurity',
+      x: 0,
+      z: 7.5,
+      facingYaw: Math.PI,
+    },
+  };
+}
+
+/**
  * Computes deterministic, zero-collision 3D desk poses for all 42 agents across
  * the 6 architectural floor islands (guaranteed pairwise clearance >= 2.0m for 1.75m desks).
  */

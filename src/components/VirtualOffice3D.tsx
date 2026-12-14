@@ -32,7 +32,9 @@ import {
 import type { VedIncomingGreetingHandoff } from './office3d/vedSpeechFallback.ts';
 import {
   buildDesk3DLayout,
+  buildHero10Desk3DLayout,
   computeAisleWaypoints,
+  CORE_HERO_10_SET,
   deriveScrumState3D,
   getAgentGenderModel,
   isIstNightStandby,
@@ -54,8 +56,10 @@ import {
   createSocServerRacks,
 } from './office3d/proceduralModels.ts';
 import {
+  instantiateRiggedAgent,
   loadCorpOsGlbAssets,
   type LoadedGlbAssetPack,
+  type RiggedAgentInstance,
 } from './office3d/glbAssetLoader.ts';
 import {
   createCompactNameTexture,
@@ -95,6 +99,15 @@ export interface VirtualOffice3DProps {
 }
 
 type CameraPresetId = 'isometric' | 'scrum' | 'sales' | 'studio' | 'soc';
+type StudioViewMode = 'hero10' | 'all42';
+
+const HERO_10_CAMERA_PRESET: {
+  pos: [number, number, number];
+  target: [number, number, number];
+} = {
+  pos: [15.4, 12.2, 16.0],
+  target: [0, 0.9, 0.2],
+};
 
 const CAMERA_PRESETS: Record<
   CameraPresetId,
@@ -163,6 +176,8 @@ interface AgentActor3D {
   mascotRig: THREE.Group;
   proceduralBodyGroup: THREE.Group;
   hasGlbMascot: boolean;
+  rigInstance: RiggedAgentInstance | null;
+  lastCompletedTaskCount: number;
   bodyGroup: THREE.Group;
   headGroup: THREE.Group;
   leftLeg: THREE.Group;
@@ -225,6 +240,7 @@ export function VirtualOffice3D({
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [manualScrum, setManualScrum] = useState(false);
   const [autoTour, setAutoTour] = useState(false);
+  const [studioViewMode, setStudioViewMode] = useState<StudioViewMode>('hero10');
   const [activePreset, setActivePreset] = useState<CameraPresetId | OfficeZoneId>('isometric');
   const [hoveredName, setHoveredName] = useState<string | null>(null);
 
@@ -237,6 +253,9 @@ export function VirtualOffice3D({
   const onSelectRef = useRef(onSelectAgent);
   onSelectRef.current = onSelectAgent;
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
   const presencesRef = useRef(presences);
   presencesRef.current = presences;
 
@@ -245,6 +264,9 @@ export function VirtualOffice3D({
 
   const selectedIdRef = useRef(selectedAgentId);
   selectedIdRef.current = selectedAgentId;
+
+  const studioViewModeRef = useRef<StudioViewMode>(studioViewMode);
+  studioViewModeRef.current = studioViewMode;
 
   const hoveredIdRef = useRef<string | null>(null);
 
@@ -260,12 +282,25 @@ export function VirtualOffice3D({
   const triggerPresetRef = useRef<((preset: CameraPresetId) => void) | null>(null);
   const triggerZoneFocusRef = useRef<((zoneId: OfficeZoneId) => void) | null>(null);
   const triggerAgentFocusRef = useRef<((agentId: string) => void) | null>(null);
+  const triggerWaveForAgentRef = useRef<((agentId: string) => void) | null>(null);
   const syncActorsRef = useRef<(() => void) | null>(null);
+  const syncStudioModeRef = useRef<((mode: StudioViewMode, glideCamera: boolean) => void) | null>(
+    null,
+  );
   const syncGraphicsRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     syncActorsRef.current?.();
-  }, [presences, visibleAgentIds, selectedAgentId, scrumState]);
+  }, [state.tasks, presences, visibleAgentIds, selectedAgentId, scrumState, studioViewMode]);
+
+  useEffect(() => {
+    if (selectedAgentId) {
+      if (studioViewModeRef.current === 'hero10' && !CORE_HERO_10_SET.has(selectedAgentId)) {
+        setStudioViewMode('all42');
+      }
+      triggerWaveForAgentRef.current?.(selectedAgentId);
+    }
+  }, [selectedAgentId]);
 
   useEffect(() => {
     syncGraphicsRef.current?.();
@@ -274,6 +309,11 @@ export function VirtualOffice3D({
   useEffect(() => {
     if (focusAgentRequest?.agentId) {
       setAutoTour(false);
+      if (studioViewModeRef.current === 'hero10' && !CORE_HERO_10_SET.has(focusAgentRequest.agentId)) {
+        studioViewModeRef.current = 'all42';
+        setStudioViewMode('all42');
+        syncStudioModeRef.current?.('all42', false);
+      }
       triggerAgentFocusRef.current?.(focusAgentRequest.agentId);
     }
   }, [focusAgentRequest]);
@@ -327,7 +367,7 @@ export function VirtualOffice3D({
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.90;
     renderer.setPixelRatio(getCappedDpr(graphicsModeRef.current));
     renderer.setSize(initW, initH, false);
     renderer.domElement.style.width = '100%';
@@ -352,9 +392,11 @@ export function VirtualOffice3D({
     scene.environment = envTarget.texture;
     pmremGenerator.dispose();
 
-    // Isometric-angle Perspective Camera (wider portrait framing on mobile)
+    // Isometric-angle Perspective Camera — starts zoomed into Core 10 Hero Studio by default
     const isPortrait = initW / initH < 0.78;
-    const portraitScale = isPortrait ? 1.44 : 1;
+    const portraitScale = isPortrait ? 1.38 : 1;
+    const initialPreset =
+      studioViewModeRef.current === 'hero10' ? HERO_10_CAMERA_PRESET : CAMERA_PRESETS.isometric;
     const camera = new THREE.PerspectiveCamera(
       isPortrait ? 40 : 34,
       initW / initH,
@@ -362,14 +404,14 @@ export function VirtualOffice3D({
       190,
     );
     camera.position.set(
-      CAMERA_PRESETS.isometric.pos[0] * portraitScale,
-      CAMERA_PRESETS.isometric.pos[1] * portraitScale,
-      CAMERA_PRESETS.isometric.pos[2] * portraitScale,
+      initialPreset.pos[0] * portraitScale,
+      initialPreset.pos[1] * portraitScale,
+      initialPreset.pos[2] * portraitScale,
     );
 
     // Smooth Damped Architectural OrbitControls (safe polar bounds prevent under-floor clipping)
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(...CAMERA_PRESETS.isometric.target);
+    controls.target.set(...initialPreset.target);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = true;
@@ -386,7 +428,7 @@ export function VirtualOffice3D({
     };
     controls.update();
 
-    // === RESTRAINED SELECTIVE BLOOM COMPOSER (Ultra mode on GPU; auto-skipped on SwiftShader/Balanced) ===
+    // === CINEMATIC SELECTIVE BLOOM COMPOSER (High 0.92 threshold eliminates blown-out white glare) ===
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
     if (!isSoftwareGl) {
@@ -396,9 +438,9 @@ export function VirtualOffice3D({
 
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(initW, initH),
-        0.24, // subtle architectural luminance halo
-        0.28,
-        0.84, // high threshold so ONLY warm coves & active signals bloom delicately
+        0.16, // restrained architectural luminance halo (no white wash)
+        0.30,
+        0.92, // strict threshold so desks, floors & matte clay figurines stay crisp
       );
       composer.addPass(bloomPass);
 
@@ -420,11 +462,11 @@ export function VirtualOffice3D({
       }
     };
 
-    // === ARCHITECTURAL LIGHTING RIG (RoomEnvironment + Warm 3200K Key + Soft Cool Fill) ===
-    const hemiLight = new THREE.HemisphereLight('#c4d6e8', '#0a0d12', 0.82);
+    // === CINEMATIC ARCHITECTURAL LIGHTING RIG (Calibrated for ACESFilmic 0.90 Exposure) ===
+    const hemiLight = new THREE.HemisphereLight('#c4d6e8', '#0a0d12', 0.68);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#ffeed9', 1.65);
+    const keyLight = new THREE.DirectionalLight('#ffeed9', 1.25);
     keyLight.position.set(18, 28, 20);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -440,21 +482,21 @@ export function VirtualOffice3D({
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#8ca6c6', 0.62);
+    const rimLight = new THREE.DirectionalLight('#8ca6c6', 0.48);
     rimLight.position.set(-21, 14, -18);
     scene.add(rimLight);
 
-    // Warm 3200K architectural ceiling washes over west & east studio wings
-    const warmWestLight = new THREE.PointLight('#ffd7a8', 1.3, 20, 1.7);
+    // Warm 3200K architectural washes over west & east studio wings
+    const warmWestLight = new THREE.PointLight('#ffd7a8', 0.82, 20, 1.8);
     warmWestLight.position.set(-12.6, 4.6, 0.2);
     scene.add(warmWestLight);
 
-    const warmEastLight = new THREE.PointLight('#ffd7a8', 1.3, 20, 1.7);
+    const warmEastLight = new THREE.PointLight('#ffd7a8', 0.82, 20, 1.8);
     warmEastLight.position.set(12.8, 4.6, 0.2);
     scene.add(warmEastLight);
 
     // Dedicated warm brushed-brass Executive Command Pod beacon (stays softly lit during Night Standby)
-    const vedPodLight = new THREE.PointLight('#f5c97a', 1.5, 13, 1.65);
+    const vedPodLight = new THREE.PointLight('#f5c97a', 1.05, 13, 1.7);
     vedPodLight.position.set(0, 3.3, -4.2);
     scene.add(vedPodLight);
 
@@ -543,13 +585,13 @@ export function VirtualOffice3D({
     northWallCap.position.set(0, 2.56, -OFFICE_FLOOR_3D.depth / 2 + 0.35);
     scene.add(northWallCap);
 
-    // Warm 3200K Linear Ceiling/Wall Cove Diffuser Material
+    // Warm 3200K Linear Wall Cove Diffuser Material (capped <= 0.35 for glare-free bloom)
     const warmCoveMat = kit.trackMat(
       new THREE.MeshStandardMaterial({
         color: '#ffe4c4',
         emissive: '#ffd29d',
-        emissiveIntensity: 0.92,
-        roughness: 0.3,
+        emissiveIntensity: 0.32,
+        roughness: 0.35,
         metalness: 0.05,
       }),
     );
@@ -620,11 +662,9 @@ export function VirtualOffice3D({
       scene.add(part);
     };
 
-    // Smoked glass wing dividers along the dark honed-slate walkways (`#0A0D12`)
+    // Clean non-obstructing smoked glass flank dividers framing Executive & SOC wings
     addSmokedGlassPartition(-5.45, -7.1, 4.2, Math.PI / 2, true, 1.75);
     addSmokedGlassPartition(5.45, -7.1, 4.2, Math.PI / 2, true, 1.75);
-    addSmokedGlassPartition(-12.6, -0.35, 9.6, 0, false, 1.3);
-    addSmokedGlassPartition(12.8, -0.95, 9.6, 0, false, 1.3);
     addSmokedGlassPartition(-5.7, 8.3, 4.4, Math.PI / 2, false, 1.35);
     addSmokedGlassPartition(5.7, 8.3, 4.4, Math.PI / 2, false, 1.35);
 
@@ -741,19 +781,7 @@ export function VirtualOffice3D({
         zoneGroup.add(outerWallE);
       }
 
-      // Suspended Warm 3200K Architectural Linear Ceiling Fixture above each zone
-      const lightFixtureLen = Math.min(zDef.width * 0.56, 6.2);
-      const fixtureHousing = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(lightFixtureLen, 0.045, 0.12)),
-        kit.gunmetalMat,
-      );
-      fixtureHousing.position.set(zDef.cx, 4.25, zDef.cz);
-      const fixtureDiffuser = new THREE.Mesh(
-        kit.trackGeo(new THREE.BoxGeometry(lightFixtureLen - 0.08, 0.018, 0.08)),
-        warmCoveMat,
-      );
-      fixtureDiffuser.position.set(zDef.cx, 4.222, zDef.cz);
-      zoneGroup.add(fixtureHousing, fixtureDiffuser);
+      // Open-top isometric architectural cutaway (no floating mid-air ceiling bars blocking camera view)
 
       // Clean Obsidian Architectural Zone Nameplate
       const signTex = kit.trackTex(
@@ -845,8 +873,25 @@ export function VirtualOffice3D({
     );
     const hitProxyMat = kit.trackMat(new THREE.MeshBasicMaterial({ visible: false }));
 
-    // === BUILD ALL 42 WORKSTATIONS + 42 STYLIZED AGENTS (Procedural Instant Boot -> GLB Hot-Swap) ===
-    const deskLayout = buildDesk3DLayout();
+    // === BUILD ALL 42 WORKSTATIONS + 42 RIGGED AGENTS (Hero 10 Default Studio <-> All 42 Toggle) ===
+    const all42DeskLayout = buildDesk3DLayout();
+    const hero10DeskLayout = buildHero10Desk3DLayout();
+    const getPoseForMode = (agentId: string, mode: StudioViewMode) => {
+      if (mode === 'hero10' && hero10DeskLayout[agentId]) {
+        return hero10DeskLayout[agentId];
+      }
+      return all42DeskLayout[agentId];
+    };
+    const countCompletedTasksForAgent = (agentId: string): number => {
+      let count = 0;
+      for (const t of stateRef.current.tasks) {
+        if (t.assignedAgentId === agentId && (t.status === 'COMPLETED' || t.status === 'VERIFIED')) {
+          count += 1;
+        }
+      }
+      return count;
+    };
+
     const actors = new Map<string, AgentActor3D>();
     const hitTargets: THREE.Object3D[] = [];
     let loadedGlbPack: LoadedGlbAssetPack | null = null;
@@ -855,7 +900,7 @@ export function VirtualOffice3D({
     presencesRef.current.forEach((p, actorIndex) => {
       const zone = getZoneForAgentId(p.agent.id);
       const zone3d = ZONE_3D_BY_ID[zone.id];
-      const pose = deskLayout[p.agent.id] ?? {
+      const pose = getPoseForMode(p.agent.id, studioViewModeRef.current) ?? {
         agentId: p.agent.id,
         zoneId: zone.id,
         x: 0,
@@ -863,7 +908,7 @@ export function VirtualOffice3D({
         facingYaw: 0,
       };
 
-      // Live Procedural Emissive Monitor Screen Material (used by procedural fallback)
+      // Live Procedural Emissive Monitor Screen Material (capped <= 0.35 to prevent glare)
       const deptScreenTex = kit.deptScreenTextures.get(zone.id) ?? null;
       const screenMat = kit.trackMat(
         new THREE.MeshStandardMaterial({
@@ -871,8 +916,8 @@ export function VirtualOffice3D({
           map: deptScreenTex,
           emissive: zone3d?.accentHex ?? zone.accentHex,
           emissiveMap: deptScreenTex,
-          emissiveIntensity: 0.95,
-          roughness: 0.16,
+          emissiveIntensity: 0.30,
+          roughness: 0.24,
           metalness: 0.12,
         }),
       );
@@ -892,13 +937,13 @@ export function VirtualOffice3D({
       const workstation = createCurvedWorkstation(kit, zone, screenMat);
       deskRoot.add(workstation.group);
 
-      // Live Emissive Status Lamp Glow Point at Desk Lamp Corner (emerald active / amber ASI09 / dim slate standby)
+      // Live Emissive Status Lamp Glow Point at Desk Lamp Corner (capped <= 0.35 for zero bloom wash)
       const lampGlowMat = kit.trackMat(
         new THREE.MeshStandardMaterial({
           color: '#334155',
           emissive: '#334155',
-          emissiveIntensity: 0.35,
-          roughness: 0.2,
+          emissiveIntensity: 0.20,
+          roughness: 0.28,
           metalness: 0.05,
         }),
       );
@@ -910,7 +955,7 @@ export function VirtualOffice3D({
         new THREE.MeshBasicMaterial({
           color: '#334155',
           transparent: true,
-          opacity: 0.24,
+          opacity: 0.18,
           depthWrite: false,
         }),
       );
@@ -923,25 +968,25 @@ export function VirtualOffice3D({
 
       // Agent Root Container (grounded at island floor `y = 0.065`)
       const charRoot = new THREE.Group();
-      const seatOffsetX = -Math.sin(pose.facingYaw) * 0.34;
-      const seatOffsetZ = -Math.cos(pose.facingYaw) * 0.34;
+      const seatOffsetX = -Math.sin(pose.facingYaw) * 0.42;
+      const seatOffsetZ = -Math.cos(pose.facingYaw) * 0.42;
       const homeX = pose.x + seatOffsetX;
       const homeZ = pose.z + seatOffsetZ;
 
       // Stand-beside-desk coordinates for WAITING_APPROVAL (ASI09)
       const sideDirX = Math.cos(pose.facingYaw);
       const sideDirZ = -Math.sin(pose.facingYaw);
-      const standX = pose.x + sideDirX * 0.92;
-      const standZ = pose.z + sideDirZ * 0.92;
+      const standX = pose.x + sideDirX * 0.96;
+      const standZ = pose.z + sideDirZ * 0.96;
 
       charRoot.position.set(homeX, 0.065, homeZ);
       charRoot.quaternion.setFromAxisAngle(_upAxis, pose.facingYaw);
 
-      // Inner Mascot Animation Rig (drives typing bounce, head-tilt sway, walk hop, conversational bob)
+      // Inner Mascot Animation Rig (holds rigged SkinnedMesh wrapper OR procedural droid fallback)
       const mascotRig = new THREE.Group();
       charRoot.add(mascotRig);
 
-      // Procedural Droid Fallback (hidden once agent-male.glb or agent-female.glb attaches)
+      // Procedural Droid Fallback (hidden once rigged agent-male.glb or agent-female.glb attaches)
       const droid = createSculptedDroidAvatar(kit, zone);
       mascotRig.add(droid.bodyGroup);
 
@@ -988,10 +1033,10 @@ export function VirtualOffice3D({
         new THREE.MeshStandardMaterial({
           color: '#F59E0B',
           emissive: '#F59E0B',
-          emissiveIntensity: 1.35,
+          emissiveIntensity: 0.95,
           transparent: true,
           opacity: 0.92,
-          roughness: 0.2,
+          roughness: 0.24,
           metalness: 0.2,
         }),
       );
@@ -1053,6 +1098,8 @@ export function VirtualOffice3D({
         mascotRig,
         proceduralBodyGroup: droid.bodyGroup,
         hasGlbMascot: false,
+        rigInstance: null,
+        lastCompletedTaskCount: countCompletedTasksForAgent(p.agent.id),
         bodyGroup: droid.bodyGroup,
         headGroup: droid.headGroup,
         leftLeg: droid.leftLeg,
@@ -1090,7 +1137,7 @@ export function VirtualOffice3D({
       });
     });
 
-    // === ASYNC LOAD CUSTOM STYLIZED GLB MODELS ONCE & CLONE WITH SHARED BUFFERGEOMETRY ===
+    // === ASYNC LOAD CUSTOM GLB MODELS ONCE & CLONE RIGGED SKELETONS VIA SkeletonUtils ===
     void loadCorpOsGlbAssets(glbAbortController.signal).then((pack) => {
       if (disposed) {
         pack.dispose();
@@ -1099,7 +1146,7 @@ export function VirtualOffice3D({
       loadedGlbPack = pack;
 
       for (const actor of actors.values()) {
-        // Mount shared-geometry walnut desk-pod.glb if loaded
+        // Mount shared-geometry matte walnut desk-pod.glb if loaded
         if (pack.deskPod) {
           const deskMesh = new THREE.Mesh(pack.deskPod.geometry, pack.deskMaterial);
           deskMesh.receiveShadow = !isSoftwareGl;
@@ -1109,29 +1156,84 @@ export function VirtualOffice3D({
           actor.deskRoot.add(deskMesh);
         }
 
-        // Route automatically to agent-female.glb or agent-male.glb via getAgentGenderModel()
+        // Route automatically to rigged agent-female.glb or agent-male.glb via getAgentGenderModel()
         const gender = getAgentGenderModel(actor.agentName);
-        const mascotAsset = gender === 'female' ? pack.agentFemale : pack.agentMale;
+        const mascotTemplate = gender === 'female' ? pack.agentFemale : pack.agentMale;
         const deptMat =
           pack.departmentMascotMaterials.get(actor.zoneId) ??
           pack.departmentMascotMaterials.get('executive');
 
-        if (mascotAsset && deptMat) {
-          const mascotMesh = new THREE.Mesh(mascotAsset.geometry, deptMat);
-          mascotMesh.receiveShadow = !isSoftwareGl;
-          mascotMesh.castShadow = false;
-          mascotMesh.frustumCulled = true;
+        if (mascotTemplate && deptMat) {
+          const rig = instantiateRiggedAgent(mascotTemplate, deptMat, {
+            isSoftwareGl,
+            phaseOffset: actor.actorIndex * 0.43,
+          });
           actor.proceduralBodyGroup.visible = false;
-          actor.mascotRig.add(mascotMesh);
+          actor.mascotRig.position.set(0, 0, 0);
+          actor.mascotRig.rotation.set(0, 0, 0);
+          actor.mascotRig.scale.set(1, 1, 1);
+          actor.mascotRig.add(rig.wrapper);
+          actor.rigInstance = rig;
           actor.hasGlbMascot = true;
+
+          // Match initial live state right away (AWAITING_APPROVAL waves; others loop relaxed Idle)
+          if (actor.visualState === 'AWAITING_APPROVAL') {
+            rig.playLoop('wave', 0.25);
+          } else {
+            rig.playLoop('idle', 0.25);
+          }
         }
       }
     });
 
     let nightStandbyActive = isIstNightStandby();
 
-    // === SYNC REACT STATE -> 3D ACTORS (Truthful Status Semantics, Waypoints & Lamp Glow) ===
+    // === SYNC REACT STATE -> 3D ACTORS (Hero 10 / All 42 Studio Layout, Truthful Status & Jump/Wave Triggers) ===
+    let appliedStudioMode: StudioViewMode = studioViewModeRef.current;
+
+    const applyStudioLayoutPositions = (mode: StudioViewMode) => {
+      appliedStudioMode = mode;
+      for (const actor of actors.values()) {
+        const pose = getPoseForMode(actor.agentId, mode);
+        if (!pose) continue;
+
+        actor.deskRoot.position.set(pose.x, 0.065, pose.z);
+        actor.deskRoot.rotation.y = pose.facingYaw;
+
+        const seatOffsetX = -Math.sin(pose.facingYaw) * 0.42;
+        const seatOffsetZ = -Math.cos(pose.facingYaw) * 0.42;
+        const homeX = pose.x + seatOffsetX;
+        const homeZ = pose.z + seatOffsetZ;
+
+        const sideDirX = Math.cos(pose.facingYaw);
+        const sideDirZ = -Math.sin(pose.facingYaw);
+        const standX = pose.x + sideDirX * 0.96;
+        const standZ = pose.z + sideDirZ * 0.96;
+
+        actor.deskPos = { x: homeX, z: homeZ, yaw: pose.facingYaw };
+        actor.standPos = { x: standX, z: standZ, yaw: pose.facingYaw };
+
+        if (!actor.inScrum) {
+          const nextPos = actor.visualState === 'AWAITING_APPROVAL' ? actor.standPos : actor.deskPos;
+          actor.currentX = nextPos.x;
+          actor.currentZ = nextPos.z;
+          actor.currentYaw = nextPos.yaw;
+          actor.targetX = nextPos.x;
+          actor.targetZ = nextPos.z;
+          actor.targetYaw = nextPos.yaw;
+          actor.waypoints.length = 0;
+          actor.root.position.set(nextPos.x, 0.065, nextPos.z);
+          actor.root.quaternion.setFromAxisAngle(_upAxis, nextPos.yaw);
+        }
+      }
+    };
+
     const syncActors = () => {
+      const mode = studioViewModeRef.current;
+      if (mode !== appliedStudioMode) {
+        applyStudioLayoutPositions(mode);
+      }
+
       const visible = visibleIdsRef.current;
       const selected = selectedIdRef.current;
       const hovered = hoveredIdRef.current;
@@ -1142,10 +1244,23 @@ export function VirtualOffice3D({
         const actor = actors.get(p.agent.id);
         if (!actor) continue;
 
-        const isVisible = visible.has(p.agent.id);
+        const inStudioRoster = mode === 'all42' || CORE_HERO_10_SET.has(p.agent.id);
+        const isVisible = inStudioRoster && visible.has(p.agent.id);
+        actor.deskRoot.visible = inStudioRoster;
         actor.root.visible = isVisible;
         actor.hitProxy.visible = isVisible;
         actor.visualState = p.visualState;
+
+        // Celebrate newly completed/verified tasks with a crisp 1-shot `Jump` animation
+        const completedCount = countCompletedTasksForAgent(p.agent.id);
+        if (completedCount > actor.lastCompletedTaskCount) {
+          actor.lastCompletedTaskCount = completedCount;
+          if (isVisible) {
+            actor.rigInstance?.playOneShot('jump', 0.18);
+          }
+        } else if (completedCount < actor.lastCompletedTaskCount) {
+          actor.lastCompletedTaskCount = completedCount;
+        }
 
         const scrumSeat = scrum.active ? scrum.seats[p.agent.id] : undefined;
         const wasInScrum = actor.inScrum;
@@ -1160,7 +1275,7 @@ export function VirtualOffice3D({
           nextTargetZ = scrumSeat.z;
           nextTargetYaw = scrumSeat.facingYaw;
         } else if (p.visualState === 'AWAITING_APPROVAL') {
-          // ASI09: Stand beside desk with pulsing overhead warm-amber halo ring
+          // ASI09: Stand beside desk with pulsing overhead warm-amber halo ring & Wave clip
           nextTargetX = actor.standPos.x;
           nextTargetZ = actor.standPos.z;
           nextTargetYaw = actor.standPos.yaw;
@@ -1221,71 +1336,71 @@ export function VirtualOffice3D({
         // Overhead warm-amber pulsing halo ring exclusively for WAITING_APPROVAL (ASI09)
         actor.approvalHaloMesh.visible = isAwaiting;
 
-        // Live Desk Lamp Corner Emissive Glow (emerald working / amber ASI09 / brass Ved / dim slate standby)
+        // Live Desk Lamp Corner Emissive Glow (strictly capped <= 0.35 to eliminate white glare)
         if (isDelegated) {
           actor.lampGlowMat.color.set('#D4A853');
           actor.lampGlowMat.emissive.set('#D4A853');
-          actor.lampGlowMat.emissiveIntensity = 1.65;
+          actor.lampGlowMat.emissiveIntensity = 0.35;
           actor.lampHaloMat.color.set('#D4A853');
-          actor.lampHaloMat.opacity = 0.42;
+          actor.lampHaloMat.opacity = 0.28;
         } else if (p.visualState === 'WORKING') {
           actor.lampGlowMat.color.set('#10B981');
           actor.lampGlowMat.emissive.set('#10B981');
-          actor.lampGlowMat.emissiveIntensity = 1.5;
+          actor.lampGlowMat.emissiveIntensity = 0.34;
           actor.lampHaloMat.color.set('#10B981');
-          actor.lampHaloMat.opacity = 0.38;
+          actor.lampHaloMat.opacity = 0.26;
         } else if (isAwaiting) {
           actor.lampGlowMat.color.set('#F59E0B');
           actor.lampGlowMat.emissive.set('#F59E0B');
-          actor.lampGlowMat.emissiveIntensity = 1.65;
+          actor.lampGlowMat.emissiveIntensity = 0.35;
           actor.lampHaloMat.color.set('#F59E0B');
-          actor.lampHaloMat.opacity = 0.44;
+          actor.lampHaloMat.opacity = 0.30;
         } else if (isVedPod) {
           // Ved stays softly illuminated inside the Executive Command Pod even in Night Standby
           actor.lampGlowMat.color.set('#D4A853');
           actor.lampGlowMat.emissive.set('#D4A853');
-          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 1.25 : 0.95;
+          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 0.32 : 0.28;
           actor.lampHaloMat.color.set('#D4A853');
-          actor.lampHaloMat.opacity = nightStandbyActive ? 0.34 : 0.26;
+          actor.lampHaloMat.opacity = nightStandbyActive ? 0.24 : 0.20;
         } else {
           // Standby (dimmer during 20:00–09:00 IST Night Standby)
           actor.lampGlowMat.color.set('#334155');
           actor.lampGlowMat.emissive.set('#334155');
-          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 0.08 : 0.32;
+          actor.lampGlowMat.emissiveIntensity = nightStandbyActive ? 0.06 : 0.16;
           actor.lampHaloMat.color.set('#334155');
-          actor.lampHaloMat.opacity = nightStandbyActive ? 0.05 : 0.14;
+          actor.lampHaloMat.opacity = nightStandbyActive ? 0.04 : 0.10;
         }
 
-        // Subtle Live-Status Monitor Glow (procedural fallback)
+        // Subtle Live-Status Monitor Glow (procedural fallback, capped <= 0.35)
         const screenMat = actor.monitorScreens[0].material as THREE.MeshStandardMaterial;
         if (isDelegated) {
           screenMat.emissive.set('#D4A853');
-          screenMat.emissiveIntensity = 0.85;
+          screenMat.emissiveIntensity = 0.35;
         } else if (p.visualState === 'WORKING') {
           screenMat.emissive.set('#10B981');
-          screenMat.emissiveIntensity = 0.72;
+          screenMat.emissiveIntensity = 0.32;
         } else if (isAwaiting) {
           screenMat.emissive.set('#F59E0B');
-          screenMat.emissiveIntensity = 0.82;
+          screenMat.emissiveIntensity = 0.35;
         } else if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
           screenMat.emissive.set('#0b0e14');
-          screenMat.emissiveIntensity = 0.06;
+          screenMat.emissiveIntensity = 0.05;
         } else {
           screenMat.emissive.set(isVedPod ? '#D4A853' : '#94a3b8');
-          screenMat.emissiveIntensity = isVedPod ? 0.52 : nightStandbyActive ? 0.09 : 0.28;
+          screenMat.emissiveIntensity = isVedPod ? 0.26 : nightStandbyActive ? 0.06 : 0.18;
         }
 
         // Visor glow reflects real status cleanly (procedural fallback)
         const visorMat = actor.visorMesh.material as THREE.MeshStandardMaterial;
         if (p.visualState === 'PAUSED' || p.visualState === 'QUARANTINED') {
           visorMat.emissive.set('#334155');
-          visorMat.emissiveIntensity = 0.12;
+          visorMat.emissiveIntensity = 0.10;
         } else if (isActiveWork || isDelegated) {
           visorMat.emissive.set(statusHex);
-          visorMat.emissiveIntensity = 0.92;
+          visorMat.emissiveIntensity = 0.35;
         } else {
           visorMat.emissive.set(isVedPod ? '#D4A853' : '#94a3b8');
-          visorMat.emissiveIntensity = 0.34;
+          visorMat.emissiveIntensity = 0.22;
         }
 
         const shouldExpand = isActiveWork || isSelected || isHovered || isDelegated;
@@ -1329,7 +1444,7 @@ export function VirtualOffice3D({
     syncActorsRef.current = syncActors;
     syncActors();
 
-    // === CAMERA GLIDE CONTROLS (Presets, Department Focus, Agent Fly-To & Auto-Tour) ===
+    // === CAMERA GLIDE CONTROLS (Presets, Hero 10 <-> All 42 Framing, Department Focus & Auto-Tour) ===
     let cameraAnimating = false;
 
     const flyCameraTo = (
@@ -1341,7 +1456,28 @@ export function VirtualOffice3D({
       cameraAnimating = true;
     };
 
+    syncStudioModeRef.current = (mode: StudioViewMode, glideCamera: boolean) => {
+      studioViewModeRef.current = mode;
+      applyStudioLayoutPositions(mode);
+      syncActors();
+      if (glideCamera) {
+        const cfg = mode === 'hero10' ? HERO_10_CAMERA_PRESET : CAMERA_PRESETS.isometric;
+        flyCameraTo(cfg.pos, cfg.target);
+      }
+    };
+
+    triggerWaveForAgentRef.current = (agentId: string) => {
+      const actor = actors.get(agentId);
+      if (actor?.root.visible) {
+        actor.rigInstance?.playOneShot('wave', 0.2);
+      }
+    };
+
     triggerPresetRef.current = (preset: CameraPresetId) => {
+      if (preset === 'isometric' && studioViewModeRef.current === 'hero10') {
+        flyCameraTo(HERO_10_CAMERA_PRESET.pos, HERO_10_CAMERA_PRESET.target);
+        return;
+      }
       const cfg = CAMERA_PRESETS[preset];
       flyCameraTo(cfg.pos, cfg.target);
     };
@@ -1403,6 +1539,7 @@ export function VirtualOffice3D({
       if (dx * dx + dy * dy > 64) return;
       const hit = getHitAgent(e.clientX, e.clientY);
       if (hit?.agentId) {
+        actors.get(hit.agentId)?.rigInstance?.playOneShot('wave', 0.2);
         onSelectRef.current(hit.agentId);
       }
     };
@@ -1506,7 +1643,7 @@ export function VirtualOffice3D({
       }
 
       const nowMs = performance.now();
-      const dt = Math.min((nowMs - prevMs) / 1000, 0.08);
+      const dt = Math.min((nowMs - prevMs) / 1000, 0.05);
       prevMs = nowMs;
       const elapsed = (nowMs - startMs) / 1000;
       const motionScale = reducedMotion ? 0 : 1;
@@ -1528,7 +1665,7 @@ export function VirtualOffice3D({
         }
       } else if (autoTourRef.current && !reducedMotion) {
         tourAngle += dt * 0.14;
-        const radius = 26.5;
+        const radius = studioViewModeRef.current === 'hero10' ? 19.5 : 26.5;
         camera.position.x = THREE.MathUtils.damp(
           camera.position.x,
           Math.cos(tourAngle) * radius,
@@ -1543,7 +1680,7 @@ export function VirtualOffice3D({
         );
         camera.position.y = THREE.MathUtils.damp(
           camera.position.y,
-          16.8 + Math.sin(tourAngle * 2) * 1.6,
+          (studioViewModeRef.current === 'hero10' ? 12.6 : 16.8) + Math.sin(tourAngle * 2) * 1.4,
           2.0,
           dt,
         );
@@ -1552,7 +1689,7 @@ export function VirtualOffice3D({
         controls.target.z = THREE.MathUtils.damp(controls.target.z, 0.3, 2.5, dt);
       }
 
-      // === NIGHT STANDBY LIGHTING TRANSITION (20:00–09:00 IST) ===
+      // === NIGHT STANDBY LIGHTING TRANSITION (20:00–09:00 IST, calibrated for zero glare) ===
       if (Math.floor(elapsed) % 5 === 0 && elapsed > 0.2) {
         const nextNight = isIstNightStandby();
         if (nextNight !== nightStandbyActive) {
@@ -1563,44 +1700,44 @@ export function VirtualOffice3D({
       const nightFactor = nightStandbyActive ? 1 : 0;
       hemiLight.intensity = THREE.MathUtils.damp(
         hemiLight.intensity,
-        nightFactor ? 0.34 : 0.82,
+        nightFactor ? 0.30 : 0.68,
         2.0,
         dt,
       );
       keyLight.intensity = THREE.MathUtils.damp(
         keyLight.intensity,
-        nightFactor ? 0.62 : 1.65,
+        nightFactor ? 0.55 : 1.25,
         2.0,
         dt,
       );
       warmWestLight.intensity = THREE.MathUtils.damp(
         warmWestLight.intensity,
-        nightFactor ? 0.38 : 1.3,
+        nightFactor ? 0.30 : 0.82,
         2.0,
         dt,
       );
       warmEastLight.intensity = THREE.MathUtils.damp(
         warmEastLight.intensity,
-        nightFactor ? 0.38 : 1.3,
+        nightFactor ? 0.30 : 0.82,
         2.0,
         dt,
       );
       warmCoveMat.emissiveIntensity = THREE.MathUtils.damp(
         warmCoveMat.emissiveIntensity,
-        nightFactor ? 0.28 : 0.92,
+        nightFactor ? 0.18 : 0.32,
         2.0,
         dt,
       );
       // Central Executive & Ved Command Pod stays warmly lit during Night Standby
       vedPodLight.intensity = THREE.MathUtils.damp(
         vedPodLight.intensity,
-        nightFactor ? 2.25 : 1.5,
+        nightFactor ? 1.55 : 1.05,
         2.0,
         dt,
       );
       warRoom.brassHaloMat.emissiveIntensity = THREE.MathUtils.damp(
         warRoom.brassHaloMat.emissiveIntensity,
-        nightFactor ? 1.18 : 0.78,
+        nightFactor ? 0.62 : 0.42,
         2.0,
         dt,
       );
@@ -1620,9 +1757,9 @@ export function VirtualOffice3D({
       warRoom.orbitRingA.position.y = 2.02 + holoHover;
       warRoom.orbitRingB.position.y = 2.02 + holoHover;
       warRoom.holoCenterMat.emissiveIntensity = scrumOn
-        ? 2.1 + Math.sin(elapsed * 3.2) * 0.35 * motionScale
-        : 1.55 + Math.sin(elapsed * 1.8) * 0.18 * motionScale;
-      warRoom.holoPointLight.intensity = scrumOn ? 3.5 : nightFactor ? 2.9 : 2.5;
+        ? 0.68 + Math.sin(elapsed * 3.2) * 0.14 * motionScale
+        : 0.52 + Math.sin(elapsed * 1.8) * 0.08 * motionScale;
+      warRoom.holoPointLight.intensity = scrumOn ? 1.6 : nightFactor ? 1.3 : 1.15;
 
       // === SOC / OPS SERVER CABINET BLINKING LEDS ===
       for (let i = 0; i < socRacks.blinkLeds.length; i += 1) {
@@ -1630,16 +1767,18 @@ export function VirtualOffice3D({
         const wave = Math.sin(elapsed * led.speed + led.phase);
         led.material.emissiveIntensity =
           reducedMotion
-            ? led.baseIntensity
+            ? Math.min(led.baseIntensity, 0.35)
             : wave > -0.1
-              ? led.baseIntensity + wave * 0.55
-              : 0.2;
+              ? Math.min(led.baseIntensity + wave * 0.25, 0.65)
+              : 0.15;
       }
 
-      // === 42 STYLIZED GLB AGENTS (Waypoint Walking, Quaternion Facing & Live SQLite Behaviors) ===
+      // === RIGGED SKELETAL AGENTS (7 Clips via AnimationMixer, Waypoint Walking & Live Behaviors) ===
       let idx = 0;
+      const activeDelegatedId = delegatedAgentIdRef.current;
       for (const actor of actors.values()) {
         idx += 1;
+        if (!actor.root.visible) continue;
 
         // Resolve active waypoint (aisle exit -> pod entrance -> final target)
         const activeWp = actor.waypoints.length > 0 ? actor.waypoints[0] : null;
@@ -1648,10 +1787,12 @@ export function VirtualOffice3D({
         const dx = stepTargetX - actor.currentX;
         const dz = stepTargetZ - actor.currentZ;
         const dist = Math.hypot(dx, dz);
+        const isUrgentDispatch =
+          activeDelegatedId === actor.agentId || actor.visualState === 'AWAITING_APPROVAL';
 
         if (dist > 0.08) {
-          // Collision-free aisle walking with playful stride hop/sway & smooth quaternion facing
-          const walkSpeed = reducedMotion ? 40 : 3.4;
+          // Collision-free aisle walking/running with Cartoon walk / Cartoon run skeletal clips
+          const walkSpeed = reducedMotion ? 40 : isUrgentDispatch ? 4.4 : 3.2;
           const stepLen = Math.min(dist, walkSpeed * dt);
           actor.currentX += (dx / dist) * stepLen;
           actor.currentZ += (dz / dist) * stepLen;
@@ -1666,15 +1807,19 @@ export function VirtualOffice3D({
           _targetQuat.setFromAxisAngle(_upAxis, actor.currentYaw);
           actor.root.quaternion.slerp(_targetQuat, Math.min(1, dt * 10));
 
-          const stridePhase = elapsed * 10.5 + idx;
-          actor.mascotRig.position.y = Math.abs(Math.sin(stridePhase)) * 0.072 * motionScale;
-          actor.mascotRig.rotation.z = Math.sin(stridePhase) * 0.085 * motionScale;
-          actor.mascotRig.rotation.x = 0.075 * motionScale;
-          actor.mascotRig.rotation.y = 0;
-          actor.mascotRig.scale.set(1, 1, 1);
+          if (actor.hasGlbMascot && actor.rigInstance) {
+            actor.rigInstance.playLoop(isUrgentDispatch ? 'cartoonRun' : 'cartoonWalk', 0.25);
+            actor.mascotRig.position.set(0, 0, 0);
+            actor.mascotRig.rotation.set(0, 0, 0);
+            actor.mascotRig.scale.set(1, 1, 1);
+          } else {
+            const stridePhase = elapsed * 10.5 + idx;
+            actor.mascotRig.position.y = Math.abs(Math.sin(stridePhase)) * 0.072 * motionScale;
+            actor.mascotRig.rotation.z = Math.sin(stridePhase) * 0.085 * motionScale;
+            actor.mascotRig.rotation.x = 0.075 * motionScale;
+            actor.mascotRig.rotation.y = 0;
+            actor.mascotRig.scale.set(1, 1, 1);
 
-          // Procedural fallback limb swing (if GLB not mounted)
-          if (!actor.hasGlbMascot) {
             const stride = Math.sin(stridePhase) * 0.42 * motionScale;
             actor.leftLeg.rotation.x = stride;
             actor.rightLeg.rotation.x = -stride;
@@ -1697,59 +1842,79 @@ export function VirtualOffice3D({
           _targetQuat.setFromAxisAngle(_upAxis, actor.currentYaw);
           actor.root.quaternion.slerp(_targetQuat, Math.min(1, dt * 8));
 
-          if (!actor.hasGlbMascot) {
+          if (actor.hasGlbMascot && actor.rigInstance) {
+            actor.mascotRig.position.set(0, 0, 0);
+            actor.mascotRig.rotation.set(0, 0, 0);
+            actor.mascotRig.scale.set(1, 1, 1);
+
+            if (actor.visualState === 'AWAITING_APPROVAL') {
+              actor.rigInstance.playLoop('wave', 0.25);
+              // Animate overhead warm-amber ASI09 attention ring
+              const ringPulse = 1 + Math.sin(elapsed * 4.8 + idx) * 0.14 * motionScale;
+              actor.approvalHaloMesh.scale.set(ringPulse, ringPulse, 1);
+              actor.approvalHaloMesh.position.y = 1.48 + Math.sin(elapsed * 3.4 + idx) * 0.045 * motionScale;
+              actor.approvalHaloMesh.rotation.z += dt * 1.4 * motionScale;
+
+              const pulseT = (elapsed * 1.4 + idx * 0.21) % 1;
+              const s = 0.95 + pulseT * 0.52;
+              actor.pulseRingMesh.scale.set(s, s, 1);
+              (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
+                (1 - pulseT) * 0.95;
+            } else {
+              actor.rigInstance.playLoop('idle', 0.25);
+              if (actor.visualState === 'WORKING') {
+                const pulseT = (elapsed * 1.15 + idx * 0.17) % 1;
+                const s = 0.92 + pulseT * 0.42;
+                actor.pulseRingMesh.scale.set(s, s, 1);
+                (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
+                  (1 - pulseT) * 0.85;
+              }
+            }
+          } else {
             actor.leftLeg.rotation.x = THREE.MathUtils.damp(actor.leftLeg.rotation.x, -0.58, 8, dt);
             actor.rightLeg.rotation.x = THREE.MathUtils.damp(actor.rightLeg.rotation.x, -0.58, 8, dt);
-          }
 
-          if (actor.inScrum) {
-            // MEETING / SCRUM: conversational bobbing & attentive micro-sway around Central Round Table
-            const talkBob = Math.abs(Math.sin(elapsed * 4.4 + idx * 1.1)) * 0.036 * motionScale;
-            actor.mascotRig.position.y = talkBob;
-            actor.mascotRig.rotation.y = Math.sin(elapsed * 1.9 + idx * 0.9) * 0.14 * motionScale;
-            actor.mascotRig.rotation.z = Math.sin(elapsed * 2.6 + idx) * 0.045 * motionScale;
-            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0.03 * motionScale, 8, dt);
-            actor.mascotRig.scale.set(1, 1 + talkBob * 0.35, 1);
-          } else if (actor.visualState === 'WORKING') {
-            // WORKING AT DESK: rhythmic typing bounce + gentle head-tilt/breathing micro-sway + emerald pulse
-            const typeBounce = Math.sin(elapsed * 10.2 + idx * 1.4) * 0.016 * motionScale;
-            const headSway = Math.sin(elapsed * 1.7 + idx) * 0.065 * motionScale;
-            actor.mascotRig.position.y = 0.02 + Math.abs(typeBounce);
-            actor.mascotRig.rotation.z = headSway * 0.7;
-            actor.mascotRig.rotation.y = Math.sin(elapsed * 1.3 + idx * 0.8) * 0.09 * motionScale;
-            actor.mascotRig.rotation.x = 0.055 * motionScale + typeBounce * 0.8;
-            actor.mascotRig.scale.set(1, 1 + typeBounce * 0.6, 1);
+            if (actor.inScrum) {
+              const talkBob = Math.abs(Math.sin(elapsed * 4.4 + idx * 1.1)) * 0.036 * motionScale;
+              actor.mascotRig.position.y = talkBob;
+              actor.mascotRig.rotation.y = Math.sin(elapsed * 1.9 + idx * 0.9) * 0.14 * motionScale;
+              actor.mascotRig.rotation.z = Math.sin(elapsed * 2.6 + idx) * 0.045 * motionScale;
+              actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0.03 * motionScale, 8, dt);
+              actor.mascotRig.scale.set(1, 1 + talkBob * 0.35, 1);
+            } else if (actor.visualState === 'WORKING') {
+              const typeBounce = Math.sin(elapsed * 10.2 + idx * 1.4) * 0.016 * motionScale;
+              const headSway = Math.sin(elapsed * 1.7 + idx) * 0.065 * motionScale;
+              actor.mascotRig.position.y = 0.02 + Math.abs(typeBounce);
+              actor.mascotRig.rotation.z = headSway * 0.7;
+              actor.mascotRig.rotation.y = Math.sin(elapsed * 1.3 + idx * 0.8) * 0.09 * motionScale;
+              actor.mascotRig.rotation.x = 0.055 * motionScale + typeBounce * 0.8;
+              actor.mascotRig.scale.set(1, 1 + typeBounce * 0.6, 1);
 
-            if (!actor.hasGlbMascot) {
               const typeWave = Math.sin(elapsed * 11.5 + idx * 1.4) * motionScale;
               actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.68, 8, dt);
               actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.68, 8, dt);
               actor.leftForearmPivot.rotation.x = -0.62 + typeWave * 0.16;
               actor.rightForearmPivot.rotation.x = -0.62 - typeWave * 0.16;
               actor.headGroup.rotation.y = Math.sin(elapsed * 1.4 + idx) * 0.14 * motionScale;
-            }
 
-            const pulseT = (elapsed * 1.15 + idx * 0.17) % 1;
-            const s = 0.92 + pulseT * 0.42;
-            actor.pulseRingMesh.scale.set(s, s, 1);
-            (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
-              (1 - pulseT) * 0.85;
-          } else if (actor.visualState === 'AWAITING_APPROVAL') {
-            // WAITING_APPROVAL (ASI09): stands beside desk with warm-amber pulsing overhead halo ring
-            const alertHop = Math.abs(Math.sin(elapsed * 4.2 + idx)) * 0.055 * motionScale;
-            actor.mascotRig.position.y = alertHop;
-            actor.mascotRig.rotation.z = Math.sin(elapsed * 3.1 + idx) * 0.075 * motionScale;
-            actor.mascotRig.rotation.y = Math.sin(elapsed * 2.1 + idx) * 0.16 * motionScale;
-            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 8, dt);
-            actor.mascotRig.scale.set(1, 1, 1);
+              const pulseT = (elapsed * 1.15 + idx * 0.17) % 1;
+              const s = 0.92 + pulseT * 0.42;
+              actor.pulseRingMesh.scale.set(s, s, 1);
+              (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
+                (1 - pulseT) * 0.85;
+            } else if (actor.visualState === 'AWAITING_APPROVAL') {
+              const alertHop = Math.abs(Math.sin(elapsed * 4.2 + idx)) * 0.055 * motionScale;
+              actor.mascotRig.position.y = alertHop;
+              actor.mascotRig.rotation.z = Math.sin(elapsed * 3.1 + idx) * 0.075 * motionScale;
+              actor.mascotRig.rotation.y = Math.sin(elapsed * 2.1 + idx) * 0.16 * motionScale;
+              actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 8, dt);
+              actor.mascotRig.scale.set(1, 1, 1);
 
-            // Animate overhead warm-amber ASI09 attention ring
-            const ringPulse = 1 + Math.sin(elapsed * 4.8 + idx) * 0.14 * motionScale;
-            actor.approvalHaloMesh.scale.set(ringPulse, ringPulse, 1);
-            actor.approvalHaloMesh.position.y = 1.48 + Math.sin(elapsed * 3.4 + idx) * 0.045 * motionScale;
-            actor.approvalHaloMesh.rotation.z += dt * 1.4 * motionScale;
+              const ringPulse = 1 + Math.sin(elapsed * 4.8 + idx) * 0.14 * motionScale;
+              actor.approvalHaloMesh.scale.set(ringPulse, ringPulse, 1);
+              actor.approvalHaloMesh.position.y = 1.48 + Math.sin(elapsed * 3.4 + idx) * 0.045 * motionScale;
+              actor.approvalHaloMesh.rotation.z += dt * 1.4 * motionScale;
 
-            if (!actor.hasGlbMascot) {
               actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.35, 6, dt);
               actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(
                 actor.rightArmPivot.rotation.x,
@@ -1760,35 +1925,29 @@ export function VirtualOffice3D({
               actor.leftForearmPivot.rotation.x = -0.45;
               actor.rightForearmPivot.rotation.x = -0.35;
               actor.headGroup.rotation.y = Math.sin(elapsed * 2.2 + idx) * 0.18 * motionScale;
-            }
 
-            const pulseT = (elapsed * 1.4 + idx * 0.21) % 1;
-            const s = 0.95 + pulseT * 0.52;
-            actor.pulseRingMesh.scale.set(s, s, 1);
-            (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
-              (1 - pulseT) * 0.95;
-          } else if (actor.visualState === 'IDLE') {
-            // STANDBY / IDLE: calm seated breathing micro-sway only — zero fake typing
-            const breath = Math.sin(elapsed * 1.65 + idx * 0.65) * motionScale;
-            actor.mascotRig.position.y = 0.008 * breath;
-            actor.mascotRig.rotation.z = THREE.MathUtils.damp(actor.mascotRig.rotation.z, breath * 0.018, 6, dt);
-            actor.mascotRig.rotation.y = THREE.MathUtils.damp(actor.mascotRig.rotation.y, 0, 5, dt);
-            actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 5, dt);
-            actor.mascotRig.scale.set(1, 1 + breath * 0.012, 1);
+              const pulseT = (elapsed * 1.4 + idx * 0.21) % 1;
+              const s = 0.95 + pulseT * 0.52;
+              actor.pulseRingMesh.scale.set(s, s, 1);
+              (actor.pulseRingMesh.material as THREE.MeshBasicMaterial).opacity =
+                (1 - pulseT) * 0.95;
+            } else if (actor.visualState === 'IDLE') {
+              const breath = Math.sin(elapsed * 1.65 + idx * 0.65) * motionScale;
+              actor.mascotRig.position.y = 0.008 * breath;
+              actor.mascotRig.rotation.z = THREE.MathUtils.damp(actor.mascotRig.rotation.z, breath * 0.018, 6, dt);
+              actor.mascotRig.rotation.y = THREE.MathUtils.damp(actor.mascotRig.rotation.y, 0, 5, dt);
+              actor.mascotRig.rotation.x = THREE.MathUtils.damp(actor.mascotRig.rotation.x, 0, 5, dt);
+              actor.mascotRig.scale.set(1, 1 + breath * 0.012, 1);
 
-            if (!actor.hasGlbMascot) {
               actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.34, 6, dt);
               actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.34, 6, dt);
               actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.52, 6, dt);
               actor.rightForearmPivot.rotation.x = THREE.MathUtils.damp(actor.rightForearmPivot.rotation.x, -0.52, 6, dt);
               actor.headGroup.rotation.y = THREE.MathUtils.damp(actor.headGroup.rotation.y, 0, 5, dt);
-            }
-          } else {
-            // PAUSED / QUARANTINED: completely still & dimmed
-            actor.mascotRig.position.y = 0;
-            actor.mascotRig.rotation.set(0, 0, 0);
-            actor.mascotRig.scale.set(1, 1, 1);
-            if (!actor.hasGlbMascot) {
+            } else {
+              actor.mascotRig.position.y = 0;
+              actor.mascotRig.rotation.set(0, 0, 0);
+              actor.mascotRig.scale.set(1, 1, 1);
               actor.leftArmPivot.rotation.x = THREE.MathUtils.damp(actor.leftArmPivot.rotation.x, -0.1, 6, dt);
               actor.rightArmPivot.rotation.x = THREE.MathUtils.damp(actor.rightArmPivot.rotation.x, -0.1, 6, dt);
               actor.leftForearmPivot.rotation.x = THREE.MathUtils.damp(actor.leftForearmPivot.rotation.x, -0.15, 6, dt);
@@ -1796,6 +1955,16 @@ export function VirtualOffice3D({
               actor.headGroup.rotation.y = 0;
             }
           }
+        }
+
+        // Advance independent skeletal AnimationMixer for every visible active/idle agent (delta <= 0.05 clamped)
+        if (
+          actor.rigInstance &&
+          !reducedMotion &&
+          actor.visualState !== 'PAUSED' &&
+          actor.visualState !== 'QUARANTINED'
+        ) {
+          actor.rigInstance.update(dt);
         }
 
         actor.root.position.set(actor.currentX, 0.065, actor.currentZ);
@@ -1853,6 +2022,9 @@ export function VirtualOffice3D({
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      for (const actor of actors.values()) {
+        actor.rigInstance?.dispose();
+      }
       composer?.dispose();
       loadedGlbPack?.dispose();
       geometries.forEach((g) => g.dispose());
@@ -1925,6 +2097,7 @@ export function VirtualOffice3D({
       data-fullscreen={fullScreen ? 'true' : 'false'}
       data-graphics={graphicsMode}
       data-autotour={autoTour ? 'true' : 'false'}
+      data-studio-mode={studioViewMode}
       className={
         fullScreen
           ? 'relative h-dvh w-screen overflow-hidden bg-[#05070A]'
@@ -1951,7 +2124,9 @@ export function VirtualOffice3D({
             <span className="font-mono tabular-nums text-[#8B95A7]">
               {scrumState.active
                 ? `${scrumState.reason} (${scrumState.participantIds.length} at table)`
-                : `${presences.length} specialists · Drag to orbit · Tap any desk`}
+                : studioViewMode === 'hero10'
+                  ? `Hero 10 Studio (${presences.length} active in SQLite) · Drag to orbit`
+                  : `${presences.length} specialists · Drag to orbit · Tap any desk`}
             </span>
             {hoveredName && (
               <>
@@ -1994,6 +2169,52 @@ export function VirtualOffice3D({
               data-testid="3d-floating-pill-bar"
               className="arch-glass no-scrollbar pointer-events-auto flex max-w-[92vw] items-center gap-1 overflow-x-auto rounded-[12px] p-1 shadow-[0_16px_48px_rgba(0,0,0,0.6)]"
             >
+              {/* Compact Hero 10 | All 42 Studio View Toggle */}
+              <div
+                role="group"
+                aria-label="3D Studio Roster Mode"
+                className="inline-flex shrink-0 items-center rounded-[8px] bg-white/[0.04] p-0.5 ring-1 ring-white/[0.08]"
+              >
+                <button
+                  type="button"
+                  data-testid="studio-mode-hero10"
+                  aria-pressed={studioViewMode === 'hero10'}
+                  onClick={() => {
+                    setAutoTour(false);
+                    setActivePreset('isometric');
+                    setStudioViewMode('hero10');
+                    syncStudioModeRef.current?.('hero10', true);
+                  }}
+                  className={`min-h-[30px] rounded-[6px] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+                    studioViewMode === 'hero10'
+                      ? 'bg-[#D4A853]/20 text-[#F4F6FA] ring-1 ring-[#D4A853]/50'
+                      : 'text-[#8B95A7] hover:text-[#F4F6FA]'
+                  }`}
+                >
+                  Hero 10
+                </button>
+                <button
+                  type="button"
+                  data-testid="studio-mode-all42"
+                  aria-pressed={studioViewMode === 'all42'}
+                  onClick={() => {
+                    setAutoTour(false);
+                    setActivePreset('isometric');
+                    setStudioViewMode('all42');
+                    syncStudioModeRef.current?.('all42', true);
+                  }}
+                  className={`min-h-[30px] rounded-[6px] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+                    studioViewMode === 'all42'
+                      ? 'bg-white/[0.12] text-[#F4F6FA] ring-1 ring-[#38BDF8]/45'
+                      : 'text-[#8B95A7] hover:text-[#F4F6FA]'
+                  }`}
+                >
+                  All 42
+                </button>
+              </div>
+
+              <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-white/[0.08]" />
+
               {/* Primary Architectural Zone Presets: HQ · Scrum · Sales · Studio · SOC */}
               {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((id) => {
                 const isActive = activePreset === id;
