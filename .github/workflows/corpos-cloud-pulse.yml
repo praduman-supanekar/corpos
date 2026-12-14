@@ -44,5 +44,8 @@ jobs:
           CORPOS_CF_EDGE_URL: ${{ secrets.CORPOS_CF_EDGE_URL }}
           CORPOS_CF_EDGE_SECRET: ${{ secrets.CORPOS_CF_EDGE_SECRET }}
           CORPOS_AGENCY_PUBLIC_URL: ${{ secrets.CORPOS_AGENCY_PUBLIC_URL }}
+          STITCH_MCP_URL: ${{ secrets.STITCH_MCP_URL }}
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
+          STITCH_API_KEYS: ${{ secrets.STITCH_API_KEYS }}
           CORPOS_CLOUD_EPHEMERAL: "1"
         run: node cli.mjs run-agency --once

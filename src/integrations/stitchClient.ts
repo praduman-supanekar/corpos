@@ -1,0 +1,1471 @@
+/**
+ * CorpOS — Native Google Stitch MCP Client, 3-Key Auto-Failover & Closed-Loop Visual QA Engine
+ * (`src/integrations/stitchClient.ts`)
+ *
+ * Pure Node.js 24 built-ins (`node:crypto`, `node:fs`, `node:path`, `fetch`) — ZERO external npm dependencies.
+ *
+ * Environment Variables (exact names):
+ *   - STITCH_MCP_URL   (default: https://stitch.googleapis.com/mcp)
+ *   - STITCH_API_KEY   (primary Google Stitch API key -> X-Goog-Api-Key header)
+ *   - STITCH_API_KEYS  (comma-separated pool of separate Gmail Google Stitch API keys for auto-failover)
+ *
+ * Security & Reliability Invariants:
+ *   - Raw API keys are NEVER logged, returned in reports, or persisted in `output/stitch-state.json`.
+ *   - `projectByKey` is keyed by a non-reversible SHA-256 fingerprint (`key_<12hex>`).
+ *   - Each API key owns its own dedicated Stitch `projectId` (NEVER reuses Key #1's projectId with Key #2).
+ *   - Atomic per-demo checkpointing (`> 1.5 KB` existing file skip unless `--force`).
+ *   - Strict SSRF validation (`assertSsrfSafeUrl`) on `STITCH_MCP_URL` and all Stitch download URLs.
+ *   - Strict path confinement inside workspace `public/demos/` and `output/`.
+ *   - Closed-loop Visual QA: runs `studio visual-qa` (`inspectGeneratedHtmlVisually`), deterministic Zoya/policy
+ *     audit, and `vision scan` (`classifyAndExtractPhoto`) on the downloaded PNG screenshot; triggers 1 automatic
+ *     `edit_screens` refinement pass on the SAME key & `projectId` if critical issues are flagged.
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  inspectGeneratedHtmlVisually,
+  type InspectGeneratedHtmlVisuallyOptions,
+  type VisualQaInspectionResult,
+} from '../agency/browserVisionQa.ts';
+import {
+  classifyAndExtractPhoto,
+  type VisionExtractionResult,
+} from '../agency/visionExtractor.ts';
+import { assertSsrfSafeUrl } from '../agency/websiteAuditor.ts';
+import { runExecutableHtmlQa } from '../agency/web-studio.mjs';
+import { scanForSecrets } from '../core/security.ts';
+
+export const DEFAULT_STITCH_MCP_URL = 'https://stitch.googleapis.com/mcp';
+export const STITCH_CHECKPOINT_MIN_BYTES = 1536; // 1.5 KB
+export const STITCH_PUBLIC_CONTACT_EMAIL = 'praduman.studio@gmail.com';
+export const STITCH_DEFAULT_TIMEOUT_MS = 45_000;
+export const STITCH_MAX_ARTIFACT_BYTES = 8 * 1024 * 1024; // 8 MB safety cap
+
+export const VERIFIED_STITCH_TOOLS = Object.freeze([
+  'create_project',
+  'list_projects',
+  'generate_screen_from_text',
+  'edit_screens',
+  'list_screens',
+  'get_screen',
+  'download_file',
+] as const);
+
+export interface StitchDemoSpec {
+  slug: string;
+  appId: 'hotel' | 'clinic' | 'salon' | 'coaching' | 'midc' | 'realestate';
+  fileName: string;
+  title: string;
+  niche: string;
+  themeSummary: string;
+  interactiveFeatures: readonly string[];
+  deviceType: 'MOBILE' | 'DESKTOP';
+  prompt: string;
+}
+
+const SHARED_STITCH_POLICY_GUARD = [
+  `Strictly email-only public contact: ${STITCH_PUBLIC_CONTACT_EMAIL} (ZERO phone numbers, ZERO +91 numbers, ZERO tel: links, ZERO wa.me links, ZERO personal emails).`,
+  'Zero-Fake Media Policy: Do NOT embed fake AI-generated photographs or external stock photo URLs of food, doctors, staff, salons, factories, or interiors; rely on crisp typography, elevated interactive UI cards, structured data tables, and clean inline geometric/pixel SVG accents.',
+  'Mobile-first responsive layout optimized for 360px-412px touch screens and desktop viewports with high contrast (WCAG AA+), zero horizontal overflow, zero inline onclick= handlers (use clean addEventListener JS), and real working client-side interactivity.',
+  'Include a subtle back-link to ../agency.html and a Get This For Your Business email CTA linking to ../agency.html?niche=<niche>#inquiry.',
+].join(' ');
+
+export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
+  {
+    slug: 'hotel-qr-menu',
+    appId: 'hotel',
+    fileName: 'hotel-qr-menu.html',
+    title: 'Hotel QR Menu — Spice Courtyard Craft Cafe',
+    niche: 'hotel',
+    themeSummary: 'Warm Spice, Terracotta & Ivory Craft Cafe',
+    interactiveFeatures: [
+      'Signed Table T05 QR verification badge',
+      'Veg / Non-Veg dietary filter',
+      'Category tabs (Starters, Mains, Drinks, Desserts)',
+      'Live INR (₹) table cart with quantity controls & KOT summary',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive Hotel & Craft Cafe QR Menu web app ("Spice Courtyard Craft Cafe", Pune). Palette: Warm Spice Terracotta (#B44C2E), Roasted Espresso (#2A1812), Warm Ivory Alabaster (#FBF7F0), Saffron Gold (#C98A2B). Interactive widgets: Signed Table T05 QR badge, Veg / Non-Veg filter buttons, category tabs (Starters, Mains, Tandoor & Breads, Beverages), and a live INR (₹) table cart drawer with add/remove quantity controls, subtotal, GST estimate, and Kitchen Order Ticket (KOT) preview. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'hotel')}`,
+  },
+  {
+    slug: 'clinic-token-pass',
+    appId: 'clinic',
+    fileName: 'clinic-token-pass.html',
+    title: 'Clinic Token Pass — Althea Dental & Care Clinic',
+    niche: 'clinic',
+    themeSummary: 'Calm Clinical Mint, Deep Teal & Crisp White',
+    interactiveFeatures: [
+      'Live OPD token generator with instant token number & pass card',
+      'Doctor & treatment slot selector with transparent INR consultation fees',
+      'Live estimated wait-time queue card',
+      'Email reception confirmation brief (praduman.studio@gmail.com)',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive Clinic OPD Token Pass web app ("Althea Dental & Care Clinic", Pune). Palette: Calm Clinical Mint (#E8F7F3), Deep Clinical Teal (#0D6E6E), Crisp Pure White (#FFFFFF), Slate Ink (#0F172A). Interactive widgets: Doctor roster selector, morning/evening appointment slot picker, treatment fee estimator (From ₹300), live estimated wait-time card, and instant Digital OPD Token Pass generator with queue status and email-only confirmation summary. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'clinic')}`,
+  },
+  {
+    slug: 'salon-gym-booking',
+    appId: 'salon',
+    fileName: 'salon-gym-booking.html',
+    title: 'Salon & Gym Booking — Atelier Noir & IronPulse',
+    niche: 'salon',
+    themeSummary: 'Editorial Noir, Champagne Gold & Charcoal',
+    interactiveFeatures: [
+      'Salon / Gym & Turf mode switcher',
+      'Service & stylist/trainer slot picker',
+      'Transparent INR (₹) packages & add-ons',
+      'Instant live booking summary card',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive Salon, Spa & Gym Slot Booking web app ("Atelier Noir Salon & IronPulse Fitness Studio"). Palette: Editorial Noir Charcoal (#121316), Warm Obsidian Surface (#1C1E24), Champagne Gold (#D4AF6A), Warm Ivory text (#F8F5EE). Interactive widgets: Salon vs Gym/Turf category switcher, service & package selector with INR (₹) rates, stylist/trainer picker, time-slot locker, and instant live booking summary slip with email confirmation. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'salon')}`,
+  },
+  {
+    slug: 'coaching-admission',
+    appId: 'coaching',
+    fileName: 'coaching-admission.html',
+    title: 'Coaching Admission — Apex Science Academy',
+    niche: 'coaching',
+    themeSummary: 'Crisp Academic Cobalt Blue, Chalk White & Amber',
+    interactiveFeatures: [
+      'Interactive 6-module JEE/NEET/Boards syllabus tabs',
+      'Live batch timetable & topper metrics',
+      'Transparent INR (₹) fee structure & scholarship calculator',
+      'Email-only admission & Free Demo Class pass form',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive Coaching Class Admission & Syllabus Portal ("Apex Science Academy", Pune). Palette: Academic Cobalt Blue (#1D4ED8), Deep Navy Ink (#0F1B3D), Chalk White (#F8FAFC), Scholar Amber (#D97706). Interactive widgets: Interactive syllabus tabs across 6 modules, batch timetable filter (Morning/Evening/Weekend), transparent INR (₹) fee breakdown, topper proof strip, and an email-only Free Demo Class & Admission Pass form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'coaching')}`,
+  },
+  {
+    slug: 'midc-digital-catalog',
+    appId: 'midc',
+    fileName: 'midc-digital-catalog.html',
+    title: 'MIDC Digital Catalog — Bhosari Precision Engineering',
+    niche: 'midc',
+    themeSummary: 'Industrial Blueprint Navy, Brushed Steel & Safety Amber',
+    interactiveFeatures: [
+      'Live SKU search & industrial category filter',
+      'Technical specifications & MOQ comparison table',
+      'Interactive multi-SKU Bulk RFQ basket with INR estimate',
+      'Email RFQ dispatch to praduman.studio@gmail.com',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive MIDC Industrial Digital Catalog & Bulk RFQ web app ("Bhosari Precision Engineering Works", Pune MIDC). Palette: Industrial Blueprint Navy (#0E223D), Brushed Steel (#E2E8F0), Graphite Surface (#162D4C), Safety Amber (#F59E0B). Interactive widgets: Live SKU search input, material/category filters, precision technical specs & MOQ table, and a working Bulk RFQ Basket with MOQ-stepped quantity controls and email RFQ summary generator. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'midc')}`,
+  },
+  {
+    slug: 'real-estate-showcase',
+    appId: 'realestate',
+    fileName: 'real-estate-showcase.html',
+    title: 'Real Estate Showcase — Skyline Greens Residences',
+    niche: 'realestate',
+    themeSummary: 'Luxury Architectural Warm Sand, Deep Navy & Emerald',
+    interactiveFeatures: [
+      'Interactive 2 BHK / 3 BHK architectural floor-plan switcher with SVG blueprint',
+      'Curated RERA highlights & amenities grid',
+      'Live INR (₹) Home Loan EMI calculator with range sliders',
+      'Email site-visit & brochure request desk',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first interactive Real Estate Property Showcase web app ("Skyline Greens Residences", Wakad Pune). Palette: Luxury Warm Sand (#F6F1E7), Deep Architectural Navy (#112236), Emerald Accent (#0F766E), Warm Brass (#B68D40). Interactive widgets: Interactive 2 BHK vs 3 BHK floor-plan switcher with crisp architectural SVG blueprint & carpet area specs, curated amenities grid, real-time INR (₹) Home Loan EMI calculator using range sliders (loan amount, interest rate, tenure), and an email-only site-visit slot request form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'realestate')}`,
+  },
+]);
+
+export interface StitchProjectRecord {
+  keyLabel: string;
+  projectId: string;
+  title: string;
+  createdAt: string;
+}
+
+export interface StitchDemoCheckpoint {
+  slug: string;
+  file: string;
+  screenshot: string;
+  keyFingerprint: string;
+  keyLabel: string;
+  projectId: string;
+  screenId: string | null;
+  status: 'BUILT' | 'SKIPPED_EXISTING' | 'FAILED';
+  refinements: number;
+  updatedAt: string;
+}
+
+export interface StitchPersistedState {
+  version: 1;
+  updatedAt: string;
+  projectByKey: Record<string, StitchProjectRecord>;
+  demos: Record<string, StitchDemoCheckpoint>;
+}
+
+export interface StitchKeyHealthItem {
+  keyLabel: string;
+  keyFingerprint: string;
+  ok: boolean;
+  status: 'OK' | 'FAIL' | 'QUOTA_EXCEEDED';
+  httpStatus: number | null;
+  toolCount: number;
+  tools: string[];
+  error: string | null;
+}
+
+export interface StitchHealthReport {
+  ok: boolean;
+  mcpUrl: string;
+  totalKeys: number;
+  healthyKeys: number;
+  results: StitchKeyHealthItem[];
+}
+
+export interface StitchDemoPolicyAudit {
+  passed: boolean;
+  zoyaScore: number;
+  criticalIssues: string[];
+  warnings: string[];
+}
+
+export interface StitchDemoQaReportEntry {
+  slug: string;
+  file: string;
+  screenshot: string;
+  status: 'BUILT' | 'SKIPPED_EXISTING' | 'FAILED';
+  keyLabel: string | null;
+  keyFingerprint: string | null;
+  projectId: string | null;
+  screenId: string | null;
+  refinementTriggered: boolean;
+  refinementSucceeded: boolean;
+  htmlBytes: number;
+  screenshotBytes: number;
+  policyAudit: StitchDemoPolicyAudit | null;
+  visualQa: {
+    status: string;
+    passed: boolean;
+    score: number | null;
+    defects: string[];
+    summary: string;
+  } | null;
+  visionScan: {
+    category: string;
+    routingAction: string;
+    confidence: number;
+    notes: string;
+  } | null;
+  failovers: string[];
+  error: string | null;
+  updatedAt: string;
+}
+
+export interface StitchBuildReport {
+  ok: boolean;
+  mcpUrl: string;
+  force: boolean;
+  builtCount: number;
+  skippedCount: number;
+  failedCount: number;
+  refinementCount: number;
+  failoverEvents: string[];
+  stateFile: string;
+  qaReportFile: string;
+  demos: StitchDemoQaReportEntry[];
+  generatedAt: string;
+}
+
+export interface StitchRpcError extends Error {
+  httpStatus?: number;
+  rpcCode?: number;
+  isQuotaError?: boolean;
+}
+
+export type StitchVisualQaRunner = (
+  html: string,
+  options?: InspectGeneratedHtmlVisuallyOptions,
+) => Promise<VisualQaInspectionResult>;
+
+export type StitchVisionScanRunner = (options: {
+  filePath?: string;
+  base64Data?: string;
+  mimeType?: string;
+  fetchImpl?: typeof fetch;
+}) => Promise<VisionExtractionResult>;
+
+export interface StitchClientOptions {
+  mcpUrl?: string;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+export interface BuildStitchDemosOptions {
+  force?: boolean;
+  rootDir?: string;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+  specs?: readonly StitchDemoSpec[];
+  visualQaImpl?: StitchVisualQaRunner;
+  visionScanImpl?: StitchVisionScanRunner;
+}
+
+function readEnv(
+  env?: Record<string, string | undefined>,
+): Record<string, string | undefined> {
+  if (env) return env;
+  return typeof process !== 'undefined' && process.env ? process.env : {};
+}
+
+/**
+ * Loads Stitch API keys strictly from env vars:
+ *   1. `STITCH_API_KEYS` (comma-separated pool of 3 separate Gmail Stitch API keys)
+ *   2. Fallback to `STITCH_API_KEY` (single primary key)
+ */
+export function loadStitchApiKeys(
+  env?: Record<string, string | undefined>,
+): string[] {
+  const source = readEnv(env);
+  const rawPool = String(source.STITCH_API_KEYS || '').trim();
+  const seen = new Set<string>();
+  const keys: string[] = [];
+
+  if (rawPool) {
+    for (const part of rawPool.split(',')) {
+      const cleaned = part.trim();
+      if (cleaned && !seen.has(cleaned)) {
+        seen.add(cleaned);
+        keys.push(cleaned);
+      }
+    }
+  }
+
+  const primary = String(source.STITCH_API_KEY || '').trim();
+  if (keys.length === 0 && primary) {
+    keys.push(primary);
+  }
+
+  return keys;
+}
+
+/**
+ * Resolves and SSRF-validates `STITCH_MCP_URL` (defaults to https://stitch.googleapis.com/mcp).
+ */
+export function resolveStitchMcpUrl(
+  env?: Record<string, string | undefined>,
+): string {
+  const source = readEnv(env);
+  const candidate =
+    String(source.STITCH_MCP_URL || '').trim() || DEFAULT_STITCH_MCP_URL;
+  const check = assertSsrfSafeUrl(candidate);
+  if (!check.safe || !check.normalizedUrl || !check.normalizedUrl.startsWith('https://')) {
+    throw new Error(
+      `Invalid or unsafe STITCH_MCP_URL (${check.reason || 'must be a public HTTPS URL'}).`,
+    );
+  }
+  return check.normalizedUrl;
+}
+
+/**
+ * Non-reversible SHA-256 fingerprint used as key ID in `output/stitch-state.json`.
+ * NEVER exposes or stores raw Stitch API keys.
+ */
+export function getStitchKeyFingerprint(apiKey: string): string {
+  const digest = crypto
+    .createHash('sha256')
+    .update(`corpos-stitch-v1:${String(apiKey || '')}`)
+    .digest('hex')
+    .slice(0, 12);
+  return `key_${digest}`;
+}
+
+export function maskStitchKeyLabel(index: number): string {
+  return `Key #${index + 1}`;
+}
+
+function redactStitchSecrets(text: string, secrets: readonly string[]): string {
+  let out = String(text || '');
+  for (const s of secrets) {
+    const trimmed = String(s || '').trim();
+    if (trimmed.length >= 6) {
+      out = out.split(trimmed).join('[REDACTED_STITCH_KEY]');
+    }
+  }
+  return out;
+}
+
+export function isQuotaOrRateLimitError(err: unknown): boolean {
+  if (!err) return false;
+  const e = err as StitchRpcError;
+  if (e.isQuotaError) return true;
+  if (e.httpStatus === 429) return true;
+  if (e.rpcCode === 429 || e.rpcCode === 8 || e.rpcCode === -32029) return true;
+  const msg = String(e.message || err || '');
+  return /\b429\b|quota|rate[- ]?limit|resource[_ ]exhausted|too many requests|limit exceeded/i.test(
+    msg,
+  );
+}
+
+function createStitchError(
+  message: string,
+  extra: { httpStatus?: number; rpcCode?: number; secrets?: readonly string[] } = {},
+): StitchRpcError {
+  const safeMessage = redactStitchSecrets(message, extra.secrets || []);
+  const err = new Error(safeMessage) as StitchRpcError;
+  err.httpStatus = extra.httpStatus;
+  err.rpcCode = extra.rpcCode;
+  err.isQuotaError =
+    extra.httpStatus === 429 ||
+    extra.rpcCode === 429 ||
+    extra.rpcCode === 8 ||
+    /\b429\b|quota|rate[- ]?limit|resource[_ ]exhausted|too many requests/i.test(safeMessage);
+  return err;
+}
+
+function assertPathInsideDir(baseDir: string, targetPath: string): string {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(targetPath);
+  const prefix = resolvedBase.endsWith(path.sep)
+    ? resolvedBase
+    : `${resolvedBase}${path.sep}`;
+  if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(prefix)) {
+    throw new Error(`Path traversal blocked outside ${resolvedBase}`);
+  }
+  return resolvedTarget;
+}
+
+async function fetchWithTimeout(
+  fetchImpl: typeof fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetchImpl(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseJsonRpcEnvelope(rawText: string, contentType: string): any {
+  const trimmed = String(rawText || '').trim();
+  if (!trimmed) return {};
+  if (contentType.includes('text/event-stream') || trimmed.startsWith('event:') || trimmed.startsWith('data:')) {
+    const lines = trimmed.split(/\r?\n/);
+    let lastJson: any = null;
+    for (const line of lines) {
+      if (line.startsWith('data:')) {
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        try {
+          lastJson = JSON.parse(payload);
+        } catch {
+          // keep scanning SSE frames
+        }
+      }
+    }
+    if (lastJson) return lastJson;
+  }
+  return JSON.parse(trimmed);
+}
+
+/**
+ * Unwraps MCP `tools/call` responses across structuredContent, content[].text JSON, or direct objects.
+ */
+function unwrapMcpToolResult(result: any): any {
+  if (!result || typeof result !== 'object') return result;
+  if (result.isError) {
+    const textPart = Array.isArray(result.content)
+      ? result.content.map((c: any) => String(c?.text || '')).join(' ').trim()
+      : '';
+    throw createStitchError(textPart || 'Stitch MCP tool returned isError=true');
+  }
+  if (result.structuredContent && typeof result.structuredContent === 'object') {
+    return result.structuredContent;
+  }
+  if (Array.isArray(result.content)) {
+    for (const item of result.content) {
+      if (item && typeof item.text === 'string') {
+        const txt = item.text.trim();
+        if (txt.startsWith('{') || txt.startsWith('[')) {
+          try {
+            return JSON.parse(txt);
+          } catch {
+            // fall through
+          }
+        }
+      }
+    }
+  }
+  return result;
+}
+
+function extractProjectIdFromResult(data: any): string {
+  if (!data || typeof data !== 'object') return '';
+  const direct =
+    data.projectId ||
+    data.project_id ||
+    data.name ||
+    data.id ||
+    data.project?.name ||
+    data.project?.projectId ||
+    '';
+  return String(direct || '').trim();
+}
+
+export interface ExtractedScreenArtifacts {
+  screenId: string | null;
+  screenName: string | null;
+  htmlDownloadUrl: string | null;
+  htmlFileName: string | null;
+  inlineHtml: string | null;
+  screenshotDownloadUrl: string | null;
+  screenshotFileName: string | null;
+  inlineScreenshotBase64: string | null;
+}
+
+function pickFirstScreenCandidate(data: any): any {
+  if (!data || typeof data !== 'object') return null;
+  if (Array.isArray(data.screens) && data.screens.length > 0) return data.screens[0];
+  if (Array.isArray(data.outputComponents)) {
+    for (const comp of data.outputComponents) {
+      if (comp?.design?.screens?.length > 0) return comp.design.screens[0];
+      if (comp?.screens?.length > 0) return comp.screens[0];
+      if (comp?.screen) return comp.screen;
+    }
+  }
+  if (data.screen && typeof data.screen === 'object') return data.screen;
+  if (data.design?.screens?.length > 0) return data.design.screens[0];
+  return data;
+}
+
+export function extractScreenArtifacts(data: any): ExtractedScreenArtifacts {
+  const screen = pickFirstScreenCandidate(data) || {};
+  const screenName =
+    typeof screen.name === 'string' && screen.name.trim() ? screen.name.trim() : null;
+  const rawScreenId =
+    screen.screenId ||
+    screen.id ||
+    (screenName ? screenName.split('/').pop() : null) ||
+    null;
+  const screenId = rawScreenId ? String(rawScreenId).trim() : null;
+
+  const htmlObj = screen.htmlCode || screen.html_code || data?.htmlCode || null;
+  const shotObj = screen.screenshot || data?.screenshot || null;
+
+  const htmlDownloadUrl =
+    typeof htmlObj?.downloadUrl === 'string' && htmlObj.downloadUrl.trim()
+      ? htmlObj.downloadUrl.trim()
+      : typeof htmlObj?.download_url === 'string' && htmlObj.download_url.trim()
+        ? htmlObj.download_url.trim()
+        : null;
+  const htmlFileName =
+    typeof htmlObj?.name === 'string' && htmlObj.name.trim() ? htmlObj.name.trim() : null;
+  const inlineHtml =
+    typeof htmlObj?.content === 'string' && htmlObj.content.trim()
+      ? htmlObj.content
+      : typeof screen.html === 'string' && screen.html.trim()
+        ? screen.html
+        : null;
+
+  const screenshotDownloadUrl =
+    typeof shotObj?.downloadUrl === 'string' && shotObj.downloadUrl.trim()
+      ? shotObj.downloadUrl.trim()
+      : typeof shotObj?.download_url === 'string' && shotObj.download_url.trim()
+        ? shotObj.download_url.trim()
+        : null;
+  const screenshotFileName =
+    typeof shotObj?.name === 'string' && shotObj.name.trim() ? shotObj.name.trim() : null;
+  const inlineScreenshotBase64 =
+    typeof shotObj?.base64 === 'string' && shotObj.base64.trim()
+      ? shotObj.base64.trim()
+      : typeof shotObj?.data === 'string' && shotObj.data.trim()
+        ? shotObj.data.trim()
+        : null;
+
+  return {
+    screenId,
+    screenName,
+    htmlDownloadUrl,
+    htmlFileName,
+    inlineHtml,
+    screenshotDownloadUrl,
+    screenshotFileName,
+    inlineScreenshotBase64,
+  };
+}
+
+/**
+ * Low-level Stitch MCP JSON-RPC 2.0 client bound to a single API key.
+ */
+export class StitchMcpClient {
+  readonly mcpUrl: string;
+  readonly keyFingerprint: string;
+  readonly keyLabel: string;
+  private readonly apiKey: string;
+  private readonly fetchImpl: typeof fetch;
+  private readonly timeoutMs: number;
+  private rpcSeq = 0;
+
+  constructor(options: {
+    apiKey: string;
+    keyIndex?: number;
+    mcpUrl?: string;
+    env?: Record<string, string | undefined>;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+  }) {
+    const cleanedKey = String(options.apiKey || '').trim();
+    if (!cleanedKey) {
+      throw new Error('StitchMcpClient requires a non-empty Stitch API key.');
+    }
+    this.apiKey = cleanedKey;
+    this.keyFingerprint = getStitchKeyFingerprint(cleanedKey);
+    this.keyLabel = maskStitchKeyLabel(options.keyIndex ?? 0);
+    this.mcpUrl = options.mcpUrl
+      ? resolveStitchMcpUrl({ STITCH_MCP_URL: options.mcpUrl })
+      : resolveStitchMcpUrl(options.env);
+    this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    if (typeof this.fetchImpl !== 'function') {
+      throw new Error('Global fetch API is unavailable for Stitch MCP requests.');
+    }
+    this.timeoutMs =
+      typeof options.timeoutMs === 'number' && options.timeoutMs > 0
+        ? options.timeoutMs
+        : STITCH_DEFAULT_TIMEOUT_MS;
+  }
+
+  async rpc(method: string, params: Record<string, unknown> = {}): Promise<any> {
+    this.rpcSeq += 1;
+    const payload = {
+      jsonrpc: '2.0',
+      id: this.rpcSeq,
+      method,
+      params,
+    };
+
+    let res: Response;
+    try {
+      res = await fetchWithTimeout(
+        this.fetchImpl,
+        this.mcpUrl,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json, text/event-stream',
+            'X-Goog-Api-Key': this.apiKey,
+          },
+          body: JSON.stringify(payload),
+        },
+        this.timeoutMs,
+      );
+    } catch (err) {
+      throw createStitchError(
+        `Stitch MCP network error (${method}): ${err instanceof Error ? err.message : String(err)}`,
+        { secrets: [this.apiKey] },
+      );
+    }
+
+    const contentType = String(res.headers?.get?.('content-type') || '').toLowerCase();
+    const rawText = await res.text();
+
+    if (!res.ok) {
+      throw createStitchError(
+        `Stitch MCP HTTP ${res.status} (${method}): ${rawText.slice(0, 240)}`,
+        { httpStatus: res.status, secrets: [this.apiKey] },
+      );
+    }
+
+    let envelope: any;
+    try {
+      envelope = parseJsonRpcEnvelope(rawText, contentType);
+    } catch {
+      throw createStitchError(
+        `Stitch MCP malformed JSON-RPC response (${method}).`,
+        { httpStatus: res.status, secrets: [this.apiKey] },
+      );
+    }
+
+    if (envelope?.error) {
+      throw createStitchError(
+        `Stitch MCP RPC error (${method}): ${envelope.error.message || JSON.stringify(envelope.error)}`,
+        {
+          httpStatus: res.status,
+          rpcCode:
+            typeof envelope.error.code === 'number' ? envelope.error.code : undefined,
+          secrets: [this.apiKey],
+        },
+      );
+    }
+
+    return envelope?.result ?? envelope;
+  }
+
+  async toolsList(): Promise<{ tools: Array<{ name: string; description?: string }> }> {
+    const result = await this.rpc('tools/list', {});
+    const tools = Array.isArray(result?.tools) ? result.tools : [];
+    return { tools };
+  }
+
+  async callTool(name: string, args: Record<string, unknown> = {}): Promise<any> {
+    const result = await this.rpc('tools/call', {
+      name,
+      arguments: args,
+    });
+    return unwrapMcpToolResult(result);
+  }
+
+  async createProject(args: { title: string }): Promise<{ projectId: string; raw: any }> {
+    const raw = await this.callTool('create_project', { title: args.title });
+    const projectId = extractProjectIdFromResult(raw);
+    if (!projectId) {
+      throw createStitchError('Stitch create_project did not return a projectId.', {
+        secrets: [this.apiKey],
+      });
+    }
+    return { projectId, raw };
+  }
+
+  async listProjects(
+    args: { filter?: string; pageSize?: number; pageToken?: string } = {},
+  ): Promise<any> {
+    return this.callTool('list_projects', args);
+  }
+
+  async generateScreenFromText(args: {
+    projectId: string;
+    prompt: string;
+    deviceType?: 'MOBILE' | 'DESKTOP' | 'TABLET' | 'AGNOSTIC';
+    modelId?: string;
+    designSystem?: Record<string, unknown>;
+  }): Promise<any> {
+    const payload: Record<string, unknown> = {
+      projectId: args.projectId,
+      prompt: args.prompt,
+      deviceType: args.deviceType || 'MOBILE',
+    };
+    if (args.modelId) payload.modelId = args.modelId;
+    if (args.designSystem) payload.designSystem = args.designSystem;
+    return this.callTool('generate_screen_from_text', payload);
+  }
+
+  async editScreens(args: {
+    projectId: string;
+    selectedScreenIds: string[];
+    prompt: string;
+    deviceType?: 'MOBILE' | 'DESKTOP' | 'TABLET' | 'AGNOSTIC';
+    modelId?: string;
+  }): Promise<any> {
+    const payload: Record<string, unknown> = {
+      projectId: args.projectId,
+      selectedScreenIds: args.selectedScreenIds,
+      prompt: args.prompt,
+      deviceType: args.deviceType || 'MOBILE',
+    };
+    if (args.modelId) payload.modelId = args.modelId;
+    return this.callTool('edit_screens', payload);
+  }
+
+  async listScreens(args: { projectId: string }): Promise<any> {
+    return this.callTool('list_screens', { projectId: args.projectId });
+  }
+
+  async getScreen(args: { name: string }): Promise<any> {
+    return this.callTool('get_screen', { name: args.name });
+  }
+
+  async downloadFile(args: { name: string }): Promise<any> {
+    return this.callTool('download_file', { name: args.name });
+  }
+
+  /**
+   * Downloads an artifact (HTML or PNG) from a Stitch `downloadUrl` (SSRF-guarded),
+   * or falls back to MCP `download_file` by resource `name`.
+   */
+  async downloadArtifactBuffer(options: {
+    downloadUrl?: string | null;
+    fileName?: string | null;
+    expectBinary?: boolean;
+  }): Promise<Buffer> {
+    if (options.downloadUrl) {
+      const check = assertSsrfSafeUrl(options.downloadUrl);
+      if (!check.safe || !check.normalizedUrl || !check.normalizedUrl.startsWith('https://')) {
+        throw createStitchError(
+          `Blocked unsafe Stitch artifact downloadUrl (${check.reason || 'non-HTTPS or private host'}).`,
+          { secrets: [this.apiKey] },
+        );
+      }
+      const res = await fetchWithTimeout(
+        this.fetchImpl,
+        check.normalizedUrl,
+        {
+          method: 'GET',
+          headers: { 'X-Goog-Api-Key': this.apiKey },
+        },
+        this.timeoutMs,
+      );
+      if (!res.ok) {
+        throw createStitchError(`Stitch artifact download HTTP ${res.status}`, {
+          httpStatus: res.status,
+          secrets: [this.apiKey],
+        });
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > STITCH_MAX_ARTIFACT_BYTES) {
+        throw createStitchError('Stitch artifact exceeds 8 MB safety limit.', {
+          secrets: [this.apiKey],
+        });
+      }
+      return buf;
+    }
+
+    if (options.fileName) {
+      const raw = await this.downloadFile({ name: options.fileName });
+      const dataStr =
+        typeof raw === 'string'
+          ? raw
+          : String(raw?.content || raw?.data || raw?.base64 || '').trim();
+      if (!dataStr) {
+        throw createStitchError('Stitch download_file returned empty content.', {
+          secrets: [this.apiKey],
+        });
+      }
+      if (options.expectBinary) {
+        const cleanB64 = dataStr.replace(/^data:image\/[a-z+]+;base64,/i, '');
+        return Buffer.from(cleanB64, 'base64');
+      }
+      return Buffer.from(dataStr, 'utf8');
+    }
+
+    throw createStitchError('No downloadUrl or fileName available for Stitch artifact.', {
+      secrets: [this.apiKey],
+    });
+  }
+}
+
+export function loadStitchState(statePath: string): StitchPersistedState {
+  try {
+    if (fs.existsSync(statePath)) {
+      const parsed = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          version: 1,
+          updatedAt: String(parsed.updatedAt || new Date().toISOString()),
+          projectByKey:
+            parsed.projectByKey && typeof parsed.projectByKey === 'object'
+              ? parsed.projectByKey
+              : {},
+          demos:
+            parsed.demos && typeof parsed.demos === 'object' ? parsed.demos : {},
+        };
+      }
+    }
+  } catch {
+    // start clean if corrupted
+  }
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    projectByKey: {},
+    demos: {},
+  };
+}
+
+export function saveStitchStateAtomic(
+  statePath: string,
+  state: StitchPersistedState,
+): void {
+  const dir = path.dirname(statePath);
+  fs.mkdirSync(dir, { recursive: true });
+  state.updatedAt = new Date().toISOString();
+  const tmpPath = `${statePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
+  fs.renameSync(tmpPath, statePath);
+}
+
+/**
+ * Checks every configured Stitch API key via MCP `tools/list` and returns masked health rows
+ * (`Key #1: OK`, `Key #2: OK`, `Key #3: OK`) without ever exposing raw key strings.
+ */
+export async function checkStitchHealth(
+  options: StitchClientOptions = {},
+): Promise<StitchHealthReport> {
+  const env = readEnv(options.env);
+  const mcpUrl = options.mcpUrl
+    ? resolveStitchMcpUrl({ STITCH_MCP_URL: options.mcpUrl })
+    : resolveStitchMcpUrl(env);
+  const keys = loadStitchApiKeys(env);
+
+  if (keys.length === 0) {
+    return {
+      ok: false,
+      mcpUrl,
+      totalKeys: 0,
+      healthyKeys: 0,
+      results: [],
+    };
+  }
+
+  const results: StitchKeyHealthItem[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    const apiKey = keys[i];
+    const keyLabel = maskStitchKeyLabel(i);
+    const keyFingerprint = getStitchKeyFingerprint(apiKey);
+    try {
+      const client = new StitchMcpClient({
+        apiKey,
+        keyIndex: i,
+        mcpUrl,
+        env,
+        fetchImpl: options.fetchImpl,
+        timeoutMs: options.timeoutMs,
+      });
+      const list = await client.toolsList();
+      const toolNames = list.tools
+        .map((t) => String(t?.name || '').trim())
+        .filter(Boolean);
+      results.push({
+        keyLabel,
+        keyFingerprint,
+        ok: true,
+        status: 'OK',
+        httpStatus: 200,
+        toolCount: toolNames.length,
+        tools: toolNames,
+        error: null,
+      });
+    } catch (err) {
+      const e = err as StitchRpcError;
+      const quota = isQuotaOrRateLimitError(e);
+      results.push({
+        keyLabel,
+        keyFingerprint,
+        ok: false,
+        status: quota ? 'QUOTA_EXCEEDED' : 'FAIL',
+        httpStatus: typeof e.httpStatus === 'number' ? e.httpStatus : null,
+        toolCount: 0,
+        tools: [],
+        error: redactStitchSecrets(
+          e instanceof Error ? e.message : String(err),
+          keys,
+        ),
+      });
+    }
+  }
+
+  const healthyKeys = results.filter((r) => r.ok).length;
+  return {
+    ok: healthyKeys > 0,
+    mcpUrl,
+    totalKeys: keys.length,
+    healthyKeys,
+    results,
+  };
+}
+
+/**
+ * Deterministic policy & Zoya HTML audit for every Stitch-generated demo page.
+ */
+export function auditStitchDemoHtml(
+  html: string,
+  spec: StitchDemoSpec,
+): StitchDemoPolicyAudit {
+  const source = String(html || '');
+  const criticalIssues: string[] = [];
+  const warnings: string[] = [];
+
+  if (Buffer.byteLength(source, 'utf8') < STITCH_CHECKPOINT_MIN_BYTES) {
+    criticalIssues.push('HTML output is under 1.5 KB (incomplete render).');
+  }
+  if (!source.toLowerCase().includes(STITCH_PUBLIC_CONTACT_EMAIL)) {
+    criticalIssues.push(
+      `Missing mandatory email-only contact ${STITCH_PUBLIC_CONTACT_EMAIL}.`,
+    );
+  }
+  if (/\btel:/i.test(source) || /wa\.me\//i.test(source)) {
+    criticalIssues.push('Disallowed phone/WhatsApp link detected (must be strictly email-only).');
+  }
+  if (/\+91[\s-]?\d{5,}/i.test(source) || /(?<!\d)[6-9]\d{9}(?!\d)/.test(source)) {
+    criticalIssues.push('Raw mobile/phone number detected (must be strictly email-only).');
+  }
+  if (/hello@corpos\.studio/i.test(source)) {
+    criticalIssues.push('Legacy contact hello@corpos.studio detected.');
+  }
+  if (
+    /<img[^>]+src=["']https?:\/\/(?:images\.unsplash\.com|images\.pexels\.com|cdn\.pixabay\.com|oaidalleapiprodscus)/i.test(
+      source,
+    )
+  ) {
+    criticalIssues.push('External stock/AI photo <img> violates Zero-Fake Media Policy.');
+  }
+  if (!/<meta[^>]+name=["']viewport["']/i.test(source)) {
+    criticalIssues.push('Missing responsive mobile viewport meta tag.');
+  }
+  if (/\sonclick\s*=/i.test(source)) {
+    criticalIssues.push('Inline onclick= handler detected (use addEventListener).');
+  }
+  if (!scanForSecrets(source).clean) {
+    criticalIssues.push('Potential secret/API key pattern detected in generated HTML.');
+  }
+
+  const zoya = runExecutableHtmlQa(source, { mode: 'final' });
+  if (!zoya.passed || zoya.score < 90) {
+    for (const d of zoya.defects || []) {
+      criticalIssues.push(`Zoya QA: ${d}`);
+    }
+  } else if (zoya.score < 100) {
+    for (const d of zoya.defects || []) {
+      warnings.push(`Zoya QA: ${d}`);
+    }
+  }
+
+  return {
+    passed: criticalIssues.length === 0,
+    zoyaScore: typeof zoya.score === 'number' ? zoya.score : 0,
+    criticalIssues,
+    warnings,
+  };
+}
+
+function buildRefinementPrompt(
+  spec: StitchDemoSpec,
+  issues: readonly string[],
+): string {
+  const uniqueIssues = Array.from(new Set(issues.filter(Boolean))).slice(0, 8);
+  return [
+    `Refine the "${spec.title}" screen (${spec.themeSummary}) to fix every flagged QA & policy defect while keeping all interactive features intact:`,
+    ...uniqueIssues.map((issue, idx) => `${idx + 1}. ${issue}`),
+    `Enforce strictly email-only contact (${STITCH_PUBLIC_CONTACT_EMAIL}), Zero-Fake Media Policy (no stock or AI photos), WCAG AA+ contrast, and clean 360px-412px mobile touch layout.`,
+  ].join('\n');
+}
+
+function createPlaceholderPreviewPng(): Buffer {
+  // Valid minimal 1x1 transparent PNG (67 bytes) used ONLY if Stitch omits screenshot.downloadUrl
+  return Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+}
+
+/**
+ * Builds all 6 standalone Stitch demos with:
+ *   - Per-key dedicated `projectByKey` isolation in `output/stitch-state.json`
+ *   - Atomic per-demo checkpointing (`> 1.5 KB` skip unless `force: true`)
+ *   - Automatic HTTP 429 / quota failover across the 3-key pool (each key creates/uses its own projectId)
+ *   - HTML + rendered PNG screenshot downloads (`public/demos/<slug>.html` & `output/stitch-previews/<slug>.png`)
+ *   - Closed-loop CorpOS `studio visual-qa` + `vision scan` + deterministic Zoya/policy QA
+ *   - Automatic 1-pass `edit_screens` refinement on the SAME key & `projectId` when critical issues are flagged
+ *   - Consolidated QA summary saved to `output/stitch-qa-report.json`
+ */
+export async function buildStitchDemos(
+  options: BuildStitchDemosOptions = {},
+): Promise<StitchBuildReport> {
+  const env = readEnv(options.env);
+  const rootDir = path.resolve(options.rootDir || process.cwd());
+  const force = Boolean(options.force);
+  const specs = options.specs || STITCH_DEMO_SPECS;
+
+  const demosDir = path.join(rootDir, 'public', 'demos');
+  const outputDir = path.join(rootDir, 'output');
+  const previewsDir = path.join(outputDir, 'stitch-previews');
+  const statePath = path.join(outputDir, 'stitch-state.json');
+  const qaReportPath = path.join(outputDir, 'stitch-qa-report.json');
+
+  fs.mkdirSync(demosDir, { recursive: true });
+  fs.mkdirSync(previewsDir, { recursive: true });
+
+  const mcpUrl = resolveStitchMcpUrl(env);
+  const keys = loadStitchApiKeys(env);
+  const state = loadStitchState(statePath);
+
+  const visualQaRunner: StitchVisualQaRunner =
+    options.visualQaImpl || inspectGeneratedHtmlVisually;
+  const visionScanRunner: StitchVisionScanRunner =
+    options.visionScanImpl || classifyAndExtractPhoto;
+
+  const demoReports: StitchDemoQaReportEntry[] = [];
+  const failoverEvents: string[] = [];
+  let activeKeyIndex = 0;
+
+  const getOrCreateProjectForKey = async (
+    client: StitchMcpClient,
+  ): Promise<string> => {
+    const existing = state.projectByKey[client.keyFingerprint];
+    if (existing && existing.projectId) {
+      return existing.projectId;
+    }
+    const title = `CorpOS Live Demos (${client.keyLabel})`;
+    const created = await client.createProject({ title });
+    state.projectByKey[client.keyFingerprint] = {
+      keyLabel: client.keyLabel,
+      projectId: created.projectId,
+      title,
+      createdAt: new Date().toISOString(),
+    };
+    saveStitchStateAtomic(statePath, state);
+    return created.projectId;
+  };
+
+  for (const spec of specs) {
+    const htmlPath = assertPathInsideDir(demosDir, path.join(demosDir, spec.fileName));
+    const pngPath = assertPathInsideDir(
+      previewsDir,
+      path.join(previewsDir, `${spec.slug}.png`),
+    );
+    const relHtmlPath = path.relative(rootDir, htmlPath);
+    const relPngPath = path.relative(rootDir, pngPath);
+
+    // Atomic per-demo checkpoint check: skip if file already exists (> 1.5 KB) unless --force
+    if (!force && fs.existsSync(htmlPath)) {
+      const stat = fs.statSync(htmlPath);
+      if (stat.isFile() && stat.size > STITCH_CHECKPOINT_MIN_BYTES) {
+        const existingHtml = fs.readFileSync(htmlPath, 'utf8');
+        const policyAudit = auditStitchDemoHtml(existingHtml, spec);
+        const prevMeta = state.demos[spec.slug];
+        demoReports.push({
+          slug: spec.slug,
+          file: relHtmlPath,
+          screenshot: relPngPath,
+          status: 'SKIPPED_EXISTING',
+          keyLabel: prevMeta?.keyLabel || null,
+          keyFingerprint: prevMeta?.keyFingerprint || null,
+          projectId: prevMeta?.projectId || null,
+          screenId: prevMeta?.screenId || null,
+          refinementTriggered: false,
+          refinementSucceeded: false,
+          htmlBytes: stat.size,
+          screenshotBytes: fs.existsSync(pngPath) ? fs.statSync(pngPath).size : 0,
+          policyAudit,
+          visualQa: null,
+          visionScan: null,
+          failovers: [],
+          error: null,
+          updatedAt: new Date().toISOString(),
+        });
+        continue;
+      }
+    }
+
+    if (keys.length === 0) {
+      demoReports.push({
+        slug: spec.slug,
+        file: relHtmlPath,
+        screenshot: relPngPath,
+        status: 'FAILED',
+        keyLabel: null,
+        keyFingerprint: null,
+        projectId: null,
+        screenId: null,
+        refinementTriggered: false,
+        refinementSucceeded: false,
+        htmlBytes: 0,
+        screenshotBytes: 0,
+        policyAudit: null,
+        visualQa: null,
+        visionScan: null,
+        failovers: [],
+        error: 'No STITCH_API_KEYS or STITCH_API_KEY configured in environment.',
+        updatedAt: new Date().toISOString(),
+      });
+      continue;
+    }
+
+    const demoFailovers: string[] = [];
+    let built = false;
+    let lastError = 'Unknown Stitch generation failure.';
+
+    while (activeKeyIndex < keys.length && !built) {
+      const apiKey = keys[activeKeyIndex];
+      const client = new StitchMcpClient({
+        apiKey,
+        keyIndex: activeKeyIndex,
+        mcpUrl,
+        env,
+        fetchImpl: options.fetchImpl,
+        timeoutMs: options.timeoutMs,
+      });
+
+      try {
+        // Strictly per-key project isolation: never reuse Key #1's projectId with Key #2
+        const projectId = await getOrCreateProjectForKey(client);
+
+        let screenRes = await client.generateScreenFromText({
+          projectId,
+          prompt: spec.prompt,
+          deviceType: spec.deviceType,
+        });
+        let artifacts = extractScreenArtifacts(screenRes);
+
+        // If generate_screen_from_text returned only a screen name/reference without download URLs, fetch via get_screen
+        if (
+          !artifacts.htmlDownloadUrl &&
+          !artifacts.inlineHtml &&
+          artifacts.screenName
+        ) {
+          screenRes = await client.getScreen({ name: artifacts.screenName });
+          artifacts = extractScreenArtifacts(screenRes);
+        }
+
+        const downloadPair = async (
+          art: ExtractedScreenArtifacts,
+        ): Promise<{ html: string; pngBuffer: Buffer }> => {
+          const htmlBuf = art.inlineHtml
+            ? Buffer.from(art.inlineHtml, 'utf8')
+            : await client.downloadArtifactBuffer({
+                downloadUrl: art.htmlDownloadUrl,
+                fileName: art.htmlFileName,
+                expectBinary: false,
+              });
+          const pngBuf = art.inlineScreenshotBase64
+            ? Buffer.from(
+                art.inlineScreenshotBase64.replace(/^data:image\/[a-z+]+;base64,/i, ''),
+                'base64',
+              )
+            : art.screenshotDownloadUrl || art.screenshotFileName
+              ? await client.downloadArtifactBuffer({
+                  downloadUrl: art.screenshotDownloadUrl,
+                  fileName: art.screenshotFileName,
+                  expectBinary: true,
+                })
+              : createPlaceholderPreviewPng();
+          return { html: htmlBuf.toString('utf8'), pngBuffer: pngBuf };
+        };
+
+        let { html, pngBuffer } = await downloadPair(artifacts);
+        fs.writeFileSync(htmlPath, html, 'utf8');
+        fs.writeFileSync(pngPath, pngBuffer);
+
+        // Closed-loop QA Audit: policy/Zoya + studio visual-qa + vision scan
+        const runAuditCycle = async (currentHtml: string) => {
+          const policyAudit = auditStitchDemoHtml(currentHtml, spec);
+          const visualQaRes = await visualQaRunner(currentHtml, {
+            company: spec.title,
+            niche: spec.niche,
+            env,
+            fetchImpl: options.fetchImpl,
+          });
+          const visionScanRes = await visionScanRunner({
+            filePath: pngPath,
+            fetchImpl: options.fetchImpl,
+          });
+
+          const criticalIssues: string[] = [...policyAudit.criticalIssues];
+          if (visualQaRes.status === 'FAILED' || !visualQaRes.passed) {
+            if (Array.isArray(visualQaRes.defects) && visualQaRes.defects.length > 0) {
+              criticalIssues.push(...visualQaRes.defects);
+            } else {
+              criticalIssues.push(visualQaRes.summary || 'Visual QA failed.');
+            }
+          }
+          if (visionScanRes.category === 'UNUSABLE_OR_IRRELEVANT') {
+            const visionNote =
+              (visionScanRes.warnings && visionScanRes.warnings.join('; ')) ||
+              visionScanRes.clientReplyHint ||
+              'check layout/contrast';
+            criticalIssues.push(
+              `Vision scan flagged preview screenshot as unusable: ${visionNote}`,
+            );
+          }
+
+          return {
+            policyAudit,
+            visualQaRes,
+            visionScanRes,
+            criticalIssues,
+          };
+        };
+
+        let audit = await runAuditCycle(html);
+        let refinementTriggered = false;
+        let refinementSucceeded = false;
+
+        // Trigger 1 automatic refinement pass via edit_screens on the SAME key & projectId
+        if (audit.criticalIssues.length > 0 && artifacts.screenId) {
+          refinementTriggered = true;
+          const refinePrompt = buildRefinementPrompt(spec, audit.criticalIssues);
+          const editedRes = await client.editScreens({
+            projectId,
+            selectedScreenIds: [artifacts.screenId],
+            prompt: refinePrompt,
+            deviceType: spec.deviceType,
+          });
+          let editedArtifacts = extractScreenArtifacts(editedRes);
+          if (
+            !editedArtifacts.htmlDownloadUrl &&
+            !editedArtifacts.inlineHtml &&
+            editedArtifacts.screenName
+          ) {
+            const fetched = await client.getScreen({
+              name: editedArtifacts.screenName,
+            });
+            editedArtifacts = extractScreenArtifacts(fetched);
+          }
+
+          const updatedPair = await downloadPair(editedArtifacts);
+          html = updatedPair.html;
+          pngBuffer = updatedPair.pngBuffer;
+          fs.writeFileSync(htmlPath, html, 'utf8');
+          fs.writeFileSync(pngPath, pngBuffer);
+
+          audit = await runAuditCycle(html);
+          refinementSucceeded = audit.criticalIssues.length === 0;
+          if (editedArtifacts.screenId) {
+            artifacts = editedArtifacts;
+          }
+        }
+
+        state.demos[spec.slug] = {
+          slug: spec.slug,
+          file: relHtmlPath,
+          screenshot: relPngPath,
+          keyFingerprint: client.keyFingerprint,
+          keyLabel: client.keyLabel,
+          projectId,
+          screenId: artifacts.screenId,
+          status: 'BUILT',
+          refinements: refinementTriggered ? 1 : 0,
+          updatedAt: new Date().toISOString(),
+        };
+        saveStitchStateAtomic(statePath, state);
+
+        demoReports.push({
+          slug: spec.slug,
+          file: relHtmlPath,
+          screenshot: relPngPath,
+          status: 'BUILT',
+          keyLabel: client.keyLabel,
+          keyFingerprint: client.keyFingerprint,
+          projectId,
+          screenId: artifacts.screenId,
+          refinementTriggered,
+          refinementSucceeded,
+          htmlBytes: Buffer.byteLength(html, 'utf8'),
+          screenshotBytes: pngBuffer.length,
+          policyAudit: audit.policyAudit,
+          visualQa: {
+            status: audit.visualQaRes.status,
+            passed: audit.visualQaRes.passed,
+            score: audit.visualQaRes.score,
+            defects: audit.visualQaRes.defects || [],
+            summary: audit.visualQaRes.summary,
+          },
+          visionScan: {
+            category: audit.visionScanRes.category,
+            routingAction: audit.visionScanRes.routingAction,
+            confidence: audit.visionScanRes.confidence,
+            notes:
+              (audit.visionScanRes.warnings && audit.visionScanRes.warnings.join('; ')) ||
+              audit.visionScanRes.clientReplyHint ||
+              'Verified preview screenshot',
+          },
+          failovers: demoFailovers,
+          error: null,
+          updatedAt: new Date().toISOString(),
+        });
+
+        built = true;
+      } catch (err) {
+        lastError = redactStitchSecrets(
+          err instanceof Error ? err.message : String(err),
+          keys,
+        );
+        if (isQuotaOrRateLimitError(err) && activeKeyIndex + 1 < keys.length) {
+          const fromLabel = maskStitchKeyLabel(activeKeyIndex);
+          activeKeyIndex += 1;
+          const toLabel = maskStitchKeyLabel(activeKeyIndex);
+          const note = `${spec.slug}: ${fromLabel} quota/429 -> failing over to ${toLabel} with fresh per-key project`;
+          demoFailovers.push(note);
+          failoverEvents.push(note);
+          continue;
+        }
+        break;
+      }
+    }
+
+    if (!built) {
+      state.demos[spec.slug] = {
+        slug: spec.slug,
+        file: relHtmlPath,
+        screenshot: relPngPath,
+        keyFingerprint:
+          activeKeyIndex < keys.length
+            ? getStitchKeyFingerprint(keys[activeKeyIndex])
+            : 'none',
+        keyLabel:
+          activeKeyIndex < keys.length
+            ? maskStitchKeyLabel(activeKeyIndex)
+            : 'none',
+        projectId:
+          activeKeyIndex < keys.length
+            ? state.projectByKey[getStitchKeyFingerprint(keys[activeKeyIndex])]
+                ?.projectId || ''
+            : '',
+        screenId: null,
+        status: 'FAILED',
+        refinements: 0,
+        updatedAt: new Date().toISOString(),
+      };
+      saveStitchStateAtomic(statePath, state);
+
+      demoReports.push({
+        slug: spec.slug,
+        file: relHtmlPath,
+        screenshot: relPngPath,
+        status: 'FAILED',
+        keyLabel:
+          activeKeyIndex < keys.length ? maskStitchKeyLabel(activeKeyIndex) : null,
+        keyFingerprint:
+          activeKeyIndex < keys.length
+            ? getStitchKeyFingerprint(keys[activeKeyIndex])
+            : null,
+        projectId: null,
+        screenId: null,
+        refinementTriggered: false,
+        refinementSucceeded: false,
+        htmlBytes: 0,
+        screenshotBytes: 0,
+        policyAudit: null,
+        visualQa: null,
+        visionScan: null,
+        failovers: demoFailovers,
+        error: lastError,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  const builtCount = demoReports.filter((d) => d.status === 'BUILT').length;
+  const skippedCount = demoReports.filter(
+    (d) => d.status === 'SKIPPED_EXISTING',
+  ).length;
+  const failedCount = demoReports.filter((d) => d.status === 'FAILED').length;
+  const refinementCount = demoReports.filter((d) => d.refinementTriggered).length;
+
+  const report: StitchBuildReport = {
+    ok: failedCount === 0,
+    mcpUrl,
+    force,
+    builtCount,
+    skippedCount,
+    failedCount,
+    refinementCount,
+    failoverEvents,
+    stateFile: path.relative(rootDir, statePath),
+    qaReportFile: path.relative(rootDir, qaReportPath),
+    demos: demoReports,
+    generatedAt: new Date().toISOString(),
+  };
+
+  fs.mkdirSync(outputDir, { recursive: true });
+  const tmpQaPath = `${qaReportPath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpQaPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  fs.renameSync(tmpQaPath, qaReportPath);
+
+  return report;
+}

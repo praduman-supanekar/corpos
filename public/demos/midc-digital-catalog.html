@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bhosari Precision Engineering — MIDC Digital SKU Catalog &amp; Bulk RFQ Demo</title>
+  <meta name="description" content="Industrial Blueprint Navy, Brushed Steel & Safety Amber MIDC digital catalog with live SKU search, technical spec table, and Bulk RFQ basket." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-heading: 'Space Grotesk', sans-serif;
+      --bg: #0B192C;
+      --surface: #122640;
+      --surface-2: #193252;
+      --steel: #E2E8F0;
+      --muted: #9DB2CE;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --border: #28466E;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--steel);
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 25, 44, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--steel);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .lang-btn.active { background: var(--amber); color: #0B192C; }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .hero {
+      background:
+        linear-gradient(rgba(40, 70, 110, 0.25) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(40, 70, 110, 0.25) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(135deg, #0E223D 0%, #153154 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+    }
+    .spec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0B192C;
+      background: var(--amber);
+      padding: 5px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 4.5vw, 36px);
+      line-height: 1.15;
+      margin: 0 0 8px;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 64ch; }
+    .filter-bar {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .filter-bar { grid-template-columns: 1.2fr 1fr; }
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--steel);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 14px;
+      min-height: 46px;
+    }
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--steel);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .cat-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0B192C;
+      font-weight: 700;
+    }
+    .panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 640px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .bento-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .service-card--featured { grid-column: span 2; background: var(--surface-2); border-color: var(--amber); }
+    .service-card h3 { font-family: var(--font-heading); margin: 0 0 6px; font-size: 17px; color: var(--amber); }
+    .service-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .journey-step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px 0; font: inherit; font-weight: 700; color: var(--steel); cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; }
+    .faq-panel { display: none; padding: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .faq-item.open .faq-panel { display: block; }
+    .nav-toggle { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--steel); font-weight: 700; font-size: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 36px; }
+    .quick-nav { display: flex; gap: 10px; align-items: center; }
+    .quick-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
+    .mobile-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #0E223D; border-top: 1px solid var(--amber); color: var(--steel); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mobile-sticky-bar a { background: var(--amber); color: #0B192C; text-decoration: none; font-weight: 700; font-size: 12px; padding: 9px 14px; border-radius: 6px; }
+    @media (max-width: 760px) {
+      .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+      .service-card--featured { grid-column: span 1; }
+      .nav-toggle { display: inline-flex; align-items: center; }
+      .quick-nav { display: none; width: 100%; padding-top: 8px; }
+      .quick-nav.open { display: flex; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    .add-rfq-btn {
+      background: var(--amber);
+      color: #0B192C;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      min-height: 38px;
+      white-space: nowrap;
+    }
+    .add-rfq-btn:hover { background: var(--amber-dark); }
+    .rfq-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rfq-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .rfq-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-btn {
+      background: var(--surface-2);
+      color: var(--steel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .rfq-summary {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--amber);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .rfq-total { font-size: 20px; font-weight: 700; color: var(--amber); }
+    .rfq-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--amber);
+      color: #0B192C;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 46px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--steel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      min-height: 46px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .rfq-status {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--amber);
+      color: #FDE68A;
+      font-size: 13px;
+      display: none;
+    }
+    .rfq-status.show { display: block; }
+    .cta-box {
+      margin-top: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-box h3 { margin: 0 0 4px; font-size: 18px; }
+    .cta-box p { margin: 0; font-size: 13px; color: var(--muted); }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--amber); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../agency.html" data-i18n="back">← Back to Studio</a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="quick-nav">Specs ☰</button>
+      <nav id="quick-nav" class="quick-nav" aria-label="Catalog sections">
+        <a href="#sku-tbody">SKU Table</a>
+        <a href="#rfq-list">RFQ Basket</a>
+        <a href="#journey">Dispatch Flow</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="spec-tag" data-i18n="tag">ISO 9001:2015 · BHOSARI &amp; CHAKAN MIDC DIGITAL SKU CATALOG</div>
+      <h1>Bhosari Precision Engineering</h1>
+      <p data-i18n="subtitle">Search CNC-turned components, stainless fasteners, and hydraulic manifolds by SKU, tolerance &amp; MOQ — build a multi-item Bulk Quote (RFQ) basket in seconds.</p>
+    </section>
+
+    <section class="filter-bar" aria-label="SKU search and category filter">
+      <input id="sku-search" class="search-input" type="search" placeholder="Search SKU code, material (SS316, EN24) or part name..." />
+      <div class="cat-bar" id="cat-bar">
+        <button type="button" class="cat-btn active" data-cat="all">All SKUs</button>
+        <button type="button" class="cat-btn" data-cat="cnc">CNC Turned</button>
+        <button type="button" class="cat-btn" data-cat="hydraulics">Hydraulics</button>
+        <button type="button" class="cat-btn" data-cat="fasteners">Fasteners</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="specHeading">Technical Specifications &amp; MOQ Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU Code</th>
+              <th>Component &amp; Alloy</th>
+              <th>Tolerance</th>
+              <th>MOQ</th>
+              <th>Unit Rate</th>
+              <th>Bulk RFQ</th>
+            </tr>
+          </thead>
+          <tbody id="sku-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <h2 data-i18n="rfqHeading">Bulk Quote (RFQ) Basket</h2>
+      <ul id="rfq-list" class="rfq-list"></ul>
+      <div class="rfq-summary">
+        <span>ESTIMATED EX-WORKS VALUE (EXCL. 18% GST)</span>
+        <span class="rfq-total" id="rfq-total">₹0</span>
+      </div>
+      <div class="rfq-actions">
+        <button type="button" id="gen-rfq-btn" class="btn-primary" data-i18n="genRfq">Generate Formal RFQ Slip</button>
+        <a id="email-rfq-link" class="btn-ghost" href="mailto:praduman.studio@gmail.com?subject=MIDC%20Bulk%20RFQ%20Inquiry">Dispatch RFQ via Email</a>
+        <button type="button" id="clear-rfq-btn" class="btn-ghost">Reset Basket</button>
+      </div>
+      <div id="rfq-status" class="rfq-status" role="status"></div>
+    </section>
+
+    <section class="bento-grid" aria-label="Industrial B2B catalog features">
+      <article class="service-card service-card--featured">
+        <h3>Instant Trade-Expo &amp; B2B Booth QR RFQ</h3>
+        <p>Procurement engineers scan one QR code on your sample box or booth to filter SKUs by tolerance, MOQ, and alloy — then dispatch a structured Bulk Quote instantly.</p>
+      </article>
+      <article class="service-card">
+        <h3>MOQ-Stepped Bulk Basket</h3>
+        <p>Enforces exact minimum order increments automatically so sales reps never quote invalid quantities.</p>
+      </article>
+      <article class="service-card">
+        <h3>ISO &amp; Material Grade Clarity</h3>
+        <p>Displays SS316L, EN24, C45, and micron tolerances in crisp monospace tables.</p>
+      </article>
+      <article class="service-card">
+        <h3>Zero-PDF Pinch-Zoom Pain</h3>
+        <p>Replaces heavy 40 MB WhatsApp PDFs with an instant searchable web catalog.</p>
+      </article>
+    </section>
+
+    <section id="leader" class="panel">
+      <h2>Plant Director &amp; Quality Assurance</h2>
+      <p style="margin:0;font-size:14px;color:var(--muted);">Managed by Rajesh Kulkarni (Bhosari MIDC Sector 7, Pune — ISO 9001:2015 CNC &amp; Hydraulic Supplier) with CMM inspection reports on every production lot.</p>
+    </section>
+
+    <section id="journey" class="panel">
+      <h2>3-Step B2B Procurement Journey</h2>
+      <div class="journey-grid">
+        <div class="journey-step"><strong>1. Filter SKUs</strong><br>Search alloy, tolerance, or part code in milliseconds.</div>
+        <div class="journey-step"><strong>2. Build RFQ</strong><br>Add multiple parts in MOQ steps with live ex-works total.</div>
+        <div class="journey-step"><strong>3. Email Dispatch</strong><br>Send structured quote brief straight to the sales desk.</div>
+      </div>
+    </section>
+
+    <section id="faq" class="panel">
+      <h2>Procurement &amp; Catalog FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger" aria-expanded="true"><span>Can we load 50 to 500+ industrial SKUs?</span><span>+</span></button>
+        <div class="faq-panel">Yes. Share your Excel/CSV rate sheet with praduman.studio@gmail.com and we structure every SKU, alloy, and MOQ into a fast searchable catalog.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false"><span>Can unit prices be hidden as "Quote on Request" if preferred?</span><span>+</span></button>
+        <div class="faq-panel">Yes. You can display transparent INR slab rates or switch individual SKUs to RFQ-only pricing.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Request Custom MIDC Catalog Preview (Email-Only)</h2>
+      <form id="midc-inq-form" style="display:grid;gap:10px;">
+        <input id="midc-biz-in" class="search-input" type="text" required placeholder="Your Factory / Industrial Unit Name" />
+        <button type="submit" class="btn-primary">Draft Studio Brief for praduman.studio@gmail.com</button>
+        <div id="midc-inq-out" style="font-size:13px;color:var(--amber);font-weight:600;"></div>
+      </form>
+    </section>
+
+    <section class="cta-box">
+      <div>
+        <h3 data-i18n="ctaTitle">Digitize Your MIDC Factory or Wholesale Catalog with QR RFQ</h3>
+        <p data-i18n="ctaDesc">₹799 setup + ₹299/mo Care or ₹1,499 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com</p>
+      </div>
+      <a class="btn-primary" href="../agency.html?niche=midc#inquiry" data-i18n="ctaBtn">Get This For Your Business</a>
+    </section>
+
+    <footer style="padding-bottom:58px;">
+      <p>Bhosari Precision MIDC Catalog Demo · Email-Only Desk: <a href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a></p>
+    </footer>
+  </main>
+
+  <div class="mobile-sticky-bar" role="region" aria-label="Quick MIDC action">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;">MIDC Digital Catalog · ₹799 Setup</span>
+    <a href="../agency.html?niche=midc#inquiry">Digitize Catalog</a>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SKUS = [
+        { code: 'BP-CNC-104', name: 'EN24 Drive Shaft Sleeve', alloy: 'EN24 Hardened Steel', cat: 'cnc', tol: '±0.01 mm', moq: 50, price: 245 },
+        { code: 'BP-CNC-209', name: 'SS316 Valve Stem Bush', alloy: 'AISI SS316L', cat: 'cnc', tol: '±0.008 mm', moq: 100, price: 135 },
+        { code: 'BP-HYD-312', name: '4-Port Hydraulic Manifold Block', alloy: 'C45 Forged Block', cat: 'hydraulics', tol: '±0.02 mm', moq: 10, price: 1850 },
+        { code: 'BP-HYD-418', name: 'High-Pressure Swivel Coupling', alloy: 'SS304 Bar Stock', cat: 'hydraulics', tol: '±0.015 mm', moq: 25, price: 420 },
+        { code: 'BP-FST-501', name: 'M12 Hex Flange Lock Bolt (Class 10.9)', alloy: 'Alloy Steel Zinc', cat: 'fasteners', tol: 'ISO 4162', moq: 200, price: 28 },
+        { code: 'BP-FST-614', name: 'Brass Knurled Insert Nut M6', alloy: 'Free-Cutting Brass', cat: 'fasteners', tol: '±0.02 mm', moq: 500, price: 14 }
+      ];
+
+      var I18N = {
+        en: {
+          back: '← Back to Studio',
+          tag: 'ISO 9001:2015 · BHOSARI & CHAKAN MIDC DIGITAL SKU CATALOG',
+          subtitle: 'Search CNC-turned components, stainless fasteners, and hydraulic manifolds by SKU, tolerance & MOQ — build a multi-item Bulk Quote (RFQ) basket in seconds.',
+          specHeading: 'Technical Specifications & MOQ Matrix',
+          rfqHeading: 'Bulk Quote (RFQ) Basket',
+          genRfq: 'Generate Formal RFQ Slip',
+          ctaTitle: 'Digitize Your MIDC Factory or Wholesale Catalog with QR RFQ',
+          ctaDesc: '₹799 setup + ₹299/mo Care or ₹1,499 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com',
+          ctaBtn: 'Get This For Your Business'
+        },
+        mr: {
+          back: '← स्टुडिओवर परत जा',
+          tag: 'ISO 9001:2015 · भोसरी व चाकण MIDC डिजिटल SKU कॅटलॉग',
+          subtitle: 'SKU, मटेरियल व MOQ नुसार CNC पार्ट्स शोधा आणि त्वरित Bulk RFQ कोटेशन बास्केट तयार करा.',
+          specHeading: 'तांत्रिक तपशील आणि MOQ तक्ता',
+          rfqHeading: 'बल्क कोटेशन (RFQ) बास्केट',
+          genRfq: 'अधिकृत RFQ स्लिप तयार करा',
+          ctaTitle: 'तुमच्या MIDC युनिट किंवा होलसेल कॅटलॉगला QR RFQ बनवा',
+          ctaDesc: '₹799 सेटअप + ₹299/महिना Care. फक्त ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'तुमच्या उद्योगासाठी मिळवा'
+        },
+        hi: {
+          back: '← स्टूडियो पर वापस जाएं',
+          tag: 'ISO 9001:2015 · भोसरी और चाकण MIDC डिजिटल SKU कैटलॉग',
+          subtitle: 'SKU, टॉलरेंस और MOQ के अनुसार CNC पार्ट्स खोजें और तुरंत Bulk RFQ बास्केट तैयार करें।',
+          specHeading: 'टेक्निकल स्पेसिफिकेशन और MOQ टेबल',
+          rfqHeading: 'बल्क कोट (RFQ) बास्केट',
+          genRfq: 'औपचारिक RFQ स्लिप बनाएं',
+          ctaTitle: 'अपनी MIDC फैक्ट्री या होलसेल कैटलॉग को डिजिटल बनाएं',
+          ctaDesc: '₹799 सेटअप + ₹299/माह Care. केवल ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'अपने व्यवसाय के लिए प्राप्त करें'
+        }
+      };
+
+      var state = {
+        cat: 'all',
+        query: '',
+        basket: { 'BP-CNC-104': 50 }
+      };
+
+      var tbody = document.getElementById('sku-tbody');
+      var rfqList = document.getElementById('rfq-list');
+      var rfqTotal = document.getElementById('rfq-total');
+      var rfqStatus = document.getElementById('rfq-status');
+      var emailRfqLink = document.getElementById('email-rfq-link');
+
+      function renderTable() {
+        var q = state.query.toLowerCase();
+        var filtered = SKUS.filter(function (s) {
+          var okCat = state.cat === 'all' || s.cat === state.cat;
+          var okQ = !q || (s.code + ' ' + s.name + ' ' + s.alloy).toLowerCase().indexOf(q) >= 0;
+          return okCat && okQ;
+        });
+
+        tbody.innerHTML = '';
+        filtered.forEach(function (s) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="mono">' + s.code + '</td>' +
+            '<td><strong>' + s.name + '</strong><br><span style="color:#9DB2CE;font-size:12px;">' + s.alloy + '</span></td>' +
+            '<td class="mono">' + s.tol + '</td>' +
+            '<td class="mono">MOQ ' + s.moq + '</td>' +
+            '<td class="mono">₹' + s.price.toLocaleString('en-IN') + '/pc</td>' +
+            '<td><button type="button" class="add-rfq-btn" data-add="' + s.code + '">+ Add MOQ (' + s.moq + ')</button></td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderBasket() {
+        var codes = Object.keys(state.basket).filter(function (c) { return state.basket[c] > 0; });
+        rfqList.innerHTML = '';
+        var total = 0;
+        var lines = [];
+
+        if (codes.length === 0) {
+          var li = document.createElement('li');
+          li.className = 'rfq-row';
+          li.textContent = 'RFQ basket is empty. Add any SKU above in MOQ increments.';
+          rfqList.appendChild(li);
+        } else {
+          codes.forEach(function (code) {
+            var sku = SKUS.find(function (s) { return s.code === code; });
+            if (!sku) return;
+            var qty = state.basket[code];
+            var lineVal = qty * sku.price;
+            total += lineVal;
+            lines.push(sku.code + ' (' + sku.name + ') x ' + qty + ' pcs = INR ' + lineVal);
+
+            var li = document.createElement('li');
+            li.className = 'rfq-row';
+            li.innerHTML =
+              '<div><span class="mono" style="color:#F59E0B;">' + sku.code + '</span> · ' + sku.name + '</div>' +
+              '<div class="rfq-controls">' +
+                '<button type="button" class="step-btn" data-step="-1" data-code="' + sku.code + '">−' + sku.moq + '</button>' +
+                '<span class="mono">' + qty + ' pcs</span>' +
+                '<button type="button" class="step-btn" data-step="1" data-code="' + sku.code + '">+' + sku.moq + '</button>' +
+                '<span class="mono" style="min-width:86px;text-align:right;">₹' + lineVal.toLocaleString('en-IN') + '</span>' +
+              '</div>';
+            rfqList.appendChild(li);
+          });
+        }
+
+        rfqTotal.textContent = '₹' + total.toLocaleString('en-IN');
+        emailRfqLink.href =
+          'mailto:praduman.studio@gmail.com?subject=' +
+          encodeURIComponent('MIDC Bulk RFQ Request — Bhosari Precision Demo') +
+          '&body=' +
+          encodeURIComponent('Bulk Quote (RFQ) Line Items:\n' + (lines.join('\n') || 'None') + '\nEstimated Total: INR ' + total);
+      }
+
+      document.getElementById('sku-search').addEventListener('input', function (ev) {
+        state.query = ev.target.value || '';
+        renderTable();
+      });
+
+      document.getElementById('cat-bar').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-cat]');
+        if (!btn) return;
+        state.cat = btn.getAttribute('data-cat');
+        document.querySelectorAll('#cat-bar .cat-btn').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderTable();
+      });
+
+      tbody.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-add]');
+        if (!btn) return;
+        var code = btn.getAttribute('data-add');
+        var sku = SKUS.find(function (s) { return s.code === code; });
+        if (!sku) return;
+        state.basket[code] = (state.basket[code] || 0) + sku.moq;
+        rfqStatus.classList.remove('show');
+        renderBasket();
+      });
+
+      rfqList.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-step]');
+        if (!btn) return;
+        var code = btn.getAttribute('data-code');
+        var dir = Number(btn.getAttribute('data-step')) || 0;
+        var sku = SKUS.find(function (s) { return s.code === code; });
+        if (!sku) return;
+        var next = (state.basket[code] || 0) + dir * sku.moq;
+        if (next <= 0) delete state.basket[code];
+        else state.basket[code] = next;
+        rfqStatus.classList.remove('show');
+        renderBasket();
+      });
+
+      document.getElementById('gen-rfq-btn').addEventListener('click', function () {
+        var count = Object.keys(state.basket).length;
+        if (count === 0) {
+          rfqStatus.textContent = 'Add at least 1 SKU from the specification matrix above to generate a Bulk RFQ slip.';
+          rfqStatus.classList.add('show');
+          return;
+        }
+        var rfqId = 'RFQ-MIDC-' + String(Math.floor(1000 + Math.random() * 9000));
+        rfqStatus.textContent =
+          'Formal ' + rfqId + ' generated (' + count + ' SKU line items · Est. ' + rfqTotal.textContent + ' ex-works). Ready for email dispatch to praduman.studio@gmail.com.';
+        rfqStatus.classList.add('show');
+      });
+
+      document.getElementById('clear-rfq-btn').addEventListener('click', function () {
+        state.basket = {};
+        rfqStatus.classList.remove('show');
+        renderBasket();
+      });
+
+      function applyLang(lang) {
+        if (!I18N[lang]) lang = 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        try { localStorage.setItem('corpos_lang', lang); } catch (_) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          params.set('lang', lang);
+          window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        } catch (_) {}
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang-btn')); });
+      });
+
+      var navToggle = document.getElementById('nav-toggle');
+      var quickNav = document.getElementById('quick-nav');
+      if (navToggle && quickNav) {
+        navToggle.addEventListener('click', function () {
+          navToggle.setAttribute('aria-expanded', String(quickNav.classList.toggle('open')));
+        });
+      }
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.faq-item');
+          btn.setAttribute('aria-expanded', String(item.classList.toggle('open')));
+        });
+      });
+      var mf = document.getElementById('midc-inq-form');
+      if (mf) {
+        mf.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nm = (document.getElementById('midc-biz-in').value || '').trim();
+          document.getElementById('midc-inq-out').textContent =
+            'MIDC brief ready for "' + nm + '" — email your SKU sheet to praduman.studio@gmail.com for a live preview.';
+        });
+      }
+
+      var initLang = 'en';
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        initLang = sp.get('lang') || localStorage.getItem('corpos_lang') || 'en';
+      } catch (_) {}
+      applyLang(initLang);
+      renderTable();
+      renderBasket();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Althea Dental &amp; Care Clinic — Live OPD Token Pass Demo</title>
+  <meta name="description" content="Standalone mobile-first Clinic OPD Token Pass with live token generator, doctor slot picker, wait-time card, and transparent INR fees." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-heading: 'Fraunces', Georgia, serif;
+      --bg: #F1FAF8;
+      --surface: #FFFFFF;
+      --mint: #DDF3EE;
+      --teal: #0D6E6E;
+      --teal-dark: #084E4E;
+      --ink: #0F2326;
+      --muted: #4A6569;
+      --border: #C4E2DC;
+      --amber: #B45309;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(241, 250, 248, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .lang-btn.active { background: var(--teal); color: #FFFFFF; }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #084E4E 0%, #0D6E6E 65%, #128783 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 24px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 720px) {
+      .hero { grid-template-columns: 1.3fr 0.7fr; padding: 30px; }
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 400;
+      line-height: 1.08;
+      margin: 0 0 8px;
+    }
+    .hero p { margin: 0; color: #D8F3EE; font-size: 14px; }
+    .wait-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .wait-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: #A7F3D0;
+      line-height: 1.1;
+    }
+    .grid-2 {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      .grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .doc-list {
+      display: grid;
+      gap: 10px;
+    }
+    .doc-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      min-height: 62px;
+    }
+    .doc-btn.active {
+      border-color: var(--teal);
+      background: var(--mint);
+    }
+    .doc-name { font-weight: 700; font-size: 15px; display: block; }
+    .doc-role { font-size: 12px; color: var(--muted); display: block; }
+    .doc-fee {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--teal-dark);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 0 6px;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .slot-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 10px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .slot-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+    .input, .select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 44px;
+    }
+    .btn-primary {
+      margin-top: 14px;
+      width: 100%;
+      background: var(--teal);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 48px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .token-pass {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EDF8F5 100%);
+      border: 2px solid var(--teal);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .token-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px dashed var(--border);
+      padding-bottom: 12px;
+    }
+    .token-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      line-height: 1;
+    }
+    .token-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 4px;
+      background: #DCFCE7;
+      color: #14532D;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px solid #E2F1EE;
+    }
+    .kv span { color: var(--muted); }
+    .kv strong { text-align: right; }
+    .rate-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .rate-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .rate-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .rate-item span {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+    .bento-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .service-card--featured { grid-column: span 2; background: var(--mint); border-color: var(--teal); }
+    .service-card h3 { font-family: var(--font-heading); margin: 0 0 6px; font-size: 17px; }
+    .service-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .section-card { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .section-card h2 { font-family: var(--font-heading); margin: 0 0 10px; font-size: 20px; }
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .journey-step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; }
+    .faq-panel { display: none; padding: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .faq-item.open .faq-panel { display: block; }
+    .nav-toggle { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 36px; }
+    .quick-nav { display: flex; gap: 10px; align-items: center; }
+    .quick-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; }
+    .mobile-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--teal-dark); color: #FFFFFF; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mobile-sticky-bar a { background: #FFFFFF; color: var(--teal-dark); text-decoration: none; font-weight: 700; font-size: 12px; padding: 9px 14px; border-radius: 6px; }
+    @media (max-width: 760px) {
+      .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+      .service-card--featured { grid-column: span 1; }
+      .nav-toggle { display: inline-flex; align-items: center; }
+      .quick-nav { display: none; width: 100%; padding-top: 8px; }
+      .quick-nav.open { display: flex; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    .cta-box {
+      margin-top: 22px;
+      background: var(--mint);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-box h3 { margin: 0 0 4px; font-size: 18px; }
+    .cta-box p { margin: 0; font-size: 13px; color: var(--muted); }
+    .cta-link {
+      background: var(--ink);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--teal-dark); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../agency.html" data-i18n="back">← Back to Studio</a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="quick-nav">Menu ☰</button>
+      <nav id="quick-nav" class="quick-nav" aria-label="Clinic sections">
+        <a href="#doc-list">Doctors</a>
+        <a href="#journey">OPD Steps</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="tag">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="12" height="12" rx="2" stroke="#A7F3D0" stroke-width="1.5"/>
+            <path d="M8 5V11M5 8H11" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span data-i18n="tag">Digital OPD Reception Pass · Zero Waiting-Room Chaos</span>
+        </div>
+        <h1>Althea Dental &amp; Care Clinic</h1>
+        <p data-i18n="subtitle">Aundh &amp; Baner, Pune · Scan reception QR to pick your doctor, lock an OPD slot, check live queue wait time, and issue a digital token pass.</p>
+      </div>
+      <div class="wait-card" aria-live="polite">
+        <span>LIVE OPD QUEUE STATUS</span>
+        <div class="wait-num" id="live-wait">~14 min</div>
+        <div>NOW SERVING: <strong id="now-serving">OPD-104</strong></div>
+        <div>NEXT TOKEN: <strong id="next-token-label">OPD-108</strong></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 data-i18n="bookHeading">1. Select Doctor &amp; OPD Slot</h2>
+        <div class="doc-list" id="doc-list">
+          <button type="button" class="doc-btn active" data-doc="Dr. Meera Kulkarni" data-spec="MDS Endodontics &amp; Root Canal" data-fee="From ₹400" data-wait="14">
+            <div>
+              <span class="doc-name">Dr. Meera Kulkarni</span>
+              <span class="doc-role">MDS Endodontics · Micro-Root Canal &amp; Restorative</span>
+            </div>
+            <span class="doc-fee">From ₹400</span>
+          </button>
+          <button type="button" class="doc-btn" data-doc="Dr. Rohan Deshmukh" data-spec="General Physician &amp; Preventive OPD" data-fee="From ₹300" data-wait="9">
+            <div>
+              <span class="doc-name">Dr. Rohan Deshmukh</span>
+              <span class="doc-role">MBBS, MD · General Medicine &amp; Diabetes Care</span>
+            </div>
+            <span class="doc-fee">From ₹300</span>
+          </button>
+          <button type="button" class="doc-btn" data-doc="Dr. Sneha Joshi" data-spec="Orthodontics &amp; Clear Aligners" data-fee="From ₹500" data-wait="18">
+            <div>
+              <span class="doc-name">Dr. Sneha Joshi</span>
+              <span class="doc-role">MDS Orthodontics · Braces &amp; Smile Alignment</span>
+            </div>
+            <span class="doc-fee">From ₹500</span>
+          </button>
+        </div>
+
+        <label class="label" for="treatment-select" data-i18n="visitType">Visit / Treatment Type</label>
+        <select id="treatment-select" class="select">
+          <option value="General OPD Consultation (From ₹300)">General OPD Consultation (From ₹300)</option>
+          <option value="Dental Checkup &amp; Scaling (From ₹650)">Dental Checkup &amp; Scaling (From ₹650)</option>
+          <option value="Painless Root Canal Assessment (From ₹1,200)">Painless Root Canal Assessment (From ₹1,200)</option>
+          <option value="Pathology Blood Panel Sample (From ₹450)">Pathology Blood Panel Sample (From ₹450)</option>
+        </select>
+
+        <span class="label" data-i18n="slotLabel">Choose Available Time Slot</span>
+        <div class="slot-grid" id="slot-grid">
+          <button type="button" class="slot-btn active" data-slot="10:30 AM">10:30 AM</button>
+          <button type="button" class="slot-btn" data-slot="11:15 AM">11:15 AM</button>
+          <button type="button" class="slot-btn" data-slot="12:00 PM">12:00 PM</button>
+          <button type="button" class="slot-btn" data-slot="05:00 PM">05:00 PM</button>
+          <button type="button" class="slot-btn" data-slot="06:15 PM">06:15 PM</button>
+          <button type="button" class="slot-btn" data-slot="07:30 PM">07:30 PM</button>
+        </div>
+
+        <label class="label" for="patient-name" data-i18n="patientLabel">Patient Full Name</label>
+        <input id="patient-name" class="input" type="text" placeholder="e.g., Aarav Patil" value="Aarav Patil" />
+
+        <button type="button" id="issue-token-btn" class="btn-primary" data-i18n="issueBtn">Generate Live OPD Token Pass</button>
+      </div>
+
+      <aside class="token-pass" aria-label="Generated digital OPD token pass" aria-live="polite">
+        <div class="token-head">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;">DIGITAL OPD TOKEN</div>
+            <div class="token-code" id="pass-token">OPD-108</div>
+          </div>
+          <span class="token-status" id="pass-badge">READY TO ISSUE</span>
+        </div>
+
+        <div class="kv"><span>Patient</span><strong id="pass-patient">Aarav Patil</strong></div>
+        <div class="kv"><span>Doctor</span><strong id="pass-doctor">Dr. Meera Kulkarni</strong></div>
+        <div class="kv"><span>Department</span><strong id="pass-spec">MDS Endodontics &amp; Root Canal</strong></div>
+        <div class="kv"><span>Slot Time</span><strong id="pass-slot">10:30 AM (Today)</strong></div>
+        <div class="kv"><span>Treatment</span><strong id="pass-treatment">General OPD Consultation (From ₹300)</strong></div>
+        <div class="kv"><span>Est. Wait Time</span><strong id="pass-wait">~14 mins (3 patients ahead)</strong></div>
+        <div class="kv"><span>Consultation Fee</span><strong id="pass-fee">From ₹400</strong></div>
+
+        <a id="email-pass-link" class="btn-primary" href="mailto:praduman.studio@gmail.com?subject=Clinic%20OPD%20Token%20Pass%20Demo">Email Reception Pass Copy</a>
+      </aside>
+    </section>
+
+    <section class="rate-grid" aria-label="Transparent clinic fee schedule">
+      <div class="rate-item"><strong>OPD Consultation</strong><span>From ₹300</span></div>
+      <div class="rate-item"><strong>Ultrasonic Dental Scaling</strong><span>From ₹650</span></div>
+      <div class="rate-item"><strong>Digital RVG X-Ray</strong><span>From ₹250</span></div>
+      <div class="rate-item"><strong>CBC + HbA1c Lab Panel</strong><span>From ₹450</span></div>
+    </section>
+
+    <section class="bento-grid" aria-label="Clinic reception highlights">
+      <article class="service-card service-card--featured">
+        <h3>Zero-Paper Digital OPD Token System</h3>
+        <p>Patients scan your reception standee, pick a doctor slot, and see real-time queue status without crowding the front desk.</p>
+      </article>
+      <article class="service-card">
+        <h3>Transparent INR Consultation Fees</h3>
+        <p>Publish clear consultation, dental, and lab fees (From ₹250) up front to build patient trust.</p>
+      </article>
+      <article class="service-card">
+        <h3>Multi-Doctor Slot Routing</h3>
+        <p>Separate morning and evening OPD rosters for dental, general medicine, and pathology desks.</p>
+      </article>
+      <article class="service-card">
+        <h3>Email-Only Reception Log</h3>
+        <p>Every confirmed slot summary can be forwarded directly to your clinic desk email.</p>
+      </article>
+    </section>
+
+    <section id="leader" class="section-card">
+      <h2>Lead Clinician Desk</h2>
+      <p style="margin:0;font-size:14px;color:var(--muted);">Led by Dr. Meera Kulkarni (MDS Endodontics, 12+ years clinical practice in Pune) — built for calm, high-contrast patient usability on every smartphone.</p>
+    </section>
+
+    <section id="journey" class="section-card">
+      <h2>3-Step Patient Check-In Journey</h2>
+      <div class="journey-grid">
+        <div class="journey-step"><strong>1. Scan QR</strong><br>Scan clinic standee at reception or gate.</div>
+        <div class="journey-step"><strong>2. Lock Slot</strong><br>Choose doctor, visit type, and preferred time.</div>
+        <div class="journey-step"><strong>3. Show Pass</strong><br>Present digital OPD token when your number arrives.</div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-card">
+      <h2>Patient &amp; Clinic FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger" aria-expanded="true"><span>Does this replace expensive hospital software?</span><span>+</span></button>
+        <div class="faq-panel">For solo clinics, dental practices, and diagnostic labs, it delivers fast QR check-ins at ₹599 setup without complex monthly per-seat licenses.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false"><span>Can patients use it in Marathi and Hindi?</span><span>+</span></button>
+        <div class="faq-panel">Yes, the built-in trilingual switcher instantly translates key headings for local patients.</div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Clinic Setup Request (Email-Only)</h2>
+      <form id="clinic-inq-form" style="display:grid;gap:10px;">
+        <input id="clinic-name-in" class="input" type="text" required placeholder="Your Clinic / Pathology Lab Name" />
+        <button type="submit" class="btn-primary" style="margin-top:0;">Prepare Studio Brief for praduman.studio@gmail.com</button>
+        <div id="clinic-inq-out" style="font-size:13px;color:var(--teal-dark);font-weight:700;"></div>
+      </form>
+    </section>
+
+    <section class="cta-box">
+      <div>
+        <h3 data-i18n="ctaTitle">Want a Digital OPD Token Pass for Your Clinic or Lab?</h3>
+        <p data-i18n="ctaDesc">₹599 setup + ₹299/mo Care or ₹1,199 one-time HTML handover. Strictly email-only desk: praduman.studio@gmail.com</p>
+      </div>
+      <a class="cta-link" href="../agency.html?niche=clinic#inquiry" data-i18n="ctaBtn">Get This For Your Business</a>
+    </section>
+
+    <footer style="padding-bottom:58px;">
+      <p>Althea Clinic OPD Token Demo · Email-Only Studio Desk: <a href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a></p>
+    </footer>
+  </main>
+
+  <div class="mobile-sticky-bar" role="region" aria-label="Quick clinic action">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">OPD Reception Pass · From ₹300</span>
+    <a href="../agency.html?niche=clinic#inquiry">Request For Clinic</a>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var state = {
+        doctor: 'Dr. Meera Kulkarni',
+        spec: 'MDS Endodontics & Root Canal',
+        fee: 'From ₹400',
+        wait: 14,
+        slot: '10:30 AM',
+        tokenSeq: 108
+      };
+
+      var I18N = {
+        en: {
+          back: '← Back to Studio',
+          tag: 'Digital OPD Reception Pass · Zero Waiting-Room Chaos',
+          subtitle: 'Aundh & Baner, Pune · Scan reception QR to pick your doctor, lock an OPD slot, check live queue wait time, and issue a digital token pass.',
+          bookHeading: '1. Select Doctor & OPD Slot',
+          visitType: 'Visit / Treatment Type',
+          slotLabel: 'Choose Available Time Slot',
+          patientLabel: 'Patient Full Name',
+          issueBtn: 'Generate Live OPD Token Pass',
+          ctaTitle: 'Want a Digital OPD Token Pass for Your Clinic or Lab?',
+          ctaDesc: '₹599 setup + ₹299/mo Care or ₹1,199 one-time HTML handover. Strictly email-only desk: praduman.studio@gmail.com',
+          ctaBtn: 'Get This For Your Business'
+        },
+        mr: {
+          back: '← स्टुडिओवर परत जा',
+          tag: 'डिजिटल OPD रिसेप्शन पास · प्रतीक्षा रांगेशिवाय सेवा',
+          subtitle: 'औंध व बाणेर, पुणे · डॉक्टर निवडा, वेळ बुक करा आणि त्वरित डिजिटल OPD टोकन पास मिळवा.',
+          bookHeading: '१. डॉक्टर आणि OPD वेळ निवडा',
+          visitType: 'तपासणी / उपचार प्रकार',
+          slotLabel: 'उपलब्ध वेळ निवडा',
+          patientLabel: 'रुग्णाचे पूर्ण नाव',
+          issueBtn: 'लाइव्ह OPD टोकन पास तयार करा',
+          ctaTitle: 'तुमच्या क्लिनिक किंवा लॅबसाठी डिजिटल OPD पास हवा का?',
+          ctaDesc: '₹599 सेटअप + ₹299/महिना Care. फक्त ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'तुमच्या क्लिनिकसाठी मिळवा'
+        },
+        hi: {
+          back: '← स्टूडियो पर वापस जाएं',
+          tag: 'डिजिटल OPD रिसेप्शन पास · बिना लंबी कतार के अपॉइंटमेंट',
+          subtitle: 'औंध और बाणेर, पुणे · डॉक्टर चुनें, स्लॉट बुक करें और तुरंत डिजिटल OPD टोकन पास प्राप्त करें।',
+          bookHeading: '1. डॉक्टर और OPD स्लॉट चुनें',
+          visitType: 'विजिट / ट्रीटमेंट प्रकार',
+          slotLabel: 'उपलब्ध समय स्लॉट चुनें',
+          patientLabel: 'मरीज का पूरा नाम',
+          issueBtn: 'लाइव OPD टोकन पास बनाएं',
+          ctaTitle: 'क्या आप अपने क्लिनिक या लैब के लिए डिजिटल OPD पास चाहते हैं?',
+          ctaDesc: '₹599 सेटअप + ₹299/माह Care. केवल ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'अपने क्लिनिक के लिए प्राप्त करें'
+        }
+      };
+
+      var patientInput = document.getElementById('patient-name');
+      var treatmentSelect = document.getElementById('treatment-select');
+      var passToken = document.getElementById('pass-token');
+      var passBadge = document.getElementById('pass-badge');
+      var passPatient = document.getElementById('pass-patient');
+      var passDoctor = document.getElementById('pass-doctor');
+      var passSpec = document.getElementById('pass-spec');
+      var passSlot = document.getElementById('pass-slot');
+      var passTreatment = document.getElementById('pass-treatment');
+      var passWait = document.getElementById('pass-wait');
+      var passFee = document.getElementById('pass-fee');
+      var liveWait = document.getElementById('live-wait');
+      var nextTokenLabel = document.getElementById('next-token-label');
+      var emailPassLink = document.getElementById('email-pass-link');
+
+      function syncPass(issued) {
+        var name = (patientInput.value || '').trim() || 'Walk-in Patient';
+        var code = 'OPD-' + state.tokenSeq;
+        var ahead = Math.max(1, Math.round(state.wait / 4.5));
+        passToken.textContent = code;
+        nextTokenLabel.textContent = 'OPD-' + (state.tokenSeq + 1);
+        passPatient.textContent = name;
+        passDoctor.textContent = state.doctor;
+        passSpec.textContent = state.spec;
+        passSlot.textContent = state.slot + ' (Today)';
+        passTreatment.textContent = treatmentSelect.value;
+        passWait.textContent = '~' + state.wait + ' mins (' + ahead + ' patients ahead)';
+        liveWait.textContent = '~' + state.wait + ' min';
+        passFee.textContent = state.fee;
+        if (issued) {
+          passBadge.textContent = 'TOKEN ISSUED · CONFIRMED';
+        }
+        emailPassLink.href =
+          'mailto:praduman.studio@gmail.com?subject=' +
+          encodeURIComponent('Clinic OPD Token Pass ' + code + ' — ' + state.doctor) +
+          '&body=' +
+          encodeURIComponent(
+            'Digital OPD Pass: ' + code +
+            '\nPatient: ' + name +
+            '\nDoctor: ' + state.doctor +
+            '\nSlot: ' + state.slot +
+            '\nTreatment: ' + treatmentSelect.value
+          );
+      }
+
+      document.querySelectorAll('.doc-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.doc-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.doctor = btn.getAttribute('data-doc');
+          state.spec = btn.getAttribute('data-spec');
+          state.fee = btn.getAttribute('data-fee');
+          state.wait = Number(btn.getAttribute('data-wait')) || 12;
+          syncPass(false);
+        });
+      });
+
+      document.querySelectorAll('.slot-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.slot-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.slot = btn.getAttribute('data-slot');
+          syncPass(false);
+        });
+      });
+
+      patientInput.addEventListener('input', function () { syncPass(false); });
+      treatmentSelect.addEventListener('change', function () { syncPass(false); });
+
+      document.getElementById('issue-token-btn').addEventListener('click', function () {
+        state.tokenSeq += 1;
+        syncPass(true);
+      });
+
+      function applyLang(lang) {
+        if (!I18N[lang]) lang = 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        try { localStorage.setItem('corpos_lang', lang); } catch (_) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          params.set('lang', lang);
+          window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        } catch (_) {}
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang-btn')); });
+      });
+
+      var navToggle = document.getElementById('nav-toggle');
+      var quickNav = document.getElementById('quick-nav');
+      if (navToggle && quickNav) {
+        navToggle.addEventListener('click', function () {
+          var open = quickNav.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', String(open));
+        });
+      }
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.faq-item');
+          btn.setAttribute('aria-expanded', String(item.classList.toggle('open')));
+        });
+      });
+      var cf = document.getElementById('clinic-inq-form');
+      if (cf) {
+        cf.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nm = (document.getElementById('clinic-name-in').value || '').trim();
+          document.getElementById('clinic-inq-out').textContent =
+            'Clinic brief ready for "' + nm + '" — email praduman.studio@gmail.com to get your custom OPD pass preview.';
+        });
+      }
+
+      var initLang = 'en';
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        initLang = sp.get('lang') || localStorage.getItem('corpos_lang') || 'en';
+      } catch (_) {}
+      applyLang(initLang);
+      syncPass(false);
+    })();
+  </script>
+</body>
+</html>

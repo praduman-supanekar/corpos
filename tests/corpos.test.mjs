@@ -24393,6 +24393,326 @@ test('214. Two-Way Brief Confirmation Gate: partial brief targeted follow-up (ze
   assert.equal(onboardingMod.canStartWebsiteBuild(editedAfterConfirm.brief).allowed, false);
 });
 
+test('215. Google Stitch MCP Native Integration: 3-key per-account failover, per-key projectId isolation, checkpoint resume, screenshot + Visual-QA edit_screens loop, 6 standalone live demos (Zoya 100/100), agency.html wiring, .env.example & workflow sync', async () => {
+  const stitchMod = await import('../src/integrations/stitchClient.ts');
+
+  // 1. Key pool parsing + fallback + SSRF URL validation
+  const poolKeys = stitchMod.loadStitchApiKeys({
+    STITCH_API_KEYS: ' alpha-stitch-1 , beta-stitch-2 , gamma-stitch-3 ',
+    STITCH_API_KEY: 'fallback-unused',
+  });
+  assert.deepEqual(poolKeys, ['alpha-stitch-1', 'beta-stitch-2', 'gamma-stitch-3']);
+  assert.deepEqual(
+    stitchMod.loadStitchApiKeys({ STITCH_API_KEY: 'solo-stitch-key' }),
+    ['solo-stitch-key'],
+  );
+  assert.equal(
+    stitchMod.resolveStitchMcpUrl({}),
+    'https://stitch.googleapis.com/mcp',
+  );
+  assert.throws(
+    () => stitchMod.resolveStitchMcpUrl({ STITCH_MCP_URL: 'http://127.0.0.1:9999/mcp' }),
+    /unsafe|Invalid/i,
+  );
+
+  // 2. Stitch health check via tools/list (3 keys -> Key #1/2/3: OK, zero raw key leakage)
+  const testKeys = ['stitch-demo-key-one', 'stitch-demo-key-two', 'stitch-demo-key-three'];
+  const healthFetch = async (url, init) => {
+    assert.equal(url, 'https://stitch.googleapis.com/mcp');
+    const hdr = init.headers['X-Goog-Api-Key'];
+    assert.ok(testKeys.includes(hdr), 'Must pass X-Goog-Api-Key header');
+    const body = JSON.parse(init.body);
+    assert.equal(body.method, 'tools/list');
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: body.id,
+        result: {
+          tools: stitchMod.VERIFIED_STITCH_TOOLS.map((name) => ({ name })),
+        },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  };
+
+  const health = await stitchMod.checkStitchHealth({
+    env: { STITCH_API_KEYS: testKeys.join(',') },
+    fetchImpl: healthFetch,
+  });
+  assert.equal(health.ok, true);
+  assert.equal(health.totalKeys, 3);
+  assert.equal(health.healthyKeys, 3);
+  assert.deepEqual(
+    health.results.map((r) => `${r.keyLabel}: ${r.status}`),
+    ['Key #1: OK', 'Key #2: OK', 'Key #3: OK'],
+  );
+  const serializedHealth = JSON.stringify(health);
+  for (const rawKey of testKeys) {
+    assert.equal(serializedHealth.includes(rawKey), false, 'Health output must NEVER expose raw keys');
+  }
+
+  // Verify CLI `node cli.mjs stitch health` output & help docs
+  const { runCli } = await import('../cli.mjs');
+  const cliLogs = [];
+  const origLog = console.log;
+  console.log = (...args) => cliLogs.push(args.join(' '));
+  try {
+    await runCli(['stitch', 'health'], {
+      env: { STITCH_API_KEYS: testKeys.join(',') },
+      fetchImpl: healthFetch,
+    });
+  } finally {
+    console.log = origLog;
+  }
+  const healthStdout = cliLogs.join('\n');
+  assert.match(healthStdout, /Key #1: OK/);
+  assert.match(healthStdout, /Key #2: OK/);
+  assert.match(healthStdout, /Key #3: OK/);
+  for (const rawKey of testKeys) {
+    assert.equal(healthStdout.includes(rawKey), false, 'CLI stdout must NEVER expose raw keys');
+  }
+
+  // 3. End-to-end hermetic buildStitchDemos: 429 failover -> per-key projectId isolation -> edit_screens refinement -> checkpoint resume
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-stitch-test-'));
+  try {
+    const validDemoHtml = fs.readFileSync(
+      path.resolve(process.cwd(), 'public/demos/hotel-qr-menu.html'),
+      'utf8',
+    );
+    const defectiveHtml = validDemoHtml.replaceAll('praduman.studio@gmail.com', 'missing-contact@invalid.test');
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+
+    const projectOwnerMap = new Map(); // projectId -> apiKey
+    const editedCalls = [];
+    let key1GenCount = 0;
+
+    const mockBuildFetch = async (url, init = {}) => {
+      const apiKey = init.headers?.['X-Goog-Api-Key'] || '';
+      if (url === 'https://storage.googleapis.com/stitch-mock/defective.html') {
+        return new Response(defectiveHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+      }
+      if (url === 'https://storage.googleapis.com/stitch-mock/clean.html') {
+        return new Response(validDemoHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+      }
+      if (url.startsWith('https://storage.googleapis.com/stitch-mock/shot')) {
+        return new Response(tinyPng, { status: 200, headers: { 'content-type': 'image/png' } });
+      }
+
+      const body = JSON.parse(init.body);
+      const toolName = body.params?.name;
+      const args = body.params?.arguments || {};
+
+      if (toolName === 'create_project') {
+        const keyIdx = testKeys.indexOf(apiKey) + 1;
+        const pid = `projects/stitch-acct-${keyIdx}`;
+        projectOwnerMap.set(pid, apiKey);
+        return new Response(
+          JSON.stringify({ jsonrpc: '2.0', id: body.id, result: { structuredContent: { name: pid } } }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+
+      if (toolName === 'generate_screen_from_text') {
+        // Assert strict per-key project isolation (Key #2 must NEVER send Key #1's projectId)
+        assert.equal(
+          projectOwnerMap.get(args.projectId),
+          apiKey,
+          `Cross-account 403 violation: ${apiKey} attempted to use projectId ${args.projectId}`,
+        );
+        if (apiKey === testKeys[0]) {
+          key1GenCount += 1;
+          if (key1GenCount === 2) {
+            // Simulate HTTP 429 quota exhaustion on demo #2 for Key #1
+            return new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded for Key #1' } }), {
+              status: 429,
+              headers: { 'content-type': 'application/json' },
+            });
+          }
+          // Demo #1 returns defective HTML first so closed-loop QA triggers edit_screens on SAME key & projectId
+          return new Response(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: body.id,
+              result: {
+                structuredContent: {
+                  screens: [
+                    {
+                      name: `${args.projectId}/screens/scr-1`,
+                      htmlCode: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/defective.html' },
+                      screenshot: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/shot-1.png' },
+                    },
+                  ],
+                },
+              },
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          );
+        }
+
+        // Key #2 succeeds cleanly on demo #2 with its own projectId
+        return new Response(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              structuredContent: {
+                screens: [
+                  {
+                    name: `${args.projectId}/screens/scr-2`,
+                    htmlCode: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/clean.html' },
+                    screenshot: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/shot-2.png' },
+                  },
+                ],
+              },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+
+      if (toolName === 'edit_screens') {
+        assert.equal(
+          projectOwnerMap.get(args.projectId),
+          apiKey,
+          'edit_screens must execute on the SAME key and projectId',
+        );
+        editedCalls.push({ apiKey, projectId: args.projectId, selectedScreenIds: args.selectedScreenIds });
+        return new Response(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              structuredContent: {
+                screens: [
+                  {
+                    name: `${args.projectId}/screens/scr-1-refined`,
+                    htmlCode: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/clean.html' },
+                    screenshot: { downloadUrl: 'https://storage.googleapis.com/stitch-mock/shot-1-refined.png' },
+                  },
+                ],
+              },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+
+      throw new Error(`Unexpected mock fetch: ${url} (${toolName})`);
+    };
+
+    const twoSpecs = stitchMod.STITCH_DEMO_SPECS.slice(0, 2);
+    const buildRes = await stitchMod.buildStitchDemos({
+      rootDir: tmpDir,
+      force: false,
+      specs: twoSpecs,
+      env: { STITCH_API_KEYS: testKeys.join(',') },
+      fetchImpl: mockBuildFetch,
+      visualQaImpl: async () => ({
+        status: 'VISUAL_QA_PASSED',
+        passed: true,
+        score: 98,
+        defects: [],
+        summary: 'Clean mobile render',
+        modelUsed: 'mock-vision',
+        screenshotBytes: tinyPng.length,
+      }),
+      visionScanImpl: async () => ({
+        category: 'SHOP_OR_PRODUCT_GALLERY',
+        routingAction: 'STORE_GALLERY',
+        confidence: 0.96,
+        extractedItems: [],
+        visitingCard: null,
+        safeMediaUrl: null,
+        notes: 'Clean preview PNG verified',
+        replyHint: '',
+        trustTag: 'EXTERNAL_UNTRUSTED',
+      }),
+    });
+
+    assert.equal(buildRes.ok, true);
+    assert.equal(buildRes.builtCount, 2);
+    assert.equal(buildRes.refinementCount, 1);
+    assert.equal(buildRes.failoverEvents.length, 1);
+    assert.equal(editedCalls.length, 1);
+    assert.equal(editedCalls[0].projectId, 'projects/stitch-acct-1');
+    assert.equal(buildRes.demos[0].projectId, 'projects/stitch-acct-1');
+    assert.equal(buildRes.demos[1].projectId, 'projects/stitch-acct-2');
+    assert.equal(buildRes.demos[0].refinementTriggered, true);
+    assert.equal(buildRes.demos[0].refinementSucceeded, true);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'output/stitch-previews/hotel-qr-menu.png')), true);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'output/stitch-qa-report.json')), true);
+
+    const stateRaw = fs.readFileSync(path.join(tmpDir, 'output/stitch-state.json'), 'utf8');
+    for (const rawKey of testKeys) {
+      assert.equal(stateRaw.includes(rawKey), false, 'stitch-state.json must NEVER store raw API keys');
+    }
+
+    // Second run without --force must checkpoint-skip both >1.5 KB files with zero Stitch calls
+    const resumeRes = await stitchMod.buildStitchDemos({
+      rootDir: tmpDir,
+      force: false,
+      specs: twoSpecs,
+      env: { STITCH_API_KEYS: testKeys.join(',') },
+      fetchImpl: async () => {
+        throw new Error('Checkpoint resume should not call Stitch network');
+      },
+    });
+    assert.equal(resumeRes.ok, true);
+    assert.equal(resumeRes.skippedCount, 2);
+    assert.equal(resumeRes.builtCount, 0);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 4. Verify all 6 real standalone demos in public/demos/ pass Zoya 100/100 & policy audit
+  for (const spec of stitchMod.STITCH_DEMO_SPECS) {
+    const filePath = path.resolve(process.cwd(), 'public/demos', spec.fileName);
+    assert.equal(fs.existsSync(filePath), true, `Missing public/demos/${spec.fileName}`);
+    const stat = fs.statSync(filePath);
+    assert.ok(stat.size > 1536, `public/demos/${spec.fileName} must be > 1.5 KB`);
+    const html = fs.readFileSync(filePath, 'utf8');
+    const policy = stitchMod.auditStitchDemoHtml(html, spec);
+    assert.equal(
+      policy.passed,
+      true,
+      `public/demos/${spec.fileName} failed Stitch policy audit: ${policy.criticalIssues.join('; ')}`,
+    );
+    assert.equal(
+      policy.zoyaScore,
+      100,
+      `public/demos/${spec.fileName} expected Zoya 100/100, got ${policy.zoyaScore}`,
+    );
+  }
+
+  // 5. Verify public/agency.html Preview Modal links all 6 /demos/<slug>.html + Open Full Live Demo
+  const agencyHtml = fs.readFileSync(path.resolve(process.cwd(), 'public/agency.html'), 'utf8');
+  assert.match(agencyHtml, /Open Full Live Demo/);
+  for (const spec of stitchMod.STITCH_DEMO_SPECS) {
+    assert.ok(
+      agencyHtml.includes(`/demos/${spec.fileName}`),
+      `public/agency.html must wire /demos/${spec.fileName}`,
+    );
+  }
+
+  // 6. Verify .env.example & GitHub Actions workflow secret wiring
+  const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
+  assert.match(envExample, /^STITCH_MCP_URL=https:\/\/stitch\.googleapis\.com\/mcp$/m);
+  assert.match(envExample, /^STITCH_API_KEY=$/m);
+  assert.match(envExample, /^STITCH_API_KEYS=$/m);
+
+  const cloudPulseYml = fs.readFileSync(
+    path.resolve(process.cwd(), '.github/workflows/corpos-cloud-pulse.yml'),
+    'utf8',
+  );
+  assert.match(cloudPulseYml, /STITCH_MCP_URL:\s*\$\{\{\s*secrets\.STITCH_MCP_URL\s*\}\}/);
+  assert.match(cloudPulseYml, /STITCH_API_KEY:\s*\$\{\{\s*secrets\.STITCH_API_KEY\s*\}\}/);
+  assert.match(cloudPulseYml, /STITCH_API_KEYS:\s*\$\{\{\s*secrets\.STITCH_API_KEYS\s*\}\}/);
+});
+
+
 
 
 

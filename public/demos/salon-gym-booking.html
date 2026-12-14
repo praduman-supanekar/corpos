@@ -1,654 +1,713 @@
 <!DOCTYPE html>
-<html lang="en" data-design-dna="FIT3D_KINETIC">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IronPulse Fitness &amp; Studio, Wakad — Rate Card &amp; Slot Booking Demo | CorpOS Digital Studio</title>
-  <meta name="description" content="Interactive Fit 3D Kinetic dark asymmetric Salon & Gym QR Booking demo for IronPulse Fitness & Studio, Wakad with live membership rate cards and batch slot reservation." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Atelier Noir Salon &amp; IronPulse Gym — Live Slot Booking Demo</title>
+  <meta name="description" content="Editorial Noir, Champagne Gold & Charcoal Salon, Spa & Gym slot booking micro-app with INR packages, stylist/trainer picker, and instant summary." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090B0E;
-      --surface: #12161D;
-      --surface-hi: #1B212C;
-      --ink: #F8FAFC;
-      --muted: #94A3B8;
-      --border: rgba(249, 115, 22, 0.24);
-      --accent: #F97316;
-      --accent-hi: #FB923C;
-      --mint: #10B981;
-      --font-heading: "Fraunces", "Barlow Condensed", sans-serif;
-      --font-kinetic: "Barlow Condensed", sans-serif;
-      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --radius-pill: 999px;
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --bg: #111216;
+      --surface: #1A1C22;
+      --surface-2: #22252E;
+      --ink: #F6F2EA;
+      --muted: #B6AFA2;
+      --gold: #D4AF6A;
+      --gold-soft: rgba(212, 175, 106, 0.14);
+      --border: #2E323D;
     }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
-    body {
-      font-family: var(--font-body);
-      background:
-        radial-gradient(600px 340px at 90% 4%, rgba(249, 115, 22, 0.16), transparent 65%),
-        var(--bg);
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
-      padding-bottom: 84px;
-      overflow-x: clip;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
-    a { color: inherit; }
-    button, input, select { font: inherit; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
-    .studio-demo-bar {
-      background: #040507;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 60;
+      z-index: 40;
+      background: rgba(17, 18, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .studio-demo-inner {
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 46px;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
       font-size: 13px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
     }
-    .studio-back-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; white-space: nowrap; }
-    .studio-cta-link {
-      display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px;
-      border-radius: var(--radius-pill); background: var(--mint); color: #052E16;
-      font-weight: 700; text-decoration: none; white-space: nowrap;
+    .back-link:hover { border-color: var(--gold); color: var(--gold); }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
     }
-    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
-    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
-
-    .topbar { background: rgba(9, 11, 14, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-    .brand-title { font-family: var(--font-kinetic); font-size: 26px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-    .nav-links { display: flex; align-items: center; gap: 22px; }
-    .nav-links a { text-decoration: none; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-    .nav-links a:hover { color: var(--accent-hi); }
-    .nav-toggle { display: none; min-width: 44px; min-height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 44px; padding: 10px 20px; border-radius: var(--radius-pill);
-      border: 1px solid transparent; font-size: 14px; font-weight: 700;
-      text-decoration: none; cursor: pointer; white-space: nowrap;
-      transition: transform 160ms ease, background-color 160ms ease;
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 36px;
     }
-    .btn-accent { background: var(--accent); color: #160A02; }
-    .btn-accent:hover { background: var(--accent-hi); }
-    .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent-hi); }
-
-    .hero { padding: 48px 0 42px; border-bottom: 1px solid var(--border); }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 32px; align-items: center; }
-    .kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-hi); margin-bottom: 10px; }
-    .hero h1 { font-family: var(--font-kinetic); font-size: clamp(40px, 6vw, 66px); line-height: 0.98; letter-spacing: 0.01em; margin-bottom: 14px; text-transform: uppercase; text-wrap: balance; }
-    .hero-sub { font-size: 15.5px; color: var(--muted); max-width: 54ch; margin-bottom: 22px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    .kinetic-stage { perspective: 950px; }
-    .kinetic-card {
-      background: linear-gradient(150deg, #1B212C 0%, #101319 100%);
-      border: 1px solid rgba(249, 115, 22, 0.45);
-      border-radius: var(--radius-lg);
-      padding: 24px;
+    .lang-btn.active { background: var(--gold); color: #111216; }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #181A20 0%, #23201A 65%, #2B2418 100%);
+      border: 1px solid #3B3427;
+      border-radius: 14px;
+      padding: 26px 22px;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.04;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 58ch; }
+    .mode-switch {
+      margin-top: 18px;
       display: grid;
-      gap: 14px;
-      transform: rotateY(-6deg) rotateX(4deg);
-      transition: transform 220ms ease;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
-    .kinetic-card:hover { transform: none; }
-    .kinetic-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .kinetic-stat { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm); padding: 12px; }
-    .kinetic-stat span { display: block; font-size: 12px; color: var(--muted); }
-    .kinetic-stat strong { font-family: var(--font-kinetic); font-size: 24px; color: var(--accent-hi); font-variant-numeric: tabular-nums; }
-
-    .section { padding: 48px 0; border-bottom: 1px solid var(--border); }
-    .section-head { margin-bottom: 22px; }
-    .section-head h2 { font-family: var(--font-heading); font-size: clamp(24px, 3vw, 34px); margin-bottom: 6px; }
-    .section-head p { color: var(--muted); font-size: 14.5px; }
-
-    .track-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .track-btn {
-      min-height: 44px; padding: 8px 18px; border-radius: var(--radius-pill);
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      font-size: 14px; font-weight: 600; cursor: pointer;
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 13px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 48px;
     }
-    .track-btn[aria-pressed="true"] { background: var(--accent); color: #160A02; border-color: var(--accent); }
-
-    .rate-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-    .service-card {
-      grid-column: span 4;
+    .mode-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111216;
+    }
+    .layout {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      .layout { grid-template-columns: 1.2fr 0.8fr; }
+    }
+    .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      margin: 0 0 12px;
+      color: var(--gold);
+    }
+    .svc-list {
+      display: grid;
+      gap: 10px;
+    }
+    .svc-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--ink);
+      width: 100%;
+      text-align: left;
+      min-height: 60px;
+    }
+    .svc-item.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .svc-name { font-weight: 600; font-size: 14px; display: block; }
+    .svc-meta { font-size: 12px; color: var(--muted); display: block; }
+    .svc-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .bento-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .service-card--featured { grid-column: span 2; background: var(--surface-2); border-color: var(--gold); }
+    .service-card h3 { font-family: var(--font-heading); margin: 0 0 6px; font-size: 18px; color: var(--gold); }
+    .service-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .section-card { margin-top: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .section-card h2 { font-family: var(--font-heading); margin: 0 0 10px; font-size: 20px; color: var(--gold); }
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .journey-step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; }
+    .faq-panel { display: none; padding: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .faq-item.open .faq-panel { display: block; }
+    .nav-toggle { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 36px; }
+    .quick-nav { display: flex; gap: 10px; align-items: center; }
+    .quick-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
+    .mobile-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #181A20; border-top: 1px solid var(--gold); color: var(--ink); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mobile-sticky-bar a { background: var(--gold); color: #111216; text-decoration: none; font-weight: 700; font-size: 12px; padding: 9px 14px; border-radius: 6px; }
+    @media (max-width: 760px) {
+      .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+      .service-card--featured { grid-column: span 1; }
+      .nav-toggle { display: inline-flex; align-items: center; }
+      .quick-nav { display: none; width: 100%; padding-top: 8px; }
+      .quick-nav.open { display: flex; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    .subhead {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .chip-btn.active {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #111216;
+      font-weight: 700;
+    }
+    .summary-card {
+      background: linear-gradient(180deg, #1E2028 0%, #15171C 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
       padding: 20px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+    }
+    .sum-row {
+      display: flex;
       justify-content: space-between;
+      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .sum-row span { color: var(--muted); }
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sum-total strong { font-size: 24px; color: var(--gold); }
+    .btn-gold {
+      width: 100%;
+      background: var(--gold);
+      color: #111216;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 48px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-ghost {
+      width: 100%;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .confirm-box {
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(212, 175, 106, 0.14);
+      border: 1px solid var(--gold);
+      font-size: 13px;
+      color: #FDE6B8;
+    }
+    .confirm-box.show { display: block; }
+    .cta-box {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid #3B3427;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 14px;
-      transition: transform 160ms ease, border-color 160ms ease;
     }
-    .service-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .service-card--featured {
-      grid-column: span 8;
-      background: linear-gradient(135deg, #1E1713 0%, #12161D 100%);
-      border-color: rgba(249, 115, 22, 0.55);
+    .cta-box h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 23px;
+      margin: 0 0 4px;
     }
-    .service-card[hidden] { display: none; }
-    .card-kicker { font-size: 12px; font-weight: 700; color: var(--accent-hi); margin-bottom: 4px; }
-    .service-card h3 { font-family: var(--font-heading); font-size: 19px; margin-bottom: 6px; }
-    .service-card p { font-size: 13.5px; color: var(--muted); }
-    .rate-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .rate-price { font-size: 20px; font-weight: 700; color: var(--accent-hi); font-variant-numeric: tabular-nums; }
-
-    .booking-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); gap: 24px; }
-    .booking-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
-    .batch-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .batch-btn {
-      min-height: 54px; padding: 10px 14px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
-      text-align: left; cursor: pointer;
+    .cta-box p { margin: 0; font-size: 13px; color: var(--muted); }
+    .cta-link {
+      background: var(--gold);
+      color: #111216;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
     }
-    .batch-btn strong { display: block; font-size: 14px; }
-    .batch-btn span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .batch-btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(249, 115, 22, 0.14); }
-    .field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
-    .field input, .field select { min-height: 44px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
-    .pass-preview {
-      background: linear-gradient(155deg, #F97316 0%, #C2410C 100%);
-      color: #FFFFFF;
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      display: grid;
-      gap: 10px;
-      align-content: start;
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .pass-code { font-family: var(--font-kinetic); font-size: 40px; font-weight: 700; line-height: 1; }
-
-    .leader-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; }
-    .leader-box h3 { font-family: var(--font-heading); font-size: 24px; margin-bottom: 8px; }
-    .leader-box p { color: var(--muted); font-size: 14.5px; }
-    .stat-list { list-style: none; display: grid; gap: 10px; align-content: center; font-size: 14px; }
-    .stat-list li { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; }
-    .stat-list span { color: var(--muted); }
-    .stat-list strong { color: var(--accent-hi); }
-
-    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .journey-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
-    .journey-num { font-family: var(--font-kinetic); font-size: 28px; color: var(--accent-hi); margin-bottom: 4px; }
-    .journey-card h3 { font-size: 16px; margin-bottom: 4px; }
-    .journey-card p { font-size: 13.5px; color: var(--muted); }
-
-    .faq-list { display: grid; gap: 10px; max-width: 780px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .faq-trigger { width: 100%; min-height: 48px; padding: 14px 18px; background: transparent; border: none; color: var(--ink); display: flex; justify-content: space-between; align-items: center; text-align: left; font-weight: 600; cursor: pointer; }
-    .faq-panel { padding: 0 18px 14px; font-size: 14px; color: var(--muted); }
-
-    footer { padding: 30px 0; font-size: 13.5px; color: var(--muted); }
-    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-
-    .mobile-sticky-bar {
-      position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%); z-index: 50; width: min(500px, calc(100vw - 24px));
-      background: rgba(18, 22, 29, 0.96); border: 1px solid rgba(249, 115, 22, 0.5);
-      border-radius: var(--radius-pill); padding: 8px 10px 8px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-
-    @media (max-width: 860px) {
-      .hero-grid, .booking-grid, .leader-box, .journey-grid, .batch-list { grid-template-columns: 1fr; }
-      .service-card, .service-card--featured { grid-column: span 12; }
-      .kinetic-card { transform: none; }
-      .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
-      .nav-links {
-        display: none; position: absolute; left: 0; right: 0; top: 110px;
-        background: var(--surface); border-bottom: 1px solid var(--border);
-        flex-direction: column; align-items: flex-start; padding: 12px 20px; gap: 10px; z-index: 45;
-      }
-      .nav-links.is-open { display: flex; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .kinetic-card { transform: none !important; }
-    }
+    footer a { color: var(--gold); }
   </style>
 </head>
 <body>
-  <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
-    <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
-      <div class="studio-bar-right">
-        <div class="lang-switcher" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
-          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
-        </div>
-        <a class="studio-cta-link" href="../agency.html?niche=salon#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
-      </div>
-    </div>
-  </div>
-
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand-title" href="#top">IronPulse Studio</a>
-      <nav id="nav-links" class="nav-links" aria-label="Studio navigation">
-        <a href="#rates" data-i18n="nav_1">Rate Card</a>
-        <a href="#slots" data-i18n="nav_2">Slot Booking</a>
-        <a href="#leader" data-i18n="nav_3">Coaches</a>
-        <a href="#faq" data-i18n="nav_4">FAQ</a>
+    <div class="topbar-inner">
+      <a class="back-link" href="../agency.html" data-i18n="back">← Back to Studio</a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="quick-nav">Sections ☰</button>
+      <nav id="quick-nav" class="quick-nav" aria-label="Salon and gym sections">
+        <a href="#svc-list">Packages</a>
+        <a href="#journey">Booking Flow</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
+  <main class="wrap">
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="kicker">Fit 3D Kinetic Demo &middot; Wakad, Pune</p>
-          <h1 data-i18n="hero_title">Lock Your Batch, Trainer &amp; Grooming Slot in 10 Seconds.</h1>
-          <p class="hero-sub" data-i18n="hero_sub">
-            Built for high-energy gyms, unisex salons, and sports turfs: interactive membership &amp; service rate cards paired with real-time slot reservations.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-accent" href="#slots" data-i18n="cta_primary">Reserve Live Slot</a>
-            <a class="btn btn-outline" href="#rates" data-i18n="cta_secondary">Explore Rate Card</a>
-          </div>
+      <div class="eyebrow" data-i18n="eyebrow">Atelier Noir Salon · IronPulse Gym &amp; Turf</div>
+      <h1>Salon &amp; Gym Instant Slot Desk</h1>
+      <p data-i18n="subtitle">Transparent INR rate cards, stylist or fitness trainer selection, and 1-tap slot lock with instant booking summary.</p>
+    </section>
+
+    <div class="mode-switch" role="tablist" aria-label="Venue mode">
+      <button type="button" class="mode-btn active" data-mode="salon" role="tab">Atelier Noir Salon &amp; Spa</button>
+      <button type="button" class="mode-btn" data-mode="gym" role="tab">IronPulse Gym &amp; Batch Slot</button>
+    </div>
+
+    <section class="layout">
+      <div class="panel">
+        <h2 id="catalog-heading">Curated Salon Services</h2>
+        <div id="svc-list" class="svc-list"></div>
+
+        <div class="subhead" id="pro-heading">Select Stylist / Specialist</div>
+        <div id="pro-grid" class="chip-grid"></div>
+
+        <div class="subhead">Lock Preferred Slot / Batch</div>
+        <div id="slot-grid" class="chip-grid">
+          <button type="button" class="chip-btn active" data-slot="11:00 AM">11:00 AM</button>
+          <button type="button" class="chip-btn" data-slot="01:30 PM">01:30 PM</button>
+          <button type="button" class="chip-btn" data-slot="04:00 PM">04:00 PM</button>
+          <button type="button" class="chip-btn" data-slot="06:00 PM">06:00 PM</button>
+          <button type="button" class="chip-btn" data-slot="07:30 PM">07:30 PM</button>
+          <button type="button" class="chip-btn" data-slot="08:30 PM">08:30 PM</button>
         </div>
-        <div class="kinetic-stage">
-          <aside class="kinetic-card" aria-label="Live studio batch availability">
-            <p class="kicker" style="margin-bottom:0;">Today's Batch Capacity</p>
-            <strong style="font-size:19px;">Peak Batches Filling Fast</strong>
-            <div class="kinetic-stats">
-              <div class="kinetic-stat"><span>Morning 6 AM</span><strong>4 Spots Left</strong></div>
-              <div class="kinetic-stat"><span>Evening 6 PM</span><strong>3 Spots Left</strong></div>
-            </div>
-            <p style="font-size:13px; color:var(--muted);">No booking aggregator fees. Members scan counter QR or Instagram bio link directly.</p>
-          </aside>
+      </div>
+
+      <aside class="summary-card" aria-live="polite">
+        <h2 style="margin:0;">Instant Booking Slip</h2>
+        <div class="sum-row"><span>Venue Mode</span><strong id="sum-mode">Salon &amp; Spa</strong></div>
+        <div class="sum-row"><span>Selected Packages</span><strong id="sum-services">1 service</strong></div>
+        <div class="sum-row"><span>Stylist / Trainer</span><strong id="sum-pro">Aanya Kapoor</strong></div>
+        <div class="sum-row"><span>Locked Slot</span><strong id="sum-slot">11:00 AM (Today)</strong></div>
+        <div class="sum-row"><span>Duration</span><strong id="sum-dur">45 mins</strong></div>
+        <div class="sum-total">
+          <span>ESTIMATED TOTAL</span>
+          <strong id="sum-price">₹850</strong>
         </div>
+        <button type="button" id="confirm-slot-btn" class="btn-gold" data-i18n="lockBtn">Lock Slot &amp; Generate Pass</button>
+        <a id="email-book-link" class="btn-ghost" href="mailto:praduman.studio@gmail.com?subject=Salon%20Gym%20Slot%20Booking%20Demo">Email Booking Summary</a>
+        <div id="confirm-box" class="confirm-box" role="status"></div>
+      </aside>
+    </section>
+
+    <section class="bento-grid" aria-label="Venue booking capabilities">
+      <article class="service-card service-card--featured">
+        <h3>Dual Salon + Gym &amp; Turf Rate Engine</h3>
+        <p>Switch seamlessly between luxury grooming packages, personal training trials, and hourly turf slots with instant live INR totals.</p>
+      </article>
+      <article class="service-card">
+        <h3>Stylist &amp; Coach Assignment</h3>
+        <p>Clients pick their preferred specialist and lock an open time window in three taps.</p>
+      </article>
+      <article class="service-card">
+        <h3>Zero Aggregator Cut</h3>
+        <p>Convert walk-ins and Instagram visitors directly without paying booking marketplace fees.</p>
+      </article>
+      <article class="service-card">
+        <h3>Instant Slip &amp; Email Dispatch</h3>
+        <p>Every confirmed slot generates a clean pass ID and email-ready reservation summary.</p>
+      </article>
+    </section>
+
+    <section id="leader" class="section-card">
+      <h2>Creative Director &amp; Head Coach Desk</h2>
+      <p style="margin:0;font-size:14px;color:var(--muted);">Directed by Aanya Kapoor (Atelier Noir Salon) &amp; Coach Vikram Deshmukh (IronPulse Fitness, Pune) — editorial hospitality tailored for modern mobile clients.</p>
+    </section>
+
+    <section id="journey" class="section-card">
+      <h2>3-Step Slot Reservation Journey</h2>
+      <div class="journey-grid">
+        <div class="journey-step"><strong>1. Pick Packages</strong><br>Tap services or gym tiers with upfront INR pricing.</div>
+        <div class="journey-step"><strong>2. Choose Specialist</strong><br>Select stylist, coach, and available slot batch.</div>
+        <div class="journey-step"><strong>3. Lock Pass</strong><br>Receive instant booking slip with zero login friction.</div>
       </div>
     </section>
 
-    <section class="section" id="rates">
-      <div class="container">
-        <div class="section-head">
-          <h2>Interactive Membership &amp; Studio Rate Card</h2>
-          <p>Switch between Fitness Memberships and Grooming / Recovery sessions, then tap any plan to pre-fill booking.</p>
-        </div>
-
-        <div class="track-tabs" role="group" aria-label="Rate card category filter">
-          <button type="button" class="track-btn" data-track="all" aria-pressed="true">All Plans (5)</button>
-          <button type="button" class="track-btn" data-track="gym" aria-pressed="false">Gym &amp; PT</button>
-          <button type="button" class="track-btn" data-track="salon" aria-pressed="false">Salon &amp; Recovery</button>
-        </div>
-
-        <div class="rate-grid">
-          <article class="service-card service-card--featured" data-track-cat="gym">
-            <div>
-              <p class="card-kicker">Best Seller &middot; Transformation Track</p>
-              <h3>Quarterly Strength + Conditioning Pass</h3>
-              <p>Full access to Olympic lifting racks, turf zone, weekly InBody composition scan, and nutrition check-ins.</p>
-            </div>
-            <div class="rate-foot">
-              <span class="rate-price">&#8377;4,499 / 3 mo</span>
-              <button type="button" class="btn btn-accent" data-pick-plan="Quarterly Strength + Conditioning Pass (₹4,499)">Pick Plan</button>
-            </div>
-          </article>
-
-          <article class="service-card" data-track-cat="gym">
-            <div>
-              <p class="card-kicker">1-on-1 Coaching</p>
-              <h3>Personal Training (12 Sessions)</h3>
-              <p>Dedicated ACE-certified trainer with form tracking, progressive overload chart, and flexible slot booking.</p>
-            </div>
-            <div class="rate-foot">
-              <span class="rate-price">&#8377;5,999 / mo</span>
-              <button type="button" class="btn btn-outline" data-pick-plan="Personal Training 12 Sessions (₹5,999)">Select</button>
-            </div>
-          </article>
-
-          <article class="service-card" data-track-cat="gym">
-            <div>
-              <p class="card-kicker">Starter Pass</p>
-              <h3>Monthly All-Access Gym</h3>
-              <p>Unlimited cardio deck, free weights, locker access, and open mobility floor from 5:30 AM to 10:30 PM.</p>
-            </div>
-            <div class="rate-foot">
-              <span class="rate-price">&#8377;1,799 / mo</span>
-              <button type="button" class="btn btn-outline" data-pick-plan="Monthly All-Access Gym (₹1,799)">Select</button>
-            </div>
-          </article>
-
-          <article class="service-card" data-track-cat="salon">
-            <div>
-              <p class="card-kicker">Unisex Styling Studio</p>
-              <h3>Signature Haircut, Wash &amp; Styling</h3>
-              <p>Senior stylist precision cut, scalp massage, and styling tailored for office or festive occasions.</p>
-            </div>
-            <div class="rate-foot">
-              <span class="rate-price">&#8377;499</span>
-              <button type="button" class="btn btn-outline" data-pick-plan="Signature Haircut, Wash & Styling (₹499)">Select</button>
-            </div>
-          </article>
-
-          <article class="service-card" data-track-cat="salon">
-            <div>
-              <p class="card-kicker">Sports Recovery</p>
-              <h3>Deep-Tissue Recovery &amp; Grooming Combo</h3>
-              <p>45-minute percussive myofascial release plus detan facial to bounce back fast after heavy training.</p>
-            </div>
-            <div class="rate-foot">
-              <span class="rate-price">&#8377;1,199</span>
-              <button type="button" class="btn btn-outline" data-pick-plan="Deep-Tissue Recovery & Grooming Combo (₹1,199)">Select</button>
-            </div>
-          </article>
-        </div>
+    <section id="faq" class="section-card">
+      <h2>Booking &amp; Studio FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger" aria-expanded="true"><span>Can we list both men/women salon packages and gym plans?</span><span>+</span></button>
+        <div class="faq-panel">Yes. Tabs, packages, durations, and INR pricing are 100% customized for your salon, spa, gym, or sports turf.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false"><span>How fast can our custom QR booking app go live?</span><span>+</span></button>
+        <div class="faq-panel">You get a live mobile preview within 48 hours of sending your rate card to praduman.studio@gmail.com.</div>
       </div>
     </section>
 
-    <section class="section" id="slots">
-      <div class="container">
-        <div class="section-head">
-          <h2>Interactive Slot &amp; Batch Selector</h2>
-          <p>Tap a live batch or stylist slot and generate an instant booking pass.</p>
-        </div>
-        <div class="booking-grid">
-          <div class="booking-panel">
-            <div class="batch-list" role="group" aria-label="Available studio slots">
-              <button type="button" class="batch-btn" data-batch="06:00 AM · Morning Burn Batch" aria-pressed="true">
-                <strong>06:00 AM · Morning Burn</strong>
-                <span>4 spots open</span>
-              </button>
-              <button type="button" class="batch-btn" data-batch="08:00 AM · Strength Floor" aria-pressed="false">
-                <strong>08:00 AM · Strength Floor</strong>
-                <span>7 spots open</span>
-              </button>
-              <button type="button" class="batch-btn" data-batch="06:00 PM · HIIT Conditioning" aria-pressed="false">
-                <strong>06:00 PM · HIIT Batch</strong>
-                <span>3 spots open</span>
-              </button>
-              <button type="button" class="batch-btn" data-batch="07:30 PM · Styling & Recovery" aria-pressed="false">
-                <strong>07:30 PM · Styling Lounge</strong>
-                <span>2 chairs open</span>
-              </button>
-            </div>
-
-            <form id="slot-booking-form" novalidate>
-              <label class="field">
-                <span>Member / Guest Name</span>
-                <input type="text" id="member-name" placeholder="e.g., Siddharth Patil" required />
-              </label>
-              <label class="field">
-                <span>Selected Plan / Service</span>
-                <select id="plan-select">
-                  <option value="Quarterly Strength + Conditioning Pass (₹4,499)">Quarterly Strength + Conditioning Pass (&#8377;4,499)</option>
-                  <option value="Personal Training 12 Sessions (₹5,999)">Personal Training 12 Sessions (&#8377;5,999)</option>
-                  <option value="Monthly All-Access Gym (₹1,799)">Monthly All-Access Gym (&#8377;1,799)</option>
-                  <option value="Signature Haircut, Wash & Styling (₹499)">Signature Haircut, Wash &amp; Styling (&#8377;499)</option>
-                  <option value="Deep-Tissue Recovery & Grooming Combo (₹1,199)">Deep-Tissue Recovery &amp; Grooming Combo (&#8377;1,199)</option>
-                </select>
-              </label>
-              <button type="submit" class="btn btn-accent" style="width:100%;">Lock Slot &amp; Generate Pass</button>
-            </form>
-          </div>
-
-          <aside class="pass-preview" aria-live="polite">
-            <span style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; opacity:0.9;">Instant Entry Pass</span>
-            <div class="pass-code" id="pass-code">IP-408</div>
-            <strong id="pass-headline">Select Batch &amp; Confirm</strong>
-            <p id="pass-summary" style="font-size:14px; opacity:0.95;">Slot: 06:00 AM &middot; Morning Burn Batch &middot; Quarterly Strength + Conditioning Pass (&#8377;4,499)</p>
-          </aside>
-        </div>
-      </div>
+    <section class="section-card">
+      <h2>Request Custom Salon / Gym Preview (Email-Only)</h2>
+      <form id="salon-inq-form" style="display:grid;gap:10px;">
+        <input id="salon-biz-in" type="text" required placeholder="Your Salon / Gym / Turf Name" style="padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;" />
+        <button type="submit" class="btn-gold">Draft Studio Brief for praduman.studio@gmail.com</button>
+        <div id="salon-inq-out" style="font-size:13px;color:var(--gold);font-weight:600;"></div>
+      </form>
     </section>
 
-    <section class="section" id="leader">
-      <div class="container">
-        <div class="leader-box">
-          <div>
-            <p class="kicker">Head Coach &amp; Studio Lead</p>
-            <h3>Coach Kabir Sawant &amp; Crew</h3>
-            <p>
-              IronPulse eliminated messy WhatsApp schedule back-and-forth by putting live rate cards and batch capacities behind one Instagram &amp; counter QR link.
-            </p>
-          </div>
-          <ul class="stat-list">
-            <li><span>Active Members</span><strong>620+ Wakad Locals</strong></li>
-            <li><span>No-Show Drop</span><strong>&minus;42% Reduction</strong></li>
-            <li><span>Trial Conversion</span><strong>3.1&times; Faster</strong></li>
-          </ul>
-        </div>
+    <section class="cta-box">
+      <div>
+        <h3 data-i18n="ctaTitle">Launch This Luxury Booking App for Your Salon, Gym or Turf</h3>
+        <p data-i18n="ctaDesc">₹599 setup + ₹299/mo Care or ₹1,199 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com</p>
       </div>
+      <a class="cta-link" href="../agency.html?niche=salon#inquiry" data-i18n="ctaBtn">Get This For Your Business</a>
     </section>
 
-    <section class="section" id="journey">
-      <div class="container">
-        <div class="section-head">
-          <h2>How Slot Booking Works</h2>
-        </div>
-        <div class="journey-grid">
-          <div class="journey-card">
-            <div class="journey-num">01</div>
-            <h3>Scan Bio or Counter QR</h3>
-            <p>Works directly from Instagram, Google Maps, or reception standee with instant mobile loading.</p>
-          </div>
-          <div class="journey-card">
-            <div class="journey-num">02</div>
-            <h3>Compare Transparent Rates</h3>
-            <p>Walk-ins see every haircut, facial, or gym membership tier clearly without waiting for staff.</p>
-          </div>
-          <div class="journey-card">
-            <div class="journey-num">03</div>
-            <h3>Instant Slot Lock</h3>
-            <p>Clients lock their time slot and receive a clear pass ready for check-in at your desk.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="faq">
-      <div class="container">
-        <div class="section-head">
-          <h2>Salon &amp; Gym Owner FAQs</h2>
-        </div>
-        <div class="faq-list">
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>Can we customize this for a Salon, Spa, or Box Cricket Turf?</span>
-              <span aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>Yes. We tailor every rate category (Hair, Skin, Bridal, Gym PT, or Hourly Turf Slots) to your exact business.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false">
-              <span>Do we pay any per-booking commission?</span>
-              <span aria-hidden="true">+</span>
-            </button>
-            <div class="faq-panel" hidden>Zero commission ever. Keep 100% of every booking and membership fee.</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <footer style="padding-bottom:58px;">
+      <p>Atelier Noir &amp; IronPulse Booking Demo · Email-Only Desk: <a href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a></p>
+    </footer>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
-      <span>IronPulse Studio Demo &middot; Crafted by CorpOS Digital Studio</span>
-      <a href="../agency.html?niche=salon#inquiry" style="color:var(--accent-hi); font-weight:600; text-decoration:none;">Get This Booking App for Your Salon/Gym (&rarr; &#8377;599 Setup)</a>
-    </div>
-  </footer>
-
-  <div class="mobile-sticky-bar">
-    <span style="font-size:13px;">Active Slot: <strong id="sticky-batch" style="color:var(--accent-hi);">06:00 AM</strong></span>
-    <a class="btn btn-accent" href="#slots" style="min-height:40px; padding:6px 16px;">Book Slot</a>
+  <div class="mobile-sticky-bar" role="region" aria-label="Quick salon action">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">Salon &amp; Gym Booking · ₹599 Setup</span>
+    <a href="../agency.html?niche=salon#inquiry">Launch Yours</a>
   </div>
 
   <script>
-  (function () {
-    var navToggle = document.getElementById('nav-toggle');
-    var navLinks = document.getElementById('nav-links');
-    if (navToggle && navLinks) {
-      navToggle.addEventListener('click', function () {
-        var open = navToggle.getAttribute('aria-expanded') === 'true';
-        navToggle.setAttribute('aria-expanded', String(!open));
-        navLinks.classList.toggle('is-open', !open);
-      });
-    }
+    (function () {
+      'use strict';
 
-    var trackBtns = document.querySelectorAll('.track-btn[data-track]');
-    var rateCards = document.querySelectorAll('.service-card[data-track-cat]');
-    trackBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var t = btn.getAttribute('data-track') || 'all';
-        trackBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-        rateCards.forEach(function (card) {
-          card.hidden = t !== 'all' && card.getAttribute('data-track-cat') !== t;
+      var DATA = {
+        salon: {
+          heading: 'Curated Salon Services (Tap to Select)',
+          proHeading: 'Select Senior Stylist',
+          label: 'Atelier Noir Salon & Spa',
+          pros: ['Aanya Kapoor', 'Kabir Verma', 'Rhea Nair'],
+          services: [
+            { id: 'haircut', name: 'Precision Haircut & Blowout', dur: 45, price: 850, note: 'Consultation + wash + signature styling' },
+            { id: 'keratin', name: 'Organic Keratin Gloss Ritual', dur: 90, price: 3200, note: 'Frizz-control botanical infusion' },
+            { id: 'beard-spa', name: 'Executive Beard Sculpt & Detox', dur: 35, price: 550, note: 'Hot towel + cedar oil finish' },
+            { id: 'glow-facial', name: 'Botanical Hydra-Glow Facial', dur: 60, price: 1850, note: 'Deep cleanse + lymphatic massage' }
+          ]
+        },
+        gym: {
+          heading: 'IronPulse Gym & Turf Packages (Tap to Select)',
+          proHeading: 'Select Strength Coach / Batch',
+          label: 'IronPulse Gym & Turf',
+          pros: ['Coach Vikram', 'Coach Tanvi', 'Open Turf Batch'],
+          services: [
+            { id: 'pt-trial', name: '1-on-1 Personal Training Session', dur: 60, price: 699, note: 'Mobility screen + tailored strength plan' },
+            { id: 'monthly-pro', name: 'IronPulse Monthly Pro Membership', dur: 60, price: 1799, note: 'Full floor + HIIT + InBody scan' },
+            { id: 'quarter-pack', name: 'Quarterly Transformation Pass', dur: 60, price: 4499, note: '90-day access + nutrition check-in' },
+            { id: 'turf-slot', name: '5-a-Side Box Cricket / Turf Hour', dur: 60, price: 1200, note: 'Floodlit turf slot booking' }
+          ]
+        }
+      };
+
+      var I18N = {
+        en: {
+          back: '← Back to Studio',
+          eyebrow: 'Atelier Noir Salon · IronPulse Gym & Turf',
+          subtitle: 'Transparent INR rate cards, stylist or fitness trainer selection, and 1-tap slot lock with instant booking summary.',
+          lockBtn: 'Lock Slot & Generate Pass',
+          ctaTitle: 'Launch This Luxury Booking App for Your Salon, Gym or Turf',
+          ctaDesc: '₹599 setup + ₹299/mo Care or ₹1,199 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com',
+          ctaBtn: 'Get This For Your Business'
+        },
+        mr: {
+          back: '← स्टुडिओवर परत जा',
+          eyebrow: 'अॅटेलियर नॉयर सलोन · आयर्नपल्स जिम व टर्फ',
+          subtitle: 'स्पष्ट INR दरपत्रक, स्टायलिस्ट किंवा ट्रेनर निवड आणि त्वरित स्लॉट बुकिंग पास.',
+          lockBtn: 'स्लॉट लॉक करा व पास मिळवा',
+          ctaTitle: 'तुमच्या सलोन, जिम किंवा टर्फसाठी हे बुकिंग अ‍ॅप सुरू करा',
+          ctaDesc: '₹599 सेटअप + ₹299/महिना Care. फक्त ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'तुमच्या व्यवसायासाठी मिळवा'
+        },
+        hi: {
+          back: '← स्टूडियो पर वापस जाएं',
+          eyebrow: 'एटेलियर नॉयर सैलून · आयरनपल्स जिम और टर्फ',
+          subtitle: 'पारदर्शी INR रेट कार्ड, स्टाइलिस्ट या ट्रेनर चयन और तुरंत स्लॉट बुकिंग सारांश।',
+          lockBtn: 'स्लॉट लॉक करें और पास बनाएं',
+          ctaTitle: 'अपने सैलून, जिम या टर्फ के लिए यह बुकिंग ऐप लॉन्च करें',
+          ctaDesc: '₹599 सेटअप + ₹299/माह Care. केवल ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'अपने व्यवसाय के लिए प्राप्त करें'
+        }
+      };
+
+      var state = {
+        mode: 'salon',
+        selected: { haircut: true },
+        pro: 'Aanya Kapoor',
+        slot: '11:00 AM'
+      };
+
+      var svcList = document.getElementById('svc-list');
+      var proGrid = document.getElementById('pro-grid');
+      var confirmBox = document.getElementById('confirm-box');
+
+      function render() {
+        var bucket = DATA[state.mode];
+        document.getElementById('catalog-heading').textContent = bucket.heading;
+        document.getElementById('pro-heading').textContent = bucket.proHeading;
+
+        svcList.innerHTML = '';
+        bucket.services.forEach(function (svc) {
+          var isSel = Boolean(state.selected[svc.id]);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'svc-item' + (isSel ? ' selected' : '');
+          btn.setAttribute('data-svc', svc.id);
+          btn.innerHTML =
+            '<div><span class="svc-name">' + svc.name + '</span><span class="svc-meta">' + svc.note + ' · ' + svc.dur + ' mins</span></div>' +
+            '<span class="svc-price">₹' + svc.price.toLocaleString('en-IN') + '</span>';
+          svcList.appendChild(btn);
+        });
+
+        proGrid.innerHTML = '';
+        bucket.pros.forEach(function (p) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn' + (state.pro === p ? ' active' : '');
+          btn.setAttribute('data-pro', p);
+          btn.textContent = p;
+          proGrid.appendChild(btn);
+        });
+
+        var chosen = bucket.services.filter(function (s) { return state.selected[s.id]; });
+        var total = chosen.reduce(function (a, s) { return a + s.price; }, 0);
+        var mins = chosen.reduce(function (a, s) { return a + s.dur; }, 0);
+
+        document.getElementById('sum-mode').textContent = bucket.label;
+        document.getElementById('sum-services').textContent =
+          chosen.length > 0 ? chosen.map(function (c) { return c.name; }).join(', ') : 'Select a package';
+        document.getElementById('sum-pro').textContent = state.pro;
+        document.getElementById('sum-slot').textContent = state.slot + ' (Today)';
+        document.getElementById('sum-dur').textContent = mins + ' mins';
+        document.getElementById('sum-price').textContent = '₹' + total.toLocaleString('en-IN');
+
+        document.getElementById('email-book-link').href =
+          'mailto:praduman.studio@gmail.com?subject=' +
+          encodeURIComponent(bucket.label + ' — Slot Booking Request (' + state.slot + ')') +
+          '&body=' +
+          encodeURIComponent(
+            'Packages: ' + (chosen.map(function (c) { return c.name; }).join(', ') || 'None') +
+            '\nSpecialist: ' + state.pro +
+            '\nSlot: ' + state.slot +
+            '\nEstimated Total: INR ' + total
+          );
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          var bucket = DATA[state.mode];
+          state.selected = {};
+          state.selected[bucket.services[0].id] = true;
+          state.pro = bucket.pros[0];
+          confirmBox.classList.remove('show');
+          render();
         });
       });
-    });
 
-    var selectedBatch = '06:00 AM · Morning Burn Batch';
-    var passCounter = 408;
-    var planSelect = document.getElementById('plan-select');
-    var stickyBatch = document.getElementById('sticky-batch');
-    var passCodeEl = document.getElementById('pass-code');
-    var passHeadlineEl = document.getElementById('pass-headline');
-    var passSummaryEl = document.getElementById('pass-summary');
-
-    var batchBtns = document.querySelectorAll('.batch-btn[data-batch]');
-    batchBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        selectedBatch = btn.getAttribute('data-batch') || selectedBatch;
-        batchBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-        if (stickyBatch) stickyBatch.textContent = selectedBatch.split('·')[0].trim();
+      svcList.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-svc]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-svc');
+        if (state.selected[id]) delete state.selected[id];
+        else state.selected[id] = true;
+        confirmBox.classList.remove('show');
+        render();
       });
-    });
 
-    document.querySelectorAll('[data-pick-plan]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var val = btn.getAttribute('data-pick-plan');
-        if (planSelect && val) planSelect.value = val;
-        var sec = document.getElementById('slots');
-        if (sec && typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ behavior: 'smooth' });
+      proGrid.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-pro]');
+        if (!btn) return;
+        state.pro = btn.getAttribute('data-pro');
+        confirmBox.classList.remove('show');
+        render();
       });
-    });
 
-    var form = document.getElementById('slot-booking-form');
-    if (form) {
-      form.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var member = String((document.getElementById('member-name') || {}).value || '').trim();
-        var plan = planSelect ? planSelect.value : 'Gym Pass';
-        if (!member) {
-          if (passHeadlineEl) passHeadlineEl.textContent = 'Enter your name to lock this slot.';
-          return;
-        }
-        passCounter += 1;
-        if (passCodeEl) passCodeEl.textContent = 'IP-' + passCounter;
-        if (passHeadlineEl) passHeadlineEl.textContent = 'Slot Reserved for ' + member;
-        if (passSummaryEl) passSummaryEl.textContent = 'Slot: ' + selectedBatch + ' \u00B7 ' + plan;
+      document.getElementById('slot-grid').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-slot]');
+        if (!btn) return;
+        state.slot = btn.getAttribute('data-slot');
+        document.querySelectorAll('#slot-grid .chip-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        confirmBox.classList.remove('show');
+        render();
       });
-    }
 
-    document.querySelectorAll('.faq-trigger').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!expanded));
-        var panel = btn.nextElementSibling;
-        if (panel) panel.hidden = expanded;
-        var icon = btn.querySelector('span[aria-hidden="true"]');
-        if (icon) icon.textContent = expanded ? '+' : '\u2212';
+      document.getElementById('confirm-slot-btn').addEventListener('click', function () {
+        var passCode = 'SL-' + String(Math.floor(1000 + Math.random() * 9000));
+        confirmBox.textContent =
+          'Booking Pass ' + passCode + ' locked with ' + state.pro + ' at ' + state.slot + ' (' + document.getElementById('sum-price').textContent + ').';
+        confirmBox.classList.add('show');
       });
-    });
-  })();
-  </script>
-  <script>
-  (function () {
-    var DICT = {
-      en: {
-        back_studio: '\u2190 Back to Studio',
-        get_for_biz: 'Get This For Your Business \u2192',
-        nav_1: 'Rate Card',
-        nav_2: 'Slot Booking',
-        nav_3: 'Coaches',
-        nav_4: 'FAQ',
-        hero_title: 'Lock Your Batch, Trainer & Grooming Slot in 10 Seconds.',
-        hero_sub: 'Built for high-energy gyms, unisex salons, and sports turfs: interactive membership & service rate cards paired with real-time slot reservations.',
-        cta_primary: 'Reserve Live Slot',
-        cta_secondary: 'Explore Rate Card'
-      },
-      mr: {
-        back_studio: '\u2190 स्टुडिओकडे परत',
-        get_for_biz: 'तुमच्या जिम/सलूनसाठी घ्या \u2192',
-        nav_1: 'दरपत्रक',
-        nav_2: 'स्लॉट बुकिंग',
-        nav_3: 'ट्रेनर्स',
-        nav_4: 'प्रश्नोत्तरे',
-        hero_title: '१० सेकंदांत तुमची बॅच, ट्रेनर आणि ग्रूमिंग स्लॉट बुक करा.',
-        hero_sub: 'जिम, युनिसेक्स सलून आणि स्पोर्ट्स टर्फसाठी इंटरअ‍ॅक्टिव्ह मेंबरशिप रेट कार्ड व थेट स्लॉट बुकिंग.',
-        cta_primary: 'स्लॉट बुक करा',
-        cta_secondary: 'दरपत्रक पहा'
-      },
-      hi: {
-        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
-        get_for_biz: 'अपने जिम/सलून के लिए लें \u2192',
-        nav_1: 'रेट कार्ड',
-        nav_2: 'स्लॉट बुकिंग',
-        nav_3: 'कोच',
-        nav_4: 'सवाल-जवाब',
-        hero_title: '10 सेकंड में अपना बैच, ट्रेनर और ग्रूमिंग स्लॉट बुक करें।',
-        hero_sub: 'जिम, यूनिसेक्स सलून और स्पोर्ट्स टर्फ के लिए लाइव मेंबरशिप रेट कार्ड और तुरंत स्लॉट बुकिंग।',
-        cta_primary: 'लाइव स्लॉट बुक करें',
-        cta_secondary: 'रेट कार्ड देखें'
+
+      function applyLang(lang) {
+        if (!I18N[lang]) lang = 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        try { localStorage.setItem('corpos_lang', lang); } catch (_) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          params.set('lang', lang);
+          window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        } catch (_) {}
       }
-    };
-    function applyLang(code) {
-      var lang = DICT[code] ? code : 'en';
-      var d = DICT[lang];
-      document.documentElement.setAttribute('lang', lang);
-      document.querySelectorAll('[data-i18n]').forEach(function (el) {
-        var k = el.getAttribute('data-i18n');
-        if (k && d[k]) el.textContent = d[k];
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang-btn')); });
       });
-      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
-        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+
+      var navToggle = document.getElementById('nav-toggle');
+      var quickNav = document.getElementById('quick-nav');
+      if (navToggle && quickNav) {
+        navToggle.addEventListener('click', function () {
+          navToggle.setAttribute('aria-expanded', String(quickNav.classList.toggle('open')));
+        });
+      }
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.faq-item');
+          btn.setAttribute('aria-expanded', String(item.classList.toggle('open')));
+        });
       });
-      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
-        var h = a.getAttribute('href') || '';
-        var hi = h.indexOf('#');
-        var hash = hi >= 0 ? h.slice(hi) : '';
-        var base = hi >= 0 ? h.slice(0, hi) : h;
-        var qi = base.indexOf('?');
-        var p = qi >= 0 ? base.slice(0, qi) : base;
-        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
-        sp.set('lang', lang);
-        a.setAttribute('href', p + '?' + sp.toString() + hash);
-      });
-      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
-    }
-    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
-      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
-    });
-    try {
-      var qp = new URLSearchParams(window.location.search).get('lang');
-      var sv = '';
-      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
-      applyLang(qp || sv || 'en');
-    } catch (_e) {}
-  })();
+      var sf = document.getElementById('salon-inq-form');
+      if (sf) {
+        sf.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nm = (document.getElementById('salon-biz-in').value || '').trim();
+          document.getElementById('salon-inq-out').textContent =
+            'Brief ready for "' + nm + '" — email your rate card to praduman.studio@gmail.com for a live preview.';
+        });
+      }
+
+      var initLang = 'en';
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        initLang = sp.get('lang') || localStorage.getItem('corpos_lang') || 'en';
+      } catch (_) {}
+      applyLang(initLang);
+      render();
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Skyline Greens Residences — Real Estate Showcase &amp; Live EMI Calculator Demo</title>
+  <meta name="description" content="Luxury Architectural Warm Sand, Deep Navy & Emerald real estate showcase with 2BHK/3BHK floor-plan switcher, amenities grid, and live INR EMI calculator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --sand: #F6F1E7;
+      --surface: #FFFFFF;
+      --navy: #112236;
+      --navy-soft: #1B3350;
+      --emerald: #0F766E;
+      --emerald-soft: #E6F4F1;
+      --brass: #9A7432;
+      --muted: #526273;
+      --border: #DDD4C3;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--sand);
+      color: var(--navy);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 241, 231, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .lang-btn.active { background: var(--navy); color: var(--sand); }
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0D1B2C 0%, #16304B 62%, #134E4A 100%);
+      color: var(--sand);
+      border-radius: 14px;
+      padding: 26px 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 720px) {
+      .hero { grid-template-columns: 1.35fr 0.65fr; padding: 34px; }
+    }
+    .rera {
+      display: inline-flex;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: rgba(15, 118, 110, 0.35);
+      border: 1px solid rgba(153, 246, 228, 0.4);
+      color: #CCFBF1;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.08;
+      margin: 0 0 8px;
+    }
+    .hero p { margin: 0; color: #D7E2EC; font-size: 14px; }
+    .hero-stats {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 6px;
+    }
+    .stat-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .grid-2 {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 780px) {
+      .grid-2 { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+    .plan-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .plan-btn {
+      border: 1.5px solid var(--border);
+      background: var(--sand);
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      min-height: 46px;
+    }
+    .plan-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--sand);
+    }
+    .blueprint-box {
+      background: #0F2035;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #243F5F;
+    }
+    .blueprint-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .plan-specs {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .spec-pill {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .spec-pill span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .spec-pill strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .slider-group { margin-bottom: 16px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--emerald);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    .emi-result {
+      background: var(--emerald-soft);
+      border: 1.5px solid #99F6E4;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .emi-main {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--emerald);
+      line-height: 1.1;
+      margin: 4px 0 8px;
+    }
+    .bento-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .service-card--featured { grid-column: span 2; background: var(--emerald-soft); border-color: var(--emerald); }
+    .service-card h3 { font-family: var(--font-heading); margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+    .service-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .journey-step { background: var(--sand); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px 0; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; }
+    .faq-panel { display: none; padding: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .faq-item.open .faq-panel { display: block; }
+    .nav-toggle { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--navy); font-weight: 700; font-size: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 36px; }
+    .quick-nav { display: flex; gap: 10px; align-items: center; }
+    .quick-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; }
+    .mobile-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--navy); color: var(--sand); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mobile-sticky-bar a { background: var(--sand); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 12px; padding: 9px 14px; border-radius: 6px; }
+    @media (max-width: 760px) {
+      .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+      .service-card--featured { grid-column: span 1; }
+      .nav-toggle { display: inline-flex; align-items: center; }
+      .quick-nav { display: none; width: 100%; padding-top: 8px; }
+      .quick-nav.open { display: flex; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    .emi-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--navy);
+      border-top: 1px dashed #99F6E4;
+      padding-top: 8px;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--emerald);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 48px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .amenities {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .amenities h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+    .amen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .amen-item {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cta-box {
+      margin-top: 22px;
+      background: var(--navy);
+      color: var(--sand);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-box h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 21px;
+      margin: 0 0 4px;
+    }
+    .cta-box p { margin: 0; font-size: 13px; color: #CBD5E1; }
+    .cta-link {
+      background: var(--sand);
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--emerald); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../agency.html" data-i18n="back">← Back to Studio</a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="quick-nav">Explore ☰</button>
+      <nav id="quick-nav" class="quick-nav" aria-label="Property sections">
+        <a href="#blueprint-box">Floor Plans</a>
+        <a href="#loan-amount">EMI Calc</a>
+        <a href="#journey">Visit Steps</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="rera" data-i18n="rera">MAHARERA REGISTERED · WAKAD – BANER LINK ROAD, PUNE</div>
+        <h1>Skyline Greens Residences</h1>
+        <p data-i18n="subtitle">Architectural 2 BHK &amp; 3 BHK sky-deck homes surrounded by 68% landscaped greens, rooftop botanical deck, and instant INR Home Loan EMI planning.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-row"><span>CONFIGURATIONS</span><strong>2 BHK &amp; 3 BHK</strong></div>
+        <div class="stat-row"><span>STARTING PRICE</span><strong>₹82 Lakhs*</strong></div>
+        <div class="stat-row"><span>POSSESSION</span><strong>DEC 2027</strong></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 data-i18n="planHeading">Architectural Floor-Plan Switcher</h2>
+        <div class="plan-switch" role="tablist">
+          <button type="button" class="plan-btn active" data-plan="2bhk" role="tab">2 BHK Garden Suite</button>
+          <button type="button" class="plan-btn" data-plan="3bhk" role="tab">3 BHK Corner Sky-Deck</button>
+        </div>
+        <div class="blueprint-box" id="blueprint-box" aria-live="polite"></div>
+        <div class="plan-specs">
+          <div class="spec-pill"><span>RERA Carpet Area</span><strong id="spec-area">812 sq.ft.</strong></div>
+          <div class="spec-pill"><span>All-Inclusive Est.</span><strong id="spec-price">₹82,00,000</strong></div>
+          <div class="spec-pill"><span>Sky-Deck Balcony</span><strong id="spec-deck">118 sq.ft.</strong></div>
+          <div class="spec-pill"><span>Orientation</span><strong id="spec-dir">East-West Cross Vent</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="emiHeading">Live INR Home Loan EMI Calculator</h2>
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="loan-amount">Loan Principal (INR)</label>
+            <span class="slider-val" id="loan-val">₹65,00,000</span>
+          </div>
+          <input id="loan-amount" type="range" min="2500000" max="15000000" step="100000" value="6500000" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="loan-rate">Interest Rate (% p.a.)</label>
+            <span class="slider-val" id="rate-val">8.5%</span>
+          </div>
+          <input id="loan-rate" type="range" min="7.0" max="11.5" step="0.1" value="8.5" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="loan-years">Loan Tenure (Years)</label>
+            <span class="slider-val" id="years-val">20 Years</span>
+          </div>
+          <input id="loan-years" type="range" min="5" max="30" step="1" value="20" />
+        </div>
+
+        <div class="emi-result" aria-live="polite">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--navy);">ESTIMATED MONTHLY EMI</div>
+          <div class="emi-main" id="emi-monthly">₹56,408 / mo</div>
+          <div class="emi-sub">
+            <span>Total Interest: <strong id="emi-interest">₹70,37,920</strong></span>
+            <span>Total Payable: <strong id="emi-total">₹1,35,37,920</strong></span>
+          </div>
+        </div>
+
+        <a id="email-visit-link" class="btn-primary" href="mailto:praduman.studio@gmail.com?subject=Skyline%20Greens%20Site%20Visit%20%26%20Brochure">Request Floor-Plan Brochure via Email</a>
+      </div>
+    </section>
+
+    <section class="amenities">
+      <h2 data-i18n="amenHeading">Curated Lifestyle Amenities</h2>
+      <div class="amen-grid">
+        <div class="amen-item">22nd-Floor Botanical Sky-Deck</div>
+        <div class="amen-item">25m Temperature-Controlled Lap Pool</div>
+        <div class="amen-item">Dedicated EV Charging Bays</div>
+        <div class="amen-item">Co-Working Library &amp; Meeting Pods</div>
+        <div class="amen-item">3-Tier Biometric Tower Security</div>
+        <div class="amen-item">Solar Rooftop &amp; Rainwater Harvest</div>
+      </div>
+    </section>
+
+    <section class="bento-grid" aria-label="Property showcase highlights">
+      <article class="service-card service-card--featured">
+        <h3>Interactive 2 BHK / 3 BHK Blueprint &amp; EMI Experience</h3>
+        <p>Homebuyers compare carpet areas, sky-deck orientation, and real-time monthly INR home loan EMIs directly on mobile before visiting your sales lounge.</p>
+      </article>
+      <article class="service-card">
+        <h3>MahaRERA Specification Clarity</h3>
+        <p>Clear RERA carpet area, possession timeline, and all-inclusive estimates without hidden jargon.</p>
+      </article>
+      <article class="service-card">
+        <h3>Instant Hoarding &amp; Brochure QR</h3>
+        <p>Print one QR on site hoardings or newspaper flyers to capture high-intent email site-visit leads.</p>
+      </article>
+      <article class="service-card">
+        <h3>Zero Slow PDF Downloads</h3>
+        <p>Loads in under a second on 4G mobile networks with crisp vector architectural floor plans.</p>
+      </article>
+    </section>
+
+    <section id="leader" class="card" style="margin-top:20px;">
+      <h2>Principal Architect &amp; Developer Desk</h2>
+      <p style="margin:0;font-size:14px;color:var(--muted);">Designed by Ar. Devika Patwardhan &amp; Skyline Greens Developments (Wakad–Baner Corridor, Pune) — focused on daylight, cross-ventilation, and enduring residential craft.</p>
+    </section>
+
+    <section id="journey" class="card" style="margin-top:20px;">
+      <h2>3-Step Homebuyer Visit Journey</h2>
+      <div class="journey-grid">
+        <div class="journey-step"><strong>1. Switch Floor Plan</strong><br>Compare 2 BHK and 3 BHK layouts &amp; carpet areas.</div>
+        <div class="journey-step"><strong>2. Tune EMI</strong><br>Slide loan amount, rate, and tenure for instant INR EMI.</div>
+        <div class="journey-step"><strong>3. Book Site Visit</strong><br>Email your preferred configuration for sample-flat slot.</div>
+      </div>
+    </section>
+
+    <section id="faq" class="card" style="margin-top:20px;">
+      <h2>Homebuyer &amp; Developer FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger" aria-expanded="true"><span>Are major nationalized and private home loan banks approved?</span><span>+</span></button>
+        <div class="faq-panel">Yes. Buyers can preview indicative EMIs across 7.0%–11.5% interest rates and 5–30 year tenures before meeting the loan desk.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false"><span>Can our real estate project customize towers, RERA IDs, and plans?</span><span>+</span></button>
+        <div class="faq-panel">Yes. Send your project brochure to praduman.studio@gmail.com to get a live showcase preview in 48 hours.</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>Schedule Private Sample-Flat Preview (Email-Only)</h2>
+      <form id="re-inq-form" style="display:grid;gap:10px;">
+        <input id="re-buyer-in" type="text" required placeholder="Your Name or Project Name" style="padding:11px 12px;border:1.5px solid var(--border);border-radius:8px;font:inherit;" />
+        <button type="submit" class="btn-primary">Confirm Email Desk Brief (praduman.studio@gmail.com)</button>
+        <div id="re-inq-out" style="font-size:13px;color:var(--emerald);font-weight:700;"></div>
+      </form>
+    </section>
+
+    <section class="cta-box">
+      <div>
+        <h3 data-i18n="ctaTitle">Showcase Your Real Estate Project with Interactive Floor Plans &amp; EMI</h3>
+        <p data-i18n="ctaDesc">₹799 setup + ₹299/mo Care or ₹1,499 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com</p>
+      </div>
+      <a class="cta-link" href="../agency.html?niche=realestate#inquiry" data-i18n="ctaBtn">Get This For Your Business</a>
+    </section>
+
+    <footer style="padding-bottom:58px;">
+      <p>Skyline Greens Property Showcase Demo · Email-Only Studio Desk: <a href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a></p>
+    </footer>
+  </main>
+
+  <div class="mobile-sticky-bar" role="region" aria-label="Quick property action">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">Real Estate Showcase · ₹799 Setup</span>
+    <a href="../agency.html?niche=realestate#inquiry">Launch Project</a>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PLANS = {
+        '2bhk': {
+          label: '2 BHK Garden Suite',
+          area: '812 sq.ft.',
+          price: '₹82,00,000',
+          loanDefault: 6500000,
+          deck: '118 sq.ft.',
+          dir: 'East-West Cross Vent',
+          svg:
+            '<svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2 BHK architectural floor plan blueprint">' +
+              '<rect x="10" y="10" width="340" height="190" fill="#132942" stroke="#99F6E4" stroke-width="2"/>' +
+              '<rect x="20" y="20" width="150" height="95" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="32" y="66" fill="#F6F1E7" font-size="11" font-family="JetBrains Mono, monospace">LIVING &amp; DINING</text>' +
+              '<text x="32" y="84" fill="#99F6E4" font-size="10" font-family="JetBrains Mono, monospace">16ft x 11ft</text>' +
+              '<rect x="176" y="20" width="164" height="82" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="188" y="60" fill="#F6F1E7" font-size="11" font-family="JetBrains Mono, monospace">MASTER SUITE 1</text>' +
+              '<text x="188" y="76" fill="#99F6E4" font-size="10" font-family="JetBrains Mono, monospace">13ft x 11ft</text>' +
+              '<rect x="20" y="122" width="150" height="68" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="32" y="158" fill="#F6F1E7" font-size="11" font-family="JetBrains Mono, monospace">MODULAR KITCHEN</text>' +
+              '<rect x="176" y="108" width="102" height="82" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="186" y="152" fill="#F6F1E7" font-size="10" font-family="JetBrains Mono, monospace">BEDROOM 2</text>' +
+              '<rect x="284" y="108" width="56" height="82" fill="rgba(15,118,110,0.35)" stroke="#99F6E4" stroke-width="1.5"/>' +
+              '<text x="292" y="152" fill="#CCFBF1" font-size="10" font-family="JetBrains Mono, monospace">DECK</text>' +
+            '</svg>'
+        },
+        '3bhk': {
+          label: '3 BHK Corner Sky-Deck',
+          area: '1,185 sq.ft.',
+          price: '₹1,18,00,000',
+          loanDefault: 9200000,
+          deck: '175 sq.ft.',
+          dir: '3-Side Open Corner',
+          svg:
+            '<svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3 BHK architectural floor plan blueprint">' +
+              '<rect x="10" y="10" width="340" height="190" fill="#132942" stroke="#99F6E4" stroke-width="2"/>' +
+              '<rect x="20" y="20" width="142" height="105" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="30" y="68" fill="#F6F1E7" font-size="11" font-family="JetBrains Mono, monospace">GRAND LIVING</text>' +
+              '<text x="30" y="84" fill="#99F6E4" font-size="10" font-family="JetBrains Mono, monospace">20ft x 12ft</text>' +
+              '<rect x="168" y="20" width="90" height="80" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="176" y="62" fill="#F6F1E7" font-size="10" font-family="JetBrains Mono, monospace">MASTER 1</text>' +
+              '<rect x="264" y="20" width="76" height="80" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="272" y="62" fill="#F6F1E7" font-size="10" font-family="JetBrains Mono, monospace">SUITE 2</text>' +
+              '<rect x="20" y="132" width="142" height="58" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="30" y="164" fill="#F6F1E7" font-size="10" font-family="JetBrains Mono, monospace">KITCHEN + UTILITY</text>' +
+              '<rect x="168" y="106" width="98" height="84" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+              '<text x="178" y="150" fill="#F6F1E7" font-size="10" font-family="JetBrains Mono, monospace">BEDROOM 3</text>' +
+              '<rect x="272" y="106" width="68" height="84" fill="rgba(15,118,110,0.38)" stroke="#99F6E4" stroke-width="1.5"/>' +
+              '<text x="279" y="150" fill="#CCFBF1" font-size="10" font-family="JetBrains Mono, monospace">SKY DECK</text>' +
+            '</svg>'
+        }
+      };
+
+      var I18N = {
+        en: {
+          back: '← Back to Studio',
+          rera: 'MAHARERA REGISTERED · WAKAD – BANER LINK ROAD, PUNE',
+          subtitle: 'Architectural 2 BHK & 3 BHK sky-deck homes surrounded by 68% landscaped greens, rooftop botanical deck, and instant INR Home Loan EMI planning.',
+          planHeading: 'Architectural Floor-Plan Switcher',
+          emiHeading: 'Live INR Home Loan EMI Calculator',
+          amenHeading: 'Curated Lifestyle Amenities',
+          ctaTitle: 'Showcase Your Real Estate Project with Interactive Floor Plans & EMI',
+          ctaDesc: '₹799 setup + ₹299/mo Care or ₹1,499 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com',
+          ctaBtn: 'Get This For Your Business'
+        },
+        mr: {
+          back: '← स्टुडिओवर परत जा',
+          rera: 'MAHARERA नोंदणीकृत · वाकड – बाणेर लिंक रोड, पुणे',
+          subtitle: '६८% हिरव्यागार मोकळ्या जागेसह आधुनिक 2 BHK व 3 BHK घरे आणि थेट INR होम लोन EMI कॅल्क्युलेटर.',
+          planHeading: 'फ्लोअर-प्लॅन स्विचर (2 BHK / 3 BHK)',
+          emiHeading: 'लाइव्ह INR होम लोन EMI कॅल्क्युलेटर',
+          amenHeading: 'उत्कृष्ट जीवनशैली सुविधा',
+          ctaTitle: 'तुमच्या रिअल इस्टेट प्रोजेक्टसाठी फ्लोअर-प्लॅन व EMI वेब अ‍ॅप बनवा',
+          ctaDesc: '₹799 सेटअप + ₹299/महिना Care. फक्त ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'तुमच्या प्रोजेक्टसाठी मिळवा'
+        },
+        hi: {
+          back: '← स्टूडियो पर वापस जाएं',
+          rera: 'MAHARERA पंजीकृत · वाकड़ – बाणेर लिंक रोड, पुणे',
+          subtitle: '68% हरियाली के साथ 2 BHK और 3 BHK स्काई-डेक होम और लाइव INR होम लोन EMI कैलकुलेटर।',
+          planHeading: 'आर्किटेक्चरल फ्लोर-प्लान स्विचर',
+          emiHeading: 'लाइव INR होम लोन EMI कैलकुलेटर',
+          amenHeading: 'प्रमुख लाइफस्टाइल सुविधाएँ',
+          ctaTitle: 'अपने रियल एस्टेट प्रोजेक्ट के लिए इंटरैक्टिव फ्लोर-प्लान और EMI ऐप बनवाएं',
+          ctaDesc: '₹799 सेटअप + ₹299/माह Care. केवल ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'अपने प्रोजेक्ट के लिए प्राप्त करें'
+        }
+      };
+
+      var activePlan = '2bhk';
+      var loanSlider = document.getElementById('loan-amount');
+      var rateSlider = document.getElementById('loan-rate');
+      var yearsSlider = document.getElementById('loan-years');
+
+      function formatInr(n) {
+        return '₹' + Math.round(n).toLocaleString('en-IN');
+      }
+
+      function renderPlan(key) {
+        activePlan = key;
+        var p = PLANS[key] || PLANS['2bhk'];
+        document.getElementById('blueprint-box').innerHTML = p.svg;
+        document.getElementById('spec-area').textContent = p.area;
+        document.getElementById('spec-price').textContent = p.price;
+        document.getElementById('spec-deck').textContent = p.deck;
+        document.getElementById('spec-dir').textContent = p.dir;
+        loanSlider.value = String(p.loanDefault);
+        computeEmi();
+      }
+
+      function computeEmi() {
+        var P = Number(loanSlider.value);
+        var annual = Number(rateSlider.value);
+        var years = Number(yearsSlider.value);
+        var r = annual / 12 / 100;
+        var n = years * 12;
+        var factor = Math.pow(1 + r, n);
+        var emi = (P * r * factor) / (factor - 1);
+        var total = emi * n;
+        var interest = total - P;
+
+        document.getElementById('loan-val').textContent = formatInr(P);
+        document.getElementById('rate-val').textContent = annual.toFixed(1) + '%';
+        document.getElementById('years-val').textContent = years + ' Years';
+        document.getElementById('emi-monthly').textContent = formatInr(emi) + ' / mo';
+        document.getElementById('emi-interest').textContent = formatInr(interest);
+        document.getElementById('emi-total').textContent = formatInr(total);
+
+        document.getElementById('email-visit-link').href =
+          'mailto:praduman.studio@gmail.com?subject=' +
+          encodeURIComponent('Skyline Greens ' + PLANS[activePlan].label + ' — Site Visit & Brochure') +
+          '&body=' +
+          encodeURIComponent(
+            'Configuration: ' + PLANS[activePlan].label +
+            '\nEstimated Loan: INR ' + P +
+            '\nRate: ' + annual.toFixed(1) + '% for ' + years + ' yrs' +
+            '\nEstimated EMI: INR ' + Math.round(emi) + '/mo'
+          );
+      }
+
+      document.querySelectorAll('.plan-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.plan-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          renderPlan(btn.getAttribute('data-plan'));
+        });
+      });
+
+      loanSlider.addEventListener('input', computeEmi);
+      rateSlider.addEventListener('input', computeEmi);
+      yearsSlider.addEventListener('input', computeEmi);
+
+      function applyLang(lang) {
+        if (!I18N[lang]) lang = 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        try { localStorage.setItem('corpos_lang', lang); } catch (_) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          params.set('lang', lang);
+          window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        } catch (_) {}
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang-btn')); });
+      });
+
+      var navToggle = document.getElementById('nav-toggle');
+      var quickNav = document.getElementById('quick-nav');
+      if (navToggle && quickNav) {
+        navToggle.addEventListener('click', function () {
+          navToggle.setAttribute('aria-expanded', String(quickNav.classList.toggle('open')));
+        });
+      }
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.faq-item');
+          btn.setAttribute('aria-expanded', String(item.classList.toggle('open')));
+        });
+      });
+      var rf = document.getElementById('re-inq-form');
+      if (rf) {
+        rf.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nm = (document.getElementById('re-buyer-in').value || '').trim();
+          document.getElementById('re-inq-out').textContent =
+            'Site-visit brief prepared for "' + nm + '" — email praduman.studio@gmail.com for brochure & floor plans.';
+        });
+      }
+
+      var initLang = 'en';
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        initLang = sp.get('lang') || localStorage.getItem('corpos_lang') || 'en';
+      } catch (_) {}
+      applyLang(initLang);
+      renderPlan('2bhk');
+    })();
+  </script>
+</body>
+</html>

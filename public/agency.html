@@ -4205,6 +4205,15 @@
         { id: 'lassi', name: 'Mango Lassi', type: 'veg', price: 110 }
       ];
 
+      var DEMO_LINKS = {
+        hotel: '/demos/hotel-qr-menu.html',
+        clinic: '/demos/clinic-token-pass.html',
+        salon: '/demos/salon-gym-booking.html',
+        coaching: '/demos/coaching-admission.html',
+        midc: '/demos/midc-digital-catalog.html',
+        realestate: '/demos/real-estate-showcase.html'
+      };
+
       function renderHotelPreview(body) {
         var filtered = HOTEL_MENU.filter(function (m) {
           return state.hotelFilter === 'all' || m.type === state.hotelFilter;
@@ -4246,6 +4255,9 @@
               '<span>' + totalItems + ' item(s) &middot; ₹' + formatINR(totalINR) + '</span>' +
               '<button type="button" id="h-order-btn" class="px-btn px-btn-primary" style="min-height:40px;padding:6px 12px;font-size:0.82rem;">Place Order</button>' +
             '</div>' +
+          '</div>' +
+          '<div style="margin-top:12px;">' +
+            '<a href="' + DEMO_LINKS.hotel + '" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-secondary" style="width:100%;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open Full Live Demo &#8599;</a>' +
           '</div>';
 
         body.querySelectorAll('.h-filt').forEach(function (b) {
@@ -4267,6 +4279,7 @@
 
       function openPreviewModal(appId) {
         var app = QR_APPS.find(function (a) { return a.id === appId; }) || QR_APPS[0];
+        var demoHref = DEMO_LINKS[app.id] || DEMO_LINKS.hotel;
         document.getElementById('preview-modal-title').textContent = app.num + ' ' + app.name + ' — Live Preview';
         var body = document.getElementById('preview-body');
 
@@ -4282,6 +4295,7 @@
                 '<div style="padding:10px;background:var(--emerald-soft);border:2px solid var(--ink);border-radius:8px;font-family:var(--font-mono);font-size:0.84rem;font-weight:700;">' +
                   'Setup: ' + app.setup + ' ' + app.care + '<br>One-Time HTML: ' + app.htmlOnly +
                 '</div>' +
+                '<a href="' + demoHref + '" target="_blank" rel="noopener noreferrer" class="px-btn px-btn-secondary" style="width:100%;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open Full Live Demo &#8599;</a>' +
                 '<button type="button" id="prev-req-btn" class="px-btn px-btn-primary">Request Custom ' + app.name + '</button>' +
               '</div>' +
             '</div>';

@@ -1,652 +1,660 @@
 <!DOCTYPE html>
-<html lang="en" data-design-dna="COURSETAKE_ACADEMIC">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apex Science Academy, Pune — Coaching Syllabus &amp; Demo Pass | CorpOS Digital Studio</title>
-  <meta name="description" content="Interactive CourseTake Coaching Admission demo for Apex Science Academy, Pune with 6-module interactive syllabus tabs, topper results proof, and instant Free Demo Class Pass generator." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Apex Science Academy — Coaching Admission &amp; Syllabus Portal Demo</title>
+  <meta name="description" content="Crisp Academic Cobalt Blue, Chalk White & Amber coaching class portal with interactive syllabus tabs, batch timetable, INR fees, and email admission form." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAFBFD;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --bg: #F5F8FC;
       --surface: #FFFFFF;
-      --surface-soft: #EFF4FF;
+      --cobalt: #1D4ED8;
+      --cobalt-dark: #1E3A8A;
       --ink: #0F172A;
       --muted: #475569;
-      --border: #D9E2F2;
-      --cobalt: #1E3A8A;
-      --cobalt-bright: #2563EB;
       --amber: #D97706;
-      --mint: #10B981;
-      --font-heading: "Fraunces", Georgia, serif;
-      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --radius-pill: 999px;
+      --amber-soft: #FEF3C7;
+      --border: #D5E0F0;
     }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
-    body {
-      font-family: var(--font-body);
-      background:
-        radial-gradient(600px 320px at 88% 3%, rgba(37, 99, 235, 0.11), transparent 65%),
-        var(--bg);
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
-      padding-bottom: 84px;
-      overflow-x: clip;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
-    a { color: inherit; }
-    button, input, select { font: inherit; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-
-    .studio-demo-bar { background: #0B1220; color: #E5E7EB; position: sticky; top: 0; z-index: 60; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .studio-demo-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; font-size: 13px; }
-    .studio-back-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; white-space: nowrap; }
-    .studio-cta-link { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--mint); color: #052E16; font-weight: 700; text-decoration: none; white-space: nowrap; }
-
-    .topbar { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-    .brand-title { font-family: var(--font-heading); font-size: 20px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-    .nav-links { display: flex; align-items: center; gap: 22px; }
-    .nav-links a { text-decoration: none; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-    .nav-links a:hover { color: var(--cobalt-bright); }
-    .nav-toggle { display: none; min-width: 44px; min-height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 44px; padding: 10px 20px; border-radius: var(--radius-pill);
-      border: 1px solid transparent; font-size: 14px; font-weight: 600;
-      text-decoration: none; cursor: pointer; white-space: nowrap;
-      transition: transform 160ms ease, background-color 160ms ease;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(245, 248, 252, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .btn-primary { background: var(--cobalt); color: #FFFFFF; }
-    .btn-primary:hover { background: var(--cobalt-bright); }
-    .btn-secondary { background: #FFFFFF; color: var(--ink); border-color: var(--border); }
-    .btn-secondary:hover { border-color: var(--cobalt); color: var(--cobalt); }
-
-    .hero { padding: 48px 0 42px; border-bottom: 1px solid var(--border); }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 32px; align-items: center; }
-    .kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt-bright); margin-bottom: 10px; }
-    .hero h1 { font-family: var(--font-heading); font-size: clamp(32px, 4.8vw, 50px); line-height: 1.08; margin-bottom: 14px; text-wrap: balance; }
-    .hero-sub { font-size: 15.5px; color: var(--muted); max-width: 54ch; margin-bottom: 22px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    .merit-stage { perspective: 950px; }
-    .merit-card {
-      background: linear-gradient(155deg, #FFFFFF 0%, #EFF4FF 100%);
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
+      border-radius: 6px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .lang-btn.active { background: var(--cobalt); color: #FFFFFF; }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0F2357 0%, #1D4ED8 68%, #2563EB 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 26px 20px;
       display: grid;
-      gap: 14px;
-      transform: rotateY(-5deg) rotateX(3deg);
-      transition: transform 220ms ease;
-      box-shadow: 0 22px 42px -28px rgba(30, 58, 138, 0.22);
+      grid-template-columns: 1fr;
+      gap: 18px;
     }
-    .merit-card:hover { transform: none; }
-    .merit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .merit-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
-    .merit-box span { display: block; font-size: 12px; color: var(--muted); }
-    .merit-box strong { font-size: 20px; color: var(--cobalt); font-variant-numeric: tabular-nums; }
-
-    .section { padding: 48px 0; border-bottom: 1px solid var(--border); }
-    .section-head { margin-bottom: 22px; }
-    .section-head h2 { font-family: var(--font-heading); font-size: clamp(24px, 3vw, 34px); margin-bottom: 6px; }
-    .section-head p { font-size: 14.5px; color: var(--muted); }
-
-    /* Interactive 6-Module Syllabus Tabs */
-    .syllabus-layout { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr); gap: 20px; align-items: start; }
-    .module-tabs { display: grid; gap: 8px; }
-    .module-tab {
-      min-height: 52px; padding: 12px 16px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      text-align: left; font-size: 14px; font-weight: 600; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      transition: background-color 150ms ease, border-color 150ms ease;
+    @media (min-width: 720px) {
+      .hero { grid-template-columns: 1.35fr 0.65fr; padding: 32px; }
     }
-    .module-tab[aria-selected="true"] { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
-    .module-panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 26px; display: grid; gap: 14px;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: var(--amber);
+      color: #111827;
+      margin-bottom: 10px;
     }
-    .module-panel h3 { font-family: var(--font-heading); font-size: 24px; color: var(--cobalt); }
-    .module-topics { list-style: none; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink); }
-    .module-topics li { padding-left: 20px; position: relative; }
-    .module-topics li::before { content: "✓"; position: absolute; left: 0; color: var(--cobalt-bright); font-weight: 700; }
-
-    /* Batches Bento Grid */
-    .batch-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-    .service-card {
-      grid-column: span 4; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 14px;
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 5vw, 40px);
+      line-height: 1.1;
+      margin: 0 0 8px;
     }
-    .service-card--featured {
-      grid-column: span 8; background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 100%);
-      border-color: var(--cobalt-bright);
+    .hero p { margin: 0; color: #DBEAFE; font-size: 14px; }
+    .topper-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
     }
-    .card-kicker { font-size: 12px; font-weight: 700; color: var(--cobalt-bright); margin-bottom: 4px; }
-    .service-card h3 { font-family: var(--font-heading); font-size: 19px; margin-bottom: 6px; }
-    .service-card p { font-size: 13.5px; color: var(--muted); }
-    .batch-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .batch-fee { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-    /* Demo Pass Generator */
-    .pass-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 24px; }
-    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
-    .field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
-    .field input, .field select { min-height: 44px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
-    .demo-pass-card {
-      background: linear-gradient(155deg, #1E3A8A 0%, #172554 100%);
-      color: #FFFFFF; border-radius: var(--radius-lg); padding: 26px; display: grid; gap: 12px; align-content: start;
+    .topper-stat {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 6px;
     }
-    .pass-id { font-family: var(--font-heading); font-size: 38px; font-weight: 700; color: #FDE68A; line-height: 1; }
-
-    /* Leader & Journey & FAQ */
-    .leader-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; }
-    .leader-box h3 { font-family: var(--font-heading); font-size: 24px; margin-bottom: 8px; }
-    .leader-box p { font-size: 14.5px; color: var(--muted); }
-    .topper-list { list-style: none; display: grid; gap: 10px; font-size: 14px; align-content: center; }
-    .topper-list li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .topper-list strong { color: var(--cobalt); font-variant-numeric: tabular-nums; }
-
-    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .journey-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; }
-    .journey-num { font-family: var(--font-heading); font-size: 24px; color: var(--cobalt-bright); margin-bottom: 6px; }
-    .journey-card h3 { font-size: 16px; margin-bottom: 4px; }
-    .journey-card p { font-size: 13.5px; color: var(--muted); }
-
-    .faq-list { display: grid; gap: 10px; max-width: 780px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .faq-trigger { width: 100%; min-height: 48px; padding: 14px 18px; background: transparent; border: none; color: var(--ink); display: flex; justify-content: space-between; align-items: center; text-align: left; font-weight: 600; cursor: pointer; }
-    .faq-panel { padding: 0 18px 14px; font-size: 14px; color: var(--muted); }
-
-    footer { padding: 30px 0; font-size: 13.5px; color: var(--muted); }
-    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-
-    .mobile-sticky-bar {
-      position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%); z-index: 50; width: min(500px, calc(100vw - 24px));
-      background: rgba(15, 23, 42, 0.96); color: #FFFFFF; border-radius: var(--radius-pill);
-      padding: 8px 10px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .topper-stat:last-child { border-bottom: 0; padding-bottom: 0; }
+    .section {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
     }
-
-    @media (max-width: 860px) {
-      .hero-grid, .syllabus-layout, .pass-layout, .leader-box, .journey-grid { grid-template-columns: 1fr; }
-      .service-card, .service-card--featured { grid-column: span 12; }
-      .merit-card { transform: none; }
-      .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
-      .nav-links {
-        display: none; position: absolute; left: 0; right: 0; top: 110px;
-        background: var(--surface); border-bottom: 1px solid var(--border);
-        flex-direction: column; align-items: flex-start; padding: 12px 20px; gap: 10px; z-index: 45;
-      }
-      .nav-links.is-open { display: flex; }
+    .section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      margin: 0 0 12px;
     }
-
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .tab-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .syllabus-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .syllabus-card h3 {
+      margin: 0 0 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      color: var(--cobalt-dark);
+    }
+    .topic-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .grid-2 {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      .grid-2 { grid-template-columns: 1.1fr 0.9fr; }
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--bg);
+    }
+    .fee-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--cobalt-dark);
+      white-space: nowrap;
+    }
+    .bento-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .service-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .service-card--featured { grid-column: span 2; background: #EFF6FF; border-color: var(--cobalt); }
+    .service-card h3 { font-family: var(--font-heading); margin: 0 0 6px; font-size: 17px; color: var(--cobalt-dark); }
+    .service-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .journey-step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-trigger { width: 100%; text-align: left; background: transparent; border: 0; padding: 12px 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; }
+    .faq-panel { display: none; padding: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .faq-item.open .faq-panel { display: block; }
+    .nav-toggle { display: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 36px; }
+    .quick-nav { display: flex; gap: 10px; align-items: center; }
+    .quick-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; }
+    .mobile-sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--cobalt-dark); color: #FFFFFF; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mobile-sticky-bar a { background: var(--amber); color: #111827; text-decoration: none; font-weight: 700; font-size: 12px; padding: 9px 14px; border-radius: 6px; }
+    @media (max-width: 760px) {
+      .bento-grid, .journey-grid { grid-template-columns: 1fr; }
+      .service-card--featured { grid-column: span 1; }
+      .nav-toggle { display: inline-flex; align-items: center; }
+      .quick-nav { display: none; width: 100%; padding-top: 8px; }
+      .quick-nav.open { display: flex; flex-wrap: wrap; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .merit-card { transform: none !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
-    .studio-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .lang-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
-    .lang-pill-btn { min-height: 28px; padding: 3px 8px; border-radius: 999px; border: none; background: transparent; color: #D1D5DB; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .lang-pill-btn[aria-pressed="true"] { background: #10B981; color: #052E16; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      min-height: 44px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .btn-primary:hover { background: var(--cobalt-dark); }
+    .pass-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #F59E0B;
+      color: #78350F;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .pass-banner.show { display: block; }
+    .cta-box {
+      margin-top: 22px;
+      background: #EFF6FF;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .cta-box h3 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 4px; font-size: 18px; }
+    .cta-box p { margin: 0; font-size: 13px; color: var(--muted); }
+    .cta-link {
+      background: var(--ink);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: var(--cobalt); font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="studio-demo-bar" role="region" aria-label="Studio live demo navigation">
-    <div class="container studio-demo-inner">
-      <a class="studio-back-link" href="../agency.html" data-i18n="back_studio">&larr; Back to Studio</a>
-      <div class="studio-bar-right">
-        <div class="lang-switcher" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-pill-btn" data-lang-btn="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-pill-btn" data-lang-btn="mr" aria-pressed="false">मराठी</button>
-          <button type="button" class="lang-pill-btn" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
-        </div>
-        <a class="studio-cta-link" href="../agency.html?niche=coaching#inquiry" data-i18n="get_for_biz">Get This For Your Business &rarr;</a>
-      </div>
-    </div>
-  </div>
-
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand-title" href="#top">Apex Science Academy</a>
-      <nav id="nav-links" class="nav-links" aria-label="Academy navigation">
-        <a href="#syllabus" data-i18n="nav_1">Syllabus</a>
-        <a href="#batches" data-i18n="nav_2">Batches</a>
-        <a href="#leader" data-i18n="nav_3">Toppers</a>
-        <a href="#demo-pass" data-i18n="nav_4">Demo Pass</a>
+    <div class="topbar-inner">
+      <a class="back-link" href="../agency.html" data-i18n="back">← Back to Studio</a>
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="quick-nav">Sections ☰</button>
+      <nav id="quick-nav" class="quick-nav" aria-label="Academy sections">
+        <a href="#syllabus-tabs">Syllabus</a>
+        <a href="#admission-form">Demo Pass</a>
+        <a href="#journey">Admission Steps</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">&#9776;</button>
+      <div class="lang-group" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
+  <main class="wrap">
     <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="kicker">CourseTake Academic Demo &middot; Kothrud, Pune</p>
-          <h1 data-i18n="hero_title">Interactive 6-Module Syllabus &amp; Instant Free Demo Class Pass.</h1>
-          <p class="hero-sub" data-i18n="hero_sub">
-            Parents and students scan your admission brochure QR to explore the full 11th&ndash;12th MHT-CET / JEE / NEET roadmap, verify topper scores, and claim a Free Demo Pass.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#demo-pass" data-i18n="cta_primary">Claim Free Demo Pass</a>
-            <a class="btn btn-secondary" href="#syllabus" data-i18n="cta_secondary">Explore 6 Modules</a>
-          </div>
-        </div>
-        <div class="merit-stage">
-          <aside class="merit-card" aria-label="Verified 2025-26 academic outcomes">
-            <p class="kicker" style="margin-bottom:0;">Verified Merit Proof</p>
-            <strong style="font-size:18px;">MHT-CET &amp; HSC Board Outcomes</strong>
-            <div class="merit-grid">
-              <div class="merit-box"><span>99+ Percentile</span><strong>28 Students</strong></div>
-              <div class="merit-box"><span>Batch Size Cap</span><strong>30 Max</strong></div>
-            </div>
-            <p style="font-size:13px; color:var(--muted);">Weekly OMR test analytics shared with parents every Sunday evening.</p>
-          </aside>
-        </div>
+      <div>
+        <div class="badge" data-i18n="badge">ADMISSIONS OPEN 2026–27 · FREE DEMO CLASS PASS</div>
+        <h1>Apex Science Academy</h1>
+        <p data-i18n="subtitle">FC Road &amp; Kothrud, Pune · JEE Main, NEET UG, MHT-CET &amp; Std 11–12 Boards with weekly OMR analytics and small 28-student batches.</p>
+      </div>
+      <div class="topper-box" aria-label="Verified topper highlights">
+        <div class="topper-stat"><span>MHT-CET 2025 Topper</span><strong>99.84 %ile</strong></div>
+        <div class="topper-stat"><span>NEET UG Top Score</span><strong>685 / 720</strong></div>
+        <div class="topper-stat"><span>Std 12 Boards 90%+</span><strong>64 Students</strong></div>
       </div>
     </section>
 
-    <section class="section" id="syllabus">
-      <div class="container">
-        <div class="section-head">
-          <h2>Interactive 6-Module Syllabus Explorer</h2>
-          <p>Tap any module tab to inspect topics covered, lecture hours, and test cadence.</p>
+    <section class="section">
+      <h2 data-i18n="syllabusHeading">Interactive 6-Module Syllabus Explorer</h2>
+      <div class="tabs" id="syllabus-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-mod="0" role="tab">Module 1: Physics</button>
+        <button type="button" class="tab-btn" data-mod="1" role="tab">Module 2: Organic Chem</button>
+        <button type="button" class="tab-btn" data-mod="2" role="tab">Module 3: Calculus</button>
+        <button type="button" class="tab-btn" data-mod="3" role="tab">Module 4: Human Biology</button>
+        <button type="button" class="tab-btn" data-mod="4" role="tab">Module 5: Mock Tests</button>
+        <button type="button" class="tab-btn" data-mod="5" role="tab">Module 6: Doubt Clinic</button>
+      </div>
+      <div class="syllabus-card" id="syllabus-view" aria-live="polite"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="section" style="margin-top:0;">
+        <h2 data-i18n="batchHeading">Batch Timetable &amp; Transparent INR Fees</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>Timing</th>
+                <th>Seats</th>
+                <th>Annual Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>JEE + MHT-CET Morning</strong></td>
+                <td>07:00 AM – 10:30 AM</td>
+                <td>6 left</td>
+                <td class="fee-val">₹48,000</td>
+              </tr>
+              <tr>
+                <td><strong>NEET UG Integrated</strong></td>
+                <td>03:30 PM – 07:00 PM</td>
+                <td>4 left</td>
+                <td class="fee-val">₹52,000</td>
+              </tr>
+              <tr>
+                <td><strong>Std 11–12 Boards Evening</strong></td>
+                <td>05:00 PM – 07:30 PM</td>
+                <td>9 left</td>
+                <td class="fee-val">₹28,500</td>
+              </tr>
+              <tr>
+                <td><strong>Std 10 Foundation Weekend</strong></td>
+                <td>Sat–Sun 09:00 AM</td>
+                <td>11 left</td>
+                <td class="fee-val">₹18,000</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="syllabus-layout">
-          <div class="module-tabs" role="tablist" aria-label="Course syllabus modules">
-            <button type="button" role="tab" class="module-tab" data-mod="0" aria-selected="true"><span>01. Mechanics &amp; Classical Physics</span><span>48 hrs</span></button>
-            <button type="button" role="tab" class="module-tab" data-mod="1" aria-selected="false"><span>02. Organic &amp; Physical Chemistry</span><span>44 hrs</span></button>
-            <button type="button" role="tab" class="module-tab" data-mod="2" aria-selected="false"><span>03. Calculus, Matrices &amp; Vectors</span><span>52 hrs</span></button>
-            <button type="button" role="tab" class="module-tab" data-mod="3" aria-selected="false"><span>04. MHT-CET 90-Minute Speed Drills</span><span>36 hrs</span></button>
-            <button type="button" role="tab" class="module-tab" data-mod="4" aria-selected="false"><span>05. JEE Main &amp; NEET Mock Series</span><span>24 tests</span></button>
-            <button type="button" role="tab" class="module-tab" data-mod="5" aria-selected="false"><span>06. HSC Board Practicals &amp; Doubts</span><span>30 hrs</span></button>
+      </div>
+
+      <div class="section" style="margin-top:0;">
+        <h2 data-i18n="formHeading">Book Free Demo Class Pass (Email-Only)</h2>
+        <form id="admission-form">
+          <div class="field">
+            <label for="student-name">Student Full Name</label>
+            <input id="student-name" class="input" type="text" required value="Ananya Kulkarni" />
           </div>
-          <div class="module-panel" id="module-panel" role="tabpanel" aria-live="polite">
-            <p class="kicker" id="mod-kicker" style="margin-bottom:0;">Module 01 &middot; 48 Lecture Hours</p>
-            <h3 id="mod-title">Mechanics &amp; Classical Physics</h3>
-            <p id="mod-summary" style="color:var(--muted); font-size:14.5px;">Concept-first visual derivations from Kinematics to Rotational Dynamics with daily 15-problem numerical sheets.</p>
-            <ul class="module-topics" id="mod-topics">
-              <li>Kinematics, Relative Motion &amp; Projectile Graphs</li>
-              <li>Newton's Laws, Friction &amp; Work-Energy Theorem</li>
-              <li>Rotational Motion, Moment of Inertia &amp; Gravitation</li>
-              <li>Weekly Topic-Wise MCQ Drill + Error Log Review</li>
-            </ul>
+          <div class="field">
+            <label for="student-email">Parent / Student Email</label>
+            <input id="student-email" class="input" type="email" required value="parent.demo@example.com" />
           </div>
-        </div>
+          <div class="field">
+            <label for="batch-select">Target Batch</label>
+            <select id="batch-select" class="select">
+              <option value="JEE + MHT-CET Morning (₹48,000/yr)">JEE + MHT-CET Morning (₹48,000/yr)</option>
+              <option value="NEET UG Integrated (₹52,000/yr)">NEET UG Integrated (₹52,000/yr)</option>
+              <option value="Std 11-12 Boards Evening (₹28,500/yr)">Std 11–12 Boards Evening (₹28,500/yr)</option>
+              <option value="Std 10 Foundation Weekend (₹18,000/yr)">Std 10 Foundation Weekend (₹18,000/yr)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary" data-i18n="submitBtn">Issue Free Demo Class Pass</button>
+          <div id="pass-banner" class="pass-banner" role="status" aria-live="polite"></div>
+        </form>
       </div>
     </section>
 
-    <section class="section" id="batches">
-      <div class="container">
-        <div class="section-head">
-          <h2>2026&ndash;27 Admission Batches</h2>
-          <p>Clear schedules and fee bands designed for zero confusion during parent walk-ins.</p>
-        </div>
-        <div class="batch-grid">
-          <article class="service-card service-card--featured">
-            <div>
-              <p class="card-kicker">Flagship 2-Year Integrated &middot; 11th + 12th</p>
-              <h3>HSC Board + MHT-CET Mastery Track</h3>
-              <p>Complete Physics, Chemistry &amp; Maths coverage with printed study modules, 24 full-length CBT mocks, and 1-on-1 parent mentoring.</p>
-            </div>
-            <div class="batch-foot">
-              <span class="batch-fee">&#8377;42,000 / yr</span>
-              <button type="button" class="btn btn-primary" data-pick-course="HSC Board + MHT-CET Mastery">Book Demo</button>
-            </div>
-          </article>
-          <article class="service-card">
-            <div>
-              <p class="card-kicker">Engineering Track</p>
-              <h3>JEE Main Foundation &amp; Ranker</h3>
-              <p>Advanced problem-solving workshops, archive PYQ drills, and national percentile tracking.</p>
-            </div>
-            <div class="batch-foot">
-              <span class="batch-fee">&#8377;58,000 / yr</span>
-              <button type="button" class="btn btn-secondary" data-pick-course="JEE Main Foundation & Ranker">Select</button>
-            </div>
-          </article>
-          <article class="service-card">
-            <div>
-              <p class="card-kicker">Medical Track</p>
-              <h3>NEET-UG NCERT Line-by-Line</h3>
-              <p>Intensive Biology mastery, assertion-reason drills, and weekly 720-mark OMR test series.</p>
-            </div>
-            <div class="batch-foot">
-              <span class="batch-fee">&#8377;56,000 / yr</span>
-              <button type="button" class="btn btn-secondary" data-pick-course="NEET-UG NCERT Line-by-Line">Select</button>
-            </div>
-          </article>
-          <article class="service-card">
-            <div>
-              <p class="card-kicker">9th &amp; 10th SSC / CBSE</p>
-              <h3>Board Distinction + Olympiad Prep</h3>
-              <p>Strong conceptual foundation in Maths &amp; Science with chapter-wise answer writing practice.</p>
-            </div>
-            <div class="batch-foot">
-              <span class="batch-fee">&#8377;24,000 / yr</span>
-              <button type="button" class="btn btn-secondary" data-pick-course="Board Distinction + Olympiad Prep">Select</button>
-            </div>
-          </article>
-          <article class="service-card">
-            <div>
-              <p class="card-kicker">Crash Course</p>
-              <h3>45-Day MHT-CET Sprint &amp; Mock Pack</h3>
-              <p>High-yield formula marathons and 20 timed CBT mock exams for peak exam-day speed.</p>
-            </div>
-            <div class="batch-foot">
-              <span class="batch-fee">&#8377;9,500</span>
-              <button type="button" class="btn btn-secondary" data-pick-course="45-Day MHT-CET Sprint">Select</button>
-            </div>
-          </article>
-        </div>
+    <section class="bento-grid" aria-label="Coaching academy pillars">
+      <article class="service-card service-card--featured">
+        <h3>Small 28-Student Mentored Batches</h3>
+        <p>Every student gets weekly OMR/CBT performance analytics, NCERT line-by-line revision sheets, and direct faculty doubt clinics.</p>
+      </article>
+      <article class="service-card">
+        <h3>Transparent Annual INR Fee Matrix</h3>
+        <p>Parents review batch timings, seat counts, and scholarship slabs clearly before counseling.</p>
+      </article>
+      <article class="service-card">
+        <h3>Interactive 6-Module Syllabus</h3>
+        <p>Explore Physics, Chemistry, Calculus, Biology, Mock Tests, and Doubt Clinics right on mobile.</p>
+      </article>
+      <article class="service-card">
+        <h3>Instant Free Demo Pass</h3>
+        <p>Issue a verified demo seat pass in 15 seconds with email-only parent confirmation.</p>
+      </article>
+    </section>
+
+    <section id="leader" class="section">
+      <h2>Academic Director Spotlight</h2>
+      <p style="margin:0;font-size:14px;color:var(--muted);">Led by Prof. Sanjay Gokhale (M.Tech IIT Bombay, 16+ years mentoring JEE, NEET &amp; MHT-CET toppers in Pune) — combining conceptual clarity with disciplined weekly testing.</p>
+    </section>
+
+    <section id="journey" class="section">
+      <h2>3-Step Admission Journey</h2>
+      <div class="journey-grid">
+        <div class="journey-step"><strong>1. Explore Syllabus</strong><br>Review modules, batch timings, and INR fees.</div>
+        <div class="journey-step"><strong>2. Issue Demo Pass</strong><br>Attend 2 free trial lectures in your target batch.</div>
+        <div class="journey-step"><strong>3. Confirm Seat</strong><br>Complete diagnostic scholarship test &amp; enroll.</div>
       </div>
     </section>
 
-    <section class="section" id="demo-pass">
-      <div class="container">
-        <div class="section-head">
-          <h2>Free Demo Class Pass Generator</h2>
-          <p>Enter student details to generate an instant classroom entry pass for this week's demo lecture.</p>
-        </div>
-        <div class="pass-layout">
-          <div class="form-card">
-            <form id="demo-pass-form" novalidate>
-              <label class="field">
-                <span>Student Name</span>
-                <input type="text" id="student-name" placeholder="e.g., Tanvi Gokhale" required />
-              </label>
-              <label class="field">
-                <span>Target Track</span>
-                <select id="course-select">
-                  <option value="HSC Board + MHT-CET Mastery">HSC Board + MHT-CET Mastery</option>
-                  <option value="JEE Main Foundation & Ranker">JEE Main Foundation &amp; Ranker</option>
-                  <option value="NEET-UG NCERT Line-by-Line">NEET-UG NCERT Line-by-Line</option>
-                  <option value="Board Distinction + Olympiad Prep">Board Distinction + Olympiad Prep</option>
-                  <option value="45-Day MHT-CET Sprint">45-Day MHT-CET Sprint</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Preferred Demo Slot</span>
-                <select id="demo-slot-select">
-                  <option value="Tomorrow · 04:30 PM (Physics Demo)">Tomorrow &middot; 04:30 PM (Physics Demo)</option>
-                  <option value="Saturday · 10:00 AM (Maths + Strategy)">Saturday &middot; 10:00 AM (Maths + Strategy)</option>
-                  <option value="Sunday · 11:00 AM (Parent Counseling + Demo)">Sunday &middot; 11:00 AM (Parent Counseling + Demo)</option>
-                </select>
-              </label>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Generate Free Demo Class Pass</button>
-            </form>
-          </div>
-          <aside class="demo-pass-card" aria-live="polite">
-            <span style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#BFDBFE; font-weight:700;">Classroom Demo Entry Pass</span>
-            <div class="pass-id" id="pass-id">ASA-2026-09</div>
-            <strong id="pass-student">Enter Student Name to Activate</strong>
-            <p id="pass-meta" style="font-size:14px; color:#DBEAFE;">Track: HSC Board + MHT-CET Mastery &middot; Tomorrow 04:30 PM</p>
-            <p style="font-size:13px; color:#93C5FD;">Includes free printed Formula Booklet on arrival at Kothrud campus.</p>
-          </aside>
-        </div>
+    <section id="faq" class="section">
+      <h2>Parent &amp; Student FAQs</h2>
+      <div class="faq-item open">
+        <button type="button" class="faq-trigger" aria-expanded="true"><span>Are printed syllabus booklets and test series included?</span><span>+</span></button>
+        <div class="faq-panel">Yes. All 6 module workbooks, 36 mock tests, and parent monthly analytics emails are included in the published annual fee.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false"><span>Can our coaching institute customize batches and subjects?</span><span>+</span></button>
+        <div class="faq-panel">Yes. Send your brochure or batch timetable to praduman.studio@gmail.com to get a live portal preview in 48 hours.</div>
       </div>
     </section>
 
-    <section class="section" id="leader">
-      <div class="container">
-        <div class="leader-box">
-          <div>
-            <p class="kicker">Academic Director &amp; Topper Proof</p>
-            <h3>Prof. Mahesh Joshi (M.Sc. Physics)</h3>
-            <p>
-              16+ years mentoring COEP, VJTI, and BJ Medical rankers. Every parent receives transparent syllabus tracking and weekly test scorecards.
-            </p>
-          </div>
-          <ul class="topper-list">
-            <li><span>Aarav Deshmukh (MHT-CET)</span><strong>99.64 %ile</strong></li>
-            <li><span>Rutuja Kulkarni (HSC Science)</span><strong>97.80 %</strong></li>
-            <li><span>Omkar Joshi (NEET-UG)</span><strong>672 / 720</strong></li>
-          </ul>
-        </div>
+    <section class="cta-box">
+      <div>
+        <h3 data-i18n="ctaTitle">Need a QR Admission &amp; Syllabus Portal for Your Coaching Class?</h3>
+        <p data-i18n="ctaDesc">₹699 setup + ₹299/mo Care or ₹1,299 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com</p>
       </div>
+      <a class="cta-link" href="../agency.html?niche=coaching#inquiry" data-i18n="ctaBtn">Get This For Your Business</a>
     </section>
 
-    <section class="section" id="journey">
-      <div class="container">
-        <div class="section-head">
-          <h2>3-Step Admission Flow</h2>
-        </div>
-        <div class="journey-grid">
-          <div class="journey-card"><div class="journey-num">01</div><h3>Scan Brochure QR</h3><p>Students scan your pamphlet or classroom standee to browse all 6 syllabus modules on mobile.</p></div>
-          <div class="journey-card"><div class="journey-num">02</div><h3>Claim Free Demo Pass</h3><p>Generates an instant seat pass that captures high-intent parent inquiries cleanly.</p></div>
-          <div class="journey-card"><div class="journey-num">03</div><h3>Attend &amp; Enroll</h3><p>Parents review topper proof and transparent fee structure before confirming admission.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="faq">
-      <div class="container">
-        <div class="section-head"><h2>Coaching Institute Owner FAQs</h2></div>
-        <div class="faq-list">
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>Can we attach our own PDF brochure &amp; scholarship form?</span><span aria-hidden="true">+</span></button>
-            <div class="faq-panel" hidden>Yes. We embed your official syllabus PDF download and scholarship test registration cleanly into the page.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false"><span>Can we update topper photos and results every year?</span><span aria-hidden="true">+</span></button>
-            <div class="faq-panel" hidden>Yes. On the Managed Live plan, send your new topper list and we update the merit board in under 24 hours.</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <footer style="padding-bottom:58px;">
+      <p>Apex Science Academy Admission Demo · Email-Only Studio Desk: <a href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a></p>
+    </footer>
   </main>
 
-  <footer>
-    <div class="container footer-inner">
-      <span>Apex Science Academy Demo &middot; Crafted by CorpOS Digital Studio</span>
-      <a href="../agency.html?niche=coaching#inquiry" style="color:var(--cobalt-bright); font-weight:600; text-decoration:none;">Get This Admission App for Your Classes (&rarr; &#8377;699 Setup)</a>
-    </div>
-  </footer>
-
-  <div class="mobile-sticky-bar">
-    <span style="font-size:13px;">2026&ndash;27 Batches <strong style="color:#FDE68A;">Open</strong></span>
-    <a class="btn btn-primary" href="#demo-pass" style="min-height:40px; padding:6px 16px;">Free Demo Pass</a>
+  <div class="mobile-sticky-bar" role="region" aria-label="Quick academy action">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">Coaching Admission Portal · ₹699 Setup</span>
+    <a href="../agency.html?niche=coaching#inquiry">Launch Yours</a>
   </div>
 
   <script>
-  (function () {
-    var navToggle = document.getElementById('nav-toggle');
-    var navLinks = document.getElementById('nav-links');
-    if (navToggle && navLinks) {
-      navToggle.addEventListener('click', function () {
-        var open = navToggle.getAttribute('aria-expanded') === 'true';
-        navToggle.setAttribute('aria-expanded', String(!open));
-        navLinks.classList.toggle('is-open', !open);
-      });
-    }
+    (function () {
+      'use strict';
 
-    var MODULES = [
-      {
-        kicker: 'Module 01 · 48 Lecture Hours',
-        title: 'Mechanics & Classical Physics',
-        summary: 'Concept-first visual derivations from Kinematics to Rotational Dynamics with daily 15-problem numerical sheets.',
-        topics: ['Kinematics, Relative Motion & Projectile Graphs', 'Newton\'s Laws, Friction & Work-Energy Theorem', 'Rotational Motion, Moment of Inertia & Gravitation', 'Weekly Topic-Wise MCQ Drill + Error Log Review']
-      },
-      {
-        kicker: 'Module 02 · 44 Lecture Hours',
-        title: 'Organic & Physical Chemistry',
-        summary: 'Reaction-mechanism visual maps paired with numerical stoichiometry and electrochemistry mastery.',
-        topics: ['GOC, Isomerism & Reaction Mechanism Shortcuts', 'Aldehydes, Ketones, Amines & Named Reactions', 'Chemical Thermodynamics, Equilibrium & Kinetics', 'NCERT Line-by-Line Revision Cards']
-      },
-      {
-        kicker: 'Module 03 · 52 Lecture Hours',
-        title: 'Calculus, Matrices & Vectors',
-        summary: 'High-scoring board + competitive mathematics with fast elimination techniques.',
-        topics: ['Limits, Continuity, Differentiation & Applications', 'Definite Integration & Differential Equations', '3D Geometry, Vectors & Probability Distributions', 'Timed 25-Question Daily Practice Sets']
-      },
-      {
-        kicker: 'Module 04 · 36 Sprint Hours',
-        title: 'MHT-CET 90-Minute Speed Drills',
-        summary: 'Accuracy-under-pressure training designed specifically for 99+ percentile COEP & VJTI cutoffs.',
-        topics: ['50-Question Physics + Chemistry 90-Min Strategy', 'Mathematics 100-Mark Rapid Solving Shortcuts', 'Zero Negative-Marking Smart Elimination Method', '12 Years Solved MHT-CET PYQ Marathon']
-      },
-      {
-        kicker: 'Module 05 · 24 Full-Length Tests',
-        title: 'JEE Main & NEET Mock Series',
-        summary: 'Exam-hall CBT and OMR simulations with question-by-question time analysis reports.',
-        topics: ['Bi-Weekly Part-Syllabus Cumulative Tests', '10 Full-Syllabus CBT / OMR Grand Tests', 'Individual Weak-Chapter Heatmaps for Parents', 'Post-Test Live Paper Discussion & Doubt Clearing']
-      },
-      {
-        kicker: 'Module 06 · 30 Lab & Mentoring Hours',
-        title: 'HSC Board Practicals & Doubt Clinic',
-        summary: 'Dedicated board answer presentation workshops and viva preparation for 95%+ aggregate scores.',
-        topics: ['Step-Marking Derivation & Diagram Workshops', 'Physics/Chemistry Lab Journal & Viva Rehearsals', 'Small-Group Daily Evening Doubt Counters', '1-on-1 Exam Temperament & Sleep Routine Coaching']
-      }
-    ];
-
-    var modTabs = document.querySelectorAll('.module-tab[data-mod]');
-    var modKicker = document.getElementById('mod-kicker');
-    var modTitle = document.getElementById('mod-title');
-    var modSummary = document.getElementById('mod-summary');
-    var modTopics = document.getElementById('mod-topics');
-
-    modTabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var idx = Number(tab.getAttribute('data-mod') || 0);
-        var data = MODULES[idx] || MODULES[0];
-        modTabs.forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
-        if (modKicker) modKicker.textContent = data.kicker;
-        if (modTitle) modTitle.textContent = data.title;
-        if (modSummary) modSummary.textContent = data.summary;
-        if (modTopics) {
-          modTopics.innerHTML = data.topics.map(function (item) { return '<li>' + item + '</li>'; }).join('');
+      var MODULES = [
+        {
+          title: 'Module 1: Mechanics, Electrodynamics & Modern Physics',
+          meta: '110 Hours · 18 Full Topic Sheets · Daily Numericals',
+          topics: ['Kinematics, Rotational Dynamics & Gravitation problem clinics', 'Electrostatics, Gauss Law & Current Electricity circuit drills', 'Ray Optics, Wave Optics & Semiconductor high-yield PYQs']
+        },
+        {
+          title: 'Module 2: Organic Reaction Mechanisms & Physical Chemistry',
+          meta: '95 Hours · Named-Reaction Flashcards · NCERT Line-by-Line',
+          topics: ['GOC, Isomerism & Stereochemistry foundation mastery', 'Aldehydes, Ketones, Amines & Biomolecules conversion maps', 'Chemical Thermodynamics, Equilibrium & Electrochemistry numericals']
+        },
+        {
+          title: 'Module 3: Differential & Integral Calculus + Vectors',
+          meta: '105 Hours · Speed-Solving Shortcuts for JEE & MHT-CET',
+          topics: ['Limits, Continuity, AOD & Definite Integration patterns', '3D Geometry, Vectors & Matrices scoring boosters', 'Probability, Conic Sections & Complex Numbers']
+        },
+        {
+          title: 'Module 4: NCERT Human Physiology & Genetics (NEET Focus)',
+          meta: '120 Hours · Diagram Recall Tests · Assertion-Reason Bank',
+          topics: ['Molecular Basis of Inheritance & Biotechnology applications', 'Neural Control, Endocrine System & Cardiac Cycle mastery', 'Plant Physiology, Ecology & High-Yield NCERT Exemplar']
+        },
+        {
+          title: 'Module 5: 36 Full-Length CBT & OMR Mock Test Series',
+          meta: 'Weekly Sunday Tests · Accuracy & Rank Analytics Report',
+          topics: ['18 Part-Syllabus cumulative tests with error-log sheets', '18 Full-Syllabus JEE / NEET / MHT-CET simulated exams', 'Parent monthly progress summary sent directly via email']
+        },
+        {
+          title: 'Module 6: 1-on-1 Faculty Doubt Clinic & Board Practicals',
+          meta: 'Mon–Sat 4:00 PM–7:00 PM · Dedicated Subject Mentors',
+          topics: ['Small-group 1:8 doubt resolution counters every evening', 'Std 12 HSC / CBSE board answer-writing & journal mentorship', 'Scholarship diagnostic test (up to 40% tuition fee waiver)']
         }
+      ];
+
+      var I18N = {
+        en: {
+          back: '← Back to Studio',
+          badge: 'ADMISSIONS OPEN 2026–27 · FREE DEMO CLASS PASS',
+          subtitle: 'FC Road & Kothrud, Pune · JEE Main, NEET UG, MHT-CET & Std 11–12 Boards with weekly OMR analytics and small 28-student batches.',
+          syllabusHeading: 'Interactive 6-Module Syllabus Explorer',
+          batchHeading: 'Batch Timetable & Transparent INR Fees',
+          formHeading: 'Book Free Demo Class Pass (Email-Only)',
+          submitBtn: 'Issue Free Demo Class Pass',
+          ctaTitle: 'Need a QR Admission & Syllabus Portal for Your Coaching Class?',
+          ctaDesc: '₹699 setup + ₹299/mo Care or ₹1,299 one-time HTML handover. Email-only studio desk: praduman.studio@gmail.com',
+          ctaBtn: 'Get This For Your Business'
+        },
+        mr: {
+          back: '← स्टुडिओवर परत जा',
+          badge: 'प्रवेश सुरू २०२६–२७ · मोफत डेमो क्लास पास',
+          subtitle: 'एफसी रोड व कोथरूड, पुणे · JEE, NEET, MHT-CET आणि इ. ११-१२ साठी साप्ताहिक चाचणी व लहान बॅचेस.',
+          syllabusHeading: '६-मॉड्यूल अभ्यासक्रम एक्सप्लोरर',
+          batchHeading: 'बॅच वेळापत्रक आणि स्पष्ट INR फी',
+          formHeading: 'मोफत डेमो क्लास पास बुक करा (ईमेल)',
+          submitBtn: 'मोफत डेमो क्लास पास मिळवा',
+          ctaTitle: 'तुमच्या कोचिंग क्लाससाठी QR अ‍ॅडमिशन पोर्टल हवे का?',
+          ctaDesc: '₹699 सेटअप + ₹299/महिना Care. फक्त ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'तुमच्या क्लाससाठी मिळवा'
+        },
+        hi: {
+          back: '← स्टूडियो पर वापस जाएं',
+          badge: 'प्रवेश प्रारंभ 2026–27 · फ्री डेमो क्लास पास',
+          subtitle: 'एफसी रोड और कोथरूड, पुणे · JEE, NEET, MHT-CET और 11-12 बोर्ड्स के लिए छोटे बैच और साप्ताहिक टेस्ट।',
+          syllabusHeading: 'इंटरैक्टिव 6-मॉड्यूल सिलेबस एक्सप्लोरर',
+          batchHeading: 'बैच टाइमटेबल और पारदर्शी INR फीस',
+          formHeading: 'फ्री डेमो क्लास पास बुक करें (ईमेल)',
+          submitBtn: 'फ्री डेमो क्लास पास बनाएं',
+          ctaTitle: 'क्या आपको अपनी कोचिंग क्लास के लिए QR एडमिशन पोर्टल चाहिए?',
+          ctaDesc: '₹699 सेटअप + ₹299/माह Care. केवल ईमेल डेस्क: praduman.studio@gmail.com',
+          ctaBtn: 'अपनी क्लास के लिए प्राप्त करें'
+        }
+      };
+
+      var syllabusView = document.getElementById('syllabus-view');
+      function renderModule(idx) {
+        var mod = MODULES[idx] || MODULES[0];
+        syllabusView.innerHTML =
+          '<h3>' + mod.title + '</h3>' +
+          '<p style="margin:0 0 10px;font-size:12px;font-family:\'JetBrains Mono\',monospace;color:#475569;">' + mod.meta + '</p>' +
+          '<ul class="topic-list">' +
+          mod.topics.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
+          '</ul>';
+      }
+
+      document.getElementById('syllabus-tabs').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-mod]');
+        if (!btn) return;
+        document.querySelectorAll('#syllabus-tabs .tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderModule(Number(btn.getAttribute('data-mod')) || 0);
       });
-    });
 
-    var courseSelect = document.getElementById('course-select');
-    document.querySelectorAll('[data-pick-course]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var val = btn.getAttribute('data-pick-course');
-        if (courseSelect && val) courseSelect.value = val;
-        var sec = document.getElementById('demo-pass');
-        if (sec && typeof sec.scrollIntoView === 'function') sec.scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-
-    var passSeq = 9;
-    var passForm = document.getElementById('demo-pass-form');
-    var passIdEl = document.getElementById('pass-id');
-    var passStudentEl = document.getElementById('pass-student');
-    var passMetaEl = document.getElementById('pass-meta');
-
-    if (passForm) {
-      passForm.addEventListener('submit', function (ev) {
+      document.getElementById('admission-form').addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var student = String((document.getElementById('student-name') || {}).value || '').trim();
-        var track = courseSelect ? courseSelect.value : 'MHT-CET Mastery';
-        var slot = String((document.getElementById('demo-slot-select') || {}).value || '');
-        if (!student) {
-          if (passStudentEl) passStudentEl.textContent = 'Please enter student name to generate pass.';
-          return;
-        }
-        passSeq += 1;
-        if (passIdEl) passIdEl.textContent = 'ASA-2026-' + String(passSeq).padStart(2, '0');
-        if (passStudentEl) passStudentEl.textContent = 'Confirmed Demo Pass: ' + student;
-        if (passMetaEl) passMetaEl.textContent = 'Track: ' + track + ' \u00B7 ' + slot;
+        var student = (document.getElementById('student-name').value || '').trim();
+        var batch = document.getElementById('batch-select').value;
+        var passId = 'APEX-' + String(Math.floor(1000 + Math.random() * 9000));
+        var banner = document.getElementById('pass-banner');
+        banner.textContent =
+          'Demo Pass ' + passId + ' issued for ' + student + ' (' + batch + '). Admission counselor email: praduman.studio@gmail.com';
+        banner.classList.add('show');
       });
-    }
 
-    document.querySelectorAll('.faq-trigger').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!expanded));
-        var panel = btn.nextElementSibling;
-        if (panel) panel.hidden = expanded;
-        var icon = btn.querySelector('span[aria-hidden="true"]');
-        if (icon) icon.textContent = expanded ? '+' : '\u2212';
-      });
-    });
-  })();
-  </script>
-  <script>
-  (function () {
-    var DICT = {
-      en: {
-        back_studio: '\u2190 Back to Studio',
-        get_for_biz: 'Get This For Your Business \u2192',
-        nav_1: 'Syllabus',
-        nav_2: 'Batches',
-        nav_3: 'Toppers',
-        nav_4: 'Demo Pass',
-        hero_title: 'Interactive 6-Module Syllabus & Instant Free Demo Class Pass.',
-        hero_sub: 'Parents and students scan your admission brochure QR to explore the full 11th\u201312th MHT-CET / JEE / NEET roadmap, verify topper scores, and claim a Free Demo Pass.',
-        cta_primary: 'Claim Free Demo Pass',
-        cta_secondary: 'Explore 6 Modules'
-      },
-      mr: {
-        back_studio: '\u2190 स्टुडिओकडे परत',
-        get_for_biz: 'तुमच्या क्लाससाठी घ्या \u2192',
-        nav_1: 'अभ्यासक्रम',
-        nav_2: 'बॅचेस',
-        nav_3: 'टॉपर्स',
-        nav_4: 'डेमो पास',
-        hero_title: 'इंटरअ‍ॅक्टिव्ह ६-मॉड्यूल अभ्यासक्रम आणि मोफत डेमो क्लास पास.',
-        hero_sub: 'पालक व विद्यार्थी QR स्कॅन करून ११वी-१२वी MHT-CET / JEE / NEET अभ्यासक्रम, टॉपर्स निकाल व मोफत डेमो पास मिळवू शकतात.',
-        cta_primary: 'मोफत डेमो पास घ्या',
-        cta_secondary: '६ मॉड्यूल्स पहा'
-      },
-      hi: {
-        back_studio: '\u2190 स्टूडियो पर वापस जाएं',
-        get_for_biz: 'अपनी कोचिंग के लिए लें \u2192',
-        nav_1: 'सिलेबस',
-        nav_2: 'बैच',
-        nav_3: 'टॉपर्स',
-        nav_4: 'डेमो पास',
-        hero_title: 'इंटरैक्टिव 6-मॉड्यूल सिलेबस और तुरंत फ्री डेमो क्लास पास।',
-        hero_sub: 'छात्र और अभिभावक QR स्कैन करके 11वीं-12वीं MHT-CET / JEE / NEET रोडमैप और टॉपर रिजल्ट देखकर फ्री डेमो पास पा सकते हैं।',
-        cta_primary: 'फ्री डेमो पास पाएं',
-        cta_secondary: '6 मॉड्यूल देखें'
+      function applyLang(lang) {
+        if (!I18N[lang]) lang = 'en';
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+        });
+        try { localStorage.setItem('corpos_lang', lang); } catch (_) {}
+        try {
+          var params = new URLSearchParams(window.location.search);
+          params.set('lang', lang);
+          window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        } catch (_) {}
       }
-    };
-    function applyLang(code) {
-      var lang = DICT[code] ? code : 'en';
-      var d = DICT[lang];
-      document.documentElement.setAttribute('lang', lang);
-      document.querySelectorAll('[data-i18n]').forEach(function (el) {
-        var k = el.getAttribute('data-i18n');
-        if (k && d[k]) el.textContent = d[k];
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang-btn')); });
       });
-      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
-        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
+
+      var navToggle = document.getElementById('nav-toggle');
+      var quickNav = document.getElementById('quick-nav');
+      if (navToggle && quickNav) {
+        navToggle.addEventListener('click', function () {
+          navToggle.setAttribute('aria-expanded', String(quickNav.classList.toggle('open')));
+        });
+      }
+      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.faq-item');
+          btn.setAttribute('aria-expanded', String(item.classList.toggle('open')));
+        });
       });
-      document.querySelectorAll('a[href*="../agency.html"]').forEach(function (a) {
-        var h = a.getAttribute('href') || '';
-        var hi = h.indexOf('#');
-        var hash = hi >= 0 ? h.slice(hi) : '';
-        var base = hi >= 0 ? h.slice(0, hi) : h;
-        var qi = base.indexOf('?');
-        var p = qi >= 0 ? base.slice(0, qi) : base;
-        var sp = new URLSearchParams(qi >= 0 ? base.slice(qi + 1) : '');
-        sp.set('lang', lang);
-        a.setAttribute('href', p + '?' + sp.toString() + hash);
-      });
-      try { localStorage.setItem('corpos_lang', lang); } catch (_e) {}
-    }
-    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
-      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn') || 'en'); });
-    });
-    try {
-      var qp = new URLSearchParams(window.location.search).get('lang');
-      var sv = '';
-      try { sv = localStorage.getItem('corpos_lang') || ''; } catch (_e) {}
-      applyLang(qp || sv || 'en');
-    } catch (_e) {}
-  })();
+
+      var initLang = 'en';
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        initLang = sp.get('lang') || localStorage.getItem('corpos_lang') || 'en';
+      } catch (_) {}
+      applyLang(initLang);
+      renderModule(0);
+    })();
   </script>
 </body>
 </html>

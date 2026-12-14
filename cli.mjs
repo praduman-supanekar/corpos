@@ -180,6 +180,8 @@ Usage:
   node cli.mjs audit verify
   node cli.mjs audit pagespeed <url> [--strategy mobile|desktop] [--json]
   node cli.mjs studio visual-qa <html_file> [--json]
+  node cli.mjs stitch health [--json]
+  node cli.mjs stitch build-demos [--force] [--json]
   node cli.mjs backup [output.enc]
   node cli.mjs scan [licenses|secrets] [relativePath]
   node cli.mjs serve [--port 4317]
@@ -3636,6 +3638,87 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         for (const b of r.summaryBulletsMr) console.log(`    - ${b}`);
       }
       return;
+    }
+
+    if (cmd === 'stitch') {
+      const sub = (positionalArgs[0] || '').toLowerCase();
+      const rest = positionalArgs.slice(1);
+      const jsonMode = rest.includes('--json');
+
+      const { checkStitchHealth, buildStitchDemos } = await import(
+        './src/integrations/stitchClient.ts'
+      );
+
+      if (sub === 'health') {
+        const report = await checkStitchHealth({
+          env,
+          fetchImpl,
+        });
+        if (jsonMode) {
+          console.log(JSON.stringify(report, null, 2));
+          if (!report.ok) process.exitCode = 1;
+          return;
+        }
+        console.log('=== CorpOS Google Stitch MCP Health ===');
+        console.log(`Endpoint: ${report.mcpUrl}`);
+        console.log(`Keys:     ${report.healthyKeys}/${report.totalKeys} healthy`);
+        if (report.results.length === 0) {
+          console.log('No Stitch API keys configured (set STITCH_API_KEYS or STITCH_API_KEY).');
+          process.exitCode = 1;
+          return;
+        }
+        for (const item of report.results) {
+          if (item.ok) {
+            console.log(`${item.keyLabel}: OK (${item.toolCount} MCP tools)`);
+          } else {
+            console.log(`${item.keyLabel}: ${item.status} (${item.error || 'request failed'})`);
+          }
+        }
+        if (!report.ok) process.exitCode = 1;
+        return;
+      }
+
+      if (sub === 'build-demos') {
+        const force = rest.includes('--force');
+        const report = await buildStitchDemos({
+          force,
+          rootDir: runtimeDeps.rootDir || process.cwd(),
+          env,
+          fetchImpl,
+          visualQaImpl: runtimeDeps.visualQaImpl,
+          visionScanImpl: runtimeDeps.visionScanImpl,
+        });
+        if (jsonMode) {
+          console.log(JSON.stringify(report, null, 2));
+          if (!report.ok) process.exitCode = 1;
+          return;
+        }
+        console.log('=== CorpOS Google Stitch 6-Demo Builder ===');
+        console.log(`Endpoint:    ${report.mcpUrl}`);
+        console.log(`Mode:        ${report.force ? 'FORCE REBUILD' : 'CHECKPOINT RESUME'}`);
+        console.log(
+          `Summary:     built=${report.builtCount} skipped=${report.skippedCount} failed=${report.failedCount} refinements=${report.refinementCount}`,
+        );
+        console.log(`State File:  ${report.stateFile}`);
+        console.log(`QA Report:   ${report.qaReportFile}`);
+        for (const d of report.demos) {
+          const scoreLabel = d.policyAudit ? `zoya=${d.policyAudit.zoyaScore}/100` : 'zoya=n/a';
+          const keyInfo = d.keyLabel ? `${d.keyLabel} (${d.projectId || 'no-proj'})` : 'cached';
+          console.log(
+            `  - [${d.status}] ${d.slug} -> ${d.file} | ${keyInfo} | ${scoreLabel}${d.refinementTriggered ? ' | refined=1' : ''}${d.error ? ` | err=${d.error}` : ''}`,
+          );
+        }
+        if (report.failoverEvents.length > 0) {
+          console.log('Failovers:');
+          for (const f of report.failoverEvents) console.log(`  * ${f}`);
+        }
+        if (!report.ok) process.exitCode = 1;
+        return;
+      }
+
+      throw new Error(
+        'Usage: node cli.mjs stitch <health [--json] | build-demos [--force] [--json]>',
+      );
     }
 
     if (cmd === 'serve') {
