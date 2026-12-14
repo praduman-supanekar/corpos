@@ -24228,5 +24228,171 @@ test('213. Pro Design & Agency Selling Upgrade (Ayzz Studio Playbook) — 8 Pro 
   assert.match(bundle.promptBrief, /8 PRO DESIGN GUARDRAILS/);
 });
 
+test('214. Two-Way Brief Confirmation Gate: partial brief targeted follow-up (zero repeated asks), complete brief Final Confirmation Email draft, and awaiting_client_confirmation -> confirmed_to_build build unlock', async () => {
+  const onboardingMod = await import('../src/agency/clientOnboarding.ts');
+
+  // 1. Partial brief (only WhatsApp + Services provided -> missing timings, address, brand_colors)
+  const partialParsed = onboardingMod.extractClientBrief(
+    'WhatsApp: 9823012345. Services: Root Canal, Dental Implants, Teeth Whitening.',
+    null,
+    {
+      businessName: 'Arogya Smile Dental',
+      contactName: 'Dr. Neha Deshmukh',
+    },
+  );
+  assert.deepEqual(partialParsed.brief.missing_fields, [
+    'business_timings',
+    'address',
+    'brand_colors',
+  ]);
+  assert.equal(partialParsed.brief.confirmation_status, 'collecting_missing_fields');
+
+  const partialGate = onboardingMod.evaluateBriefConfirmationGate(partialParsed.brief, {
+    firstName: 'Dr. Neha',
+    payeeName: 'Pancham',
+  });
+  assert.equal(partialGate.confirmation_status, 'collecting_missing_fields');
+  assert.equal(partialGate.canStartBuild, false);
+  assert.equal(partialGate.buildPaused, true);
+  assert.equal(partialGate.nextAction, 'SEND_MISSING_FIELDS_FOLLOWUP');
+  assert.equal(partialGate.reason, 'MISSING_REQUIRED_FIELDS');
+  assert.ok(partialGate.draft && partialGate.draft.kind === 'missing_fields_followup');
+  assert.equal(partialGate.draft.optional_media_requested, true);
+
+  // Follow-up asks ONLY for the 3 missing items (+ optional photos/logo), NEVER re-asking WhatsApp or Services
+  assert.match(partialGate.draft.textBody, /Business Timings/i);
+  assert.match(partialGate.draft.textBody, /Address \/ Google Maps Link/i);
+  assert.match(partialGate.draft.textBody, /Brand Colors/i);
+  assert.match(partialGate.draft.textBody, /logo or 2–5 real photos/i);
+  assert.doesNotMatch(partialGate.draft.textBody, /1\.\s*WhatsApp Number/i);
+  assert.doesNotMatch(partialGate.draft.textBody, /Services \/ Offerings/i);
+  assert.doesNotMatch(partialGate.draft.textBody, /Business WhatsApp number/i);
+
+  // If client already sent real photos/logo, follow-up does NOT re-ask for optional media
+  const partialWithMedia = {
+    ...partialParsed.brief,
+    logo_url: 'https://cdn.example.org/arogya-logo.png',
+  };
+  const followUpWithMedia = onboardingMod.buildMissingFieldsFollowUpDraft(partialWithMedia);
+  assert.equal(followUpWithMedia.optional_media_requested, false);
+  assert.doesNotMatch(followUpWithMedia.textBody, /logo or 2–5 real photos/i);
+
+  // Build readiness & confirmation strictly blocked while fields are missing
+  assert.equal(onboardingMod.canStartWebsiteBuild(partialParsed.brief).allowed, false);
+  const refusedIncompleteConfirm = onboardingMod.confirmClientBrief(partialParsed.brief, {
+    replyText: 'Confirmed',
+  });
+  assert.equal(refusedIncompleteConfirm.confirmed, false);
+  assert.equal(refusedIncompleteConfirm.canStartBuild, false);
+  assert.equal(refusedIncompleteConfirm.reason, 'MISSING_REQUIRED_FIELDS');
+
+  const partialSummary = onboardingMod.formatClientBriefSummary(partialParsed.brief, 'deal-214');
+  assert.match(partialSummary, /Missing Fields: business_timings, address, brand_colors/);
+  assert.match(partialSummary, /Brief Status: INCOMPLETE/);
+
+  // 2. Complete brief (missing_fields === []) -> pauses at awaiting_client_confirmation & builds Final Confirmation Email
+  const completeParsed = onboardingMod.extractClientBrief(
+    'Timings: Mon-Sat 10 AM - 8 PM. Address: Shop 4, Wakad Main Road, Pune 411057. Brand Colors: Medical Teal & Warm White.',
+    partialParsed.brief,
+  );
+  assert.deepEqual(completeParsed.brief.missing_fields, []);
+  assert.equal(completeParsed.brief.brief_complete, true);
+  assert.equal(completeParsed.brief.confirmation_status, 'awaiting_client_confirmation');
+
+  // Build remains PAUSED until client explicitly confirms
+  const preConfirmCheck = onboardingMod.canStartWebsiteBuild(completeParsed.brief);
+  assert.equal(preConfirmCheck.allowed, false);
+  assert.equal(preConfirmCheck.paused, true);
+  assert.equal(preConfirmCheck.confirmation_status, 'awaiting_client_confirmation');
+  assert.equal(preConfirmCheck.reason, 'AWAITING_CLIENT_CONFIRMATION');
+
+  const completeGate = onboardingMod.evaluateBriefConfirmationGate(completeParsed.brief, {
+    firstName: 'Dr. Neha',
+    payeeName: 'Pancham',
+  });
+  assert.equal(completeGate.confirmation_status, 'awaiting_client_confirmation');
+  assert.equal(completeGate.canStartBuild, false);
+  assert.equal(completeGate.buildPaused, true);
+  assert.equal(completeGate.nextAction, 'SEND_FINAL_CONFIRMATION_EMAIL');
+  assert.ok(completeGate.draft && completeGate.draft.kind === 'final_confirmation_email');
+
+  // Final Confirmation Email summarizes every received field + exact required confirmation prompt
+  const confirmBody = completeGate.draft.textBody;
+  assert.match(confirmBody, /Arogya Smile Dental/);
+  assert.match(confirmBody, /Root Canal/);
+  assert.match(confirmBody, /Dental Implants/);
+  assert.match(confirmBody, /Mon-Sat 10 AM - 8 PM/);
+  assert.match(confirmBody, /Wakad Main Road, Pune 411057/);
+  assert.match(confirmBody, /Medical Teal/i);
+  assert.match(confirmBody, /\+919823012345/);
+  assert.ok(
+    confirmBody.includes(
+      "Is everything accurate, or would you like to add/change anything? Please reply 'Confirmed' so we can start building your website.",
+    ),
+  );
+  assert.ok(
+    completeGate.draft.htmlBody.includes(
+      'Is everything accurate, or would you like to add/change anything?',
+    ),
+  );
+
+  const awaitingSummary = onboardingMod.formatClientBriefSummary(completeParsed.brief, 'deal-214');
+  assert.match(awaitingSummary, /awaiting_client_confirmation/);
+  assert.match(awaitingSummary, /Build Paused/);
+
+  // Non-confirming / edit reply keeps build paused
+  const nonConfirmAttempt = onboardingMod.confirmClientBrief(completeParsed.brief, {
+    replyText: 'Wait, please change timings to Mon-Sat 9 AM - 7 PM first.',
+  });
+  assert.equal(nonConfirmAttempt.confirmed, false);
+  assert.equal(nonConfirmAttempt.canStartBuild, false);
+  assert.equal(nonConfirmAttempt.confirmation_status, 'awaiting_client_confirmation');
+  assert.equal(nonConfirmAttempt.reason, 'CONFIRMATION_REPLY_NOT_EXPLICIT');
+
+  // 3. Explicit client confirmation unlocks build readiness (awaiting_client_confirmation -> confirmed_to_build)
+  const confirmedResult = onboardingMod.confirmClientBrief(completeParsed.brief, {
+    replyText: 'Confirmed',
+    confirmedBy: 'Dr. Neha Deshmukh',
+    confirmedAt: '2026-12-14T10:30:00.000Z',
+  });
+  assert.equal(confirmedResult.confirmed, true);
+  assert.equal(confirmedResult.confirmation_status, 'confirmed_to_build');
+  assert.equal(confirmedResult.canStartBuild, true);
+  assert.equal(confirmedResult.reason, 'CLIENT_CONFIRMED_TO_BUILD');
+  assert.equal(confirmedResult.brief.confirmation_status, 'confirmed_to_build');
+  assert.equal(confirmedResult.brief.confirmed_by, 'Dr. Neha Deshmukh');
+  assert.equal(confirmedResult.brief.confirmed_at, '2026-12-14T10:30:00.000Z');
+
+  const buildReady = onboardingMod.canStartWebsiteBuild(confirmedResult.brief);
+  assert.equal(buildReady.allowed, true);
+  assert.equal(buildReady.paused, false);
+  assert.equal(buildReady.confirmation_status, 'confirmed_to_build');
+  assert.equal(buildReady.reason, 'CLIENT_CONFIRMED_TO_BUILD');
+
+  const unlockedGate = onboardingMod.evaluateBriefConfirmationGate(confirmedResult.brief);
+  assert.equal(unlockedGate.confirmation_status, 'confirmed_to_build');
+  assert.equal(unlockedGate.canStartBuild, true);
+  assert.equal(unlockedGate.buildPaused, false);
+  assert.equal(unlockedGate.nextAction, 'START_WEBSITE_BUILD');
+  assert.equal(unlockedGate.draft, null);
+
+  const confirmedSummary = onboardingMod.formatClientBriefSummary(confirmedResult.brief, 'deal-214');
+  assert.match(confirmedSummary, /COMPLETE & CONFIRMED \(confirmed_to_build — Ready to Build\)/);
+
+  // Also verify natural second-turn reply "Confirmed" via extractClientBrief unlocks build automatically
+  const confirmedViaExtract = onboardingMod.extractClientBrief('Confirmed!', completeParsed.brief);
+  assert.equal(confirmedViaExtract.brief.confirmation_status, 'confirmed_to_build');
+  assert.equal(onboardingMod.canStartWebsiteBuild(confirmedViaExtract.brief).allowed, true);
+
+  // And if client later updates a field after confirming, gate resets to awaiting_client_confirmation
+  const editedAfterConfirm = onboardingMod.extractClientBrief(
+    'Timings: Mon-Sun 9 AM - 9 PM',
+    confirmedResult.brief,
+  );
+  assert.equal(editedAfterConfirm.brief.confirmation_status, 'awaiting_client_confirmation');
+  assert.equal(onboardingMod.canStartWebsiteBuild(editedAfterConfirm.brief).allowed, false);
+});
+
+
 
 

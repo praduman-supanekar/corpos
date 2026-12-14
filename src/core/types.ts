@@ -1226,6 +1226,11 @@ export interface ClientMediaPack {
   gallery_urls?: string[];
 }
 
+export type BriefConfirmationStatus =
+  | 'collecting_missing_fields'
+  | 'awaiting_client_confirmation'
+  | 'confirmed_to_build';
+
 export interface ClientBrief {
   business_name: string;
   contact_name: string;
@@ -1256,6 +1261,9 @@ export interface ClientBrief {
   special_requests: string[];
   missing_fields: string[];
   brief_complete: boolean;
+  confirmation_status?: BriefConfirmationStatus;
+  confirmed_at?: string | null;
+  confirmed_by?: string | null;
 }
 
 export interface RevisionNote {

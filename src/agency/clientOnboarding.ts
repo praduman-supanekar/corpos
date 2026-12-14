@@ -13,12 +13,15 @@
  */
 
 import type {
+  BriefConfirmationStatus,
   ClientBrief,
   ClientMediaPack,
   DealEvent,
   ExtractedMenuItem,
   VisionExtractionResult,
 } from '../core/types.ts';
+
+export type { BriefConfirmationStatus };
 import {
   AGENCY_POSITIONING_TAGLINE,
   FREE_HOSTING_DOMAIN_NOTE,
@@ -385,6 +388,34 @@ export function normalizeWhatsAppNumber(raw: string | null | undefined): string 
   return null;
 }
 
+/**
+ * Canonical 5-field missing-fields check shared across intake, media sync,
+ * brief summaries, and the two-way Brief Confirmation Gate.
+ */
+export function computeMissingBriefFields(
+  brief: Partial<ClientBrief> | null | undefined,
+): string[] {
+  const missing: string[] = [];
+  if (!brief?.whatsapp_number) missing.push('whatsapp_number');
+  if (!Array.isArray(brief?.services) || brief.services.length === 0) missing.push('services');
+  if (!brief?.business_timings) missing.push('business_timings');
+  if (!brief?.address && !brief?.google_maps_url) missing.push('address');
+  if (!brief?.brand_colors) missing.push('brand_colors');
+  return missing;
+}
+
+/**
+ * Resolves the effective two-way Brief Confirmation Gate status for a ClientBrief.
+ */
+export function getBriefConfirmationStatus(
+  brief: Partial<ClientBrief> | null | undefined,
+): BriefConfirmationStatus {
+  const missing = computeMissingBriefFields(brief);
+  if (missing.length > 0) return 'collecting_missing_fields';
+  if (brief?.confirmation_status === 'confirmed_to_build') return 'confirmed_to_build';
+  return 'awaiting_client_confirmation';
+}
+
 export function createEmptyClientBrief(defaults?: {
   businessName?: string;
   contactName?: string;
@@ -422,6 +453,9 @@ export function createEmptyClientBrief(defaults?: {
     special_requests: [],
     missing_fields: ['whatsapp_number', 'services', 'business_timings', 'address', 'brand_colors'],
     brief_complete: false,
+    confirmation_status: 'collecting_missing_fields',
+    confirmed_at: null,
+    confirmed_by: null,
   };
 }
 
@@ -623,6 +657,9 @@ export function extractClientBrief(
       : [],
     missing_fields: [],
     brief_complete: false,
+    confirmation_status: existingBrief?.confirmation_status ?? 'collecting_missing_fields',
+    confirmed_at: existingBrief?.confirmed_at ?? null,
+    confirmed_by: existingBrief?.confirmed_by ?? null,
   };
 
   const text = cleanClientText(replyText);
@@ -1019,17 +1056,34 @@ export function extractClientBrief(
   // Final defensive pass: ensure merged.services NEVER retains any place, label, CLI flag, or owner name
   merged.services = merged.services.filter((s) => isValidServiceCandidate(s, merged.owner_name));
 
-  // Recompute missing fields & completeness
-  const missing: string[] = [];
-  if (!merged.whatsapp_number) missing.push('whatsapp_number');
-  if (merged.services.length === 0) missing.push('services');
-  if (!merged.business_timings) missing.push('business_timings');
-  if (!merged.address && !merged.google_maps_url) missing.push('address');
-  if (!merged.brand_colors) missing.push('brand_colors');
-
+  // Recompute missing fields, completeness & two-way confirmation gate status
+  const missing = computeMissingBriefFields(merged);
   merged.missing_fields = missing;
-  // Core build readiness gate: WhatsApp number + at least 1 concrete service
+  // Core intake completeness preserved for legacy callers: WhatsApp number + at least 1 concrete service
   merged.brief_complete = Boolean(merged.whatsapp_number && merged.services.length > 0);
+
+  if (missing.length > 0) {
+    merged.confirmation_status = 'collecting_missing_fields';
+    merged.confirmed_at = null;
+    merged.confirmed_by = null;
+  } else if (extractedFields.length > 0) {
+    // New or modified brief details always require client confirmation before build starts
+    merged.confirmation_status = 'awaiting_client_confirmation';
+    merged.confirmed_at = null;
+    merged.confirmed_by = null;
+  } else if (existingBrief?.confirmation_status === 'confirmed_to_build') {
+    merged.confirmation_status = 'confirmed_to_build';
+  } else if (
+    existingBrief?.confirmation_status === 'awaiting_client_confirmation' &&
+    isClientBriefConfirmationReply(text)
+  ) {
+    merged.confirmation_status = 'confirmed_to_build';
+    merged.confirmed_at = new Date().toISOString();
+    merged.confirmed_by = merged.contact_name || merged.owner_name || 'client';
+    parsedChanges.push('Client explicitly confirmed brief details (confirmed_to_build)');
+  } else {
+    merged.confirmation_status = 'awaiting_client_confirmation';
+  }
 
   return {
     brief: merged,
@@ -1084,11 +1138,20 @@ export function formatClientBriefSummary(brief: ClientBrief, dealId?: string): s
   if (brief.special_requests.length > 0) {
     lines.push(`Requests: ${brief.special_requests.join(', ')}`);
   }
-  lines.push(
-    brief.brief_complete
-      ? `Brief Status: COMPLETE (Ready to Build)`
-      : `Missing Fields: ${brief.missing_fields.join(', ')}`,
-  );
+  const missingFields = computeMissingBriefFields(brief);
+  const confirmationStatus = getBriefConfirmationStatus(brief);
+  if (missingFields.length > 0) {
+    lines.push(
+      `Missing Fields: ${missingFields.join(', ')}`,
+      `Brief Status: INCOMPLETE (${confirmationStatus} — Follow-up Needed)`,
+    );
+  } else if (confirmationStatus === 'confirmed_to_build') {
+    lines.push(`Brief Status: COMPLETE & CONFIRMED (confirmed_to_build — Ready to Build)`);
+  } else {
+    lines.push(
+      `Brief Status: COMPLETE — Awaiting Client Confirmation (awaiting_client_confirmation — Build Paused)`,
+    );
+  }
   return lines.join('\n');
 }
 
@@ -1471,14 +1534,16 @@ function syncBriefMediaAndBlockedUrls(brief: ClientBrief): ClientBrief {
   brief.media_pack = mediaPack;
   brief.blocked_raw_image_urls = blockedList;
 
-  const missing: string[] = [];
-  if (!brief.whatsapp_number) missing.push('whatsapp_number');
-  if (!brief.services || brief.services.length === 0) missing.push('services');
-  if (!brief.business_timings) missing.push('business_timings');
-  if (!brief.address) missing.push('address');
-  if (!brief.brand_colors) missing.push('brand_colors');
+  const missing = computeMissingBriefFields(brief);
   brief.missing_fields = missing;
   brief.brief_complete = Boolean(brief.whatsapp_number && brief.services.length > 0);
+  if (missing.length > 0) {
+    brief.confirmation_status = 'collecting_missing_fields';
+    brief.confirmed_at = null;
+    brief.confirmed_by = null;
+  } else if (brief.confirmation_status !== 'confirmed_to_build') {
+    brief.confirmation_status = 'awaiting_client_confirmation';
+  }
   return brief;
 }
 
@@ -2178,6 +2243,572 @@ export function evaluateStartingPriceLeadFilter(input: {
     visibleStartingPriceLine,
   });
 }
+
+// ============================================================================
+// Two-Way Brief Confirmation Gate (Missing-Field Follow-Up -> Final Summary
+// Confirmation Draft -> `awaiting_client_confirmation` -> `confirmed_to_build`)
+// ============================================================================
+
+export const BRIEF_CONFIRMATION_PROMPT_LINE =
+  "Is everything accurate, or would you like to add/change anything? Please reply 'Confirmed' so we can start building your website.";
+
+const MISSING_FIELD_FOLLOWUP_COPY: Readonly<Record<string, { label: string; question: string }>> =
+  Object.freeze({
+    whatsapp_number: {
+      label: 'WhatsApp Number',
+      question: 'Business WhatsApp number for customer inquiries/bookings',
+    },
+    services: {
+      label: 'Services / Offerings',
+      question: 'Your top 3–5 services, treatments, or menu items to highlight',
+    },
+    business_timings: {
+      label: 'Business Timings',
+      question: 'Your working days & opening hours (e.g., Mon–Sat, 10 AM – 8 PM)',
+    },
+    address: {
+      label: 'Address / Google Maps Link',
+      question: 'Your business address or Google Maps link',
+    },
+    brand_colors: {
+      label: 'Brand Colors',
+      question: 'Your preferred brand colors or theme (e.g., medical teal, navy & gold, clean white)',
+    },
+  });
+
+export interface BriefConfirmationDraftOptions {
+  firstName?: string | null;
+  clientName?: string | null;
+  niche?: string | null;
+  payeeName?: string;
+}
+
+export interface BriefFollowUpDraft {
+  readonly kind: 'missing_fields_followup';
+  readonly confirmation_status: 'collecting_missing_fields';
+  readonly missing_fields: readonly string[];
+  readonly optional_media_requested: boolean;
+  readonly subject: string;
+  readonly textBody: string;
+  readonly htmlBody: string;
+}
+
+export interface BriefFinalConfirmationSummary {
+  readonly business_name: string;
+  readonly contact_name: string;
+  readonly owner_name: string | null;
+  readonly whatsapp_number: string;
+  readonly services: readonly string[];
+  readonly business_timings: string;
+  readonly address: string;
+  readonly google_maps_url: string | null;
+  readonly brand_colors: string;
+  readonly style_preference: string | null;
+  readonly optional_media_received: boolean;
+}
+
+export interface BriefFinalConfirmationDraft {
+  readonly kind: 'final_confirmation_email';
+  readonly confirmation_status: 'awaiting_client_confirmation';
+  readonly missing_fields: readonly [];
+  readonly summary: BriefFinalConfirmationSummary;
+  readonly subject: string;
+  readonly textBody: string;
+  readonly htmlBody: string;
+}
+
+export interface BriefConfirmationGateEvaluation {
+  readonly confirmation_status: BriefConfirmationStatus;
+  readonly canStartBuild: boolean;
+  readonly buildPaused: boolean;
+  readonly missing_fields: readonly string[];
+  readonly reason:
+    | 'MISSING_REQUIRED_FIELDS'
+    | 'AWAITING_CLIENT_CONFIRMATION'
+    | 'CLIENT_CONFIRMED_TO_BUILD';
+  readonly nextAction:
+    | 'SEND_MISSING_FIELDS_FOLLOWUP'
+    | 'SEND_FINAL_CONFIRMATION_EMAIL'
+    | 'START_WEBSITE_BUILD';
+  readonly draft: BriefFollowUpDraft | BriefFinalConfirmationDraft | null;
+}
+
+export interface ConfirmClientBriefOptions {
+  replyText?: string | null;
+  confirmedBy?: string | null;
+  confirmedAt?: string | null;
+}
+
+export interface ConfirmClientBriefResult {
+  readonly confirmed: boolean;
+  readonly brief: ClientBrief;
+  readonly confirmation_status: BriefConfirmationStatus;
+  readonly canStartBuild: boolean;
+  readonly missing_fields: readonly string[];
+  readonly reason:
+    | 'CLIENT_CONFIRMED_TO_BUILD'
+    | 'MISSING_REQUIRED_FIELDS'
+    | 'CONFIRMATION_REPLY_NOT_EXPLICIT';
+}
+
+export interface BuildReadinessCheckResult {
+  readonly allowed: boolean;
+  readonly paused: boolean;
+  readonly confirmation_status: BriefConfirmationStatus;
+  readonly missing_fields: readonly string[];
+  readonly reason:
+    | 'CLIENT_CONFIRMED_TO_BUILD'
+    | 'AWAITING_CLIENT_CONFIRMATION'
+    | 'MISSING_REQUIRED_FIELDS';
+  readonly message: string;
+}
+
+/**
+ * Returns true if the client has already shared any real brand media (logo, owner photo,
+ * gallery photos, or explicit logo/photo note).
+ */
+export function hasReceivedClientMedia(brief: Partial<ClientBrief> | null | undefined): boolean {
+  if (!brief) return false;
+  if (brief.logo_url || brief.media_pack?.logo_url) return true;
+  if (brief.owner_photo_url || brief.media_pack?.owner_photo_url) return true;
+  if (Array.isArray(brief.gallery_images) && brief.gallery_images.length > 0) return true;
+  if (Array.isArray(brief.media_pack?.gallery_urls) && brief.media_pack.gallery_urls.length > 0) {
+    return true;
+  }
+  if (typeof brief.logo_or_photos_note === 'string' && brief.logo_or_photos_note.trim().length > 0) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Deterministically checks whether a client reply explicitly confirms the summarized brief
+ * (e.g., "Confirmed", "Yes, confirmed", "All accurate, confirmed") without requesting changes.
+ */
+export function isClientBriefConfirmationReply(replyText: string | null | undefined): boolean {
+  const cleaned = cleanClientText(String(replyText || ''));
+  if (!cleaned) return false;
+
+  const negationOrEditRe =
+    /\b(?:not\s+confirmed|don'?t\s+(?:start|build|confirm)|hold\s+on|wait\b|change|update|modify|edit|fix|wrong|incorrect|actually|instead|replace|remove|please\s+add)\b/i;
+  if (negationOrEditRe.test(cleaned)) {
+    return false;
+  }
+
+  const explicitConfirmRe =
+    /\b(?:confirmed|confirm|i\s+confirm|yes[,\s]+(?:all\s+)?(?:confirmed|accurate|correct|looks?\s+good|go\s+ahead|start\s+building)|all\s+(?:accurate|good|correct)[,\s]+(?:confirmed|please\s+start|go\s+ahead))\b|(?:कन्फर्म|कंफर्म|होय\s*कन्फर्म|हाँ\s*कन्फर्म)/iu;
+  return explicitConfirmRe.test(cleaned);
+}
+
+/**
+ * Builds a polite, short follow-up draft listing ONLY the exact missing items from
+ * `missing_fields` (plus optional real photos/logo if not yet received) so we never
+ * re-ask for details the client already shared.
+ */
+export function buildMissingFieldsFollowUpDraft(
+  brief: ClientBrief,
+  options: BriefConfirmationDraftOptions = {},
+): BriefFollowUpDraft {
+  const missing = computeMissingBriefFields(brief);
+  const first =
+    String(options.firstName || brief.contact_name || brief.owner_name || 'there').trim() ||
+    'there';
+  const client =
+    String(options.clientName || brief.business_name || 'your business').trim() ||
+    'your business';
+  const signOff = options.payeeName ? `Priya (on behalf of ${options.payeeName})` : 'Priya';
+  const optionalMediaRequested = !hasReceivedClientMedia(brief);
+
+  const numberedItems = missing.map((field, idx) => {
+    const meta = MISSING_FIELD_FOLLOWUP_COPY[field] ?? {
+      label: field,
+      question: field,
+    };
+    return `${idx + 1}. ${meta.label}: ${meta.question}`;
+  });
+
+  const optionalMediaLine = optionalMediaRequested
+    ? `Optional: If you have your logo or 2–5 real photos (storefront, products/dishes, or team), feel free to attach them too — totally optional, we can proceed smoothly without them.`
+    : null;
+
+  const subject =
+    missing.length === 1
+      ? `One quick detail needed before we finalize ${client}'s brief`
+      : `${missing.length} quick details needed to finalize ${client}'s website brief`;
+
+  const textLines = [
+    `Hi ${first},`,
+    '',
+    `Thank you for sharing your details for ${client}! To make sure your website brief is 100% complete before we start building, could you please reply with just the remaining ${missing.length === 1 ? 'item' : 'items'} below?`,
+    '',
+    ...numberedItems,
+  ];
+  if (optionalMediaLine) {
+    textLines.push('', optionalMediaLine);
+  }
+  textLines.push(
+    '',
+    `Once you share ${missing.length === 1 ? 'this' : 'these'}, I will send a quick final summary for your confirmation before we begin building.`,
+    '',
+    `Warm regards,`,
+    signOff,
+  );
+
+  const safeFirst = escapeHtml(first);
+  const safeClient = escapeHtml(client);
+  const safeSignOff = escapeHtml(signOff);
+  const htmlItems = missing
+    .map((field, idx) => {
+      const meta = MISSING_FIELD_FOLLOWUP_COPY[field] ?? {
+        label: field,
+        question: field,
+      };
+      return `<li style="margin:0 0 8px 0;line-height:1.55;"><strong>${idx + 1}. ${escapeHtml(meta.label)}:</strong> ${escapeHtml(meta.question)}</li>`;
+    })
+    .join('\n');
+
+  const htmlBody = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background:#f8fafc;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:26px 24px;">
+      <p style="margin:0 0 12px 0;">Hi ${safeFirst},</p>
+      <p style="margin:0 0 14px 0;">Thank you for sharing your details for <strong>${safeClient}</strong>! Before we start building, could you please share just the remaining ${missing.length === 1 ? 'item' : 'items'} below?</p>
+      <div style="background:#f8fafc;border-left:3px solid #0f766e;border-radius:8px;padding:14px 16px;margin:0 0 16px 0;">
+        <ol style="margin:0;padding:0;list-style:none;">
+          ${htmlItems}
+        </ol>
+      </div>
+      ${
+        optionalMediaLine
+          ? `<p style="margin:0 0 14px 0;font-size:14px;color:#475569;">${escapeHtml(optionalMediaLine)}</p>`
+          : ''
+      }
+      <p style="margin:0 0 16px 0;">Once you reply, I will share a quick final summary for your confirmation before we start building.</p>
+      <p style="margin:0;">Warm regards,<br /><strong>${safeSignOff}</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  return Object.freeze({
+    kind: 'missing_fields_followup',
+    confirmation_status: 'collecting_missing_fields',
+    missing_fields: Object.freeze([...missing]),
+    optional_media_requested: optionalMediaRequested,
+    subject,
+    textBody: textLines.join('\n'),
+    htmlBody,
+  });
+}
+
+/**
+ * Builds the Final Confirmation Email draft when `missing_fields.length === 0`,
+ * summarizing every received detail and explicitly asking the client to reply 'Confirmed'
+ * before website build begins.
+ */
+export function buildBriefFinalConfirmationEmail(
+  brief: ClientBrief,
+  options: BriefConfirmationDraftOptions = {},
+): BriefFinalConfirmationDraft {
+  const missing = computeMissingBriefFields(brief);
+  if (missing.length > 0) {
+    throw new Error(
+      `Cannot build final confirmation email while required fields are missing: ${missing.join(', ')}`,
+    );
+  }
+
+  const first =
+    String(options.firstName || brief.contact_name || brief.owner_name || 'there').trim() ||
+    'there';
+  const businessName =
+    String(options.clientName || brief.business_name || 'Your Business').trim() ||
+    'Your Business';
+  const signOff = options.payeeName ? `Priya (on behalf of ${options.payeeName})` : 'Priya';
+  const whatsappDisplay = brief.whatsapp_number ? `+${brief.whatsapp_number}` : 'Provided';
+  const addressDisplay =
+    brief.address && brief.google_maps_url
+      ? `${brief.address} (${brief.google_maps_url})`
+      : brief.address || brief.google_maps_url || '';
+  const colorsDisplay = brief.style_preference
+    ? `${brief.brand_colors} (${brief.style_preference})`
+    : String(brief.brand_colors || '');
+  const optionalMediaReceived = hasReceivedClientMedia(brief);
+
+  const summaryRows: Array<{ label: string; value: string }> = [
+    { label: 'Business Name', value: businessName },
+  ];
+  if (brief.owner_name) {
+    summaryRows.push({
+      label: 'Doctor / Founder',
+      value: `${brief.owner_name}${brief.owner_qualification ? ` (${brief.owner_qualification})` : ''}`,
+    });
+  }
+  summaryRows.push(
+    { label: 'Services', value: brief.services.join(', ') },
+    { label: 'Business Timings', value: String(brief.business_timings || '') },
+    { label: 'Address', value: addressDisplay },
+    { label: 'Brand Colors', value: colorsDisplay },
+    {
+      label: 'WhatsApp / Contact',
+      value: brief.contact_name
+        ? `${whatsappDisplay} (${brief.contact_name})`
+        : whatsappDisplay,
+    },
+  );
+  if (optionalMediaReceived) {
+    const mediaBits: string[] = [];
+    if (brief.logo_url || brief.media_pack?.logo_url) mediaBits.push('Logo received');
+    if (brief.owner_photo_url || brief.media_pack?.owner_photo_url) {
+      mediaBits.push('Owner/Doctor photo received');
+    }
+    const galleryCount = Math.max(
+      brief.gallery_images?.length ?? 0,
+      brief.media_pack?.gallery_urls?.length ?? 0,
+    );
+    if (galleryCount > 0) mediaBits.push(`${galleryCount} real gallery photo(s)`);
+    if (brief.logo_or_photos_note && mediaBits.length === 0) {
+      mediaBits.push(brief.logo_or_photos_note);
+    }
+    summaryRows.push({ label: 'Real Photos / Logo', value: mediaBits.join(' • ') });
+  }
+  if (brief.special_requests.length > 0) {
+    summaryRows.push({ label: 'Special Requests', value: brief.special_requests.join(', ') });
+  }
+
+  const subject = `Please confirm your website details for ${businessName} before we start building`;
+
+  const textLines = [
+    `Hi ${first},`,
+    '',
+    `Thank you for sharing all your details! Here is a quick final summary of everything we received for ${businessName}:`,
+    '',
+    ...summaryRows.map((row) => `- ${row.label}: ${row.value}`),
+    '',
+    BRIEF_CONFIRMATION_PROMPT_LINE,
+    '',
+    `Warm regards,`,
+    signOff,
+  ];
+
+  const safeFirst = escapeHtml(first);
+  const safeBusiness = escapeHtml(businessName);
+  const safeSignOff = escapeHtml(signOff);
+  const htmlSummaryRows = summaryRows
+    .map(
+      (row) =>
+        `<li style="margin:0 0 8px 0;line-height:1.55;"><strong>${escapeHtml(row.label)}:</strong> ${escapeHtml(row.value)}</li>`,
+    )
+    .join('\n');
+
+  const htmlBody = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background:#f8fafc;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:26px 24px;">
+      <p style="margin:0 0 12px 0;">Hi ${safeFirst},</p>
+      <p style="margin:0 0 14px 0;">Thank you for sharing all your details! Here is a quick final summary of everything we received for <strong>${safeBusiness}</strong>:</p>
+      <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:16px 18px;margin:0 0 16px 0;">
+        <ul style="margin:0;padding:0;list-style:none;">
+          ${htmlSummaryRows}
+        </ul>
+      </div>
+      <p style="margin:0 0 18px 0;font-weight:600;color:#0f172a;">${escapeHtml(BRIEF_CONFIRMATION_PROMPT_LINE)}</p>
+      <p style="margin:0;">Warm regards,<br /><strong>${safeSignOff}</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const summary: BriefFinalConfirmationSummary = Object.freeze({
+    business_name: businessName,
+    contact_name: String(brief.contact_name || ''),
+    owner_name: brief.owner_name ?? null,
+    whatsapp_number: whatsappDisplay,
+    services: Object.freeze([...brief.services]),
+    business_timings: String(brief.business_timings || ''),
+    address: addressDisplay,
+    google_maps_url: brief.google_maps_url ?? null,
+    brand_colors: colorsDisplay,
+    style_preference: brief.style_preference ?? null,
+    optional_media_received: optionalMediaReceived,
+  });
+
+  return Object.freeze({
+    kind: 'final_confirmation_email',
+    confirmation_status: 'awaiting_client_confirmation',
+    missing_fields: Object.freeze([]) as readonly [],
+    summary,
+    subject,
+    textBody: textLines.join('\n'),
+    htmlBody,
+  });
+}
+
+/**
+ * Transitions a complete ClientBrief from `awaiting_client_confirmation` -> `confirmed_to_build`.
+ * Refuses to unlock build if any required fields are missing or (when `replyText` is supplied)
+ * if the reply is not an explicit confirmation.
+ */
+export function confirmClientBrief(
+  brief: ClientBrief,
+  options: ConfirmClientBriefOptions = {},
+): ConfirmClientBriefResult {
+  const missing = computeMissingBriefFields(brief);
+  if (missing.length > 0) {
+    const blockedBrief: ClientBrief = {
+      ...brief,
+      missing_fields: missing,
+      confirmation_status: 'collecting_missing_fields',
+      confirmed_at: null,
+      confirmed_by: null,
+    };
+    return Object.freeze({
+      confirmed: false,
+      brief: blockedBrief,
+      confirmation_status: 'collecting_missing_fields',
+      canStartBuild: false,
+      missing_fields: Object.freeze([...missing]),
+      reason: 'MISSING_REQUIRED_FIELDS',
+    });
+  }
+
+  if (
+    typeof options.replyText === 'string' &&
+    options.replyText.trim().length > 0 &&
+    !isClientBriefConfirmationReply(options.replyText)
+  ) {
+    const pendingBrief: ClientBrief = {
+      ...brief,
+      missing_fields: [],
+      confirmation_status: 'awaiting_client_confirmation',
+      confirmed_at: null,
+      confirmed_by: null,
+    };
+    return Object.freeze({
+      confirmed: false,
+      brief: pendingBrief,
+      confirmation_status: 'awaiting_client_confirmation',
+      canStartBuild: false,
+      missing_fields: Object.freeze([]),
+      reason: 'CONFIRMATION_REPLY_NOT_EXPLICIT',
+    });
+  }
+
+  const confirmedBrief: ClientBrief = {
+    ...brief,
+    missing_fields: [],
+    brief_complete: true,
+    confirmation_status: 'confirmed_to_build',
+    confirmed_at: options.confirmedAt || new Date().toISOString(),
+    confirmed_by:
+      String(options.confirmedBy || brief.contact_name || brief.owner_name || 'client').trim() ||
+      'client',
+  };
+
+  return Object.freeze({
+    confirmed: true,
+    brief: confirmedBrief,
+    confirmation_status: 'confirmed_to_build',
+    canStartBuild: true,
+    missing_fields: Object.freeze([]),
+    reason: 'CLIENT_CONFIRMED_TO_BUILD',
+  });
+}
+
+/**
+ * Strict pre-build readiness guard: pauses website build execution until
+ * `missing_fields.length === 0` AND `confirmation_status === 'confirmed_to_build'`.
+ */
+export function canStartWebsiteBuild(
+  brief: Partial<ClientBrief> | null | undefined,
+): BuildReadinessCheckResult {
+  const missing = computeMissingBriefFields(brief);
+  const status = getBriefConfirmationStatus(brief);
+
+  if (missing.length > 0) {
+    return Object.freeze({
+      allowed: false,
+      paused: true,
+      confirmation_status: 'collecting_missing_fields',
+      missing_fields: Object.freeze([...missing]),
+      reason: 'MISSING_REQUIRED_FIELDS',
+      message: `Build paused: missing required brief fields (${missing.join(', ')}). Send a targeted follow-up first.`,
+    });
+  }
+
+  if (status !== 'confirmed_to_build') {
+    return Object.freeze({
+      allowed: false,
+      paused: true,
+      confirmation_status: 'awaiting_client_confirmation',
+      missing_fields: Object.freeze([]),
+      reason: 'AWAITING_CLIENT_CONFIRMATION',
+      message:
+        "Build paused (awaiting_client_confirmation): send the Final Confirmation Email summary and wait for the client to reply 'Confirmed'.",
+    });
+  }
+
+  return Object.freeze({
+    allowed: true,
+    paused: false,
+    confirmation_status: 'confirmed_to_build',
+    missing_fields: Object.freeze([]),
+    reason: 'CLIENT_CONFIRMED_TO_BUILD',
+    message: 'Client explicitly confirmed the complete brief (confirmed_to_build); website build unlocked.',
+  });
+}
+
+/**
+ * Unified Two-Way Brief Confirmation Gate evaluator:
+ *  - `missing_fields.length > 0` -> pauses build & returns a short follow-up draft asking ONLY for missing items (+ optional photos/logo if not received)
+ *  - `missing_fields.length === 0` & not yet confirmed -> pauses build (`awaiting_client_confirmation`) & returns the Final Confirmation Email draft
+ *  - `missing_fields.length === 0` & `confirmed_to_build` -> unlocks website build (`canStartBuild: true`)
+ */
+export function evaluateBriefConfirmationGate(
+  brief: ClientBrief,
+  options: BriefConfirmationDraftOptions = {},
+): BriefConfirmationGateEvaluation {
+  const missing = computeMissingBriefFields(brief);
+  const status = getBriefConfirmationStatus(brief);
+
+  if (missing.length > 0) {
+    return Object.freeze({
+      confirmation_status: 'collecting_missing_fields',
+      canStartBuild: false,
+      buildPaused: true,
+      missing_fields: Object.freeze([...missing]),
+      reason: 'MISSING_REQUIRED_FIELDS',
+      nextAction: 'SEND_MISSING_FIELDS_FOLLOWUP',
+      draft: buildMissingFieldsFollowUpDraft(brief, options),
+    });
+  }
+
+  if (status !== 'confirmed_to_build') {
+    return Object.freeze({
+      confirmation_status: 'awaiting_client_confirmation',
+      canStartBuild: false,
+      buildPaused: true,
+      missing_fields: Object.freeze([]),
+      reason: 'AWAITING_CLIENT_CONFIRMATION',
+      nextAction: 'SEND_FINAL_CONFIRMATION_EMAIL',
+      draft: buildBriefFinalConfirmationEmail(brief, options),
+    });
+  }
+
+  return Object.freeze({
+    confirmation_status: 'confirmed_to_build',
+    canStartBuild: true,
+    buildPaused: false,
+    missing_fields: Object.freeze([]),
+    reason: 'CLIENT_CONFIRMED_TO_BUILD',
+    nextAction: 'START_WEBSITE_BUILD',
+    draft: null,
+  });
+}
+
 
 
 
