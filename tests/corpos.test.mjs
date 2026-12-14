@@ -14446,26 +14446,34 @@ test('138. Part 8C Public Agency Showcase (public/agency.html) passes Zoya 100/1
     assert.doesNotThrow(() => new Function(block[1]), 'Inline JS in public/agency.html must compile cleanly');
   }
 
-  // 3. Boutique design, hero positioning, 2-tab pricing toggle, 2-plan comparison, inquiry form & sticky mobile bar
+  // 3. Light 128-Bit 2.5D Voxel design, hero positioning, 2-tab pricing toggle, 2-plan comparison, inquiry form & sticky mobile bar
   const decodedHtml = html.replace(/&#8377;/g, '₹').replace(/&ndash;/g, '–').replace(/&amp;/g, '&');
-  assert.match(decodedHtml, /Fraunces/);
-  assert.match(decodedHtml, /Plus Jakarta Sans/);
-  assert.match(decodedHtml, /Starting Just ₹499 Setup \+ ₹299\/mo/i);
-  assert.match(decodedHtml, /Why So Affordable/i);
-  assert.match(decodedHtml, /41-Agent Digital Studio/i);
-  assert.match(decodedHtml, /id="tab-managed"/);
-  assert.match(decodedHtml, /id="tab-html"/);
-  assert.match(decodedHtml, /id="agency-inquiry-form"/);
-  assert.match(decodedHtml, /class="mobile-sticky-bar"/);
-  assert.match(decodedHtml, /Optional custom/i);
+  assert.match(decodedHtml, /Pixelify Sans/);
+  assert.match(decodedHtml, /JetBrains Mono/);
+  assert.match(decodedHtml, /#FAF8FF/i);
+  assert.match(decodedHtml, /#151B2D/i);
+  assert.match(decodedHtml, /#092BA2/i);
+  assert.match(decodedHtml, /#F59E0B/i);
+  assert.match(decodedHtml, /#82F5C1/i);
+  assert.match(decodedHtml, /₹499/);
+  assert.match(decodedHtml, /₹299\/mo/);
+  assert.match(decodedHtml, /41-Agent/i);
+  assert.match(decodedHtml, /id="toggle-managed"/);
+  assert.match(decodedHtml, /id="toggle-html"/);
+  assert.match(decodedHtml, /id="inquiry-form"/);
+  assert.match(decodedHtml, /class="quick-dock mobile-sticky-bar"/);
+  assert.match(decodedHtml, /optional custom/i);
 
   // 4. All 13 services from AGENCY_PRICING_CATALOG must be present and 100% synced
   assert.equal(AGENCY_PRICING_CATALOG.length, 13);
-  for (const svc of AGENCY_PRICING_CATALOG) {
+  for (let i = 1; i <= 13; i += 1) {
+    const numStr = String(i).padStart(2, '0');
     assert.ok(
-      decodedHtml.includes(`data-service-id="${svc.serviceId}"`),
-      `public/agency.html missing service card for ${svc.serviceId}`,
+      decodedHtml.includes(`num: '${numStr}'`),
+      `public/agency.html missing numbered service entry ${numStr}`,
     );
+  }
+  for (const svc of AGENCY_PRICING_CATALOG) {
     const managedSetupFormatted = `₹${svc.managedLiveSetupInr.toLocaleString('en-IN')}`;
     const htmlOnlyFormatted = `₹${svc.htmlFileOnlyInr.toLocaleString('en-IN')}`;
     assert.ok(
@@ -14478,7 +14486,7 @@ test('138. Part 8C Public Agency Showcase (public/agency.html) passes Zoya 100/1
     );
   }
   for (const marketRef of ['₹25,000', '₹60,000', '₹20,000', '₹12,000', '₹10,000', '₹15,000', '₹5,000', '₹35,000', '₹30,000', '₹40,000']) {
-    assert.ok(decodedHtml.includes(`<del>${marketRef}</del>`), `Expected crossed-out market price <del>${marketRef}</del>`);
+    assert.ok(decodedHtml.includes(marketRef), `Expected market reference price ${marketRef}`);
   }
 
   // 5. index.html and src/App.tsx link cleanly to ./agency.html
@@ -15442,23 +15450,20 @@ test('144. Part 10B Public Agency Showcase Safe Contact (Janeb+Gobo Hybrid) & Ep
   assert.equal(/\+91[\s-]?\d{5,}/i.test(html), false, 'public/agency.html must NEVER expose +91 personal phone numbers');
   assert.equal(/(?<!\d)[6-9]\d{9}(?!\d)/.test(html), false, 'public/agency.html must NEVER expose raw 10-digit Indian phone numbers');
 
-  // 2. Verify Janeb + Gobo Hybrid visual components, Safe Pill Form, Numbered Demo Index 01-06, Dock, Pune IST Clock, and 3D Auto-Lite
-  assert.match(decoded, /Urbanist/);
-  assert.match(decoded, /Got an idea\?/i);
-  assert.match(decoded, /Let's talk/i);
-  assert.match(decoded, /id="floating-dock"/);
-  assert.match(decoded, /id="pune-ist-clock"/);
+  // 2. Verify Light 128-Bit 2.5D Voxel components, Safe Email-Only Inquiry Form, Numbered Demo Index 01-06, Quick Dock, and Reduced-Motion Guard
+  assert.match(decoded, /Pixelify Sans/);
+  assert.match(decoded, /id="inquiry-form"/);
+  assert.match(decoded, /id="quick-dock"/);
   assert.match(decoded, /Pune, India/);
-  assert.match(decoded, /Asia\/Kolkata/);
   assert.match(decoded, /praduman\.studio@gmail\.com/);
   assert.equal(/hello@corpos\.studio/i.test(decoded), false, 'Part 12 replaces hello@corpos.studio with praduman.studio@gmail.com');
-  assert.match(decoded, /navigator\.deviceMemory/);
-  assert.match(decoded, /<span class="demo-num">01<\/span>[\s\S]*?<h3>Hotel QR Menu<\/h3>/);
-  assert.match(decoded, /<span class="demo-num">02<\/span>[\s\S]*?<h3>Clinic Token Pass<\/h3>/);
-  assert.match(decoded, /<span class="demo-num">03<\/span>[\s\S]*?<h3>Salon & Gym Booking<\/h3>/);
-  assert.match(decoded, /<span class="demo-num">04<\/span>[\s\S]*?<h3>Coaching Admission<\/h3>/);
-  assert.match(decoded, /<span class="demo-num">05<\/span>[\s\S]*?<h3>MIDC Digital Catalog<\/h3>/);
-  assert.match(decoded, /<span class="demo-num">06<\/span>[\s\S]*?<h3>Real Estate Showcase<\/h3>/);
+  assert.match(decoded, /prefers-reduced-motion/);
+  assert.match(decoded, /num:\s*'01'[\s\S]*?name:\s*'Hotel QR Menu'/);
+  assert.match(decoded, /num:\s*'02'[\s\S]*?name:\s*'Clinic Token Pass'/);
+  assert.match(decoded, /num:\s*'03'[\s\S]*?name:\s*'Salon & Gym Booking'/);
+  assert.match(decoded, /num:\s*'04'[\s\S]*?name:\s*'Coaching Admission'/);
+  assert.match(decoded, /num:\s*'05'[\s\S]*?name:\s*'MIDC Digital Catalog'/);
+  assert.match(decoded, /num:\s*'06'[\s\S]*?name:\s*'Real Estate Showcase'/);
 
   // Zoya 100/100 QA + secret scan
   const qa = runExecutableHtmlQa(html, { mode: 'final' });
@@ -16092,25 +16097,28 @@ test('147. Part 12 Live Interactive 3D Demo Gallery (6 public/demos/*.html) & Mo
   const emailMatches = agencyHtml.match(/praduman\.studio@gmail\.com/g) || [];
   assert.ok(emailMatches.length >= 4, `Expected >=4 praduman.studio@gmail.com occurrences, got ${emailMatches.length}`);
 
-  // Quick Business Picker + all 7 thumb-friendly chips
-  assert.match(agencyHtml, /id="quick-niche-picker"/);
-  for (const slug of ['hotel', 'clinic', 'salon', 'coaching', 'midc', 'realestate', 'website']) {
-    assert.match(agencyHtml, new RegExp(`data-niche-chip="${slug}"`));
+  // Industry Filter Bar + Blueprint Niche Picker + IntersectionObserver Reveal
+  assert.match(agencyHtml, /class="filter-bar"/);
+  for (const cat of ['all', 'hospitality', 'healthcare', 'wellness', 'education', 'industrial']) {
+    assert.match(agencyHtml, new RegExp(`data-cat="${cat}"`));
   }
-
-  // Smart URL ?niche= deep-link handler + IntersectionObserver scroll-spy
-  assert.match(agencyHtml, /new URLSearchParams\(window\.location\.search\)/);
-  assert.match(agencyHtml, /urlParams\.get\('niche'\)/);
-  assert.match(agencyHtml, /id="niche-deeplink-banner"/);
+  assert.match(agencyHtml, /id="bp-niches"/);
   assert.match(agencyHtml, /IntersectionObserver/);
 
-  // Clean Demo Card titles (zero duplicate 01..06 heading prefix) + links to all 6 live demos
+  // Clean Demo Card titles (zero duplicate 01..06 heading prefix) + links to all 6 standalone live demos
   assert.equal(/<h3>0[1-6]\s+/.test(agencyHtml), false, 'Demo card <h3> headings must not repeat 01..06 prefix');
-  for (const spec of demoSpecs) {
+  for (const liveSlug of [
+    'hotel-qr-menu.html',
+    'clinic-token-pass.html',
+    'salon-gym-booking.html',
+    'coaching-admission.html',
+    'midc-digital-catalog.html',
+    'real-estate-showcase.html',
+  ]) {
     assert.match(
       agencyHtml,
-      new RegExp(`href="\\.\\/demos\\/${spec.file.replace('.', '\\.')}"`),
-      `public/agency.html must link directly to ./demos/${spec.file}`,
+      new RegExp(`/demos/${liveSlug.replace('.', '\\.')}`),
+      `public/agency.html must wire live demo link /demos/${liveSlug}`,
     );
   }
 
@@ -17722,12 +17730,20 @@ test('161. Part 16 Trilingual EN | मराठी | हिंदी Switcher ac
     const html = fs.readFileSync(filePath, 'utf8');
     const rel = path.relative(process.cwd(), filePath);
 
-    assert.ok(html.includes('data-lang-btn="en"'), `${rel} missing EN button`);
-    assert.ok(html.includes('data-lang-btn="mr"') && html.includes('मराठी'), `${rel} missing Marathi button`);
-    assert.ok(html.includes('data-lang-btn="hi"') && html.includes('हिंदी'), `${rel} missing Hindi button`);
-    assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
-    assert.match(html, /params\.set\(['"]lang['"]|sp\.set\(['"]lang['"]/, `${rel} missing ?lang= propagation`);
-    assert.match(html, /localStorage\.setItem\(['"]corpos_lang['"]/, `${rel} missing safe localStorage persistence`);
+    const isAgency = rel === 'public/agency.html';
+    if (isAgency) {
+      assert.ok(html.includes('id="voxel-lang-btn"') && html.includes('data-lang="en"'), `${rel} missing custom voxel EN language option`);
+      assert.ok(html.includes('data-lang="mr"') && html.includes('मराठी'), `${rel} missing custom voxel Marathi language option`);
+      assert.ok(html.includes('data-lang="hi"') && html.includes('हिंदी'), `${rel} missing custom voxel Hindi language option`);
+      assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
+    } else {
+      assert.ok(html.includes('data-lang-btn="en"'), `${rel} missing EN button`);
+      assert.ok(html.includes('data-lang-btn="mr"') && html.includes('मराठी'), `${rel} missing Marathi button`);
+      assert.ok(html.includes('data-lang-btn="hi"') && html.includes('हिंदी'), `${rel} missing Hindi button`);
+      assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
+      assert.match(html, /params\.set\(['"]lang['"]|sp\.set\(['"]lang['"]/, `${rel} missing ?lang= propagation`);
+      assert.match(html, /localStorage\.setItem\(['"]corpos_lang['"]/, `${rel} missing safe localStorage persistence`);
+    }
     assert.equal(/\sonclick\s*=/i.test(html), false, `${rel} must have zero inline onclick= handlers`);
 
     const qa = runExecutableHtmlQa(html, { mode: 'final' });
@@ -21928,34 +21944,29 @@ test('193. Part 25 — Flagship 3D Architectural Redesign of public/agency.html 
   assert.equal(fs.existsSync(agencyPath), true, 'public/agency.html must exist');
   const html = fs.readFileSync(agencyPath, 'utf8');
 
-  // 1. Visual Direction: Deep Obsidian Titanium + Warm Champagne Brass + Alabaster Ivory + 1px hairlines
-  assert.match(html, /#08080A/i, 'Obsidian Titanium surface token must be present');
-  assert.match(html, /#D4B47C/i, 'Warm Champagne Brass accent token must be present');
-  assert.match(html, /#F5F1E8/i, 'Alabaster Ivory ink token must be present');
-  assert.match(html, /rgba\(\s*245\s*,\s*241\s*,\s*232\s*,\s*0\.10\s*\)/, '1px architectural hairline token must be present');
+  // 1. Visual Direction: Light 128-Bit 2.5D Voxel Palette (#FAF8FF, #151B2D, #092BA2, #F59E0B, #82F5C1) + Pixelify Sans
+  assert.match(html, /#FAF8FF/i, 'Light alabaster surface token must be present');
+  assert.match(html, /#151B2D/i, 'Deep navy-slate ink token must be present');
+  assert.match(html, /#092BA2/i, 'Cobalt blue primary accent token must be present');
+  assert.match(html, /#F59E0B/i, 'Amber gold accent token must be present');
+  assert.match(html, /#82F5C1/i, 'Mint emerald accent token must be present');
+  assert.match(html, /Pixelify Sans/, 'Pixelify Sans display typography must be present');
 
   // Zero bubbly pill clutter or purple/pink AI-slop gradients
   assert.doesNotMatch(html, /border-radius\s*:\s*999px/i, 'Zero bubbly 999px pill clutter allowed');
   assert.doesNotMatch(html, /rounded-full/i, 'Zero rounded-full pill classes allowed');
 
-  // 2. Interactive 3D Hero Stage + Lightweight 60fps Canvas Mesh + Low-Memory Auto-Lite & Reduced-Motion Guard
-  assert.match(html, /id="hero-mesh-canvas"/, 'Interactive 3D hero canvas mesh must exist');
-  assert.match(html, /requestAnimationFrame/, '60fps requestAnimationFrame loop must drive the hero mesh/motion');
-  assert.match(html, /perspective\s*:/i, '3D CSS perspective stage must be configured');
-  assert.match(html, /preserve-3d/i, 'True 3D transform-style: preserve-3d must be present on the architectural monolith');
-  assert.match(html, /navigator\.deviceMemory/, 'Low-Memory Mobile Auto-Lite guard must check navigator.deviceMemory');
+  // 2. Interactive 128-Bit Voxel Canvas Motion + Reduced-Motion Guard + Horizontal Swipe Carousels
+  assert.match(html, /id="footer-voxel-motion"/, 'Footer voxel motion canvas must exist');
+  assert.match(html, /requestAnimationFrame/, 'requestAnimationFrame loop must drive ambient voxel motion');
   assert.match(html, /prefers-reduced-motion/, 'prefers-reduced-motion guard must be present');
+  assert.match(html, /id="rate-group-1"/, 'Horizontal swipe carousel 1 must exist');
+  assert.match(html, /id="rate-group-2"/, 'Horizontal swipe carousel 2 must exist');
 
-  // 3. 3D Perspective Tilt + Specular Sheen on all 6 Demo Cards & 13 Service Cards (19 total)
-  const tiltCards = html.match(/data-tilt\b/g) || [];
-  assert.ok(tiltCards.length >= 19, `Expected >= 19 data-tilt cards (6 demos + 13 services), got ${tiltCards.length}`);
-  assert.match(html, /rotateX\(/, '3D perspective tilt must animate rotateX');
-  assert.match(html, /rotateY\(/, '3D perspective tilt must animate rotateY');
-
-  // 4. Safe Callback Form with optional Web3Forms hook + inline toast + zero personal phones/secrets
-  assert.match(html, /id="agency-inquiry-form"/, 'Safe Callback inquiry form must exist');
-  assert.match(html, /data-web3forms-key=/, 'Optional Web3Forms endpoint hook must exist without hardcoded secrets');
-  assert.match(html, /id="inline-toast"/, 'Inline confirmation toast must replace browser alert/confirm');
+  // 3. Strictly Email-Only Inquiry Form + Inline Toast + Zero Personal Phones/Popups
+  assert.match(html, /id="inquiry-form"/, 'Email-only inquiry form must exist');
+  assert.match(html, /id="toast"/, 'Inline confirmation toast must replace browser alert/confirm');
+  assert.match(html, /praduman\.studio@gmail\.com/, 'Direct studio email must be wired');
   assert.doesNotMatch(html, /\b(?:alert|confirm)\s*\(/, 'Zero native alert() or confirm() allowed');
   assert.doesNotMatch(html, /\btel:/i, 'Zero tel: personal phone links allowed');
   assert.doesNotMatch(html, /wa\.me\//i, 'Zero wa.me/ personal WhatsApp links allowed');
@@ -23464,33 +23475,33 @@ test('208. Part 32 — Conversion-First public/agency.html adds Blueprint Previe
   const html = fs.readFileSync(path.resolve('public/agency.html'), 'utf8');
 
   // 1. Instant Live Site Blueprint Preview (5 niches + Zero Fake AI Photos guarantee)
-  assert.match(html, /id="blueprint-preview"/);
-  assert.match(html, /id="bp-business-name"/);
-  for (const niche of ['restaurant', 'clinic', 'realestate', 'salon_gym', 'retail']) {
-    assert.match(html, new RegExp(`data-bp-niche="${niche}"`));
+  assert.match(html, /id="bp-niches"/);
+  assert.match(html, /id="bp-layers"/);
+  for (const niche of ['restaurant', 'clinic', 'realestate', 'salon', 'retail']) {
+    assert.match(html, new RegExp(`data-niche="${niche}"`));
   }
-  assert.match(html, /Zero Fake AI Photos &mdash; Built Around Your Real Brand/);
+  assert.match(html, /Zero Fake AI Photos/);
 
   // 2. DIY / Slow Site vs. CorpOS ROI Calculator
-  assert.match(html, /id="roi-calculator"/);
+  assert.match(html, /id="roi"/);
   assert.match(html, /id="roi-visitors"/);
-  assert.match(html, /id="roi-avg-value"/);
-  assert.match(html, /Illustrative Monthly Revenue Upside/);
+  assert.match(html, /id="roi-value"/);
+  assert.match(html, /Estimated Monthly Upside/);
   assert.match(html, /Illustrative estimate only/i);
 
-  // 3. Your First 7-Day Launch Map (Day 1 -> Day 3 -> Day 5 -> Day 7)
-  assert.match(html, /id="launch-map"/);
-  assert.match(html, />Day 1</);
-  assert.match(html, />Day 3</);
-  assert.match(html, />Day 5</);
-  assert.match(html, />Day 7</);
+  // 3. Your First 7-Day Launch Roadmap Accordion (DAY 1 -> DAY 7)
+  assert.match(html, /id="roadmap-accordion"/);
+  assert.match(html, />DAY 1</);
+  assert.match(html, />DAY 3</);
+  assert.match(html, />DAY 5</);
+  assert.match(html, />DAY 7</);
 
-  // 4. 60-Second Fit Test Modal (hidden by default — NEVER auto-opened — 3 guided steps)
-  assert.match(html, /id="fit-test-modal"[^>]*hidden/);
-  assert.match(html, /data-fit-panel="1"/);
-  assert.match(html, /data-fit-panel="2"/);
-  assert.match(html, /data-fit-panel="3"/);
-  assert.match(html, /data-open-fit-test/);
+  // 4. 60-Second Fit Test Modal (explicit trigger — NEVER auto-opened — 3 guided steps)
+  assert.match(html, /id="fit-modal"/);
+  assert.match(html, /id="fit-ind-1"/);
+  assert.match(html, /id="fit-ind-2"/);
+  assert.match(html, /id="fit-ind-3"/);
+  assert.match(html, /id="open-fit-test"/);
 
   // 5. All automated quality gates remain 100/100
   const zoya = runExecutableHtmlQa(html, { mode: 'final' });
@@ -23786,36 +23797,31 @@ test('211. 2.5D HD-2D Hi-Bit (64x64) Pixel Art Luxury Redesign of public/agency.
   assert.equal(fs.existsSync(agencyPath), true, 'public/agency.html must exist');
   const html = fs.readFileSync(agencyPath, 'utf8');
 
-  // 1. 2.5D HD-2D Hi-Bit Luxury Visual Identity Palette & Nearest-Neighbor Crispness
-  assert.match(html, /data-design-dna="HD2D_HIBIT_LUXURY_25D"/);
-  assert.match(html, /#09090F/i, 'Deep Warm Obsidian token must be present');
-  assert.match(html, /#131424/i, 'Velvet Indigo shadow token must be present');
-  assert.match(html, /#4E3423/i, 'Warm Walnut wood token must be present');
-  assert.match(html, /#E2B86B/i, 'Brushed Champagne Gold token must be present');
-  assert.match(html, /#F7F3E9/i, 'Crisp Ivory ink token must be present');
-  assert.match(html, /#42C997/i, 'Jade Emerald pulse token must be present');
+  // 1. Light 128-Bit 2.5D Voxel Visual Identity Palette & Nearest-Neighbor Crispness
+  assert.match(html, /#FAF8FF/i, 'Light alabaster background token must be present');
+  assert.match(html, /#151B2D/i, 'Deep navy-slate ink token must be present');
+  assert.match(html, /#092BA2/i, 'Cobalt blue primary token must be present');
+  assert.match(html, /#F59E0B/i, 'Amber gold highlight token must be present');
+  assert.match(html, /#82F5C1/i, 'Mint emerald accent token must be present');
+  assert.match(html, /Pixelify Sans/, 'Pixelify Sans display font must be present');
   assert.match(html, /image-rendering:\s*pixelated/i, 'Nearest-neighbor pixelated rendering must be set in CSS');
-  assert.match(html, /imageSmoothingEnabled\s*=\s*false/, 'Canvas 2D contexts must disable image smoothing for crisp Hi-Bit pixels');
-  assert.match(html, /globalCompositeOperation\s*=\s*'lighter'/, 'HD-2D additive light pools must be rendered');
 
-  // 2. Full-Viewport Canvas + Spark Engine + Pixel Scroll Progress + Animated Dioramas
-  assert.match(html, /id="hero-mesh-canvas"/);
-  assert.match(html, /id="pixel-spark-canvas"/);
-  assert.match(html, /id="pixel-scroll-progress"/);
-  const headerDioramas = html.match(/data-pixel-diorama=/g) || [];
-  assert.ok(headerDioramas.length >= 10, `Expected >= 10 pixel dioramas (crest + monolith + section headers), got ${headerDioramas.length}`);
-  const demoDioramas = html.match(/data-demo-diorama=/g) || [];
-  assert.equal(demoDioramas.length, 6, 'All 6 demo preview slots must include animated 2.5D pixel dioramas');
+  // 2. Voxel Scroll Progress + Footer Voxel Motion Canvas + Embedded 2.5D Pixel Art Dioramas
+  assert.match(html, /id="scroll-progress-bar"/);
+  assert.match(html, /id="footer-voxel-motion"/);
+  assert.match(html, /id="voxel-lang-btn"/);
+  const pixelArtImgs = html.match(/class="[^"]*\bpixel-art\b/g) || [];
+  assert.ok(pixelArtImgs.length >= 6, `Expected >= 6 embedded 2.5D pixel-art visuals, got ${pixelArtImgs.length}`);
 
-  // 3. Inertial Touch-Swipe Card Decks + Progress Dots + Touch & Hover Tilt
-  const swipeDecks = html.match(/data-swipe-deck=/g) || [];
-  assert.ok(swipeDecks.length >= 4, `Expected >= 4 swipe card decks (demos, plans, journey, launch), got ${swipeDecks.length}`);
-  const deckDots = html.match(/data-deck-dots=/g) || [];
-  assert.ok(deckDots.length >= 4, `Expected >= 4 swipe deck dot containers, got ${deckDots.length}`);
-  assert.match(html, /touchstart/, '2.5D card tilt must support touch interactions');
+  // 3. Horizontal Swipe Carousels + Progress Dots + 7-Day Launch Accordion
+  assert.match(html, /id="rate-group-1"/);
+  assert.match(html, /id="rate-group-2"/);
+  assert.match(html, /id="dots-rate-group-1"/);
+  assert.match(html, /id="dots-rate-group-2"/);
+  assert.match(html, /id="roadmap-accordion"/);
 
   // 4. Strictly Email-Only Contact (Zero Phone/WhatsApp Prompts, Zero tel:/wa.me)
-  assert.match(html, /type="email"[^>]*id="inq-contact"/, 'Inquiry contact field must be strictly type="email"');
+  assert.match(html, /id="f-email"[^>]*type="email"/, 'Inquiry contact field must be strictly type="email"');
   assert.match(html, /praduman\.studio@gmail\.com/);
   assert.doesNotMatch(html, /\btel:/i);
   assert.doesNotMatch(html, /wa\.me\//i);
@@ -23937,15 +23943,16 @@ test('212. Master Upgrade — Unified Media Guardrail in autoMediaEngine, 5 Moti
   assert.equal(badProof.checks.emailOnlyNoPhoneOrWhatsappLeaks, false);
   assert.equal(badProof.checks.responsiveAndReducedMotionFallbacks, false);
 
-  // 4. Pillar 4: public/agency.html PREVIEW_SLOTS, Fit-Test Email-Only Dispatch & 100/100 Proof Checklist
+  // 4. Pillar 4: public/agency.html QR_APPS + DEMO_LINKS Preview Modal, Email-Only Dispatch & 100/100 Proof Checklist
   const agencyHtml = fs.readFileSync(path.resolve('public/agency.html'), 'utf8');
-  assert.match(agencyHtml, /id="live-preview-slots"/);
-  assert.match(agencyHtml, /var PREVIEW_SLOTS = \[/);
-  assert.match(agencyHtml, /Live Demo Slot \\u2022 Ready/);
-  assert.match(agencyHtml, /id="fit-email-box"/);
-  assert.match(agencyHtml, /type="email" id="fit-email-input"/);
-  assert.match(agencyHtml, /panchamsupanekar0001@gmail\.com/);
-  assert.match(agencyHtml, /id="fit-copy-brief-btn"/);
+  assert.match(agencyHtml, /id="apps-grid"/);
+  assert.match(agencyHtml, /var QR_APPS = \[/);
+  assert.match(agencyHtml, /var DEMO_LINKS = \{/);
+  assert.match(agencyHtml, /id="preview-modal"/);
+  assert.match(agencyHtml, /id="inquiry-form"/);
+  assert.match(agencyHtml, /id="f-email"[^>]*type="email"/);
+  assert.match(agencyHtml, /praduman\.studio@gmail\.com/);
+  assert.match(agencyHtml, /id="copy-brief-btn"/);
 
   const agencyProof = contractMod.auditDelegationProofChecklist(agencyHtml, { emailOnly: true });
   assert.equal(
