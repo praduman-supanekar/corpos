@@ -245,7 +245,7 @@ export const VedPixelGalaxyOrb: React.FC<VedPixelGalaxyOrbProps> = ({
     const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
     let qualityTier: 0 | 1 | 2 = isMobileDevice ? 2 : 0;
     let lastDrawAt = 0;
-    const minFrameMs = isMobileDevice ? 33 : 16;
+    const minFrameMs = isMobileDevice ? 55 : 16;
 
     const plotPixel = (x: number, y: number, z: number, color: number) => {
       if (x < 0 || x >= W || y < 0 || y >= H) return;
@@ -341,7 +341,7 @@ export const VedPixelGalaxyOrb: React.FC<VedPixelGalaxyOrbProps> = ({
       pixels32.fill(0);
       zBuffer.fill(-99999);
 
-      const outerStep = qualityTier === 2 ? 2 : 1;
+      const outerStep = qualityTier === 2 ? 5 : 1;
       const coreStep = qualityTier === 0 ? 1 : 2;
       const ringStep = qualityTier === 0 ? 1 : 2;
       const isVocalActive =

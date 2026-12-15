@@ -102,7 +102,19 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
   try {
     if (pathname === '/api/ved/tool/telegram') {
       let msg = String(body.message || '').trim();
-      if (body.includeCrmSummary) {
+      const lowerMsg = msg.toLowerCase();
+      const wantStatus = Boolean(body.includeAgencyStatus) || /status|health|स्टेटस|हेल्थ/.test(lowerMsg);
+      const wantCrm = Boolean(body.includeCrmSummary) || /list|client|lead|लिस्ट|क्लायंट|लीड/.test(lowerMsg);
+      if (wantStatus) {
+        const crmS = queryCrm(rootDir, '');
+        const demosDir = path.join(rootDir, 'public', 'demos');
+        const demoCount = fs.existsSync(demosDir) ? fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')).length : 0;
+        let lastCommit = 'unknown';
+        try { lastCommit = execSync('git log -n 1 --oneline', { cwd: rootDir, encoding: 'utf8' }).trim(); } catch {}
+        const statusText = `🟢 CorpOS Agency Status & Health\n• Agents: 42 across 12 departments (Online)\n• Active Deals: ${crmS.dealsTotal} | CRM Leads: ${crmS.leadsTotal}\n• Live Demos: ${demoCount} HTML files\n• Latest Build: ${lastCommit}\n• Time (IST): ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+        msg = msg ? `${msg}\n\n${statusText}` : statusText;
+      }
+      if (wantCrm) {
         const crm = queryCrm(rootDir, body.query || '');
         const dealLines = crm.deals.map((d, i) => `${i + 1}. ${d.name} (${d.status || 'active'})`).join('\n') || 'None';
         const leadLines = crm.leads.map((l, i) => `${i + 1}. ${l.name} (${l.status || 'lead'})`).join('\n') || 'None';

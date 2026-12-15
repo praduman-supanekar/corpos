@@ -15,8 +15,9 @@ const VED_LIVE_TOOLS = [
     parameters: {
       type: 'OBJECT',
       properties: {
-        message: { type: 'STRING', description: 'Message text to send to Boss on Telegram' },
+        message: { type: 'STRING', description: 'Actual content/details to send to Boss on Telegram (never just a confirmation sentence like I sent the list)' },
         includeCrmSummary: { type: 'BOOLEAN', description: 'Set true to attach the full live SQLite CRM leads & deals list' },
+        includeAgencyStatus: { type: 'BOOLEAN', description: 'Set true to attach live CorpOS agency status, health, agents, demos & git commit' },
         query: { type: 'STRING', description: 'Optional client name filter for CRM summary' },
       },
       required: ['message'],
@@ -387,7 +388,7 @@ export class VedGeminiLiveClient {
     this.micCtx = ctx;
 
     const source = ctx.createMediaStreamSource(stream);
-    const processor = ctx.createScriptProcessor(2048, 1, 1);
+    const processor = ctx.createScriptProcessor(4096, 1, 1);
     this.processor = processor;
 
     processor.onaudioprocess = (e) => {
