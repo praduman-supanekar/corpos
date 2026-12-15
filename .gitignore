@@ -11,3 +11,7 @@ artifacts/deliverables/
 .corpos/corpos.sqlite-wal
 .corpos/corpos.sqlite-shm
 .corpos/corpos.sqlite-journal
+.env
+# Heavy local Stitch ZIP extractions (kept locally in Termux)
+skills/stitch-pack/
+ved-full-dump.txt
