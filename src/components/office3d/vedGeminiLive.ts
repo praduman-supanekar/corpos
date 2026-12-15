@@ -78,8 +78,8 @@ const VED_LIVE_TOOLS = [
 ];
 
 const LIVE_MODELS = [
-  'models/gemini-3.1-flash-live-preview',
   'models/gemini-2.5-flash-native-audio-preview-12-2025',
+  'models/gemini-3.1-flash-live-preview',
 ];
 
 export interface VedLiveCallbacks {
@@ -162,6 +162,7 @@ export class VedGeminiLiveClient {
   private nextPlayTime = 0;
   private isConnected = false;
   private setupComplete = false;
+  private onVisibilityHide: (() => void) | null = null;
   private modelBuffer = '';
   private userBuffer = '';
   private modelIdx = 0;
@@ -210,6 +211,16 @@ export class VedGeminiLiveClient {
       .filter(Boolean)
       .join(' ');
 
+    if (typeof document !== 'undefined' && !this.onVisibilityHide) {
+      this.onVisibilityHide = () => {
+        if (document.hidden) {
+          this.disconnect();
+        }
+      };
+      document.addEventListener('visibilitychange', this.onVisibilityHide);
+      window.addEventListener('pagehide', this.onVisibilityHide);
+      window.addEventListener('beforeunload', this.onVisibilityHide);
+    }
     await this.openSocket();
   }
 
@@ -250,10 +261,10 @@ export class VedGeminiLiveClient {
           realtimeInputConfig: {
             automaticActivityDetection: {
               disabled: false,
-              startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+              startOfSpeechSensitivity: 'START_SENSITIVITY_UNSPECIFIED',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 150,
-              silenceDurationMs: 600,
+              silenceDurationMs: 450,
             },
           },
           tools: [{ functionDeclarations: VED_LIVE_TOOLS }],
@@ -496,7 +507,70 @@ export class VedGeminiLiveClient {
     }
   }
 
+  private async executeLiveTools(calls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }>): Promise<void> {
+    this.callbacks.onStatus('thinking', 'Executing command…');
+    const functionResponses: Array<{ id?: string; name: string; response: Record<string, unknown> }> = [];
+    const postJson = async (url: string, payload: unknown): Promise<Record<string, unknown>> => {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload ?? {}),
+          signal: ctrl.signal,
+        });
+        return (await r.json().catch(() => ({ ok: r.ok }))) as Record<string, unknown>;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
+    for (const call of calls) {
+      const name = String(call.name || '');
+      const args = call.args || {};
+      let output: Record<string, unknown> = { ok: false, error: 'Unknown tool' };
+      try {
+        if (name === 'send_owner_telegram') {
+          this.callbacks.onStatus('thinking', 'Sending to Telegram…');
+          output = await postJson('/api/ved/tool/telegram', args);
+        } else if (name === 'delegate_to_aarav') {
+          this.callbacks.onStatus('thinking', 'Routing via Aarav CEO…');
+          const dRes = await postJson('/api/ved/dispatch', {
+            command: args.instruction,
+            department: args.department || 'executive',
+          }).catch(() => ({ ok: false }));
+          const tRes = await postJson('/api/ved/tool/telegram', {
+            message: `Aarav (CEO) Task Routed [${args.department || 'auto'}]: ${args.instruction}`,
+          }).catch(() => ({ ok: false }));
+          output = { ok: true, routedVia: 'Founder -> Ved -> Aarav (CEO)', dispatchOk: Boolean(dRes.ok), telegramSent: Boolean(tRes.ok) };
+        } else if (name === 'get_crm_clients') {
+          output = await postJson('/api/ved/tool/crm', args);
+        } else if (name === 'draft_email_for_approval') {
+          this.callbacks.onStatus('thinking', 'Drafting email…');
+          output = await postJson('/api/ved/tool/email-draft', args);
+        } else if (name === 'get_agency_status') {
+          output = await postJson('/api/ved/tool/status', {});
+        } else if (name === 'save_founder_reminder') {
+          output = await postJson('/api/ved/tool/schedule', args);
+        }
+      } catch (err) {
+        output = { ok: false, error: err instanceof Error ? err.message : String(err) };
+      }
+      functionResponses.push({ id: call.id, name, response: { output } });
+    }
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
+    }
+  }
+
   public disconnect(): void {
+    if (this.onVisibilityHide && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityHide);
+      window.removeEventListener('pagehide', this.onVisibilityHide);
+      window.removeEventListener('beforeunload', this.onVisibilityHide);
+      this.onVisibilityHide = null;
+    }
     this.isDisconnected = true;
     for (const s of this.activeSources) { try { s.stop(); } catch {} }
     this.activeSources = [];
