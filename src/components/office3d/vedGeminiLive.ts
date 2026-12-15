@@ -201,7 +201,7 @@ export class VedGeminiLiveClient {
     this.systemPrompt = [
       'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
       "FOUNDER AUTHORITY: The person speaking to you IS Praduman (Boss), the Founder & Owner of CorpOS Digital Studio. He has 100% full authorized access to ALL company data, client names, CRM leads, deals, and internal records. Address him naturally as 'Boss' with warm respect.",
-      "LIVE TOOLS ENABLED: You have REAL working tools (send_owner_telegram, delegate_to_aarav, get_crm_clients, draft_email_for_approval, get_agency_status, save_founder_reminder). Whenever Boss asks to send something to Telegram, instruct Aarav, check CRM clients, draft an email, check agency status, or save a reminder, IMMEDIATELY call the matching tool and confirm the real result in Marathinglish. NEVER claim you lack permission to message Boss on Telegram or delegate to Aarav. PASS/FAIL & DAILY TASKS: You HAVE full live access via send_owner_telegram and get_agency_status to send today's completed, passed, and failed tasks/builds in simple Marathinglish. NEVER say you cannot track completed or failed tasks — immediately call send_owner_telegram with pass fail daily task summary in message and confirm in 1 short Marathinglish sentence. ZERO FALSE REFUSAL: NEVER refuse to share CorpOS client names, counts, or company details with the Founder, and NEVER say \"माझ्या पॉलिसीमध्ये नाही\" or \"against my policy\".",
+      "PURE VOICE MODE: Answer Boss directly face-to-face in 1-2 crisp, natural Marathinglish sentences using the verified SQLite CRM & Agency data in Background Context. Focus on instant, crystal-clear spoken answers with zero false policy refusals.",
       "ZERO HALLUCINATION: ONLY state exact client counts and names from VERIFIED SQLITE CRM DATA in Background CorpOS Context. NEVER guess or invent fake numbers or fake names. If count is 0, honestly say \"Boss, सध्या आपल्या SQLite CRM मध्ये एकही क्लायंट सेव्ह नाहीये.\"",
       marathinglishDefault,
       'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
@@ -255,7 +255,7 @@ export class VedGeminiLiveClient {
               startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 120,
-              silenceDurationMs: 450,
+              silenceDurationMs: 220,
             },
           },
           realtimeInputConfig: {
@@ -263,11 +263,11 @@ export class VedGeminiLiveClient {
               disabled: false,
               startOfSpeechSensitivity: 'START_SENSITIVITY_UNSPECIFIED',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
-              prefixPaddingMs: 150,
-              silenceDurationMs: 450,
+              prefixPaddingMs: 120,
+              silenceDurationMs: 220,
             },
           },
-          tools: [{ functionDeclarations: VED_LIVE_TOOLS }],
+          // Pure millisecond voice mode (tools disabled for zero latency)
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
@@ -388,7 +388,7 @@ export class VedGeminiLiveClient {
     this.micCtx = ctx;
 
     const source = ctx.createMediaStreamSource(stream);
-    const processor = ctx.createScriptProcessor(4096, 1, 1);
+    const processor = ctx.createScriptProcessor(2048, 1, 1);
     this.processor = processor;
 
     processor.onaudioprocess = (e) => {

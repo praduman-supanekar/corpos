@@ -179,7 +179,7 @@ function packAbgr(r: number, g: number, b: number, a: number): number {
 }
 
 /**
- * Real-Time Z-Buffered 14,500 Micro-Pixel Galaxy Sphere (`<canvas>`) for Ved Chief-of-Staff.
+ * Real-Time Z-Buffered 14,500 Micro-Pixel Galaxy Sphere (`<canvas style={typeof window !== "undefined" && window.innerWidth < 768 ? { borderRadius: "9999px", background: "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.22) 0%, rgba(160,185,255,0.10) 38%, rgba(2,2,3,0) 70%)", boxShadow: phase === "speaking" ? "0 0 65px rgba(255,255,255,0.26)" : phase === "listening" ? "0 0 45px rgba(180,210,255,0.18)" : "0 0 24px rgba(255,255,255,0.08)", transition: "box-shadow 180ms ease" } : undefined}>`) for Ved Chief-of-Staff.
  * Pure monochrome silver-white / obsidian pixel framebuffer with zero `arc()` calls,
  * interactive 3D drag-to-spin inertia, vocal spherical-harmonic vibration, star twinkle glints,
  * and adaptive 60 FPS auto-scaling for mid-range mobile GPUs/CPUs.
@@ -219,6 +219,11 @@ export const VedPixelGalaxyOrb: React.FC<VedPixelGalaxyOrbProps> = ({
   });
 
   useEffect(() => {
+    const MOBILE_PURE_GPU = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (MOBILE_PURE_GPU) {
+      (window as any).__CORPOS_VED_FULLSCREEN__ = true;
+      return () => { (window as any).__CORPOS_VED_FULLSCREEN__ = false; };
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
