@@ -11,6 +11,36 @@ const NICHE_MOTION_RULES: Record<string, string> = {
   cartoon: 'STYLE: Hand-Drawn Cartoon / Playful. USE: Rough.js + GSAP (CustomBounce/CustomWiggle) or Anime.js + Mo.js click bursts. FORBIDDEN: mixing luxury minimalism.',
 };
 
+function resolveMotionRule(niche: string): string {
+  const n = niche.toLowerCase().trim();
+  if (NICHE_MOTION_RULES[n]) return NICHE_MOTION_RULES[n];
+  if (/gym|fitness|crossfit|yoga|pilates|wellness|spa|salon|beauty|parlour/.test(n)) {
+    return 'STYLE: Kinetic Luxury & Fitness. USE: Lenis + GSAP (ScrollTrigger, SplitText) + Magic UI spotlight/shimmer + animated KPI counters. FORBIDDEN: cartoon borders, loud bounce.';
+  }
+  if (/hotel|restaurant|cafe|bakery|dhaba|catering|food|resort|menu/.test(n)) {
+    return NICHE_MOTION_RULES.hotel;
+  }
+  if (/clinic|hospital|dental|doctor|pathology|lab|medical|pharma|health/.test(n)) {
+    return NICHE_MOTION_RULES.clinic;
+  }
+  if (/coach|class|academy|school|college|tuition|edtech|institute|course/.test(n)) {
+    return NICHE_MOTION_RULES.coaching;
+  }
+  if (/midc|factory|industrial|manufactur|b2b|saas|tech|software|export|engineer/.test(n)) {
+    return NICHE_MOTION_RULES.midc;
+  }
+  if (/real\s*estate|builder|property|architect|interior|construction|villa|flat/.test(n)) {
+    return NICHE_MOTION_RULES.realestate;
+  }
+  if (/shop|store|jewel|boutique|ecommerce|retail|fashion|clothing|brand/.test(n)) {
+    return 'STYLE: High-Converting Retail / Storefront. USE: GSAP ScrollTrigger product reveals + Magic UI shimmer/border-beam + Canvas-Confetti ONLY on order confirmation. FORBIDDEN: slow >1s intros, heavy particles.';
+  }
+  if (/cartoon|comic|kids|toy|game|play|indie|sketch|creative/.test(n)) {
+    return NICHE_MOTION_RULES.cartoon;
+  }
+  return 'STYLE: Crisp Modern Editorial + Motion. USE: Suitable motion graphics (GSAP ScrollTrigger + Lenis OR Magic UI micro-interactions, max 2-3 libraries), GPU-only transform/opacity, mandatory prefers-reduced-motion.';
+}
+
 const NICHE_DESIGN_HINTS: Record<string, string[]> = {
   hotel: ['airbnb', 'stripe', 'notion', 'framer', 'editorial'],
   clinic: ['linear', 'apple', 'cal', 'vercel', 'mint'],
@@ -84,8 +114,7 @@ export function enrichStitchPromptWithSkills(
   }
 
   // D. CorpOS Web Motion Master Playbook + Niche Motion Routing + GSAP Performance Guardrails
-  const motionRule = NICHE_MOTION_RULES[niche.toLowerCase()] ||
-    'STYLE: Crisp Modern Minimal. USE: Max 2 libraries (GSAP ScrollTrigger or Animate.css), GPU-only transform/opacity, mandatory prefers-reduced-motion.';
+  const motionRule = resolveMotionRule(niche);
   directives.push(`[NICHE MOTION RULE (${niche})]\n${motionRule}`);
 
   const motionSkill = path.join(skillsDir, 'web-motion-master', 'SKILL.md');
