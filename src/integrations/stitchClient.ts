@@ -36,6 +36,7 @@ import {
 import { assertSsrfSafeUrl } from '../agency/websiteAuditor.ts';
 import { runExecutableHtmlQa } from '../agency/web-studio.mjs';
 import { scanForSecrets } from '../core/security.ts';
+import { enhanceStitchHtmlWithMotion } from '../agency/stitchMotionEnhancer.ts';
 import { enrichStitchPromptWithSkills } from '../agency/stitchSkillsLoader.ts';
 
 export const DEFAULT_STITCH_MCP_URL = 'https://stitch.googleapis.com/mcp';
@@ -1247,7 +1248,7 @@ export async function buildStitchDemos(
                   expectBinary: true,
                 })
               : createPlaceholderPreviewPng();
-          return { html: htmlBuf.toString('utf8'), pngBuffer: pngBuf };
+          return { html: enhanceStitchHtmlWithMotion(htmlBuf.toString('utf8'), spec.niche), pngBuffer: pngBuf };
         };
 
         let { html, pngBuffer } = await downloadPair(artifacts);
