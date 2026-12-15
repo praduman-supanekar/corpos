@@ -118,12 +118,14 @@ export class VedGeminiLiveClient {
             ? 'Reply in crisp Indian English.'
             : 'Match the CEO exact spoken language seamlessly: Marathi / Marathinglish, Hindi / Hinglish, or Indian English.';
 
+    const compactCtx = agencyContext ? agencyContext.replace(/\s+/g, ' ').trim().slice(0, 900) : '';
     this.systemPrompt = [
-      'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio (42 autonomous agents across 12 departments, Pune, India, ₹0/month architecture).',
-      'Speak like JARVIS / Gemini Live: sharp, warm, confident, concise (1 to 3 short spoken sentences per turn). Never ramble.',
+      'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
+      'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
+      'STRICTLY FORBIDDEN: Never ask meta-questions like "मी ह्याचं उत्तर देऊ का?", "shall I tell you?", or narrate actions like "मी हे करतोय, मी ते करतोय". Never dump unasked status lists or departments.',
       langRule,
-      'If the user interrupts you, immediately adapt to their new instruction.',
-      agencyContext ? `Current CorpOS Snapshot: ${agencyContext}` : '',
+      'If interrupted, stop immediately and answer the new question directly.',
+      compactCtx ? `Background CorpOS Context (use ONLY when relevant to the user question): ${compactCtx}` : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -148,10 +150,20 @@ export class VedGeminiLiveClient {
           model,
           generationConfig: {
             responseModalities: ['AUDIO'],
+            thinkingConfig: { thinkingBudget: 0 },
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: 'Orus' },
               },
+            },
+          },
+          realtimeInputConfig: {
+            automaticActivityDetection: {
+              disabled: false,
+              startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+              endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
+              prefixPaddingMs: 120,
+              silenceDurationMs: 450,
             },
           },
           inputAudioTranscription: {},
