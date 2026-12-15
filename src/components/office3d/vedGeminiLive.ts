@@ -265,6 +265,10 @@ export class VedGeminiLiveClient {
             },
           },
           // Pure millisecond voice mode (tools disabled for zero latency)
+          contextWindowCompression: {
+            triggerTokens: '8000',
+            slidingWindow: { targetTokens: '4000' },
+          },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
@@ -392,17 +396,29 @@ export class VedGeminiLiveClient {
       if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.setupComplete) return;
       const input = e.inputBuffer.getChannelData(0);
 
-      // Drop stale frames if mobile network is congested (prevents 15s lag queue)
+      // Drop stale frames if mobile network is congested (prevents lag queue)
       if (this.ws.bufferedAmount > 32768) return;
 
-      // Throttle UI audio-level callback to 4Hz instead of 24Hz (92% fewer React re-renders)
+      // Ultra-fast sampled RMS (0.005ms) for Smart Silence & Echo Gate
+      let sq = 0;
+      for (let i = 0; i < input.length; i += 8) sq += input[i] * input[i];
+      const rms = Math.sqrt(sq / (input.length / 8));
       const nowMs = performance.now();
-      if (nowMs - (this as unknown as { _lastLvlAt?: number })._lastLvlAt! > 250 || !(this as unknown as { _lastLvlAt?: number })._lastLvlAt) {
-        (this as unknown as { _lastLvlAt?: number })._lastLvlAt = nowMs;
-        let sq = 0;
-        for (let i = 0; i < input.length; i += 4) sq += input[i] * input[i];
-        const rms = Math.sqrt(sq / (input.length / 4));
+      const stateRef = this as unknown as { _lastLvlAt?: number; _lastSpeechAt?: number };
+
+      if (!stateRef._lastLvlAt || nowMs - stateRef._lastLvlAt > 250) {
+        stateRef._lastLvlAt = nowMs;
         this.callbacks.onAudioLevel(Math.min(1, rms * 5.5));
+      }
+
+      // While Ved is speaking, ignore speaker echo unless Boss clearly interrupts (barge-in)
+      if (this.activeSources.length > 0 && rms < 0.065) return;
+
+      // Track active speech; after 1.2s of silence stop pumping room-noise tokens into Live context
+      if (rms > 0.014) {
+        stateRef._lastSpeechAt = nowMs;
+      } else if (!stateRef._lastSpeechAt || nowMs - stateRef._lastSpeechAt > 1200) {
+        return;
       }
 
       const pcm16 = downsampleTo16kInt16(input, ctx.sampleRate);
