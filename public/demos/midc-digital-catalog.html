@@ -894,7 +894,7 @@
   // Shimmer on primary CTA buttons
   document.querySelectorAll('button, a').forEach((btn) => {
     const cls = String(btn.className || '');
-    if (/bg-primary|bg-emerald|bg-teal|bg-amber|bg-blue|bg-stone-9|bg-slate-9|bg-[#/.test(cls)) {
+    if ((cls.includes('bg-[') || /bg-(primary|emerald|teal|amber|blue|stone-9|slate-9)/.test(cls))) {
       btn.classList.add('corpos-shimmer');
     }
   });
@@ -927,6 +927,76 @@
       ticking = false;
     });
   }, { passive: true });
+})();
+</script>
+<!-- CORPOS_TRILINGUAL_SWITCHER_V1 -->
+<style id="corpos-trilingual-style">
+  #corpos-lang-dock {
+    position: fixed; right: 12px; bottom: 16px; z-index: 9998;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px; border-radius: 9999px;
+    background: rgba(18, 18, 22, 0.86); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  #corpos-lang-dock button {
+    border: 0; background: transparent; color: rgba(255, 255, 255, 0.78);
+    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9999px;
+    cursor: pointer; transition: background 180ms ease, color 180ms ease;
+  }
+  #corpos-lang-dock button[aria-pressed="true"] {
+    background: #ffffff; color: #111111;
+  }
+</style>
+<div id="corpos-lang-dock" role="group" aria-label="Language Switcher">
+  <span data-i18n="corpos_lang_label" style="display:none">Language</span>
+  <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+  <button type="button" data-lang-btn="mr" aria-pressed="false">मराठी</button>
+  <button type="button" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
+</div>
+<script id="corpos-trilingual-script">
+(function () {
+  var dict = {
+    en: { corpos_lang_label: 'Language' },
+    mr: { corpos_lang_label: 'भाषा' },
+    hi: { corpos_lang_label: 'भाषा' }
+  };
+  function applyLang(lang) {
+    var safe = (lang === 'mr' || lang === 'hi') ? lang : 'en';
+    try { localStorage.setItem('corpos_lang', safe); } catch (e) {}
+    document.documentElement.setAttribute('lang', safe);
+    var btns = document.querySelectorAll('[data-lang-btn]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang-btn') === safe ? 'true' : 'false');
+    }
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var j = 0; j < nodes.length; j++) {
+      var k = nodes[j].getAttribute('data-i18n');
+      if (dict[safe] && dict[safe][k]) nodes[j].textContent = dict[safe][k];
+    }
+    var links = document.querySelectorAll('a[href*="agency.html"]');
+    for (var m = 0; m < links.length; m++) {
+      try {
+        var u = new URL(links[m].getAttribute('href'), window.location.href);
+        var sp = u.searchParams;
+        sp.set('lang', safe);
+        links[m].setAttribute('href', u.pathname.replace(/^.*\/(agency\.html)/, '../$1') + '?' + sp.toString() + (u.hash || ''));
+      } catch (e) {}
+    }
+  }
+  var dock = document.getElementById('corpos-lang-dock');
+  if (dock) {
+    dock.addEventListener('click', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[data-lang-btn]') : null;
+      if (target) applyLang(target.getAttribute('data-lang-btn'));
+    });
+  }
+  var initial = 'en';
+  try {
+    var qs = new URLSearchParams(window.location.search).get('lang');
+    initial = qs || localStorage.getItem('corpos_lang') || 'en';
+  } catch (e) {}
+  applyLang(initial);
 })();
 </script>
 </body></html>

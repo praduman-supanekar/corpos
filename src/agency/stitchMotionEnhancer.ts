@@ -286,7 +286,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   // Shimmer on primary CTA buttons
   document.querySelectorAll('button, a').forEach((btn) => {
     const cls = String(btn.className || '');
-    if (/bg-primary|bg-emerald|bg-teal|bg-amber|bg-blue|bg-stone-9|bg-slate-9|bg-\[#/.test(cls)) {
+    if ((cls.includes('bg-[') || /bg-(primary|emerald|teal|amber|blue|stone-9|slate-9)/.test(cls))) {
       btn.classList.add('corpos-shimmer');
     }
   });
