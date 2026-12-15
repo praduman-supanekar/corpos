@@ -111,7 +111,7 @@ export const FREE_HOSTING_DOMAIN_NOTE =
   'Managed Live includes Cloudflare global hosting, universal security headers & WhatsApp updates; custom .in/.com domain at-actual if needed';
 
 export const PUBLIC_AGENCY_SHOWCASE_URL =
-  'https://pancham2008.github.io/corpos/agency.html';
+  'https://corpos-studio.pages.dev';
 
 export const AGENCY_PRICING_CATALOG: ReadonlyArray<AgencyPricingService> = [
   {
