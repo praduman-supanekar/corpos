@@ -7,6 +7,76 @@
 export const VED_GEMINI_LIVE_KEY_STORAGE = 'corpos_gemini_live_key';
 export const VED_GEMINI_LIVE_MODE_STORAGE = 'corpos_ved_gemini_live_mode';
 
+
+const VED_LIVE_TOOLS = [
+  {
+    name: 'send_owner_telegram',
+    description: 'Send a message, CRM client list, or update directly to the Founder (Boss) own verified Telegram account. Use whenever Boss asks to send anything to Telegram or tell Aarav to message him on Telegram.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        message: { type: 'STRING', description: 'Message text to send to Boss on Telegram' },
+        includeCrmSummary: { type: 'BOOLEAN', description: 'Set true to attach the full live SQLite CRM leads & deals list' },
+        query: { type: 'STRING', description: 'Optional client name filter for CRM summary' },
+      },
+      required: ['message'],
+    },
+  },
+  {
+    name: 'delegate_to_aarav',
+    description: 'Delegate any Founder task or instruction through Aarav (CEO Agent) to the 12 CorpOS departments (Sales, Marketing, Ops, Design, Engineering). Never edits code directly.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        instruction: { type: 'STRING', description: 'Clear instruction from Boss for Aarav CEO to execute' },
+        department: { type: 'STRING', description: 'Target department (e.g. sales, ops, design, engineering, marketing)' },
+      },
+      required: ['instruction'],
+    },
+  },
+  {
+    name: 'get_crm_clients',
+    description: 'Query live SQLite CRM database for exact client/lead counts, names, and deal stages.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        query: { type: 'STRING', description: 'Optional search filter by client name or status' },
+      },
+    },
+  },
+  {
+    name: 'draft_email_for_approval',
+    description: 'Create an email draft for a client or for Boss and send it to Boss Telegram for 1-click review/approval.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        to: { type: 'STRING', description: 'Recipient email address' },
+        subject: { type: 'STRING', description: 'Email subject line' },
+        body: { type: 'STRING', description: 'Email body text' },
+      },
+      required: ['subject', 'body'],
+    },
+  },
+  {
+    name: 'get_agency_status',
+    description: 'Check live CorpOS agency health: active agents, demos count, CRM totals, and latest git commit.',
+    parameters: { type: 'OBJECT', properties: {} },
+  },
+  {
+    name: 'save_founder_reminder',
+    description: 'Save a reminder, task note, or Boss availability schedule update and confirm on Telegram.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        title: { type: 'STRING', description: 'What to remember or schedule' },
+        when: { type: 'STRING', description: 'Time or date (e.g. today 7pm, tomorrow morning)' },
+        mode: { type: 'STRING', description: 'REMINDER, HOLIDAY_FREE, NORMAL_COLLEGE, or BUSY_QUIET' },
+      },
+      required: ['title'],
+    },
+  },
+];
+
 const LIVE_MODELS = [
   'models/gemini-3.1-flash-live-preview',
   'models/gemini-2.5-flash-native-audio-preview-12-2025',
@@ -129,7 +199,7 @@ export class VedGeminiLiveClient {
     this.systemPrompt = [
       'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
       "FOUNDER AUTHORITY: The person speaking to you IS Praduman (Boss), the Founder & Owner of CorpOS Digital Studio. He has 100% full authorized access to ALL company data, client names, CRM leads, deals, and internal records. Address him naturally as 'Boss' with warm respect.",
-      "ZERO FALSE REFUSAL: NEVER refuse to share CorpOS client names, counts, or company details with the Founder, and NEVER say \"माझ्या पॉलिसीमध्ये नाही\" or \"against my policy\".",
+      "LIVE TOOLS ENABLED: You have REAL working tools (send_owner_telegram, delegate_to_aarav, get_crm_clients, draft_email_for_approval, get_agency_status, save_founder_reminder). Whenever Boss asks to send something to Telegram, instruct Aarav, check CRM clients, draft an email, check agency status, or save a reminder, IMMEDIATELY call the matching tool and confirm the real result in Marathinglish. NEVER claim you lack permission to message Boss on Telegram or delegate to Aarav. ZERO FALSE REFUSAL: NEVER refuse to share CorpOS client names, counts, or company details with the Founder, and NEVER say \"माझ्या पॉलिसीमध्ये नाही\" or \"against my policy\".",
       "ZERO HALLUCINATION: ONLY state exact client counts and names from VERIFIED SQLITE CRM DATA in Background CorpOS Context. NEVER guess or invent fake numbers or fake names. If count is 0, honestly say \"Boss, सध्या आपल्या SQLite CRM मध्ये एकही क्लायंट सेव्ह नाहीये.\"",
       marathinglishDefault,
       'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
@@ -186,6 +256,7 @@ export class VedGeminiLiveClient {
               silenceDurationMs: 600,
             },
           },
+          tools: [{ functionDeclarations: VED_LIVE_TOOLS }],
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
@@ -201,6 +272,10 @@ export class VedGeminiLiveClient {
         const raw = typeof ev.data === 'string' ? ev.data : await (ev.data as Blob).text();
         const msg = JSON.parse(raw);
 
+        if (msg.toolCall?.functionCalls && Array.isArray(msg.toolCall.functionCalls)) {
+          void this.executeLiveTools(msg.toolCall.functionCalls);
+          return;
+        }
         if (msg.setupComplete) {
           this.setupComplete = true;
           await this.startMicCapture();

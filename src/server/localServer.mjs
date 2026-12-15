@@ -16,6 +16,7 @@ import { computeOperationalBiReport, runDataQualityAudit } from '../core/analyti
 import { CORE_DEPARTMENTS } from '../core/registry.ts';
 import { evaluateOwaspMatrix, verifyAuditChain } from '../core/security.ts';
 import { ToolExecutionEngine } from '../core/toolEngine.ts';
+import { handleVedVoiceToolRequest } from './vedVoiceTools.mjs';
 
 const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const MAX_BODY_BYTES = 256 * 1024;
@@ -1219,6 +1220,7 @@ export function createLocalControlServer(options) {
         return;
       }
 
+    if (req.url && req.url.startsWith('/api/ved/tool/') && (await handleVedVoiceToolRequest(req, res, process.cwd()))) return;
       // GET /api/ved/live-context (Read-Only Full Repo, Stitch, Skills & Executive Chain Snapshot)
       if (req.method === 'GET' && pathname === '/api/ved/live-context') {
         const { buildVedLiveContext } = await import('./vedLiveContext.mjs');
