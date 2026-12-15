@@ -435,7 +435,7 @@ export default function App() {
               <VedVoiceOrb
         state={corp.state}
         kernelConfig={corp.kernelConfig}
-        fullScreen={shellMode === 'hq3d'}
+        fullScreen={false}
         askPromptSignal={askVedPromptSignal}
         onRingTest={corp.triggerVedRingTest}
       />
