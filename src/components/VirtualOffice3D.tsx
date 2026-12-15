@@ -818,6 +818,10 @@ export function VirtualOffice3D({
     let lastTs = performance.now();
 
     const frame = (ts: number) => {
+      if ((window as any).__CORPOS_VED_FULLSCREEN__) {
+        rafId = window.requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
       clockSec += dt;

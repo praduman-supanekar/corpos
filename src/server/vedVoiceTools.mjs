@@ -65,6 +65,64 @@ function queryCrm(rootDir, queryText = '') {
   }
 }
 
+function buildDailySummary(rootDir) {
+  const crm = queryCrm(rootDir, '');
+  const demosDir = path.join(rootDir, 'public', 'demos');
+  const demoCount = fs.existsSync(demosDir)
+    ? fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')).length
+    : 0;
+
+  let commitsRaw = '';
+  try {
+    commitsRaw = execSync('git log --since="00:00:00" --format="• %h %s" -n 12', {
+      cwd: rootDir,
+      encoding: 'utf8',
+    }).trim();
+  } catch {}
+  if (!commitsRaw) {
+    try {
+      commitsRaw = execSync('git log -n 8 --format="• %h %s"', {
+        cwd: rootDir,
+        encoding: 'utf8',
+      }).trim();
+    } catch {
+      commitsRaw = '• No git history found';
+    }
+  }
+
+  const readJsonCount = (relPath) => {
+    const p = path.join(rootDir, relPath);
+    if (!fs.existsSync(p)) return [];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(p, 'utf8') || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+  const drafts = readJsonCount('.corpos/ved-email-drafts.json');
+  const reminders = readJsonCount('.corpos/ved-reminders.json');
+  const remLines = reminders
+    .slice(0, 3)
+    .map((r) => `• ${r.title} (${r.when || 'today'})`)
+    .join('\n');
+
+  const istTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+  return [
+    `📋 CorpOS Daily Work Summary (Aarav CEO)`,
+    `• Time (IST): ${istTime}`,
+    `• Team: 42 Agents across 12 Departments (Online)`,
+    `• CRM: ${crm.dealsTotal} Active Deals | ${crm.leadsTotal} Leads | ${demoCount} Live Demos`,
+    `• Pending Email Drafts: ${drafts.length} | Saved Reminders: ${reminders.length}`,
+    '',
+    `🛠️ Today's Completed Builds & Tasks:`,
+    commitsRaw,
+    remLines ? `\n⏰ Recent Reminders:\n${remLines}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 async function sendOwnerTelegramMessage(text) {
   const token = (process.env.CORPOS_TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = (process.env.CORPOS_TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || '').trim();
@@ -103,24 +161,47 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
     if (pathname === '/api/ved/tool/telegram') {
       let msg = String(body.message || '').trim();
       const lowerMsg = msg.toLowerCase();
-      const wantStatus = Boolean(body.includeAgencyStatus) || /status|health|स्टेटस|हेल्थ/.test(lowerMsg);
-      const wantCrm = Boolean(body.includeCrmSummary) || /list|client|lead|लिस्ट|क्लायंट|लीड/.test(lowerMsg);
+      const wantDaily =
+        Boolean(body.includeDailySummary) ||
+        /summary|daily|today|task|work|update|report|दिवसभर|आज|काम|समरी|टास्क|रिपोर्ट/.test(lowerMsg);
+      const wantStatus =
+        Boolean(body.includeAgencyStatus) || /status|health|स्टेटस|हेल्थ/.test(lowerMsg);
+      const wantCrm =
+        Boolean(body.includeCrmSummary) || /list|client|lead|लिस्ट|क्लायंट|लीड/.test(lowerMsg);
+
+      const isRoutedStub = /^Aarav \(CEO\) Task Routed/i.test(msg);
+      const sections = [];
+      if (msg && !(isRoutedStub && (wantDaily || wantStatus || wantCrm))) {
+        sections.push(msg);
+      }
+      if (wantDaily) {
+        sections.push(buildDailySummary(rootDir));
+      }
       if (wantStatus) {
         const crmS = queryCrm(rootDir, '');
         const demosDir = path.join(rootDir, 'public', 'demos');
-        const demoCount = fs.existsSync(demosDir) ? fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')).length : 0;
+        const demoCount = fs.existsSync(demosDir)
+          ? fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')).length
+          : 0;
         let lastCommit = 'unknown';
-        try { lastCommit = execSync('git log -n 1 --oneline', { cwd: rootDir, encoding: 'utf8' }).trim(); } catch {}
-        const statusText = `🟢 CorpOS Agency Status & Health\n• Agents: 42 across 12 departments (Online)\n• Active Deals: ${crmS.dealsTotal} | CRM Leads: ${crmS.leadsTotal}\n• Live Demos: ${demoCount} HTML files\n• Latest Build: ${lastCommit}\n• Time (IST): ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
-        msg = msg ? `${msg}\n\n${statusText}` : statusText;
+        try {
+          lastCommit = execSync('git log -n 1 --oneline', { cwd: rootDir, encoding: 'utf8' }).trim();
+        } catch {}
+        sections.push(
+          `🟢 CorpOS Agency Status & Health\n• Agents: 42 across 12 departments (Online)\n• Active Deals: ${crmS.dealsTotal} | CRM Leads: ${crmS.leadsTotal}\n• Live Demos: ${demoCount} HTML files\n• Latest Build: ${lastCommit}\n• Time (IST): ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`
+        );
       }
       if (wantCrm) {
         const crm = queryCrm(rootDir, body.query || '');
         const dealLines = crm.deals.map((d, i) => `${i + 1}. ${d.name} (${d.status || 'active'})`).join('\n') || 'None';
         const leadLines = crm.leads.map((l, i) => `${i + 1}. ${l.name} (${l.status || 'lead'})`).join('\n') || 'None';
-        msg = `${msg ? msg + '\n\n' : ''}📊 CorpOS Live CRM Report\n• Active Deals: ${crm.dealsTotal}\n${dealLines}\n\n• CRM Leads: ${crm.leadsTotal}\n${leadLines}`;
+        sections.push(
+          `📊 CorpOS Live CRM Report\n• Active Deals: ${crm.dealsTotal}\n${dealLines}\n\n• CRM Leads: ${crm.leadsTotal}\n${leadLines}`
+        );
       }
-      const tg = await sendOwnerTelegramMessage(`🎙️ Ved (via Aarav CEO):\n${msg}`);
+
+      const finalMsg = sections.join('\n\n') || msg || 'CorpOS Update';
+      const tg = await sendOwnerTelegramMessage(`🎙️ Ved (via Aarav CEO):\n${finalMsg}`);
       sendJson(res, tg.ok ? 200 : 500, tg);
       return true;
     }
@@ -188,7 +269,9 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
       };
       prev.unshift(entry);
       fs.writeFileSync(remPath, JSON.stringify(prev.slice(0, 50), null, 2), 'utf8');
-      const tg = await sendOwnerTelegramMessage(`⏰ Ved Reminder Saved:\n${entry.title}\nWhen: ${entry.when} (${entry.mode})`);
+      const tg = await sendOwnerTelegramMessage(
+        `⏰ Ved Reminder Saved:\n${entry.title}\nWhen: ${entry.when} (${entry.mode})`
+      );
       sendJson(res, 200, { ok: true, entry, telegramNotified: tg.ok });
       return true;
     }
