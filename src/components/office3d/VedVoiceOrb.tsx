@@ -1177,7 +1177,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       });
 
       liveClientRef.current = client;
-      const summary = `${state?.agents?.length || 42} agents active, ${state?.approvals?.filter((a) => a.status === 'PENDING').length || 0} pending approvals.`;
+      const summary = '42 autonomous CorpOS specialists across 12 departments (Pune, India, ₹0/month).';
       try {
         await client.connect(apiKey, language, summary);
       } catch (err) {
@@ -1391,7 +1391,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     setShowKeyboard(true);
     setStatusLabel('Keyboard Mode');
     setLiveCaption('Mic unavailable on this browser—type your command below.');
-  }, [geminiLiveMode, language, phase, sendToVed, state, stopAllPlayback, stopMicCapture]);
+  }, [geminiLiveMode, language, phase, sendToVed, stopAllPlayback, stopMicCapture]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
