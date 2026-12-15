@@ -16,11 +16,12 @@ export interface VedPixelGalaxyOrbProps {
   ariaLabel?: string;
 }
 
-const CANVAS_SIZE = 520;
+const MOBILE_LITE = typeof window !== 'undefined' && window.innerWidth < 768;
+const CANVAS_SIZE = MOBILE_LITE ? 240 : 520;
 const HALF_SIZE = CANVAS_SIZE * 0.5;
-const BASE_RADIUS = 178;
-const CAMERA_FOV = 640;
-const CAMERA_Z = 515;
+const BASE_RADIUS = MOBILE_LITE ? 82 : 178;
+const CAMERA_FOV = MOBILE_LITE ? 295 : 640;
+const CAMERA_Z = MOBILE_LITE ? 238 : 515;
 
 export const VED_ORB_OUTER_N = 10000;
 export const VED_ORB_CORE_N = 3200;

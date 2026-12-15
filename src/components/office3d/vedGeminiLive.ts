@@ -11,7 +11,7 @@ export const VED_GEMINI_LIVE_MODE_STORAGE = 'corpos_ved_gemini_live_mode';
 const VED_LIVE_TOOLS = [
   {
     name: 'send_owner_telegram',
-    description: 'Send a message, CRM client list, or update directly to the Founder (Boss) own verified Telegram account. Use whenever Boss asks to send anything to Telegram or tell Aarav to message him on Telegram.',
+    description: 'Send a message, simple Marathinglish daily work summary, pass/fail task list, agency health, or CRM client list directly to Boss on Telegram. ALWAYS call this whenever Boss asks for pass/fail tasks, today summary, status, or to message Telegram/Aarav.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -201,7 +201,7 @@ export class VedGeminiLiveClient {
     this.systemPrompt = [
       'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
       "FOUNDER AUTHORITY: The person speaking to you IS Praduman (Boss), the Founder & Owner of CorpOS Digital Studio. He has 100% full authorized access to ALL company data, client names, CRM leads, deals, and internal records. Address him naturally as 'Boss' with warm respect.",
-      "LIVE TOOLS ENABLED: You have REAL working tools (send_owner_telegram, delegate_to_aarav, get_crm_clients, draft_email_for_approval, get_agency_status, save_founder_reminder). Whenever Boss asks to send something to Telegram, instruct Aarav, check CRM clients, draft an email, check agency status, or save a reminder, IMMEDIATELY call the matching tool and confirm the real result in Marathinglish. NEVER claim you lack permission to message Boss on Telegram or delegate to Aarav. ZERO FALSE REFUSAL: NEVER refuse to share CorpOS client names, counts, or company details with the Founder, and NEVER say \"माझ्या पॉलिसीमध्ये नाही\" or \"against my policy\".",
+      "LIVE TOOLS ENABLED: You have REAL working tools (send_owner_telegram, delegate_to_aarav, get_crm_clients, draft_email_for_approval, get_agency_status, save_founder_reminder). Whenever Boss asks to send something to Telegram, instruct Aarav, check CRM clients, draft an email, check agency status, or save a reminder, IMMEDIATELY call the matching tool and confirm the real result in Marathinglish. NEVER claim you lack permission to message Boss on Telegram or delegate to Aarav. PASS/FAIL & DAILY TASKS: You HAVE full live access via send_owner_telegram and get_agency_status to send today's completed, passed, and failed tasks/builds in simple Marathinglish. NEVER say you cannot track completed or failed tasks — immediately call send_owner_telegram with pass fail daily task summary in message and confirm in 1 short Marathinglish sentence. ZERO FALSE REFUSAL: NEVER refuse to share CorpOS client names, counts, or company details with the Founder, and NEVER say \"माझ्या पॉलिसीमध्ये नाही\" or \"against my policy\".",
       "ZERO HALLUCINATION: ONLY state exact client counts and names from VERIFIED SQLITE CRM DATA in Background CorpOS Context. NEVER guess or invent fake numbers or fake names. If count is 0, honestly say \"Boss, सध्या आपल्या SQLite CRM मध्ये एकही क्लायंट सेव्ह नाहीये.\"",
       marathinglishDefault,
       'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
