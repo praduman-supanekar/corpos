@@ -36,11 +36,12 @@ import {
 import { assertSsrfSafeUrl } from '../agency/websiteAuditor.ts';
 import { runExecutableHtmlQa } from '../agency/web-studio.mjs';
 import { scanForSecrets } from '../core/security.ts';
+import { enrichStitchPromptWithSkills } from '../agency/stitchSkillsLoader.ts';
 
 export const DEFAULT_STITCH_MCP_URL = 'https://stitch.googleapis.com/mcp';
 export const STITCH_CHECKPOINT_MIN_BYTES = 1536; // 1.5 KB
 export const STITCH_PUBLIC_CONTACT_EMAIL = 'praduman.studio@gmail.com';
-export const STITCH_DEFAULT_TIMEOUT_MS = 45_000;
+export const STITCH_DEFAULT_TIMEOUT_MS = 240_000;
 export const STITCH_MAX_ARTIFACT_BYTES = 8 * 1024 * 1024; // 8 MB safety cap
 
 export const VERIFIED_STITCH_TOOLS = Object.freeze([
@@ -515,7 +516,7 @@ function extractProjectIdFromResult(data: any): string {
     data.project?.name ||
     data.project?.projectId ||
     '';
-  return String(direct || '').trim();
+  return String(direct || '').trim().replace(/^projects\//i, '');
 }
 
 export interface ExtractedScreenArtifacts {
@@ -746,11 +747,11 @@ export class StitchMcpClient {
     designSystem?: Record<string, unknown>;
   }): Promise<any> {
     const payload: Record<string, unknown> = {
-      projectId: args.projectId,
+      projectId: String(args.projectId || '').trim().replace(/^projects\//i, ''),
       prompt: args.prompt,
       deviceType: args.deviceType || 'MOBILE',
     };
-    if (args.modelId) payload.modelId = args.modelId;
+    payload.modelId = args.modelId || 'GEMINI_3_8_FLASH';
     if (args.designSystem) payload.designSystem = args.designSystem;
     return this.callTool('generate_screen_from_text', payload);
   }
@@ -763,7 +764,7 @@ export class StitchMcpClient {
     modelId?: string;
   }): Promise<any> {
     const payload: Record<string, unknown> = {
-      projectId: args.projectId,
+      projectId: String(args.projectId || '').trim().replace(/^projects\//i, ''),
       selectedScreenIds: args.selectedScreenIds,
       prompt: args.prompt,
       deviceType: args.deviceType || 'MOBILE',
@@ -773,7 +774,7 @@ export class StitchMcpClient {
   }
 
   async listScreens(args: { projectId: string }): Promise<any> {
-    return this.callTool('list_screens', { projectId: args.projectId });
+    return this.callTool('list_screens', { projectId: String(args.projectId || '').trim().replace(/^projects\//i, '') });
   }
 
   async getScreen(args: { name: string }): Promise<any> {
@@ -1195,9 +1196,10 @@ export async function buildStitchDemos(
         // Strictly per-key project isolation: never reuse Key #1's projectId with Key #2
         const projectId = await getOrCreateProjectForKey(client);
 
+        console.error(`[Stitch] ⏳ Building ${spec.slug} (${client.keyLabel})...`);
         let screenRes = await client.generateScreenFromText({
           projectId,
-          prompt: spec.prompt,
+          prompt: enrichStitchPromptWithSkills(spec.niche, spec.prompt, rootDir),
           deviceType: spec.deviceType,
         });
         let artifacts = extractScreenArtifacts(screenRes);
