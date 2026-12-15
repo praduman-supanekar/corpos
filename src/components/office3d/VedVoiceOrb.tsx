@@ -1177,7 +1177,28 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       });
 
       liveClientRef.current = client;
-      const summary = '42 autonomous CorpOS specialists across 12 departments (Pune, India, ₹0/month).';
+      let summary = [
+          '42 autonomous CorpOS specialists across 12 departments (Pune, India, ₹0/month, email-only praduman.studio@gmail.com).',
+          'Repo map: public/agency.html (main site), 6 preview demos in public/demos/ (hotel-qr-menu, clinic-token-pass, salon-gym-booking, coaching-admission, midc-digital-catalog, real-estate-showcase), Stitch MCP client in src/integrations/stitchClient.ts, skills in skills/stitch-pack/ & skills/corpos-premium-web-studio/.',
+          'STRICT PERMISSIONS: Code/Repo is READ-ONLY (never claim you edited code or pushed). ONLY when founder explicitly commands ("वेबसाईट डिझाइन कर", "ईमेल पाठव", "काम दे"), route via Aarav (CEO Agent) to the exact department & verified agents: Website->Aditi(UX)/Meera(Copy)/Devansh(Frontend)/Rohan(Dev)/Zoya(QA); Email/Sales->Rajesh/Meera/Kabir/Priya/Raghav/Kavya; Marketing/SEO->Anjali/Kunal/Sana; Code/CI->Karan/Rohan/Isha/Sameer; Security->Vikram/Arjun; Finance->Nikhil/Tara; R&D->Diya/Omkar; Ops->Neha/Devika/Vikrant/Aryan; Legal->Meenakshi/Varun/Shruti; Data->Harsh/Naina/Yash.',
+          'MARATHI INTENT: When founder says website/वेबसाईट/stitch/स्पीच/demo/प्रिव्ह्यू, connect immediately to Stitch 6-demo builder, public/demos, and CorpOS skills.',
+        ].join(' ');
+        try {
+          const ctrl = new AbortController();
+          const tId = window.setTimeout(() => ctrl.abort(), 2000);
+          const ctxResp = await fetch(resolveVedEndpoint('/api/ved/live-context'), {
+            method: 'GET',
+            headers: buildVedHeaders(),
+            signal: ctrl.signal,
+          });
+          window.clearTimeout(tId);
+          if (ctxResp.ok) {
+            const ctxData = await ctxResp.json();
+            if (ctxData?.summaryText) summary = String(ctxData.summaryText);
+          }
+        } catch {
+          // Local server offline — fallback to embedded repo & Aarav CEO routing map
+        }
       try {
         await client.connect(apiKey, language, summary);
       } catch (err) {

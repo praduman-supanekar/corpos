@@ -1219,6 +1219,37 @@ export function createLocalControlServer(options) {
         return;
       }
 
+      // GET /api/ved/live-context (Read-Only Full Repo, Stitch, Skills & Executive Chain Snapshot)
+      if (req.method === 'GET' && pathname === '/api/ved/live-context') {
+        const { buildVedLiveContext } = await import('./vedLiveContext.mjs');
+        sendJson(req, res, 200, buildVedLiveContext(process.cwd()));
+        return;
+      }
+
+      // POST /api/ved/dispatch (Founder-Authorized: Ved -> Aarav CEO Agent -> Department Agents)
+      if (req.method === 'POST' && pathname === '/api/ved/dispatch') {
+        const body = await readJsonBody(req);
+        if (!body?.founderAuthorized) {
+          sendJson(req, res, 403, { ok: false, error: 'Founder authorization required to dispatch via Aarav (CEO).' });
+          return;
+        }
+        const instruction = String(body.instruction || '').trim();
+        const department = String(body.department || 'Operations').trim();
+        const targetAgents = Array.isArray(body.targetAgents) ? body.targetAgents.map(String) : [];
+        if (!instruction) {
+          sendJson(req, res, 400, { ok: false, error: 'Missing instruction.' });
+          return;
+        }
+        const objective = storage.createObjective({
+          title: `[Ved -> Aarav (CEO) -> ${department}] ${instruction.slice(0, 80)}`,
+          description: `Founder-authorized command via Ved & Aarav (CEO Agent). Target agents: ${targetAgents.join(', ') || department}. Instruction: ${instruction}`,
+          priority: 'high',
+          createdBy: 'ceo-aarav-via-ved',
+        });
+        sendJson(req, res, 200, { ok: true, dispatched: true, ceoAgent: 'Aarav', department, targetAgents, objective });
+        return;
+      }
+
       // GET /api/ved/schedule (Part 24 + Executive Console — IST Call Schedule, Owner Availability & Office Shift Board)
       if (req.method === 'GET' && pathname === '/api/ved/schedule') {
         const dateParam = url.searchParams.get('date') || undefined;
