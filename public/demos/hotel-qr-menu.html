@@ -3,10 +3,11 @@
 <html class="scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Spice Courtyard Craft Cafe — Signed Table T05 QR Menu</title>
+<title>Spice Courtyard Craft Cafe — Koregaon Park, Pune</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400..700;1,400..700&amp;family=Ubuntu+Mono:wght@400;700&amp;family=Work+Sans:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,600;0,700;1,600&amp;family=Ubuntu+Mono:wght@400;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -15,53 +16,53 @@
       theme: {
         extend: {
           "colors": {
-            "tertiary-fixed": "#fddbd1",
-            "on-tertiary-fixed": "#291711",
-            "background": "#fdf9f2",
-            "on-surface-variant": "#57423c",
-            "on-secondary": "#ffffff",
-            "surface-container": "#f1ede6",
-            "on-primary": "#ffffff",
-            "on-tertiary": "#ffffff",
-            "error-container": "#ffdad6",
-            "outline": "#8a726b",
-            "primary": "#943519",
             "secondary-container": "#fcb654",
+            "inverse-surface": "#31302c",
+            "on-error": "#ffffff",
+            "outline-variant": "#ddc0b9",
+            "surface-tint": "#a23f22",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#57423c",
+            "on-tertiary-container": "#ffeae4",
+            "outline": "#8a726b",
+            "secondary-fixed": "#ffddb5",
+            "inverse-on-surface": "#f4f0e9",
+            "tertiary-fixed-dim": "#e0bfb5",
             "surface-variant": "#e6e2db",
-            "on-primary-container": "#ffebe6",
-            "surface-dim": "#dddad3",
-            "on-secondary-container": "#714800",
-            "on-background": "#1c1c18",
             "on-primary-fixed-variant": "#82280c",
             "surface-bright": "#fdf9f2",
-            "inverse-surface": "#31302c",
-            "on-secondary-fixed-variant": "#643f00",
-            "primary-fixed": "#ffdbd1",
-            "outline-variant": "#ddc0b9",
-            "inverse-primary": "#ffb5a0",
-            "surface-tint": "#a23f22",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f7f3ec",
+            "secondary-fixed-dim": "#ffb958",
+            "on-secondary-fixed": "#2a1800",
+            "on-tertiary-fixed": "#291711",
+            "error": "#ba1a1a",
             "on-surface": "#1c1c18",
-            "inverse-on-surface": "#f4f0e9",
-            "on-tertiary-fixed-variant": "#58413a",
+            "surface": "#fdf9f2",
+            "primary-container": "#b44c2e",
+            "on-tertiary": "#ffffff",
             "primary-fixed-dim": "#ffb5a0",
             "surface-container-high": "#ebe8e1",
-            "secondary-fixed": "#ffddb5",
+            "on-primary-container": "#ffebe6",
+            "inverse-primary": "#ffb5a0",
+            "surface-container": "#f1ede6",
+            "surface-dim": "#dddad3",
+            "background": "#fdf9f2",
             "on-error-container": "#93000a",
+            "on-secondary-container": "#714800",
             "secondary": "#845400",
-            "tertiary-fixed-dim": "#e0bfb5",
-            "primary-container": "#b44c2e",
-            "on-tertiary-container": "#ffeae4",
-            "error": "#ba1a1a",
-            "surface-container-lowest": "#ffffff",
-            "secondary-fixed-dim": "#ffb958",
-            "tertiary-container": "#81665e",
-            "surface-container-low": "#f7f3ec",
-            "on-secondary-fixed": "#2a1800",
+            "primary-fixed": "#ffdbd1",
             "surface-container-highest": "#e6e2db",
-            "tertiary": "#674e47",
+            "on-secondary-fixed-variant": "#643f00",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#58413a",
+            "on-background": "#1c1c18",
+            "primary": "#943519",
             "on-primary-fixed": "#3b0900",
-            "on-error": "#ffffff",
-            "surface": "#fdf9f2"
+            "tertiary-fixed": "#fddbd1",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#81665e",
+            "tertiary": "#674e47"
           },
           "borderRadius": {
             "DEFAULT": "0.125rem",
@@ -70,60 +71,174 @@
             "full": "0.75rem"
           },
           "spacing": {
-            "margin": "1rem",
-            "space-xl": "2rem",
             "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1rem",
             "space-md": "1rem",
-            "space-sm": "0.5rem",
             "space-xs": "0.25rem",
-            "space-lg": "1.5rem"
+            "space-sm": "0.5rem"
           },
           "fontFamily": {
-            "label-md": ["Ubuntu Mono"],
-            "headline-md": ["Gelasio"],
-            "body-lg": ["Work Sans"],
-            "headline-lg-mobile": ["Gelasio"],
-            "label-sm": ["Ubuntu Mono"],
-            "headline-sm": ["Gelasio"],
-            "body-sm": ["Work Sans"],
-            "title-md": ["Gelasio"],
-            "body-md": ["Work Sans"],
-            "headline-lg": ["Gelasio"],
-            "label-lg": ["Ubuntu Mono"]
+            "label-sm": [
+              "Ubuntu Mono"
+            ],
+            "title-md": [
+              "Gelasio"
+            ],
+            "body-lg": [
+              "Work Sans"
+            ],
+            "headline-lg-mobile": [
+              "Gelasio"
+            ],
+            "body-sm": [
+              "Work Sans"
+            ],
+            "body-md": [
+              "Work Sans"
+            ],
+            "headline-lg": [
+              "Gelasio"
+            ],
+            "label-md": [
+              "Ubuntu Mono"
+            ],
+            "headline-sm": [
+              "Gelasio"
+            ],
+            "label-lg": [
+              "Ubuntu Mono"
+            ],
+            "headline-md": [
+              "Gelasio"
+            ]
           },
           "fontSize": {
-            "label-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "700" }],
-            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
-            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "400" }],
-            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
-            "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "label-lg": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "700" }]
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "400"
+              }
+            ],
+            "title-md": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "label-md": [
+              "14px",
+              {
+                "lineHeight": "18px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "16px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ]
           }
         }
       }
     }
   </script>
 <style>
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-up {
+        animation: none;
+      }
+    }
   </style>
 <style>
     body {
       min-height: max(884px, 100dvh);
     }
   </style>
-
-
-
-
-
-<!-- CORPOS_MOTION_ENGINE_V4 (hotel) -->
+  <!-- CORPOS_MOTION_ENGINE_V4 (hotel) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #B44C2E;
@@ -245,385 +360,418 @@
   }
 </style>
 </head>
-<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container pb-28">
 <!-- TopAppBar -->
-<header class="sticky top-0 z-40 w-full bg-surface dark:bg-inverse-surface shadow-[0_2px_8px_rgba(42,24,18,0.06)]">
-<div class="flex justify-between items-center w-full px-4 md:px-6 lg:px-8 max-w-5xl mx-auto h-16">
+<header class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-sm shadow-sm">
+<div class="flex justify-between items-center w-full px-4 md:px-6 lg:px-8 max-w-5xl mx-auto h-14">
 <div class="flex items-center gap-3">
-<a aria-label="Back to agency" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-200" href="../agency.html">
-<span class="material-symbols-outlined">arrow_back</span>
+<a aria-label="Back to agency" class="p-1.5 -ml-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200 flex items-center justify-center" href="../agency.html">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
 </a>
-<span class="text-headline-sm font-headline-sm font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Spice Courtyard</span>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight">Spice Courtyard</span>
 </div>
-<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-inverse-surface text-inverse-on-surface shadow-sm">
-<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<div class="flex items-center gap-1.5 bg-inverse-surface text-inverse-on-surface px-2.5 py-1 rounded-lg">
+<span class="material-symbols-outlined text-[14px] text-secondary-container">qr_code_2</span>
 <span class="font-label-sm text-label-sm font-bold tracking-wider">Table T05</span>
 </div>
 </div>
 </header>
 <!-- CORPOS_RIBBON_V4 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE QR TABLE MENU</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>WOOD-FIRED TANDOOR</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>SINGLE-ESTATE BREWS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT KOT ORDER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE QR TABLE MENU</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>WOOD-FIRED TANDOOR</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>SINGLE-ESTATE BREWS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT KOT ORDER</span></div></div><!-- /CORPOS_RIBBON_V4 -->
-
-
-<!-- Main Content -->
-<main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 lg:px-8 pt-5 pb-28">
-<!-- Hero Header Card -->
-<section class="relative bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-7 shadow-[0_2px_8px_rgba(42,24,18,0.05)] overflow-hidden">
-<!-- Geometric SVG Corner Accent -->
-<svg aria-hidden="true" class="absolute top-0 right-0 w-24 h-24 text-secondary/20 pointer-events-none" fill="none" viewbox="0 0 100 100">
-<path d="M100 0H20C20 44.1828 55.8172 80 100 80V0Z" stroke="currentColor" stroke-width="1"></path>
-<path d="M100 0H45C45 30.3757 69.6243 55 100 55V0Z" stroke="currentColor" stroke-width="1"></path>
-<circle cx="82" cy="18" fill="currentColor" r="3"></circle>
-</svg>
-<div class="relative z-10 max-w-2xl">
-<p class="font-label-sm text-label-sm text-secondary font-bold tracking-widest mb-2">KOREGAON PARK · KRAFT KITCHEN</p>
-<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface mb-2">Spice Courtyard Craft Cafe</h1>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-          Slow-roasted regional spices, wood-fired tandoor breads, and single-estate brews served fresh to Table T05.
-        </p>
+<main class="w-full max-w-5xl mx-auto px-4 md:px-6 lg:px-8">
+<!-- Editorial Hero Header -->
+<section class="pt-6 pb-5 animate-fade-up">
+<div class="flex items-center gap-2 mb-2">
+<span class="inline-block w-6 h-[1px] bg-secondary"></span>
+<p class="font-label-sm text-label-sm text-secondary font-bold tracking-widest">KOREGAON PARK • KRAFT KITCHEN</p>
 </div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface mb-2">
+        Spice Courtyard Craft Cafe
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl leading-relaxed">
+        Wood-fired Maharashtrian &amp; coastal plates, stone-ground Vidarbha masalas, and single-estate Chikmagalur brews served fresh to Table T05.
+      </p>
 </section>
-<!-- Sticky Filter & Category Controls -->
-<section class="sticky top-16 z-30 bg-background/95 backdrop-blur-sm pt-4 pb-3 -mx-4 px-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+<!-- Geometric Divider -->
+<div aria-hidden="true" class="w-full flex items-center gap-3 my-2">
+<div class="h-[1px] flex-1 bg-outline-variant"></div>
+<svg class="text-secondary shrink-0" fill="none" height="16" viewbox="0 0 16 16" width="16">
+<rect height="9.899" stroke="currentColor" stroke-width="1" transform="rotate(45 8 1)" width="9.899" x="8" y="1"></rect>
+<circle cx="8" cy="8" fill="currentColor" r="1.5"></circle>
+</svg>
+<div class="h-[1px] flex-1 bg-outline-variant"></div>
+</div>
+<!-- Interactive Filter & Category Bar -->
+<section class="sticky top-14 z-30 bg-background/95 backdrop-blur-sm pt-3 pb-3 -mx-4 px-4 md:mx-0 md:px-0">
 <!-- Dietary Filter Buttons -->
-<div aria-label="Dietary filter" class="flex flex-wrap items-center gap-2 mb-3" role="group">
-<button class="diet-btn px-3.5 py-2 rounded-lg font-label-sm text-label-sm font-bold bg-primary-container text-on-primary-container transition-all duration-200 active:scale-95" data-diet-filter="all" type="button">
+<div aria-label="Dietary filter" class="flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar" role="group">
+<button class="diet-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-bold bg-primary-container text-on-primary-container transition-all duration-200 active:scale-95 shrink-0" data-diet="all" type="button">
           All Dishes
         </button>
-<button class="diet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-all duration-200 active:scale-95" data-diet-filter="veg" type="button">
-<span class="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block"></span>
+<button class="diet-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm border border-outline-variant text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 active:scale-95 shrink-0 flex items-center gap-1.5" data-diet="veg" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
           Veg Only
         </button>
-<button class="diet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-all duration-200 active:scale-95" data-diet-filter="non-veg" type="button">
-<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+<button class="diet-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm border border-outline-variant text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 active:scale-95 shrink-0 flex items-center gap-1.5" data-diet="non-veg" type="button">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
           Non-Veg
         </button>
 </div>
 <!-- Category Tabs -->
-<div aria-label="Menu categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
-<button class="cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm font-bold bg-inverse-surface text-inverse-on-surface transition-all duration-200" data-category-tab="starters" type="button">
+<nav aria-label="Menu categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+<button class="cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-inverse-surface text-inverse-on-surface transition-all duration-200 shrink-0" data-cat="Starters" type="button">
           Starters
         </button>
-<button class="cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant/70 bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200" data-category-tab="mains" type="button">
+<button class="cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200 shrink-0" data-cat="Mains" type="button">
           Mains
         </button>
-<button class="cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant/70 bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200" data-category-tab="tandoor" type="button">
+<button class="cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200 shrink-0" data-cat="Tandoor &amp; Breads" type="button">
           Tandoor &amp; Breads
         </button>
-<button class="cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant/70 bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200" data-category-tab="beverages" type="button">
+<button class="cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200 shrink-0" data-cat="Beverages" type="button">
           Beverages
         </button>
-</div>
+</nav>
 </section>
-<!-- Menu Sections Container -->
-<div class="space-y-8 mt-2" id="menu-sections">
-<!-- Populated dynamically via JS -->
-</div>
-<!-- Empty State -->
-<div class="hidden text-center py-12 px-4 bg-surface-container-low rounded-xl border border-outline-variant/50 mt-4" id="empty-state">
-<p class="font-title-md text-title-md text-on-surface mb-1">No dishes match this filter</p>
-<p class="font-body-md text-body-md text-on-surface-variant">Try switching back to All Dishes to view the full craft menu.</p>
-</div>
-<!-- Asymmetric Bento Grid: Craft & Sourcing Highlights -->
-<section aria-labelledby="bento-heading" class="mt-12">
-<div class="flex items-center gap-3 mb-4">
-<h2 class="font-headline-md text-headline-md text-on-surface shrink-0" id="bento-heading">Craft &amp; Sourcing Highlights</h2>
-<div class="h-px flex-1 bg-secondary/35"></div>
+<!-- Menu Sections -->
+<section class="space-y-8 mt-2 animate-fade-up" id="menu-container" style="animation-delay: 0.08s;">
+<!-- Rendered dynamically by JS -->
+</section>
+<!-- Craft & Sourcing Highlights (Asymmetric 2-Column Mobile Bento Grid) -->
+<section class="mt-12 animate-fade-up" style="animation-delay: 0.14s;">
+<div class="flex items-center justify-between mb-4">
+<h2 class="font-headline-md text-headline-md text-on-surface">Craft &amp; Sourcing</h2>
+<span class="font-label-sm text-label-sm text-secondary">PUNE • VIDARBHA</span>
 </div>
 <div class="grid grid-cols-2 gap-3 md:gap-4">
-<!-- Spanning Feature Card -->
-<article class="col-span-2 relative bg-inverse-surface text-inverse-on-surface rounded-xl p-5 overflow-hidden shadow-[0_2px_8px_rgba(42,24,18,0.08)]">
-<svg aria-hidden="true" class="absolute -right-4 -bottom-4 w-28 h-28 text-secondary-container/15 pointer-events-none" fill="none" viewbox="0 0 100 100">
-<circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="1.5"></circle>
-<circle cx="50" cy="50" r="24" stroke="currentColor" stroke-width="1"></circle>
+<!-- Full-width top bento card -->
+<div class="col-span-2 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex items-start justify-between gap-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary font-bold">PANTRY</span>
+<h3 class="font-title-md text-title-md text-on-surface mt-0.5">18-Spice Vidarbha &amp; Kolhapuri Pantry</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Sun-dried Byadagi chilies, stone-ground black sesame, and roasted coriander blended in-house every morning.
+            </p>
+</div>
+<svg aria-hidden="true" class="text-secondary shrink-0 mt-1" fill="none" height="32" viewbox="0 0 32 32" width="32">
+<circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1"></circle>
+<path d="M16 6L26 16L16 26L6 16L16 6Z" stroke="currentColor" stroke-width="1"></path>
 </svg>
-<p class="font-label-sm text-label-sm text-secondary-container font-bold tracking-widest mb-1.5">SINGLE-ESTATE &amp; REGIONAL</p>
-<h3 class="font-title-md text-title-md text-inverse-on-surface mb-1">18-Spice Vidarbha &amp; Kolhapuri Pantry</h3>
-<p class="font-body-md text-body-md text-surface-variant/90 max-w-xl">Whole Byadgi chilies, stone-ground black masala, and heirloom kokum sourced directly from small-holder farms across Maharashtra.</p>
-</article>
-<!-- Left Bento Card -->
-<article class="col-span-1 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(42,24,18,0.04)]">
-<div>
-<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-fixed text-on-primary-fixed mb-2">
-<span class="material-symbols-outlined text-[18px]">local_fire_department</span>
-</span>
-<h3 class="font-title-md text-title-md text-on-surface mb-1">Wood-Fired Tandoor</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Charcoal-kissed breads &amp; tikkas baked to order at 450°C.</p>
 </div>
-<span class="font-label-sm text-label-sm text-primary font-bold tabular-nums">450°C · LIVE HEARTH</span>
-</article>
-<!-- Right Bento Card -->
-<article class="col-span-1 bg-surface-container-low border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between gap-2 shadow-[0_2px_8px_rgba(42,24,18,0.04)]">
-<div>
-<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed mb-2">
-<span class="material-symbols-outlined text-[18px]">coffee</span>
-</span>
-<h3 class="font-title-md text-title-md text-on-surface mb-1">18-Hr Cold Steep</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Chikmagalur 100% Arabica steeped slow for velvety cocoa notes.</p>
+<!-- Left bento card -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+<span class="font-label-sm text-label-sm text-secondary font-bold">FIRE</span>
+<h3 class="font-title-md text-title-md text-on-surface mt-0.5">Wood-Fired Tandoor</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Seasoned tamarind &amp; babool charcoal for clean, smoky char.
+          </p>
 </div>
-<span class="font-label-sm text-label-sm text-secondary font-bold tabular-nums">100% ARABICA</span>
-</article>
+<!-- Right bento card -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+<span class="font-label-sm text-label-sm text-secondary font-bold">BREW</span>
+<h3 class="font-title-md text-title-md text-on-surface mt-0.5">18-Hr Cold Steep</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Single-estate Chikmagalur arabica steeped slow in filtered water.
+          </p>
+</div>
 </div>
 </section>
 <!-- Culinary Craft & Kitchen Journey -->
-<section aria-labelledby="journey-heading" class="mt-10 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 shadow-[0_2px_8px_rgba(42,24,18,0.05)]">
-<div class="mb-5">
-<p class="font-label-sm text-label-sm text-secondary font-bold tracking-widest mb-1">CULINARY LEADERSHIP</p>
-<h2 class="font-headline-md text-headline-md text-on-surface mb-2" id="journey-heading">Culinary Craft &amp; Kitchen Journey</h2>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-          Led by <strong class="text-on-surface font-semibold">Chef Raghavendra Kulkarni</strong>, our Koregaon Park kitchen pairs heirloom Deccan spice-roasting with unhurried craft—every dish is finished to order for Table T05.
-        </p>
+<section class="mt-10 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 shadow-sm animate-fade-up" style="animation-delay: 0.2s;">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-[18px] text-primary">skillet</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">CULINARY PHILOSOPHY</span>
 </div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-outline-variant/40">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Chef Raghavendra Kulkarni</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1.5 leading-relaxed">
+        “Every plate honours Maharashtra’s regional spice routes—from fiery Saoji kitchens to coastal Konkan courtyards—without shortcuts or synthetic thickeners.”
+      </p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-outline-variant">
 <div class="flex items-start gap-3">
-<span class="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0 tabular-nums">01</span>
+<span class="font-label-md text-label-md text-secondary tabular-nums">01</span>
 <div>
-<h3 class="font-title-md text-title-md text-on-surface">Single-Origin Spice Roasting</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Whole spices dry-roasted in small morning batches and stone-ground fresh.</p>
-</div>
-</div>
-<div class="flex items-start gap-3">
-<span class="w-7 h-7 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0 tabular-nums">02</span>
-<div>
-<h3 class="font-title-md text-title-md text-on-surface">Wood-Fired Tandoor</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Hand-stretched breads and marinated tikkas blistered over glowing charcoal.</p>
+<h3 class="font-label-md text-label-md text-on-surface">Morning Roast</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Whole spices toasted in cast-iron pans at 7:00 AM.</p>
 </div>
 </div>
 <div class="flex items-start gap-3">
-<span class="w-7 h-7 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-sm text-label-sm font-bold flex items-center justify-center shrink-0 tabular-nums">03</span>
+<span class="font-label-md text-label-md text-secondary tabular-nums">02</span>
 <div>
-<h3 class="font-title-md text-title-md text-on-surface">Table T05 Service</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Live KOT dispatched directly to the pass and served piping hot to your table.</p>
+<h3 class="font-label-md text-label-md text-on-surface">Live Tandoor</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Breads &amp; tikkas fired to order upon KOT receipt.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="font-label-md text-label-md text-secondary tabular-nums">03</span>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface">Courtyard Table</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Served hot in brass &amp; stoneware to Table T05.</p>
 </div>
 </div>
 </div>
 </section>
 </main>
-<!-- Sticky Bottom KOT Summary Bar -->
-<div class="fixed bottom-4 left-0 right-0 z-40 px-4 pointer-events-none transition-all duration-300 translate-y-24 opacity-0" id="kot-sticky-bar">
-<div class="max-w-3xl mx-auto pointer-events-auto">
-<button class="w-full flex items-center justify-between gap-4 bg-inverse-surface text-inverse-on-surface px-4 py-3.5 rounded-xl shadow-[0_6px_20px_rgba(42,24,18,0.22)] hover:bg-on-tertiary-fixed active:scale-[0.99] transition-all duration-200" id="open-cart-btn" type="button">
-<div class="flex items-center gap-3 text-left">
-<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-bold tabular-nums" id="bar-item-count">0 ITEMS</span>
-<div>
-<p class="font-label-sm text-label-sm text-secondary-fixed-dim">Table T05 · #KOT-T05</p>
-<p class="font-label-lg text-label-lg tabular-nums" id="bar-total-amount">₹0.00</p>
-</div>
-</div>
-<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary-container">
-          View KOT &amp; Order
-          <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-</span>
-</button>
-</div>
-</div>
-<!-- Live Table Cart Drawer / Bottom Sheet -->
-<div aria-hidden="true" class="fixed inset-0 z-50 bg-on-background/50 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-200" id="cart-backdrop"></div>
-<aside aria-labelledby="drawer-title" aria-modal="true" class="fixed inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 md:w-full md:max-w-md z-50 bg-surface rounded-t-2xl md:rounded-none md:rounded-l-2xl shadow-2xl transform translate-y-full md:translate-y-0 md:translate-x-full transition-transform duration-300 flex flex-col max-h-[777px] md:max-h-screen" id="cart-drawer" role="dialog">
-<!-- Drawer Header -->
-<div class="flex items-center justify-between px-5 py-4 bg-surface-container-low border-b border-outline-variant/50 rounded-t-2xl md:rounded-none">
-<div>
-<p class="font-label-sm text-label-sm text-secondary font-bold">TABLE T05 · ORDER SUMMARY</p>
-<h2 class="font-headline-sm text-headline-sm text-on-surface" id="drawer-title">Kitchen Order Ticket</h2>
-</div>
-<button aria-label="Close order summary" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" id="close-cart-btn" type="button">
-<span class="material-symbols-outlined">close</span>
-</button>
-</div>
-<!-- Drawer Body -->
-<div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-<!-- Itemized List -->
-<div class="divide-y divide-outline-variant/40" id="cart-items-container">
-<!-- Populated by JS -->
-</div>
-<!-- KOT Preview Box -->
-<div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-4 space-y-2">
-<div class="flex items-center justify-between border-b border-outline/40 pb-2">
-<span class="font-label-md text-label-md text-secondary-container">#KOT-T05</span>
-<span class="font-label-sm text-label-sm text-secondary-fixed-dim">STEWARD: QR-SELF</span>
-</div>
-<div class="flex items-center justify-between font-label-sm text-label-sm">
-<span>TABLE: T05</span>
-<span class="text-secondary-container font-bold" id="kot-status-badge">DRAFT · READY TO SEND</span>
-</div>
-</div>
-<!-- Bill Breakdown -->
-<div class="bg-surface-container-low rounded-xl p-4 space-y-2 border border-outline-variant/40">
-<div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
-<span>Subtotal</span>
-<span class="font-label-md text-label-md tabular-nums text-on-surface" id="bill-subtotal">₹0.00</span>
-</div>
-<div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
-<span>GST (5% · CGST 2.5% + SGST 2.5%)</span>
-<span class="font-label-sm text-label-sm tabular-nums text-on-surface" id="bill-gst">₹0.00</span>
-</div>
-<div class="pt-2 border-t border-outline-variant/60 flex justify-between items-center">
-<span class="font-title-md text-title-md text-on-surface">Grand Total</span>
-<span class="font-label-lg text-label-lg tabular-nums text-primary" id="bill-total">₹0.00</span>
-</div>
-</div>
-<!-- KOT Sent Confirmation Banner -->
-<div class="hidden bg-tertiary-fixed text-on-tertiary-fixed rounded-xl p-4 border border-outline-variant" id="kot-confirmation">
-<div class="flex items-start gap-2.5">
-<span class="material-symbols-outlined text-primary">check_circle</span>
-<div>
-<p class="font-label-md text-label-md">KOT #KOT-T05 Sent to Kitchen</p>
-<p class="font-body-sm text-body-sm mt-0.5">Your order is being prepared fresh for Table T05.</p>
-</div>
-</div>
-</div>
-</div>
-<!-- Drawer Footer CTA -->
-<div class="p-4 bg-surface-container-lowest border-t border-outline-variant/50">
-<button class="w-full py-3.5 px-5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:bg-primary active:scale-[0.99] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed" id="send-kot-btn" type="button">
-        Send KOT to Kitchen
-      </button>
-</div>
-</aside>
 <!-- Footer -->
-<footer class="w-full bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
+<footer class="mt-14 bg-surface-container-low border-t border-outline-variant">
 <div class="flex flex-col md:flex-row justify-between items-center w-full px-4 md:px-6 lg:px-8 py-6 max-w-5xl mx-auto gap-4">
-<p class="text-title-md font-title-md text-on-surface dark:text-inverse-on-surface">Spice Courtyard Craft Cafe, Pune</p>
-<div class="flex flex-wrap items-center justify-center gap-5">
-<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
-<a class="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:bg-primary active:scale-95 transition-all duration-200" href="../agency.html?niche=hotel#inquiry">Get This For Your Business</a>
+<div class="text-center md:text-left">
+<p class="text-title-md font-title-md text-on-surface">Spice Courtyard Craft Cafe, Pune</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Koregaon Park • Editorial QR Menu</p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="mailto:praduman.studio@gmail.com">
+          praduman.studio@gmail.com
+        </a>
+<a class="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:opacity-95 active:scale-95 transition-all" href="../agency.html?niche=hotel#inquiry">
+          Get This For Your Business
+        </a>
 </div>
 </div>
 </footer>
+<!-- Sticky Bottom KOT Summary Bar -->
+<div class="fixed bottom-0 inset-x-0 z-40 px-4 pb-4 pointer-events-none transition-transform duration-300 translate-y-full" id="kot-bar">
+<div class="max-w-5xl mx-auto pointer-events-auto">
+<button class="w-full bg-inverse-surface text-inverse-on-surface rounded-xl px-4 py-3 shadow-lg flex items-center justify-between active:scale-[0.99] transition-transform" id="open-kot-btn" type="button">
+<div class="flex items-center gap-3">
+<span class="bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-bold px-2 py-0.5 rounded-lg tabular-nums" id="bar-count">0 ITEMS</span>
+<span class="font-label-md text-label-md tabular-nums" id="bar-total">₹0</span>
+</div>
+<div class="flex items-center gap-1.5 text-secondary-container font-label-md text-label-md">
+<span>View KOT (T05)</span>
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</div>
+</button>
+</div>
+</div>
+<!-- KOT Drawer Modal -->
+<div aria-labelledby="kot-title" aria-modal="true" class="fixed inset-0 z-50 hidden" id="kot-drawer" role="dialog">
+<div class="absolute inset-0 bg-on-background/50 backdrop-blur-xs" id="kot-backdrop"></div>
+<div class="absolute bottom-0 inset-x-0 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 w-full md:max-w-md bg-surface rounded-t-xl md:rounded-xl border border-outline-variant shadow-xl max-h-[751px] flex flex-col">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant bg-surface-container-low rounded-t-xl">
+<div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">KITCHEN ORDER TICKET</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="kot-title">#KOT-T05 • Table T05</h2>
+</div>
+<button aria-label="Close KOT drawer" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high" id="close-kot-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Items -->
+<div class="p-5 overflow-y-auto space-y-3 flex-1" id="kot-items">
+<!-- Populated by JS -->
+</div>
+<!-- Drawer Totals & Action -->
+<div class="p-5 border-t border-outline-variant bg-surface-container-low space-y-3">
+<div class="space-y-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex justify-between">
+<span>Subtotal</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums" id="kot-subtotal">₹0</span>
+</div>
+<div class="flex justify-between">
+<span>GST (5% • CGST 2.5% + SGST 2.5%)</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums" id="kot-gst">₹0</span>
+</div>
+<div class="flex justify-between pt-2 border-t border-outline-variant text-on-surface font-bold">
+<span class="font-title-md text-title-md">Grand Total</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums" id="kot-grand">₹0</span>
+</div>
+</div>
+<button class="w-full py-3 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2" id="send-kot-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Send KOT to Kitchen</span>
+</button>
+<div class="hidden p-3 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-body-sm text-body-sm text-center" id="kot-confirmation">
+<strong>KOT #KOT-T05 Sent!</strong> Chef Raghavendra’s kitchen has received your order for Table T05.
+        </div>
+</div>
+</div>
+</div>
 <script>
     (function () {
       const MENU_ITEMS = [
-        { id: "st-1", category: "starters", categoryLabel: "Starters", name: "Thecha Paneer Tikka", price: 340, diet: "veg", tag: "Chef's Craft", desc: "Char-grilled cottage cheese marinated in Kolhapuri green chili-peanut thecha." },
-        { id: "st-2", category: "starters", categoryLabel: "Starters", name: "Crispy Lotus Stem & Curry Leaf", price: 295, diet: "veg", tag: "Crisp", desc: "Tossed with roasted garlic, crushed black pepper, and tempered curry leaves." },
-        { id: "st-3", category: "starters", categoryLabel: "Starters", name: "Ghee Roast Chicken Bites", price: 385, diet: "non-veg", tag: "Spicy", desc: "Slow-roasted morsels glazed in clarified butter, Byadgi chili, and curry leaf." },
-
-        { id: "mn-1", category: "mains", categoryLabel: "Mains", name: "Smoked Dal Courtyard", price: 360, diet: "veg", tag: "Signature", desc: "24-hour simmered black lentils finished with dhungar charcoal smoke and cream." },
-        { id: "mn-2", category: "mains", categoryLabel: "Mains", name: "Pune-Style Saoji Mutton", price: 540, diet: "non-veg", tag: "Spicy", desc: "Tender goat slow-cooked in a roasted 18-spice Vidarbha black masala." },
-        { id: "mn-3", category: "mains", categoryLabel: "Mains", name: "Subz Diwani Handi", price: 380, diet: "veg", tag: "Jain Option", desc: "Seasonal garden vegetables simmered in a rich saffron and cashew gravy." },
-
-        { id: "td-1", category: "tandoor", categoryLabel: "Tandoor & Breads", name: "Chili Garlic Naan", price: 110, diet: "veg", tag: "Wood-Fired", desc: "Hand-stretched leavened flatbread topped with roasted garlic and green chili." },
-        { id: "td-2", category: "tandoor", categoryLabel: "Tandoor & Breads", name: "Flaky Malabar Parotta", price: 95, diet: "veg", tag: "Layered", desc: "Crisp, multi-layered griddled flatbread brushed with artisanal ghee." },
-
-        { id: "bv-1", category: "beverages", categoryLabel: "Beverages", name: "Kokum & Gondhoraj Cooler", price: 165, diet: "veg", tag: "Refreshing", desc: "Konkan kokum reduction muddled with aromatic Gondhoraj lime and soda." },
-        { id: "bv-2", category: "beverages", categoryLabel: "Beverages", name: "Single-Estate Chikmagalur Cold Brew", price: 195, diet: "veg", tag: "18-Hr Steep", desc: "Velvety 100% Arabica cold brew with notes of dark cocoa and roasted hazelnut." }
+        {
+          id: "thecha-paneer",
+          category: "Starters",
+          name: "Thecha Paneer Tikka",
+          price: 340,
+          veg: true,
+          tag: "Chef's Craft",
+          desc: "Charred malai paneer marinated in pounded green chili-garlic thecha and roasted peanuts."
+        },
+        {
+          id: "lotus-stem",
+          category: "Starters",
+          name: "Crispy Lotus Stem & Curry Leaf",
+          price: 295,
+          veg: true,
+          tag: "Crispy",
+          desc: "Thinly sliced kamal kakdi tossed with crackling curry leaves, tellicherry pepper, and kokum glaze."
+        },
+        {
+          id: "ghee-roast-chicken",
+          category: "Starters",
+          name: "Ghee Roast Chicken Bites",
+          price: 385,
+          veg: false,
+          tag: "Spicy",
+          desc: "Boneless morsels slow-roasted in clarified butter, Byadagi chili paste, and fenugreek."
+        },
+        {
+          id: "smoked-dal",
+          category: "Mains",
+          name: "Smoked Dal Courtyard",
+          price: 360,
+          veg: true,
+          tag: "Signature",
+          desc: "24-hour slow-simmered black urad lentils finished with charcoal dhungar and white butter."
+        },
+        {
+          id: "saoji-mutton",
+          category: "Mains",
+          name: "Pune-Style Saoji Mutton",
+          price: 540,
+          veg: false,
+          tag: "Vidarbha",
+          desc: "Tender goat cuts braised in our 18-spice Vidarbha black masala with stone flower and dry coconut."
+        },
+        {
+          id: "subz-diwani",
+          category: "Mains",
+          name: "Subz Diwani Handi",
+          price: 380,
+          veg: true,
+          tag: "Jain Option",
+          desc: "Seasonal market vegetables simmered in a velvety cashew, saffron, and roasted cumin gravy."
+        },
+        {
+          id: "chili-garlic-naan",
+          category: "Tandoor & Breads",
+          name: "Chili Garlic Naan",
+          price: 110,
+          veg: true,
+          tag: "Wood-Fired",
+          desc: "Hand-stretched leavened flatbread blistered in our charcoal tandoor with roasted garlic."
+        },
+        {
+          id: "malabar-parotta",
+          category: "Tandoor & Breads",
+          name: "Flaky Malabar Parotta",
+          price: 95,
+          veg: true,
+          tag: "Layered",
+          desc: "Crisp, multi-layered griddled flatbread ideal for mopping up Saoji and Dal gravies."
+        },
+        {
+          id: "kokum-cooler",
+          category: "Beverages",
+          name: "Kokum & Gondhoraj Cooler",
+          price: 165,
+          veg: true,
+          tag: "Refreshing",
+          desc: "Ratnagiri kokum reduction muddled with aromatic Gondhoraj lime, black salt, and soda."
+        },
+        {
+          id: "chikmagalur-brew",
+          category: "Beverages",
+          name: "Single-Estate Chikmagalur Cold Brew",
+          price: 195,
+          veg: true,
+          tag: "18-Hr Steep",
+          desc: "100% Arabica medium-dark roast steeped 18 hours, served over crystal ice with orange peel."
+        }
       ];
 
-      const CATEGORIES = [
-        { key: "starters", label: "Starters" },
-        { key: "mains", label: "Mains" },
-        { key: "tandoor", label: "Tandoor & Breads" },
-        { key: "beverages", label: "Beverages" }
-      ];
-
+      const CATEGORIES = ["Starters", "Mains", "Tandoor & Breads", "Beverages"];
       let activeDiet = "all";
-      let activeCategory = "starters";
-      const cart = {}; // { id: qty }
+      let activeCategory = "Starters";
+      const cart = {};
 
-      const menuContainer = document.getElementById("menu-sections");
-      const emptyState = document.getElementById("empty-state");
-      const dietButtons = document.querySelectorAll(".diet-btn");
-      const categoryTabs = document.querySelectorAll(".cat-tab");
-      const kotStickyBar = document.getElementById("kot-sticky-bar");
-      const barItemCount = document.getElementById("bar-item-count");
-      const barTotalAmount = document.getElementById("bar-total-amount");
-      const openCartBtn = document.getElementById("open-cart-btn");
-      const closeCartBtn = document.getElementById("close-cart-btn");
-      const cartBackdrop = document.getElementById("cart-backdrop");
-      const cartDrawer = document.getElementById("cart-drawer");
-      const cartItemsContainer = document.getElementById("cart-items-container");
-      const billSubtotal = document.getElementById("bill-subtotal");
-      const billGst = document.getElementById("bill-gst");
-      const billTotal = document.getElementById("bill-total");
+      const menuContainer = document.getElementById("menu-container");
+      const dietBtns = document.querySelectorAll(".diet-btn");
+      const catTabs = document.querySelectorAll(".cat-tab");
+      const kotBar = document.getElementById("kot-bar");
+      const barCount = document.getElementById("bar-count");
+      const barTotal = document.getElementById("bar-total");
+      const openKotBtn = document.getElementById("open-kot-btn");
+      const closeKotBtn = document.getElementById("close-kot-btn");
+      const kotDrawer = document.getElementById("kot-drawer");
+      const kotBackdrop = document.getElementById("kot-backdrop");
+      const kotItemsEl = document.getElementById("kot-items");
+      const kotSubtotalEl = document.getElementById("kot-subtotal");
+      const kotGstEl = document.getElementById("kot-gst");
+      const kotGrandEl = document.getElementById("kot-grand");
       const sendKotBtn = document.getElementById("send-kot-btn");
       const kotConfirmation = document.getElementById("kot-confirmation");
-      const kotStatusBadge = document.getElementById("kot-status-badge");
-
-      function formatINR(amount) {
-        return "₹" + amount.toFixed(2).replace(/\.00$/, "");
-      }
-
-      function formatINRExact(amount) {
-        return "₹" + amount.toFixed(2);
-      }
-
-      function renderDietIcon(diet) {
-        const isVeg = diet === "veg";
-        const borderColor = isVeg ? "border-emerald-700" : "border-primary";
-        const dotColor = isVeg ? "bg-emerald-700" : "bg-primary";
-        const label = isVeg ? "Vegetarian" : "Non-Vegetarian";
-        return `
-          <span class="inline-flex items-center justify-center w-4 h-4 border ${borderColor} rounded-[3px] shrink-0" title="${label}" aria-label="${label}">
-            <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-          </span>
-        `;
-      }
 
       function renderMenu() {
         menuContainer.innerHTML = "";
-        let totalVisible = 0;
 
         CATEGORIES.forEach((cat) => {
           const items = MENU_ITEMS.filter((item) => {
-            const matchesCat = item.category === cat.key;
-            const matchesDiet = activeDiet === "all" || item.diet === activeDiet;
-            return matchesCat && matchesDiet;
+            const matchCat = item.category === cat;
+            const matchDiet =
+              activeDiet === "all" ||
+              (activeDiet === "veg" && item.veg) ||
+              (activeDiet === "non-veg" && !item.veg);
+            return matchCat && matchDiet;
           });
 
           if (items.length === 0) return;
-          totalVisible += items.length;
 
-          const sectionEl = document.createElement("section");
-          sectionEl.id = "section-" + cat.key;
-          sectionEl.className = "scroll-mt-40";
+          const section = document.createElement("div");
+          section.id = "cat-" + cat.toLowerCase().replace(/[^a-z0-9]/g, "-");
+          section.className = "scroll-mt-40";
 
-          const headerHtml = `
-            <div class="flex items-center gap-3 mb-3.5">
-              <h2 class="font-headline-md text-headline-md text-on-surface shrink-0">${cat.label}</h2>
-              <div class="h-px flex-1 bg-secondary/35"></div>
-              <span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">${items.length}</span>
-            </div>
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between mb-3 pb-1.5 border-b border-outline-variant";
+          header.innerHTML = `
+            <h2 class="font-headline-md text-headline-md text-on-surface">${cat}</h2>
+            <span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">${items.length} ${items.length === 1 ? "DISH" : "DISHES"}</span>
           `;
+          section.appendChild(header);
 
-          const gridEl = document.createElement("div");
-          gridEl.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+          const grid = document.createElement("div");
+          grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4";
 
           items.forEach((item) => {
             const qty = cart[item.id] || 0;
             const card = document.createElement("article");
-            card.className = "bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 shadow-[0_2px_8px_rgba(42,24,18,0.04)] flex flex-col justify-between gap-3 transition-shadow hover:shadow-[0_4px_12px_rgba(42,24,18,0.08)]";
+            card.className = "bg-surface-container-lowest border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col justify-between gap-3";
 
-            const controlsHtml = qty === 0
-              ? `<button type="button" data-action="add" data-id="${item.id}" class="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:bg-primary active:scale-95 transition-all">Add +</button>`
-              : `<div class="inline-flex items-center rounded-lg border border-primary bg-primary-fixed/40 overflow-hidden">
-                  <button type="button" data-action="dec" data-id="${item.id}" aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center text-primary font-label-md text-label-md hover:bg-primary-fixed active:scale-95 transition-all">−</button>
-                  <span class="w-7 text-center font-label-md text-label-md tabular-nums text-on-surface">${qty}</span>
-                  <button type="button" data-action="inc" data-id="${item.id}" aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center text-primary font-label-md text-label-md hover:bg-primary-fixed active:scale-95 transition-all">+</button>
-                </div>`;
+            const indicatorColor = item.veg ? "bg-tertiary border-tertiary" : "bg-primary border-primary";
 
             card.innerHTML = `
               <div>
-                <div class="flex items-start justify-between gap-3 mb-1.5">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
                   <div class="flex items-center gap-2">
-                    ${renderDietIcon(item.diet)}
-                    <span class="px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">${item.tag}</span>
+                    <span class="inline-flex items-center justify-center w-3.5 h-3.5 border ${item.veg ? "border-tertiary" : "border-primary"} rounded-[2px]" aria-label="${item.veg ? "Vegetarian" : "Non-Vegetarian"}">
+                      <span class="w-1.5 h-1.5 rounded-full ${indicatorColor}"></span>
+                    </span>
+                    <span class="font-label-sm text-label-sm px-2 py-0.5 rounded-lg bg-surface-container-low text-on-surface-variant border border-outline-variant">${item.tag}</span>
                   </div>
-                  <span class="font-label-lg text-label-lg text-on-surface tabular-nums shrink-0">${formatINR(item.price)}</span>
+                  <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹${item.price}</span>
                 </div>
-                <h3 class="font-title-md text-title-md text-on-surface mb-1">${item.name}</h3>
-                <p class="font-body-md text-body-md text-on-surface-variant">${item.desc}</p>
+                <h3 class="font-title-md text-title-md text-on-surface">${item.name}</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1">${item.desc}</p>
               </div>
-              <div class="flex items-center justify-end pt-2 border-t border-outline-variant/30">
-                ${controlsHtml}
+              <div class="flex items-center justify-end pt-1">
+                ${
+                  qty === 0
+                    ? `<button type="button" data-action="add" data-id="${item.id}" class="cart-action px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:opacity-95 active:scale-95 transition-all">+ Add</button>`
+                    : `<div class="inline-flex items-center gap-3 bg-surface-container-low border border-outline-variant rounded-lg px-2 py-1">
+                        <button type="button" data-action="dec" data-id="${item.id}" aria-label="Decrease quantity" class="cart-action w-6 h-6 rounded flex items-center justify-center text-primary font-bold hover:bg-surface-container-high active:scale-95">−</button>
+                        <span class="font-label-md text-label-md text-on-surface tabular-nums min-w-[1.25rem] text-center">${qty}</span>
+                        <button type="button" data-action="inc" data-id="${item.id}" aria-label="Increase quantity" class="cart-action w-6 h-6 rounded flex items-center justify-center text-primary font-bold hover:bg-surface-container-high active:scale-95">+</button>
+                      </div>`
+                }
               </div>
             `;
-            gridEl.appendChild(card);
+            grid.appendChild(card);
           });
 
-          sectionEl.innerHTML = headerHtml;
-          sectionEl.appendChild(gridEl);
-          menuContainer.appendChild(sectionEl);
+          section.appendChild(grid);
+          menuContainer.appendChild(section);
         });
-
-        emptyState.classList.toggle("hidden", totalVisible > 0);
       }
 
       function updateCartUI() {
@@ -641,28 +789,22 @@
           }
         });
 
-        const gst = subtotal * 0.05;
-        const grandTotal = subtotal + gst;
-
         if (totalQty > 0) {
-          kotStickyBar.classList.remove("translate-y-24", "opacity-0");
-          barItemCount.textContent = `${totalQty} ${totalQty === 1 ? "ITEM" : "ITEMS"}`;
-          barTotalAmount.textContent = formatINRExact(grandTotal);
+          kotBar.classList.remove("translate-y-full");
+          barCount.textContent = `${totalQty} ${totalQty === 1 ? "ITEM" : "ITEMS"}`;
+          barTotal.textContent = `₹${subtotal}`;
         } else {
-          kotStickyBar.classList.add("translate-y-24", "opacity-0");
+          kotBar.classList.add("translate-y-full");
+          kotDrawer.classList.add("hidden");
         }
 
-        billSubtotal.textContent = formatINRExact(subtotal);
-        billGst.textContent = formatINRExact(gst);
-        billTotal.textContent = formatINRExact(grandTotal);
-        sendKotBtn.disabled = totalQty === 0;
+        const gst = Math.round(subtotal * 0.05);
+        const grand = subtotal + gst;
+        kotSubtotalEl.textContent = `₹${subtotal}`;
+        kotGstEl.textContent = `₹${gst}`;
+        kotGrandEl.textContent = `₹${grand}`;
 
-        cartItemsContainer.innerHTML = "";
-        if (totalQty === 0) {
-          cartItemsContainer.innerHTML = `<p class="py-6 text-center font-body-md text-body-md text-on-surface-variant">Your Table T05 order is empty. Add dishes from the menu.</p>`;
-          return;
-        }
-
+        kotItemsEl.innerHTML = "";
         Object.keys(cart).forEach((id) => {
           const qty = cart[id];
           if (qty <= 0) return;
@@ -670,121 +812,87 @@
           if (!item) return;
 
           const row = document.createElement("div");
-          row.className = "py-3 flex items-center justify-between gap-3";
+          row.className = "flex items-center justify-between gap-3 py-2 border-b border-outline-variant last:border-b-0";
           row.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                ${renderDietIcon(item.diet)}
-                <p class="font-title-md text-title-md text-on-surface truncate">${item.name}</p>
-              </div>
-              <p class="font-label-sm text-label-sm text-on-surface-variant tabular-nums mt-0.5">${formatINR(item.price)} × ${qty} = ${formatINR(item.price * qty)}</p>
+            <div class="min-w-0">
+              <p class="font-title-md text-title-md text-on-surface truncate">${item.name}</p>
+              <p class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">₹${item.price} × ${qty} = ₹${item.price * qty}</p>
             </div>
-            <div class="inline-flex items-center rounded-lg border border-outline-variant bg-surface-container-low overflow-hidden shrink-0">
-              <button type="button" data-cart-action="dec" data-id="${item.id}" aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center text-primary font-label-md text-label-md hover:bg-surface-container active:scale-95">−</button>
-              <span class="w-7 text-center font-label-md text-label-md tabular-nums text-on-surface">${qty}</span>
-              <button type="button" data-cart-action="inc" data-id="${item.id}" aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center text-primary font-label-md text-label-md hover:bg-surface-container active:scale-95">+</button>
+            <div class="inline-flex items-center gap-2 bg-surface-container-low border border-outline-variant rounded-lg px-2 py-1 shrink-0">
+              <button type="button" data-action="dec" data-id="${item.id}" class="cart-action w-6 h-6 rounded flex items-center justify-center text-primary font-bold">−</button>
+              <span class="font-label-md text-label-md text-on-surface tabular-nums">${qty}</span>
+              <button type="button" data-action="inc" data-id="${item.id}" class="cart-action w-6 h-6 rounded flex items-center justify-center text-primary font-bold">+</button>
             </div>
           `;
-          cartItemsContainer.appendChild(row);
+          kotItemsEl.appendChild(row);
         });
       }
 
-      function adjustQty(id, delta) {
-        const next = (cart[id] || 0) + delta;
-        if (next <= 0) {
-          delete cart[id];
-        } else {
-          cart[id] = next;
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cart-action");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const action = btn.getAttribute("data-action");
+        if (action === "add" || action === "inc") {
+          cart[id] = (cart[id] || 0) + 1;
+        } else if (action === "dec") {
+          cart[id] = Math.max(0, (cart[id] || 0) - 1);
+          if (cart[id] === 0) delete cart[id];
         }
         kotConfirmation.classList.add("hidden");
-        kotStatusBadge.textContent = "DRAFT · READY TO SEND";
         renderMenu();
         updateCartUI();
-      }
+      });
 
-      function openDrawer() {
-        cartBackdrop.classList.remove("hidden");
-        requestAnimationFrame(() => {
-          cartBackdrop.classList.remove("opacity-0");
-          cartDrawer.classList.remove("translate-y-full", "md:translate-x-full");
-        });
-      }
-
-      function closeDrawer() {
-        cartBackdrop.classList.add("opacity-0");
-        cartDrawer.classList.add("translate-y-full", "md:translate-x-full");
-        setTimeout(() => {
-          cartBackdrop.classList.add("hidden");
-        }, 250);
-      }
-
-      // Event Listeners (Zero inline handlers)
-      dietButtons.forEach((btn) => {
+      dietBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
-          activeDiet = btn.getAttribute("data-diet-filter");
-          dietButtons.forEach((b) => {
-            const isSelected = b === btn;
-            b.className = isSelected
-              ? "diet-btn px-3.5 py-2 rounded-lg font-label-sm text-label-sm font-bold bg-primary-container text-on-primary-container transition-all duration-200 active:scale-95"
-              : "diet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-all duration-200 active:scale-95";
+          activeDiet = btn.getAttribute("data-diet");
+          dietBtns.forEach((b) => {
+            if (b === btn) {
+              b.className = "diet-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-bold bg-primary-container text-on-primary-container transition-all duration-200 active:scale-95 shrink-0 flex items-center gap-1.5";
+            } else {
+              b.className = "diet-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm border border-outline-variant text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 active:scale-95 shrink-0 flex items-center gap-1.5";
+            }
           });
           renderMenu();
         });
       });
 
-      categoryTabs.forEach((tab) => {
+      catTabs.forEach((tab) => {
         tab.addEventListener("click", () => {
-          activeCategory = tab.getAttribute("data-category-tab");
-          categoryTabs.forEach((t) => {
-            const isSelected = t === tab;
-            t.className = isSelected
-              ? "cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm font-bold bg-inverse-surface text-inverse-on-surface transition-all duration-200"
-              : "cat-tab shrink-0 px-3.5 py-2 rounded-lg font-label-sm text-label-sm border border-outline-variant/70 bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200";
+          activeCategory = tab.getAttribute("data-cat");
+          catTabs.forEach((t) => {
+            if (t === tab) {
+              t.className = "cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-inverse-surface text-inverse-on-surface transition-all duration-200 shrink-0";
+            } else {
+              t.className = "cat-tab px-3.5 py-1.5 rounded-lg font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-all duration-200 shrink-0";
+            }
           });
-          const target = document.getElementById("section-" + activeCategory);
-          if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          const targetId = "cat-" + activeCategory.toLowerCase().replace(/[^a-z0-9]/g, "-");
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         });
       });
 
-      menuContainer.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-action]");
-        if (!btn) return;
-        const action = btn.getAttribute("data-action");
-        const id = btn.getAttribute("data-id");
-        if (action === "add" || action === "inc") adjustQty(id, 1);
-        if (action === "dec") adjustQty(id, -1);
+      openKotBtn.addEventListener("click", () => {
+        kotDrawer.classList.remove("hidden");
       });
-
-      cartItemsContainer.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-cart-action]");
-        if (!btn) return;
-        const action = btn.getAttribute("data-cart-action");
-        const id = btn.getAttribute("data-id");
-        if (action === "inc") adjustQty(id, 1);
-        if (action === "dec") adjustQty(id, -1);
+      closeKotBtn.addEventListener("click", () => {
+        kotDrawer.classList.add("hidden");
       });
-
-      openCartBtn.addEventListener("click", openDrawer);
-      closeCartBtn.addEventListener("click", closeDrawer);
-      cartBackdrop.addEventListener("click", closeDrawer);
-
+      kotBackdrop.addEventListener("click", () => {
+        kotDrawer.classList.add("hidden");
+      });
       sendKotBtn.addEventListener("click", () => {
         kotConfirmation.classList.remove("hidden");
-        kotStatusBadge.textContent = "SENT TO KITCHEN";
       });
 
-      // Initial render
       renderMenu();
       updateCartUI();
     })();
   </script>
-
-
-
-
-
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV4) return;
@@ -888,76 +996,6 @@
       ticking = false;
     });
   }, { passive: true });
-})();
-</script>
-<!-- CORPOS_TRILINGUAL_SWITCHER_V1 -->
-<style id="corpos-trilingual-style">
-  #corpos-lang-dock {
-    position: fixed; right: 12px; bottom: 16px; z-index: 9998;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px; border-radius: 9999px;
-    background: rgba(18, 18, 22, 0.86); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  #corpos-lang-dock button {
-    border: 0; background: transparent; color: rgba(255, 255, 255, 0.78);
-    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9999px;
-    cursor: pointer; transition: background 180ms ease, color 180ms ease;
-  }
-  #corpos-lang-dock button[aria-pressed="true"] {
-    background: #ffffff; color: #111111;
-  }
-</style>
-<div id="corpos-lang-dock" role="group" aria-label="Language Switcher">
-  <span data-i18n="corpos_lang_label" style="display:none">Language</span>
-  <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
-  <button type="button" data-lang-btn="mr" aria-pressed="false">मराठी</button>
-  <button type="button" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
-</div>
-<script id="corpos-trilingual-script">
-(function () {
-  var dict = {
-    en: { corpos_lang_label: 'Language' },
-    mr: { corpos_lang_label: 'भाषा' },
-    hi: { corpos_lang_label: 'भाषा' }
-  };
-  function applyLang(lang) {
-    var safe = (lang === 'mr' || lang === 'hi') ? lang : 'en';
-    try { localStorage.setItem('corpos_lang', safe); } catch (e) {}
-    document.documentElement.setAttribute('lang', safe);
-    var btns = document.querySelectorAll('[data-lang-btn]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang-btn') === safe ? 'true' : 'false');
-    }
-    var nodes = document.querySelectorAll('[data-i18n]');
-    for (var j = 0; j < nodes.length; j++) {
-      var k = nodes[j].getAttribute('data-i18n');
-      if (dict[safe] && dict[safe][k]) nodes[j].textContent = dict[safe][k];
-    }
-    var links = document.querySelectorAll('a[href*="agency.html"]');
-    for (var m = 0; m < links.length; m++) {
-      try {
-        var u = new URL(links[m].getAttribute('href'), window.location.href);
-        var sp = u.searchParams;
-        sp.set('lang', safe);
-        links[m].setAttribute('href', u.pathname.replace(/^.*\/(agency\.html)/, '../$1') + '?' + sp.toString() + (u.hash || ''));
-      } catch (e) {}
-    }
-  }
-  var dock = document.getElementById('corpos-lang-dock');
-  if (dock) {
-    dock.addEventListener('click', function (ev) {
-      var target = ev.target && ev.target.closest ? ev.target.closest('[data-lang-btn]') : null;
-      if (target) applyLang(target.getAttribute('data-lang-btn'));
-    });
-  }
-  var initial = 'en';
-  try {
-    var qs = new URLSearchParams(window.location.search).get('lang');
-    initial = qs || localStorage.getItem('corpos_lang') || 'en';
-  } catch (e) {}
-  applyLang(initial);
 })();
 </script>
 </body></html>

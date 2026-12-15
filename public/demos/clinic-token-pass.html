@@ -6,7 +6,8 @@
 <title>Althea Dental &amp; Care Clinic — OPD Token Pass</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -15,53 +16,53 @@
       theme: {
         extend: {
           "colors": {
-            "on-primary": "#ffffff",
-            "on-primary-fixed": "#002020",
-            "surface": "#faf8ff",
-            "tertiary": "#743c1d",
-            "on-secondary-container": "#596764",
-            "on-background": "#131b2e",
-            "primary-fixed": "#a0f0f0",
-            "outline": "#6e7979",
-            "surface-variant": "#dae2fd",
-            "on-tertiary-container": "#ffd8c6",
-            "on-tertiary-fixed-variant": "#6f3819",
             "tertiary-fixed": "#ffdbcb",
-            "secondary": "#53615e",
-            "surface-tint": "#016a6a",
-            "surface-container-lowest": "#ffffff",
-            "surface-container-high": "#e2e7ff",
-            "on-primary-container": "#9dedec",
-            "tertiary-container": "#915332",
-            "on-surface": "#131b2e",
-            "on-primary-fixed-variant": "#004f50",
-            "primary": "#005454",
             "inverse-surface": "#283044",
-            "secondary-fixed-dim": "#bbcac6",
-            "surface-bright": "#faf8ff",
-            "surface-dim": "#d2d9f4",
+            "primary-fixed": "#a0f0f0",
+            "surface-tint": "#016a6a",
+            "error": "#ba1a1a",
+            "on-surface-variant": "#3e4948",
+            "outline-variant": "#bec9c8",
+            "on-tertiary-fixed": "#341100",
+            "on-primary-container": "#9dedec",
+            "on-primary": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-error": "#ffffff",
             "surface-container": "#eaedff",
             "on-tertiary": "#ffffff",
-            "secondary-container": "#d7e6e2",
-            "on-secondary": "#ffffff",
-            "on-error": "#ffffff",
-            "on-surface-variant": "#3e4948",
-            "error-container": "#ffdad6",
-            "primary-fixed-dim": "#84d4d3",
-            "outline-variant": "#bec9c8",
-            "on-secondary-fixed-variant": "#3c4947",
-            "surface-container-highest": "#dae2fd",
-            "surface-container-low": "#f2f3ff",
-            "on-tertiary-fixed": "#341100",
-            "on-error-container": "#93000a",
             "tertiary-fixed-dim": "#ffb692",
+            "on-secondary-fixed-variant": "#3c4947",
+            "secondary-fixed": "#d7e6e2",
+            "on-primary-fixed": "#002020",
+            "surface-container-low": "#f2f3ff",
+            "error-container": "#ffdad6",
+            "secondary-container": "#d7e6e2",
+            "on-primary-fixed-variant": "#004f50",
             "background": "#faf8ff",
-            "on-secondary-fixed": "#111e1c",
-            "primary-container": "#0d6e6e",
-            "inverse-on-surface": "#eef0ff",
+            "on-secondary-container": "#596764",
+            "surface": "#faf8ff",
+            "on-tertiary-container": "#ffd8c6",
+            "tertiary-container": "#915332",
+            "outline": "#6e7979",
+            "primary-fixed-dim": "#84d4d3",
+            "on-secondary": "#ffffff",
+            "primary": "#005454",
+            "tertiary": "#743c1d",
+            "on-error-container": "#93000a",
+            "surface-bright": "#faf8ff",
             "inverse-primary": "#84d4d3",
-            "error": "#ba1a1a",
-            "secondary-fixed": "#d7e6e2"
+            "primary-container": "#0d6e6e",
+            "surface-container-highest": "#dae2fd",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-fixed": "#111e1c",
+            "secondary-fixed-dim": "#bbcac6",
+            "surface-dim": "#d2d9f4",
+            "on-background": "#131b2e",
+            "surface-variant": "#dae2fd",
+            "secondary": "#53615e",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#6f3819",
+            "on-surface": "#131b2e"
           },
           "borderRadius": {
             "DEFAULT": "0.25rem",
@@ -71,39 +72,38 @@
           },
           "spacing": {
             "space-md": "1rem",
-            "space-xl": "2rem",
-            "gutter": "1rem",
             "space-sm": "0.5rem",
             "space-lg": "1.5rem",
+            "space-xl": "2rem",
             "margin": "1rem",
+            "gutter": "1rem",
             "space-xs": "0.25rem"
           },
           "fontFamily": {
-            "display": ["Playfair Display", "serif"],
-            "body-lg": ["Manrope", "Inter", "sans-serif"],
-            "title-lg": ["Manrope", "sans-serif"],
-            "label-lg": ["Inter", "sans-serif"],
-            "headline-lg-mobile": ["Playfair Display", "Manrope", "serif"],
-            "label-md": ["Inter", "sans-serif"],
-            "body-md": ["Manrope", "Inter", "sans-serif"],
-            "body-sm": ["Manrope", "Inter", "sans-serif"],
-            "headline-sm": ["Playfair Display", "Manrope", "serif"],
-            "headline-lg": ["Playfair Display", "Manrope", "serif"],
-            "label-sm": ["Inter", "sans-serif"],
-            "headline-md": ["Playfair Display", "Manrope", "serif"]
+            "headline-sm": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "title-lg": ["Manrope"],
+            "label-lg": ["Inter"]
           },
           "fontSize": {
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
             "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
             "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
-            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }]
           }
         }
       }
@@ -113,19 +113,26 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    .calm-fade {
+      animation: calmFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    @keyframes calmFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+<style>
     body {
       min-height: max(884px, 100dvh);
     }
   </style>
-
-
-
-
-
-<!-- CORPOS_MOTION_ENGINE_V4 (clinic) -->
+  <!-- CORPOS_MOTION_ENGINE_V4 (clinic) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #0D6E6E;
@@ -247,350 +254,311 @@
   }
 </style>
 </head>
-<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-background text-on-background antialiased min-h-screen flex flex-col overflow-x-hidden">
 <!-- TopAppBar -->
-<header class="bg-surface-container-lowest sticky top-0 z-30 w-full border-b border-outline-variant/60">
+<header class="sticky top-0 z-30 w-full bg-surface-container-lowest/95 backdrop-blur-sm shadow-sm">
 <div class="flex justify-between items-center w-full px-4 max-w-5xl mx-auto h-14">
 <div class="flex items-center gap-3 min-w-0">
-<a aria-label="Back to agency" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform duration-150 shrink-0" data-icon="arrow_back" href="../agency.html">
-<span class="material-symbols-outlined">arrow_back</span>
+<a aria-label="Back to agency" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform duration-150" href="../agency.html">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
 </a>
-<div class="flex items-center gap-2 min-w-0">
-<svg aria-hidden="true" class="w-6 h-6 text-primary-container shrink-0" fill="none" viewbox="0 0 24 24">
+<div class="flex items-center gap-2.5 min-w-0">
+<svg aria-hidden="true" class="w-6 h-6 shrink-0 text-primary-container" fill="none" viewbox="0 0 24 24">
 <rect height="20" rx="6" stroke="currentColor" stroke-width="1.75" width="20" x="2" y="2"></rect>
-<path d="M12 7V17M7 12H17" stroke="currentColor" stroke-linecap="round" stroke-width="1.75"></path>
+<path d="M12 7V17M7 12H17" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
 </svg>
 <span class="font-title-lg text-title-lg font-bold tracking-tight text-on-surface truncate">Althea Dental &amp; Care Clinic</span>
 </div>
 </div>
-<div class="flex items-center gap-2 shrink-0">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-primary font-label-md text-label-md">
-<span aria-hidden="true" class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
-<span>Live OPD</span>
-</span>
-</div>
+<span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md shrink-0">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+        Pune OPD
+      </span>
 </div>
 </header>
 <!-- CORPOS_RIBBON_V4 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span></div></div><!-- /CORPOS_RIBBON_V4 -->
-
-
 <!-- Main Content -->
-<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 md:py-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-<!-- Left Column: Live Wait-Time + Doctor Roster + Session & Fee Estimator + Bento + Leadership -->
-<div class="lg:col-span-7 flex flex-col gap-6">
-<!-- 1. Live Estimated Wait-Time Card -->
-<section aria-labelledby="live-queue-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6">
-<div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-outline-variant">
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 md:py-8 space-y-6">
+<!-- Page Intro -->
+<section class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
 <div>
-<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pune • Outpatient Department</p>
-<h1 class="font-display font-headline-sm text-headline-sm text-on-surface mt-0.5" id="live-queue-heading">Live Queue Status</h1>
+<p class="font-label-md text-label-md text-primary-container uppercase tracking-wider mb-1">Digital Outpatient Desk</p>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">OPD Token Pass</h1>
 </div>
-<span class="px-3 py-1 rounded-full bg-secondary-container text-primary font-label-md text-label-md" id="live-room-badge">
-              Suite 101
-            </span>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+        Real-time queue status, transparent INR fee estimation, and instant digital token generation.
+      </p>
+</section>
+<!-- Primary Grid: Live Queue Status + Doctor Roster -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 1. Live Estimated Wait-Time & Queue Status Card -->
+<section aria-labelledby="queue-status-heading" class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 space-y-5">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-secondary-container text-primary-container">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="queue-status-heading">Live Queue Status</h2>
 </div>
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
-<div class="bg-secondary-container/50 rounded-lg p-3.5">
-<p class="font-label-sm text-label-sm text-on-surface-variant">Current Token</p>
-<p class="font-headline-lg-mobile md:font-headline-md md:text-headline-md text-headline-lg-mobile text-primary tabular-nums mt-1 font-sans font-bold" id="live-current-token">#ADC-102</p>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+            In Queue
+          </span>
 </div>
-<div class="bg-surface-container-low rounded-lg p-3.5">
-<p class="font-label-sm text-label-sm text-on-surface-variant">Est. Wait</p>
-<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1 font-bold" id="live-est-wait">~15 mins</p>
+<div class="bg-secondary-container/60 rounded-xl p-4 flex items-center justify-between gap-4">
+<div>
+<p class="font-label-sm text-label-sm text-on-secondary-container uppercase">Current Token</p>
+<p class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface tabular-nums mt-0.5" id="live-token">#ADC-102</p>
 </div>
-<div class="bg-surface-container-low rounded-lg p-3.5">
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-secondary-container uppercase">Est. Wait</p>
+<p class="font-headline-md text-headline-md text-primary-container tabular-nums mt-0.5" id="live-wait">~15 mins</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
 <p class="font-label-sm text-label-sm text-on-surface-variant">Patients in Queue</p>
-<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1 font-bold" id="live-queue-count">4 waiting</p>
+<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1" id="live-queue-count">4 waiting</p>
 </div>
-<div class="bg-surface-container-low rounded-lg p-3.5">
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
 <p class="font-label-sm text-label-sm text-on-surface-variant">Selected Room</p>
-<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1 font-bold" id="live-selected-room">Suite 101</p>
+<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1" id="live-room">Suite 101</p>
 </div>
+</div>
+<div class="pt-2 border-t border-outline-variant/50 flex items-center justify-between text-on-surface-variant">
+<span class="font-body-sm text-body-sm">Attending Specialist</span>
+<span class="font-label-lg text-label-lg text-on-surface" id="live-doctor-name">Dr. Ananya Kulkarni</span>
 </div>
 </section>
 <!-- 2. Doctor Roster Selector -->
-<section aria-labelledby="doctor-roster-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6">
-<div class="flex items-center justify-between gap-2 mb-4">
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface" id="doctor-roster-heading">Select Consulting Specialist</h2>
-<span class="font-label-md text-label-md text-on-surface-variant">3 Doctors</span>
+<section aria-labelledby="doctor-roster-heading" class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="doctor-roster-heading">Select Specialist</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tap to update queue</span>
 </div>
-<div aria-label="Consulting Doctors" class="grid grid-cols-1 gap-3" id="doctor-list" role="radiogroup">
-<!-- Doctor 1 -->
-<button aria-checked="true" class="doctor-card w-full text-left p-4 rounded-xl border-2 border-primary-container bg-secondary-container/35 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="ananya" role="radio" type="button">
-<div class="flex flex-wrap items-start justify-between gap-2">
+<div aria-label="Doctor Roster" class="space-y-3" id="doctor-list" role="radiogroup">
+<button class="doctor-card w-full text-left p-4 rounded-xl border-2 border-primary-container bg-secondary-container/35 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="ananya" type="button">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 <div>
 <p class="font-title-lg text-title-lg text-on-surface">Dr. Ananya Kulkarni</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">MDS Prosthodontics</p>
+<p class="font-body-md text-body-md text-on-surface-variant">MDS Prosthodontics</p>
 </div>
-<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary font-label-md text-label-md">Available</span>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/60 font-label-md text-label-md text-on-surface tabular-nums">Suite 101</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md tabular-nums">4 waiting · ~15 mins</span>
 </div>
-<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 pt-3 border-t border-outline-variant/60 font-label-md text-label-md text-on-surface-variant tabular-nums">
-<span>Suite 101</span>
-<span>•</span>
-<span>4 waiting</span>
-<span>•</span>
-<span class="text-primary">~15 mins</span>
 </div>
 </button>
-<!-- Doctor 2 -->
-<button aria-checked="false" class="doctor-card w-full text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="rohan" role="radio" type="button">
-<div class="flex flex-wrap items-start justify-between gap-2">
+<button class="doctor-card w-full text-left p-4 rounded-xl border border-outline-variant/70 bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="rohan" type="button">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 <div>
 <p class="font-title-lg text-title-lg text-on-surface">Dr. Rohan Deshmukh</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">BDS Preventive Care</p>
+<p class="font-body-md text-body-md text-on-surface-variant">BDS Preventive Care</p>
 </div>
-<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary font-label-md text-label-md">Available</span>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/60 font-label-md text-label-md text-on-surface tabular-nums">Suite 102</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md tabular-nums">2 waiting · ~10 mins</span>
 </div>
-<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 pt-3 border-t border-outline-variant/60 font-label-md text-label-md text-on-surface-variant tabular-nums">
-<span>Suite 102</span>
-<span>•</span>
-<span>2 waiting</span>
-<span>•</span>
-<span class="text-primary">~10 mins</span>
 </div>
 </button>
-<!-- Doctor 3 -->
-<button aria-checked="false" class="doctor-card w-full text-left p-4 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="meera" role="radio" type="button">
-<div class="flex flex-wrap items-start justify-between gap-2">
+<button class="doctor-card w-full text-left p-4 rounded-xl border border-outline-variant/70 bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" data-doctor-id="meera" type="button">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 <div>
 <p class="font-title-lg text-title-lg text-on-surface">Dr. Meera Joshi</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">MDS Orthodontics</p>
+<p class="font-body-md text-body-md text-on-surface-variant">MDS Orthodontics</p>
 </div>
-<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md">Fast Queue</span>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant/60 font-label-md text-label-md text-on-surface tabular-nums">Suite 104</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md tabular-nums">1 waiting · ~5 mins</span>
 </div>
-<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 pt-3 border-t border-outline-variant/60 font-label-md text-label-md text-on-surface-variant tabular-nums">
-<span>Suite 104</span>
-<span>•</span>
-<span>1 waiting</span>
-<span>•</span>
-<span class="text-primary">~5 mins</span>
 </div>
 </button>
 </div>
 </section>
-<!-- 3. OPD Session & Time Slot Picker -->
-<section aria-labelledby="session-picker-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6">
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface mb-4" id="session-picker-heading">OPD Session &amp; Time Slot</h2>
-<div aria-label="OPD Sessions" class="grid grid-cols-2 gap-2 p-1 bg-surface-container-low rounded-lg mb-4" role="tablist">
-<button aria-selected="true" class="min-h-[44px] px-3 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors duration-150" data-session="morning" id="session-morning-btn" role="tab" type="button">
-              Morning <span class="block font-body-sm text-body-sm opacity-90 tabular-nums">9:30 AM – 1:00 PM</span>
-</button>
-<button aria-selected="false" class="min-h-[44px] px-3 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors duration-150" data-session="evening" id="session-evening-btn" role="tab" type="button">
-              Evening <span class="block font-body-sm text-body-sm opacity-90 tabular-nums">4:30 PM – 8:30 PM</span>
-</button>
 </div>
-<div aria-label="Available Time Slots" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="time-slots-grid" role="radiogroup">
+<!-- Secondary Grid: Slot Picker + Treatment Fee Estimator -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 3. Morning / Evening Appointment Slot Picker -->
+<section aria-labelledby="slot-picker-heading" class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="slot-picker-heading">Appointment Slot</h2>
+<div aria-label="Session Period" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/50" role="tablist">
+<button aria-selected="true" class="session-tab px-3 py-1.5 rounded-md font-label-md text-label-md bg-primary-container text-on-primary transition-colors duration-150" id="btn-morning" role="tab" type="button">
+              Morning (9:30 AM - 1:00 PM)
+            </button>
+<button aria-selected="false" class="session-tab px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="btn-evening" role="tab" type="button">
+              Evening (4:30 PM - 8:30 PM)
+            </button>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="slot-grid">
 <!-- Populated by JS -->
 </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Selected slot: <span class="font-label-md text-label-md text-primary-container tabular-nums" id="selected-slot-label">09:45 AM</span>
+</p>
 </section>
-<!-- 4. Treatment Fee Estimator -->
-<section aria-labelledby="fee-estimator-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-<div>
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface" id="fee-estimator-heading">Treatment Fee Estimator</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Transparent OPD pricing starting from ₹300</p>
+<!-- 4. Treatment Fee Estimator (From ₹300) -->
+<section aria-labelledby="fee-estimator-heading" class="lg:col-span-6 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 space-y-4">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="fee-estimator-heading">Treatment Fee Estimator</h2>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary-container font-label-md text-label-md">From ₹300</span>
 </div>
-<div class="text-right">
-<p class="font-label-sm text-label-sm text-on-surface-variant">Estimated Total</p>
-<p class="font-headline-sm text-headline-sm text-primary tabular-nums font-sans font-bold" id="estimated-total-display">₹300</p>
-</div>
-</div>
-<div class="divide-y divide-outline-variant/70" id="fee-items-list">
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3 min-h-[48px]">
+<div class="divide-y divide-outline-variant/50">
+<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
 <span class="flex items-center gap-3">
-<input checked="" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="OPD Consultation" data-price="300" type="checkbox"/>
+<input checked="" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="OPD Consultation" type="checkbox" value="300"/>
 <span class="font-body-md text-body-md text-on-surface">OPD Consultation</span>
 </span>
 <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹300</span>
 </label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3 min-h-[48px]">
+<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
 <span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Digital X-Ray" data-price="450" type="checkbox"/>
+<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Digital X-Ray" type="checkbox" value="450"/>
 <span class="font-body-md text-body-md text-on-surface">Digital X-Ray</span>
 </span>
 <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹450</span>
 </label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3 min-h-[48px]">
+<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
 <span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Ultrasonic Scaling" data-price="900" type="checkbox"/>
+<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Ultrasonic Scaling" type="checkbox" value="900"/>
 <span class="font-body-md text-body-md text-on-surface">Ultrasonic Scaling</span>
 </span>
 <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹900</span>
 </label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3 min-h-[48px]">
+<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
 <span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Composite Filling" data-price="1200" type="checkbox"/>
+<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Composite Filling" type="checkbox" value="1200"/>
 <span class="font-body-md text-body-md text-on-surface">Composite Filling</span>
 </span>
 <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹1,200</span>
 </label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3 min-h-[48px]">
+<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
 <span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Root Canal Assessment" data-price="1500" type="checkbox"/>
+<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Root Canal Assessment" type="checkbox" value="1500"/>
 <span class="font-body-md text-body-md text-on-surface">Root Canal Assessment</span>
 </span>
 <span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹1,500</span>
 </label>
 </div>
+<div class="pt-3 border-t border-outline-variant/60 flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Estimated Total</span>
+<span class="font-headline-md text-headline-md text-primary-container tabular-nums" id="fee-total">₹300</span>
+</div>
 </section>
-<!-- 5. Clinical Standards & Care Highlights (Asymmetric Bento Grid) -->
-<section aria-labelledby="clinical-standards-heading" class="flex flex-col gap-3">
-<div class="flex items-baseline justify-between gap-2 px-1">
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface" id="clinical-standards-heading">Clinical Standards &amp; Care Highlights</h2>
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">NABH Protocol</span>
 </div>
-<div class="grid grid-cols-2 gap-3">
-<!-- Featured Full-Width Deep Teal Card -->
-<div class="col-span-2 bg-primary-container text-on-primary rounded-xl p-5 flex flex-col gap-3">
-<div class="flex items-center justify-between gap-3">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider">
-<span class="material-symbols-outlined text-base">verified_user</span>
-<span>100% Sterile Protocol</span>
+<!-- 5. Clinical Standards & Care Highlights (Asymmetric 2-column mobile bento) -->
+<section aria-labelledby="standards-heading" class="space-y-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="standards-heading">Clinical Standards &amp; Care Highlights</h2>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+<div class="col-span-2 md:col-span-1 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex items-start gap-3">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-secondary-container text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
 </span>
-<span class="material-symbols-outlined text-on-primary-container">radiology</span>
-</div>
 <div>
-<h3 class="font-title-lg text-title-lg text-on-primary font-bold">Class-B Autoclave Sterilization &amp; Digital Radiography</h3>
-<p class="font-body-sm text-body-sm text-on-primary-container mt-1 leading-relaxed">
-                  Every instrument undergoes 3-cycle vacuum sterilization with sealed pouch tracking, paired with low-radiation RVG digital imaging.
-                </p>
+<h3 class="font-label-lg text-label-lg text-on-surface">Class-B Autoclave Sterilization &amp; Digital Radiography</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">7-step instrument sterilization and low-radiation digital imaging.</p>
 </div>
 </div>
-<!-- Compact Card 1 -->
-<div class="col-span-1 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-2">
-<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center">
-<span class="material-symbols-outlined text-xl">schedule</span>
-</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between gap-2">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-secondary-container text-primary-container">
+<span class="material-symbols-outlined text-[20px]">pace</span>
+</span>
 <div>
 <h3 class="font-label-lg text-label-lg text-on-surface">Zero-Wait OPD Tracking</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Real-time suite token updates before you leave home.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Live suite queue updates before you arrive.</p>
 </div>
 </div>
-<!-- Compact Card 2 -->
-<div class="col-span-1 bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-2">
-<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center">
-<span class="material-symbols-outlined text-xl">receipt_long</span>
-</div>
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-4 flex flex-col justify-between gap-2">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-secondary-container text-primary-container">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</span>
 <div>
 <h3 class="font-label-lg text-label-lg text-on-surface">Transparent INR Pricing</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Upfront itemized estimates with zero hidden charges.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Clear upfront estimates with zero hidden charges.</p>
 </div>
 </div>
 </div>
 </section>
-<!-- 6. Clinical Leadership & Patient Journey -->
-<section aria-labelledby="leadership-journey-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6 flex flex-col gap-5">
+<!-- 6. Instant Digital OPD Token Pass Generator -->
+<section aria-labelledby="pass-generator-heading" class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 md:p-6 space-y-5">
 <div>
-<p class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Patient-First Care</p>
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface mt-0.5" id="leadership-journey-heading">Clinical Leadership &amp; Patient Journey</h2>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="pass-generator-heading">Instant Digital OPD Token Pass</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Enter your details to generate your digital pass and email confirmation summary.</p>
 </div>
-<!-- Chief Dental Surgeon Philosophy Card -->
-<div class="bg-secondary-container/40 border border-outline-variant/80 rounded-xl p-4 flex items-start gap-3.5">
-<div class="w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined">medical_services</span>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end" id="token-form" novalidate="">
+<div class="md:col-span-4 space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="patient-name">Patient Full Name</label>
+<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="patient-name" name="patientName" placeholder="e.g., Aarav Sharma" required="" type="text"/>
 </div>
-<div>
-<p class="font-body-md text-body-md text-on-surface italic">
-                “Calm, unhurried dentistry begins with clarity—when patients know their exact wait time, specialist, and treatment cost upfront, anxiety disappears.”
-              </p>
-<p class="font-label-md text-label-md text-primary mt-2">Dr. Ananya Kulkarni — Chief Dental Surgeon, MDS</p>
+<div class="md:col-span-4 space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="patient-email">Patient Email Address</label>
+<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="patient-email" name="patientEmail" placeholder="e.g., aarav@example.com" required="" type="email"/>
 </div>
+<div class="md:col-span-4">
+<button class="w-full h-12 px-5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150 inline-flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+            Generate OPD Token Pass
+          </button>
 </div>
-<!-- 3-Step Numbered OPD Journey -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-<div class="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1.5">
-<span class="font-label-md text-label-md text-primary tabular-nums">01</span>
-<h3 class="font-label-lg text-label-lg text-on-surface">Digital Token &amp; Triage</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Generate your live OPD pass and check in at the reception desk.</p>
-</div>
-<div class="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1.5">
-<span class="font-label-md text-label-md text-primary tabular-nums">02</span>
-<h3 class="font-label-lg text-label-lg text-on-surface">Specialist Consultation &amp; Scan</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Meet your assigned specialist in-suite with digital RVG diagnostics.</p>
-</div>
-<div class="bg-surface-container-low rounded-lg p-3.5 flex flex-col gap-1.5">
-<span class="font-label-md text-label-md text-primary tabular-nums">03</span>
-<h3 class="font-label-lg text-label-lg text-on-surface">Transparent Care Plan &amp; Follow-up</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Receive an itemized INR treatment plan and email summary.</p>
-</div>
-</div>
-</section>
-</div>
-<!-- Right Column: Instant Digital OPD Token Pass Generator -->
-<div class="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-20">
-<section aria-labelledby="token-generator-heading" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6">
-<h2 class="font-display font-headline-sm text-headline-sm text-on-surface" id="token-generator-heading">Instant Digital OPD Token Pass</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 mb-5">Enter your details to generate your live queue pass.</p>
-<form class="flex flex-col gap-4" id="token-form" novalidate="">
-<div>
-<label class="block font-label-md text-label-md text-on-surface mb-1.5" for="patient-name">Patient Full Name</label>
-<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="patient-name" name="patientName" placeholder="e.g., Aarav Sharma" required="" type="text"/>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface mb-1.5" for="patient-email">Patient Email Address</label>
-<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="patient-email" name="patientEmail" placeholder="e.g., aarav@example.com" required="" type="email"/>
-</div>
-<p class="hidden font-body-sm text-body-sm text-error bg-error-container px-3 py-2 rounded-lg" id="form-error" role="alert"></p>
-<button class="w-full min-h-[48px] px-4 py-3 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-95 transition-all duration-150" id="generate-pass-btn" type="submit">
-              Generate OPD Token Pass
-            </button>
 </form>
-</section>
-<!-- Rendered Digital OPD Token Pass Card -->
-<section aria-live="polite" class="hidden bg-surface-container-lowest border-2 border-primary-container rounded-xl overflow-hidden" id="generated-pass-card">
-<div class="bg-secondary-container px-5 py-4 flex items-center justify-between">
+<p class="hidden font-body-sm text-body-sm text-error" id="form-error" role="alert"></p>
+<!-- Rendered Digital OPD Token Pass -->
+<div class="hidden calm-fade" id="generated-pass-container">
+<div class="rounded-xl border border-primary-container/40 bg-secondary-container/40 p-5 md:p-6 space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-outline-variant/60">
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-container text-on-primary">
+<span class="material-symbols-outlined">verified</span>
+</span>
 <div>
-<p class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Confirmed OPD Pass</p>
-<p class="font-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-headline-lg-mobile text-primary tabular-nums font-sans font-bold" id="pass-token-number">#ADC-107</p>
+<p class="font-label-sm text-label-sm text-primary-container uppercase">Confirmed OPD Token Pass</p>
+<p class="font-title-lg text-title-lg text-on-surface" id="pass-patient-name"></p>
 </div>
-<svg aria-hidden="true" class="w-10 h-10 text-primary-container shrink-0" fill="none" viewbox="0 0 40 40">
-<rect height="36" rx="10" stroke="currentColor" stroke-width="2" width="36" x="2" y="2"></rect>
-<path d="M13 20.5L17.5 25L27 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
-</svg>
 </div>
-<div class="p-5 flex flex-col gap-3.5">
-<div class="flex justify-between items-baseline gap-2 border-b border-outline-variant/60 pb-2.5">
-<span class="font-label-md text-label-md text-on-surface-variant">Patient</span>
-<span class="font-title-lg text-title-lg text-on-surface text-right" id="pass-patient-name"></span>
+<div class="sm:text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Assigned Token</p>
+<p class="font-headline-md text-headline-md text-primary-container tabular-nums" id="pass-token-number"></p>
 </div>
-<div class="flex justify-between items-baseline gap-2 border-b border-outline-variant/60 pb-2.5">
-<span class="font-label-md text-label-md text-on-surface-variant">Specialist &amp; Suite</span>
-<span class="font-body-md text-body-md font-semibold text-on-surface text-right" id="pass-doctor-suite"></span>
 </div>
-<div class="flex justify-between items-baseline gap-2 border-b border-outline-variant/60 pb-2.5">
-<span class="font-label-md text-label-md text-on-surface-variant">Session &amp; Slot</span>
-<span class="font-body-md text-body-md text-on-surface tabular-nums text-right" id="pass-session-slot"></span>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Specialist</p>
+<p class="font-label-lg text-label-lg text-on-surface mt-0.5" id="pass-doctor"></p>
 </div>
-<div class="flex justify-between items-baseline gap-2 border-b border-outline-variant/60 pb-2.5">
-<span class="font-label-md text-label-md text-on-surface-variant">Estimated Fee</span>
-<span class="font-title-lg text-title-lg text-primary tabular-nums text-right" id="pass-fee-total"></span>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Suite</p>
+<p class="font-label-lg text-label-lg text-on-surface tabular-nums mt-0.5" id="pass-suite"></p>
 </div>
-<div class="bg-surface-container-low rounded-lg p-3 mt-1">
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                Email-only confirmation sent to <span class="font-semibold text-on-surface" id="pass-patient-email"></span>.
-                For clinic assistance, email <a class="text-primary font-semibold underline underline-offset-2" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>.
-              </p>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Time Slot</p>
+<p class="font-label-lg text-label-lg text-on-surface tabular-nums mt-0.5" id="pass-slot"></p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Estimated Fee</p>
+<p class="font-label-lg text-label-lg text-primary-container tabular-nums mt-0.5" id="pass-fee"></p>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary-container">mail</span>
+<p class="font-body-sm text-body-sm" id="pass-email-summary"></p>
+</div>
 </div>
 </div>
 </section>
-</div>
-</div>
 </main>
 <!-- Footer -->
-<footer class="bg-surface-container-low w-full mt-12 border-t border-outline-variant/50">
+<footer class="w-full bg-surface-container-low border-t border-outline-variant/70 mt-auto">
 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-4 py-6 max-w-5xl mx-auto">
 <div class="text-center sm:text-left">
 <p class="font-label-lg text-label-lg text-on-surface">Althea Dental &amp; Care Clinic, Pune</p>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-          Email-only contact: <a class="text-primary hover:underline underline-offset-4" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
+          Email-only desk: <a class="text-primary-container hover:underline underline-offset-4" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
 </p>
 </div>
-<div class="flex items-center gap-4">
-<a class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-primary-container text-primary font-label-lg text-label-lg hover:bg-secondary-container/50 active:opacity-80 transition-all duration-150" href="../agency.html?niche=clinic#inquiry">
-          Get This For Your Business
-        </a>
-</div>
+<a class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary active:scale-95 transition-all duration-150" href="../agency.html?niche=clinic#inquiry">
+        Get This For Your Business
+      </a>
 </div>
 </footer>
 <script>
@@ -598,212 +566,179 @@
       const doctors = {
         ananya: {
           name: "Dr. Ananya Kulkarni",
-          suite: "Suite 101",
-          waiting: 4,
-          waitMins: "~15 mins",
-          currentToken: "#ADC-102",
-          nextTokenNum: 107
+          token: "#ADC-102",
+          nextToken: "#ADC-107",
+          wait: "~15 mins",
+          waiting: "4 waiting",
+          suite: "Suite 101"
         },
         rohan: {
           name: "Dr. Rohan Deshmukh",
-          suite: "Suite 102",
-          waiting: 2,
-          waitMins: "~10 mins",
-          currentToken: "#ADC-105",
-          nextTokenNum: 108
+          token: "#ADC-204",
+          nextToken: "#ADC-207",
+          wait: "~10 mins",
+          waiting: "2 waiting",
+          suite: "Suite 102"
         },
         meera: {
           name: "Dr. Meera Joshi",
-          suite: "Suite 104",
-          waiting: 1,
-          waitMins: "~5 mins",
-          currentToken: "#ADC-108",
-          nextTokenNum: 110
+          token: "#ADC-301",
+          nextToken: "#ADC-303",
+          wait: "~5 mins",
+          waiting: "1 waiting",
+          suite: "Suite 104"
         }
       };
 
-      const sessionSlots = {
-        morning: {
-          label: "Morning (9:30 AM – 1:00 PM)",
-          slots: ["09:45 AM", "10:15 AM", "10:45 AM", "11:15 AM", "11:45 AM", "12:15 PM"]
-        },
-        evening: {
-          label: "Evening (4:30 PM – 8:30 PM)",
-          slots: ["04:45 PM", "05:15 PM", "05:45 PM", "06:15 PM", "06:45 PM", "07:15 PM"]
-        }
+      const slots = {
+        morning: ["09:45 AM", "10:15 AM", "10:45 AM", "11:15 AM", "11:45 AM", "12:15 PM"],
+        evening: ["04:45 PM", "05:15 PM", "05:45 PM", "06:15 PM", "06:45 PM", "07:30 PM"]
       };
 
       let selectedDoctorId = "ananya";
       let selectedSession = "morning";
-      let selectedSlot = sessionSlots.morning.slots[0];
+      let selectedSlot = slots.morning[0];
       let estimatedTotal = 300;
 
-      const liveCurrentToken = document.getElementById("live-current-token");
-      const liveEstWait = document.getElementById("live-est-wait");
-      const liveQueueCount = document.getElementById("live-queue-count");
-      const liveSelectedRoom = document.getElementById("live-selected-room");
-      const liveRoomBadge = document.getElementById("live-room-badge");
-
+      const liveTokenEl = document.getElementById("live-token");
+      const liveWaitEl = document.getElementById("live-wait");
+      const liveQueueCountEl = document.getElementById("live-queue-count");
+      const liveRoomEl = document.getElementById("live-room");
+      const liveDoctorNameEl = document.getElementById("live-doctor-name");
       const doctorCards = document.querySelectorAll(".doctor-card");
-      const morningBtn = document.getElementById("session-morning-btn");
-      const eveningBtn = document.getElementById("session-evening-btn");
-      const timeSlotsGrid = document.getElementById("time-slots-grid");
-      const feeCheckboxes = document.querySelectorAll(".fee-checkbox");
-      const estimatedTotalDisplay = document.getElementById("estimated-total-display");
 
-      const tokenForm = document.getElementById("token-form");
-      const patientNameInput = document.getElementById("patient-name");
-      const patientEmailInput = document.getElementById("patient-email");
-      const formError = document.getElementById("form-error");
-      const generatedPassCard = document.getElementById("generated-pass-card");
-      const passTokenNumber = document.getElementById("pass-token-number");
-      const passPatientName = document.getElementById("pass-patient-name");
-      const passDoctorSuite = document.getElementById("pass-doctor-suite");
-      const passSessionSlot = document.getElementById("pass-session-slot");
-      const passFeeTotal = document.getElementById("pass-fee-total");
-      const passPatientEmail = document.getElementById("pass-patient-email");
+      function updateDoctorSelection(docId) {
+        selectedDoctorId = docId;
+        const doc = doctors[docId];
+        liveTokenEl.textContent = doc.token;
+        liveWaitEl.textContent = doc.wait;
+        liveQueueCountEl.textContent = doc.waiting;
+        liveRoomEl.textContent = doc.suite;
+        liveDoctorNameEl.textContent = doc.name;
 
-      function formatINR(amount) {
-        return "₹" + amount.toLocaleString("en-IN");
-      }
-
-      function updateLiveQueueCard() {
-        const doc = doctors[selectedDoctorId];
-        liveCurrentToken.textContent = doc.currentToken;
-        liveEstWait.textContent = doc.waitMins;
-        liveQueueCount.textContent = doc.waiting + " waiting";
-        liveSelectedRoom.textContent = doc.suite;
-        liveRoomBadge.textContent = doc.suite;
+        doctorCards.forEach(function (card) {
+          const isSelected = card.getAttribute("data-doctor-id") === docId;
+          if (isSelected) {
+            card.classList.remove("border", "border-outline-variant/70", "bg-surface-container-lowest");
+            card.classList.add("border-2", "border-primary-container", "bg-secondary-container/35");
+          } else {
+            card.classList.remove("border-2", "border-primary-container", "bg-secondary-container/35");
+            card.classList.add("border", "border-outline-variant/70", "bg-surface-container-lowest");
+          }
+        });
       }
 
       doctorCards.forEach(function (card) {
         card.addEventListener("click", function () {
-          selectedDoctorId = card.getAttribute("data-doctor-id");
-          doctorCards.forEach(function (c) {
-            const isSelected = c === card;
-            c.setAttribute("aria-checked", isSelected ? "true" : "false");
-            if (isSelected) {
-              c.classList.remove("border", "border-outline-variant", "bg-surface-container-lowest");
-              c.classList.add("border-2", "border-primary-container", "bg-secondary-container/35");
-            } else {
-              c.classList.remove("border-2", "border-primary-container", "bg-secondary-container/35");
-              c.classList.add("border", "border-outline-variant", "bg-surface-container-lowest");
-            }
-          });
-          updateLiveQueueCard();
+          updateDoctorSelection(card.getAttribute("data-doctor-id"));
         });
       });
 
-      function renderTimeSlots() {
-        const slots = sessionSlots[selectedSession].slots;
-        if (!slots.includes(selectedSlot)) {
-          selectedSlot = slots[0];
-        }
-        timeSlotsGrid.innerHTML = "";
+      const btnMorning = document.getElementById("btn-morning");
+      const btnEvening = document.getElementById("btn-evening");
+      const slotGrid = document.getElementById("slot-grid");
+      const selectedSlotLabel = document.getElementById("selected-slot-label");
 
-        slots.forEach(function (slot) {
+      function renderSlots(session) {
+        selectedSession = session;
+        const list = slots[session];
+        if (!list.includes(selectedSlot)) {
+          selectedSlot = list[0];
+        }
+        selectedSlotLabel.textContent = selectedSlot;
+        slotGrid.innerHTML = "";
+
+        list.forEach(function (time) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.setAttribute("role", "radio");
-          const isSelected = slot === selectedSlot;
-          btn.setAttribute("aria-checked", isSelected ? "true" : "false");
-          btn.textContent = slot;
-          btn.className = isSelected
-            ? "min-h-[44px] px-3 py-2 rounded-lg border-2 border-primary-container bg-secondary-container text-primary font-label-lg text-label-lg tabular-nums transition-colors duration-150"
-            : "min-h-[44px] px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg tabular-nums transition-colors duration-150";
+          btn.textContent = time;
+          const isActive = time === selectedSlot;
+          btn.className = isActive
+            ? "h-11 px-3 rounded-lg border-2 border-primary-container bg-secondary-container text-primary-container font-label-md text-label-md tabular-nums transition-all duration-150"
+            : "h-11 px-3 rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-md text-label-md tabular-nums transition-all duration-150";
 
           btn.addEventListener("click", function () {
-            selectedSlot = slot;
-            renderTimeSlots();
+            selectedSlot = time;
+            renderSlots(selectedSession);
           });
-
-          timeSlotsGrid.appendChild(btn);
+          slotGrid.appendChild(btn);
         });
-      }
 
-      function setSession(session) {
-        selectedSession = session;
         if (session === "morning") {
-          morningBtn.setAttribute("aria-selected", "true");
-          eveningBtn.setAttribute("aria-selected", "false");
-          morningBtn.className = "min-h-[44px] px-3 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors duration-150";
-          eveningBtn.className = "min-h-[44px] px-3 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors duration-150";
+          btnMorning.className = "session-tab px-3 py-1.5 rounded-md font-label-md text-label-md bg-primary-container text-on-primary transition-colors duration-150";
+          btnMorning.setAttribute("aria-selected", "true");
+          btnEvening.className = "session-tab px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150";
+          btnEvening.setAttribute("aria-selected", "false");
         } else {
-          morningBtn.setAttribute("aria-selected", "false");
-          eveningBtn.setAttribute("aria-selected", "true");
-          eveningBtn.className = "min-h-[44px] px-3 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors duration-150";
-          morningBtn.className = "min-h-[44px] px-3 py-2 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors duration-150";
+          btnEvening.className = "session-tab px-3 py-1.5 rounded-md font-label-md text-label-md bg-primary-container text-on-primary transition-colors duration-150";
+          btnEvening.setAttribute("aria-selected", "true");
+          btnMorning.className = "session-tab px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150";
+          btnMorning.setAttribute("aria-selected", "false");
         }
-        renderTimeSlots();
       }
 
-      morningBtn.addEventListener("click", function () {
-        setSession("morning");
+      btnMorning.addEventListener("click", function () {
+        renderSlots("morning");
       });
 
-      eveningBtn.addEventListener("click", function () {
-        setSession("evening");
+      btnEvening.addEventListener("click", function () {
+        renderSlots("evening");
       });
+
+      renderSlots("morning");
+
+      const feeCheckboxes = document.querySelectorAll(".fee-checkbox");
+      const feeTotalEl = document.getElementById("fee-total");
 
       function updateFeeTotal() {
         let total = 0;
         feeCheckboxes.forEach(function (cb) {
           if (cb.checked) {
-            total += parseInt(cb.getAttribute("data-price"), 10);
+            total += parseInt(cb.value, 10);
           }
         });
         estimatedTotal = total;
-        estimatedTotalDisplay.textContent = formatINR(estimatedTotal);
+        feeTotalEl.textContent = "₹" + total.toLocaleString("en-IN");
       }
 
       feeCheckboxes.forEach(function (cb) {
         cb.addEventListener("change", updateFeeTotal);
       });
 
+      const tokenForm = document.getElementById("token-form");
+      const patientNameInput = document.getElementById("patient-name");
+      const patientEmailInput = document.getElementById("patient-email");
+      const formErrorEl = document.getElementById("form-error");
+      const passContainer = document.getElementById("generated-pass-container");
+
       tokenForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        const nameVal = patientNameInput.value.trim();
-        const emailVal = patientEmailInput.value.trim();
-        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+        const name = patientNameInput.value.trim();
+        const email = patientEmailInput.value.trim();
 
-        if (!nameVal) {
-          formError.textContent = "Please enter the patient's full name.";
-          formError.classList.remove("hidden");
-          patientNameInput.focus();
+        if (!name || !email || !email.includes("@")) {
+          formErrorEl.textContent = "Please enter a valid patient full name and email address.";
+          formErrorEl.classList.remove("hidden");
           return;
         }
 
-        if (!emailValid) {
-          formError.textContent = "Please enter a valid email address for your OPD pass.";
-          formError.classList.remove("hidden");
-          patientEmailInput.focus();
-          return;
-        }
-
-        formError.classList.add("hidden");
+        formErrorEl.classList.add("hidden");
         const doc = doctors[selectedDoctorId];
 
-        passTokenNumber.textContent = "#ADC-" + doc.nextTokenNum;
-        passPatientName.textContent = nameVal;
-        passDoctorSuite.textContent = doc.name + " (" + doc.suite + ")";
-        passSessionSlot.textContent = (selectedSession === "morning" ? "Morning" : "Evening") + " • " + selectedSlot;
-        passFeeTotal.textContent = formatINR(estimatedTotal);
-        passPatientEmail.textContent = emailVal;
+        document.getElementById("pass-patient-name").textContent = name;
+        document.getElementById("pass-token-number").textContent = doc.nextToken;
+        document.getElementById("pass-doctor").textContent = doc.name;
+        document.getElementById("pass-suite").textContent = doc.suite;
+        document.getElementById("pass-slot").textContent = selectedSlot;
+        document.getElementById("pass-fee").textContent = "₹" + estimatedTotal.toLocaleString("en-IN");
+        document.getElementById("pass-email-summary").textContent =
+          "Email-only confirmation summary prepared for " + email + ".";
 
-        generatedPassCard.classList.remove("hidden");
-        generatedPassCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        passContainer.classList.remove("hidden");
+        passContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
-
-      updateLiveQueueCard();
-      renderTimeSlots();
-      updateFeeTotal();
     })();
   </script>
-
-
-
-
-
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV4) return;
@@ -907,76 +842,6 @@
       ticking = false;
     });
   }, { passive: true });
-})();
-</script>
-<!-- CORPOS_TRILINGUAL_SWITCHER_V1 -->
-<style id="corpos-trilingual-style">
-  #corpos-lang-dock {
-    position: fixed; right: 12px; bottom: 16px; z-index: 9998;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px; border-radius: 9999px;
-    background: rgba(18, 18, 22, 0.86); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  #corpos-lang-dock button {
-    border: 0; background: transparent; color: rgba(255, 255, 255, 0.78);
-    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9999px;
-    cursor: pointer; transition: background 180ms ease, color 180ms ease;
-  }
-  #corpos-lang-dock button[aria-pressed="true"] {
-    background: #ffffff; color: #111111;
-  }
-</style>
-<div id="corpos-lang-dock" role="group" aria-label="Language Switcher">
-  <span data-i18n="corpos_lang_label" style="display:none">Language</span>
-  <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
-  <button type="button" data-lang-btn="mr" aria-pressed="false">मराठी</button>
-  <button type="button" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
-</div>
-<script id="corpos-trilingual-script">
-(function () {
-  var dict = {
-    en: { corpos_lang_label: 'Language' },
-    mr: { corpos_lang_label: 'भाषा' },
-    hi: { corpos_lang_label: 'भाषा' }
-  };
-  function applyLang(lang) {
-    var safe = (lang === 'mr' || lang === 'hi') ? lang : 'en';
-    try { localStorage.setItem('corpos_lang', safe); } catch (e) {}
-    document.documentElement.setAttribute('lang', safe);
-    var btns = document.querySelectorAll('[data-lang-btn]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang-btn') === safe ? 'true' : 'false');
-    }
-    var nodes = document.querySelectorAll('[data-i18n]');
-    for (var j = 0; j < nodes.length; j++) {
-      var k = nodes[j].getAttribute('data-i18n');
-      if (dict[safe] && dict[safe][k]) nodes[j].textContent = dict[safe][k];
-    }
-    var links = document.querySelectorAll('a[href*="agency.html"]');
-    for (var m = 0; m < links.length; m++) {
-      try {
-        var u = new URL(links[m].getAttribute('href'), window.location.href);
-        var sp = u.searchParams;
-        sp.set('lang', safe);
-        links[m].setAttribute('href', u.pathname.replace(/^.*\/(agency\.html)/, '../$1') + '?' + sp.toString() + (u.hash || ''));
-      } catch (e) {}
-    }
-  }
-  var dock = document.getElementById('corpos-lang-dock');
-  if (dock) {
-    dock.addEventListener('click', function (ev) {
-      var target = ev.target && ev.target.closest ? ev.target.closest('[data-lang-btn]') : null;
-      if (target) applyLang(target.getAttribute('data-lang-btn'));
-    });
-  }
-  var initial = 'en';
-  try {
-    var qs = new URLSearchParams(window.location.search).get('lang');
-    initial = qs || localStorage.getItem('corpos_lang') || 'en';
-  } catch (e) {}
-  applyLang(initial);
 })();
 </script>
 </body></html>

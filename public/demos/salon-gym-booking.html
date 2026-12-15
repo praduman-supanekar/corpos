@@ -6,7 +6,8 @@
 <title>Atelier Noir Salon &amp; IronPulse Fitness Studio — Slot Booking</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -15,53 +16,53 @@
       theme: {
         extend: {
           "colors": {
-            "surface-container-highest": "#343538",
-            "primary-fixed-dim": "#e8c17a",
             "on-primary": "#412d00",
-            "on-surface-variant": "#d1c5b4",
-            "tertiary-fixed-dim": "#b2c6f6",
-            "on-secondary-container": "#b7b5af",
-            "error-container": "#93000a",
-            "surface-dim": "#121316",
-            "on-background": "#e3e2e6",
-            "on-secondary": "#31312c",
-            "on-tertiary": "#1a3057",
-            "primary": "#f2ca83",
-            "on-tertiary-container": "#31456e",
-            "outline": "#9a8f80",
-            "surface-tint": "#e8c17a",
-            "on-error-container": "#ffdad6",
-            "inverse-surface": "#e3e2e6",
-            "background": "#121316",
-            "on-primary-fixed": "#271900",
-            "secondary-container": "#474742",
-            "error": "#ffb4ab",
-            "surface-container-low": "#1b1b1f",
-            "on-tertiary-fixed-variant": "#32466f",
-            "tertiary-container": "#a0b4e3",
-            "surface-container-high": "#292a2d",
-            "on-primary-fixed-variant": "#5c4205",
-            "tertiary-fixed": "#d8e2ff",
-            "surface-container": "#1f1f23",
-            "primary-fixed": "#ffdea5",
-            "on-surface": "#e3e2e6",
-            "primary-container": "#d4af6a",
-            "secondary-fixed": "#e5e2db",
-            "on-secondary-fixed": "#1c1c18",
-            "secondary": "#c9c6c0",
-            "surface": "#121316",
-            "inverse-on-surface": "#2f3034",
-            "secondary-fixed-dim": "#c9c6c0",
-            "on-primary-container": "#5b4205",
-            "surface-variant": "#343538",
-            "surface-container-lowest": "#0d0e11",
-            "tertiary": "#bcd0ff",
-            "inverse-primary": "#775a1d",
-            "on-secondary-fixed-variant": "#474742",
-            "on-tertiary-fixed": "#011a41",
             "surface-bright": "#38393c",
+            "surface-container-low": "#1b1b1f",
+            "surface-container-high": "#292a2d",
+            "secondary-container": "#474742",
+            "on-surface-variant": "#d1c5b4",
+            "primary-container": "#d4af6a",
+            "on-primary-container": "#5b4205",
+            "on-secondary-fixed": "#1c1c18",
+            "on-surface": "#e3e2e6",
             "on-error": "#690005",
-            "outline-variant": "#4e4639"
+            "surface": "#121316",
+            "on-tertiary-fixed-variant": "#32466f",
+            "primary-fixed-dim": "#e8c17a",
+            "on-primary-fixed": "#271900",
+            "inverse-on-surface": "#2f3034",
+            "on-secondary-fixed-variant": "#474742",
+            "primary-fixed": "#ffdea5",
+            "on-tertiary": "#1a3057",
+            "secondary-fixed": "#e5e2db",
+            "inverse-surface": "#e3e2e6",
+            "inverse-primary": "#775a1d",
+            "error-container": "#93000a",
+            "outline": "#9a8f80",
+            "tertiary-fixed-dim": "#b2c6f6",
+            "outline-variant": "#4e4639",
+            "background": "#121316",
+            "surface-container-highest": "#343538",
+            "secondary": "#c9c6c0",
+            "surface-container-lowest": "#0d0e11",
+            "tertiary-container": "#a0b4e3",
+            "surface-dim": "#121316",
+            "on-primary-fixed-variant": "#5c4205",
+            "surface-container": "#1f1f23",
+            "on-background": "#e3e2e6",
+            "surface-variant": "#343538",
+            "error": "#ffb4ab",
+            "on-error-container": "#ffdad6",
+            "primary": "#f2ca83",
+            "tertiary-fixed": "#d8e2ff",
+            "secondary-fixed-dim": "#c9c6c0",
+            "on-secondary-container": "#b7b5af",
+            "on-tertiary-fixed": "#011a41",
+            "surface-tint": "#e8c17a",
+            "on-tertiary-container": "#31456e",
+            "on-secondary": "#31312c",
+            "tertiary": "#bcd0ff"
           },
           "borderRadius": {
             "DEFAULT": "0.125rem",
@@ -70,38 +71,38 @@
             "full": "0.75rem"
           },
           "spacing": {
-            "space-sm": "0.5rem",
-            "space-md": "1rem",
-            "gutter": "1.5rem",
-            "space-xs": "0.25rem",
             "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
             "space-xl": "2.5rem",
+            "gutter": "1.5rem",
             "space-lg": "1.5rem"
           },
           "fontFamily": {
-            "body-sm": ["DM Sans"],
-            "body-lg": ["DM Sans"],
-            "headline-lg": ["Playfair Display"],
-            "label-lg": ["DM Sans"],
-            "label-sm": ["DM Sans"],
-            "body-md": ["DM Sans"],
-            "label-md": ["DM Sans"],
             "display-lg": ["Playfair Display"],
-            "display-lg-mobile": ["Playfair Display"],
+            "body-sm": ["DM Sans"],
+            "body-md": ["DM Sans"],
             "headline-sm": ["Playfair Display"],
+            "label-lg": ["DM Sans"],
+            "display-lg-mobile": ["Playfair Display"],
+            "label-md": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "label-sm": ["DM Sans"],
+            "headline-lg": ["Playfair Display"],
             "headline-md": ["Playfair Display"]
           },
           "fontSize": {
-            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
-            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "500" }],
-            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
             "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
-            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
             "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
             "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }]
           }
         }
@@ -109,22 +110,32 @@
     }
   </script>
 <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    .ambient-glow {
-      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.06) 0%, rgba(18, 19, 22, 0) 65%);
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+<style>
     body {
       min-height: max(884px, 100dvh);
     }
   </style>
-
-
-
-
-
-<!-- CORPOS_MOTION_ENGINE_V4 (salon) -->
+  <!-- CORPOS_MOTION_ENGINE_V4 (salon) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #D4AF6A;
@@ -246,534 +257,455 @@
   }
 </style>
 </head>
-<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-primary-container selection:text-on-primary-fixed">
-<!-- TopAppBar (Shared Component) -->
-<header class="sticky top-0 z-40 w-full bg-surface-container-low/95 backdrop-blur-md">
+<body class="bg-surface text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-low dark:bg-surface-container-low">
 <div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
-<a aria-label="Back to Agency" class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:scale-95" href="../agency.html">
-<span class="material-symbols-outlined text-[20px]">arrow_back</span>
-<span class="hidden sm:inline font-label-sm text-label-sm">Agency</span>
+<a aria-label="Back to Agency" class="flex items-center justify-center w-10 h-10 -ml-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200 active:scale-95 transition-transform duration-150" href="../agency.html">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
 </a>
-<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold text-center">
-        Atelier Noir &amp; IronPulse
-      </span>
-<div class="flex items-center gap-2 text-primary">
-<span class="material-symbols-outlined text-[20px]">diamond</span>
-</div>
+<span class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface tracking-tight text-center">Atelier Noir &amp; IronPulse</span>
+<span aria-hidden="true" class="flex items-center justify-center w-10 h-10 -mr-2 text-primary dark:text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="diamond">diamond</span>
+</span>
 </div>
 </header>
 <!-- CORPOS_RIBBON_V4 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT SLOT BOOKING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>EDITORIAL STYLING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PERSONAL TRAINING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRIORITY CHECK-IN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT SLOT BOOKING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>EDITORIAL STYLING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PERSONAL TRAINING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRIORITY CHECK-IN</span></div></div><!-- /CORPOS_RIBBON_V4 -->
-
-
-<!-- Main Content -->
-<main class="flex-1 w-full ambient-glow">
-<div class="max-w-7xl mx-auto px-6 py-8 md:py-12">
-<!-- 1. Hero & Category Switcher -->
-<section class="mb-10 md:mb-14">
-<div class="max-w-3xl">
-<p class="font-label-sm text-label-sm text-primary uppercase tracking-widest mb-3">
-            Private Reservations • Mumbai • IST
-          </p>
-<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface mb-4">
-            Atelier Noir Salon &amp; IronPulse Fitness Studio
-          </h1>
-<p class="font-body-md text-body-md md:font-body-lg md:text-body-lg text-on-surface-variant mb-8 max-w-2xl">
-            Discreet personal grooming and disciplined athletic conditioning under one roof. Select your experience, curate your session, and lock your preferred IST slot.
-          </p>
-<!-- Category Switcher -->
-<div aria-label="Experience Category" class="inline-flex p-1 rounded-xl bg-surface-container border border-primary-container/20" role="tablist">
-<button aria-selected="true" class="category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed" id="tab-salon" role="tab" type="button">
-              Salon &amp; Spa
-            </button>
-<button aria-selected="false" class="category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="tab-gym" role="tab" type="button">
-              Gym &amp; Turf
-            </button>
+<main class="flex-1 w-full max-w-xl mx-auto px-6 pb-16 pt-6 space-y-12">
+<!-- Hero Section -->
+<section class="relative pt-2 pb-4 reveal-section is-visible">
+<div aria-hidden="true" class="absolute -top-6 right-0 w-36 h-36 pointer-events-none opacity-25">
+<svg class="w-full h-full" fill="none" viewbox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+<circle cx="80" cy="80" r="64" stroke="#D4AF6A" stroke-dasharray="3 5" stroke-width="0.75"></circle>
+<circle cx="80" cy="80" r="42" stroke="#D4AF6A" stroke-width="0.75"></circle>
+<path d="M80 8V152M8 80H152" stroke="#D4AF6A" stroke-opacity="0.5" stroke-width="0.5"></path>
+<rect height="28" stroke="#F2CA83" stroke-width="0.75" transform="rotate(45 80 80)" width="28" x="66" y="66"></rect>
+</svg>
 </div>
+<p class="font-label-sm text-label-sm text-primary uppercase tracking-widest mb-3">Private Sanctuary &amp; Performance</p>
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface mb-4">
+        Precision Craft.<br/>Quiet Strength.
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 max-w-md">
+        Reserve bespoke grooming rituals or private performance sessions. Select your discipline to curate your appointment.
+      </p>
+<!-- Category Switcher -->
+<div aria-label="Experience Category" class="inline-flex p-1 rounded-xl bg-surface-container border border-primary-container/20 w-full sm:w-auto" role="tablist">
+<button aria-selected="true" class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-container" id="tab-salon" role="tab" type="button">
+          Salon &amp; Spa
+        </button>
+<button aria-selected="false" class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="tab-gym" role="tab" type="button">
+          Gym &amp; Turf
+        </button>
 </div>
 </section>
-<!-- 12-Column Grid Layout -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-<!-- Left 8 Columns: Interactive Selection Steps -->
-<div class="lg:col-span-8 space-y-10">
-<!-- 2. Service & Package Selector -->
-<section aria-labelledby="services-heading">
-<div class="flex items-baseline justify-between mb-4">
+<!-- 01 / Curate Session -->
+<section class="space-y-4 reveal-section">
+<div class="flex items-baseline justify-between border-b border-primary-container/15 pb-3">
 <div>
 <span class="font-label-sm text-label-sm text-primary block mb-1">01 / CURATE SESSION</span>
-<h2 class="font-headline-md text-headline-md text-on-surface" id="services-heading">
-                  Select Services &amp; Packages
-                </h2>
+<h2 class="font-headline-md text-headline-md text-on-surface">Select Services</h2>
 </div>
-<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="service-count-badge">
-                0 selected
-              </span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="service-counter">1 selected</span>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="services-grid">
-<!-- Populated dynamically via JS -->
+<div aria-label="Available Services" class="space-y-3" id="services-list" role="group">
+<!-- Populated by JS -->
+</div>
+<!-- Live Tally Bar -->
+<div class="flex items-center justify-between px-4 py-3 rounded-xl bg-surface-container-low border border-primary-container/20">
+<div class="flex items-center gap-4">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Duration</span>
+<span class="font-label-lg text-label-lg text-on-surface tabular-nums" id="tally-duration">60 min</span>
+</div>
+<div class="h-6 w-px bg-primary-container/20"></div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Estimate</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums" id="tally-price">₹2,800</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Incl. taxes</span>
 </div>
 </section>
-<!-- 3. Stylist / Trainer Picker -->
-<section aria-labelledby="specialist-heading">
-<div class="mb-4">
+<!-- 02 / Resident Craft -->
+<section class="space-y-4 reveal-section">
+<div class="border-b border-primary-container/15 pb-3">
 <span class="font-label-sm text-label-sm text-primary block mb-1">02 / RESIDENT CRAFT</span>
-<h2 class="font-headline-md text-headline-md text-on-surface" id="specialist-heading">
-                Choose Your Specialist
-              </h2>
+<h2 class="font-headline-md text-headline-md text-on-surface">Choose Specialist</h2>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="specialists-grid">
-<!-- Populated dynamically via JS -->
+<div aria-label="Resident Specialists" class="grid grid-cols-1 gap-3" id="specialists-list" role="radiogroup">
+<!-- Populated by JS -->
 </div>
 </section>
-<!-- 4. Time-Slot Locker -->
-<section aria-labelledby="timeslot-heading">
-<div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+<!-- 03 / Schedule (IST) -->
+<section class="space-y-4 reveal-section">
+<div class="flex items-baseline justify-between border-b border-primary-container/15 pb-3">
 <div>
 <span class="font-label-sm text-label-sm text-primary block mb-1">03 / SCHEDULE (IST)</span>
-<h2 class="font-headline-md text-headline-md text-on-surface" id="timeslot-heading">
-                  Lock Your Time Slot
-                </h2>
+<h2 class="font-headline-md text-headline-md text-on-surface">Lock Time Slot</h2>
 </div>
-<div class="flex items-center gap-4 font-label-sm text-label-sm text-on-surface-variant">
-<span class="inline-flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-primary-container"></span> Selected
-                </span>
-<span class="inline-flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span> Booked
-                </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Today · IST</span>
 </div>
+<div aria-label="Available IST Time Slots" class="grid grid-cols-3 gap-2.5" id="slots-grid" role="radiogroup">
+<!-- Populated by JS -->
 </div>
-<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3" id="timeslots-grid">
-<!-- Populated dynamically via JS -->
-</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2 pt-1">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+<span>Available</span>
+<span class="inline-block w-2 h-2 rounded-full bg-surface-container-highest ml-3"></span>
+<span>Booked</span>
+</p>
 </section>
-</div>
-<!-- Right 4 Columns: 5. Instant Live Booking Summary Slip -->
-<aside class="lg:col-span-4 lg:sticky lg:top-24">
-<div class="bg-surface-container rounded-xl p-6 border border-primary-container/25 relative overflow-hidden">
-<!-- Subtle geometric corner accent -->
-<svg aria-hidden="true" class="absolute top-0 right-0 w-24 h-24 text-primary-container/10 pointer-events-none" fill="none" viewbox="0 0 100 100">
-<path d="M100 0L0 0L100 100V0Z" fill="currentColor"></path>
-<line stroke="currentColor" stroke-width="1" x1="20" x2="100" y1="0" y2="80"></line>
-</svg>
-<div class="flex items-center justify-between pb-4 mb-5 border-b border-primary-container/15">
+<!-- Live Booking Summary Slip -->
+<section class="reveal-section">
+<div class="p-6 rounded-xl bg-surface-container border border-primary-container/30 space-y-5 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/5 via-transparent to-transparent pointer-events-none"></div>
+<div class="relative flex items-center justify-between border-b border-primary-container/15 pb-3">
 <div>
 <span class="font-label-sm text-label-sm text-primary block">BOOKING SLIP</span>
 <h3 class="font-headline-sm text-headline-sm text-on-surface">Reservation Summary</h3>
 </div>
-<span class="px-3 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm" id="summary-category-pill">
-                Salon &amp; Spa
-              </span>
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="receipt_long">receipt_long</span>
 </div>
-<!-- Selected Services List -->
-<div class="mb-5">
-<p class="font-label-sm text-label-sm text-on-surface-variant mb-2">SELECTED SERVICES</p>
-<div class="space-y-2.5 min-h-[3rem]" id="summary-services-list">
-<p class="font-body-sm text-body-sm text-outline italic">No services selected yet.</p>
+<dl class="relative space-y-3 font-body-sm text-body-sm">
+<div class="flex justify-between gap-4">
+<dt class="text-on-surface-variant">Experience</dt>
+<dd class="text-on-surface font-medium text-right" id="summary-experience">Salon &amp; Spa</dd>
 </div>
+<div class="flex justify-between gap-4">
+<dt class="text-on-surface-variant">Services</dt>
+<dd class="text-on-surface text-right" id="summary-services">Bespoke Haircut &amp; Scalp Ritual</dd>
 </div>
-<!-- Specialist & Time Slot -->
-<div class="grid grid-cols-2 gap-4 py-4 border-y border-primary-container/15 mb-5">
+<div class="flex justify-between gap-4">
+<dt class="text-on-surface-variant">Specialist</dt>
+<dd class="text-on-surface text-right" id="summary-specialist">Aarav Mehta</dd>
+</div>
+<div class="flex justify-between gap-4">
+<dt class="text-on-surface-variant">Locked Slot</dt>
+<dd class="text-primary font-medium tabular-nums text-right" id="summary-slot">11:30 AM IST</dd>
+</div>
+<div class="flex justify-between gap-4 pt-2 border-t border-primary-container/15">
+<dt class="text-on-surface-variant">Total Duration</dt>
+<dd class="text-on-surface tabular-nums text-right" id="summary-duration">60 min</dd>
+</div>
+<div class="flex justify-between gap-4 items-baseline">
+<dt class="text-on-surface font-medium">Total Estimate</dt>
+<dd class="font-headline-sm text-headline-sm text-primary tabular-nums text-right" id="summary-total">₹2,800</dd>
+</div>
+</dl>
+<form class="relative space-y-4 pt-2" id="booking-form" novalidate="">
 <div>
-<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">SPECIALIST</p>
-<p class="font-body-sm text-body-sm text-on-surface font-medium" id="summary-specialist">—</p>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-2" for="guest-email">Guest Email for Confirmation</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-outline-variant text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container font-body-md text-body-md transition-colors" id="guest-email" name="guest-email" placeholder="you@domain.com" required="" type="email"/>
+<p class="hidden mt-1.5 font-body-sm text-body-sm text-error" id="email-error">Please enter a valid email address.</p>
 </div>
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">LOCKED SLOT</p>
-<p class="font-body-sm text-body-sm text-on-surface font-medium tabular-nums" id="summary-timeslot">—</p>
-</div>
-</div>
-<!-- Total Duration & Price -->
-<div class="flex items-baseline justify-between mb-6">
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">TOTAL ESTIMATE</p>
-<p class="font-body-sm text-body-sm text-outline tabular-nums" id="summary-duration">0 mins</p>
-</div>
-<p class="font-headline-lg text-headline-lg text-primary tabular-nums" id="summary-total">₹0</p>
-</div>
-<!-- Guest Email & Confirm Form -->
-<form class="space-y-4" id="booking-form" novalidate="">
-<div>
-<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5" for="guest-email">
-                  GUEST EMAIL FOR CONFIRMATION
-                </label>
-<input class="w-full bg-surface text-on-surface placeholder-outline rounded-lg px-3.5 py-2.5 font-body-sm text-body-sm border border-on-surface/20 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="guest-email" placeholder="you@domain.com" required="" type="email"/>
-<p class="hidden mt-1.5 font-body-sm text-body-sm text-error" id="form-error">
-                  Please select at least one service, a specialist, a time slot, and enter a valid email.
-                </p>
-</div>
-<button class="w-full py-3 px-6 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-colors duration-200 active:scale-[0.99] flex items-center justify-center gap-2" id="confirm-btn" type="submit">
-<span>Confirm Booking via Email</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</button>
+<button class="w-full py-3.5 px-6 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:bg-primary transition-colors duration-200 active:scale-[0.99]" id="confirm-btn" type="submit">
+            Confirm Booking via Email
+          </button>
 </form>
 <!-- Instant Confirmation State -->
-<div class="hidden mt-5 p-4 rounded-xl bg-surface-container-low border border-primary-container/40" id="confirmation-panel">
-<div class="flex items-start gap-3">
-<span class="material-symbols-outlined text-primary text-[22px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Slot Reserved</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant mb-3" id="confirmation-details"></p>
-<p class="font-label-sm text-label-sm text-primary">
-                    Concierge: praduman.studio@gmail.com
-                  </p>
+<div class="hidden relative p-4 rounded-lg bg-surface-container-low border border-primary-container/40 space-y-2" id="confirmation-box">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="check_circle">check_circle</span>
+<span class="font-label-lg text-label-lg">Slot Locked &amp; Confirmation Sent</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="confirmation-details"></p>
 </div>
 </div>
+</section>
+<!-- Studio Standards & Craft Highlights (Asymmetric 2-Column Mobile Bento Grid) -->
+<section class="space-y-4 reveal-section">
+<div class="border-b border-primary-container/15 pb-3">
+<span class="font-label-sm text-label-sm text-primary block mb-1">STUDIO STANDARDS</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Craft Highlights</h2>
 </div>
-</div>
-</aside>
-</div>
-<!-- Studio Standards & Craft Highlights (Asymmetric 2-Column Bento Grid) -->
-<section aria-labelledby="standards-heading" class="mt-14 md:mt-20">
-<div class="mb-6">
-<span class="font-label-sm text-label-sm text-primary block mb-1">04 / STUDIO STANDARDS</span>
-<h2 class="font-headline-md text-headline-md text-on-surface" id="standards-heading">
-            Studio Standards &amp; Craft Highlights
-          </h2>
-</div>
-<div class="grid grid-cols-2 gap-4">
-<!-- Full-width top spanning card -->
-<div class="col-span-2 bg-surface-container-low border border-primary-container/20 rounded-xl p-6 relative overflow-hidden">
-<div class="flex items-start justify-between gap-4 mb-3">
-<span class="px-2.5 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm">
-                DUAL-DISCIPLINE SANCTUARY
-              </span>
-<span class="material-symbols-outlined text-primary text-[22px]">architecture</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">
-              Bespoke Grooming &amp; Athletic Conditioning
-            </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl">
-              Seamless transition between precision barbering, dermal recovery, and biomechanics-led strength training—engineered for Mumbai's discerning schedules.
-            </p>
-</div>
-<!-- Left bottom card -->
-<div class="col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4">
-<div class="w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+<div class="grid grid-cols-2 gap-3">
+<div class="col-span-2 p-5 rounded-xl bg-surface-container border border-primary-container/20 flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-primary-container/25 flex items-center justify-center shrink-0">
+<svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M12 3L14.5 8.5L20 11L14.5 13.5L12 19L9.5 13.5L4 11L9.5 8.5L12 3Z" stroke-linejoin="round"></path>
+</svg>
 </div>
 <div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
-                Private IST Suites
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                Sound-isolated grooming suites and capped-capacity turf blocks with zero wait times.
-              </p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">Botanical &amp; Clinical</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Small-batch Japanese scalp elixirs paired with medical-grade air purification.</p>
 </div>
 </div>
-<!-- Right bottom card -->
-<div class="col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4">
-<div class="w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[20px]">spa</span>
+<div class="p-4 rounded-xl bg-surface-container border border-primary-container/20 space-y-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low border border-primary-container/25 flex items-center justify-center">
+<svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="8"></circle>
+<path d="M12 8V12L14.5 14.5" stroke-linecap="round"></path>
+</svg>
 </div>
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
-                Botanical &amp; Recovery Formulations
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                Small-batch vetiver, activated charcoal, and clinical-grade contrast recovery protocols.
-              </p>
+<h3 class="font-label-lg text-label-lg text-on-surface">Zero Wait</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Strict 15-minute buffer between every private suite.</p>
 </div>
+<div class="p-4 rounded-xl bg-surface-container border border-primary-container/20 space-y-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low border border-primary-container/25 flex items-center justify-center">
+<svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<path d="M4 17L10 11L14 15L20 9" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M16 9H20V13" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Biometric Turf</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Calibrated sled tracks and Olympic lifting platforms.</p>
 </div>
 </div>
 </section>
 <!-- Resident Leadership & Ritual Journey -->
-<section aria-labelledby="leadership-heading" class="mt-14 md:mt-20">
-<div class="mb-6">
-<span class="font-label-sm text-label-sm text-primary block mb-1">05 / PHILOSOPHY &amp; RITUAL</span>
-<h2 class="font-headline-md text-headline-md text-on-surface" id="leadership-heading">
-            Resident Leadership &amp; Ritual Journey
-          </h2>
-</div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-<!-- Creative Director Philosophy Quote -->
-<div class="lg:col-span-5 bg-surface-container-low border border-primary-container/25 rounded-xl p-6 flex flex-col justify-between">
+<section class="space-y-6 reveal-section">
+<blockquote class="p-5 rounded-xl bg-surface-container-low border-l-2 border-primary-container space-y-3">
+<p class="font-headline-sm text-headline-sm text-on-surface italic leading-relaxed">
+          “True luxury is unhurried precision—whether sculpting a silhouette or engineering physical resilience.”
+        </p>
+<footer class="font-label-md text-label-md text-primary">
+          — Aarav Mehta, Creative Director
+        </footer>
+</blockquote>
+<div class="space-y-3">
+<span class="font-label-sm text-label-sm text-primary block">THE RITUAL JOURNEY</span>
+<div class="divide-y divide-primary-container/15 rounded-xl bg-surface-container border border-primary-container/20 px-4">
+<div class="py-3.5 flex items-start gap-3">
+<span class="font-label-md text-label-md text-primary tabular-nums pt-0.5">01</span>
 <div>
-<span class="material-symbols-outlined text-primary text-[28px] mb-3 block">format_quote</span>
-<blockquote class="font-headline-sm text-headline-sm text-on-surface leading-relaxed mb-6">
-                "True presence is built in quiet repetition—where physical discipline meets unhurried personal craft."
-              </blockquote>
+<h4 class="font-label-lg text-label-lg text-on-surface">Arrival &amp; Consultation</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Warm oshibori towel service and 5-minute diagnostic.</p>
 </div>
-<div class="flex items-center gap-3.5 pt-4 border-t border-primary-container/15">
-<div class="w-11 h-11 rounded-full bg-primary-container/20 border border-primary-container flex items-center justify-center text-primary font-headline-sm text-headline-sm flex-shrink-0">
-                AM
-              </div>
+</div>
+<div class="py-3.5 flex items-start gap-3">
+<span class="font-label-md text-label-md text-primary tabular-nums pt-0.5">02</span>
 <div>
-<p class="font-body-md text-body-md text-on-surface font-medium">Aarav Mehta</p>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Creative Director • Atelier Noir</p>
+<h4 class="font-label-lg text-label-lg text-on-surface">Bespoke Execution</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Uninterrupted session in a sound-isolated suite or private turf.</p>
 </div>
 </div>
-</div>
-<!-- 3-Step Numbered Journey -->
-<div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
-<span class="font-label-sm text-label-sm text-primary tabular-nums">01.</span>
+<div class="py-3.5 flex items-start gap-3">
+<span class="font-label-md text-label-md text-primary tabular-nums pt-0.5">03</span>
 <div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
-                  Discipline &amp; Consultation
-                </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                  Lock your IST slot online and align on grooming architecture or training benchmarks.
-                </p>
-</div>
-</div>
-<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
-<span class="font-label-sm text-label-sm text-primary tabular-nums">02.</span>
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
-                  Tailored Craft &amp; Conditioning
-                </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                  Focused 1-on-1 execution by resident specialists with zero studio distractions.
-                </p>
-</div>
-</div>
-<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
-<span class="font-label-sm text-label-sm text-primary tabular-nums">03.</span>
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
-                  Recovery &amp; Private Lockout
-                </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-                  Conclude with botanical aromatics, contrast recovery, and email-verified rebooking.
-                </p>
+<h4 class="font-label-lg text-label-lg text-on-surface">Recovery &amp; Finish</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Adaptogenic elixir or cold-pressed tonic before departure.</p>
 </div>
 </div>
 </div>
 </div>
 </section>
-</div>
 </main>
-<!-- Footer (Shared Component) -->
-<footer class="w-full bg-surface-container-lowest mt-16">
+<!-- Footer -->
+<footer class="w-full bg-surface-container-lowest dark:bg-surface-container-lowest mt-auto">
 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-6 py-6 max-w-7xl mx-auto">
 <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-<span class="font-body-sm text-body-sm text-on-surface-variant">© 2025 Atelier Noir &amp; IronPulse</span>
-<span class="hidden sm:inline text-outline-variant">•</span>
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="mailto:praduman.studio@gmail.com">
-          praduman.studio@gmail.com
-        </a>
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant">© 2025 Atelier Noir &amp; IronPulse</span>
+<a class="font-body-sm text-body-sm text-primary hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
 </div>
 <div class="flex items-center gap-6">
-<a class="font-label-sm text-label-sm text-primary hover:text-primary-fixed transition-colors duration-200 active:opacity-80" href="../agency.html?niche=salon#inquiry">
-          Get This For Your Business
-        </a>
-<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80" href="../agency.html">
-          Back to Agency
-        </a>
+<a class="font-label-sm text-label-sm text-primary dark:text-primary hover:underline transition-colors duration-200" href="../agency.html?niche=salon#inquiry">Get This For Your Business</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200" href="../agency.html">Back to Agency</a>
 </div>
 </div>
 </footer>
-<!-- Interactive Application Logic -->
 <script>
-    (function () {
+    (() => {
       const DATA = {
         salon: {
           label: "Salon & Spa",
           services: [
-            { id: "s1", name: "Bespoke Haircut & Styling", duration: 45, price: 1800, desc: "Precision architectural cut, scalp ritual & matte finish." },
-            { id: "s2", name: "Obsidian Detox Facial", duration: 60, price: 3200, desc: "Activated charcoal lymphatic drainage & LED recovery." },
-            { id: "s3", name: "Warm Cedarwood Beard Sculpt", duration: 30, price: 1100, desc: "Hot towel steam, straight-razor line & botanical oil." },
-            { id: "s4", name: "Deep Tissue Aromatherapy", duration: 75, price: 3800, desc: "Targeted myofascial release with vetiver & bergamot." }
+            { id: "s1", name: "Bespoke Haircut & Scalp Ritual", duration: 60, price: 2800, desc: "Precision cut, detoxifying mist & blowout" },
+            { id: "s2", name: "Obsidian Deep Tissue Massage", duration: 75, price: 4200, desc: "Warm basalt stones & cedarwood oil" },
+            { id: "s3", name: "Luminous Cryo-Facial", duration: 45, price: 3500, desc: "Lymphatic sculpting & peptide infusion" },
+            { id: "s4", name: " Beard & Hot Towel Shave", duration: 30, price: 1600, desc: "Straight-razor contour & sandalwood balm" }
           ],
           specialists: [
-            { id: "sp1", name: "Aarav Mehta", role: "Creative Director", initials: "AM" },
-            { id: "sp2", name: "Kavya Nair", role: "Lead Dermal Therapist", initials: "KN" },
-            { id: "sp3", name: "Rohan Verma", role: "Master Barber", initials: "RV" }
-          ],
-          slots: [
-            { time: "10:00 AM", booked: false },
-            { time: "11:00 AM", booked: true },
-            { time: "12:15 PM", booked: false },
-            { time: "01:30 PM", booked: false },
-            { time: "03:00 PM", booked: true },
-            { time: "04:15 PM", booked: false },
-            { time: "05:30 PM", booked: false },
-            { time: "06:45 PM", booked: false }
+            { id: "sp1", initials: "AM", name: "Aarav Mehta", role: "Creative Director · Master Stylist" },
+            { id: "sp2", initials: "KN", name: "Kavya Nair", role: "Lead Dermal & Spa Therapist" },
+            { id: "sp3", initials: "RV", name: "Rohan Verma", role: "Senior Grooming Specialist" }
           ]
         },
         gym: {
           label: "Gym & Turf",
           services: [
-            { id: "g1", name: "1-on-1 Hypertrophy Session", duration: 60, price: 2400, desc: "Biomechanics-led strength block with velocity tracking." },
-            { id: "g2", name: "Turf Conditioning & Sled", duration: 45, price: 1600, desc: "High-output metabolic conditioning on indoor sprint turf." },
-            { id: "g3", name: "Contrast Recovery & Mobility", duration: 45, price: 1900, desc: "Guided PNF stretching, breathwork & cold-plunge protocol." },
-            { id: "g4", name: "Athletic Performance Audit", duration: 75, price: 3500, desc: "VO2, force-plate symmetry & custom 8-week programming." }
+            { id: "g1", name: "1:1 Hypertrophy & Strength Lab", duration: 60, price: 3000, desc: "Private rack, velocity tracking & coaching" },
+            { id: "g2", name: "Turf Conditioning & Sled Sprint", duration: 45, price: 2200, desc: "Metabolic power intervals on 30m turf" },
+            { id: "g3", name: "Mobility & Fascial Release", duration: 45, price: 2400, desc: "Assisted PNF stretching & percussion" },
+            { id: "g4", name: "Contrast Recovery (Sauna + Ice)", duration: 30, price: 1800, desc: "Infrared suite & 4°C cold plunge" }
           ],
           specialists: [
-            { id: "gp1", name: "Vikramaditya Rao", role: "Head Strength Coach", initials: "VR" },
-            { id: "gp2", name: "Meera Kapoor", role: "Mobility & Turf Lead", initials: "MK" },
-            { id: "gp3", name: "Devansh Kulkarni", role: "Performance Specialist", initials: "DK" }
-          ],
-          slots: [
-            { time: "06:30 AM", booked: false },
-            { time: "07:45 AM", booked: true },
-            { time: "09:00 AM", booked: false },
-            { time: "11:30 AM", booked: false },
-            { time: "04:00 PM", booked: false },
-            { time: "05:30 PM", booked: true },
-            { time: "07:00 PM", booked: false },
-            { time: "08:15 PM", booked: false }
+            { id: "gp1", initials: "VD", name: "Vikram Deshmukh", role: "Head of Strength & Conditioning" },
+            { id: "gp2", initials: "AS", name: "Ananya Sen", role: "Athletic Turf & Mobility Coach" },
+            { id: "gp3", initials: "MK", name: "Mihir Kapoor", role: "Recovery & Breathwork Specialist" }
           ]
         }
       };
 
-      const state = {
+      const TIME_SLOTS = [
+        { time: "09:30 AM", booked: false },
+        { time: "10:30 AM", booked: true },
+        { time: "11:30 AM", booked: false },
+        { time: "01:00 PM", booked: false },
+        { time: "02:30 PM", booked: true },
+        { time: "04:00 PM", booked: false },
+        { time: "05:30 PM", booked: false },
+        { time: "07:00 PM", booked: true },
+        { time: "08:15 PM", booked: false }
+      ];
+
+      let state = {
         category: "salon",
-        selectedServiceIds: new Set(["s1"]),
-        selectedSpecialistId: "sp1",
-        selectedSlot: "12:15 PM"
+        selectedServices: new Set(["s1"]),
+        selectedSpecialist: "sp1",
+        selectedSlot: "11:30 AM"
       };
 
-      // DOM Elements
       const tabSalon = document.getElementById("tab-salon");
       const tabGym = document.getElementById("tab-gym");
-      const servicesGrid = document.getElementById("services-grid");
-      const specialistsGrid = document.getElementById("specialists-grid");
-      const timeslotsGrid = document.getElementById("timeslots-grid");
-      const serviceCountBadge = document.getElementById("service-count-badge");
+      const servicesList = document.getElementById("services-list");
+      const specialistsList = document.getElementById("specialists-list");
+      const slotsGrid = document.getElementById("slots-grid");
 
-      const summaryCategoryPill = document.getElementById("summary-category-pill");
-      const summaryServicesList = document.getElementById("summary-services-list");
+      const serviceCounter = document.getElementById("service-counter");
+      const tallyDuration = document.getElementById("tally-duration");
+      const tallyPrice = document.getElementById("tally-price");
+
+      const summaryExperience = document.getElementById("summary-experience");
+      const summaryServices = document.getElementById("summary-services");
       const summarySpecialist = document.getElementById("summary-specialist");
-      const summaryTimeslot = document.getElementById("summary-timeslot");
+      const summarySlot = document.getElementById("summary-slot");
       const summaryDuration = document.getElementById("summary-duration");
       const summaryTotal = document.getElementById("summary-total");
 
       const bookingForm = document.getElementById("booking-form");
-      const guestEmailInput = document.getElementById("guest-email");
-      const formError = document.getElementById("form-error");
-      const confirmationPanel = document.getElementById("confirmation-panel");
+      const guestEmail = document.getElementById("guest-email");
+      const emailError = document.getElementById("email-error");
+      const confirmationBox = document.getElementById("confirmation-box");
       const confirmationDetails = document.getElementById("confirmation-details");
 
       function formatINR(amount) {
         return "₹" + amount.toLocaleString("en-IN");
       }
 
-      function switchCategory(newCat) {
-        if (state.category === newCat) return;
-        state.category = newCat;
-        const catData = DATA[newCat];
-        state.selectedServiceIds = new Set([catData.services[0].id]);
-        state.selectedSpecialistId = catData.specialists[0].id;
-        const firstAvailable = catData.slots.find(s => !s.booked);
-        state.selectedSlot = firstAvailable ? firstAvailable.time : null;
+      function renderTabs() {
+        const isSalon = state.category === "salon";
+        tabSalon.setAttribute("aria-selected", String(isSalon));
+        tabGym.setAttribute("aria-selected", String(!isSalon));
 
-        // Update tabs
-        if (newCat === "salon") {
-          tabSalon.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed";
-          tabSalon.setAttribute("aria-selected", "true");
-          tabGym.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface";
-          tabGym.setAttribute("aria-selected", "false");
-        } else {
-          tabGym.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed";
-          tabGym.setAttribute("aria-selected", "true");
-          tabSalon.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface";
-          tabSalon.setAttribute("aria-selected", "false");
-        }
-
-        confirmationPanel.classList.add("hidden");
-        formError.classList.add("hidden");
-        renderAll();
+        tabSalon.className = `flex-1 sm:flex-none px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 ${
+          isSalon ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:text-on-surface"
+        }`;
+        tabGym.className = `flex-1 sm:flex-none px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 ${
+          !isSalon ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:text-on-surface"
+        }`;
       }
 
       function renderServices() {
         const services = DATA[state.category].services;
-        servicesGrid.innerHTML = "";
+        servicesList.innerHTML = "";
 
-        services.forEach(service => {
-          const isSelected = state.selectedServiceIds.has(service.id);
+        services.forEach((srv) => {
+          const isChecked = state.selectedServices.has(srv.id);
           const card = document.createElement("button");
           card.type = "button";
-          card.className = [
-            "text-left p-5 rounded-xl transition-all duration-200 border flex flex-col justify-between gap-3",
-            isSelected
-              ? "bg-surface-container-high border-primary-container/60"
-              : "bg-surface-container border-primary-container/15 hover:border-primary-container/40"
-          ].join(" ");
+          card.setAttribute("aria-pressed", String(isChecked));
+          card.className = `w-full text-left p-4 rounded-xl border transition-all duration-200 flex items-start justify-between gap-3 ${
+            isChecked
+              ? "bg-surface-container border-primary-container/60"
+              : "bg-surface-container-low border-primary-container/15 hover:border-primary-container/35"
+          }`;
 
           card.innerHTML = `
-            <div class="flex items-start justify-between gap-3 w-full">
-              <div>
-                <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">${service.name}</h3>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">${service.desc}</p>
-              </div>
-              <span class="w-5 h-5 rounded flex-shrink-0 flex items-center justify-center border ${isSelected ? "bg-primary-container border-primary-container text-on-primary-fixed" : "border-primary-container/40"}">
-                ${isSelected ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ""}
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-5 h-5 rounded flex items-center justify-center border transition-colors ${
+                isChecked ? "bg-primary-container border-primary-container text-on-primary-container" : "border-primary-container/50 bg-surface"
+              }">
+                ${isChecked ? '<span class="material-symbols-outlined text-[14px]" data-icon="check">check</span>' : ""}
               </span>
+              <div>
+                <div class="font-label-lg text-label-lg text-on-surface">${srv.name}</div>
+                <div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">${srv.desc}</div>
+              </div>
             </div>
-            <div class="flex items-center justify-between w-full pt-3 border-t border-primary-container/10">
-              <span class="font-label-md text-label-md text-on-surface-variant tabular-nums">${service.duration} mins</span>
-              <span class="font-label-lg text-label-lg text-primary tabular-nums">${formatINR(service.price)}</span>
+            <div class="text-right shrink-0">
+              <div class="font-label-lg text-label-lg text-primary tabular-nums">${formatINR(srv.price)}</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">${srv.duration} min</div>
             </div>
           `;
 
           card.addEventListener("click", () => {
-            if (state.selectedServiceIds.has(service.id)) {
-              state.selectedServiceIds.delete(service.id);
+            if (state.selectedServices.has(srv.id)) {
+              if (state.selectedServices.size > 1) {
+                state.selectedServices.delete(srv.id);
+              }
             } else {
-              state.selectedServiceIds.add(service.id);
+              state.selectedServices.add(srv.id);
             }
-            confirmationPanel.classList.add("hidden");
             renderServices();
-            renderSummary();
+            updateSummary();
           });
 
-          servicesGrid.appendChild(card);
+          servicesList.appendChild(card);
         });
       }
 
       function renderSpecialists() {
         const specialists = DATA[state.category].specialists;
-        specialistsGrid.innerHTML = "";
+        specialistsList.innerHTML = "";
 
-        specialists.forEach(spec => {
-          const isSelected = state.selectedSpecialistId === spec.id;
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = [
-            "text-left p-4 rounded-xl transition-all duration-200 border flex items-center gap-3.5",
+        specialists.forEach((sp) => {
+          const isSelected = state.selectedSpecialist === sp.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(isSelected));
+          btn.className = `w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex items-center justify-between gap-3 ${
             isSelected
-              ? "bg-surface-container-high border-primary-container/60"
-              : "bg-surface-container border-primary-container/15 hover:border-primary-container/40"
-          ].join(" ");
+              ? "bg-surface-container border-primary-container/60"
+              : "bg-surface-container-low border-primary-container/15 hover:border-primary-container/35"
+          }`;
 
-          card.innerHTML = `
-            <div class="w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center border ${isSelected ? "bg-primary-container/20 border-primary-container text-primary" : "bg-surface-container-low border-primary-container/25 text-on-surface-variant"} font-headline-sm text-headline-sm">
-              ${spec.initials}
+          btn.innerHTML = `
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center font-label-lg text-label-lg shrink-0 ${
+                isSelected ? "bg-primary-container text-on-primary-container" : "bg-surface-container-high text-primary border border-primary-container/30"
+              }">
+                ${sp.initials}
+              </div>
+              <div>
+                <div class="font-label-lg text-label-lg text-on-surface">${sp.name}</div>
+                <div class="font-body-sm text-body-sm text-on-surface-variant">${sp.role}</div>
+              </div>
             </div>
-            <div class="min-w-0">
-              <p class="font-body-md text-body-md text-on-surface font-medium truncate">${spec.name}</p>
-              <p class="font-label-sm text-label-sm text-on-surface-variant truncate">${spec.role}</p>
-            </div>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${
+              isSelected ? "border-primary-container bg-primary-container" : "border-outline"
+            }">
+              ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-on-primary-container"></span>' : ""}
+            </span>
           `;
 
-          card.addEventListener("click", () => {
-            state.selectedSpecialistId = spec.id;
-            confirmationPanel.classList.add("hidden");
+          btn.addEventListener("click", () => {
+            state.selectedSpecialist = sp.id;
             renderSpecialists();
-            renderSummary();
+            updateSummary();
           });
 
-          specialistsGrid.appendChild(card);
+          specialistsList.appendChild(btn);
         });
       }
 
       function renderSlots() {
-        const slots = DATA[state.category].slots;
-        timeslotsGrid.innerHTML = "";
-
-        slots.forEach(slot => {
+        slotsGrid.innerHTML = "";
+        TIME_SLOTS.forEach((slot) => {
           const isSelected = state.selectedSlot === slot.time;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.disabled = slot.booked;
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(isSelected));
 
           if (slot.booked) {
-            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container-highest/50 text-outline line-through cursor-not-allowed border border-transparent";
+            btn.className = "py-2.5 px-2 rounded-lg bg-surface-container-highest/50 text-outline font-label-md text-label-md tabular-nums cursor-not-allowed line-through opacity-60";
           } else if (isSelected) {
-            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-primary-container text-on-primary-fixed border border-primary-container font-semibold";
+            btn.className = "py-2.5 px-2 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md tabular-nums border border-primary-container";
           } else {
-            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container text-on-surface border border-primary-container/20 hover:border-primary-container/50 transition-colors";
+            btn.className = "py-2.5 px-2 rounded-lg bg-surface-container-low text-on-surface border border-primary-container/20 hover:border-primary-container/50 font-label-md text-label-md tabular-nums transition-colors";
           }
 
           btn.textContent = slot.time;
@@ -781,87 +713,98 @@
           if (!slot.booked) {
             btn.addEventListener("click", () => {
               state.selectedSlot = slot.time;
-              confirmationPanel.classList.add("hidden");
               renderSlots();
-              renderSummary();
+              updateSummary();
             });
           }
 
-          timeslotsGrid.appendChild(btn);
+          slotsGrid.appendChild(btn);
         });
       }
 
-      function renderSummary() {
-        const catData = DATA[state.category];
-        summaryCategoryPill.textContent = catData.label;
+      function updateSummary() {
+        const currentData = DATA[state.category];
+        const chosenServices = currentData.services.filter((s) => state.selectedServices.has(s.id));
+        const totalDuration = chosenServices.reduce((acc, s) => acc + s.duration, 0);
+        const totalPrice = chosenServices.reduce((acc, s) => acc + s.price, 0);
+        const specialist = currentData.specialists.find((sp) => sp.id === state.selectedSpecialist) || currentData.specialists[0];
 
-        const selectedServices = catData.services.filter(s => state.selectedServiceIds.has(s.id));
-        serviceCountBadge.textContent = `${selectedServices.length} selected`;
+        serviceCounter.textContent = `${chosenServices.length} selected`;
+        tallyDuration.textContent = `${totalDuration} min`;
+        tallyPrice.textContent = formatINR(totalPrice);
 
-        if (selectedServices.length === 0) {
-          summaryServicesList.innerHTML = `<p class="font-body-sm text-body-sm text-outline italic">No services selected yet.</p>`;
-        } else {
-          summaryServicesList.innerHTML = selectedServices.map(s => `
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-body-sm text-body-sm text-on-surface truncate">${s.name}</span>
-              <span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums flex-shrink-0">${formatINR(s.price)}</span>
-            </div>
-          `).join("");
-        }
-
-        const spec = catData.specialists.find(sp => sp.id === state.selectedSpecialistId);
-        summarySpecialist.textContent = spec ? spec.name : "—";
-        summaryTimeslot.textContent = state.selectedSlot ? `${state.selectedSlot} IST` : "—";
-
-        const totalDuration = selectedServices.reduce((acc, s) => acc + s.duration, 0);
-        const totalPrice = selectedServices.reduce((acc, s) => acc + s.price, 0);
-
-        summaryDuration.textContent = `${totalDuration} mins`;
+        summaryExperience.textContent = currentData.label;
+        summaryServices.textContent = chosenServices.map((s) => s.name).join(", ");
+        summarySpecialist.textContent = specialist.name;
+        summarySlot.textContent = `${state.selectedSlot} IST`;
+        summaryDuration.textContent = `${totalDuration} min`;
         summaryTotal.textContent = formatINR(totalPrice);
       }
 
-      function renderAll() {
+      tabSalon.addEventListener("click", () => {
+        if (state.category === "salon") return;
+        state.category = "salon";
+        state.selectedServices = new Set(["s1"]);
+        state.selectedSpecialist = "sp1";
+        confirmationBox.classList.add("hidden");
+        renderTabs();
         renderServices();
         renderSpecialists();
-        renderSlots();
-        renderSummary();
-      }
+        updateSummary();
+      });
 
-      // Event Listeners
-      tabSalon.addEventListener("click", () => switchCategory("salon"));
-      tabGym.addEventListener("click", () => switchCategory("gym"));
+      tabGym.addEventListener("click", () => {
+        if (state.category === "gym") return;
+        state.category = "gym";
+        state.selectedServices = new Set(["g1"]);
+        state.selectedSpecialist = "gp1";
+        confirmationBox.classList.add("hidden");
+        renderTabs();
+        renderServices();
+        renderSpecialists();
+        updateSummary();
+      });
 
       bookingForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const email = guestEmailInput.value.trim();
-        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const emailVal = guestEmail.value.trim();
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
 
-        if (state.selectedServiceIds.size === 0 || !state.selectedSpecialistId || !state.selectedSlot || !emailValid) {
-          formError.classList.remove("hidden");
-          confirmationPanel.classList.add("hidden");
+        if (!isValid) {
+          emailError.classList.remove("hidden");
+          guestEmail.focus();
           return;
         }
 
-        formError.classList.add("hidden");
-        const catData = DATA[state.category];
-        const spec = catData.specialists.find(sp => sp.id === state.selectedSpecialistId);
-        const total = catData.services
-          .filter(s => state.selectedServiceIds.has(s.id))
-          .reduce((acc, s) => acc + s.price, 0);
-
-        confirmationDetails.textContent = `Confirmation dispatched to ${email} for ${catData.label} with ${spec.name} at ${state.selectedSlot} IST (${formatINR(total)}).`;
-        confirmationPanel.classList.remove("hidden");
+        emailError.classList.add("hidden");
+        confirmationDetails.textContent = `A confirmation slip for ${summaryServices.textContent} with ${summarySpecialist.textContent} at ${summarySlot.textContent} (${summaryTotal.textContent}) has been dispatched to ${emailVal}.`;
+        confirmationBox.classList.remove("hidden");
       });
 
-      // Initial Render
-      renderAll();
+      // Reveal observer respecting prefers-reduced-motion
+      const revealEls = document.querySelectorAll(".reveal-section");
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // Initial render
+      renderTabs();
+      renderServices();
+      renderSpecialists();
+      renderSlots();
+      updateSummary();
     })();
   </script>
-
-
-
-
-
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV4) return;
@@ -965,76 +908,6 @@
       ticking = false;
     });
   }, { passive: true });
-})();
-</script>
-<!-- CORPOS_TRILINGUAL_SWITCHER_V1 -->
-<style id="corpos-trilingual-style">
-  #corpos-lang-dock {
-    position: fixed; right: 12px; bottom: 16px; z-index: 9998;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 4px; border-radius: 9999px;
-    background: rgba(18, 18, 22, 0.86); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  #corpos-lang-dock button {
-    border: 0; background: transparent; color: rgba(255, 255, 255, 0.78);
-    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 9999px;
-    cursor: pointer; transition: background 180ms ease, color 180ms ease;
-  }
-  #corpos-lang-dock button[aria-pressed="true"] {
-    background: #ffffff; color: #111111;
-  }
-</style>
-<div id="corpos-lang-dock" role="group" aria-label="Language Switcher">
-  <span data-i18n="corpos_lang_label" style="display:none">Language</span>
-  <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
-  <button type="button" data-lang-btn="mr" aria-pressed="false">मराठी</button>
-  <button type="button" data-lang-btn="hi" aria-pressed="false">हिंदी</button>
-</div>
-<script id="corpos-trilingual-script">
-(function () {
-  var dict = {
-    en: { corpos_lang_label: 'Language' },
-    mr: { corpos_lang_label: 'भाषा' },
-    hi: { corpos_lang_label: 'भाषा' }
-  };
-  function applyLang(lang) {
-    var safe = (lang === 'mr' || lang === 'hi') ? lang : 'en';
-    try { localStorage.setItem('corpos_lang', safe); } catch (e) {}
-    document.documentElement.setAttribute('lang', safe);
-    var btns = document.querySelectorAll('[data-lang-btn]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang-btn') === safe ? 'true' : 'false');
-    }
-    var nodes = document.querySelectorAll('[data-i18n]');
-    for (var j = 0; j < nodes.length; j++) {
-      var k = nodes[j].getAttribute('data-i18n');
-      if (dict[safe] && dict[safe][k]) nodes[j].textContent = dict[safe][k];
-    }
-    var links = document.querySelectorAll('a[href*="agency.html"]');
-    for (var m = 0; m < links.length; m++) {
-      try {
-        var u = new URL(links[m].getAttribute('href'), window.location.href);
-        var sp = u.searchParams;
-        sp.set('lang', safe);
-        links[m].setAttribute('href', u.pathname.replace(/^.*\/(agency\.html)/, '../$1') + '?' + sp.toString() + (u.hash || ''));
-      } catch (e) {}
-    }
-  }
-  var dock = document.getElementById('corpos-lang-dock');
-  if (dock) {
-    dock.addEventListener('click', function (ev) {
-      var target = ev.target && ev.target.closest ? ev.target.closest('[data-lang-btn]') : null;
-      if (target) applyLang(target.getAttribute('data-lang-btn'));
-    });
-  }
-  var initial = 'en';
-  try {
-    var qs = new URLSearchParams(window.location.search).get('lang');
-    initial = qs || localStorage.getItem('corpos_lang') || 'en';
-  } catch (e) {}
-  applyLang(initial);
 })();
 </script>
 </body></html>
