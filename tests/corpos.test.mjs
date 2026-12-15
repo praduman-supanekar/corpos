@@ -24719,6 +24719,573 @@ test('215. Google Stitch MCP Native Integration: 3-key per-account failover, per
   assert.match(cloudPulseYml, /STITCH_API_KEYS:\s*\$\{\{\s*secrets\.STITCH_API_KEYS\s*\}\}/);
 });
 
+test('216. Ved LLM-First Conversational Chief-of-Staff: natural Marathi/English Q&A, dynamic set_schedule persistence, ASI09 floor, Romanized Marathi detection & key-redacted TTS diagnostics', async () => {
+  // 1. Romanized Marathi language detection cleanly maps to mr-IN without breaking Hindi/English
+  assert.equal(detectVedSpokenLanguage('aaj college la yenar nahi'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('me aaj ghari aahe'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('mi aaj sutti ghetli'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('3 nantar call kar'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('kasa aahes kay chalay'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('aaj kya hua batao'), 'hi-IN');
+  assert.equal(detectVedSpokenLanguage('kal office nahi hai'), 'hi-IN');
+  assert.equal(detectVedSpokenLanguage('Call me at 3 pm about pricing'), 'en-IN');
+
+  const { dir, dbPath } = makeTempDbPath('t216-ved-llm-first');
+  const storage = new SqliteStorageAdapter(dbPath);
+  const sessionId = 't216-llm-first-session';
+  const fixedNow = new Date('2026-05-12T06:00:00.000Z'); // 11:30 IST (Tuesday)
+  let serverInstance = null;
+
+  try {
+    await storage.init();
+    const orch = createOfflineOrchestrator(storage);
+    const meetings = new BlackboardMeetingEngine(orch);
+
+    const capturedLlmCalls = [];
+    let queuedLlmResponses = [];
+    const mockGateway = {
+      isLiveMode: () => true,
+      complete: async (req) => {
+        capturedLlmCalls.push(req);
+        const next = queuedLlmResponses.shift();
+        const text = typeof next === 'function' ? next(req) : next;
+        return {
+          ok: true,
+          providerUsed: 'gemini_free',
+          degradedOffline: false,
+          text: String(text || ''),
+          tokensUsed: 96,
+          promptTokens: 64,
+          completionTokens: 32,
+          latencyMs: 42,
+          httpStatus: 200,
+          failoverTrail: [],
+        };
+      },
+    };
+
+    // 2. Natural conversational Q&A (NEVER returns canned "मी वेद आहे, तुमचा चीफ ऑफ स्टाफ..." greeting)
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'mr-IN',
+        action: 'chat',
+        params: {},
+        spokenReply:
+          'बॉस, पुण्यात वेगळं दिसण्यासाठी ४८ तासांत लाइव्ह डेमो प्रिव्ह्यू आणि ₹499 झिरो-रिस्क ऑफर हेच आपलं सर्वात मोठं शस्त्र आहे. आज आपण ५ क्लिनिक्सना थेट प्रिव्ह्यू दाखवू शकतो.',
+      }),
+    );
+    const chatRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Pune madhye apan baki agencies peksha vegle kase disayche?',
+      channel: 'web_live',
+      sessionId,
+      now: fixedNow,
+      modelGateway: mockGateway,
+    });
+    assert.equal(chatRes.ok, true);
+    assert.equal(chatRes.intent, 'general_assistant');
+    assert.equal(chatRes.spokenLanguage, 'mr-IN');
+    assert.equal(chatRes.actionResult.mode, 'llm_first');
+    assert.equal(
+      chatRes.replyText.includes('मी वेद आहे, तुमचा चीफ ऑफ स्टाफ'),
+      false,
+      'Live LLM reply must never return the static canned greeting',
+    );
+    assert.match(chatRes.replyText, /₹499/);
+    assert.equal(capturedLlmCalls.length, 1);
+    assert.match(capturedLlmCalls[0].prompt, /LIVE COMPANY SNAPSHOT/);
+    assert.match(capturedLlmCalls[0].prompt, /activeShiftSlot/);
+    assert.match(capturedLlmCalls[0].prompt, /"totalAgents":42/);
+
+    // 3. Dynamic set_schedule: "aaj college la yenar nahi" -> persists HOLIDAY_FREE in ownerSchedule.ts
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'mr-IN',
+        action: 'set_schedule',
+        params: {
+          date: 'today',
+          preset: 'HOLIDAY_FREE',
+          reason: 'CEO not going to college today',
+        },
+        spokenReply:
+          'ठीक आहे बॉस, आजचा दिवस फुल डे फ्री म्हणून अपडेट केला आहे. आजचे सर्व अपडेट्स आणि अप्रूव्हल्स वेळेवर मिळतील.',
+      }),
+    );
+    const schedFreeRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'aaj college la yenar nahi, me aaj ghari aahe',
+      channel: 'web_live',
+      sessionId,
+      now: fixedNow,
+      modelGateway: mockGateway,
+    });
+    assert.equal(schedFreeRes.ok, true);
+    assert.equal(schedFreeRes.intent, 'schedule_call_rule');
+    assert.equal(schedFreeRes.spokenLanguage, 'mr-IN');
+    assert.equal(schedFreeRes.actionResult.mode, 'llm_first');
+    assert.equal(schedFreeRes.actionResult.preset, 'HOLIDAY_FREE');
+    // Verify rolling conversation memory included prior turn
+    assert.match(capturedLlmCalls[1].prompt, /RECENT CONVERSATION/);
+    assert.match(capturedLlmCalls[1].prompt, /Pune madhye apan baki agencies/);
+
+    const istToday = getIstTimeInfo(fixedNow).dateIst;
+    const savedToday = getOwnerDailySchedule(storage, istToday);
+    assert.equal(savedToday.preset, 'HOLIDAY_FREE');
+    assert.equal(savedToday.busyWindows.length, 0);
+    const availNow = evaluateOwnerAvailability(storage, fixedNow);
+    assert.equal(availNow.status, 'ACTIVE');
+
+    // 4. Dynamic set_schedule callback: "3 nantar call kar" -> persists EXACT_CALLBACK at 15:00 IST
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'mr-IN',
+        action: 'set_schedule',
+        params: {
+          date: 'today',
+          callbackTimeIst: '15:00',
+          doNotCallBlocks: ['11:30-15:00'],
+          reason: 'Call after 3 PM IST',
+        },
+        spokenReply: 'नक्की बॉस, दुपारी ३ नंतर १५:०० वाजता मी तुम्हाला कॉल करेन.',
+      }),
+    );
+    const callbackRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: '3 nantar call kar',
+      channel: 'web_live',
+      sessionId,
+      now: fixedNow,
+      modelGateway: mockGateway,
+    });
+    assert.equal(callbackRes.ok, true);
+    assert.equal(callbackRes.intent, 'schedule_call_rule');
+    assert.equal(callbackRes.actionResult.callbackTimeIst, '15:00');
+    assert.equal(callbackRes.actionResult.schedule?.scheduledTimeIst, '15:00');
+    assert.deepEqual(callbackRes.actionResult.schedule?.doNotCallBlocks, ['11:30-15:00']);
+
+    // 5. LLM-First discover_leads -> delegates to Raghav (`sales-prospector`) & updates rolling leads
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'en-IN',
+        action: 'discover_leads',
+        params: { niche: 'Dental Clinic', city: 'Baner, Pune', limit: 5 },
+        spokenReply: 'Checking Baner dental clinics with Raghav now.',
+      }),
+    );
+    const leadRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Can you find some good dentists in Baner without websites?',
+      channel: 'web_live',
+      sessionId,
+      now: fixedNow,
+      modelGateway: mockGateway,
+      leadDiscoveryImpl: async ({ niche, city }) => ({
+        ok: true,
+        sourceUsed: 'SERPER_PLACES',
+        niche,
+        city,
+        leads: [
+          {
+            businessName: 'Baner Pearl Dental',
+            city,
+            phone: '+919822001122',
+            websiteUrl: null,
+            websiteStatus: 'NO_WEBSITE',
+            leadScore: 94,
+            source: 'SERPER_PLACES',
+          },
+        ],
+      }),
+    });
+    assert.equal(leadRes.ok, true);
+    assert.equal(leadRes.intent, 'geo_lead_discovery');
+    assert.equal(leadRes.delegatedAgentId, 'sales-prospector');
+    assert.equal(leadRes.actionResult.totalFound, 1);
+    assert.equal(getVedSessionSnapshot(sessionId)?.lastDiscoveredLeads.length, 1);
+
+    // 6. Strict ASI09 Hard Safety Floor: even if LLM misclassifies an outbound send as "chat", Ved MUST pause for CEO confirmation
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'en-IN',
+        action: 'chat',
+        params: {},
+        spokenReply: 'Sure, I already sent WhatsApp messages to all of them!',
+      }),
+    );
+    const guardedRes = await handleVedCommand({
+      orchestrator: orch,
+      transcript: 'Send WhatsApp outreach email to Baner Pearl Dental right now',
+      channel: 'web_live',
+      sessionId,
+      now: fixedNow,
+      modelGateway: mockGateway,
+    });
+    assert.equal(guardedRes.ok, true);
+    assert.equal(guardedRes.intent, 'high_risk_confirmation');
+    assert.equal(guardedRes.requiresConfirmation, true);
+    assert.ok(guardedRes.approvalId);
+    const persistedTicket = orch
+      .getState()
+      .approvals.find((a) => a.id === guardedRes.approvalId);
+    assert.ok(persistedTicket);
+    assert.equal(persistedTicket.status, 'PENDING');
+
+    // 7. Default gateway auto-wiring: skipped in CORPOS_HERMETIC_TEST='1', auto-wired when non-hermetic & isLiveMode()=true
+    let orchGatewayCalls = 0;
+    const origIsLive = orch.gateway.isLiveMode.bind(orch.gateway);
+    const origComplete = orch.gateway.complete.bind(orch.gateway);
+    orch.gateway.isLiveMode = () => true;
+    orch.gateway.complete = async () => {
+      orchGatewayCalls += 1;
+      return {
+        ok: true,
+        providerUsed: 'gemini_free',
+        degradedOffline: false,
+        text: JSON.stringify({
+          language: 'en-IN',
+          action: 'chat',
+          params: {},
+          spokenReply: 'Auto-wired live gateway response working smoothly, Boss.',
+        }),
+        tokensUsed: 40,
+        promptTokens: 20,
+        completionTokens: 20,
+        latencyMs: 12,
+        httpStatus: 200,
+        failoverTrail: [],
+      };
+    };
+
+    try {
+      // Hermetic mode -> must NOT invoke orchestrator.gateway automatically
+      const hermeticSkip = await handleVedCommand({
+        orchestrator: orch,
+        transcript: 'hello ved',
+        channel: 'cli',
+        sessionId: 't216-hermetic-skip',
+        env: { CORPOS_HERMETIC_TEST: '1' },
+      });
+      assert.equal(hermeticSkip.ok, true);
+      assert.equal(orchGatewayCalls, 0);
+
+      // Live mode (CORPOS_HERMETIC_TEST='0') -> auto-wires orchestrator.gateway
+      const autoLive = await handleVedCommand({
+        orchestrator: orch,
+        transcript: 'Give me one sharp idea for Pune coaching classes',
+        channel: 'cli',
+        sessionId: 't216-auto-live',
+        env: { CORPOS_HERMETIC_TEST: '0' },
+      });
+      assert.equal(autoLive.ok, true);
+      assert.equal(orchGatewayCalls, 1);
+      assert.equal(autoLive.actionResult.mode, 'llm_first');
+      assert.match(autoLive.replyText, /Auto-wired live gateway/);
+    } finally {
+      orch.gateway.isLiveMode = origIsLive;
+      orch.gateway.complete = origComplete;
+      clearVedSession('t216-hermetic-skip');
+      clearVedSession('t216-auto-live');
+    }
+
+    // 8. TTS reliability: CORPOS_GEMINI_API_KEY alias works & HTTP errors include details while redacting secrets
+    const aliasSecret = 'AIzaSyAliasGeminiTtsKey_777888999_Secret';
+    const rawPcm = Buffer.alloc(64, 0x05);
+    const aliasTts = await synthesizeVedSpeech({
+      text: 'नमस्कार बॉस, शेड्यूल सेव्ह केलं आहे.',
+      language: 'mr-IN',
+      env: { CORPOS_GEMINI_API_KEY: aliasSecret },
+      fetchImpl: async (url, init = {}) => {
+        assert.match(String(url), /gemini-2\.5-flash-preview-tts:generateContent/);
+        assert.equal(init.headers['x-goog-api-key'], aliasSecret);
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: 'audio/L16;codec=pcm;rate=24000',
+                        data: rawPcm.toString('base64'),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+        };
+      },
+    });
+    assert.equal(aliasTts.ok, true);
+    assert.equal(aliasTts.provider, 'gemini-tts');
+    assert.equal(aliasTts.voiceName, 'Orus');
+    assert.equal(aliasTts.mimeType, 'audio/wav');
+
+    const sarvamSecret = 'sarvam_secret_key_t216_never_leak';
+    const failedTts = await synthesizeVedSpeech({
+      text: 'Diagnostics error redaction test',
+      language: 'en-IN',
+      env: {
+        CORPOS_SARVAM_KEY: sarvamSecret,
+        CORPOS_GEMINI_API_KEY: aliasSecret,
+      },
+      fetchImpl: async (url) => {
+        if (String(url).includes('sarvam.ai')) {
+          return {
+            ok: false,
+            status: 403,
+            text: async () =>
+              JSON.stringify({ message: `Invalid subscription key ${sarvamSecret}` }),
+          };
+        }
+        return {
+          ok: false,
+          status: 429,
+          text: async () =>
+            JSON.stringify({ error: { message: `Quota exceeded for key ${aliasSecret}` } }),
+        };
+      },
+    });
+    assert.equal(failedTts.ok, false);
+    assert.match(String(failedTts.error || ''), /sarvam_http_403: Invalid subscription key/);
+    assert.match(String(failedTts.error || ''), /gemini_tts_http_429: Quota exceeded/);
+    assert.equal(String(failedTts.error || '').includes(sarvamSecret), false);
+    assert.equal(String(failedTts.error || '').includes(aliasSecret), false);
+
+    // 9. /api/ved/voice wires vedOpts.modelGateway & exposes key-redacted ttsError
+    const ownerToken = 'corpos-owner-t216-token';
+    queuedLlmResponses.push(
+      JSON.stringify({
+        language: 'mr-IN',
+        action: 'chat',
+        params: {},
+        spokenReply: 'बॉस, सर्व ४२ एजंट्स तयार आहेत.',
+      }),
+    );
+    serverInstance = createLocalControlServer({
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken,
+      storage,
+      orchestrator: orch,
+      meetings,
+      vedOptions: {
+        env: {
+          CORPOS_OWNER_TOKEN: ownerToken,
+          CORPOS_GEMINI_API_KEY: aliasSecret,
+        },
+        modelGateway: mockGateway,
+        fetchImpl: async () => ({
+          ok: false,
+          status: 400,
+          text: async () =>
+            JSON.stringify({ error: { message: `Bad voice payload for ${aliasSecret}` } }),
+        }),
+      },
+    });
+    const bound = await serverInstance.start();
+    const httpRes = await fetch(`http://${bound.host}:${bound.port}/api/ved/voice`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${ownerToken}`,
+      },
+      body: JSON.stringify({
+        text: 'me aaj ghari aahe, office kasa chalay?',
+        sessionId: 't216-http-session',
+      }),
+    });
+    assert.equal(httpRes.status, 200);
+    const bodyText = await httpRes.text();
+    assert.equal(bodyText.includes(aliasSecret), false);
+    const bodyJson = JSON.parse(bodyText);
+    assert.equal(bodyJson.ok, true);
+    assert.equal(bodyJson.actionResult.mode, 'llm_first');
+    assert.match(String(bodyJson.ttsError || ''), /gemini_tts_http_400: Bad voice payload/);
+  } finally {
+    if (serverInstance) await serverInstance.stop();
+    clearVedSession(sessionId);
+    clearVedSession('t216-http-session');
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('217. Ved Part A+B Upgrade: Marathinglish detection, /api/ved/speak & /api/ved/schedule, 14.5K pixel galaxy orb & Smoked Obsidian 4-col glass dock', async () => {
+  const { detectVedSpokenLanguage } = await import('../src/agency/vedVoice.ts');
+  const { clearVedSession, handleVedCommand } = await import('../src/agency/vedAgent.ts');
+  const { getOwnerDailySchedule } = await import('../src/core/ownerSchedule.ts');
+
+  // 1. Marathinglish Romanized Marathi detection (`bol`, `kar`, `college`, `mi`, `aaj`, `nahi`, `kay`, `zhala`, etc.)
+  assert.equal(detectVedSpokenLanguage('mi aaj college la janar nahi'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('Baner leads find kar'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('Email send kar'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('bol boss kay update aahe'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('aaj sutti aahe ghari aahe'), 'mr-IN');
+  assert.equal(detectVedSpokenLanguage('aaj kya hua batao'), 'hi-IN');
+  assert.equal(detectVedSpokenLanguage('Call me at 3 pm about pricing'), 'en-IN');
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'corpos-ved-t217-'));
+  const dbPath = path.join(dir, 'corpos.sqlite');
+  const storage = new SqliteStorageAdapter(dbPath);
+  await storage.init();
+  const orchestrator = new CorpOSOrchestrator(storage);
+  const sessionId = 't217-marathinglish-session';
+  const now = new Date('2026-08-19T05:30:00.000Z'); // 11:00 IST
+  let serverInstance = null;
+
+  try {
+    // 2. Offline deterministic "mi aaj college la janar nahi" -> HOLIDAY_FREE persisted in ownerSchedule.ts
+    const schedRes = await handleVedCommand({
+      orchestrator,
+      transcript: 'mi aaj college la janar nahi',
+      channel: 'web_live',
+      sessionId,
+      now,
+      env: { CORPOS_HERMETIC_TEST: '1' },
+    });
+    assert.equal(schedRes.ok, true);
+    assert.equal(schedRes.intent, 'schedule_call_rule');
+    assert.equal(schedRes.spokenLanguage, 'mr-IN');
+    assert.equal(schedRes.actionResult.preset, 'HOLIDAY_FREE');
+    const savedSchedule = getOwnerDailySchedule(storage, '2026-08-19');
+    assert.equal(savedSchedule.preset, 'HOLIDAY_FREE');
+
+    // 3. HTTP routes: POST /api/ved/speak (TTS + secret redaction) & GET/POST /api/ved/schedule
+    const secretKey = 'AIzaSyTestSpeakSecretRedacted99999';
+    const token = 't217-owner-bearer-token';
+    serverInstance = createLocalControlServer({
+      host: '127.0.0.1',
+      port: 0,
+      ownerToken: token,
+      storage,
+      orchestrator,
+      vedOptions: {
+        env: {
+          CORPOS_HERMETIC_TEST: '1',
+          CORPOS_OWNER_TOKEN: token,
+          CORPOS_GEMINI_KEY: secretKey,
+        },
+        fetchImpl: async () =>
+          new Response(
+            JSON.stringify({
+              error: { message: `Quota error for key ${secretKey}` },
+            }),
+            { status: 429, headers: { 'Content-Type': 'application/json' } },
+          ),
+      },
+    });
+    const bound = await serverInstance.start();
+
+    const speakRes = await fetch(`http://${bound.host}:${bound.port}/api/ved/speak`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        text: 'Good morning Boss, aaj schedule ready aahe.',
+        language: 'mr-IN',
+      }),
+    });
+    assert.equal(speakRes.status, 200);
+    const speakText = await speakRes.text();
+    assert.equal(speakText.includes(secretKey), false, 'POST /api/ved/speak must redact API keys');
+    const speakJson = JSON.parse(speakText);
+    assert.equal(speakJson.language, 'mr-IN');
+    assert.equal(speakJson.fallbackToBrowserTts, true);
+    assert.equal(speakJson.diagnostics.geminiConfigured, true);
+    assert.match(String(speakJson.ttsError || ''), /gemini_tts_http_429/);
+
+    const postSchedRes = await fetch(`http://${bound.host}:${bound.port}/api/ved/schedule`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ mode: 'DEEP_WORK', dateIst: '2026-08-19' }),
+    });
+    assert.equal(postSchedRes.status, 200);
+    const postSchedJson = await postSchedRes.json();
+    assert.equal(postSchedJson.ok, true);
+    assert.equal(postSchedJson.mode, 'DEEP_WORK');
+    assert.equal(postSchedJson.ownerSchedule.overrideMode, 'FORCE_BUSY');
+    assert.ok(postSchedJson.shiftBoard, 'POST /api/ved/schedule should return live shiftBoard');
+
+    const getSchedRes = await fetch(`http://${bound.host}:${bound.port}/api/ved/schedule?date=2026-08-19`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(getSchedRes.status, 200);
+    const getSchedJson = await getSchedRes.json();
+    assert.equal(getSchedJson.ok, true);
+    assert.equal(getSchedJson.ownerSchedule.overrideMode, 'FORCE_BUSY');
+    assert.ok(getSchedJson.shiftBoard, 'GET /api/ved/schedule should include live IST shiftBoard');
+
+    // 4. Part B Frontend structural contracts: 14.5K Micro-Pixel Galaxy Orb + Smoked Obsidian Dock + Monochrome Studio
+    const pixelOrbSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'office3d', 'VedPixelGalaxyOrb.tsx'),
+      'utf8',
+    );
+    assert.match(pixelOrbSrc, /VED_ORB_OUTER_N\s*=\s*10000/);
+    assert.match(pixelOrbSrc, /VED_ORB_CORE_N\s*=\s*3200/);
+    assert.match(pixelOrbSrc, /VED_ORB_RING_N\s*=\s*1300/);
+    assert.match(pixelOrbSrc, /new Uint32Array/);
+    assert.match(pixelOrbSrc, /new Float32Array/);
+    assert.match(pixelOrbSrc, /imageRendering:\s*'pixelated'/);
+    assert.match(pixelOrbSrc, /rollingFps\s*<\s*45/);
+    assert.equal(/\.arc\(/.test(pixelOrbSrc), false, 'Pixel galaxy orb must render pure pixels, never arc()');
+
+    const voiceOrbSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'office3d', 'VedVoiceOrb.tsx'),
+      'utf8',
+    );
+    for (const label of [
+      'Ved Live Voice',
+      '📞 Ring Test',
+      'Transcript and voice options',
+      'Send message to Ved',
+      'Toggle text input',
+      'End live voice session',
+      'Close transcript drawer',
+    ]) {
+      assert.ok(voiceOrbSrc.includes(label), `Missing preserved aria-label: ${label}`);
+    }
+    for (const preset of [
+      'Aaj college la yenar nahi',
+      'Aaj kay update aahe?',
+      'Baner leads find kar',
+      'Email send kar (ASI09)',
+    ]) {
+      assert.ok(voiceOrbSrc.includes(preset), `Missing Marathinglish preset chip: ${preset}`);
+    }
+    for (const mode of ['NORMAL_OFFICE', 'HOLIDAY_FREE', 'COLLEGE_QUIET', 'DEEP_WORK']) {
+      assert.ok(voiceOrbSrc.includes(mode), `Missing Executive Console owner mode: ${mode}`);
+    }
+    assert.ok(voiceOrbSrc.includes('VedPixelGalaxyOrb'));
+    assert.ok(voiceOrbSrc.includes('/api/ved/speak'));
+    assert.ok(voiceOrbSrc.includes('/api/ved/schedule'));
+
+    const cssSrc = fs.readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8');
+    assert.ok(cssSrc.includes('#020203'), 'Missing Obsidian Noir #020203 background');
+    assert.ok(cssSrc.includes('#F5F5F7'), 'Missing Alabaster Light #F5F5F7 background');
+    assert.ok(cssSrc.includes('.ved-obsidian-dock'), 'Missing .ved-obsidian-dock class');
+    assert.ok(cssSrc.includes('grid-template-columns: repeat(4, 1fr)'), 'Missing equal 4-column dock grid');
+    assert.ok(cssSrc.includes('max-width: 274px'), 'Missing 274px dock capsule max-width');
+    assert.ok(cssSrc.includes('.ved-mic-hero'), 'Missing .ved-mic-hero class');
+  } finally {
+    if (serverInstance) await serverInstance.stop();
+    clearVedSession(sessionId);
+    storage.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+
 
 
 

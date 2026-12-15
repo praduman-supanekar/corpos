@@ -1037,6 +1037,14 @@ export function createLocalControlServer(options) {
         }
 
         const { handleVedCommand, redactVedSecrets } = await import('../agency/vedAgent.ts');
+        const isHermeticVed =
+          vedEnv.CORPOS_HERMETIC_TEST === '1' || process.env.CORPOS_HERMETIC_TEST === '1';
+        const resolvedModelGateway =
+          vedOpts.modelGateway ||
+          (!isHermeticVed && orchestrator.gateway?.isLiveMode?.()
+            ? orchestrator.gateway
+            : undefined);
+
         const vedRes = await handleVedCommand({
           orchestrator,
           transcript,
@@ -1045,6 +1053,7 @@ export function createLocalControlServer(options) {
           language,
           env: vedEnv,
           fetchImpl: vedOpts.fetchImpl,
+          modelGateway: resolvedModelGateway,
           leadDiscoveryImpl: vedOpts.leadDiscoveryImpl,
           websiteBuilderImpl: vedOpts.websiteBuilderImpl,
         });
@@ -1057,6 +1066,13 @@ export function createLocalControlServer(options) {
           wsFactory: vedOpts.wsFactory,
           ttsSynthesizer: vedOpts.ttsSynthesizer,
         });
+
+        const safeTtsError = ttsRes.error ? redactVedSecrets(ttsRes.error, vedEnv) : null;
+        if (!ttsRes.ok && safeTtsError && !isHermeticVed) {
+          console.error(
+            `[ved-voice] TTS failed (session=${vedRes.sessionId}, lang=${vedRes.spokenLanguage}): ${safeTtsError}`,
+          );
+        }
 
         const payload = {
           ok: true,
@@ -1071,6 +1087,7 @@ export function createLocalControlServer(options) {
           mimeType: ttsRes.mimeType,
           audioMime: ttsRes.audioMime,
           fallbackToBrowserTts: ttsRes.fallbackToBrowserTts,
+          ttsError: safeTtsError,
           delegatedAgentId: vedRes.delegatedAgentId,
           delegatedAgentName: vedRes.delegatedAgentName,
           actionResult: vedRes.actionResult,
@@ -1146,16 +1163,89 @@ export function createLocalControlServer(options) {
         return;
       }
 
-      // GET /api/ved/schedule (Part 24 — Exact IST Call Schedule & Quiet Windows)
+      // POST /api/ved/speak (Dedicated Neural TTS synthesis with Sarvam -> Gemini TTS + safe diagnostics)
+      if (req.method === 'POST' && pathname === '/api/ved/speak') {
+        const vedOpts = options.vedOptions || {};
+        const vedEnv = vedOpts.env || process.env;
+        const body = await readJsonBody(req);
+        const text = String(body.text || '').trim();
+        if (!text) {
+          sendJson(req, res, 400, {
+            ok: false,
+            error: 'text is required for /api/ved/speak',
+          });
+          return;
+        }
+        const [{ redactVedSecrets }, { detectVedSpokenLanguage, synthesizeVedSpeech }] =
+          await Promise.all([import('../agency/vedAgent.ts'), import('../agency/vedVoice.ts')]);
+        const spokenLanguage = detectVedSpokenLanguage(
+          text,
+          typeof body.language === 'string' ? body.language : undefined,
+        );
+        const ttsRes = await synthesizeVedSpeech({
+          text,
+          language: spokenLanguage,
+          voiceOverride: typeof body.voiceOverride === 'string' ? body.voiceOverride : undefined,
+          env: vedEnv,
+          fetchImpl: vedOpts.fetchImpl,
+          wsFactory: vedOpts.wsFactory,
+          ttsSynthesizer: vedOpts.ttsSynthesizer,
+        });
+        const safeTtsError = ttsRes.error ? redactVedSecrets(ttsRes.error, vedEnv) : null;
+        const isHermeticSpeak = vedEnv?.CORPOS_HERMETIC_TEST === '1';
+        if (!ttsRes.ok && safeTtsError && !isHermeticSpeak) {
+          console.error(`[ved-speak] TTS failed (lang=${spokenLanguage}): ${safeTtsError}`);
+        }
+        sendJson(req, res, 200, {
+          ok: ttsRes.ok,
+          text: redactVedSecrets(text, vedEnv),
+          language: ttsRes.language,
+          provider: ttsRes.provider,
+          voiceName: ttsRes.voiceName,
+          voiceUsed: ttsRes.voiceUsed,
+          audioBase64: ttsRes.audioBase64,
+          mimeType: ttsRes.mimeType,
+          audioMime: ttsRes.audioMime,
+          fallbackToBrowserTts: !ttsRes.ok || Boolean(ttsRes.fallbackToBrowserTts),
+          ttsError: safeTtsError,
+          diagnostics: {
+            sarvamConfigured: Boolean(String(vedEnv?.CORPOS_SARVAM_KEY || '').trim()),
+            geminiConfigured: Boolean(
+              String(vedEnv?.CORPOS_GEMINI_KEY || vedEnv?.CORPOS_GEMINI_API_KEY || '').trim(),
+            ),
+            error: safeTtsError,
+          },
+        });
+        return;
+      }
+
+      // GET /api/ved/schedule (Part 24 + Executive Console — IST Call Schedule, Owner Availability & Office Shift Board)
       if (req.method === 'GET' && pathname === '/api/ved/schedule') {
         const dateParam = url.searchParams.get('date') || undefined;
-        const { ensureDailyMorningCheckIn, listVedCallSchedules } = await import(
-          '../agency/vedCallScheduler.ts'
-        );
+        const [
+          { ensureDailyMorningCheckIn, listVedCallSchedules },
+          { evaluateOwnerAvailability, getIstTimeInfo, getOwnerDailySchedule },
+          { getOfficeShiftStatusBoard },
+        ] = await Promise.all([
+          import('../agency/vedCallScheduler.ts'),
+          import('../core/ownerSchedule.ts'),
+          import('../agency/officeShiftScheduler.ts'),
+        ]);
+        const nowRef = new Date();
         const morning = ensureDailyMorningCheckIn(storage);
         const listRes = listVedCallSchedules(storage, {
           dateIst: dateParam,
         });
+        const targetDateIst = dateParam || getIstTimeInfo(nowRef).dateIst;
+        let ownerSchedule = null;
+        let ownerAvailability = null;
+        try {
+          ownerSchedule = getOwnerDailySchedule(storage, targetDateIst);
+          ownerAvailability = evaluateOwnerAvailability(storage, nowRef);
+        } catch {
+          // ignore if minimal storage stub
+        }
+        const shiftBoard = getOfficeShiftStatusBoard(storage, nowRef);
         sendJson(req, res, 200, {
           ok: true,
           dateIst: listRes.dateIst,
@@ -1163,6 +1253,94 @@ export function createLocalControlServer(options) {
           activeDoNotCallBlocks: listRes.activeDoNotCallBlocks,
           pendingCeoCallbackCount: listRes.pendingCeoCallbackCount,
           schedules: listRes.schedules,
+          ownerSchedule,
+          ownerAvailability,
+          shiftBoard,
+        });
+        return;
+      }
+
+      // POST /api/ved/schedule (Executive Console Owner Availability Quick Toggles)
+      if (req.method === 'POST' && pathname === '/api/ved/schedule') {
+        const body = await readJsonBody(req);
+        const [
+          { evaluateOwnerAvailability, getIstTimeInfo, setOwnerDailySchedule },
+          { getOfficeShiftStatusBoard },
+        ] = await Promise.all([
+          import('../core/ownerSchedule.ts'),
+          import('../agency/officeShiftScheduler.ts'),
+        ]);
+        const nowRef = new Date();
+        const dateIst =
+          typeof body.dateIst === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.dateIst.trim())
+            ? body.dateIst.trim()
+            : getIstTimeInfo(nowRef).dateIst;
+        const modeRaw = String(body.mode || body.preset || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[\s-]+/g, '_');
+
+        let preset = 'NORMAL_COLLEGE';
+        let overrideMode = 'AUTO';
+        let busyWindows = Array.isArray(body.busyWindows) ? body.busyWindows : undefined;
+        const breakWindows = Array.isArray(body.breakWindows) ? body.breakWindows : undefined;
+
+        if (modeRaw === 'HOLIDAY_FREE') {
+          preset = 'HOLIDAY_FREE';
+          overrideMode = 'FORCE_FREE';
+        } else if (modeRaw === 'COLLEGE_QUIET') {
+          preset = 'NORMAL_COLLEGE';
+          overrideMode = 'FORCE_BUSY';
+        } else if (modeRaw === 'DEEP_WORK') {
+          preset = 'CUSTOM';
+          overrideMode = 'FORCE_BUSY';
+          if (!busyWindows || busyWindows.length === 0) {
+            busyWindows = ['09:00-21:00'];
+          }
+        } else if (modeRaw === 'HALF_DAY') {
+          preset = 'HALF_DAY';
+          overrideMode = 'AUTO';
+        } else if (modeRaw === 'CUSTOM') {
+          preset = 'CUSTOM';
+          overrideMode =
+            body.overrideMode === 'FORCE_FREE' || body.overrideMode === 'FORCE_BUSY'
+              ? body.overrideMode
+              : 'AUTO';
+        } else {
+          // NORMAL_OFFICE / NORMAL_COLLEGE default
+          preset = 'NORMAL_COLLEGE';
+          overrideMode =
+            body.overrideMode === 'FORCE_FREE' || body.overrideMode === 'FORCE_BUSY'
+              ? body.overrideMode
+              : 'AUTO';
+        }
+
+        const ownerSchedule = setOwnerDailySchedule(storage, {
+          dateIst,
+          preset,
+          overrideMode,
+          busyWindows,
+          breakWindows,
+          now: nowRef,
+        });
+        const ownerAvailability = evaluateOwnerAvailability(storage, nowRef);
+        const shiftBoard = getOfficeShiftStatusBoard(storage, nowRef);
+
+        broadcast('state_updated', {
+          kind: 'owner_schedule',
+          dateIst,
+          mode: modeRaw || 'NORMAL_OFFICE',
+          preset: ownerSchedule.preset,
+          overrideMode: ownerSchedule.overrideMode,
+        });
+
+        sendJson(req, res, 200, {
+          ok: true,
+          mode: modeRaw || 'NORMAL_OFFICE',
+          dateIst,
+          ownerSchedule,
+          ownerAvailability,
+          shiftBoard,
         });
         return;
       }

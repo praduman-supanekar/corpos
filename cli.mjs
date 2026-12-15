@@ -2152,12 +2152,17 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         import('./src/agency/vedAgent.ts'),
         import('./src/agency/vedVoice.ts'),
       ]);
+      const isHermeticCli = process.env.CORPOS_HERMETIC_TEST === '1';
       const res = await handleVedCommand({
         orchestrator,
         transcript: transcript || 'status',
         channel: 'cli',
         sessionId: sessionFlag || 'cli-ceo',
         language: langFlag || 'auto',
+        modelGateway:
+          !isHermeticCli && orchestrator.gateway?.isLiveMode?.()
+            ? orchestrator.gateway
+            : undefined,
       });
       const voiceName = resolveVedVoiceName(res.spokenLanguage);
       console.log(`=== Ved (वेद — Agent #42 Chief-of-Staff) ===`);

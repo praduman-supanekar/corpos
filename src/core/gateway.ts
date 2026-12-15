@@ -127,7 +127,9 @@ export function readEnvGatewayConfig(): Partial<ProviderByokConfig> {
   if (typeof process === 'undefined' || !process.env) return {};
   const env = process.env;
   const cfg: Partial<ProviderByokConfig> = {};
-  if (env.CORPOS_GEMINI_KEY) cfg.geminiApiKey = env.CORPOS_GEMINI_KEY;
+  if (env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY) {
+    cfg.geminiApiKey = env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY;
+  }
   if (env.CORPOS_GEMINI_MODEL) cfg.geminiModel = env.CORPOS_GEMINI_MODEL.trim();
   if (env.CORPOS_GROQ_KEY) cfg.groqApiKey = env.CORPOS_GROQ_KEY;
   if (env.CORPOS_GROQ_MODEL) cfg.groqModel = env.CORPOS_GROQ_MODEL.trim();

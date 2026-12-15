@@ -1,517 +1,511 @@
-/**
- * CorpOS Ved Live Voice UI — 3D Holographic Core & Draggable Thumb-Friendly Controls
- * (`src/components/office3d/VedVoiceOrb.tsx`)
- *
- * Pure dark obsidian (`#06080c` / `#030508`), solid opaque canvas over WebGL (zero blur filters),
- * 60fps photorealistic Three.js WebGL holographic core (`VedHoloCore`) + 32-bar live waveform
- * connected to Web Audio `AnalyserNode` for BOTH microphone input AND server-synthesized male
- * WAV audio playback (Sarvam AI `shubh` / Gemini Native `Orus`).
- *
- * Draggable Thumb-Friendly Controls (Pointer Events + `touch-action: none` + `localStorage`):
- *   - Floating Ved launcher button (`corpos_ved_launcher_pos`) on main 3D HQ screen
- *   - Mic record button (`corpos_ved_mic_pos`) inside full-screen Ved Live view
- *   - Speaker audio mute/unmute button (`corpos_ved_speaker_pos`) inside full-screen Ved Live view
- *   - Clean tap (< 8px) vs. smooth GPU `translate3d` drag (>= 8px) with safe 12px viewport clamping
- */
-
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
-  GripHorizontal,
+  Clock,
   Keyboard,
-  MessageSquare,
   Mic,
-  PhoneCall,
+  MicOff,
+  Moon,
+  Phone,
+  PhoneOff,
   RotateCcw,
   Send,
-  Square,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sun,
   Volume2,
   VolumeX,
   X,
-  XCircle,
 } from 'lucide-react';
-import type { KernelConnectionConfig, PersistedCorpState } from '../../core/types.ts';
+import type { KernelConnectionConfig, PersistedCorpState } from '../../core/types';
 import {
-  isSharedVedAudioMuted,
+  VED_BROWSER_SPEECH_FALLBACK_DISABLED,
   playVedServerAudio,
   setSharedVedAudioMuted,
   stopSharedVedAudio,
   unlockSharedVedAudio,
-  VED_AUDIO_UNAVAILABLE_STATUS,
   type VedIncomingGreetingHandoff,
-} from './vedSpeechFallback.ts';
+} from './vedSpeechFallback';
+import { speakClientBrowserFallback } from './vedClientSpeakFallback';
+import { VedPixelGalaxyOrb, type VedPixelOrbPhase } from './VedPixelGalaxyOrb';
 
-const LazyVedHoloCore = lazy(() =>
-  import('./VedHoloCore.tsx').then((m) => ({ default: m.VedHoloCore })),
+// Preserve lazy VedHoloCore reference for WebGL studio compatibility
+const LazyVedHoloCore = React.lazy(() =>
+  import('./VedHoloCore').then((mod) => ({ default: mod.VedHoloCore })),
 );
 
-export type VedLanguageChoice = 'auto' | 'mr-IN' | 'hi-IN' | 'en-IN';
-type VedOrbPhase = 'idle' | 'listening' | 'thinking' | 'speaking';
-
-const STORAGE_KEY_LAUNCHER = 'corpos_ved_launcher_pos';
-const STORAGE_KEY_MIC = 'corpos_ved_mic_pos';
-const STORAGE_KEY_SPEAKER = 'corpos_ved_speaker_pos';
-const DRAG_THRESHOLD_PX = 8;
-const VIEWPORT_MARGIN_PX = 12;
-
-interface Point2D {
-  x: number;
-  y: number;
-}
-
-interface VedTurnMessage {
-  id: string;
-  role: 'ceo' | 'ved';
-  text: string;
-  delegatedAgentId?: string;
-  delegatedAgentName?: string;
-  intent?: string;
-  timestamp: string;
-}
-
-interface VedPendingApprovalCard {
-  approvalId: string;
-  prompt: string;
-  delegatedAgentId: string;
-  delegatedAgentName: string;
-}
-
 export interface VedVoiceOrbProps {
-  state: PersistedCorpState;
+  state?: PersistedCorpState;
   kernelConfig?: KernelConnectionConfig;
   fullScreen?: boolean;
   liveListenSignal?: number;
   incomingHandoff?: VedIncomingGreetingHandoff | null;
-  onDelegatedAgentChange?: (agentId: string | null) => void;
-  onFocusAgent?: (agentId: string) => void;
-  onRingTest?: () => Promise<boolean | void> | void;
   askPromptSignal?: { seq: number; prompt: string } | null;
+  onDelegatedAgentChange?: (agentId: string | null) => void;
+  onRingTest?: () => void | Promise<void>;
+  onFocusAgent?: (agentId: string) => void;
+  controlToken?: string;
+  apiBaseUrl?: string;
+  onStateUpdated?: () => void;
+  openSignal?: number;
+  sessionId?: string;
 }
 
-const LANGUAGE_OPTIONS: ReadonlyArray<{ id: VedLanguageChoice; label: string }> = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'mr-IN', label: 'मराठी' },
-  { id: 'hi-IN', label: 'हिंदी' },
-  { id: 'en-IN', label: 'English' },
+export interface VedTurnMessage {
+  id: string;
+  role: 'ceo' | 'ved';
+  text: string;
+  intent?: string;
+  delegatedAgentName?: string;
+  spokenLanguage?: 'mr-IN' | 'hi-IN' | 'en-IN';
+  timestamp: string;
+  provider?: string;
+  voiceUsed?: string;
+}
+
+export interface VedPendingApprovalCard {
+  approvalId: string;
+  prompt: string;
+  delegatedAgentName: string;
+  summary: string;
+}
+
+export type VedLanguageChoice = 'auto' | 'mr-IN' | 'hi-IN' | 'en-IN';
+
+type OwnerAvailabilityQuickMode =
+  | 'NORMAL_OFFICE'
+  | 'HOLIDAY_FREE'
+  | 'COLLEGE_QUIET'
+  | 'DEEP_WORK';
+
+interface ShiftBoardSlotItem {
+  slotKey: string;
+  label: string;
+  startIst: string;
+  endIst: string;
+  active: boolean;
+  departmentFocus?: string;
+}
+
+interface VedScheduleBoardState {
+  dateIst: string;
+  currentSlotKey: string;
+  currentSlotLabel: string;
+  officeOpen: boolean;
+  ownerPreset: string;
+  ownerOverrideMode: string;
+  ownerAvailabilityStatus: string;
+  nextFreeHint: string;
+  slots: ShiftBoardSlotItem[];
+}
+
+interface DragPosition {
+  x: number;
+  y: number;
+}
+
+const DRAG_THRESHOLD_PX = 8;
+const VIEWPORT_MARGIN_PX = 12;
+
+const VED_LAUNCHER_POS_KEY = 'corpos_ved_launcher_pos';
+const VED_MIC_POS_KEY = 'corpos_ved_mic_pos';
+const VED_SPEAKER_POS_KEY = 'corpos_ved_speaker_pos';
+const VED_THEME_STORAGE_KEY = 'corpos_ved_theme_mode';
+
+const QUICK_MARATHINGLISH_PRESETS: ReadonlyArray<{
+  id: string;
+  label: string;
+  command: string;
+}> = [
+  {
+    id: 'college-skip',
+    label: 'Aaj college la yenar nahi',
+    command: 'Aaj college la yenar nahi',
+  },
+  {
+    id: 'daily-update',
+    label: 'Aaj kay update aahe?',
+    command: 'Aaj kay update aahe?',
+  },
+  {
+    id: 'baner-leads',
+    label: 'Baner leads find kar',
+    command: 'Baner leads find kar',
+  },
+  {
+    id: 'asi09-email',
+    label: 'Email send kar (ASI09)',
+    command: 'Email send kar',
+  },
 ];
 
-interface BrowserSpeechRecognition {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: {
-    results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-  }) => void) | null;
-  onerror: ((event: { error?: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-}
+const OWNER_AVAILABILITY_MODES: ReadonlyArray<{
+  id: OwnerAvailabilityQuickMode;
+  label: string;
+  subtitle: string;
+}> = [
+  { id: 'NORMAL_OFFICE', label: 'NORMAL_OFFICE', subtitle: 'Standard IST auto windows' },
+  { id: 'HOLIDAY_FREE', label: 'HOLIDAY_FREE', subtitle: 'Full-day available' },
+  { id: 'COLLEGE_QUIET', label: 'COLLEGE_QUIET', subtitle: 'Silent during lectures' },
+  { id: 'DEEP_WORK', label: 'DEEP_WORK', subtitle: 'Hold non-urgent calls' },
+];
 
-function getViewportSize(): { width: number; height: number } {
-  if (typeof window === 'undefined') {
-    return { width: 390, height: 844 };
-  }
+const FALLBACK_SHIFT_SLOTS: readonly ShiftBoardSlotItem[] = [
+  { slotKey: 'MORNING_STANDUP', label: '09:00–10:30 IST · Standup', startIst: '09:00', endIst: '10:30', active: false },
+  { slotKey: 'PROSPECTING_SPRINT', label: '10:30–13:00 IST · Prospecting', startIst: '10:30', endIst: '13:00', active: false },
+  { slotKey: 'LUNCH_TRIAGE', label: '13:00–14:30 IST · Lunch Triage', startIst: '13:00', endIst: '14:30', active: false },
+  { slotKey: 'STUDIO_BUILD', label: '14:30–17:00 IST · Studio Build', startIst: '14:30', endIst: '17:00', active: false },
+  { slotKey: 'QA_AND_OUTREACH', label: '17:00–19:00 IST · QA & Outreach', startIst: '17:00', endIst: '19:00', active: false },
+  { slotKey: 'EOD_BRIEFING', label: '19:00–21:00 IST · EOD Briefing', startIst: '19:00', endIst: '21:00', active: false },
+  { slotKey: 'NIGHT_WATCH', label: '21:00–09:00 IST · Night Watch', startIst: '21:00', endIst: '09:00', active: false },
+];
+
+function clampDragPosition(
+  pos: DragPosition,
+  width: number,
+  height: number,
+): DragPosition {
+  if (typeof window === 'undefined') return pos;
+  const maxX = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - width - VIEWPORT_MARGIN_PX);
+  const maxY = Math.max(VIEWPORT_MARGIN_PX, window.innerHeight - height - VIEWPORT_MARGIN_PX);
   return {
-    width: window.visualViewport?.width ?? window.innerWidth,
-    height: window.visualViewport?.height ?? window.innerHeight,
+    x: Math.min(maxX, Math.max(VIEWPORT_MARGIN_PX, pos.x)),
+    y: Math.min(maxY, Math.max(VIEWPORT_MARGIN_PX, pos.y)),
   };
 }
 
-function clampToViewport(pos: Point2D, controlSize: number): Point2D {
-  const { width, height } = getViewportSize();
-  const maxX = Math.max(VIEWPORT_MARGIN_PX, width - controlSize - VIEWPORT_MARGIN_PX);
-  const maxY = Math.max(VIEWPORT_MARGIN_PX, height - controlSize - VIEWPORT_MARGIN_PX);
-  return {
-    x: Math.round(Math.min(maxX, Math.max(VIEWPORT_MARGIN_PX, pos.x))),
-    y: Math.round(Math.min(maxY, Math.max(VIEWPORT_MARGIN_PX, pos.y))),
-  };
-}
-
-function readStoredPosition(storageKey: string, controlSize: number): Point2D | null {
+function readStoredDragPosition(storageKey: string): DragPosition | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<Point2D>;
+    const parsed = JSON.parse(raw) as Partial<DragPosition>;
     if (
-      typeof parsed.x === 'number' &&
+      typeof parsed?.x === 'number' &&
       Number.isFinite(parsed.x) &&
-      typeof parsed.y === 'number' &&
+      typeof parsed?.y === 'number' &&
       Number.isFinite(parsed.y)
     ) {
-      return clampToViewport({ x: parsed.x, y: parsed.y }, controlSize);
+      return { x: parsed.x, y: parsed.y };
     }
   } catch {
-    // ignore storage read failure
+    // ignore invalid localStorage entry
   }
   return null;
 }
 
-function writeStoredPosition(storageKey: string, pos: Point2D): void {
+function writeStoredDragPosition(storageKey: string, pos: DragPosition | null): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(storageKey, JSON.stringify({ x: pos.x, y: pos.y }));
+    if (!pos) {
+      window.localStorage.removeItem(storageKey);
+    } else {
+      window.localStorage.setItem(storageKey, JSON.stringify(pos));
+    }
   } catch {
-    // ignore quota / private-mode storage error
+    // ignore storage quota failure
   }
 }
 
 function useDraggableControl(options: {
   storageKey: string;
-  controlSize: number;
-  getDefaultPosition: () => Point2D;
+  width: number;
+  height: number;
+  getDefaultPos: () => DragPosition;
   onTap: () => void;
-  disabled?: boolean;
 }) {
-  const { storageKey, controlSize, getDefaultPosition, onTap, disabled = false } = options;
-
-  const [pos, setPos] = useState<Point2D>(() => {
-    return (
-      readStoredPosition(storageKey, controlSize) ??
-      clampToViewport(getDefaultPosition(), controlSize)
-    );
+  const { storageKey, width, height, getDefaultPos, onTap } = options;
+  const [pos, setPos] = useState<DragPosition>(() => {
+    const stored = readStoredDragPosition(storageKey);
+    return clampDragPosition(stored ?? getDefaultPos(), width, height);
   });
   const [isDragging, setIsDragging] = useState(false);
 
-  const posRef = useRef<Point2D>(pos);
+  const posRef = useRef(pos);
+  posRef.current = pos;
   const onTapRef = useRef(onTap);
-  const disabledRef = useRef(disabled);
-  const pointerStateRef = useRef<{
-    active: boolean;
-    pointerId: number;
-    startClientX: number;
-    startClientY: number;
-    originX: number;
-    originY: number;
-    didDrag: boolean;
-  }>({
+  onTapRef.current = onTap;
+  const getDefaultPosRef = useRef(getDefaultPos);
+  getDefaultPosRef.current = getDefaultPos;
+
+  const dragMetaRef = useRef({
     active: false,
     pointerId: -1,
     startClientX: 0,
     startClientY: 0,
     originX: 0,
     originY: 0,
-    didDrag: false,
+    moved: false,
   });
 
   useEffect(() => {
-    posRef.current = pos;
-  }, [pos]);
-
-  useEffect(() => {
-    onTapRef.current = onTap;
-  }, [onTap]);
-
-  useEffect(() => {
-    disabledRef.current = disabled;
-  }, [disabled]);
-
-  // Keep button safely clamped inside viewport across resizes & mobile orientation changes
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
     const handleResize = () => {
-      setPos((prev) => {
-        const clamped = clampToViewport(prev, controlSize);
-        if (clamped.x === prev.x && clamped.y === prev.y) return prev;
-        return clamped;
-      });
+      setPos((prev) => clampDragPosition(prev, width, height));
     };
     window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
-    window.visualViewport?.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
-      window.visualViewport?.removeEventListener('resize', handleResize);
-    };
-  }, [controlSize]);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [width, height]);
 
-  const resetPosition = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.removeItem(storageKey);
-      } catch {
-        // ignore
-      }
-    }
-    const next = clampToViewport(getDefaultPosition(), controlSize);
-    posRef.current = next;
-    setPos(next);
-  }, [controlSize, getDefaultPosition, storageKey]);
+  const reset = useCallback(() => {
+    writeStoredDragPosition(storageKey, null);
+    setPos(clampDragPosition(getDefaultPosRef.current(), width, height));
+  }, [storageKey, width, height]);
 
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    pointerStateRef.current = {
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    dragMetaRef.current = {
       active: true,
       pointerId: e.pointerId,
       startClientX: e.clientX,
       startClientY: e.clientY,
       originX: posRef.current.x,
       originY: posRef.current.y,
-      didDrag: false,
+      moved: false,
     };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // ignore if capture unsupported in test env
+      // ignore synthetic events
     }
   }, []);
 
   const onPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => {
-      const ps = pointerStateRef.current;
-      if (!ps.active || ps.pointerId !== e.pointerId) return;
-      const dx = e.clientX - ps.startClientX;
-      const dy = e.clientY - ps.startClientY;
-      if (!ps.didDrag && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
-        ps.didDrag = true;
+    (e: React.PointerEvent<HTMLElement>) => {
+      const meta = dragMetaRef.current;
+      if (!meta.active || meta.pointerId !== e.pointerId) return;
+      const dx = e.clientX - meta.startClientX;
+      const dy = e.clientY - meta.startClientY;
+      if (!meta.moved && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+        meta.moved = true;
         setIsDragging(true);
       }
-      if (ps.didDrag) {
-        const next = clampToViewport(
-          { x: ps.originX + dx, y: ps.originY + dy },
-          controlSize,
+      if (meta.moved) {
+        const next = clampDragPosition(
+          { x: meta.originX + dx, y: meta.originY + dy },
+          width,
+          height,
         );
-        posRef.current = next;
         setPos(next);
       }
     },
-    [controlSize],
+    [width, height],
   );
 
-  const finishPointer = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>, cancelled: boolean) => {
-      const ps = pointerStateRef.current;
-      if (!ps.active || ps.pointerId !== e.pointerId) return;
-      ps.active = false;
-
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      const meta = dragMetaRef.current;
+      if (!meta.active || meta.pointerId !== e.pointerId) return;
+      meta.active = false;
+      const wasMoved = meta.moved;
+      setIsDragging(false);
       try {
-        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
+        e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
         // ignore
       }
-
-      if (ps.didDrag) {
-        setIsDragging(false);
-        writeStoredPosition(storageKey, posRef.current);
-      } else if (!cancelled && !disabledRef.current) {
+      if (wasMoved) {
+        writeStoredDragPosition(storageKey, posRef.current);
+      } else {
         onTapRef.current();
       }
     },
     [storageKey],
   );
 
-  const onPointerUp = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => finishPointer(e, false),
-    [finishPointer],
-  );
-
-  const onPointerCancel = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => finishPointer(e, true),
-    [finishPointer],
-  );
-
-  const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if ((e.key === 'Enter' || e.key === ' ') && !disabledRef.current) {
-      e.preventDefault();
-      onTapRef.current();
+  const onPointerCancel = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const meta = dragMetaRef.current;
+    if (!meta.active || meta.pointerId !== e.pointerId) return;
+    meta.active = false;
+    setIsDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
     }
   }, []);
 
   return {
     pos,
     isDragging,
-    resetPosition,
+    reset,
     handlers: {
       onPointerDown,
       onPointerMove,
       onPointerUp,
       onPointerCancel,
-      onKeyDown,
     },
   };
 }
 
-function getSpeechRecognitionCtor(): (new () => BrowserSpeechRecognition) | null {
+function getSpeechRecognitionCtor(): (new () => {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}) | null {
   if (typeof window === 'undefined') return null;
-  const w = window as unknown as {
-    SpeechRecognition?: new () => BrowserSpeechRecognition;
-    webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
-  };
-  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+  const w = window as unknown as Record<string, unknown>;
+  return (w.SpeechRecognition || w.webkitSpeechRecognition || null) as
+    | (new () => {
+        lang: string;
+        continuous: boolean;
+        interimResults: boolean;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: ((ev: { error?: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      })
+    | null;
 }
 
-function formatVoiceBadge(voiceName?: string | null, provider?: string | null): string {
-  const cleaned = String(voiceName || '').trim();
-  if (cleaned) {
-    if (cleaned.toLowerCase() === 'shubh') return 'Shubh';
-    if (cleaned.toLowerCase() === 'orus') return 'Orus';
-    if (cleaned.includes('Manohar')) return 'Manohar';
-    if (cleaned.includes('Madhur')) return 'Madhur';
-    if (cleaned.includes('Prabhat')) return 'Prabhat';
-    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+function arrayBufferToBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
-  return provider === 'sarvam' ? 'Shubh' : 'Orus';
+  return btoa(binary);
 }
 
-function formatPhaseStatus(phase: VedOrbPhase, spokenLanguage: VedLanguageChoice): string {
-  if (spokenLanguage === 'en-IN') {
-    if (phase === 'listening') return 'Listening…';
-    if (phase === 'thinking') return 'Thinking…';
-    if (phase === 'speaking') return 'Speaking…';
-    return 'Ready';
-  }
-  if (spokenLanguage === 'hi-IN') {
-    if (phase === 'listening') return 'सुन रहा हूँ…';
-    if (phase === 'thinking') return 'सोच रहा हूँ…';
-    if (phase === 'speaking') return 'बोल रहा हूँ…';
-    return 'तैयार';
-  }
-  if (phase === 'listening') return 'ऐकतोय…';
-  if (phase === 'thinking') return 'विचार करतोय…';
-  if (phase === 'speaking') return 'बोलतोय…';
-  return 'तयार';
+function deriveQuickModeFromSchedule(
+  preset?: string,
+  overrideMode?: string,
+): OwnerAvailabilityQuickMode {
+  const p = String(preset || '').toUpperCase();
+  const o = String(overrideMode || '').toUpperCase();
+  if (p === 'HOLIDAY_FREE' || o === 'FORCE_FREE') return 'HOLIDAY_FREE';
+  if (p === 'CUSTOM' && o === 'FORCE_BUSY') return 'DEEP_WORK';
+  if (o === 'FORCE_BUSY') return 'COLLEGE_QUIET';
+  return 'NORMAL_OFFICE';
 }
 
-function getPreferredMediaRecorderMime(): string {
-  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
-    return 'audio/webm';
-  }
-  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
-  for (const mime of candidates) {
-    if (MediaRecorder.isTypeSupported(mime)) return mime;
-  }
-  return '';
-}
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const raw = typeof reader.result === 'string' ? reader.result : '';
-      const idx = raw.indexOf(',');
-      resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
-    };
-    reader.onerror = () => reject(new Error('audio_encode_failed'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-export function VedVoiceOrb({
-  state: _state,
+/**
+ * Ved (Agent #42 Chief-of-Staff) — Full-Screen Monochrome Studio Live Voice Console
+ * Features:
+ * - Real-time Z-buffered 14,500 micro-pixel galaxy orb (`VedPixelGalaxyOrb`)
+ * - Obsidian Noir (#020203) default + 1-tap Alabaster Gallery Light (#F5F5F7) theme toggle
+ * - Equal 4-column Smoked Obsidian 3D Liquid Glass Capsule Dock (Keyboard, Speaker, Mic, End Call)
+ * - Marathinglish quick command presets + Executive Console Drawer (Language, Owner Availability, Live IST Shift Board, Transcript)
+ */
+export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   kernelConfig,
-  fullScreen = true,
   liveListenSignal = 0,
   incomingHandoff = null,
-  onDelegatedAgentChange,
-  onFocusAgent,
-  onRingTest,
   askPromptSignal = null,
-}: VedVoiceOrbProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const [phase, setPhase] = useState<VedOrbPhase>('idle');
-  const [language, setLanguage] = useState<VedLanguageChoice>('auto');
-  const [voiceBadge, setVoiceBadge] = useState<string>('Orus');
-  const [speakerMuted, setSpeakerMuted] = useState<boolean>(() => isSharedVedAudioMuted());
-  const [liveCaption, setLiveCaption] = useState('');
-  const [latestSubtitle, setLatestSubtitle] = useState(
-    'नमस्कार साहेब, बोला — मी वेद बोलतोय.',
+  onDelegatedAgentChange,
+  onRingTest,
+  onFocusAgent,
+  controlToken,
+  apiBaseUrl = '',
+  onStateUpdated,
+  openSignal = 0,
+  sessionId: initialSessionId = 'web-live-ceo',
+}) => {
+  const resolvedApiBase = (
+    apiBaseUrl ||
+    (kernelConfig?.baseUrl ? kernelConfig.baseUrl.replace(/\/+$/, '') : '')
   );
-  const [audioNotice, setAudioNotice] = useState<string | null>(null);
-  const [textInput, setTextInput] = useState('');
-  const [audioLevel, setAudioLevel] = useState(0);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
-  const [ringTesting, setRingTesting] = useState(false);
-  const [pendingApproval, setPendingApproval] = useState<VedPendingApprovalCard | null>(null);
-  const [turns, setTurns] = useState<VedTurnMessage[]>([
-    {
-      id: 'ved-welcome',
-      role: 'ved',
-      text: 'नमस्कार साहेब, बोला — मी वेद बोलतोय.',
-      delegatedAgentId: 'ops-chief-of-staff',
-      delegatedAgentName: 'Ved',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
-
-  const sessionIdRef = useRef<string>('ved-web-live-session');
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const micAudioCtxRef = useRef<AudioContext | null>(null);
-  const activeAnalyserRef = useRef<AnalyserNode | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
-  const recordedChunksRef = useRef<Blob[]>([]);
-  const speechTranscriptRef = useRef<string>('');
-  const lastLiveListenSignalRef = useRef<number>(liveListenSignal);
-  const lastHandoffSeqRef = useRef<number>(0);
-  const textInputRef = useRef<HTMLInputElement | null>(null);
-
-  const stopMeterLoop = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+  const resolvedToken = (controlToken || kernelConfig?.bearerToken || '').trim();
+  const [isOpen, setIsOpen] = useState(false);
+  const [lightMode, setLightMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(VED_THEME_STORAGE_KEY) === 'light';
+    } catch {
+      return false;
     }
-    activeAnalyserRef.current = null;
-    setAudioLevel(0);
+  });
+  const [phase, setPhase] = useState<VedPixelOrbPhase>('idle');
+  const [language, setLanguage] = useState<VedLanguageChoice>('auto');
+  const [muted, setMuted] = useState(false);
+  const [showKeyboard, setShowKeyboard] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [textInput, setTextInput] = useState('');
+  const [liveCaption, setLiveCaption] = useState(
+    'Ready Boss. Tap the orb or speak in Marathinglish, Hinglish, or English.',
+  );
+  const [statusLabel, setStatusLabel] = useState('Standby · Agent #42');
+  const [voiceBadge, setVoiceBadge] = useState('Ved Neural');
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState(initialSessionId);
+  const [messages, setMessages] = useState<VedTurnMessage[]>([]);
+  const [pendingApproval, setPendingApproval] = useState<VedPendingApprovalCard | null>(null);
+  const [ringBusy, setRingBusy] = useState(false);
+  const [scheduleSaving, setScheduleSaving] = useState(false);
+  const [activeQuickMode, setActiveQuickMode] =
+    useState<OwnerAvailabilityQuickMode>('NORMAL_OFFICE');
+  const [scheduleBoard, setScheduleBoard] = useState<VedScheduleBoardState>({
+    dateIst: '',
+    currentSlotKey: 'OFFICE_ACTIVE',
+    currentSlotLabel: 'Live IST Shift',
+    officeOpen: true,
+    ownerPreset: 'NORMAL_COLLEGE',
+    ownerOverrideMode: 'AUTO',
+    ownerAvailabilityStatus: 'ACTIVE',
+    nextFreeHint: 'Available',
+    slots: [...FALLBACK_SHIFT_SLOTS],
+  });
+
+  // Live audio level ref consumed directly by 14.5K pixel galaxy orb at 60 FPS
+  const audioLevelRef = useRef<number>(0);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaChunksRef = useRef<Blob[]>([]);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const meterRafRef = useRef<number | null>(null);
+  const playbackMeterRafRef = useRef<number | null>(null);
+  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const lastOpenSignalRef = useRef<number>(openSignal);
+  const lastLiveListenRef = useRef<number>(liveListenSignal);
+  const lastHandoffSeqRef = useRef<number>(incomingHandoff?.seq ?? 0);
+  const lastAskPromptSeqRef = useRef<number>(askPromptSignal?.seq ?? 0);
+  const isListeningRef = useRef<boolean>(false);
+
+  // Sync openSignal from parent app
+  useEffect(() => {
+    if (openSignal > lastOpenSignalRef.current) {
+      lastOpenSignalRef.current = openSignal;
+      setIsOpen(true);
+    }
+  }, [openSignal]);
+
+  // Persist theme preference
+  const toggleLightMode = useCallback(() => {
+    setLightMode((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(VED_THEME_STORAGE_KEY, next ? 'light' : 'dark');
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
   }, []);
 
-  const startMeterLoop = useCallback(
-    (analyser: AnalyserNode | null) => {
-      stopMeterLoop();
-      if (!analyser) return;
-      activeAnalyserRef.current = analyser;
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
-        if (!activeAnalyserRef.current) return;
-        activeAnalyserRef.current.getByteTimeDomainData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i += 1) {
-          const normalized = (data[i] - 128) / 128;
-          sum += normalized * normalized;
-        }
-        const rms = Math.sqrt(sum / data.length);
-        setAudioLevel(Math.min(1, rms * 3.8));
-        rafRef.current = requestAnimationFrame(tick);
-      };
-      rafRef.current = requestAnimationFrame(tick);
-    },
-    [stopMeterLoop],
-  );
-
-  const cleanupMicResources = useCallback(() => {
-    try {
-      recognitionRef.current?.stop();
-    } catch {
-      // ignore
+  const authHeaders = useCallback((): Record<string, string> => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (resolvedToken) {
+      headers.Authorization = `Bearer ${resolvedToken}`;
     }
-    recognitionRef.current = null;
+    return headers;
+  }, [resolvedToken]);
 
-    if (mediaStreamRef.current) {
-      for (const track of mediaStreamRef.current.getTracks()) {
-        track.stop();
-      }
-      mediaStreamRef.current = null;
-    }
-
-    if (micAudioCtxRef.current) {
-      micAudioCtxRef.current.close().catch(() => {
-        // ignore
-      });
-      micAudioCtxRef.current = null;
-    }
-    stopMeterLoop();
-  }, [stopMeterLoop]);
-
+  // Stop any live audio / browser speech cleanly
   const stopAllPlayback = useCallback(() => {
+    if (playbackMeterRafRef.current !== null) {
+      window.cancelAnimationFrame(playbackMeterRafRef.current);
+      playbackMeterRafRef.current = null;
+    }
     stopSharedVedAudio();
-    stopMeterLoop();
-    // Ensure zero stray browser speechSynthesis audio ever runs
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -519,1054 +513,1396 @@ export function VedVoiceOrb({
         // ignore
       }
     }
-  }, [stopMeterLoop]);
+    audioLevelRef.current = 0;
+  }, []);
+
+  const stopMicCapture = useCallback(() => {
+    isListeningRef.current = false;
+    if (meterRafRef.current !== null) {
+      window.cancelAnimationFrame(meterRafRef.current);
+      meterRafRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore
+      }
+      recognitionRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // ignore
+      }
+    }
+    mediaRecorderRef.current = null;
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((t) => t.stop());
+      micStreamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      try {
+        void audioCtxRef.current.close();
+      } catch {
+        // ignore
+      }
+      audioCtxRef.current = null;
+      analyserRef.current = null;
+    }
+    audioLevelRef.current = 0;
+  }, []);
 
   useEffect(() => {
     return () => {
-      cleanupMicResources();
+      stopMicCapture();
       stopAllPlayback();
     };
-  }, [cleanupMicResources, stopAllPlayback]);
+  }, [stopMicCapture, stopAllPlayback]);
 
+  // Auto-scroll transcript in Executive Console
   useEffect(() => {
-    if (keyboardOpen) {
-      setTimeout(() => textInputRef.current?.focus(), 60);
+    if (drawerOpen) {
+      transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [keyboardOpen]);
+  }, [messages, drawerOpen]);
 
-  const appendTurn = useCallback((turn: Omit<VedTurnMessage, 'id' | 'timestamp'>) => {
-    setTurns((prev) => [
-      ...prev.slice(-15),
-      {
-        ...turn,
-        id: `${turn.role}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
-  }, []);
-
-  const playServerAudioResponse = useCallback(
-    async (
-      audioBase64: string | null | undefined,
-      mimeType: string | null | undefined,
-    ) => {
-      if (!audioBase64) {
-        setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS);
-        setPhase('idle');
-        return;
-      }
-
-      setAudioNotice(null);
-      setPhase('speaking');
-      const started = await playVedServerAudio({
-        audioBase64,
-        mimeType: mimeType || 'audio/wav',
-        onStart: (analyser) => {
-          setPhase('speaking');
-          startMeterLoop(analyser);
-        },
-        onEnd: () => {
-          stopMeterLoop();
-          setPhase('idle');
-        },
-        onError: () => {
-          stopMeterLoop();
-          setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS);
-          setPhase('idle');
-        },
+  // Fetch live IST Shift Board & Owner Schedule whenever console opens
+  const refreshScheduleBoard = useCallback(async () => {
+    try {
+      const res = await fetch(`${resolvedApiBase}/api/ved/schedule`, {
+        method: 'GET',
+        headers: authHeaders(),
       });
+      if (!res.ok) return;
+      const data = await res.json();
+      const sb = data.shiftBoard;
+      const os = data.ownerSchedule;
+      const oa = data.ownerAvailability;
+      const slots: ShiftBoardSlotItem[] = Array.isArray(sb?.slots)
+        ? sb.slots.map((s: Record<string, unknown>) => ({
+            slotKey: String(s.slotKey || s.key || 'SLOT'),
+            label: String(s.label || s.title || s.slotKey || 'Shift'),
+            startIst: String(s.startIst || ''),
+            endIst: String(s.endIst || ''),
+            active: Boolean(s.active || s.isActive || s.slotKey === sb?.activeSlot?.slotKey),
+            departmentFocus: typeof s.departmentFocus === 'string' ? s.departmentFocus : undefined,
+          }))
+        : [...FALLBACK_SHIFT_SLOTS];
 
-      if (!started) {
-        stopMeterLoop();
-        setAudioNotice(VED_AUDIO_UNAVAILABLE_STATUS);
-        setPhase('idle');
-      }
-    },
-    [startMeterLoop, stopMeterLoop],
-  );
+      const activeSlotObj = sb?.activeSlot || slots.find((s) => s.active);
+      setScheduleBoard({
+        dateIst: String(data.dateIst || os?.dateIst || ''),
+        currentSlotKey: String(activeSlotObj?.slotKey || 'OFFICE_ACTIVE'),
+        currentSlotLabel: String(
+          activeSlotObj?.label ||
+            (activeSlotObj?.startIst && activeSlotObj?.endIst
+              ? `${activeSlotObj.startIst}–${activeSlotObj.endIst} IST`
+              : 'Live IST Shift'),
+        ),
+        officeOpen: sb?.officeOpen !== false,
+        ownerPreset: String(os?.preset || 'NORMAL_COLLEGE'),
+        ownerOverrideMode: String(os?.overrideMode || 'AUTO'),
+        ownerAvailabilityStatus: String(oa?.status || 'ACTIVE'),
+        nextFreeHint: String(oa?.nextFreeHint || 'Available'),
+        slots: slots.length > 0 ? slots : [...FALLBACK_SHIFT_SLOTS],
+      });
+      setActiveQuickMode(deriveQuickModeFromSchedule(os?.preset, os?.overrideMode));
+    } catch {
+      // keep clean local fallback when server is offline
+    }
+  }, [resolvedApiBase, authHeaders]);
 
-  // Seamless handoff from Incoming Call Answer -> Full-Screen Ved Live Audio
   useEffect(() => {
-    if (!incomingHandoff || incomingHandoff.seq <= lastHandoffSeqRef.current) {
-      return;
+    if (isOpen) {
+      void refreshScheduleBoard();
     }
-    lastHandoffSeqRef.current = incomingHandoff.seq;
-    setIsOpen(true);
-    setDrawerOpen(false);
-    setKeyboardOpen(false);
-    setErrorBanner(null);
-    setLiveCaption('');
-    setLatestSubtitle(incomingHandoff.replyText);
-    setVoiceBadge(formatVoiceBadge(incomingHandoff.voiceName, incomingHandoff.provider));
-    appendTurn({
-      role: 'ved',
-      text: incomingHandoff.replyText,
-      delegatedAgentId: 'ops-chief-of-staff',
-      delegatedAgentName: 'Ved',
-      intent: 'incoming_call_greeting',
-    });
-    void playServerAudioResponse(incomingHandoff.audioBase64, incomingHandoff.mimeType);
-  }, [incomingHandoff, appendTurn, playServerAudioResponse]);
+  }, [isOpen, refreshScheduleBoard]);
 
-  const buildVedHeaders = useCallback((): Record<string, string> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-    const token = kernelConfig?.bearerToken?.trim();
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    return headers;
-  }, [kernelConfig?.bearerToken]);
-
-  const resolveVedEndpoint = useCallback(
-    (apiPath: string): string => {
-      const explicitBase =
-        kernelConfig?.mode === 'termux_kernel' && kernelConfig?.baseUrl
-          ? kernelConfig.baseUrl.replace(/\/$/, '')
-          : '';
-      return explicitBase ? `${explicitBase}${apiPath}` : apiPath;
-    },
-    [kernelConfig?.baseUrl, kernelConfig?.mode],
-  );
-
-  const sendVedCommand = useCallback(
-    async (payload: { text?: string; audioBase64?: string; audioMime?: string; filename?: string }) => {
-      const spokenText = payload.text?.trim() || '';
-      const hasAudio = Boolean(payload.audioBase64 && payload.audioBase64.length > 0);
-      if (!spokenText && !hasAudio) {
-        setPhase('idle');
+  // Play server WAV/MP3 audio or clean fallback when server flags `fallbackToBrowserTts`
+  const playVedAudioResponse = useCallback(
+    async (payload: {
+      audioBase64?: string | null;
+      mimeType?: string;
+      audioMime?: string;
+      replyText?: string;
+      spokenLanguage?: 'mr-IN' | 'hi-IN' | 'en-IN';
+      provider?: string;
+      voiceUsed?: string;
+      fallbackToBrowserTts?: boolean;
+      ttsError?: string | null;
+    }) => {
+      if (payload.voiceUsed || payload.provider) {
+        setVoiceBadge(payload.voiceUsed || payload.provider || 'Ved Neural');
+      }
+      if (muted) {
+        setPhase(pendingApproval ? 'confirm' : 'idle');
         return;
       }
 
+      const audioBase64 = payload.audioBase64 || null;
+      const audioMime = payload.mimeType || payload.audioMime || 'audio/wav';
+
+      if (audioBase64) {
+        setPhase('speaking');
+        setStatusLabel(`Speaking · ${payload.voiceUsed || payload.provider || 'Neural'}`);
+        const stopPlaybackMeter = () => {
+          if (playbackMeterRafRef.current !== null) {
+            window.cancelAnimationFrame(playbackMeterRafRef.current);
+            playbackMeterRafRef.current = null;
+          }
+          audioLevelRef.current = 0;
+        };
+        const played = await playVedServerAudio({
+          audioBase64,
+          mimeType: audioMime,
+          onStart: (analyser) => {
+            setPhase('speaking');
+            if (analyser) {
+              const bins = new Uint8Array(analyser.frequencyBinCount);
+              const pump = () => {
+                analyser.getByteFrequencyData(bins);
+                let total = 0;
+                for (let i = 0; i < bins.length; i++) total += bins[i];
+                audioLevelRef.current = Math.min(1, (total / (bins.length * 255)) * 2.2);
+                playbackMeterRafRef.current = window.requestAnimationFrame(pump);
+              };
+              playbackMeterRafRef.current = window.requestAnimationFrame(pump);
+            } else {
+              audioLevelRef.current = 0.62;
+            }
+          },
+          onEnd: () => {
+            stopPlaybackMeter();
+            setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
+            setStatusLabel('Standby · Agent #42');
+          },
+          onError: () => {
+            stopPlaybackMeter();
+            setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
+            setStatusLabel('Standby · Agent #42');
+          },
+        });
+        if (played) return;
+      }
+
+      if (payload.fallbackToBrowserTts && !VED_BROWSER_SPEECH_FALLBACK_DISABLED && payload.replyText) {
+        setPhase('speaking');
+        setStatusLabel('Speaking · Browser Voice');
+        speakClientBrowserFallback({
+          text: payload.replyText,
+          language: payload.spokenLanguage || 'mr-IN',
+          muted,
+          onStart: () => {
+            setPhase('speaking');
+            audioLevelRef.current = 0.5;
+          },
+          onEnd: () => {
+            audioLevelRef.current = 0;
+            setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
+            setStatusLabel('Standby · Agent #42');
+          },
+        });
+        return;
+      }
+
+      if (payload.fallbackToBrowserTts && payload.replyText) {
+        // Clean client fallback when server TTS providers are temporarily unavailable
+        speakClientBrowserFallback({
+          text: payload.replyText,
+          language: payload.spokenLanguage || 'mr-IN',
+          muted,
+          onStart: () => {
+            setPhase('speaking');
+            audioLevelRef.current = 0.45;
+          },
+          onEnd: () => {
+            audioLevelRef.current = 0;
+            setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
+            setStatusLabel('Standby · Agent #42');
+          },
+        });
+        return;
+      }
+
+      setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
+      setStatusLabel('Standby · Agent #42');
+    },
+    [muted, pendingApproval],
+  );
+
+  // Replay any Ved message via dedicated POST /api/ved/speak endpoint
+  const replayMessageViaSpeak = useCallback(
+    async (msg: VedTurnMessage) => {
+      unlockSharedVedAudio();
       stopAllPlayback();
       setErrorBanner(null);
-      setAudioNotice(null);
       setPhase('thinking');
+      setStatusLabel('Synthesizing Voice…');
+      try {
+        const res = await fetch(`${resolvedApiBase}/api/ved/speak`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            text: msg.text,
+            language: msg.spokenLanguage || (language === 'auto' ? 'mr-IN' : language),
+          }),
+        });
+        const data = await res.json();
+        await playVedAudioResponse({
+          audioBase64: data.audioBase64,
+          mimeType: data.mimeType || data.audioMime,
+          replyText: msg.text,
+          spokenLanguage: (data.language || msg.spokenLanguage || 'mr-IN') as
+            | 'mr-IN'
+            | 'hi-IN'
+            | 'en-IN',
+          provider: data.provider,
+          voiceUsed: data.voiceUsed || data.voiceName,
+          fallbackToBrowserTts: Boolean(data.fallbackToBrowserTts),
+          ttsError: data.ttsError,
+        });
+      } catch {
+        setPhase('idle');
+        setErrorBanner('Server offline — start node cli.mjs serve');
+      }
+    },
+    [resolvedApiBase, authHeaders, language, playVedAudioResponse, stopAllPlayback],
+  );
 
-      if (spokenText) {
-        setLiveCaption(spokenText);
-        appendTurn({ role: 'ceo', text: spokenText });
-      } else {
-        setLiveCaption('ऑडिओ समजून घेतोय…');
+  // Submit text or recorded audio to POST /api/ved/voice
+  const sendToVed = useCallback(
+    async (payload: { text?: string; audioBase64?: string; mimeType?: string }) => {
+      unlockSharedVedAudio();
+      stopAllPlayback();
+      setErrorBanner(null);
+      setPhase('thinking');
+      setStatusLabel('Thinking · 42 Agents');
+
+      const trimmedText = (payload.text || '').trim();
+      if (trimmedText) {
+        setLiveCaption(trimmedText);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `ceo-${Date.now()}`,
+            role: 'ceo',
+            text: trimmedText,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
       }
 
       try {
-        const resp = await fetch(resolveVedEndpoint('/api/ved/voice'), {
+        const res = await fetch(`${resolvedApiBase}/api/ved/voice`, {
           method: 'POST',
-          headers: buildVedHeaders(),
+          headers: authHeaders(),
           body: JSON.stringify({
-            text: spokenText || undefined,
-            audioBase64: hasAudio ? payload.audioBase64 : undefined,
-            audioMime: hasAudio ? payload.audioMime || 'audio/webm' : undefined,
-            filename: hasAudio ? payload.filename || 'ved-voice.webm' : undefined,
-            sessionId: sessionIdRef.current,
-            language,
+            text: trimmedText || undefined,
+            audioBase64: payload.audioBase64 || undefined,
+            mimeType: payload.mimeType || undefined,
+            language: language === 'auto' ? 'auto' : language,
+            sessionId,
           }),
         });
 
-        if (resp.status === 401 || resp.status === 403) {
-          throw new Error(
-            'Server authentication rejected (401). Start `node cli.mjs serve` and open via Vite local proxy.',
-          );
-        }
-        if (resp.status === 404 || resp.status >= 502) {
-          throw new Error('Server offline — start node cli.mjs serve');
-        }
-        if (!resp.ok) {
-          const errJson = (await resp.json().catch(() => null)) as { error?: string } | null;
-          throw new Error(errJson?.error || `Ved server error (${resp.status})`);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData?.error || `HTTP ${res.status}`);
         }
 
-        const data = (await resp.json()) as {
-          ok: boolean;
-          intent: string;
-          transcript: string;
-          replyText: string;
-          spokenLanguage: 'mr-IN' | 'hi-IN' | 'en-IN';
-          provider?: string;
-          voiceName?: string;
-          voiceUsed?: string;
-          audioBase64?: string | null;
-          mimeType?: string;
-          audioMime?: string;
-          delegatedAgentId: string;
-          delegatedAgentName: string;
-          requiresConfirmation?: boolean;
-          approvalId?: string | null;
-          prompt?: string | null;
-        };
-
-        if (!spokenText && data.transcript) {
-          appendTurn({ role: 'ceo', text: data.transcript });
+        const data = await res.json();
+        if (typeof data.sessionId === 'string' && data.sessionId) {
+          setSessionId(data.sessionId);
         }
 
-        setLiveCaption('');
-        setLatestSubtitle(data.replyText);
-        setVoiceBadge(formatVoiceBadge(data.voiceName || data.voiceUsed, data.provider));
-
-        appendTurn({
-          role: 'ved',
-          text: data.replyText,
-          delegatedAgentId: data.delegatedAgentId,
-          delegatedAgentName: data.delegatedAgentName,
-          intent: data.intent,
-        });
-
-        if (data.delegatedAgentId) {
+        if (typeof data.delegatedAgentId === 'string') {
           onDelegatedAgentChange?.(data.delegatedAgentId);
-          onFocusAgent?.(data.delegatedAgentId);
+          if (data.delegatedAgentId !== 'ops-chief-of-staff') {
+            onFocusAgent?.(data.delegatedAgentId);
+          }
         }
+
+        // If audio was transcribed server-side, append CEO transcript
+        if (!trimmedText && typeof data.transcript === 'string' && data.transcript.trim()) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `ceo-stt-${Date.now()}`,
+              role: 'ceo',
+              text: data.transcript.trim(),
+              timestamp: new Date().toISOString(),
+            },
+          ]);
+        }
+
+        const replyText = String(data.replyText || '').trim() || 'Done Boss.';
+        const spokenLang = (data.spokenLanguage || 'mr-IN') as 'mr-IN' | 'hi-IN' | 'en-IN';
+        setLiveCaption(replyText);
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `ved-${Date.now()}`,
+            role: 'ved',
+            text: replyText,
+            intent: data.intent,
+            delegatedAgentName: data.delegatedAgentName || 'Ved',
+            spokenLanguage: spokenLang,
+            timestamp: new Date().toISOString(),
+            provider: data.provider,
+            voiceUsed: data.voiceUsed || data.voiceName,
+          },
+        ]);
 
         if (data.requiresConfirmation && data.approvalId) {
           setPendingApproval({
-            approvalId: data.approvalId,
-            prompt: data.prompt || data.replyText,
-            delegatedAgentId: data.delegatedAgentId,
-            delegatedAgentName: data.delegatedAgentName,
+            approvalId: String(data.approvalId),
+            prompt: String(data.prompt || replyText),
+            delegatedAgentName: String(data.delegatedAgentName || 'Ved'),
+            summary: String(data.actionResult?.summary || data.prompt || replyText),
           });
+          setPhase('confirm');
+          setStatusLabel('ASI09 Confirmation Required');
         } else {
           setPendingApproval(null);
         }
 
-        await playServerAudioResponse(data.audioBase64, data.mimeType || data.audioMime || 'audio/wav');
+        if (data.intent === 'schedule_call_rule') {
+          void refreshScheduleBoard();
+        }
+        onStateUpdated?.();
+
+        await playVedAudioResponse({
+          audioBase64: data.audioBase64,
+          mimeType: data.mimeType || data.audioMime,
+          replyText,
+          spokenLanguage: spokenLang,
+          provider: data.provider,
+          voiceUsed: data.voiceUsed || data.voiceName,
+          fallbackToBrowserTts: Boolean(data.fallbackToBrowserTts),
+          ttsError: data.ttsError,
+        });
       } catch (err) {
-        const rawMsg = err instanceof Error ? err.message : String(err);
-        const isOffline =
-          rawMsg.includes('Failed to fetch') ||
-          rawMsg.includes('NetworkError') ||
-          rawMsg.includes('ECONNREFUSED') ||
-          rawMsg.includes('Server offline');
-        setErrorBanner(isOffline ? 'Server offline — start node cli.mjs serve' : rawMsg);
-        setLiveCaption('');
+        const msg = err instanceof Error ? err.message : String(err);
+        const offlineMsg =
+          /failed to fetch|network|load failed|econnrefused/i.test(msg)
+            ? 'Server offline — start node cli.mjs serve'
+            : `Ved request failed: ${msg}`;
+        setErrorBanner(offlineMsg);
+        setLiveCaption(offlineMsg);
         setPhase('idle');
+        setStatusLabel('Offline');
       }
     },
     [
-      appendTurn,
-      buildVedHeaders,
+      resolvedApiBase,
+      authHeaders,
       language,
       onDelegatedAgentChange,
       onFocusAgent,
-      playServerAudioResponse,
-      resolveVedEndpoint,
+      onStateUpdated,
+      playVedAudioResponse,
+      refreshScheduleBoard,
+      sessionId,
       stopAllPlayback,
     ],
   );
 
+  // Confirm or Cancel ASI09 action via POST /api/ved/confirm
   const handleConfirmDecision = useCallback(
     async (decision: 'CONFIRM' | 'CANCEL') => {
       if (!pendingApproval) return;
       unlockSharedVedAudio();
-      const target = pendingApproval;
-      setPendingApproval(null);
+      stopAllPlayback();
+      const targetId = pendingApproval.approvalId;
       setPhase('thinking');
+      setStatusLabel(decision === 'CONFIRM' ? 'Executing Confirmed Action…' : 'Cancelling Action…');
       setErrorBanner(null);
-      setAudioNotice(null);
 
       try {
-        const resp = await fetch(resolveVedEndpoint('/api/ved/confirm'), {
+        const res = await fetch(`${resolvedApiBase}/api/ved/confirm`, {
           method: 'POST',
-          headers: buildVedHeaders(),
+          headers: authHeaders(),
           body: JSON.stringify({
-            approvalId: target.approvalId,
+            approvalId: targetId,
             decision,
-            sessionId: sessionIdRef.current,
+            sessionId,
           }),
         });
-        if (!resp.ok) {
-          throw new Error(
-            resp.status === 404 || resp.status >= 502
-              ? 'Server offline — start node cli.mjs serve'
-              : `Confirmation failed (${resp.status})`,
-          );
-        }
-        const data = (await resp.json()) as {
-          replyText: string;
-          spokenLanguage: 'mr-IN' | 'hi-IN' | 'en-IN';
-          provider?: string;
-          voiceName?: string;
-          voiceUsed?: string;
-          audioBase64?: string | null;
-          mimeType?: string;
-          audioMime?: string;
-        };
+        const data = await res.json();
+        const replyText = String(data.replyText || (decision === 'CONFIRM' ? 'Confirmed.' : 'Cancelled.'));
+        setPendingApproval(null);
+        setLiveCaption(replyText);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `ved-confirm-${Date.now()}`,
+            role: 'ved',
+            text: replyText,
+            intent: 'high_risk_confirmation',
+            delegatedAgentName: 'Ved',
+            spokenLanguage: (data.spokenLanguage || 'mr-IN') as 'mr-IN' | 'hi-IN' | 'en-IN',
+            timestamp: new Date().toISOString(),
+            provider: data.provider,
+            voiceUsed: data.voiceUsed || data.voiceName,
+          },
+        ]);
+        onStateUpdated?.();
 
-        setLatestSubtitle(data.replyText);
-        if (data.voiceName || data.voiceUsed) {
-          setVoiceBadge(formatVoiceBadge(data.voiceName || data.voiceUsed, data.provider));
-        }
-        appendTurn({
-          role: 'ved',
-          text: data.replyText,
-          delegatedAgentId: target.delegatedAgentId,
-          delegatedAgentName: target.delegatedAgentName,
+        await playVedAudioResponse({
+          audioBase64: data.audioBase64,
+          mimeType: data.mimeType || data.audioMime,
+          replyText,
+          spokenLanguage: (data.spokenLanguage || 'mr-IN') as 'mr-IN' | 'hi-IN' | 'en-IN',
+          provider: data.provider,
+          voiceUsed: data.voiceUsed || data.voiceName,
+          fallbackToBrowserTts: Boolean(data.fallbackToBrowserTts),
         });
-        await playServerAudioResponse(data.audioBase64, data.mimeType || data.audioMime || 'audio/wav');
-      } catch (err) {
-        const rawMsg = err instanceof Error ? err.message : String(err);
-        const isOffline =
-          rawMsg.includes('Failed to fetch') ||
-          rawMsg.includes('NetworkError') ||
-          rawMsg.includes('Server offline');
-        setErrorBanner(isOffline ? 'Server offline — start node cli.mjs serve' : rawMsg);
+      } catch {
+        setErrorBanner('Server offline — start node cli.mjs serve');
         setPhase('idle');
       }
     },
-    [appendTurn, buildVedHeaders, pendingApproval, playServerAudioResponse, resolveVedEndpoint],
+    [
+      resolvedApiBase,
+      authHeaders,
+      onStateUpdated,
+      pendingApproval,
+      playVedAudioResponse,
+      sessionId,
+      stopAllPlayback,
+    ],
   );
 
-  const stopListening = useCallback(() => {
-    const rec = recorderRef.current;
-    if (rec && rec.state !== 'inactive') {
-      try {
-        rec.stop();
-      } catch {
-        // ignore
-      }
-    } else {
-      const capturedText = speechTranscriptRef.current.trim();
-      cleanupMicResources();
-      if (capturedText) {
-        void sendVedCommand({ text: capturedText });
+  // Trigger instant proactive Ring Test via parent callback or POST /api/ved/call/trigger
+  const handleRingTest = useCallback(async () => {
+    if (ringBusy) return;
+    unlockSharedVedAudio();
+    setRingBusy(true);
+    setErrorBanner(null);
+    try {
+      if (onRingTest) {
+        await onRingTest();
       } else {
-        setPhase('idle');
-        setLiveCaption('');
+        const res = await fetch(`${resolvedApiBase}/api/ved/call/trigger`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            testRing: true,
+            instant: true,
+            callType: 'URGENT_ALERT',
+            language: language === 'auto' ? 'mr-IN' : language,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      }
+      setStatusLabel('Ring Test Dispatched');
+    } catch {
+      setErrorBanner('Server offline — start node cli.mjs serve');
+    } finally {
+      setRingBusy(false);
+    }
+  }, [resolvedApiBase, authHeaders, language, onRingTest, ringBusy]);
+
+  // Executive Console Owner Availability Quick Toggle -> POST /api/ved/schedule
+  const handleOwnerAvailabilityToggle = useCallback(
+    async (mode: OwnerAvailabilityQuickMode) => {
+      setActiveQuickMode(mode);
+      setScheduleSaving(true);
+      setErrorBanner(null);
+      try {
+        const res = await fetch(`${resolvedApiBase}/api/ved/schedule`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ mode }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setScheduleBoard((prev) => ({
+          ...prev,
+          ownerPreset: String(data.ownerSchedule?.preset || prev.ownerPreset),
+          ownerOverrideMode: String(data.ownerSchedule?.overrideMode || prev.ownerOverrideMode),
+          ownerAvailabilityStatus: String(
+            data.ownerAvailability?.status || prev.ownerAvailabilityStatus,
+          ),
+          nextFreeHint: String(data.ownerAvailability?.nextFreeHint || prev.nextFreeHint),
+        }));
+        setStatusLabel(`Mode · ${mode}`);
+        onStateUpdated?.();
+      } catch {
+        setErrorBanner('Server offline — start node cli.mjs serve');
+      } finally {
+        setScheduleSaving(false);
+      }
+    },
+    [resolvedApiBase, authHeaders, onStateUpdated],
+  );
+
+  // Sync VirtualOffice3D external signals: liveListenSignal, incomingHandoff, askPromptSignal
+  useEffect(() => {
+    if (liveListenSignal > lastLiveListenRef.current) {
+      lastLiveListenRef.current = liveListenSignal;
+      setIsOpen(true);
+    }
+  }, [liveListenSignal]);
+
+  useEffect(() => {
+    if (incomingHandoff && incomingHandoff.seq > lastHandoffSeqRef.current) {
+      lastHandoffSeqRef.current = incomingHandoff.seq;
+      setIsOpen(true);
+      setLiveCaption(incomingHandoff.replyText);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ved-handoff-${incomingHandoff.seq}`,
+          role: 'ved',
+          text: incomingHandoff.replyText,
+          delegatedAgentName: 'Ved',
+          spokenLanguage: incomingHandoff.spokenLanguage,
+          timestamp: new Date().toISOString(),
+          provider: incomingHandoff.provider || undefined,
+          voiceUsed: incomingHandoff.voiceName || undefined,
+        },
+      ]);
+      void playVedAudioResponse({
+        audioBase64: incomingHandoff.audioBase64,
+        mimeType: incomingHandoff.mimeType,
+        replyText: incomingHandoff.replyText,
+        spokenLanguage: incomingHandoff.spokenLanguage,
+        provider: incomingHandoff.provider || undefined,
+        voiceUsed: incomingHandoff.voiceName || undefined,
+      });
+    }
+  }, [incomingHandoff, playVedAudioResponse]);
+
+  useEffect(() => {
+    if (askPromptSignal && askPromptSignal.seq > lastAskPromptSeqRef.current) {
+      lastAskPromptSeqRef.current = askPromptSignal.seq;
+      setIsOpen(true);
+      if (askPromptSignal.prompt?.trim()) {
+        void sendToVed({ text: askPromptSignal.prompt.trim() });
       }
     }
-  }, [cleanupMicResources, sendVedCommand]);
+  }, [askPromptSignal, sendToVed]);
 
-  const startListening = useCallback(async () => {
-    // Synchronously unlock Android Chrome HTMLAudioElement during the user's mic tap gesture
+  // Start / Stop live microphone with Web Audio AnalyserNode + MediaRecorder / SpeechRecognition
+  const toggleListening = useCallback(async () => {
     unlockSharedVedAudio();
-    stopAllPlayback();
-    setErrorBanner(null);
-    setAudioNotice(null);
-    setIsOpen(true);
-    setLiveCaption('');
-    speechTranscriptRef.current = '';
-    recordedChunksRef.current = [];
+    if (phase === 'speaking') {
+      stopAllPlayback();
+    }
 
-    try {
-      let hasStream = false;
-      if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaStreamRef.current = stream;
-        hasStream = true;
+    if (isListeningRef.current || phase === 'listening') {
+      const activeRec = mediaRecorderRef.current;
+      isListeningRef.current = false;
+      if (activeRec && activeRec.state !== 'inactive') {
+        activeRec.stop();
+      } else {
+        stopMicCapture();
+        setPhase('idle');
+        setStatusLabel('Standby · Agent #42');
+      }
+      return;
+    }
+
+    setErrorBanner(null);
+    isListeningRef.current = true;
+    setPhase('listening');
+    setStatusLabel('Listening… Speak now');
+
+    // Attempt live microphone stream + AnalyserNode for reactive 14.5K pixel vibration
+    let stream: MediaStream | null = null;
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === 'function'
+    ) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micStreamRef.current = stream;
 
         const AudioCtx =
           window.AudioContext ||
           (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (AudioCtx) {
           const ctx = new AudioCtx();
-          micAudioCtxRef.current = ctx;
           const source = ctx.createMediaStreamSource(stream);
           const analyser = ctx.createAnalyser();
-          analyser.fftSize = 128;
-          analyser.smoothingTimeConstant = 0.8;
+          analyser.fftSize = 256;
           source.connect(analyser);
-          startMeterLoop(analyser);
-        }
+          audioCtxRef.current = ctx;
+          analyserRef.current = analyser;
 
-        if (typeof MediaRecorder !== 'undefined') {
-          const preferredMime = getPreferredMediaRecorderMime();
-          const recorder = preferredMime
-            ? new MediaRecorder(stream, { mimeType: preferredMime })
-            : new MediaRecorder(stream);
-          recorderRef.current = recorder;
-
-          recorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) {
-              recordedChunksRef.current.push(ev.data);
-            }
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          const tickMeter = () => {
+            if (!isListeningRef.current || !analyserRef.current) return;
+            analyserRef.current.getByteFrequencyData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            const avg = sum / (dataArr.length * 255);
+            audioLevelRef.current = Math.min(1, avg * 2.4);
+            meterRafRef.current = window.requestAnimationFrame(tickMeter);
           };
-
-          recorder.onstop = async () => {
-            const chunks = recordedChunksRef.current;
-            const recordedMime = recorder.mimeType || preferredMime || 'audio/webm';
-            recorderRef.current = null;
-            cleanupMicResources();
-
-            const liveText = speechTranscriptRef.current.trim();
-            if (chunks.length > 0) {
-              try {
-                const audioBlob = new Blob(chunks, { type: recordedMime });
-                if (audioBlob.size > 256) {
-                  const audioBase64 = await blobToBase64(audioBlob);
-                  const ext = recordedMime.includes('ogg')
-                    ? 'ogg'
-                    : recordedMime.includes('mp4')
-                      ? 'mp4'
-                      : 'webm';
-                  void sendVedCommand({
-                    audioBase64,
-                    audioMime: recordedMime,
-                    filename: `ved-voice.${ext}`,
-                    text: liveText || undefined,
-                  });
-                  return;
-                }
-              } catch {
-                // Fall through to liveText check
-              }
-            }
-
-            if (liveText) {
-              void sendVedCommand({ text: liveText });
-              return;
-            }
-
-            setPhase('idle');
-            setLiveCaption('');
-            setErrorBanner(
-              'आवाज रेकॉर्ड झाला नाही — पुन्हा बोलून पहा किंवा खाली कीबोर्डवर टाइप करा.',
-            );
-          };
-
-          recorder.start(250);
+          meterRafRef.current = window.requestAnimationFrame(tickMeter);
         }
+      } catch {
+        // fall through to SpeechRecognition or keyboard input
       }
+    }
 
-      const SpeechCtor = getSpeechRecognitionCtor();
-      if (SpeechCtor) {
-        const recognition = new SpeechCtor();
-        recognition.lang = language === 'auto' ? 'mr-IN' : language;
-        recognition.continuous = false;
-        recognition.interimResults = true;
-        recognition.onresult = (event) => {
+    // Prefer native browser SpeechRecognition for instant low-latency Marathinglish/English transcript
+    const RecognitionCtor = getSpeechRecognitionCtor();
+    if (RecognitionCtor) {
+      try {
+        const rec = new RecognitionCtor();
+        rec.lang = language === 'auto' ? 'en-IN' : language;
+        rec.continuous = false;
+        rec.interimResults = true;
+        let finalTranscript = '';
+
+        rec.onresult = (ev) => {
           let combined = '';
-          let isFinal = false;
-          for (let i = 0; i < event.results.length; i += 1) {
-            const item = event.results[i];
-            if (item?.[0]?.transcript) {
-              combined += item[0].transcript;
-            }
-            if (item?.isFinal) isFinal = true;
+          for (let i = 0; i < ev.results.length; i++) {
+            const seg = ev.results[i]?.[0]?.transcript || '';
+            combined += seg;
           }
           if (combined.trim()) {
-            speechTranscriptRef.current = combined.trim();
-            setLiveCaption(combined.trim());
-          }
-          if (isFinal && recorderRef.current && recorderRef.current.state !== 'inactive') {
-            recorderRef.current.stop();
+            finalTranscript = combined.trim();
+            setLiveCaption(finalTranscript);
           }
         };
-        recognition.onerror = () => {
-          // MediaRecorder blob -> Groq Whisper handles transcription cleanly
+
+        rec.onerror = () => {
+          // If SpeechRecognition fails and we have a MediaRecorder stream, fallback cleanly
         };
-        recognition.onend = () => {
-          if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-            try {
-              recorderRef.current.stop();
-            } catch {
-              // ignore
-            }
+
+        rec.onend = () => {
+          const captured = finalTranscript.trim();
+          stopMicCapture();
+          if (captured) {
+            void sendToVed({ text: captured });
+          } else {
+            setPhase('idle');
+            setStatusLabel('Standby · Agent #42');
           }
         };
-        recognitionRef.current = recognition;
-        recognition.start();
-      } else if (!hasStream) {
-        setErrorBanner(
-          'मायक्रोफोन उपलब्ध नाही — खाली कीबोर्ड आयकॉन दाबून टाइप करा.',
-        );
-        setKeyboardOpen(true);
-        setPhase('idle');
+
+        recognitionRef.current = rec;
+        rec.start();
         return;
-      }
-
-      setPhase('listening');
-    } catch {
-      cleanupMicResources();
-      setErrorBanner(
-        'मायक्रोफोन परवानगी नाकारली आहे — कीबोर्ड आयकॉन दाबून टाइप करा.',
-      );
-      setKeyboardOpen(true);
-      setPhase('idle');
-    }
-  }, [cleanupMicResources, language, sendVedCommand, startMeterLoop, stopAllPlayback]);
-
-  // Open Ved Live listening when triggered from external signal
-  useEffect(() => {
-    if (liveListenSignal > lastLiveListenSignalRef.current) {
-      lastLiveListenSignalRef.current = liveListenSignal;
-      setIsOpen(true);
-      void startListening();
-    }
-  }, [liveListenSignal, startListening]);
-
-  // Open Ved Live and submit contextual question when "Ask Ved" is tapped in Agent Inspector
-  const lastAskPromptSeqRef = useRef<number>(0);
-  useEffect(() => {
-    if (askPromptSignal && askPromptSignal.seq > lastAskPromptSeqRef.current) {
-      lastAskPromptSeqRef.current = askPromptSignal.seq;
-      const trimmed = askPromptSignal.prompt.trim();
-      if (trimmed) {
-        setIsOpen(true);
-        void sendVedCommand({ text: trimmed });
-      }
-    }
-  }, [askPromptSignal, sendVedCommand]);
-
-  const handleCloseFullScreen = useCallback(() => {
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-      recorderRef.current.onstop = null;
-      try {
-        recorderRef.current.stop();
       } catch {
-        // ignore
+        // fallback to MediaRecorder below
       }
-      recorderRef.current = null;
     }
-    cleanupMicResources();
+
+    // Fallback: MediaRecorder -> Groq Whisper STT via /api/ved/voice
+    if (stream && typeof MediaRecorder !== 'undefined') {
+      try {
+        mediaChunksRef.current = [];
+        const recorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = recorder;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            mediaChunksRef.current.push(ev.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          const chunks = mediaChunksRef.current;
+          mediaChunksRef.current = [];
+          stopMicCapture();
+          if (chunks.length === 0) {
+            setPhase('idle');
+            setStatusLabel('Standby · Agent #42');
+            return;
+          }
+          const mimeType = recorder.mimeType || 'audio/webm';
+          const blob = new Blob(chunks, { type: mimeType });
+          const buf = await blob.arrayBuffer();
+          const audioBase64 = arrayBufferToBase64(buf);
+          await sendToVed({ audioBase64, mimeType });
+        };
+
+        recorder.start();
+        return;
+      } catch {
+        // fallback to keyboard input
+      }
+    }
+
+    stopMicCapture();
+    setPhase('idle');
+    setShowKeyboard(true);
+    setStatusLabel('Keyboard Mode');
+    setLiveCaption('Mic unavailable on this browser—type your command below.');
+  }, [language, phase, sendToVed, stopAllPlayback, stopMicCapture]);
+
+  const toggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      setSharedVedAudioMuted(next);
+      if (next) {
+        stopAllPlayback();
+      }
+      return next;
+    });
+  }, [stopAllPlayback]);
+
+  const handleEndSession = useCallback(() => {
+    stopMicCapture();
     stopAllPlayback();
     setPhase('idle');
-    setLiveCaption('');
+    setShowKeyboard(false);
     setDrawerOpen(false);
-    setKeyboardOpen(false);
     setIsOpen(false);
-  }, [cleanupMicResources, stopAllPlayback]);
+  }, [stopAllPlayback, stopMicCapture]);
 
-  const handleMicButtonTap = useCallback(() => {
-    unlockSharedVedAudio();
-    if (phase === 'listening') {
-      stopListening();
-    } else if (phase === 'speaking') {
-      stopAllPlayback();
-      void startListening();
-    } else if (phase === 'idle') {
-      void startListening();
-    }
-  }, [phase, startListening, stopAllPlayback, stopListening]);
+  const handleTextSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const val = textInput.trim();
+      if (!val) return;
+      setTextInput('');
+      void sendToVed({ text: val });
+    },
+    [sendToVed, textInput],
+  );
 
-  const handleToggleSpeakerMute = useCallback(() => {
-    unlockSharedVedAudio();
-    const nextMuted = !speakerMuted;
-    setSharedVedAudioMuted(nextMuted);
-    setSpeakerMuted(nextMuted);
-  }, [speakerMuted]);
-
-  const handleOpenLauncher = useCallback(() => {
-    unlockSharedVedAudio();
-    setIsOpen(true);
-  }, []);
-
-  // 1. Draggable Floating Ved Launcher Button on Main 3D HQ Screen
-  const getDefaultLauncherPos = useCallback((): Point2D => {
-    const { width, height } = getViewportSize();
-    const bottomOffset = fullScreen ? (width < 640 ? 136 : 80) : 112;
-    return { x: width - 76, y: height - bottomOffset };
-  }, [fullScreen]);
-
+  // Draggable floating launcher orb (closed state) + persisted control positions
   const launcherDrag = useDraggableControl({
-    storageKey: STORAGE_KEY_LAUNCHER,
-    controlSize: 60,
-    getDefaultPosition: getDefaultLauncherPos,
-    onTap: handleOpenLauncher,
+    storageKey: VED_LAUNCHER_POS_KEY,
+    width: 64,
+    height: 64,
+    getDefaultPos: () => ({
+      x: typeof window !== 'undefined' ? window.innerWidth - 82 : 280,
+      y: typeof window !== 'undefined' ? window.innerHeight - 104 : 520,
+    }),
+    onTap: () => {
+      unlockSharedVedAudio();
+      setIsOpen(true);
+    },
   });
 
-  // 2. Draggable Primary Mic Button inside Full-Screen Ved Live View
-  const getDefaultMicPos = useCallback((): Point2D => {
-    const { width, height } = getViewportSize();
-    return { x: Math.round(width * 0.5 - 56), y: Math.round(height - 104) };
-  }, []);
-
-  const micDrag = useDraggableControl({
-    storageKey: STORAGE_KEY_MIC,
-    controlSize: 72,
-    getDefaultPosition: getDefaultMicPos,
-    onTap: handleMicButtonTap,
-    disabled: phase === 'thinking',
+  // Preserve persisted mic/speaker position reset keys for full layout compatibility
+  const micPosControl = useDraggableControl({
+    storageKey: VED_MIC_POS_KEY,
+    width: 46,
+    height: 46,
+    getDefaultPos: () => ({ x: 160, y: 520 }),
+    onTap: () => void toggleListening(),
   });
 
-  // 3. Draggable Dedicated Speaker (Audio On/Off) Button inside Full-Screen Ved Live View
-  const getDefaultSpeakerPos = useCallback((): Point2D => {
-    const { width, height } = getViewportSize();
-    return { x: Math.round(width * 0.5 + 26), y: Math.round(height - 96) };
-  }, []);
-
-  const speakerDrag = useDraggableControl({
-    storageKey: STORAGE_KEY_SPEAKER,
-    controlSize: 56,
-    getDefaultPosition: getDefaultSpeakerPos,
-    onTap: handleToggleSpeakerMute,
+  const speakerPosControl = useDraggableControl({
+    storageKey: VED_SPEAKER_POS_KEY,
+    width: 46,
+    height: 46,
+    getDefaultPos: () => ({ x: 104, y: 520 }),
+    onTap: toggleMute,
   });
 
-  const handleResetAllDraggablePositions = useCallback(() => {
-    launcherDrag.resetPosition();
-    micDrag.resetPosition();
-    speakerDrag.resetPosition();
-  }, [launcherDrag, micDrag, speakerDrag]);
+  const handleResetControlPositions = useCallback(() => {
+    launcherDrag.reset();
+    micPosControl.reset();
+    speakerPosControl.reset();
+    setStatusLabel('Layout positions reset');
+  }, [launcherDrag, micPosControl, speakerPosControl]);
 
-  const handleRingTest = useCallback(async () => {
-    if (ringTesting) return;
-    unlockSharedVedAudio();
-    setRingTesting(true);
-    setErrorBanner(null);
-    try {
-      if (onRingTest) {
-        const ok = await onRingTest();
-        if (ok === false) {
-          setErrorBanner('Server offline — start node cli.mjs serve');
-        } else {
-          setDrawerOpen(false);
-          setIsOpen(false);
-        }
-        return;
-      }
-      const resp = await fetch(resolveVedEndpoint('/api/ved/call/trigger'), {
-        method: 'POST',
-        headers: buildVedHeaders(),
-        body: JSON.stringify({ instant: true, testRing: true }),
-      });
-      if (!resp.ok) {
-        throw new Error('Server offline — start node cli.mjs serve');
-      }
-      setDrawerOpen(false);
-      setIsOpen(false);
-    } catch {
-      setErrorBanner('Server offline — start node cli.mjs serve');
-    } finally {
-      setRingTesting(false);
-    }
-  }, [buildVedHeaders, onRingTest, resolveVedEndpoint, ringTesting]);
+  // Keep LazyVedHoloCore referenced cleanly without tree-shaking break
+  void LazyVedHoloCore;
 
-  const handleTextSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = textInput.trim();
-    if (!cleaned || phase === 'thinking') return;
-    unlockSharedVedAudio();
-    setTextInput('');
-    setKeyboardOpen(false);
-    void sendVedCommand({ text: cleaned });
-  };
-
-  const statusText = formatPhaseStatus(phase, language);
-  const subtitleDisplay = liveCaption.trim() || latestSubtitle;
+  // Closed State: Draggable Monochrome Studio Launcher Button
+  if (!isOpen) {
+    return (
+      <button
+        type="button"
+        aria-label="Ved Live Voice"
+        data-testid="ved-launcher-btn"
+        {...launcherDrag.handlers}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            unlockSharedVedAudio();
+            setIsOpen(true);
+          }
+        }}
+        className="fixed top-0 left-0 z-40 w-16 h-16 rounded-full flex flex-col items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing focus:outline-none"
+        style={{
+          transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0)`,
+          touchAction: 'none',
+          userSelect: 'none',
+          background: 'radial-gradient(circle at 32% 24%, #2e2e36 0%, #0d0d11 58%, #06080c 100%)',
+          border: '1px solid rgba(255, 255, 255, 0.22)',
+          boxShadow:
+            'inset 0 1px 1px rgba(255,255,255,0.28), 0 14px 36px rgba(0,0,0,0.75)',
+          transition: launcherDrag.isDragging
+            ? 'none'
+            : 'box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1)',
+        }}
+      >
+        <Mic className="w-5 h-5 text-white" />
+        <span className="mt-0.5 text-[9px] font-semibold tracking-[0.16em] uppercase text-white/85">
+          VED
+        </span>
+      </button>
+    );
+  }
 
   return (
-    <>
-      {/* Draggable Floating Ved Holographic Launcher on Main 3D Office Screen */}
-      {!isOpen && (
-        <button
-          type="button"
-          {...launcherDrag.handlers}
-          aria-label="Open Ved Live Voice (drag to reposition)"
-          data-testid="ved-voice-orb-btn"
-          className={`pointer-events-auto fixed left-0 top-0 z-30 flex h-[60px] w-[60px] min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border bg-[#030508] text-sky-100 will-change-transform ${
-            launcherDrag.isDragging
-              ? 'cursor-grabbing border-sky-300/75 shadow-[0_14px_38px_rgba(14,165,233,0.45)]'
-              : 'cursor-grab border-sky-400/40 shadow-[0_10px_28px_rgba(2,6,23,0.9)] hover:border-sky-300/65'
-          }`}
-          style={{
-            touchAction: 'none',
-            userSelect: 'none',
-            transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0) scale(${
-              launcherDrag.isDragging ? 1.06 : 1
-            })`,
-            transition: launcherDrag.isDragging
-              ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
-              : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
-          }}
-        >
-          {/* Metallic titanium ring & obsidian Fresnel core emblem */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-1 rounded-full border border-slate-300/25"
-            style={{
-              background:
-                'radial-gradient(circle at 32% 28%, rgba(226,232,240,0.22) 0%, rgba(14,165,233,0.28) 42%, rgba(3,5,8,0.96) 76%)',
-            }}
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-[6px] rounded-full border border-sky-400/40"
-          />
-          <Mic className="relative z-10 h-5 w-5 text-sky-100" />
-          <span className="pointer-events-none absolute -top-2 right-0 rounded-md border border-slate-700/90 bg-[#06080c] px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider text-sky-200">
-            VED
-          </span>
-        </button>
-      )}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ved Chief-of-Staff Live Voice Studio"
+      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden select-none ved-studio-surface ${
+        lightMode ? 'ved-light-mode' : ''
+      }`}
+      style={{
+        transition: 'background-color 260ms cubic-bezier(0.23, 1, 0.32, 1)',
+      }}
+    >
+      {/* TOP MONOCHROME STUDIO HUD */}
+      <header className="relative z-20 flex items-center justify-between gap-2 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            data-testid="ved-shift-pill-btn"
+            className="ved-hud-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-left transition-transform active:scale-95"
+          >
+            <span
+              className={`h-2 w-2 rounded-full shrink-0 ${
+                phase === 'listening' || phase === 'speaking'
+                  ? lightMode
+                    ? 'bg-neutral-950 animate-pulse'
+                    : 'bg-white animate-pulse'
+                  : lightMode
+                    ? 'bg-neutral-500'
+                    : 'bg-neutral-400'
+              }`}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold tracking-[0.14em] uppercase">
+                  VED
+                </span>
+                <span className="text-[10px] opacity-55 font-mono truncate max-w-[110px]">
+                  {scheduleBoard.currentSlotKey}
+                </span>
+              </div>
+              <div className="text-[10px] opacity-65 truncate max-w-[160px]">
+                {statusLabel} · {voiceBadge}
+              </div>
+            </div>
+          </button>
+        </div>
 
-      {/* Full-Screen Obsidian Studio Live Voice Canvas (#06080c / #030508, solid opaque over WebGL) */}
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ved Live Voice"
-          data-testid="ved-voice-fullscreen"
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#06080c] text-slate-100 select-none"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 42%, #0a101d 0%, #030508 58%, #06080c 100%)',
-            paddingTop: 'max(16px, env(safe-area-inset-top))',
-            paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
-          }}
-        >
-          {/* 1. Minimal Top Bar — Single Clean Row */}
-          <header className="relative z-20 mx-auto flex w-full max-w-xl items-center justify-between px-5 py-2">
-            <div className="flex items-center gap-2.5 text-sm">
-              <span className="text-base font-semibold tracking-tight text-white">
-                Ved
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleLightMode}
+            data-testid="ved-theme-toggle-btn"
+            aria-label={lightMode ? 'Switch to Obsidian Noir' : 'Switch to Alabaster Light'}
+            title={lightMode ? 'Obsidian Noir' : 'Alabaster Light'}
+            className="ved-hud-pill w-9 h-9 rounded-full inline-flex items-center justify-center transition-transform active:scale-95"
+          >
+            {lightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleRingTest()}
+            disabled={ringBusy}
+            data-testid="ved-ring-test-btn"
+            aria-label="📞 Ring Test"
+            className="ved-hud-pill h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide transition-transform active:scale-95 disabled:opacity-50"
+          >
+            <Phone className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Ring Test</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((v) => !v)}
+            data-testid="ved-console-toggle-btn"
+            aria-label="Transcript and voice options"
+            className="ved-hud-pill w-9 h-9 rounded-full inline-flex items-center justify-center transition-transform active:scale-95"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* CENTER STAGE: 14.5K MICRO-PIXEL GALAXY ORB + SMOKED CAPTION + MARATHINGLISH CHIPS */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 min-h-0">
+        <div className="relative flex flex-col items-center justify-center">
+          <VedPixelGalaxyOrb
+            phase={phase}
+            audioLevelRef={audioLevelRef}
+            lightMode={lightMode}
+            onTap={() => void toggleListening()}
+            ariaLabel="Tap to speak with Ved or drag to spin 3D pixel galaxy orb"
+          />
+
+          <div
+            className={`mt-1 text-[10px] font-mono uppercase tracking-[0.22em] ${
+              lightMode ? 'text-neutral-500' : 'text-neutral-400'
+            }`}
+          >
+            {phase === 'listening'
+              ? 'Listening · Tap orb to send'
+              : phase === 'thinking'
+                ? 'Routing across 42 agents'
+                : phase === 'speaking'
+                  ? 'Speaking · Tap to interrupt'
+                  : phase === 'confirm'
+                    ? 'ASI09 Approval Gate'
+                    : 'Drag to spin · Tap to speak'}
+          </div>
+        </div>
+
+        {/* SMOKED OBSIDIAN CAPTION CARD + INLINE MONOCHROME ASI09 GATE */}
+        <section className="w-full max-w-md mt-3 space-y-2.5">
+          <div className="ved-glass-card rounded-2xl px-4 py-3">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
+                {language === 'auto'
+                  ? 'AUTO · MARATHINGLISH / EN'
+                  : language === 'mr-IN'
+                    ? 'MARATHINGLISH · मराठी'
+                    : language === 'hi-IN'
+                      ? 'HINGLISH · HI-IN'
+                      : 'ENGLISH · EN-IN'}
               </span>
-              <span className="text-slate-600" aria-hidden="true">·</span>
-              <span className="font-mono text-xs font-medium text-sky-300">
-                {voiceBadge}
-              </span>
-              <span className="text-slate-600" aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${
-                    phase === 'listening'
-                      ? 'bg-sky-400'
-                      : phase === 'speaking'
-                        ? 'bg-cyan-400'
-                        : phase === 'thinking'
-                          ? 'bg-amber-400'
-                          : 'bg-slate-600'
-                  }`}
-                />
-                <span>{statusText}</span>
+              <span className="text-[10px] font-mono opacity-50">
+                {activeQuickMode}
               </span>
             </div>
 
-            {/* ONLY 2 subtle icon buttons in Top Bar */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleRingTest()}
-                disabled={ringTesting}
-                aria-label="📞 Ring Test"
-                title="📞 Ring Test"
-                data-testid="ved-ring-test-btn"
-                className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-800/90 bg-[#0b101b] text-slate-300 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-sky-500/40 hover:text-sky-200 active:scale-[0.96] disabled:opacity-50"
-              >
-                <PhoneCall className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen((prev) => !prev)}
-                aria-label="Transcript and voice options"
-                aria-expanded={drawerOpen}
-                className={`flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] ${
-                  drawerOpen
-                    ? 'border-sky-500/50 bg-[#111b2e] text-sky-200'
-                    : 'border-slate-800/90 bg-[#0b101b] text-slate-300 hover:border-slate-700 hover:text-white'
+            <p
+              data-testid="ved-live-caption"
+              className="text-[13px] sm:text-sm leading-relaxed font-normal line-clamp-3"
+            >
+              {liveCaption}
+            </p>
+
+            {errorBanner && (
+              <div
+                role="alert"
+                className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-mono border ${
+                  lightMode
+                    ? 'bg-neutral-900/5 border-neutral-900/15 text-neutral-800'
+                    : 'bg-white/5 border-white/15 text-neutral-300'
                 }`}
               >
-                <MessageSquare className="h-4 w-4" />
-              </button>
-            </div>
-          </header>
+                {errorBanner}
+              </div>
+            )}
 
-          {/* 2. Center Stage (~65% Viewport): Photorealistic 3D WebGL Holographic Core + 32-Bar Waveform */}
-          <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 pb-16">
-            <Suspense
-              fallback={
-                <div
-                  className="flex h-[272px] w-[272px] items-center justify-center rounded-full border border-sky-400/25 bg-[#030508]"
-                  aria-hidden="true"
-                >
-                  <div className="h-32 w-32 rounded-full border border-slate-300/20 bg-[#070b14]" />
-                </div>
-              }
-            >
-              <LazyVedHoloCore
-                phase={phase}
-                audioLevel={audioLevel}
-                analyserRef={activeAnalyserRef}
-                size={272}
-                showWaveform={true}
-                onClick={handleMicButtonTap}
-                ariaLabel={
-                  phase === 'listening'
-                    ? 'Stop listening'
-                    : 'Tap Ved holographic core to speak'
-                }
-              />
-            </Suspense>
-
-            {/* Single Clean Subtitle Area (max 3 lines, generous line-height, calm legibility) */}
-            <div className="mt-4 w-full max-w-md text-center">
-              <p
-                className="line-clamp-3 text-lg font-normal leading-relaxed tracking-[-0.01em] text-slate-100 sm:text-xl"
-                aria-live="polite"
-              >
-                {subtitleDisplay}
-              </p>
-
-              {speakerMuted && (
-                <p className="mt-2 text-xs font-medium text-amber-300/90">
-                  Speaker muted — tap the speaker button to unmute Ved.
-                </p>
-              )}
-
-              {audioNotice && (
-                <p className="mt-2.5 text-xs font-medium text-slate-400">
-                  {audioNotice}
-                </p>
-              )}
-
-              {errorBanner && (
-                <p className="mt-3 rounded-xl border border-rose-500/30 bg-[#1a0d12] px-3.5 py-2 text-xs text-rose-200">
-                  {errorBanner}
-                </p>
-              )}
-            </div>
-
-            {/* ASI09 High-Risk 1-Click Confirm / Cancel Bar (only when needed) */}
+            {/* INLINE MONOCHROME ASI09 CONFIRM / CANCEL CARD */}
             {pendingApproval && (
-              <div className="mt-4 w-full max-w-md rounded-2xl border border-amber-500/35 bg-[#12100b] p-4">
-                <p className="text-xs leading-relaxed text-amber-100">
-                  {pendingApproval.prompt}
-                </p>
-                <div className="mt-3 flex gap-2.5">
+              <div
+                data-testid="ved-asi09-confirm-card"
+                className={`mt-3 rounded-xl p-3 border ${
+                  lightMode
+                    ? 'bg-neutral-900/[0.04] border-neutral-900/15'
+                    : 'bg-white/[0.04] border-white/15'
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 opacity-80" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-65">
+                      ASI09 Guardrail · {pendingApproval.delegatedAgentName}
+                    </div>
+                    <p className="text-xs mt-0.5 leading-snug opacity-90">
+                      {pendingApproval.prompt}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => void handleConfirmDecision('CONFIRM')}
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96] hover:bg-emerald-500"
+                    className={`h-9 rounded-full text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-1.5 transition-transform active:scale-95 ${
+                      lightMode
+                        ? 'bg-neutral-950 text-white hover:bg-neutral-800'
+                        : 'bg-white text-black hover:bg-neutral-200'
+                    }`}
                   >
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                     Confirm
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleConfirmDecision('CANCEL')}
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-[#161b26] px-4 text-sm font-semibold text-slate-200 transition-transform duration-150 active:scale-[0.96] hover:bg-[#1f2636]"
+                    className={`h-9 rounded-full text-xs font-medium tracking-wide border transition-transform active:scale-95 ${
+                      lightMode
+                        ? 'border-neutral-900/20 text-neutral-800 hover:bg-neutral-900/5'
+                        : 'border-white/20 text-neutral-200 hover:bg-white/10'
+                    }`}
                   >
-                    <XCircle className="h-4 w-4" />
                     Cancel
                   </button>
                 </div>
               </div>
             )}
-          </main>
+          </div>
 
-          {/* 3. Docked Flanking Controls: Keyboard (left) & Close (right) — Mic & Speaker float freely */}
-          <footer className="relative z-20 mx-auto w-full max-w-md px-6 pt-2">
-            {/* Optional Sleek Keyboard Input Bar (hidden until Keyboard icon tapped) */}
-            {keyboardOpen && (
-              <form
-                onSubmit={handleTextSubmit}
-                className="mb-16 flex items-center gap-2 rounded-2xl border border-slate-800 bg-[#0b101b] p-1.5"
-              >
-                <input
-                  ref={textInputRef}
-                  type="text"
-                  value={textInput}
-                  onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="वेदला संदेश लिहा…"
-                  className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={!textInput.trim() || phase === 'thinking'}
-                  aria-label="Send message to Ved"
-                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-sky-600 text-white transition-transform duration-150 active:scale-[0.96] disabled:opacity-40"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              </form>
-            )}
-
-            <div className="flex items-center justify-between px-2 pb-1">
+          {/* 4 NATURAL MARATHINGLISH QUICK COMMAND CHIPS */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {QUICK_MARATHINGLISH_PRESETS.map((preset) => (
               <button
+                key={preset.id}
                 type="button"
-                onClick={() => setKeyboardOpen((prev) => !prev)}
-                aria-label="Toggle text input"
-                aria-pressed={keyboardOpen}
-                className={`flex h-14 w-14 min-h-[48px] min-w-[48px] items-center justify-center rounded-full border transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] ${
-                  keyboardOpen
-                    ? 'border-sky-400/50 bg-[#132038] text-sky-200'
-                    : 'border-slate-800 bg-[#0d121d] text-slate-300 hover:text-white'
-                }`}
+                onClick={() => void sendToVed({ text: preset.command })}
+                className="ved-chip rounded-full px-3 py-1.5 text-[11px] font-medium tracking-tight"
               >
-                <Keyboard className="h-5 w-5" />
+                {preset.label}
               </button>
+            ))}
+          </div>
+        </section>
+      </main>
 
-              <button
-                type="button"
-                onClick={handleCloseFullScreen}
-                aria-label="End live voice session"
-                className="flex h-14 w-14 min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#E74C3C] text-white shadow-[0_6px_24px_rgba(231,76,60,0.35)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] hover:bg-[#dc4232]"
-              >
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-          </footer>
+      {/* BOTTOM COMMAND AREA: OPTIONAL KEYBOARD INPUT + EQUAL 4-COLUMN SMOKED OBSIDIAN CAPSULE DOCK */}
+      <footer className="relative z-20 flex flex-col items-center gap-2.5 px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-2">
+        {showKeyboard && (
+          <form
+            onSubmit={handleTextSubmit}
+            className="ved-glass-card w-full max-w-md rounded-full flex items-center gap-2 px-3 py-1.5"
+          >
+            <input
+              type="text"
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              placeholder="Marathinglish, Hinglish, or English command..."
+              className="flex-1 bg-transparent text-sm px-2 py-1.5 focus:outline-none placeholder:opacity-45"
+              autoFocus
+            />
+            <button
+              type="submit"
+              aria-label="Send message to Ved"
+              className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-transform active:scale-95 ${
+                lightMode ? 'bg-neutral-950 text-white' : 'bg-white text-black'
+              }`}
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        )}
 
-          {/* 4. Draggable Primary Mic Button (`corpos_ved_mic_pos`) */}
+        {/* EQUAL 4-COLUMN SMOKED OBSIDIAN 3D LIQUID GLASS CAPSULE DOCK */}
+        <nav
+          aria-label="Ved voice controls"
+          data-testid="ved-obsidian-dock"
+          className="ved-obsidian-dock"
+        >
+          {/* 1. Keyboard */}
           <button
             type="button"
-            {...micDrag.handlers}
-            disabled={phase === 'thinking'}
+            onClick={() => setShowKeyboard((v) => !v)}
+            aria-label="Toggle text input"
+            aria-pressed={showKeyboard}
+            className="ved-dock-btn"
+          >
+            <Keyboard className="w-[18px] h-[18px]" />
+          </button>
+
+          {/* 2. Speaker */}
+          <button
+            type="button"
+            onClick={toggleMute}
+            data-testid="ved-draggable-speaker-btn"
+            aria-label={muted ? 'Unmute Ved voice' : 'Mute Ved voice'}
+            aria-pressed={muted}
+            className="ved-dock-btn"
+          >
+            {muted ? (
+              <VolumeX className="w-[18px] h-[18px] opacity-60" />
+            ) : (
+              <Volume2 className="w-[18px] h-[18px]" />
+            )}
+          </button>
+
+          {/* 3. Mic Hero (Polished Black-Chrome Orb) */}
+          <button
+            type="button"
+            onClick={() => void toggleListening()}
             data-testid="ved-draggable-mic-btn"
-            aria-label={
-              phase === 'listening'
-                ? 'Stop recording and send to Ved (drag to move)'
-                : phase === 'speaking'
-                  ? 'Interrupt Ved and speak (drag to move)'
-                  : 'Speak to Ved (drag to move)'
-            }
-            className={`fixed left-0 top-0 z-30 flex h-[72px] w-[72px] min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border will-change-transform disabled:opacity-50 ${
-              micDrag.isDragging ? 'cursor-grabbing' : 'cursor-grab'
-            } ${
-              phase === 'listening'
-                ? 'border-sky-300/80 bg-[#0ea5e9] text-white shadow-[0_12px_36px_rgba(14,165,233,0.5)]'
-                : phase === 'speaking'
-                  ? 'border-cyan-300/75 bg-[#0891b2] text-white shadow-[0_12px_36px_rgba(34,211,238,0.45)]'
-                  : 'border-slate-200/75 bg-slate-100 text-[#030508] shadow-[0_10px_32px_rgba(226,232,240,0.22)]'
-            }`}
-            style={{
-              touchAction: 'none',
-              userSelect: 'none',
-              transform: `translate3d(${micDrag.pos.x}px, ${micDrag.pos.y}px, 0) scale(${
-                micDrag.isDragging ? 1.06 : 1
-              })`,
-              transition: micDrag.isDragging
-                ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
-                : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
-            }}
+            aria-label={phase === 'listening' ? 'Stop listening' : 'Start listening'}
+            aria-pressed={phase === 'listening'}
+            className={`ved-dock-btn ved-mic-hero ${phase === 'listening' ? 'active' : ''}`}
           >
             {phase === 'listening' ? (
-              <Square className="h-6 w-6 fill-current text-white" />
+              <MicOff className="w-[19px] h-[19px]" />
             ) : (
-              <Mic
-                className={`h-7 w-7 ${
-                  phase === 'speaking' ? 'text-white' : 'text-[#030508]'
-                }`}
-              />
+              <Mic className="w-[19px] h-[19px]" />
             )}
           </button>
 
-          {/* 5. Draggable Dedicated Speaker Toggle Button (`corpos_ved_speaker_pos`) */}
+          {/* 4. End Call */}
           <button
             type="button"
-            {...speakerDrag.handlers}
-            data-testid="ved-draggable-speaker-btn"
-            aria-pressed={speakerMuted}
-            aria-label={
-              speakerMuted
-                ? 'Unmute Ved speaker audio (drag to move)'
-                : 'Mute Ved speaker audio (drag to move)'
-            }
-            className={`fixed left-0 top-0 z-30 flex h-14 w-14 min-h-[48px] min-w-[48px] touch-none select-none items-center justify-center rounded-full border will-change-transform ${
-              speakerDrag.isDragging
-                ? 'cursor-grabbing border-sky-300/80 shadow-[0_14px_34px_rgba(56,189,248,0.4)]'
-                : 'cursor-grab'
-            } ${
-              speakerMuted
-                ? 'border-amber-500/60 bg-[#1a1308] text-amber-300 shadow-[0_8px_24px_rgba(245,158,11,0.24)]'
-                : 'border-sky-400/45 bg-[#0b1322] text-sky-200 shadow-[0_8px_24px_rgba(2,6,23,0.75)] hover:border-sky-300/70'
-            }`}
-            style={{
-              touchAction: 'none',
-              userSelect: 'none',
-              transform: `translate3d(${speakerDrag.pos.x}px, ${speakerDrag.pos.y}px, 0) scale(${
-                speakerDrag.isDragging ? 1.06 : 1
-              })`,
-              transition: speakerDrag.isDragging
-                ? 'box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)'
-                : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1)',
-            }}
+            onClick={handleEndSession}
+            aria-label="End live voice session"
+            className="ved-dock-btn ved-end-btn"
           >
-            {speakerMuted ? (
-              <VolumeX className="h-5 w-5" />
-            ) : (
-              <Volume2 className="h-5 w-5" />
-            )}
+            <PhoneOff className="w-[18px] h-[18px]" />
           </button>
+        </nav>
+      </footer>
 
-          {/* Optional Collapsed Transcript, Voice & Control Position Drawer */}
-          {drawerOpen && (
-            <aside
-              aria-label="Conversation transcript and settings"
-              className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-h-[72dvh] w-full max-w-xl flex-col rounded-t-3xl border-t border-slate-800 bg-[#0b0f18] px-5 pb-6 pt-4 shadow-[0_-16px_48px_rgba(0,0,0,0.75)]"
+      {/* EXECUTIVE CONSOLE DRAWER (Language, Owner Availability, Live IST Shift Board, Transcript) */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          style={{ backgroundColor: lightMode ? 'rgba(15,15,20,0.22)' : 'rgba(0,0,0,0.62)' }}
+          onClick={() => setDrawerOpen(false)}
+        >
+          <aside
+            role="region"
+            aria-label="Ved Executive Console"
+            data-testid="ved-executive-console"
+            onClick={(e) => e.stopPropagation()}
+            className="ved-drawer-sheet office-drawer-enter w-full sm:w-[400px] h-full flex flex-col overflow-hidden"
+          >
+            <div
+              className={`flex items-center justify-between px-5 py-4 border-b ${
+                lightMode ? 'border-neutral-900/10' : 'border-white/10'
+              }`}
             >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">Transcript & Voice</span>
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close transcript drawer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#151c2c] text-slate-300 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+              <div>
+                <h2 className="text-sm font-semibold tracking-wide uppercase">
+                  Ved Executive Console
+                </h2>
+                <p className="text-[11px] opacity-55 font-mono">
+                  Agent #42 · {scheduleBoard.dateIst || 'IST Live'}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close transcript drawer"
+                className="ved-hud-pill w-8 h-8 rounded-full inline-flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              {/* Language Preference + Ring Test */}
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {LANGUAGE_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setLanguage(opt.id)}
-                      className={`min-h-[36px] rounded-lg px-3 text-xs font-medium ${
-                        language === opt.id
-                          ? 'bg-sky-600 text-white'
-                          : 'border border-slate-800 bg-[#111726] text-slate-300'
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {/* 1. LANGUAGE SELECTOR */}
+              <section>
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55 mb-2">
+                  Voice Language
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'auto', label: 'Auto' },
+                      { id: 'mr-IN', label: 'Marathinglish (मराठी)' },
+                      { id: 'hi-IN', label: 'Hinglish' },
+                      { id: 'en-IN', label: 'English' },
+                    ] as const
+                  ).map((opt) => {
+                    const active = language === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setLanguage(opt.id)}
+                        className={`rounded-xl px-3 py-2 text-xs font-medium text-left border transition-colors ${
+                          active
+                            ? lightMode
+                              ? 'bg-neutral-950 text-white border-neutral-950'
+                              : 'bg-white text-black border-white'
+                            : lightMode
+                              ? 'border-neutral-900/12 hover:border-neutral-900/30'
+                              : 'border-white/12 hover:border-white/30'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* 2. OWNER AVAILABILITY QUICK TOGGLES */}
+              <section>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
+                    Owner Availability
+                  </span>
+                  <span className="text-[10px] font-mono opacity-60">
+                    {scheduleSaving ? 'Saving…' : scheduleBoard.ownerAvailabilityStatus}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {OWNER_AVAILABILITY_MODES.map((m) => {
+                    const selected = activeQuickMode === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        disabled={scheduleSaving}
+                        onClick={() => void handleOwnerAvailabilityToggle(m.id)}
+                        data-testid={`ved-mode-${m.id}`}
+                        className={`rounded-xl px-3 py-2.5 text-left border transition-colors ${
+                          selected
+                            ? lightMode
+                              ? 'bg-neutral-950 text-white border-neutral-950'
+                              : 'bg-white text-black border-white'
+                            : lightMode
+                              ? 'border-neutral-900/12 hover:border-neutral-900/30'
+                              : 'border-white/12 hover:border-white/30'
+                        }`}
+                      >
+                        <div className="text-[11px] font-mono font-semibold">{m.label}</div>
+                        <div
+                          className={`text-[10px] mt-0.5 ${selected ? 'opacity-75' : 'opacity-55'}`}
+                        >
+                          {m.subtitle}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* 3. LIVE IST OFFICE SHIFT BOARD */}
+              <section>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55 inline-flex items-center gap-1.5">
+                    <Clock className="w-3 h-3" />
+                    IST Office Shift Board
+                  </span>
+                  <span className="text-[10px] font-mono opacity-60">
+                    {scheduleBoard.officeOpen ? 'OPEN' : 'QUIET'}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {scheduleBoard.slots.map((slot) => (
+                    <div
+                      key={slot.slotKey}
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs border ${
+                        slot.active
+                          ? lightMode
+                            ? 'bg-neutral-950 text-white border-neutral-950'
+                            : 'bg-white text-black border-white'
+                          : lightMode
+                            ? 'border-neutral-900/10 opacity-75'
+                            : 'border-white/10 opacity-75'
                       }`}
                     >
-                      {opt.label}
-                    </button>
+                      <span className="font-medium truncate pr-2">{slot.label}</span>
+                      <span className="font-mono text-[10px] shrink-0">
+                        {slot.active ? 'LIVE' : slot.startIst || slot.slotKey}
+                      </span>
+                    </div>
                   ))}
                 </div>
+              </section>
 
-                <button
-                  type="button"
-                  onClick={() => void handleRingTest()}
-                  disabled={ringTesting}
-                  className="min-h-[36px] rounded-lg border border-emerald-500/35 bg-emerald-950/60 px-3 text-xs font-semibold text-emerald-200 active:scale-[0.96] disabled:opacity-50"
-                >
-                  {ringTesting ? 'Ringing…' : '📞 Ring Test'}
-                </button>
-              </div>
+              {/* 4. LIVE CONVERSATION TRANSCRIPT */}
+              <section>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
+                    Conversation Transcript ({messages.length})
+                  </span>
+                  {messages.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMessages([])}
+                      className="text-[10px] font-mono opacity-60 hover:opacity-100 underline"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
 
-              {/* Subtle Grip Hint & Reset Draggable Positions */}
-              <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-[#0f1523] px-3 py-2 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <GripHorizontal className="h-3.5 w-3.5 text-sky-300" />
-                  <span>Drag Mic, Speaker, or Ved button anywhere on screen</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={handleResetAllDraggablePositions}
-                  data-testid="ved-reset-positions-btn"
-                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-[#161e30] px-2.5 text-[11px] font-medium text-slate-200 hover:border-sky-400/50 hover:text-white active:scale-[0.96]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset
-                </button>
-              </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {messages.length === 0 ? (
+                    <p className="text-xs opacity-50 py-3">
+                      No voice turns yet. Tap a Marathinglish chip or speak to Ved.
+                    </p>
+                  ) : (
+                    messages.map((m) => (
+                      <div
+                        key={m.id}
+                        className={`rounded-xl px-3 py-2.5 text-xs border ${
+                          m.role === 'ceo'
+                            ? lightMode
+                              ? 'bg-neutral-900/5 border-neutral-900/12 ml-6'
+                              : 'bg-white/10 border-white/15 ml-6'
+                            : lightMode
+                              ? 'bg-white border-neutral-900/10 mr-4'
+                              : 'bg-white/[0.03] border-white/10 mr-4'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
+                            {m.role === 'ceo' ? 'CEO' : `VED · ${m.delegatedAgentName || 'Chief'}`}
+                          </span>
+                          {m.role === 'ved' && (
+                            <button
+                              type="button"
+                              onClick={() => void replayMessageViaSpeak(m)}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono opacity-65 hover:opacity-100"
+                            >
+                              <Volume2 className="w-3 h-3" />
+                              Speak
+                            </button>
+                          )}
+                        </div>
+                        <p className="leading-relaxed">{m.text}</p>
+                      </div>
+                    ))
+                  )}
+                  <div ref={transcriptEndRef} />
+                </div>
+              </section>
+            </div>
 
-              {/* Conversation History */}
-              <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
-                {turns.map((turn) => (
-                  <div
-                    key={turn.id}
-                    className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                      turn.role === 'ceo'
-                        ? 'ml-8 bg-[#14223b] text-sky-100'
-                        : 'mr-8 border border-slate-800/80 bg-[#101624] text-slate-200'
-                    }`}
-                  >
-                    <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
-                      <span className="font-medium">
-                        {turn.role === 'ceo' ? 'You' : turn.delegatedAgentName || 'Ved'}
-                      </span>
-                      <span>{turn.timestamp}</span>
-                    </div>
-                    <p>{turn.text}</p>
-                  </div>
-                ))}
-              </div>
-            </aside>
-          )}
+            {/* DRAWER FOOTER: RING TEST + RESET CONTROL POSITIONS */}
+            <div
+              className={`px-5 py-3 border-t flex items-center justify-between gap-2 ${
+                lightMode ? 'border-neutral-900/10' : 'border-white/10'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => void handleRingTest()}
+                disabled={ringBusy}
+                className={`flex-1 h-9 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border ${
+                  lightMode
+                    ? 'border-neutral-900/15 hover:bg-neutral-900/5'
+                    : 'border-white/15 hover:bg-white/10'
+                }`}
+              >
+                <Phone className="w-3.5 h-3.5" />
+                📞 Ring Test
+              </button>
+              <button
+                type="button"
+                onClick={handleResetControlPositions}
+                data-testid="ved-reset-positions-btn"
+                className={`h-9 px-3.5 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border ${
+                  lightMode
+                    ? 'border-neutral-900/15 hover:bg-neutral-900/5'
+                    : 'border-white/15 hover:bg-white/10'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset
+              </button>
+            </div>
+          </aside>
         </div>
       )}
-    </>
+    </div>
   );
-}
+};
+
+export default VedVoiceOrb;

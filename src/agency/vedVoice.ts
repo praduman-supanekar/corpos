@@ -268,7 +268,13 @@ export function normalizeVedLanguage(
 ): VedSpokenLanguage | null {
   const raw = String(hint || '').trim().toLowerCase();
   if (!raw || raw === 'auto') return null;
-  if (raw === 'mr' || raw === 'mr-in' || raw === 'marathi' || raw === 'मराठी') {
+  if (
+    raw === 'mr' ||
+    raw === 'mr-in' ||
+    raw === 'marathi' ||
+    raw === 'marathinglish' ||
+    raw === 'मराठी'
+  ) {
     return 'mr-IN';
   }
   if (raw === 'hi' || raw === 'hi-in' || raw === 'hindi' || raw === 'हिंदी' || raw === 'hinglish') {
@@ -282,7 +288,7 @@ export function normalizeVedLanguage(
 
 /**
  * Detects Marathi (`mr-IN`), Hindi (`hi-IN`), or Indian English (`en-IN`)
- * from Devanagari or Latin/Hinglish founder text.
+ * from Devanagari or Latin/Marathinglish/Hinglish founder text.
  */
 export function detectVedSpokenLanguage(
   text: string,
@@ -306,9 +312,16 @@ export function detectVedSpokenLanguage(
   }
 
   const lower = sample.toLowerCase();
+  const explicitRomanHindi =
+    /\b(aaj kya|kya hua|kya|batao|banao|dhundo|khojo|karo|bhejo|kitne|pehle|haan|hai|hain|hoon|mein|ke liye|hindi)\b/;
   const romanMarathi =
-    /\b(aaj kay|kay zhala|kay zal|shodh|banav|sathi|madhye|pahilya|tayar kar|sang|pathav|nako|pune madhye|marathi)\b/;
-  if (romanMarathi.test(lower)) {
+    /\b(aaj kay|kay zhala|kay zal|kay chalay|kay chalu|kay|shodh|banav|sathi|madhye|pahilya|tayar kar|sang|sanga|pathav|pathva|nako|pune madhye|marathi|marathinglish|mi|aahe|ahe|aahes|aahet|yenar|janar|sutti|ghari|nantar|kasa|kashi|kase|mala|tula|tumhi|aapan|aaple|amhi|karaycha|karayche|karto|karte|hota|hoti|hote|zala|zhala|zal|ghetli|ghetla|bolto|bolte|vaajta|vajta|dakhav|thev|udya)\b/;
+  const romanMarathiContext =
+    /\b(me\s+(aaj|udya|ghari|college|office|free|busy|nahi|yet|jat)|(college|office|ghar|ghari|class|lecture|clinic|shop)\s+la|\d{1,2}(?::\d{2})?\s*la|(?:find|search|send|call|check|update|build|start|stop|open|close|email|lead|leads|pitch|site|website|schedule|approve|draft|report|ring|deploy|run|test)\s+kar|kar\s+na|bol\s+(?:boss|ved|na|mag|kay|re)|^bol\b|aaj\s+(?:nahi|college|sutti|ghari|free|busy)|college\s+(?:nahi|sutti|band|chalu))\b/;
+  if (
+    romanMarathi.test(lower) ||
+    (!explicitRomanHindi.test(lower) && romanMarathiContext.test(lower))
+  ) {
     return 'mr-IN';
   }
 
@@ -455,6 +468,43 @@ function extractEdgeBinaryAudioChunk(rawBytes: Uint8Array): Uint8Array | null {
   return null;
 }
 
+async function extractSafeHttpErrorDetail(
+  res: Response,
+  secrets: string[],
+): Promise<string> {
+  try {
+    let raw = '';
+    if (typeof res.text === 'function') {
+      raw = await res.text();
+    } else if (typeof res.json === 'function') {
+      const parsed = await res.json();
+      raw = typeof parsed === 'string' ? parsed : JSON.stringify(parsed);
+    }
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    let summary = trimmed;
+    try {
+      const obj = JSON.parse(trimmed) as Record<string, unknown>;
+      const nestedErr = obj?.error as Record<string, unknown> | string | undefined;
+      if (typeof nestedErr === 'string' && nestedErr.trim()) {
+        summary = nestedErr.trim();
+      } else if (nestedErr && typeof nestedErr === 'object' && typeof nestedErr.message === 'string') {
+        summary = nestedErr.message.trim();
+      } else if (typeof obj?.message === 'string' && obj.message.trim()) {
+        summary = obj.message.trim();
+      } else if (typeof obj?.detail === 'string' && obj.detail.trim()) {
+        summary = obj.detail.trim();
+      }
+    } catch {
+      // plain text error body
+    }
+    const compact = summary.replace(/\s+/g, ' ').trim().slice(0, 180);
+    return scrubSecretFromError(compact, secrets);
+  } catch {
+    return '';
+  }
+}
+
 async function synthesizeWithSarvamAi(params: {
   text: string;
   language: VedSpokenLanguage;
@@ -482,7 +532,11 @@ async function synthesizeWithSarvamAi(params: {
     });
 
     if (!res.ok) {
-      return { ok: false, error: `sarvam_http_${res.status}` };
+      const detail = await extractSafeHttpErrorDetail(res, [params.apiKey]);
+      return {
+        ok: false,
+        error: detail ? `sarvam_http_${res.status}: ${detail}` : `sarvam_http_${res.status}`,
+      };
     }
 
     const data = (await res.json()) as {
@@ -562,7 +616,11 @@ async function synthesizeWithGeminiNativeTts(params: {
     });
 
     if (!res.ok) {
-      return { ok: false, error: `gemini_tts_http_${res.status}` };
+      const detail = await extractSafeHttpErrorDetail(res, [params.apiKey]);
+      return {
+        ok: false,
+        error: detail ? `gemini_tts_http_${res.status}: ${detail}` : `gemini_tts_http_${res.status}`,
+      };
     }
 
     const data = (await res.json()) as {
@@ -642,7 +700,10 @@ export async function synthesizeVedSpeech(
   const resolvedVoice = resolveVedVoiceName(language, env, options.voiceOverride);
   const legacyMaleVoice = enforceMaleVedVoice(resolvedVoice, language);
   const sarvamKey = String(env.CORPOS_SARVAM_KEY || '').trim();
-  const geminiKey = String(env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || '').trim();
+  const geminiKeyPrimary = String(env.CORPOS_GEMINI_KEY || '').trim();
+  const geminiKeyAlias = String(env.CORPOS_GEMINI_API_KEY || '').trim();
+  const geminiKey = geminiKeyPrimary || geminiKeyAlias;
+  const secretsToScrub = [sarvamKey, geminiKeyPrimary, geminiKeyAlias].filter(Boolean);
   const sarvamSpeaker = resolveSarvamSpeaker(env);
   const geminiVoice = resolveGeminiTtsVoice(env, options.voiceOverride);
   const spoken = cleanTextForSpeech(options.text, 2400);
@@ -659,7 +720,7 @@ export async function synthesizeVedSpeech(
     audioBytes: null,
     audioMime: 'audio/wav',
     mimeType: 'audio/wav',
-    error: error ? scrubSecretFromError(error, [sarvamKey, geminiKey]) : undefined,
+    error: error ? scrubSecretFromError(error, secretsToScrub) : undefined,
   });
 
   if (!spoken) {
@@ -935,9 +996,13 @@ export async function synthesizeVedSpeech(
   if (isHermeticEnv && !options.fetchImpl) {
     return silentFailure('hermetic_offline_no_tts');
   }
-  return silentFailure(
+  const finalError =
     waterfallErrors.length > 0
       ? waterfallErrors.join('; ')
-      : 'no_tts_provider_configured',
-  );
+      : 'no_tts_provider_configured (set CORPOS_SARVAM_KEY or CORPOS_GEMINI_KEY / CORPOS_GEMINI_API_KEY)';
+  const failure = silentFailure(finalError);
+  if (!isHermeticEnv && failure.error) {
+    console.error(`[ved-tts] audio unavailable (lang=${language}): ${failure.error}`);
+  }
+  return failure;
 }

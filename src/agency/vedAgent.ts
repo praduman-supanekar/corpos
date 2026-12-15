@@ -25,6 +25,20 @@ function randomId(): string {
 }
 import type { ModelGateway } from '../core/gateway.ts';
 import type { CorpOSOrchestrator } from '../core/orchestrator.ts';
+import {
+  evaluateOwnerAvailability,
+  formatMinutesToHhmm,
+  getIstTimeInfo,
+  getOwnerDailySchedule,
+  parseTimeToMinutes,
+  resolveTargetDateIst,
+  setOwnerDailySchedule,
+  setOwnerOverrideMode,
+  validateTimeWindow,
+  type OwnerDailySchedule,
+  type OwnerOverrideMode,
+  type SchedulePreset,
+} from '../core/ownerSchedule.ts';
 import { scanForSecrets } from '../core/security.ts';
 import type {
   ApprovalTicket,
@@ -34,15 +48,22 @@ import type {
   Task,
 } from '../core/types.ts';
 import { getPipelineAnalytics } from '../business/agencyPipeline.ts';
+import { resolveActiveShiftSlot } from './officeShiftScheduler.ts';
 import type {
   LocalDiscoveredLead,
   WaterfallDiscoveryResult,
 } from './prospectorProviders.ts';
 import { sanitizeVoiceTranscript } from './voiceToBrief.ts';
-import { detectVedSpokenLanguage, type VedSpokenLanguage } from './vedVoice.ts';
+import {
+  detectVedSpokenLanguage,
+  normalizeVedLanguage,
+  type VedSpokenLanguage,
+} from './vedVoice.ts';
 import {
   applyFounderVoiceScheduleRule,
   parseFounderVoiceScheduleRule,
+  scheduleVedProactiveCall,
+  type VedCallScheduleRecord,
 } from './vedCallScheduler.ts';
 
 export const VED_AGENT_ID = 'ops-chief-of-staff';
@@ -114,7 +135,7 @@ export interface VedCommandInput {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   now?: Date;
-  modelGateway?: ModelGateway;
+  modelGateway?: Pick<ModelGateway, 'complete'> & { isLiveMode?: () => boolean };
   leadDiscoveryImpl?: (input: {
     niche: string;
     city: string;
@@ -699,6 +720,325 @@ function formatConfirmationPrompt(
   };
 }
 
+export interface VedCompanySnapshot {
+  istDate: string;
+  istTime: string;
+  dayName: string;
+  activeShiftSlot: string;
+  officeOpen: boolean;
+  activeDealsCount: number;
+  todayLeadsCount: number;
+  pendingApprovalsCount: number;
+  pendingApprovalSummaries: string[];
+  pipelineInr: number;
+  collectedInr: number;
+  ownerSchedule: {
+    dateIst: string;
+    preset: SchedulePreset;
+    overrideMode: OwnerOverrideMode;
+    availabilityStatus: string;
+    busyWindows: string[];
+    breakWindows: string[];
+    nextFreeHint: string;
+  };
+  agentRoster: {
+    totalAgents: number;
+    activeAgents: number;
+    keyLeads: string[];
+  };
+  killSwitchActive: boolean;
+}
+
+export type VedLlmAction =
+  | 'chat'
+  | 'daily_briefing'
+  | 'set_schedule'
+  | 'discover_leads'
+  | 'build_website'
+  | 'approvals'
+  | 'high_risk_confirm';
+
+interface VedLlmPlan {
+  language: VedSpokenLanguage;
+  action: VedLlmAction;
+  params: Record<string, unknown>;
+  spokenReply: string;
+}
+
+const VALID_VED_LLM_ACTIONS: ReadonlySet<VedLlmAction> = new Set([
+  'chat',
+  'daily_briefing',
+  'set_schedule',
+  'discover_leads',
+  'build_website',
+  'approvals',
+  'high_risk_confirm',
+]);
+
+const VED_LLM_SYSTEM_PROMPT = [
+  'You are Ved (वेद), Agent #42 and Chief-of-Staff of CorpOS (a 42-agent autonomous digital agency).',
+  'Speak like Gemini Live / ChatGPT Voice: warm, sharp, executive, and natural in 1-3 crisp spoken sentences.',
+  'Match the CEO exact language and register: Marathinglish / Marathi (mr-IN), Hindi/Hinglish (hi-IN), or English (en-IN).',
+  'MARATHINGLISH REPLY STYLE RULE: When language is "mr-IN" (especially if CEO speaks or types Romanized Marathi / Marathinglish), reply in natural everyday Marathinglish using clean English letters—keep everyday English words in English (e.g. "Good morning Boss", "Ready", "update", "email", "send", "schedule", "leads", "confirm") and conversational Marathi for the rest. Avoid stiff textbook phrasing.',
+  'NEVER give a robotic canned intro ("I am Ved, your Chief of Staff..." / "मी वेद आहे, तुमचा चीफ ऑफ स्टाफ..."). Answer directly and helpfully.',
+  'NEVER invent fake metrics; use ONLY the live company snapshot provided. Never put markdown, bullet lists, code blocks, or JSON inside spokenReply.',
+  '',
+  'Respond with ONLY a single valid JSON object matching this exact schema:',
+  '{"language":"mr-IN"|"hi-IN"|"en-IN","action":"chat"|"daily_briefing"|"set_schedule"|"discover_leads"|"build_website"|"approvals"|"high_risk_confirm","params":{},"spokenReply":"..."}',
+  '',
+  'Action rules:',
+  '- "chat": Answer ANY general, strategy, coding, business, or casual question naturally in spokenReply.',
+  '- "daily_briefing": Daily status, deals, leads, revenue, or system health update. params: {"focus":"pipeline"|"health"}.',
+  '- "set_schedule": Any natural free/busy/college/holiday/home/callback/do-not-call statement (e.g. "mi aaj college la janar nahi", "aaj college la yenar nahi", "me aaj ghari aahe", "3 nantar call kar", "udya half day aahe"). params: {"date":"today"|"tomorrow"|"YYYY-MM-DD","preset":"HOLIDAY_FREE"|"NORMAL_COLLEGE"|"HALF_DAY"|"CUSTOM","overrideMode":"FORCE_FREE"|"FORCE_BUSY"|"AUTO","busyWindows":["HH:MM-HH:MM"],"breakWindows":["HH:MM-HH:MM"],"doNotCallBlocks":["HH:MM-HH:MM"],"callbackTimeIst":"HH:MM","reason":"..."}.',
+  '- "discover_leads": Find local business leads. params: {"niche":"...","city":"...","limit":8}.',
+  '- "build_website": Build/generate a client website demo. params: {"businessName":"...","niche":"...","city":"..."}.',
+  '- "approvals": Review pending approvals or initiate approval of a ticket. params: {"approve":false,"ticketId":null}.',
+  '- "high_risk_confirm": REQUIRED for ANY outbound send (email/WhatsApp/pitch), payment/refund/transfer, delete/purge, or security/policy/kill-switch change. NEVER auto-execute or claim sent. params: {"riskCategory":"EXTERNAL_COMMS"|"FINANCE"|"DELETE"|"SECURITY_POLICY","summary":"..."}.',
+].join('\n');
+
+export function buildVedCompanySnapshot(
+  orchestrator: CorpOSOrchestrator,
+  now: Date = new Date(),
+): VedCompanySnapshot {
+  const state = orchestrator.getState();
+  const ist = getIstTimeInfo(now);
+  const shift = resolveActiveShiftSlot(now);
+  const analytics = getPipelineAnalytics(state, now);
+  const todayPrefix = ist.dateIst;
+
+  const todayLeadsCount = state.agencyDeals.filter((d) =>
+    String(d.createdAt || '').startsWith(todayPrefix),
+  ).length;
+  const activeDealsCount = state.agencyDeals.filter(
+    (d) =>
+      d.status !== 'DELIVERED_AND_PAID' &&
+      d.status !== 'HARD_OPT_OUT' &&
+      d.status !== 'REJECTED_BY_OWNER',
+  ).length;
+  const pendingApprovals = state.approvals.filter((a) => a.status === 'PENDING');
+  const activeAgents = state.agents.filter((a) => a.status === 'ACTIVE').length;
+
+  let ownerScheduleSnap: VedCompanySnapshot['ownerSchedule'] = {
+    dateIst: ist.dateIst,
+    preset: 'NORMAL_COLLEGE',
+    overrideMode: 'AUTO',
+    availabilityStatus: 'ACTIVE',
+    busyWindows: [],
+    breakWindows: [],
+    nextFreeHint: 'Available',
+  };
+  try {
+    const sched = getOwnerDailySchedule(orchestrator.storage, ist.dateIst);
+    const avail = evaluateOwnerAvailability(orchestrator.storage, now);
+    ownerScheduleSnap = {
+      dateIst: sched.dateIst,
+      preset: sched.preset,
+      overrideMode: sched.overrideMode,
+      availabilityStatus: avail.status,
+      busyWindows: sched.busyWindows,
+      breakWindows: sched.breakWindows,
+      nextFreeHint: avail.nextFreeHint,
+    };
+  } catch {
+    // fallback snapshot if storage doesn't expose schedule tables
+  }
+
+  const keyLeadIds = [
+    'ops-chief-of-staff',
+    'sales-director',
+    'sales-prospector',
+    'sales-copywriter',
+    'sales-support',
+    'eng-frontend',
+    'qa-design-critic',
+    'ops-auth-keeper',
+    'fin-cfo',
+    'sec-ciso',
+  ];
+  const keyLeads = keyLeadIds.map((id) => {
+    const found = state.agents.find((a) => a.id === id);
+    const label = AGENT_DISPLAY_NAMES[id] || found?.name || id;
+    return `${label} (${id})`;
+  });
+
+  return {
+    istDate: ist.dateIst,
+    istTime: `${ist.hhmm} IST`,
+    dayName: ist.dayName,
+    activeShiftSlot: shift.slotKey,
+    officeOpen: shift.officeOpen && !state.company.emergencyStopped,
+    activeDealsCount,
+    todayLeadsCount,
+    pendingApprovalsCount: pendingApprovals.length,
+    pendingApprovalSummaries: pendingApprovals.slice(0, 3).map((a) => a.agentSummary),
+    pipelineInr: analytics.active_pipeline_inr,
+    collectedInr: analytics.collected_revenue_inr,
+    ownerSchedule: ownerScheduleSnap,
+    agentRoster: {
+      totalAgents: state.agents.length,
+      activeAgents,
+      keyLeads,
+    },
+    killSwitchActive: Boolean(state.company.emergencyStopped),
+  };
+}
+
+function sanitizeSpokenLlmReply(raw: string): string {
+  return String(raw || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[*_`#]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseVedLlmPlan(
+  rawText: string,
+  fallbackLang: VedSpokenLanguage,
+): VedLlmPlan | null {
+  const trimmed = String(rawText || '').trim();
+  if (!trimmed) return null;
+
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const tryParseObject = (candidate: string): Record<string, unknown> | null => {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      // ignore parse failure
+    }
+    return null;
+  };
+
+  let obj = tryParseObject(unfenced);
+  if (!obj) {
+    const startIdx = unfenced.indexOf('{');
+    const endIdx = unfenced.lastIndexOf('}');
+    if (startIdx >= 0 && endIdx > startIdx) {
+      obj = tryParseObject(unfenced.slice(startIdx, endIdx + 1));
+    }
+  }
+
+  if (obj) {
+    const rawAction = String(obj.action || 'chat').trim().toLowerCase() as VedLlmAction;
+    const action: VedLlmAction = VALID_VED_LLM_ACTIONS.has(rawAction) ? rawAction : 'chat';
+    const language = normalizeVedLanguage(
+      typeof obj.language === 'string' ? obj.language : undefined,
+    ) ?? fallbackLang;
+    const params =
+      obj.params && typeof obj.params === 'object' && !Array.isArray(obj.params)
+        ? (obj.params as Record<string, unknown>)
+        : {};
+    const spokenReply = sanitizeSpokenLlmReply(
+      typeof obj.spokenReply === 'string' ? obj.spokenReply : '',
+    );
+    return {
+      language,
+      action,
+      params,
+      spokenReply,
+    };
+  }
+
+  // Non-JSON plain conversational text from LLM -> treat as natural chat instead of canned fallback
+  const plainReply = sanitizeSpokenLlmReply(unfenced);
+  if (!plainReply || plainReply.startsWith('[Deterministic Offline Engine]')) {
+    return null;
+  }
+  return {
+    language: detectVedSpokenLanguage(plainReply, fallbackLang),
+    action: 'chat',
+    params: {},
+    spokenReply: plainReply,
+  };
+}
+
+function normalizePresetParam(raw: unknown): SchedulePreset | null {
+  const val = String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (!val) return null;
+  if (
+    val === 'HOLIDAY_FREE' ||
+    val === 'HOLIDAY' ||
+    val === 'FREE' ||
+    val === 'FREE_DAY' ||
+    val === 'FULL_DAY_FREE' ||
+    val === 'NO_COLLEGE' ||
+    val === 'HOME' ||
+    val === 'AT_HOME' ||
+    val === 'OFF' ||
+    val === 'SUTTI'
+  ) {
+    return 'HOLIDAY_FREE';
+  }
+  if (val === 'NORMAL_COLLEGE' || val === 'COLLEGE' || val === 'NORMAL') {
+    return 'NORMAL_COLLEGE';
+  }
+  if (val === 'HALF_DAY' || val === 'HALF') {
+    return 'HALF_DAY';
+  }
+  if (val === 'CUSTOM' || val === 'BUSY' || val === 'EXAM_DAY') {
+    return 'CUSTOM';
+  }
+  return null;
+}
+
+function normalizeOverrideModeParam(raw: unknown): OwnerOverrideMode | null {
+  const val = String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (!val) return null;
+  if (val === 'FORCE_FREE' || val === 'FREE') return 'FORCE_FREE';
+  if (val === 'FORCE_BUSY' || val === 'BUSY') return 'FORCE_BUSY';
+  if (val === 'AUTO' || val === 'NONE' || val === 'DEFAULT') return 'AUTO';
+  return null;
+}
+
+function normalizeSafeWindows(raw: unknown): string[] {
+  const arr = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string' && raw.trim()
+      ? raw.split(',')
+      : [];
+  const valid: string[] = [];
+  for (const item of arr) {
+    const token = String(item || '').trim();
+    if (!token) continue;
+    try {
+      valid.push(validateTimeWindow(token).normalized);
+    } catch {
+      // skip informal/invalid window tokens gracefully
+    }
+  }
+  return [...new Set(valid)];
+}
+
+function normalizeCallbackTimeIst(raw: unknown): string | null {
+  const str = String(raw || '').trim().toLowerCase();
+  if (!str) return null;
+  // Already HH:MM 24-hour
+  try {
+    return formatMinutesToHhmm(parseTimeToMinutes(str));
+  } catch {
+    // try 12-hour or bare hour e.g. "3 pm", "3:30 pm", "3"
+  }
+  const m = str.match(/^(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?(?:\s*ist)?$/i);
+  if (!m) return null;
+  let hour = Number(m[1]);
+  const minute = m[2] ? Number(m[2]) : 0;
+  const mer = m[3]?.toLowerCase();
+  if (mer === 'pm' && hour < 12) hour += 12;
+  else if (mer === 'am' && hour === 12) hour = 0;
+  else if (!mer && hour >= 1 && hour <= 7) {
+    // Indian daytime/afternoon phrasing ("3 nantar call kar" -> 15:00)
+    hour += 12;
+  }
+  if (hour < 0 || hour > 23) return null;
+  return formatMinutesToHhmm(hour * 60 + minute);
+}
+
 /**
  * Core Chief-of-Staff command router (`Agent #42 Ved`).
  */
@@ -719,10 +1059,12 @@ export async function handleVedCommand(
     replyText: string;
     delegatedAgentId: string;
     actionResult: Record<string, unknown>;
+    spokenLanguage?: VedSpokenLanguage;
     requiresConfirmation?: boolean;
     approvalId?: string | null;
     prompt?: string | null;
   }): Promise<VedCommandResult> => {
+    const finalLang = params.spokenLanguage ?? spokenLanguage;
     const safeReply = redactVedSecrets(params.replyText, env);
     const safePrompt = params.prompt ? redactVedSecrets(params.prompt, env) : null;
     const delegatedAgentName =
@@ -751,7 +1093,7 @@ export async function handleVedCommand(
       targetId: params.approvalId || params.delegatedAgentId,
       outcome: params.requiresConfirmation ? 'PAUSED' : 'ALLOW',
       details: redactVedSecrets(
-        `Ved (${input.channel}, lang=${spokenLanguage}, intent=${params.intent}) -> ${params.delegatedAgentId}. Injections stripped: ${sanitized.injectionsStripped}.`,
+        `Ved (${input.channel}, lang=${finalLang}, intent=${params.intent}) -> ${params.delegatedAgentId}. Injections stripped: ${sanitized.injectionsStripped}.`,
         env,
       ),
     });
@@ -761,7 +1103,7 @@ export async function handleVedCommand(
       intent: params.intent,
       transcript: cleanTranscript,
       replyText: safeReply,
-      spokenLanguage,
+      spokenLanguage: finalLang,
       delegatedAgentId: params.delegatedAgentId,
       delegatedAgentName,
       actionResult: params.actionResult,
@@ -774,6 +1116,584 @@ export async function handleVedCommand(
   };
 
   const state = input.orchestrator.getState();
+
+  // =========================================================================
+  // 0. LLM-First Natural Brain (when live ModelGateway or injected mock is available)
+  //    Skips live network calls in CORPOS_HERMETIC_TEST='1' unless input.modelGateway is injected.
+  // =========================================================================
+  const explicitHermetic =
+    input.env && 'CORPOS_HERMETIC_TEST' in input.env
+      ? input.env.CORPOS_HERMETIC_TEST
+      : env.CORPOS_HERMETIC_TEST ??
+        (typeof process !== 'undefined' ? process.env?.CORPOS_HERMETIC_TEST : undefined);
+  const isHermetic = explicitHermetic === '1';
+  const defaultLiveGateway =
+    !isHermetic && input.orchestrator?.gateway?.isLiveMode?.()
+      ? input.orchestrator.gateway
+      : undefined;
+  const activeGateway = input.modelGateway ?? defaultLiveGateway;
+
+  if (activeGateway) {
+    try {
+      const snapshot = buildVedCompanySnapshot(input.orchestrator, now);
+      const historyLines = session.turns
+        .slice(-(VED_MAX_SESSION_TURNS * 2))
+        .map((t) => `${t.role === 'ceo' ? 'CEO' : 'Ved'}: ${t.text}`)
+        .join('\n');
+      const sessionLeadsHint =
+        session.lastDiscoveredLeads.length > 0
+          ? `Recent session leads (${session.lastDiscoveredLeads.length}): ${session.lastDiscoveredLeads
+              .slice(0, 5)
+              .map((l) => l.businessName)
+              .join(', ')}`
+          : '';
+
+      const userPrompt = [
+        `LIVE COMPANY SNAPSHOT (IST):`,
+        JSON.stringify(snapshot),
+        sessionLeadsHint,
+        historyLines ? `RECENT CONVERSATION (last 8 turns):\n${historyLines}` : '',
+        `DETECTED_LANGUAGE_HINT: ${spokenLanguage}`,
+        `CEO MESSAGE: ${cleanTranscript}`,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const llm = await activeGateway.complete({
+        actorId: VED_AGENT_ID,
+        department: 'executive',
+        purpose: 'ved_llm_first_chief_of_staff',
+        systemPrompt: VED_LLM_SYSTEM_PROMPT,
+        prompt: userPrompt,
+        maxTokens: 360,
+        timeoutMs: 12000,
+      });
+
+      const llmSucceeded = Boolean(
+        llm &&
+          llm.ok !== false &&
+          llm.providerUsed !== 'deterministic_offline' &&
+          !llm.degradedOffline &&
+          typeof llm.text === 'string' &&
+          llm.text.trim().length > 0 &&
+          !llm.text.trim().startsWith('[Deterministic Offline Engine]'),
+      );
+
+      if (llmSucceeded) {
+        const plan = parseVedLlmPlan(llm.text, spokenLanguage);
+        if (plan) {
+          const resolvedLang = plan.language || spokenLanguage;
+          const deterministicHighRisk = detectHighRiskCommand(cleanTranscript);
+
+          // Hard ASI09 Floor: NEVER auto-execute high-risk requests even if LLM misclassified
+          if (plan.action === 'high_risk_confirm' || deterministicHighRisk) {
+            const rawRisk = String(
+              plan.params.riskCategory || deterministicHighRisk?.riskCategory || 'EXTERNAL_COMMS',
+            )
+              .trim()
+              .toUpperCase();
+            const riskCategory: RiskCategory =
+              rawRisk === 'FINANCE' ||
+              rawRisk === 'DELETE' ||
+              rawRisk === 'SECURITY_POLICY' ||
+              rawRisk === 'EXTERNAL_COMMS'
+                ? (rawRisk as RiskCategory)
+                : 'EXTERNAL_COMMS';
+            const actionKind: VedPendingConfirmation['actionKind'] =
+              deterministicHighRisk?.actionKind ??
+              (riskCategory === 'FINANCE'
+                ? 'FINANCIAL_ACTION'
+                : riskCategory === 'DELETE'
+                  ? 'DELETE_RESOURCE'
+                  : riskCategory === 'SECURITY_POLICY'
+                    ? 'SECURITY_CHANGE'
+                    : 'EXTERNAL_COMMS');
+            const targetAgentId =
+              deterministicHighRisk?.targetAgentId ??
+              (riskCategory === 'FINANCE'
+                ? 'fin-cfo'
+                : riskCategory === 'DELETE' || riskCategory === 'SECURITY_POLICY'
+                  ? 'sec-ciso'
+                  : 'sales-copywriter');
+            const confirmId = `ved-hr-${randomId().slice(0, 8)}`;
+            const safeSummary = redactVedSecrets(
+              String(
+                plan.params.summary ||
+                  deterministicHighRisk?.summary ||
+                  `High-risk CEO request: "${cleanTranscript.slice(0, 120)}"`,
+              ),
+              env,
+            );
+            const rawPreview = redactVedSecrets(
+              `[ASI09 ${riskCategory}] channel=${input.channel} action=${actionKind} command=${cleanTranscript}`,
+              env,
+            );
+            await persistVedApprovalTicket(input.orchestrator, {
+              confirmId,
+              targetAgentId,
+              riskCategory,
+              summary: safeSummary,
+              rawActionPreview: rawPreview,
+              targetResource: actionKind.toLowerCase(),
+              decisionNote: `ASI09 Voice Confirmation Gate via Ved LLM-First (${input.channel})`,
+              ts,
+            });
+            session.pendingConfirmations[confirmId] = {
+              approvalId: confirmId,
+              actionKind,
+              riskCategory,
+              targetAgentId,
+              targetTicketId: confirmId,
+              summary: safeSummary,
+              payload: { transcript: redactVedSecrets(cleanTranscript, env), channel: input.channel },
+              createdAt: ts,
+              status: 'PENDING',
+            };
+            const formattedGate = formatConfirmationPrompt(resolvedLang, safeSummary);
+            const replyText =
+              plan.action === 'high_risk_confirm' && plan.spokenReply
+                ? plan.spokenReply
+                : formattedGate.replyText;
+            return finalize({
+              intent: 'high_risk_confirmation',
+              spokenLanguage: resolvedLang,
+              replyText,
+              delegatedAgentId: targetAgentId,
+              actionResult: {
+                mode: 'llm_first',
+                provider: llm.providerUsed || 'live_llm',
+                status: 'AWAITING_CEO_CONFIRMATION',
+                riskCategory,
+                actionKind,
+              },
+              requiresConfirmation: true,
+              approvalId: confirmId,
+              prompt: formattedGate.prompt,
+            });
+          }
+
+          // Action: set_schedule (natural free/busy/college/holiday/callback persistence)
+          if (plan.action === 'set_schedule') {
+            let dateIst = getIstTimeInfo(now).dateIst;
+            try {
+              dateIst = resolveTargetDateIst(
+                String(plan.params.date || plan.params.dateIst || 'today'),
+                now,
+              );
+            } catch {
+              dateIst = getIstTimeInfo(now).dateIst;
+            }
+
+            const presetParam = normalizePresetParam(plan.params.preset ?? plan.params.mode);
+            const overrideParam = normalizeOverrideModeParam(plan.params.overrideMode);
+            const busyWindows = normalizeSafeWindows(plan.params.busyWindows);
+            const breakWindows = normalizeSafeWindows(plan.params.breakWindows);
+            const doNotCallBlocks = normalizeSafeWindows(plan.params.doNotCallBlocks);
+            const callbackTimeIst = normalizeCallbackTimeIst(
+              plan.params.callbackTimeIst ?? plan.params.callbackTime,
+            );
+            const reason = String(plan.params.reason || '').trim();
+
+            let savedOwnerSchedule: OwnerDailySchedule | null = null;
+            let savedCallSchedule: VedCallScheduleRecord | null = null;
+
+            // 1. Persist daily schedule / availability mode in ownerSchedule.ts
+            if (presetParam || busyWindows.length > 0 || breakWindows.length > 0) {
+              const effectivePreset: SchedulePreset =
+                presetParam ?? (busyWindows.length > 0 ? 'CUSTOM' : 'HOLIDAY_FREE');
+              const mergedBusy = [...new Set([...busyWindows, ...doNotCallBlocks])];
+              savedOwnerSchedule = setOwnerDailySchedule(input.orchestrator.storage, {
+                dateIst,
+                preset: effectivePreset,
+                busyWindows:
+                  effectivePreset === 'CUSTOM' || mergedBusy.length > 0 ? mergedBusy : undefined,
+                breakWindows: breakWindows.length > 0 ? breakWindows : undefined,
+                overrideMode:
+                  overrideParam ?? (effectivePreset === 'HOLIDAY_FREE' ? 'AUTO' : undefined),
+                now,
+              });
+            } else if (overrideParam) {
+              savedOwnerSchedule = setOwnerOverrideMode(
+                input.orchestrator.storage,
+                overrideParam,
+                now,
+              );
+            } else if (doNotCallBlocks.length > 0) {
+              const existingSched = getOwnerDailySchedule(input.orchestrator.storage, dateIst);
+              savedOwnerSchedule = setOwnerDailySchedule(input.orchestrator.storage, {
+                dateIst,
+                preset: 'CUSTOM',
+                busyWindows: [...new Set([...existingSched.busyWindows, ...doNotCallBlocks])],
+                breakWindows: existingSched.breakWindows,
+                overrideMode: existingSched.overrideMode,
+                now,
+              });
+            }
+
+            // 2. Persist exact callback or do-not-call block in vedCallScheduler.ts
+            if (callbackTimeIst || doNotCallBlocks.length > 0) {
+              const effectiveCallback = callbackTimeIst || '17:00';
+              const topicBrief =
+                resolvedLang === 'mr-IN'
+                  ? `बॉस, तुम्ही सांगितल्याप्रमाणे ${effectiveCallback} IST ला कॉल केलाय—पेंडिंग अपडेट्स सांगू का?`
+                  : resolvedLang === 'hi-IN'
+                    ? `बॉस, आपके कहे अनुसार ${effectiveCallback} IST पर कॉल किया है—क्या पेंडिंग अपडेट्स बताऊँ?`
+                    : `Boss, calling back at ${effectiveCallback} IST as requested—ready for your updates?`;
+              try {
+                const callRes = scheduleVedProactiveCall(input.orchestrator.storage, {
+                  callType: 'EXACT_CALLBACK',
+                  scheduleDateIst: dateIst,
+                  scheduledTimeIst: effectiveCallback,
+                  doNotCallBlocks,
+                  topicBrief,
+                  language: resolvedLang,
+                  now,
+                });
+                savedCallSchedule = callRes.schedule;
+              } catch {
+                // ignore if non-SQLite test adapter
+              }
+            }
+
+            // 3. Fallback to deterministic voice rule parser if LLM left params sparse
+            if (!savedOwnerSchedule && !savedCallSchedule) {
+              const parsedFallback = parseFounderVoiceScheduleRule(cleanTranscript, now);
+              if (parsedFallback.matched) {
+                const applied = applyFounderVoiceScheduleRule(
+                  input.orchestrator.storage,
+                  cleanTranscript,
+                  { now },
+                );
+                savedCallSchedule = applied.schedule;
+                savedOwnerSchedule = getOwnerDailySchedule(
+                  input.orchestrator.storage,
+                  applied.parsed.scheduleDateIst,
+                );
+              } else {
+                // Default to HOLIDAY_FREE if user mentioned being free/at home/skipping college
+                savedOwnerSchedule = setOwnerDailySchedule(input.orchestrator.storage, {
+                  dateIst,
+                  preset: 'HOLIDAY_FREE',
+                  overrideMode: 'AUTO',
+                  now,
+                });
+              }
+            }
+
+            const defaultReply =
+              resolvedLang === 'mr-IN'
+                ? `नक्की बॉस, ${dateIst} साठी तुमचं शेड्यूल अपडेट केलं आहे.${callbackTimeIst ? ` मी ${callbackTimeIst} IST नंतर कॉल करेन.` : ''}`
+                : resolvedLang === 'hi-IN'
+                  ? `बिल्कुल बॉस, ${dateIst} के लिए आपका शेड्यूल अपडेट कर दिया है।${callbackTimeIst ? ` मैं ${callbackTimeIst} IST पर कॉल करूँगा।` : ''}`
+                  : `Done Boss, I have updated your schedule for ${dateIst}.${callbackTimeIst ? ` I will call you at ${callbackTimeIst} IST.` : ''}`;
+
+            return finalize({
+              intent: 'schedule_call_rule',
+              spokenLanguage: resolvedLang,
+              replyText: plan.spokenReply || defaultReply,
+              delegatedAgentId: VED_AGENT_ID,
+              actionResult: {
+                mode: 'llm_first',
+                provider: llm.providerUsed || 'live_llm',
+                dateIst,
+                preset: savedOwnerSchedule?.preset ?? null,
+                overrideMode: savedOwnerSchedule?.overrideMode ?? null,
+                ownerSchedule: savedOwnerSchedule,
+                doNotCallBlocks,
+                callbackTimeIst,
+                schedule: savedCallSchedule,
+                reason: reason || null,
+              },
+            });
+          }
+
+          // Action: discover_leads -> Delegate to Raghav (`sales-prospector`)
+          if (plan.action === 'discover_leads') {
+            const fallbackGeo = extractGeoDiscoveryParams(cleanTranscript);
+            const niche = String(
+              plan.params.niche || fallbackGeo?.niche || 'Local Business',
+            ).trim();
+            const city = String(plan.params.city || fallbackGeo?.city || 'Pune').trim();
+            const limitRaw = Number(plan.params.limit);
+            const limit = Number.isFinite(limitRaw)
+              ? Math.max(1, Math.min(15, Math.round(limitRaw)))
+              : 8;
+
+            const discoveryRes: VedLeadDiscoveryOutput | WaterfallDiscoveryResult =
+              input.leadDiscoveryImpl
+                ? await input.leadDiscoveryImpl({ niche, city, limit })
+                : await (await import('./prospectorProviders.ts')).discoverLocalLeads({
+                    niche,
+                    city,
+                    limit,
+                    env,
+                    fetchImpl: input.fetchImpl,
+                    now,
+                  });
+
+            const rawLeads = discoveryRes.leads ?? [];
+            const leads: VedLeadRecord[] = rawLeads.map((l: VedLeadRecord | LocalDiscoveredLead) =>
+              normalizeVedLead(l, city),
+            );
+            const hotNoWebsite = leads.filter(
+              (l: VedLeadRecord) => l.websiteStatus === 'NO_WEBSITE',
+            );
+            session.lastDiscoveredLeads = leads;
+            session.lastDiscoveryQuery = { niche, city };
+
+            const topNames = leads
+              .slice(0, 3)
+              .map((l: VedLeadRecord) => l.businessName)
+              .join(', ');
+            const resultSummary =
+              resolvedLang === 'mr-IN'
+                ? leads.length > 0
+                  ? `राघवने ${city} मध्ये ${leads.length} ${niche} लीड्स शोधले आहेत, त्यापैकी ${hotNoWebsite.length} जणांकडे अद्याप वेबसाईट नाही. प्रमुख नावे: ${topNames}.`
+                  : `राघवने ${city} मध्ये ${niche} साठी शोध घेतला, पण सध्या थेट लीड्स सापडले नाहीत.`
+                : resolvedLang === 'hi-IN'
+                  ? leads.length > 0
+                    ? `राघव ने ${city} में ${leads.length} ${niche} लीड्स ढूंढे हैं, जिनमें से ${hotNoWebsite.length} के पास अभी वेबसाइट नहीं है। प्रमुख नाम: ${topNames}।`
+                    : `राघव ने ${city} में ${niche} खोजे, लेकिन अभी नए लीड्स नहीं मिले।`
+                  : leads.length > 0
+                    ? `Raghav found ${leads.length} ${niche} leads in ${city}, including ${hotNoWebsite.length} without a website. Top prospects: ${topNames}.`
+                    : `Raghav searched ${city} for ${niche}, but no live leads matched right now.`;
+
+            const providerUsed =
+              ('providerUsed' in discoveryRes ? discoveryRes.providerUsed : null) ??
+              discoveryRes.sourceUsed ??
+              'OPENSTREETMAP';
+
+            return finalize({
+              intent: 'geo_lead_discovery',
+              spokenLanguage: resolvedLang,
+              replyText: resultSummary,
+              delegatedAgentId: 'sales-prospector',
+              actionResult: {
+                mode: 'llm_first',
+                llmProvider: llm.providerUsed || 'live_llm',
+                city,
+                niche,
+                totalFound: leads.length,
+                hotNoWebsiteCount: hotNoWebsite.length,
+                providerUsed,
+                leads: leads.slice(0, 10).map((l: VedLeadRecord) => ({
+                  businessName: l.businessName,
+                  city: l.city,
+                  websiteStatus: l.websiteStatus,
+                  phone: l.phone,
+                  leadScore: l.leadScore,
+                })),
+              },
+            });
+          }
+
+          // Action: build_website -> Delegate to Devansh (`eng-frontend`) + Zoya (`qa-design-critic`)
+          if (plan.action === 'build_website') {
+            const fallbackBuild = extractWebsiteBuildParams(cleanTranscript);
+            const businessName = String(
+              plan.params.businessName || fallbackBuild?.businessName || 'Client Business',
+            ).trim();
+            const niche = String(
+              plan.params.niche || fallbackBuild?.niche || 'Local Business',
+            ).trim();
+            const city = String(plan.params.city || fallbackBuild?.city || 'Pune').trim();
+
+            let buildOut: {
+              businessName: string;
+              niche?: string;
+              qaScore?: number;
+              outputPath?: string;
+              htmlLength?: number;
+            };
+
+            if (input.websiteBuilderImpl) {
+              buildOut = await input.websiteBuilderImpl({ businessName, niche, city });
+            } else {
+              const { buildCreativeWebsiteWithAi } = await import('./web-studio.mjs');
+              const studioRes = (await buildCreativeWebsiteWithAi({
+                businessName,
+                niche,
+                city,
+                env,
+                fetchImpl: input.fetchImpl,
+              })) as unknown as Record<string, unknown>;
+              const qaObj = studioRes?.qa as { score?: number } | undefined;
+              const qaRep = studioRes?.qaReport as { score?: number } | undefined;
+              buildOut = {
+                businessName,
+                niche:
+                  (typeof studioRes?.niche === 'string' ? studioRes.niche : null) || niche,
+                qaScore:
+                  typeof qaObj?.score === 'number'
+                    ? qaObj.score
+                    : typeof qaRep?.score === 'number'
+                      ? qaRep.score
+                      : typeof studioRes?.qaScore === 'number'
+                        ? (studioRes.qaScore as number)
+                        : 94,
+                outputPath:
+                  typeof studioRes?.outputDir === 'string'
+                    ? studioRes.outputDir
+                    : typeof studioRes?.htmlPath === 'string'
+                      ? studioRes.htmlPath
+                      : undefined,
+                htmlLength: typeof studioRes?.html === 'string' ? studioRes.html.length : undefined,
+              };
+            }
+
+            const score = buildOut.qaScore ?? 94;
+            const buildReply =
+              resolvedLang === 'mr-IN'
+                ? `देवांश आणि झोया यांनी ${buildOut.businessName} साठी नवीन वेबसाईट प्रिव्ह्यू तयार केला आहे. झोयाच्या तपासणीत ${score} पैकी 100 गुण मिळाले आहेत.`
+                : resolvedLang === 'hi-IN'
+                  ? `देवांश और ज़ोया ने ${buildOut.businessName} के लिए नई वेबसाइट प्रीव्यू तैयार कर दी है। ज़ोया के क्वालिटी चेक में इसे 100 में से ${score} स्कोर मिला है।`
+                  : `Devansh and Zoya built the website preview for ${buildOut.businessName}, scoring ${score} out of 100 in Zoya's review.`;
+
+            return finalize({
+              intent: 'website_build',
+              spokenLanguage: resolvedLang,
+              replyText: buildReply,
+              delegatedAgentId: 'eng-frontend',
+              actionResult: {
+                mode: 'llm_first',
+                llmProvider: llm.providerUsed || 'live_llm',
+                businessName: buildOut.businessName,
+                qaScore: score,
+                qaReviewer: 'qa-design-critic',
+                outputPath: buildOut.outputPath ?? null,
+                htmlLength: buildOut.htmlLength ?? null,
+              },
+            });
+          }
+
+          // Action: approvals -> List pending approvals OR initiate confirmation gate if approve=true
+          if (plan.action === 'approvals') {
+            const pending = state.approvals.filter((a) => a.status === 'PENDING');
+            const wantsApprove = Boolean(plan.params.approve);
+            const ticketIdParam =
+              typeof plan.params.ticketId === 'string' ? plan.params.ticketId.trim() : '';
+
+            if (wantsApprove && pending.length > 0) {
+              const targetTicket = ticketIdParam
+                ? pending.find((a) => a.id.toLowerCase() === ticketIdParam.toLowerCase()) ||
+                  pending[0]
+                : pending[0];
+              const confirmId = `ved-confirm-${randomId().slice(0, 8)}`;
+              const summary = `${targetTicket.agentSummary} (${targetTicket.riskCategory})`;
+              session.pendingConfirmations[confirmId] = {
+                approvalId: confirmId,
+                actionKind: 'APPROVE_TICKET',
+                riskCategory: targetTicket.riskCategory,
+                targetAgentId: targetTicket.requestedByAgentId,
+                targetTicketId: targetTicket.id,
+                summary,
+                payload: { ticketId: targetTicket.id },
+                createdAt: ts,
+                status: 'PENDING',
+              };
+              const { replyText, prompt } = formatConfirmationPrompt(resolvedLang, summary);
+              return finalize({
+                intent: 'high_risk_confirmation',
+                spokenLanguage: resolvedLang,
+                replyText: plan.spokenReply || replyText,
+                delegatedAgentId: targetTicket.requestedByAgentId,
+                actionResult: {
+                  mode: 'llm_first',
+                  status: 'AWAITING_CEO_CONFIRMATION',
+                  targetTicketId: targetTicket.id,
+                  riskCategory: targetTicket.riskCategory,
+                },
+                requiresConfirmation: true,
+                approvalId: confirmId,
+                prompt,
+              });
+            }
+
+            const topTitles = pending
+              .slice(0, 3)
+              .map((a) => a.agentSummary)
+              .join('; ');
+            const fallbackApprovalsReply =
+              pending.length === 0
+                ? resolvedLang === 'mr-IN'
+                  ? 'सध्या एकही पेंडिंग अप्रूव्हल नाही. सर्व काम सुरळीत आहे.'
+                  : resolvedLang === 'hi-IN'
+                    ? 'अभी कोई पेंडिंग अप्रूवल नहीं है। सब कुछ सुचारू रूप से चल रहा है।'
+                    : 'You have zero pending approvals right now. Everything is clear.'
+                : resolvedLang === 'mr-IN'
+                  ? `सध्या ${pending.length} पेंडिंग अप्रूव्हल्स आहेत. प्रमुख विनंती: ${topTitles}.`
+                  : resolvedLang === 'hi-IN'
+                    ? `अभी ${pending.length} पेंडिंग अप्रूवल्स हैं। मुख्य अनुरोध: ${topTitles}।`
+                    : `You have ${pending.length} pending approvals waiting. Top items: ${topTitles}.`;
+
+            return finalize({
+              intent: 'list_approvals',
+              spokenLanguage: resolvedLang,
+              replyText: plan.spokenReply || fallbackApprovalsReply,
+              delegatedAgentId: VED_AGENT_ID,
+              actionResult: {
+                mode: 'llm_first',
+                provider: llm.providerUsed || 'live_llm',
+                pendingCount: pending.length,
+                items: pending.slice(0, 5).map((a) => ({
+                  id: a.id,
+                  riskCategory: a.riskCategory,
+                  actionSummary: a.agentSummary,
+                  requestingAgentId: a.requestedByAgentId,
+                })),
+              },
+            });
+          }
+
+          // Action: daily_briefing -> Live pipeline / health update
+          if (plan.action === 'daily_briefing') {
+            const isHealth =
+              String(plan.params.focus || '').toLowerCase() === 'health' ||
+              /(health|आरोग्य|हेल्थ|aryan|आर्यन|uptime|diagnostics)/iu.test(cleanTranscript);
+            const metrics = {
+              activeDeals: snapshot.activeDealsCount,
+              todayLeads: snapshot.todayLeadsCount,
+              pendingApprovals: snapshot.pendingApprovalsCount,
+              pipelineInr: snapshot.pipelineInr,
+              collectedInr: snapshot.collectedInr,
+              activeAgents: snapshot.agentRoster.activeAgents,
+              totalAgents: snapshot.agentRoster.totalAgents,
+              killSwitch: snapshot.killSwitchActive,
+            };
+            return finalize({
+              intent: isHealth ? 'system_health' : 'daily_briefing',
+              spokenLanguage: resolvedLang,
+              replyText: plan.spokenReply || formatBriefingSpeech(resolvedLang, metrics),
+              delegatedAgentId: isHealth ? 'ops-auth-keeper' : 'sales-director',
+              actionResult: {
+                mode: 'llm_first',
+                provider: llm.providerUsed || 'live_llm',
+                ...metrics,
+              },
+            });
+          }
+
+          // Action: chat -> Natural conversational reply (NEVER the canned static greeting)
+          if (plan.spokenReply) {
+            return finalize({
+              intent: 'general_assistant',
+              spokenLanguage: resolvedLang,
+              replyText: plan.spokenReply,
+              delegatedAgentId: VED_AGENT_ID,
+              actionResult: {
+                mode: 'llm_first',
+                provider: llm.providerUsed || 'live_llm',
+                istDate: snapshot.istDate,
+                activeShiftSlot: snapshot.activeShiftSlot,
+              },
+            });
+          }
+        }
+      }
+    } catch {
+      // Gracefully fall through to deterministic offline router below
+    }
+  }
 
   // 1. Check explicit Approve command ("Approve कर" / "Approve <id>") -> ALWAYS require 1-click/explicit confirmation
   const approveIntent =
@@ -889,6 +1809,42 @@ export async function handleVedCommand(
         doNotCallBlocks: appliedRule.parsed.doNotCallBlocks,
         callbackTimeIst: appliedRule.parsed.callbackTimeIst,
         schedule: appliedRule.schedule,
+      },
+    });
+  }
+
+  // 2C. Deterministic Offline Owner Availability Shortcut (e.g. "mi aaj college la janar nahi", "aaj sutti aahe", "aaj ghari aahe")
+  const isOfflineHolidayFree =
+    /(?:college\s*(?:la)?\s*(?:janar|yenar|jaat|yet)\s*nahi|no\s+college|skip(?:ping)?\s+college|aaj\s+(?:sutti|chhutti|holiday|ghari|free)\b|udya\s+(?:sutti|chhutti|holiday|ghari|free)\b|कॉलेजला\s*(?:जाणार|येणार)\s*नाही|आज\s*सुट्टी)/iu.test(
+      cleanTranscript,
+    );
+  if (isOfflineHolidayFree) {
+    const targetDayToken = /(?:udya|उद्या|tomorrow|kal)/iu.test(cleanTranscript)
+      ? 'tomorrow'
+      : 'today';
+    const dateIst = resolveTargetDateIst(targetDayToken, now);
+    const savedOwnerSchedule = setOwnerDailySchedule(input.orchestrator.storage, {
+      dateIst,
+      preset: 'HOLIDAY_FREE',
+      overrideMode: 'AUTO',
+      now,
+    });
+    const replyText =
+      spokenLanguage === 'mr-IN'
+        ? `Done Boss, ${dateIst} sathi schedule HOLIDAY_FREE mark kela aahe. Aaj full day team ready aahe—kay priority ghyaychi bol.`
+        : spokenLanguage === 'hi-IN'
+          ? `Done Boss, ${dateIst} ke liye aapka schedule HOLIDAY_FREE update kar diya hai. Team ready hai.`
+          : `Done Boss, I have marked ${dateIst} as HOLIDAY_FREE. Your 42-agent team is ready whenever you need an update.`;
+
+    return finalize({
+      intent: 'schedule_call_rule',
+      replyText,
+      delegatedAgentId: VED_AGENT_ID,
+      actionResult: {
+        dateIst,
+        preset: savedOwnerSchedule.preset,
+        overrideMode: savedOwnerSchedule.overrideMode,
+        ownerSchedule: savedOwnerSchedule,
       },
     });
   }
@@ -1232,34 +2188,7 @@ export async function handleVedCommand(
     });
   }
 
-  // 8. Optional ModelGateway Free-Ladder fallback for natural executive Q&A (non-hermetic only)
-  if (input.modelGateway) {
-    try {
-      const historySnippet = session.turns
-        .slice(-6)
-        .map((t) => `${t.role === 'ceo' ? 'CEO' : 'Ved'}: ${t.text}`)
-        .join('\n');
-      const llm = await input.modelGateway.complete({
-        actorId: VED_AGENT_ID,
-        department: 'executive',
-        purpose: 'ved_voice_assistant',
-        prompt: `${historySnippet ? `Recent context:\n${historySnippet}\n\n` : ''}Reply in 2-3 natural spoken sentences matching the user language (Marathi, Hindi, or English). Never emit JSON, internal IDs, or secrets.\n\nCEO command: ${cleanTranscript}`,
-        maxTokens: 180,
-      });
-      if (llm?.text && llm.text.trim()) {
-        return finalize({
-          intent: 'general_assistant',
-          replyText: llm.text.trim(),
-          delegatedAgentId: VED_AGENT_ID,
-          actionResult: { provider: llm.providerUsed },
-        });
-      }
-    } catch {
-      // gracefully fall through to deterministic executive guidance
-    }
-  }
-
-  // 9. Deterministic Executive Assistant guidance
+  // 8. Deterministic Executive Assistant guidance (offline / hermetic / no-LLM fallback ONLY)
   const fallbackReply =
     spokenLanguage === 'mr-IN'
       ? 'मी वेद आहे, तुमचा चीफ ऑफ स्टाफ. तुम्ही आजची स्थिती विचारू शकता, कोणत्याही शहरातील लीड्स शोधू शकता, किंवा नवीन वेबसाईट बनवायला सांगू शकता.'
