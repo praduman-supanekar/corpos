@@ -1157,14 +1157,14 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         },
         onUserTranscript: (text) => {
           const nowTs = performance.now();
-          if (nowTs - lastCaptionPaintRef.current > 120) {
+          if (nowTs - lastCaptionPaintRef.current > 25) {
             lastCaptionPaintRef.current = nowTs;
             setLiveCaption(text);
           }
         },
         onModelTranscript: (text, isFinal) => {
           const nowTs = performance.now();
-          if (isFinal || nowTs - lastCaptionPaintRef.current > 120) {
+          if (isFinal || nowTs - lastCaptionPaintRef.current > 25) {
             lastCaptionPaintRef.current = nowTs;
             setLiveCaption(text);
           }

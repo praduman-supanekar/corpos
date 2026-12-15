@@ -222,6 +222,12 @@ export class VedGeminiLiveClient {
       window.addEventListener('pagehide', this.onVisibilityHide);
       window.addEventListener('beforeunload', this.onVisibilityHide);
     }
+    // Pre-warm playback AudioContext on user tap for 0ms first-audio latency
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC && !this.playCtx) this.playCtx = new AC({ sampleRate: 24000 });
+      if (this.playCtx?.state === 'suspended') void this.playCtx.resume();
+    } catch {}
     await this.openSocket();
   }
 
@@ -252,17 +258,17 @@ export class VedGeminiLiveClient {
           realtimeInputConfig: {
             automaticActivityDetection: {
               disabled: false,
-              startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+              startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 100,
-              silenceDurationMs: 250,
+              silenceDurationMs: 180,
             },
           },
           // Pure millisecond voice mode (tools disabled for zero latency)
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
-            parts: [{ text: this.systemPrompt.slice(0, 1200) }],
+            parts: [{ text: this.systemPrompt }],
           },
         },
       };
