@@ -122,7 +122,8 @@
   </style>
 
 
-<!-- CORPOS_MOTION_ENGINE_V2 (clinic) -->
+
+<!-- CORPOS_MOTION_ENGINE_V3 (clinic) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #0D6E6E;
@@ -133,7 +134,6 @@
   html { scroll-behavior: smooth; }
   body { position: relative; overflow-x: clip; }
 
-  /* 1. Glowing top scroll progress bar */
   #corpos-scroll-bar {
     position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
     background: linear-gradient(90deg, var(--corpos-accent), var(--corpos-accent2), var(--corpos-accent));
@@ -144,35 +144,32 @@
   }
   @keyframes corposBarFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 
-  /* 2. Frosted-glass sticky header */
   header {
     backdrop-filter: blur(14px) saturate(140%) !important;
     -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   }
 
-  /* 3. Living kinetic marquee ticker right below header */
   #corpos-kinetic-ribbon {
     position: relative; z-index: 20; overflow: hidden;
-    border-bottom: 1px solid rgba(120, 120, 120, 0.14);
-    background: linear-gradient(90deg, var(--corpos-glow-a), transparent 35%, transparent 65%, var(--corpos-glow-b));
-    backdrop-filter: blur(8px);
-    padding: 8px 0;
+    border-bottom: 1px solid rgba(120, 120, 120, 0.16);
+    background: linear-gradient(90deg, var(--corpos-glow-a), rgba(255,255,255,0.04) 45%, var(--corpos-glow-b));
+    padding: 9px 0;
   }
   .corpos-mq-track {
     display: flex; width: max-content; gap: 28px;
-    animation: corposMarquee 22s linear infinite;
+    animation: corposMarquee 18s linear infinite;
     will-change: transform;
   }
   .corpos-mq-item {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-    opacity: 0.85; white-space: nowrap;
+    white-space: nowrap;
   }
   .corpos-mq-dot {
-    width: 6px; height: 6px; border-radius: 9999px;
+    width: 7px; height: 7px; border-radius: 9999px;
     background: var(--corpos-accent);
-    box-shadow: 0 0 8px var(--corpos-accent);
-    animation: corposPulseDot 1.8s ease-in-out infinite;
+    box-shadow: 0 0 10px var(--corpos-accent);
+    animation: corposPulseDot 1.6s ease-in-out infinite;
   }
   @keyframes corposMarquee {
     0% { transform: translate3d(0, 0, 0); }
@@ -180,98 +177,73 @@
   }
   @keyframes corposPulseDot {
     0%, 100% { transform: scale(1); opacity: 0.85; }
-    50% { transform: scale(1.45); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 1; }
   }
 
-  /* 4. Vivid drifting ambient mesh orbs (visible & smooth) */
   #corpos-ambient-stage {
     position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   }
   #corpos-ambient-stage::before,
   #corpos-ambient-stage::after {
-    content: ""; position: absolute; border-radius: 9999px; filter: blur(56px);
+    content: ""; position: absolute; border-radius: 9999px; filter: blur(54px);
     will-change: transform;
   }
   #corpos-ambient-stage::before {
-    width: min(78vw, 440px); height: min(78vw, 440px);
-    top: 4%; right: -18%;
+    width: min(76vw, 420px); height: min(76vw, 420px);
+    top: 6%; right: -16%;
     background: radial-gradient(circle, var(--corpos-glow-a) 0%, transparent 68%);
-    animation: corposOrbA 9s ease-in-out infinite alternate;
+    animation: corposOrbA 8s ease-in-out infinite alternate;
   }
   #corpos-ambient-stage::after {
-    width: min(72vw, 400px); height: min(72vw, 400px);
-    bottom: 6%; left: -18%;
+    width: min(70vw, 380px); height: min(70vw, 380px);
+    bottom: 8%; left: -16%;
     background: radial-gradient(circle, var(--corpos-glow-b) 0%, transparent 68%);
-    animation: corposOrbB 11s ease-in-out infinite alternate;
+    animation: corposOrbB 10s ease-in-out infinite alternate;
   }
   body > *:not(#corpos-ambient-stage):not(#corpos-scroll-bar) { position: relative; z-index: 1; }
 
   @keyframes corposOrbA {
     0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(-55px, 65px, 0) scale(1.18); }
+    100% { transform: translate3d(-50px, 60px, 0) scale(1.18); }
   }
   @keyframes corposOrbB {
-    0% { transform: translate3d(0, 0, 0) scale(1.08); }
-    100% { transform: translate3d(58px, -55px, 0) scale(0.92); }
+    0% { transform: translate3d(0, 0, 0) scale(1.06); }
+    100% { transform: translate3d(52px, -50px, 0) scale(0.92); }
   }
 
-  /* 5. Immediate Above-the-Fold Hero Cascade + Scroll Reveal Choreography */
-  @keyframes corposHeroIn {
-    0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.97); }
+  /* Pure CSS instant entrance — NEVER traps any section at opacity:0! */
+  @keyframes corposRiseIn {
+    0% { opacity: 0.01; transform: translate3d(0, 20px, 0) scale(0.98); }
     100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
-  .corpos-hero-pop {
-    opacity: 0;
-    animation: corposHeroIn 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  main section:first-of-type {
+    animation: corposRiseIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .corpos-reveal {
-    opacity: 0;
-    transform: translate3d(0, 34px, 0) scale(0.96);
-    transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
-                transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+  main article {
+    animation: corposRiseIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
   }
-  .corpos-reveal.corpos-in {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  main article:active { transform: scale(0.98); }
 
-  /* 6. Glossy Apple-style light-sweep shimmer on primary buttons */
+  /* Glossy Apple-style light-sweep shimmer on primary buttons */
   button, a[class*="bg-"] {
     position: relative; overflow: hidden;
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   button.corpos-shimmer::after, a.corpos-shimmer::after {
     content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
-    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.34) 50%, transparent 85%);
-    animation: corposSweep 3.8s ease-in-out infinite;
+    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.38) 50%, transparent 85%);
+    animation: corposSweep 3.2s ease-in-out infinite;
     pointer-events: none;
   }
   @keyframes corposSweep {
-    0%, 55% { left: -120%; }
+    0%, 50% { left: -120%; }
     100% { left: 160%; }
   }
   button:active, a:active { transform: scale(0.95) !important; }
 
-  /* 7. Tactile floating elevation on cards */
-  main article, main section > div[class*="rounded"] {
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
-  }
-  main article:active { transform: scale(0.985); }
-
-  /* 8. Gentle breathing float on hero graphics / elevation plates / SVG art */
-  main svg, main section:first-of-type img {
-    animation: corposFloatGraphic 6s ease-in-out infinite alternate;
-  }
-  header svg, button svg { animation: none !important; }
-  @keyframes corposFloatGraphic {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(0, -5px, 0); }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .corpos-reveal, .corpos-hero-pop { opacity: 1 !important; transform: none !important; }
   }
 </style>
 </head>
@@ -299,6 +271,7 @@
 </div>
 </div>
 </header>
+<!-- CORPOS_RIBBON_V3 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ZERO CROWD WAITING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ZERO CROWD WAITING</span></div></div><!-- /CORPOS_RIBBON_V3 -->
 <!-- Main Content -->
 <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 md:py-8">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -826,12 +799,12 @@
   </script>
 
 
+
 <script id="corpos-motion-runtime">
 (function () {
-  if (window.__corposMotionV2) return;
-  window.__corposMotionV2 = true;
+  if (window.__corposMotionV3) return;
+  window.__corposMotionV3 = true;
 
-  // 1. Mount scroll bar & vivid ambient orb stage
   const bar = document.createElement('div');
   bar.id = 'corpos-scroll-bar';
   document.body.prepend(bar);
@@ -841,28 +814,6 @@
   stage.setAttribute('aria-hidden', 'true');
   document.body.prepend(stage);
 
-  // 2. Mount kinetic niche marquee ribbon right after <header>
-  const header = document.querySelector('header');
-  const ribbon = document.createElement('div');
-  ribbon.id = 'corpos-kinetic-ribbon';
-  ribbon.innerHTML = '<div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ZERO CROWD WAITING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ZERO CROWD WAITING</span></div>';
-  if (header && header.parentNode) {
-    header.parentNode.insertBefore(ribbon, header.nextSibling);
-  } else {
-    document.body.prepend(ribbon);
-  }
-
-  // 3. Above-the-fold Hero Cascade Animation (runs IMMEDIATELY on load!)
-  const firstSec = document.querySelector('main section, main > div');
-  if (firstSec) {
-    const heroKids = Array.from(firstSec.children).slice(0, 8);
-    heroKids.forEach((el, i) => {
-      el.classList.add('corpos-hero-pop');
-      el.style.animationDelay = (i * 95) + 'ms';
-    });
-  }
-
-  // 4. Add glossy Apple light-sweep shimmer to prominent primary buttons
   document.querySelectorAll('button, a').forEach((btn) => {
     const cls = String(btn.className || '');
     if (/bg-primary|bg-emerald|bg-teal|bg-amber|bg-blue|bg-stone-9|bg-slate-9|bg-[#/.test(cls)) {
@@ -870,32 +821,6 @@
     }
   });
 
-  // 5. Scroll-Reveal Choreography for all below-the-fold sections & cards
-  const scrollTargets = Array.from(document.querySelectorAll('main section, main article'));
-  scrollTargets.forEach((el, idx) => {
-    if (el === firstSec) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top > window.innerHeight * 0.85) {
-      el.classList.add('corpos-reveal');
-      el.style.transitionDelay = ((idx % 3) * 70) + 'ms';
-    }
-  });
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('corpos-in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
-    document.querySelectorAll('.corpos-reveal').forEach((el) => io.observe(el));
-  } else {
-    document.querySelectorAll('.corpos-reveal').forEach((el) => el.classList.add('corpos-in'));
-  }
-
-  // 6. Smooth scroll progress bar + ambient parallax drift
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return;
