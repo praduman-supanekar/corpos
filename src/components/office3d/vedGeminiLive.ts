@@ -242,7 +242,6 @@ export class VedGeminiLiveClient {
           generationConfig: {
             responseModalities: ['AUDIO'],
             thinkingConfig: { thinkingBudget: 0 },
-            thinkingConfig: { thinkingBudget: 0 },
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: 'Orus' },
@@ -382,12 +381,13 @@ export class VedGeminiLiveClient {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) throw new Error('AudioContext unavailable');
 
-    const ctx = new AudioCtx();
+    let ctx: AudioContext;
+    try { ctx = new AudioCtx({ sampleRate: 16000 }); } catch { ctx = new AudioCtx(); }
     if (ctx.state === 'suspended') await ctx.resume();
     this.micCtx = ctx;
 
     const source = ctx.createMediaStreamSource(stream);
-    const processor = ctx.createScriptProcessor(4096, 1, 1);
+    const processor = ctx.createScriptProcessor(2048, 1, 1);
     this.processor = processor;
 
     processor.onaudioprocess = (e) => {
@@ -414,8 +414,11 @@ export class VedGeminiLiveClient {
       );
     };
 
+    const muteGain = ctx.createGain();
+    muteGain.gain.value = 0;
     source.connect(processor);
-    processor.connect(ctx.destination);
+    processor.connect(muteGain);
+    muteGain.connect(ctx.destination);
   }
 
   private enqueuePcm24k(base64Pcm: string): void {

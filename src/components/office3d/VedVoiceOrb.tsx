@@ -459,6 +459,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
 
   // Live audio level ref consumed directly by 14.5K pixel galaxy orb at 60 FPS
   const audioLevelRef = useRef<number>(0);
+  const lastCaptionPaintRef = useRef<number>(0);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
@@ -1155,10 +1156,18 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           setStatusLabel(label);
         },
         onUserTranscript: (text) => {
-          setLiveCaption(text);
+          const nowTs = performance.now();
+          if (nowTs - lastCaptionPaintRef.current > 120) {
+            lastCaptionPaintRef.current = nowTs;
+            setLiveCaption(text);
+          }
         },
         onModelTranscript: (text, isFinal) => {
-          setLiveCaption(text);
+          const nowTs = performance.now();
+          if (isFinal || nowTs - lastCaptionPaintRef.current > 120) {
+            lastCaptionPaintRef.current = nowTs;
+            setLiveCaption(text);
+          }
           if (isFinal && text) {
             setMessages((prev) => [
               ...prev,

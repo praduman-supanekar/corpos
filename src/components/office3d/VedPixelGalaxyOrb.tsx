@@ -242,7 +242,10 @@ export const VedPixelGalaxyOrb: React.FC<VedPixelGalaxyOrbProps> = ({
     let fpsAccumFrames = 0;
     let fpsAccumMs = 0;
     // Adaptive quality level: 0 = full 14.5K, 1 = light stride on core/rings, 2 = mobile high-FPS stride
-    let qualityTier: 0 | 1 | 2 = 0;
+    const isMobileDevice = typeof window !== 'undefined' && window.innerWidth < 768;
+    let qualityTier: 0 | 1 | 2 = isMobileDevice ? 2 : 0;
+    let lastDrawAt = 0;
+    const minFrameMs = isMobileDevice ? 33 : 16;
 
     const plotPixel = (x: number, y: number, z: number, color: number) => {
       if (x < 0 || x >= W || y < 0 || y >= H) return;
@@ -261,6 +264,11 @@ export const VedPixelGalaxyOrb: React.FC<VedPixelGalaxyOrbProps> = ({
     };
 
     const renderFrame = (now: number) => {
+      if (now - lastDrawAt < minFrameMs) {
+        rafId = window.requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastDrawAt = now;
       const dtMs = Math.min(64, Math.max(4, now - lastTs));
       lastTs = now;
       const dtSec = dtMs * 0.001;
