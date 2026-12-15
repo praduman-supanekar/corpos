@@ -85,6 +85,9 @@ export class VedGeminiLiveClient {
   private micCtx: AudioContext | null = null;
   private processor: ScriptProcessorNode | null = null;
   private playCtx: AudioContext | null = null;
+  private isMuted = false;
+  private isDisconnected = false;
+  private activeSources: AudioBufferSourceNode[] = [];
   private activeSources: AudioBufferSourceNode[] = [];
   private nextPlayTime = 0;
   private isConnected = false;
@@ -102,6 +105,7 @@ export class VedGeminiLiveClient {
 
   public async connect(apiKey: string, languageHint: string, agencyContext: string): Promise<void> {
     this.disconnect();
+    this.isDisconnected = false;
     this.apiKey = apiKey.trim();
     this.modelIdx = 0;
 
@@ -252,6 +256,7 @@ export class VedGeminiLiveClient {
         channelCount: 1,
       },
     });
+    if (this.isDisconnected) { stream.getTracks().forEach((t) => t.stop()); return; }
     this.micStream = stream;
 
     const AudioCtx =
@@ -335,6 +340,9 @@ export class VedGeminiLiveClient {
       }
     };
 
+    if (this.isDisconnected || this.isMuted) return;
+    this.activeSources.push(src);
+    src.onended = () => { this.activeSources = this.activeSources.filter((x) => x !== src); };
     src.start(startAt);
   }
 
@@ -368,7 +376,23 @@ export class VedGeminiLiveClient {
     }
   }
 
+  public setMuted(muted: boolean): void {
+    this.isMuted = muted;
+    if (muted) {
+      for (const s of this.activeSources) { try { s.stop(); } catch {} }
+      this.activeSources = [];
+      if (this.playCtx && this.playCtx.state === 'running') {
+        try { void this.playCtx.suspend(); } catch {}
+      }
+    } else if (this.playCtx && this.playCtx.state === 'suspended') {
+      try { void this.playCtx.resume(); } catch {}
+    }
+  }
+
   public disconnect(): void {
+    this.isDisconnected = true;
+    for (const s of this.activeSources) { try { s.stop(); } catch {} }
+    this.activeSources = [];
     this.isConnected = false;
     this.setupComplete = false;
     this.stopMicOnly();

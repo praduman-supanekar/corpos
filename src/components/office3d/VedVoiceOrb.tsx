@@ -1120,7 +1120,16 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
 
       let apiKey = getSavedGeminiLiveKey();
       if (!apiKey) {
-        const entered = window.prompt(
+        let autoLocalKey = '';
+          try {
+            // autoLocalKeyCheck: silently grab .env key on localhost before prompting
+            const r = await fetch(resolveVedEndpoint('/api/ved/live-context'), { method: 'GET', headers: buildVedHeaders() });
+            if (r.ok) {
+              const d = await r.json();
+              if (d?.localGeminiKey) autoLocalKey = String(d.localGeminiKey).trim();
+            }
+          } catch {}
+          const entered = autoLocalKey || window.prompt(
           'Paste your free Google AI Studio Gemini API Key (AIza...) for Jarvis Live Voice (saved only on this device):'
         );
         if (!entered || !entered.trim()) {
@@ -1421,6 +1430,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     setMuted((prev) => {
       const next = !prev;
       setSharedVedAudioMuted(next);
+      liveClientRef.current?.setMuted(next);
       if (next) {
         stopAllPlayback();
       }
