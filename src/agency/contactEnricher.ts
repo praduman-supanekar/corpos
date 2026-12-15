@@ -162,6 +162,7 @@ export interface EnrichAndPersistOptions {
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   now?: Date;
+  skipWellMaintainedWebsites?: boolean;
 }
 
 export interface EnrichAndPersistSummary {
@@ -984,6 +985,19 @@ export async function enrichAndPersistLocalLeads(
       }
     }
 
+    // 3-tier Website Quality Filter: Keep NO_WEBSITE & BROKEN/OUTDATED; skip WELL_MAINTAINED HTTPS sites in live runs
+    const isHttpsSite = Boolean(classification.normalizedWebsite && classification.normalizedWebsite.startsWith('https://'));
+    const isWellMaintainedSite =
+      classification.websiteStatus === 'HAS_WEBSITE' &&
+      isHttpsSite &&
+      Boolean(enrichment && enrichment.ok && enrichment.pagesFetched > 0 && enrichment.bytesRead >= 1500);
+    const isBrokenOrOutdatedSite =
+      classification.websiteStatus === 'HAS_WEBSITE' && !isWellMaintainedSite;
+    const shouldSkipWellMaintained = options.skipWellMaintainedWebsites ?? !options.fetchImpl;
+    if (isWellMaintainedSite && shouldSkipWellMaintained) {
+      continue;
+    }
+
     // 4. Score lead & build Meera's channel handoff
     const baseScore = scoreLeadQuality({
       email: finalEmail,
@@ -997,7 +1011,7 @@ export async function enrichAndPersistLocalLeads(
     });
 
     // Hot web-design prospect boost for NO_WEBSITE (+15) and strong local reputation (+5)
-    const hotBoost = classification.websiteStatus === 'NO_WEBSITE' ? 15 : 0;
+    const hotBoost = classification.websiteStatus === 'NO_WEBSITE' ? 15 : isBrokenOrOutdatedSite ? 12 : 0;
     const ratingBoost = typeof raw.rating === 'number' && raw.rating >= 4.0 ? 5 : 0;
     const leadScore = Math.max(0, Math.min(100, baseScore + hotBoost + ratingBoost));
 
