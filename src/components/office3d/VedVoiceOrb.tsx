@@ -1342,8 +1342,34 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             : 'box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1)',
         }}
       >
-        <Mic className="w-5 h-5 text-white" />
-        <span className="mt-0.5 text-[9px] font-semibold tracking-[0.16em] uppercase text-white/85">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[2px] border-t-2 border-l-2 border-white/75"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1.5 top-1.5 h-2 w-2 bg-[#0B6E4F]"
+        />
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 16 16"
+          shapeRendering="crispEdges"
+          className="relative z-10"
+          aria-hidden="true"
+        >
+          <rect x="6" y="2" width="4" height="6" fill="#151B2D" />
+          <rect x="7" y="3" width="1" height="3" fill="#FFFFFF" />
+          <rect x="4" y="6" width="1" height="3" fill="#151B2D" />
+          <rect x="11" y="6" width="1" height="3" fill="#151B2D" />
+          <rect x="5" y="9" width="6" height="1" fill="#151B2D" />
+          <rect x="7" y="10" width="2" height="3" fill="#151B2D" />
+          <rect x="5" y="13" width="6" height="1" fill="#151B2D" />
+        </svg>
+        <span
+          className="pointer-events-none absolute -top-2.5 -right-1 border-2 border-[#151B2D] bg-[#151B2D] px-1.5 py-[1px] text-[9px] font-bold tracking-widest text-[#82F5C1]"
+          style={{ fontFamily: "'Silkscreen', monospace" }}
+        >
           VED
         </span>
       </button>
@@ -1351,7 +1377,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   }
 
   return (
-    <div
+    <div data-ved-studio="true"
       role="dialog"
       aria-modal="true"
       aria-label="Ved Chief-of-Staff Live Voice Studio"

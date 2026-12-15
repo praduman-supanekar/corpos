@@ -625,3 +625,116 @@ button:not(:disabled):active {
     transition: none !important;
   }
 }
+
+/* === CorpOS Ved Obsidian Dark Theme Shield === */
+[data-testid="ved-launcher-btn"] {
+  background: #82F5C1 !important;
+  background-color: #82F5C1 !important;
+  color: #151B2D !important;
+  border: 2.5px solid #151B2D !important;
+  border-radius: 0px !important;
+  box-shadow: 4px 4px 0 #151B2D !important;
+  width: 58px !important;
+  height: 58px !important;
+  z-index: 45 !important;
+  overflow: visible !important;
+}
+
+/* Preserve 100% original Obsidian Dark Studio inside Ved Voice & Incoming Call */
+[data-ved-studio="true"],
+[data-testid="ved-incoming-call-overlay"] {
+  background-color: #06080c !important;
+  background-image: radial-gradient(circle at 50% 42%, #0a101d 0%, #030508 58%, #06080c 100%) !important;
+  color: #f1f5f9 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  animation: none !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+[data-ved-studio="true"] header,
+[data-ved-studio="true"] main,
+[data-testid="ved-incoming-call-overlay"] header,
+[data-testid="ved-incoming-call-overlay"] main {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+[data-ved-studio="true"] h1,
+[data-ved-studio="true"] h2,
+[data-ved-studio="true"] h3,
+[data-ved-studio="true"] [class*="text-white"],
+[data-ved-studio="true"] [class*="text-slate-100"],
+[data-ved-studio="true"] [class*="text-slate-200"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-white"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-slate-100"] {
+  color: #f1f5f9 !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+[data-ved-studio="true"] [class*="text-slate-300"],
+[data-ved-studio="true"] [class*="text-slate-400"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-slate-300"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-slate-400"] {
+  color: #cbd5e1 !important;
+}
+
+[data-ved-studio="true"] [class*="text-sky-"],
+[data-ved-studio="true"] [class*="text-cyan-"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-sky-"] {
+  color: #7dd3fc !important;
+}
+
+[data-ved-studio="true"] [class*="text-emerald-"],
+[data-testid="ved-incoming-call-overlay"] [class*="text-emerald-"] {
+  color: #34d399 !important;
+}
+
+[data-ved-studio="true"] button,
+[data-testid="ved-incoming-call-overlay"] button {
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  background-color: #0b101b !important;
+  border: 1px solid rgba(51, 65, 85, 0.85) !important;
+  color: #e2e8f0 !important;
+}
+
+[data-ved-studio="true"] [data-testid="ved-obsidian-dock"],
+[data-ved-studio="true"] [data-testid="ved-executive-console"],
+[data-ved-studio="true"] [data-testid="ved-asi09-confirm-card"],
+[data-ved-studio="true"] [class*="bg-[#030508]"],
+[data-ved-studio="true"] [class*="bg-[#06080c]"],
+[data-ved-studio="true"] [class*="bg-[#070b14]"],
+[data-ved-studio="true"] [class*="bg-[#0b101b]"],
+[data-ved-studio="true"] [class*="bg-[#111b2e]"],
+[data-ved-studio="true"] aside,
+[data-ved-studio="true"] input,
+[data-ved-studio="true"] textarea {
+  background-color: #0b101b !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(51, 65, 85, 0.8) !important;
+  box-shadow: none !important;
+}
+
+[data-ved-studio="true"] [data-testid="ved-draggable-mic-btn"] {
+  background: radial-gradient(circle at 35% 30%, #0f172a 0%, #030508 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 0 28px rgba(14, 165, 233, 0.28) !important;
+  color: #e0f2fe !important;
+}
+
+[data-testid="ved-incoming-call-overlay"] [data-testid="ved-call-answer-btn"] {
+  background-color: #10b981 !important;
+  border-color: #34d399 !important;
+  color: #022c22 !important;
+}
+
+[data-testid="ved-incoming-call-overlay"] [data-testid="ved-call-decline-btn"] {
+  background-color: #ef4444 !important;
+  border-color: #f87171 !important;
+  color: #ffffff !important;
+}
