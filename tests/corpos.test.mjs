@@ -14533,7 +14533,7 @@ test('138. Part 8C Public Agency Showcase (public/agency.html) passes Zoya 100/1
     phone: '919822055443',
   });
   assert.equal(kabirPlan.ok, true);
-  assert.ok([PUBLIC_AGENCY_SHOWCASE_URL, 'https://corpos-agency.panchamsupanekar0002.workers.dev'].includes(kabirPlan.public_showcase_url));
+  assert.ok([PUBLIC_AGENCY_SHOWCASE_URL, 'https://corpos-studio.pages.dev'].includes(kabirPlan.public_showcase_url));
 
   for (const lang of ['english', 'hinglish', 'marathi']) {
     const otherServices = buildOtherServicesCatalogReply({
@@ -16143,32 +16143,32 @@ test('147. Part 12 Live Interactive 3D Demo Gallery (6 public/demos/*.html) & Mo
 test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verifies buildTargetedAgencyShowcaseUrl() maps all 6 niches & serviceIds cleanly to ?niche= deep-links (with default fallback) and automatically embeds them in prepareOmnichannelOutreach() (WhatsApp wa.me, 30-sec call script, Email, Social DM) and Meera draftHumanToneOutreach() with zero secret leakage', () => {
   // 1. Direct niche & serviceId mapping table
   const cases = [
-    ['hotel', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`],
-    ['Spice Courtyard Restaurant & Cafe', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`],
-    ['Punjabi Dhaba', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`],
-    ['hotel_qr_menu', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`],
-    ['dental clinic', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=clinic`],
-    ['pathology lab & doctor', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=clinic`],
-    ['clinic_qr_token', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=clinic`],
-    ['unisex salon & spa', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=salon`],
-    ['fitness gym & turf', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=salon`],
-    ['salon_gym_qr_booking', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=salon`],
-    ['JEE coaching class academy', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=coaching`],
-    ['coaching_qr_admission', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=coaching`],
-    ['Bhosari MIDC CNC manufacturing factory', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=midc`],
-    ['hardware retail shop', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=midc`],
-    ['midc_qr_catalog', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=midc`],
-    ['real estate builder & flats', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=realestate`],
-    ['property developer', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=realestate`],
-    ['realestate_qr_showcase', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=realestate`],
-    ['', (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")],
-    [null, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")],
-    ['chartered accountant consultancy', (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")],
+    ['hotel', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`],
+    ['Spice Courtyard Restaurant & Cafe', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`],
+    ['Punjabi Dhaba', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`],
+    ['hotel_qr_menu', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`],
+    ['dental clinic', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=clinic`],
+    ['pathology lab & doctor', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=clinic`],
+    ['clinic_qr_token', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=clinic`],
+    ['unisex salon & spa', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=salon`],
+    ['fitness gym & turf', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=salon`],
+    ['salon_gym_qr_booking', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=salon`],
+    ['JEE coaching class academy', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=coaching`],
+    ['coaching_qr_admission', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=coaching`],
+    ['Bhosari MIDC CNC manufacturing factory', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=midc`],
+    ['hardware retail shop', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=midc`],
+    ['midc_qr_catalog', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=midc`],
+    ['real estate builder & flats', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=realestate`],
+    ['property developer', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=realestate`],
+    ['realestate_qr_showcase', `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=realestate`],
+    ['', (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")],
+    [null, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")],
+    ['chartered accountant consultancy', (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")],
   ];
 
   for (const [input, expected] of cases) {
     const actualUrl = buildTargetedAgencyShowcaseUrl(input);
-    const expectedAlt = expected.replace((process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev"), 'https://corpos-agency.panchamsupanekar0002.workers.dev');
+    const expectedAlt = expected.replace((process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev"), 'https://corpos-studio.pages.dev');
     assert.ok(
       actualUrl === expected || actualUrl === expectedAlt,
       `buildTargetedAgencyShowcaseUrl(${JSON.stringify(input)}) mismatch`,
@@ -16187,14 +16187,14 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
   );
   assert.equal(hotelWaPlan.ok, true);
   assert.equal(hotelWaPlan.primary_channel, 'PHONE_WHATSAPP_DUAL');
-  assert.equal(hotelWaPlan.public_showcase_url, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev"));
-  assert.equal(hotelWaPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`);
-  assert.ok(hotelWaPlan.whatsapp_message?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`));
+  assert.equal(hotelWaPlan.public_showcase_url, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev"));
+  assert.equal(hotelWaPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`);
+  assert.ok(hotelWaPlan.whatsapp_message?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`));
   assert.ok(
-    hotelWaPlan.wa_me_url?.includes(encodeURIComponent(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`)),
+    hotelWaPlan.wa_me_url?.includes(encodeURIComponent(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`)),
     'wa.me URL must URL-encode the targeted ?niche=hotel deep-link',
   );
-  assert.ok(hotelWaPlan.call_script?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=hotel`));
+  assert.ok(hotelWaPlan.call_script?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=hotel`));
   assert.equal(scanForSecrets(hotelWaPlan.telegramCardText).clean, true);
 
   // 3. Omnichannel EMAIL (Clinic -> ?niche=clinic in email_body)
@@ -16209,9 +16209,9 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
   );
   assert.equal(clinicEmailPlan.ok, true);
   assert.equal(clinicEmailPlan.primary_channel, 'EMAIL');
-  assert.equal(clinicEmailPlan.public_showcase_url, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev"));
-  assert.equal(clinicEmailPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=clinic`);
-  assert.ok(clinicEmailPlan.email_body?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=clinic`));
+  assert.equal(clinicEmailPlan.public_showcase_url, (process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev"));
+  assert.equal(clinicEmailPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=clinic`);
+  assert.ok(clinicEmailPlan.email_body?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=clinic`));
   assert.equal(scanForSecrets(clinicEmailPlan.email_body || '').clean, true);
 
   // 4. Omnichannel SOCIAL_DM_HANDOFF (Salon/Gym -> ?niche=salon in dm_text)
@@ -16226,8 +16226,8 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
   );
   assert.equal(salonDmPlan.ok, true);
   assert.equal(salonDmPlan.primary_channel, 'SOCIAL_DM_HANDOFF');
-  assert.equal(salonDmPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=salon`);
-  assert.ok(salonDmPlan.dm_text?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=salon`));
+  assert.equal(salonDmPlan.targeted_showcase_url, `${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=salon`);
+  assert.ok(salonDmPlan.dm_text?.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=salon`));
 
   // 5. Meera draftHumanToneOutreach() embeds targeted ?niche= deep-link in WhatsApp wa.me + Email body while passing validation
   const meeraCoaching = draftHumanToneOutreach({
@@ -16242,15 +16242,15 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
     `Meera coaching outreach failed human-tone validation: ${meeraCoaching.validation.errors.join('; ')}`,
   );
   assert.ok(
-    meeraCoaching.whatsappMessage.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=coaching`),
+    meeraCoaching.whatsappMessage.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=coaching`),
     'Meera WhatsApp message must embed ?niche=coaching deep-link',
   );
   assert.ok(
-    meeraCoaching.waMeLink?.includes(encodeURIComponent(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=coaching`)),
+    meeraCoaching.waMeLink?.includes(encodeURIComponent(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=coaching`)),
     'Meera wa.me link must encode ?niche=coaching deep-link',
   );
   assert.ok(
-    meeraCoaching.body.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=coaching`),
+    meeraCoaching.body.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=coaching`),
     'Meera cold email body must embed ?niche=coaching deep-link',
   );
   assert.equal(scanForSecrets(meeraCoaching.body).clean, true);
@@ -16270,7 +16270,7 @@ test('148. Part 12 Targeted Niche Deep-Links in WhatsApp & Email Outreach: verif
     `Follow-up outreach failed validation: ${meeraRealEstateFollowUp.validation.errors.join('; ')}`,
   );
   assert.ok(
-    meeraRealEstateFollowUp.body.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-agency.panchamsupanekar0002.workers.dev")}?niche=realestate`),
+    meeraRealEstateFollowUp.body.includes(`${(process.env.CORPOS_AGENCY_PUBLIC_URL || "https://corpos-studio.pages.dev")}?niche=realestate`),
     'Follow-up email body must embed ?niche=realestate deep-link',
   );
 });
@@ -22784,18 +22784,18 @@ test('200. Part 28 — Clean public/index.html Redirect (preserving ?niche= & ?l
   assert.match(redirectHtml, /href="\.\/agency\.html"/);
 
   // 2. buildTargetedAgencyShowcaseUrl() honors CORPOS_AGENCY_PUBLIC_URL (stripping trailing slashes cleanly)
-  const workersUrl = 'https://corpos-agency.panchamsupanekar0002.workers.dev/';
+  const workersUrl = 'https://corpos-studio.pages.dev/';
   assert.equal(
     buildTargetedAgencyShowcaseUrl('Dental Clinic', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
-    'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+    'https://corpos-studio.pages.dev?niche=clinic',
   );
   assert.equal(
     buildTargetedAgencyShowcaseUrl('Restaurant & Cafe', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
-    'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=hotel',
+    'https://corpos-studio.pages.dev?niche=hotel',
   );
   assert.equal(
     buildTargetedAgencyShowcaseUrl('', { CORPOS_AGENCY_PUBLIC_URL: workersUrl }),
-    'https://corpos-agency.panchamsupanekar0002.workers.dev',
+    'https://corpos-studio.pages.dev',
   );
 
   // Also test process.env override integration in prepareOmnichannelOutreach()
@@ -22811,14 +22811,14 @@ test('200. Part 28 — Clean public/index.html Redirect (preserving ?niche= & ?l
       },
       { language: 'marathi' },
     );
-    assert.equal(plan.public_showcase_url, 'https://corpos-agency.panchamsupanekar0002.workers.dev');
+    assert.equal(plan.public_showcase_url, 'https://corpos-studio.pages.dev');
     assert.equal(
       plan.targeted_showcase_url,
-      'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+      'https://corpos-studio.pages.dev?niche=clinic',
     );
     assert.ok(
       plan.whatsapp_message?.includes(
-        'https://corpos-agency.panchamsupanekar0002.workers.dev?niche=clinic',
+        'https://corpos-studio.pages.dev?niche=clinic',
       ),
     );
     assert.equal(scanForSecrets(plan.telegramCardText).clean, true);
@@ -23976,7 +23976,7 @@ test('212. Master Upgrade — Unified Media Guardrail in autoMediaEngine, 5 Moti
     niche: 'clinic',
     pageSpeedScore: 41,
     lcpSeconds: 5.9,
-    env: { CORPOS_AGENCY_PUBLIC_URL: 'https://corpos-agency.panchamsupanekar0002.workers.dev' },
+    env: { CORPOS_AGENCY_PUBLIC_URL: 'https://corpos-studio.pages.dev' },
   });
   assert.equal(step1.step, 1);
   assert.equal(step1.audit.passed, true, `Step 1 audit failed: ${step1.audit.violations.join('; ')}`);
