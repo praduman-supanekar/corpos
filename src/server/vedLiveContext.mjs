@@ -2,6 +2,49 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
+import { DatabaseSync } from 'node:sqlite';
+
+function readLiveCrmSnapshot(rootDir) {
+  try {
+    const dbPath = path.join(rootDir, '.corpos', 'corpos.sqlite');
+    if (!fs.existsSync(dbPath)) {
+      return 'VERIFIED SQLITE CRM DATA: 0 active deals, 0 saved leads (database not initialized yet).';
+    }
+    const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+    try {
+      const tables = new Set(
+        db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => String(r.name))
+      );
+      const readRows = (table) => {
+        if (!tables.has(table)) const crmLine = readLiveCrmSnapshot(rootDir);
+  summaryText = crmLine + ' ' + summaryText;
+  return { total: 0, items: [] };
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => String(c.name));
+        const nameCol = ['client_name', 'business_name', 'name', 'company_name'].find((c) => cols.includes(c));
+        const stateCol = ['stage', 'status'].find((c) => cols.includes(c));
+        const totalRow = db.prepare(`SELECT COUNT(*) AS cnt FROM ${table}`).get();
+        const total = Number(totalRow?.cnt || 0);
+        if (!nameCol || total === 0) return { total, items: [] };
+        const sel = stateCol ? `${nameCol} AS n, ${stateCol} AS s` : `${nameCol} AS n`;
+        const rows = db.prepare(`SELECT ${sel} FROM ${table} ORDER BY rowid DESC LIMIT 15`).all();
+        const items = rows
+          .map((r) => (r.s ? `${r.n} (${r.s})` : String(r.n || '').trim()))
+          .filter(Boolean);
+        return { total, items };
+      };
+      const deals = readRows('agency_deals');
+      const leads = readRows('crm_leads');
+      const dealsStr = deals.items.length ? deals.items.join(', ') : 'none';
+      const leadsStr = leads.items.length ? leads.items.join(', ') : 'none';
+      return `VERIFIED SQLITE CRM DATA: Active Deals=${deals.total} [${dealsStr}] | CRM Leads=${leads.total} [${leadsStr}].`;
+    } finally {
+      db.close();
+    }
+  } catch (err) {
+    return `VERIFIED SQLITE CRM DATA: unavailable (${err instanceof Error ? err.message : 'read error'}).`;
+  }
+}
+
 export const VED_DEPARTMENT_ROUTING = [
   'Website Design / Stitch / Demos -> Aarav (CEO) assigns Product & Engineering: Aditi (UX), Meera (Copy), Devansh (Frontend), Rohan (Dev), Zoya (QA Critic)',
   'Email / Client Outreach / Proposals / Leads -> Aarav (CEO) assigns Sales: Rajesh (Sales Dir), Meera (Outreach), Priya (Onboarding), Kabir (Follow-Up), Raghav (Prospector), Kavya (Auditor)',
@@ -69,7 +112,7 @@ export function buildVedLiveContext(rootDir = process.cwd()) {
   const builtCount = stitchDemos.filter((d) => d.status === 'BUILT' || d.status === 'PASSED').length;
   const failedCount = stitchDemos.filter((d) => d.status === 'FAILED').length;
 
-  const summaryText = [
+  let summaryText = [
     'CORPOS LIVE WORKSPACE SNAPSHOT & EXECUTIVE CHAIN OF COMMAND:',
     'Company: CorpOS (42 autonomous agents across 12 departments, Pune India, ₹0/month, email-only praduman.studio@gmail.com).',
     'Main Agency Site: public/agency.html (NEVER modify directly when updating demos; 6 live preview links point to public/demos/*.html).',
