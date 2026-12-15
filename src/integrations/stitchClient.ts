@@ -42,7 +42,7 @@ import { enrichStitchPromptWithSkills } from '../agency/stitchSkillsLoader.ts';
 export const DEFAULT_STITCH_MCP_URL = 'https://stitch.googleapis.com/mcp';
 export const STITCH_CHECKPOINT_MIN_BYTES = 1536; // 1.5 KB
 export const STITCH_PUBLIC_CONTACT_EMAIL = 'praduman.studio@gmail.com';
-export const STITCH_DEFAULT_TIMEOUT_MS = 240_000;
+export const STITCH_DEFAULT_TIMEOUT_MS = 900_000;
 export const STITCH_MAX_ARTIFACT_BYTES = 8 * 1024 * 1024; // 8 MB safety cap
 
 export const VERIFIED_STITCH_TOOLS = Object.freeze([
