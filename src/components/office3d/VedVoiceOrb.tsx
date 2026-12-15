@@ -1123,7 +1123,10 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         let autoLocalKey = '';
           try {
             // autoLocalKeyCheck: silently grab .env key on localhost before prompting
-            const r = await fetch(resolveVedEndpoint('/api/ved/live-context'), { method: 'GET', headers: buildVedHeaders() });
+            let r = await fetch('/api/ved/live-context', { method: 'GET' }).catch(() => null);
+            if (!r || !r.ok) {
+              r = await fetch(resolveVedEndpoint('/api/ved/live-context'), { method: 'GET', headers: buildVedHeaders() });
+            }
             if (r.ok) {
               const d = await r.json();
               if (d?.localGeminiKey) autoLocalKey = String(d.localGeminiKey).trim();
