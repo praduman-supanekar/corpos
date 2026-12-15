@@ -1,87 +1,85 @@
 /**
  * CorpOS — Ved Gemini Live API Real-Time Voice Engine (Jarvis Mode)
- * Bidirectional 16kHz PCM audio-in / 24kHz PCM audio-out over WebSocket
- * with native barge-in interruption, echo cancellation, and live captions.
+ * Bidirectional 16kHz PCM audio-in (dedicated AudioWorklet thread) / 24kHz PCM audio-out
+ * over WebSocket with native barge-in interruption, echo cancellation, silent 4-turn
+ * session rotation (reusing mic stream), and live captions.
  */
 
 export const VED_GEMINI_LIVE_KEY_STORAGE = 'corpos_gemini_live_key';
 export const VED_GEMINI_LIVE_MODE_STORAGE = 'corpos_ved_gemini_live_mode';
 
-
-const VED_LIVE_TOOLS = [
-  {
-    name: 'send_owner_telegram',
-    description: 'Send a message, simple Marathinglish daily work summary, pass/fail task list, agency health, or CRM client list directly to Boss on Telegram. ALWAYS call this whenever Boss asks for pass/fail tasks, today summary, status, or to message Telegram/Aarav.',
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        message: { type: 'STRING', description: 'Actual content/details to send to Boss on Telegram (never just a confirmation sentence like I sent the list)' },
-        includeCrmSummary: { type: 'BOOLEAN', description: 'Set true to attach the full live SQLite CRM leads & deals list' },
-        includeAgencyStatus: { type: 'BOOLEAN', description: 'Set true to attach live CorpOS agency status, health, agents, demos & git commit' },
-        query: { type: 'STRING', description: 'Optional client name filter for CRM summary' },
-      },
-      required: ['message'],
-    },
-  },
-  {
-    name: 'delegate_to_aarav',
-    description: 'Delegate any Founder task or instruction through Aarav (CEO Agent) to the 12 CorpOS departments (Sales, Marketing, Ops, Design, Engineering). Never edits code directly.',
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        instruction: { type: 'STRING', description: 'Clear instruction from Boss for Aarav CEO to execute' },
-        department: { type: 'STRING', description: 'Target department (e.g. sales, ops, design, engineering, marketing)' },
-      },
-      required: ['instruction'],
-    },
-  },
-  {
-    name: 'get_crm_clients',
-    description: 'Query live SQLite CRM database for exact client/lead counts, names, and deal stages.',
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        query: { type: 'STRING', description: 'Optional search filter by client name or status' },
-      },
-    },
-  },
-  {
-    name: 'draft_email_for_approval',
-    description: 'Create an email draft for a client or for Boss and send it to Boss Telegram for 1-click review/approval.',
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        to: { type: 'STRING', description: 'Recipient email address' },
-        subject: { type: 'STRING', description: 'Email subject line' },
-        body: { type: 'STRING', description: 'Email body text' },
-      },
-      required: ['subject', 'body'],
-    },
-  },
-  {
-    name: 'get_agency_status',
-    description: 'Check live CorpOS agency health: active agents, demos count, CRM totals, and latest git commit.',
-    parameters: { type: 'OBJECT', properties: {} },
-  },
-  {
-    name: 'save_founder_reminder',
-    description: 'Save a reminder, task note, or Boss availability schedule update and confirm on Telegram.',
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        title: { type: 'STRING', description: 'What to remember or schedule' },
-        when: { type: 'STRING', description: 'Time or date (e.g. today 7pm, tomorrow morning)' },
-        mode: { type: 'STRING', description: 'REMINDER, HOLIDAY_FREE, NORMAL_COLLEGE, or BUSY_QUIET' },
-      },
-      required: ['title'],
-    },
-  },
-];
-
 const LIVE_MODELS = [
   'models/gemini-2.5-flash-native-audio-preview-12-2025',
   'models/gemini-3.1-flash-live-preview',
 ];
+
+const WORKLET_PROCESSOR_NAME = 'corpos-pcm16-capture';
+
+// Dedicated real-time audio-thread downsampler (input sampleRate -> 16kHz Int16 PCM, ~100ms chunks)
+const PCM16_CAPTURE_WORKLET_CODE = `
+class CorposPcm16CaptureProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.targetRate = 16000;
+    this.chunkSamples = 1600; // 100ms at 16kHz
+    this.outBuf = new Int16Array(this.chunkSamples);
+    this.outIdx = 0;
+    this.srcPos = 0;
+    this.sqSum = 0;
+    this.sqCount = 0;
+  }
+
+  process(inputs) {
+    const input = inputs[0];
+    if (!input || !input[0] || input[0].length === 0) return true;
+    const ch = input[0];
+    const inLen = ch.length;
+    const ratio = sampleRate > this.targetRate ? sampleRate / this.targetRate : 1;
+
+    if (ratio <= 1.001) {
+      for (let i = 0; i < inLen; i++) {
+        const raw = ch[i];
+        this.sqSum += raw * raw;
+        this.sqCount += 1;
+        const s = raw < -1 ? -1 : raw > 1 ? 1 : raw;
+        this.outBuf[this.outIdx++] = s < 0 ? (s * 0x8000) | 0 : (s * 0x7fff) | 0;
+        if (this.outIdx >= this.chunkSamples) {
+          this.flush();
+        }
+      }
+    } else {
+      let pos = this.srcPos;
+      while (pos < inLen) {
+        const idx = pos | 0;
+        const next = idx + 1 < inLen ? idx + 1 : idx;
+        const frac = pos - idx;
+        const sample = ch[idx] + (ch[next] - ch[idx]) * frac;
+        this.sqSum += sample * sample;
+        this.sqCount += 1;
+        const s = sample < -1 ? -1 : sample > 1 ? 1 : sample;
+        this.outBuf[this.outIdx++] = s < 0 ? (s * 0x8000) | 0 : (s * 0x7fff) | 0;
+        if (this.outIdx >= this.chunkSamples) {
+          this.flush();
+        }
+        pos += ratio;
+      }
+      this.srcPos = pos - inLen;
+    }
+    return true;
+  }
+
+  flush() {
+    const rms = this.sqCount > 0 ? Math.sqrt(this.sqSum / this.sqCount) : 0;
+    const payload = this.outBuf;
+    this.outBuf = new Int16Array(this.chunkSamples);
+    this.outIdx = 0;
+    this.sqSum = 0;
+    this.sqCount = 0;
+    this.port.postMessage({ pcm: payload.buffer, rms }, [payload.buffer]);
+  }
+}
+registerProcessor('${WORKLET_PROCESSOR_NAME}', CorposPcm16CaptureProcessor);
+`;
 
 export interface VedLiveCallbacks {
   onStatus: (phase: 'idle' | 'listening' | 'thinking' | 'speaking', label: string) => void;
@@ -154,12 +152,14 @@ export class VedGeminiLiveClient {
   private ws: WebSocket | null = null;
   private micStream: MediaStream | null = null;
   private micCtx: AudioContext | null = null;
+  private micSource: MediaStreamAudioSourceNode | null = null;
+  private workletNode: AudioWorkletNode | null = null;
   private processor: ScriptProcessorNode | null = null;
+  private muteGain: GainNode | null = null;
   private playCtx: AudioContext | null = null;
   private isMuted = false;
   private isDisconnected = false;
-  private activeSources: AudioBufferSourceNode[] = [];
-  private activeSources: AudioBufferSourceNode[] = [];
+  private activeSources = new Set<AudioBufferSourceNode>();
   private nextPlayTime = 0;
   private isConnected = false;
   private setupComplete = false;
@@ -171,6 +171,7 @@ export class VedGeminiLiveClient {
   private modelBuffer = '';
   private userBuffer = '';
   private modelIdx = 0;
+  private lastLevelAt = 0;
   private callbacks: VedLiveCallbacks;
   private apiKey = '';
   private systemPrompt = '';
@@ -184,17 +185,14 @@ export class VedGeminiLiveClient {
     this.isDisconnected = false;
     this.apiKey = apiKey.trim();
     this.modelIdx = 0;
+    this.turnCount = 0;
+    this.pendingRotate = false;
+    this.isRotating = false;
+    this.recentTurns = [];
 
-    const langRule =
-      languageHint === 'mr-IN'
-        ? 'Reply primarily in natural everyday Marathi / Marathinglish.'
-        : languageHint === 'hi-IN'
-          ? 'Reply primarily in natural Hindi / Hinglish.'
-          : languageHint === 'en-IN'
-            ? 'Reply in crisp Indian English.'
-            : 'Match the CEO exact spoken language seamlessly: Marathi / Marathinglish, Hindi / Hinglish, or Indian English.';
+    // Preserve the entire live SQLite CRM snapshot intact (never truncate VERIFIED SQLITE CRM DATA)
+    const fullCtx = agencyContext ? agencyContext.replace(/\s+/g, ' ').trim() : '';
 
-    const compactCtx = agencyContext ? agencyContext.replace(/\s+/g, ' ').trim().slice(0, 2200) : '';
     const marathinglishDefault =
       languageHint === 'en-IN'
         ? 'Speak in crisp Indian English.'
@@ -205,13 +203,13 @@ export class VedGeminiLiveClient {
     this.systemPrompt = [
       'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
       "FOUNDER AUTHORITY: The person speaking to you IS Praduman (Boss), the Founder & Owner of CorpOS Digital Studio. He has 100% full authorized access to ALL company data, client names, CRM leads, deals, and internal records. Address him naturally as 'Boss' with warm respect.",
-      "PURE VOICE MODE: Answer Boss directly face-to-face in 1-2 crisp, natural Marathinglish sentences using the verified SQLite CRM & Agency data in Background Context. Focus on instant, crystal-clear spoken answers with zero false policy refusals.",
-      "ZERO HALLUCINATION: ONLY state exact client counts and names from VERIFIED SQLITE CRM DATA in Background CorpOS Context. NEVER guess or invent fake numbers or fake names. If count is 0, honestly say \"Boss, सध्या आपल्या SQLite CRM मध्ये एकही क्लायंट सेव्ह नाहीये.\"",
+      'PURE VOICE MODE: Answer Boss directly face-to-face in 1-2 short, natural spoken sentences using the verified SQLite CRM & Agency data in Background Context. Focus on instant, crystal-clear spoken answers with zero false policy refusals. Code/Repo is strictly READ-ONLY (never claim you edited code or pushed commits).',
+      'ZERO HALLUCINATION: ONLY cite exact client counts and names present in VERIFIED SQLITE CRM DATA inside Background CorpOS Context. NEVER guess or invent fake numbers or fake names. If count is 0, honestly say "Boss, सध्या आपल्या SQLite CRM मध्ये एकही क्लायंट सेव्ह नाहीये."',
       marathinglishDefault,
-      'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
+      'DIRECT ANSWER RULE: Answer the exact question Boss just asked immediately in 1 to 2 short, direct spoken sentences.',
       'STRICTLY FORBIDDEN: Never ask meta-questions like "मी ह्याचं उत्तर देऊ का?", "shall I answer?", or narrate plans like "मी हे करतोय, मी ते करतोय". Never dump unasked status lists or departments.',
       'Ignore faint background voices, TV, or room noise; only respond to the primary speaker.',
-      compactCtx ? 'Background CorpOS Context (use ONLY when relevant to the user question): ' + compactCtx : '',
+      fullCtx ? 'Background CorpOS Context (use ONLY when relevant to the user question): ' + fullCtx : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -226,27 +224,65 @@ export class VedGeminiLiveClient {
       window.addEventListener('pagehide', this.onVisibilityHide);
       window.addEventListener('beforeunload', this.onVisibilityHide);
     }
-    // Pre-warm playback AudioContext on user tap for 0ms first-audio latency
+
+    // Pre-warm playback AudioContext on user gesture for 0ms first-audio latency
     try {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AC && !this.playCtx) this.playCtx = new AC({ sampleRate: 24000 });
-      if (this.playCtx?.state === 'suspended') void this.playCtx.resume();
-    } catch {}
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC && !this.playCtx) {
+        this.playCtx = new AC({ sampleRate: 24000 });
+      }
+      if (this.playCtx?.state === 'suspended') {
+        void this.playCtx.resume();
+      }
+    } catch {
+      // fallback on first audio frame
+    }
+
     await this.openSocket();
   }
 
+  private rotateSession(): void {
+    if (this.isDisconnected) return;
+    this.turnCount = 0;
+    this.pendingRotate = false;
+    this.isRotating = true;
+    const oldWs = this.ws;
+    this.ws = null;
+    this.setupComplete = false;
+    if (oldWs) {
+      try {
+        oldWs.close(1000, 'rotate');
+      } catch {
+        // ignore close errors
+      }
+    }
+    void this.openSocket();
+  }
+
   private async openSocket(): Promise<void> {
+    if (this.isDisconnected) return;
     const model = LIVE_MODELS[this.modelIdx] || LIVE_MODELS[0];
     const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(this.apiKey)}`;
 
-    this.callbacks.onStatus('thinking', 'Connecting Gemini Live…');
+    if (!this.isRotating) {
+      this.callbacks.onStatus('thinking', 'Connecting Gemini Live…');
+    }
 
     const ws = new WebSocket(url);
     this.ws = ws;
     this.setupComplete = false;
 
     ws.onopen = () => {
+      if (this.ws !== ws || this.isDisconnected) {
+        try { ws.close(1000, 'stale'); } catch {}
+        return;
+      }
       this.isConnected = true;
+      const recentBlock = this.recentTurns.length
+        ? '\nRECENT CHAT:\n' + this.recentTurns.join('\n')
+        : '';
       const setupMsg = {
         setup: {
           model,
@@ -265,10 +301,9 @@ export class VedGeminiLiveClient {
               startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 100,
-              silenceDurationMs: 180,
+              silenceDurationMs: 220,
             },
           },
-          // Pure millisecond voice mode (tools disabled for zero latency)
           contextWindowCompression: {
             triggerTokens: '4000',
             slidingWindow: { targetTokens: '2000' },
@@ -276,7 +311,7 @@ export class VedGeminiLiveClient {
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
-            parts: [{ text: this.systemPrompt + (this.recentTurns.length ? '\nRECENT CHAT:\n' + this.recentTurns.join('\n') : '') }],
+            parts: [{ text: this.systemPrompt + recentBlock }],
           },
         },
       };
@@ -284,17 +319,18 @@ export class VedGeminiLiveClient {
     };
 
     ws.onmessage = async (ev: MessageEvent) => {
+      if (this.ws !== ws || this.isDisconnected) return;
       try {
         const raw = typeof ev.data === 'string' ? ev.data : await (ev.data as Blob).text();
         const msg = JSON.parse(raw);
 
-        if (msg.toolCall?.functionCalls && Array.isArray(msg.toolCall.functionCalls)) {
-          void this.executeLiveTools(msg.toolCall.functionCalls);
-          return;
-        }
         if (msg.setupComplete) {
           this.setupComplete = true;
-          if (!this.micStream) await this.startMicCapture();
+          this.isRotating = false;
+          // Reuse existing micStream + AudioWorkletNode across silent 4-turn rotations
+          if (!this.micStream || (!this.workletNode && !this.processor)) {
+            await this.startMicCapture();
+          }
           this.callbacks.onStatus('listening', 'Gemini Live · Speak anytime');
           return;
         }
@@ -341,18 +377,18 @@ export class VedGeminiLiveClient {
           this.modelBuffer = '';
           this.userBuffer = '';
           this.turnCount += 1;
+
+          // Silent 4-turn rotation keeps WebSocket fresh & 1-2s latency across 20+ turns
           if (this.turnCount >= 4) {
-            if (this.activeSources.length === 0) {
-              this.turnCount = 0;
-              this.pendingRotate = false;
-              this.isRotating = true;
-              try { this.ws?.close(1000, 'rotate'); } catch {}
-              void this.openSocket();
+            if (this.activeSources.size === 0) {
+              this.rotateSession();
               return;
             }
             this.pendingRotate = true;
           }
-          this.callbacks.onStatus('listening', 'Gemini Live · Listening');
+          if (this.activeSources.size === 0) {
+            this.callbacks.onStatus('listening', 'Gemini Live · Listening');
+          }
         }
       } catch {
         // ignore malformed frames
@@ -365,12 +401,16 @@ export class VedGeminiLiveClient {
 
     ws.onclose = (ev: CloseEvent) => {
       if (this.ws !== ws) return;
-      if (this.isRotating) { this.isRotating = false; return; }
+      if (this.isRotating) {
+        this.isRotating = false;
+        return;
+      }
       const wasSetup = this.setupComplete;
       this.stopMicOnly();
       this.stopPlaybackQueue();
       this.ws = null;
       this.isConnected = false;
+      this.setupComplete = false;
 
       // Auto-fallback to second Live model if first model was rejected during setup
       if (!wasSetup && this.modelIdx + 1 < LIVE_MODELS.length && ev.code !== 1000) {
@@ -389,6 +429,34 @@ export class VedGeminiLiveClient {
     };
   }
 
+  private pushPcm16Frame(pcmBuffer: ArrayBuffer, rms: number): void {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.setupComplete || this.isDisconnected) {
+      return;
+    }
+
+    // Backpressure guard: drop stale audio if mobile link is congested
+    if (this.ws.bufferedAmount > 32768) return;
+
+    // Smooth ~10Hz audio-level updates for orb pulse (never mute or gate soft user speech)
+    const nowMs = performance.now();
+    if (nowMs - this.lastLevelAt >= 100) {
+      this.lastLevelAt = nowMs;
+      this.callbacks.onAudioLevel(Math.min(1, rms * 5.2));
+    }
+
+    const b64 = uint8ToBase64(new Uint8Array(pcmBuffer));
+    this.ws.send(
+      JSON.stringify({
+        realtimeInput: {
+          audio: {
+            data: b64,
+            mimeType: 'audio/pcm;rate=16000',
+          },
+        },
+      })
+    );
+  }
+
   private async startMicCapture(): Promise<void> {
     this.stopMicOnly();
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -399,7 +467,10 @@ export class VedGeminiLiveClient {
         channelCount: 1,
       },
     });
-    if (this.isDisconnected) { stream.getTracks().forEach((t) => t.stop()); return; }
+    if (this.isDisconnected) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
     this.micStream = stream;
 
     const AudioCtx =
@@ -408,54 +479,87 @@ export class VedGeminiLiveClient {
     if (!AudioCtx) throw new Error('AudioContext unavailable');
 
     let ctx: AudioContext;
-    try { ctx = new AudioCtx({ sampleRate: 16000 }); } catch { ctx = new AudioCtx(); }
+    try {
+      ctx = new AudioCtx({ sampleRate: 16000 });
+    } catch {
+      ctx = new AudioCtx();
+    }
     if (ctx.state === 'suspended') await ctx.resume();
+    if (this.isDisconnected) {
+      try { void ctx.close(); } catch {}
+      stream.getTracks().forEach((t) => t.stop());
+      this.micStream = null;
+      return;
+    }
     this.micCtx = ctx;
 
     const source = ctx.createMediaStreamSource(stream);
+    this.micSource = source;
+    const muteGain = ctx.createGain();
+    muteGain.gain.value = 0;
+    this.muteGain = muteGain;
+
+    // Prefer dedicated real-time audio-thread AudioWorkletNode (zero main-thread audio stalls)
+    if (
+      typeof AudioWorkletNode !== 'undefined' &&
+      ctx.audioWorklet &&
+      typeof Blob !== 'undefined' &&
+      typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function'
+    ) {
+      let workletUrl = '';
+      try {
+        const blob = new Blob([PCM16_CAPTURE_WORKLET_CODE], { type: 'application/javascript' });
+        workletUrl = URL.createObjectURL(blob);
+        await ctx.audioWorklet.addModule(workletUrl);
+        if (this.isDisconnected || this.micCtx !== ctx) return;
+
+        const workletNode = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME, {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          channelCount: 1,
+        });
+        this.workletNode = workletNode;
+        workletNode.port.onmessage = (ev: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {
+          const data = ev.data;
+          if (!data || !data.pcm) return;
+          this.pushPcm16Frame(data.pcm, data.rms || 0);
+        };
+
+        source.connect(workletNode);
+        workletNode.connect(muteGain);
+        muteGain.connect(ctx.destination);
+        return;
+      } catch {
+        // Fall through cleanly to ScriptProcessorNode if AudioWorklet is blocked/unavailable
+      } finally {
+        if (workletUrl) {
+          try { URL.revokeObjectURL(workletUrl); } catch {}
+        }
+      }
+    }
+
+    // Automatic fallback ONLY when AudioWorklet is unavailable
     const processor = ctx.createScriptProcessor(2048, 1, 1);
     this.processor = processor;
-
     processor.onaudioprocess = (e) => {
       if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.setupComplete) return;
       const input = e.inputBuffer.getChannelData(0);
-
-      // Drop stale frames if mobile network is congested (prevents lag queue)
-      if (this.ws.bufferedAmount > 32768) return;
-
-      // Throttle UI audio-level callback to 4Hz (never mute or drop user speech!)
-      const nowMs = performance.now();
-      const stateRef = this as unknown as { _lastLvlAt?: number };
-      if (!stateRef._lastLvlAt || nowMs - stateRef._lastLvlAt > 250) {
-        stateRef._lastLvlAt = nowMs;
-        let sq = 0;
-        for (let i = 0; i < input.length; i += 8) sq += input[i] * input[i];
-        const rms = Math.sqrt(sq / (input.length / 8));
-        this.callbacks.onAudioLevel(Math.min(1, rms * 5.5));
-      }
-
+      let sq = 0;
+      for (let i = 0; i < input.length; i += 8) sq += input[i] * input[i];
+      const rms = Math.sqrt(sq / Math.max(1, input.length / 8));
       const pcm16 = downsampleTo16kInt16(input, ctx.sampleRate);
-      const b64 = uint8ToBase64(new Uint8Array(pcm16.buffer));
-      this.ws.send(
-        JSON.stringify({
-          realtimeInput: {
-            audio: {
-              data: b64,
-              mimeType: 'audio/pcm;rate=16000',
-            },
-          },
-        })
-      );
+      this.pushPcm16Frame(pcm16.buffer as ArrayBuffer, rms);
     };
 
-    const muteGain = ctx.createGain();
-    muteGain.gain.value = 0;
     source.connect(processor);
     processor.connect(muteGain);
     muteGain.connect(ctx.destination);
   }
 
   private enqueuePcm24k(base64Pcm: string): void {
+    if (this.isDisconnected || this.isMuted) return;
+
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -469,6 +573,8 @@ export class VedGeminiLiveClient {
     }
 
     const int16 = base64ToInt16(base64Pcm);
+    if (int16.length === 0) return;
+
     const float32 = new Float32Array(int16.length);
     for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 0x8000;
 
@@ -479,33 +585,39 @@ export class VedGeminiLiveClient {
     src.buffer = buffer;
     src.connect(this.playCtx.destination);
 
+    // Clean playback scheduling: snap forward if drifted behind currentTime to prevent crackle
     const now = this.playCtx.currentTime;
-    const startAt = Math.max(now + 0.02, this.nextPlayTime);
+    if (this.nextPlayTime < now + 0.01) {
+      this.nextPlayTime = now + 0.02;
+    }
+    const startAt = this.nextPlayTime;
     this.nextPlayTime = startAt + buffer.duration;
 
-    if (this.isDisconnected || this.isMuted) return;
-    const wasIdle = this.activeSources.length === 0;
-    this.activeSources.push(src);
+    const wasIdle = this.activeSources.size === 0;
+    this.activeSources.add(src);
     if (wasIdle) {
       this.callbacks.onStatus('speaking', 'Ved Live · Speaking');
       this.callbacks.onAudioLevel(0.68);
     }
+
     src.onended = () => {
-      this.activeSources = this.activeSources.filter((x) => x !== src);
-      if (this.activeSources.length === 0 && this.isConnected) {
+      this.activeSources.delete(src);
+      if (this.activeSources.size === 0 && this.isConnected && !this.isDisconnected) {
+        this.nextPlayTime = 0;
         if (this.pendingRotate) {
-          this.pendingRotate = false;
-          this.turnCount = 0;
-          this.isRotating = true;
-          try { this.ws?.close(1000, 'rotate'); } catch {}
-          void this.openSocket();
+          this.rotateSession();
           return;
         }
         this.callbacks.onStatus('listening', 'Gemini Live · Listening');
         this.callbacks.onAudioLevel(0.08);
       }
     };
-    src.start(startAt);
+
+    try {
+      src.start(startAt);
+    } catch {
+      this.activeSources.delete(src);
+    }
   }
 
   public sendText(text: string): void {
@@ -515,16 +627,44 @@ export class VedGeminiLiveClient {
 
   private stopPlaybackQueue(): void {
     for (const s of this.activeSources) {
-      try { s.stop(); } catch {}
+      try {
+        s.onended = null;
+        s.stop();
+        s.disconnect();
+      } catch {
+        // ignore already-stopped sources
+      }
     }
-    this.activeSources = [];
+    this.activeSources.clear();
     this.nextPlayTime = 0;
   }
 
   private stopMicOnly(): void {
+    if (this.workletNode) {
+      try {
+        this.workletNode.port.onmessage = null;
+        this.workletNode.disconnect();
+      } catch {
+        // ignore
+      }
+      this.workletNode = null;
+    }
     if (this.processor) {
-      try { this.processor.disconnect(); } catch {}
+      try {
+        this.processor.onaudioprocess = null;
+        this.processor.disconnect();
+      } catch {
+        // ignore
+      }
       this.processor = null;
+    }
+    if (this.micSource) {
+      try { this.micSource.disconnect(); } catch {}
+      this.micSource = null;
+    }
+    if (this.muteGain) {
+      try { this.muteGain.disconnect(); } catch {}
+      this.muteGain = null;
     }
     if (this.micCtx) {
       try { void this.micCtx.close(); } catch {}
@@ -541,70 +681,12 @@ export class VedGeminiLiveClient {
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
     if (muted) {
-      for (const s of this.activeSources) { try { s.stop(); } catch {} }
-      this.activeSources = [];
+      this.stopPlaybackQueue();
       if (this.playCtx && this.playCtx.state === 'running') {
         try { void this.playCtx.suspend(); } catch {}
       }
     } else if (this.playCtx && this.playCtx.state === 'suspended') {
       try { void this.playCtx.resume(); } catch {}
-    }
-  }
-
-  private async executeLiveTools(calls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }>): Promise<void> {
-    this.callbacks.onStatus('thinking', 'Executing command…');
-    const functionResponses: Array<{ id?: string; name: string; response: Record<string, unknown> }> = [];
-    const postJson = async (url: string, payload: unknown): Promise<Record<string, unknown>> => {
-      const ctrl = new AbortController();
-      const timer = window.setTimeout(() => ctrl.abort(), 6000);
-      try {
-        const r = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload ?? {}),
-          signal: ctrl.signal,
-        });
-        return (await r.json().catch(() => ({ ok: r.ok }))) as Record<string, unknown>;
-      } finally {
-        window.clearTimeout(timer);
-      }
-    };
-
-    for (const call of calls) {
-      const name = String(call.name || '');
-      const args = call.args || {};
-      let output: Record<string, unknown> = { ok: false, error: 'Unknown tool' };
-      try {
-        if (name === 'send_owner_telegram') {
-          this.callbacks.onStatus('thinking', 'Sending to Telegram…');
-          output = await postJson('/api/ved/tool/telegram', args);
-        } else if (name === 'delegate_to_aarav') {
-          this.callbacks.onStatus('thinking', 'Routing via Aarav CEO…');
-          const dRes = await postJson('/api/ved/dispatch', {
-            command: args.instruction,
-            department: args.department || 'executive',
-          }).catch(() => ({ ok: false }));
-          const tRes = await postJson('/api/ved/tool/telegram', {
-            message: `Aarav (CEO) Task Routed [${args.department || 'auto'}]: ${args.instruction}`,
-          }).catch(() => ({ ok: false }));
-          output = { ok: true, routedVia: 'Founder -> Ved -> Aarav (CEO)', dispatchOk: Boolean(dRes.ok), telegramSent: Boolean(tRes.ok) };
-        } else if (name === 'get_crm_clients') {
-          output = await postJson('/api/ved/tool/crm', args);
-        } else if (name === 'draft_email_for_approval') {
-          this.callbacks.onStatus('thinking', 'Drafting email…');
-          output = await postJson('/api/ved/tool/email-draft', args);
-        } else if (name === 'get_agency_status') {
-          output = await postJson('/api/ved/tool/status', {});
-        } else if (name === 'save_founder_reminder') {
-          output = await postJson('/api/ved/tool/schedule', args);
-        }
-      } catch (err) {
-        output = { ok: false, error: err instanceof Error ? err.message : String(err) };
-      }
-      functionResponses.push({ id: call.id, name, response: { output } });
-    }
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
     }
   }
 
@@ -616,8 +698,8 @@ export class VedGeminiLiveClient {
       this.onVisibilityHide = null;
     }
     this.isDisconnected = true;
-    for (const s of this.activeSources) { try { s.stop(); } catch {} }
-    this.activeSources = [];
+    this.isRotating = false;
+    this.pendingRotate = false;
     this.isConnected = false;
     this.setupComplete = false;
     this.stopMicOnly();
@@ -627,8 +709,9 @@ export class VedGeminiLiveClient {
       this.playCtx = null;
     }
     if (this.ws) {
-      try { this.ws.close(1000, 'user_closed'); } catch {}
+      const oldWs = this.ws;
       this.ws = null;
+      try { oldWs.close(1000, 'user_closed'); } catch {}
     }
   }
 }

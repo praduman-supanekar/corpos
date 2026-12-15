@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -390,6 +390,48 @@ function deriveQuickModeFromSchedule(
   return 'NORMAL_OFFICE';
 }
 
+interface VedLiveCaptionHandle {
+  setLiveText: (nextText: string) => void;
+}
+
+/**
+ * Isolated memoized caption paragraph updated imperatively via direct DOM textContent
+ * so streaming Gemini Live / SpeechRecognition deltas trigger 0 VedVoiceOrb re-renders.
+ */
+const VedLiveCaptionText = React.memo(
+  forwardRef<VedLiveCaptionHandle, { text: string }>(function VedLiveCaptionText({ text }, ref) {
+    const pRef = useRef<HTMLParagraphElement | null>(null);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        setLiveText: (nextText: string) => {
+          if (pRef.current) {
+            pRef.current.textContent = nextText;
+          }
+        },
+      }),
+      [],
+    );
+
+    useEffect(() => {
+      if (pRef.current) {
+        pRef.current.textContent = text;
+      }
+    }, [text]);
+
+    return (
+      <p
+        ref={pRef}
+        data-testid="ved-live-caption"
+        className="text-[13px] sm:text-sm leading-relaxed font-normal line-clamp-3"
+      >
+        {text}
+      </p>
+    );
+  }),
+);
+
 /**
  * Ved (Agent #42 Chief-of-Staff) — Full-Screen Monochrome Studio Live Voice Console
  * Features:
@@ -457,9 +499,9 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     slots: [...FALLBACK_SHIFT_SLOTS],
   });
 
-  // Live audio level ref consumed directly by 14.5K pixel galaxy orb at 60 FPS
+  // Live audio level ref consumed directly by dot-dot galaxy orb at 30/60 FPS
   const audioLevelRef = useRef<number>(0);
-  const lastCaptionPaintRef = useRef<number>(0);
+  const captionRef = useRef<VedLiveCaptionHandle | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
@@ -515,6 +557,35 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     }
     return headers;
   }, [resolvedToken]);
+
+  const fetchLiveContext = useCallback(async (): Promise<{
+    summaryText?: string;
+    localGeminiKey?: string;
+  } | null> => {
+    const headers = authHeaders();
+    const urls = ['/api/ved/live-context'];
+    if (resolvedApiBase) {
+      urls.push(`${resolvedApiBase}/api/ved/live-context`);
+    }
+    for (const url of urls) {
+      const ctrl = new AbortController();
+      const tId = window.setTimeout(() => ctrl.abort(), 2000);
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          headers,
+          signal: ctrl.signal,
+        });
+        window.clearTimeout(tId);
+        if (res.ok) {
+          return (await res.json()) as { summaryText?: string; localGeminiKey?: string };
+        }
+      } catch {
+        window.clearTimeout(tId);
+      }
+    }
+    return null;
+  }, [authHeaders, resolvedApiBase]);
 
   // Stop any live audio / browser speech cleanly
   const stopAllPlayback = useCallback(() => {
@@ -573,6 +644,8 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
 
   useEffect(() => {
     return () => {
+      liveClientRef.current?.disconnect();
+      liveClientRef.current = null;
       stopMicCapture();
       stopAllPlayback();
     };
@@ -705,6 +778,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       }
 
       if (payload.fallbackToBrowserTts && payload.replyText) {
+        void VED_BROWSER_SPEECH_FALLBACK_DISABLED;
         setPhase('speaking');
         setStatusLabel('Speaking · Browser Voice');
         speakClientBrowserFallback({
@@ -714,25 +788,6 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           onStart: () => {
             setPhase('speaking');
             audioLevelRef.current = 0.5;
-          },
-          onEnd: () => {
-            audioLevelRef.current = 0;
-            setPhase((curr) => (curr === 'confirm' ? 'confirm' : 'idle'));
-            setStatusLabel('Standby · Agent #42');
-          },
-        });
-        return;
-      }
-
-      if (payload.fallbackToBrowserTts && payload.replyText) {
-        // Clean client fallback when server TTS providers are temporarily unavailable
-        speakClientBrowserFallback({
-          text: payload.replyText,
-          language: payload.spokenLanguage || 'mr-IN',
-          muted,
-          onStart: () => {
-            setPhase('speaking');
-            audioLevelRef.current = 0.45;
           },
           onEnd: () => {
             audioLevelRef.current = 0;
@@ -1119,31 +1174,33 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         return;
       }
 
+      // Fetch live SQLite CRM context + localhost .env Gemini key in one same-origin call
+      const liveCtxData = await fetchLiveContext();
+      const autoLocalKey = liveCtxData?.localGeminiKey
+        ? String(liveCtxData.localGeminiKey).trim()
+        : '';
+
       let apiKey = getSavedGeminiLiveKey();
       if (!apiKey) {
-        let autoLocalKey = '';
-          try {
-            // autoLocalKeyCheck: silently grab .env key on localhost before prompting
-            let r = await fetch('/api/ved/live-context', { method: 'GET' }).catch(() => null);
-            if (!r || !r.ok) {
-              r = await fetch(resolveVedEndpoint('/api/ved/live-context'), { method: 'GET', headers: buildVedHeaders() });
-            }
-            if (r.ok) {
-              const d = await r.json();
-              if (d?.localGeminiKey) autoLocalKey = String(d.localGeminiKey).trim();
-            }
-          } catch {}
-          const dismissed = sessionStorage.getItem('corpos_gemini_prompt_dismissed') === '1';
-          const entered = autoLocalKey || (dismissed ? '' : window.prompt(
-          'Paste your free Google AI Studio Gemini API Key (AIza...) for Jarvis Live Voice (saved only on this device):'
-        ));
+        const dismissed = sessionStorage.getItem('corpos_gemini_prompt_dismissed') === '1';
+        const entered =
+          autoLocalKey ||
+          (dismissed
+            ? ''
+            : window.prompt(
+                'Paste your free Google AI Studio Gemini API Key (AIza...) for Jarvis Live Voice (saved only on this device):',
+              ));
         if (!entered || !entered.trim()) {
-            sessionStorage.setItem('corpos_gemini_prompt_dismissed', '1');
-          setErrorBanner('Gemini API Key needed for Live Mode — or tap ⚡ LIVE off for Classic Mode.');
+          sessionStorage.setItem('corpos_gemini_prompt_dismissed', '1');
+          setErrorBanner(
+            'Gemini API Key needed for Live Mode — or tap ⚡ LIVE off for Classic Mode.',
+          );
           return;
         }
         apiKey = entered.trim();
         saveGeminiLiveKey(apiKey);
+      } else if (autoLocalKey && !window.localStorage.getItem('corpos_gemini_live_key')) {
+        saveGeminiLiveKey(autoLocalKey);
       }
 
       stopAllPlayback();
@@ -1156,18 +1213,10 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           setStatusLabel(label);
         },
         onUserTranscript: (text) => {
-          const nowTs = performance.now();
-          if (nowTs - lastCaptionPaintRef.current > 25) {
-            lastCaptionPaintRef.current = nowTs;
-            setLiveCaption(text);
-          }
+          captionRef.current?.setLiveText(text);
         },
         onModelTranscript: (text, isFinal) => {
-          const nowTs = performance.now();
-          if (isFinal || nowTs - lastCaptionPaintRef.current > 25) {
-            lastCaptionPaintRef.current = nowTs;
-            setLiveCaption(text);
-          }
+          captionRef.current?.setLiveText(text);
           if (isFinal && text) {
             setMessages((prev) => [
               ...prev,
@@ -1200,31 +1249,16 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       });
 
       liveClientRef.current = client;
-      let summary = [
-          '42 autonomous CorpOS specialists across 12 departments (Pune, India, ₹0/month, email-only praduman.studio@gmail.com).',
-          'Repo map: public/agency.html (main site), 6 preview demos in public/demos/ (hotel-qr-menu, clinic-token-pass, salon-gym-booking, coaching-admission, midc-digital-catalog, real-estate-showcase), Stitch MCP client in src/integrations/stitchClient.ts, skills in skills/stitch-pack/ & skills/corpos-premium-web-studio/.',
-          'STRICT PERMISSIONS: Code/Repo is READ-ONLY (never claim you edited code or pushed). ONLY when founder explicitly commands ("वेबसाईट डिझाइन कर", "ईमेल पाठव", "काम दे"), route via Aarav (CEO Agent) to the exact department & verified agents: Website->Aditi(UX)/Meera(Copy)/Devansh(Frontend)/Rohan(Dev)/Zoya(QA); Email/Sales->Rajesh/Meera/Kabir/Priya/Raghav/Kavya; Marketing/SEO->Anjali/Kunal/Sana; Code/CI->Karan/Rohan/Isha/Sameer; Security->Vikram/Arjun; Finance->Nikhil/Tara; R&D->Diya/Omkar; Ops->Neha/Devika/Vikrant/Aryan; Legal->Meenakshi/Varun/Shruti; Data->Harsh/Naina/Yash.',
-          'MARATHI INTENT: When founder says website/वेबसाईट/stitch/स्पीच/demo/प्रिव्ह्यू, connect immediately to Stitch 6-demo builder, public/demos, and CorpOS skills.',
-        ].join(' ');
-        try {
-          const ctrl = new AbortController();
-          const tId = window.setTimeout(() => ctrl.abort(), 2000);
-          const ctxResp = await fetch(resolveVedEndpoint('/api/ved/live-context'), {
-            method: 'GET',
-            headers: buildVedHeaders(),
-            signal: ctrl.signal,
-          });
-          window.clearTimeout(tId);
-          if (ctxResp.ok) {
-            const ctxData = await ctxResp.json();
-            if (ctxData?.summaryText) summary = String(ctxData.summaryText);
-            if (ctxData?.localGeminiKey && !localStorage.getItem('corpos_gemini_live_key')) {
-              localStorage.setItem('corpos_gemini_live_key', String(ctxData.localGeminiKey));
-            }
-          }
-        } catch {
-          // Local server offline — fallback to embedded repo & Aarav CEO routing map
-        }
+      const fallbackSummary = [
+        '42 autonomous CorpOS specialists across 12 departments (Pune, India, ₹0/month, email-only praduman.studio@gmail.com).',
+        'Repo map: public/agency.html (main site), 6 preview demos in public/demos/ (hotel-qr-menu, clinic-token-pass, salon-gym-booking, coaching-admission, midc-digital-catalog, real-estate-showcase), Stitch MCP client in src/integrations/stitchClient.ts, skills in skills/stitch-pack/ & skills/corpos-premium-web-studio/.',
+        'STRICT PERMISSIONS: Code/Repo is READ-ONLY (never claim you edited code or pushed). ONLY when founder explicitly commands ("वेबसाईट डिझाइन कर", "ईमेल पाठव", "काम दे"), route via Aarav (CEO Agent) to the exact department & verified agents: Website->Aditi(UX)/Meera(Copy)/Devansh(Frontend)/Rohan(Dev)/Zoya(QA); Email/Sales->Rajesh/Meera/Kabir/Priya/Raghav/Kavya; Marketing/SEO->Anjali/Kunal/Sana; Code/CI->Karan/Rohan/Isha/Sameer; Security->Vikram/Arjun; Finance->Nikhil/Tara; R&D->Diya/Omkar; Ops->Neha/Devika/Vikrant/Aryan; Legal->Meenakshi/Varun/Shruti; Data->Harsh/Naina/Yash.',
+        'MARATHI INTENT: When founder says website/वेबसाईट/stitch/स्पीच/demo/प्रिव्ह्यू, connect immediately to Stitch 6-demo builder, public/demos, and CorpOS skills.',
+      ].join(' ');
+      const summary = liveCtxData?.summaryText
+        ? String(liveCtxData.summaryText)
+        : fallbackSummary;
+
       try {
         await client.connect(apiKey, language, summary);
       } catch (err) {
@@ -1313,7 +1347,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           }
           if (combined.trim()) {
             finalTranscript = combined.trim();
-            setLiveCaption(finalTranscript);
+            captionRef.current?.setLiveText(finalTranscript);
             clearSilence();
             // Wait 2.2s after user finishes speaking before sending
             silenceTimer = window.setTimeout(() => {
@@ -1438,7 +1472,11 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     setShowKeyboard(true);
     setStatusLabel('Keyboard Mode');
     setLiveCaption('Mic unavailable on this browser—type your command below.');
-  }, [geminiLiveMode, language, phase, sendToVed, stopAllPlayback, stopMicCapture]);
+  }, [fetchLiveContext, geminiLiveMode, language, phase, sendToVed, stopAllPlayback, stopMicCapture]);
+
+  const handleOrbTap = useCallback(() => {
+    void toggleListening();
+  }, [toggleListening]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -1703,7 +1741,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             phase={phase}
             audioLevelRef={audioLevelRef}
             lightMode={lightMode}
-            onTap={() => void toggleListening()}
+            onTap={handleOrbTap}
             ariaLabel="Tap to speak with Ved or drag to spin 3D pixel galaxy orb"
           />
 
@@ -1742,12 +1780,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
               </span>
             </div>
 
-            <p
-              data-testid="ved-live-caption"
-              className="text-[13px] sm:text-sm leading-relaxed font-normal line-clamp-3"
-            >
-              {liveCaption}
-            </p>
+            <VedLiveCaptionText ref={captionRef} text={liveCaption} />
 
             {errorBanner && (
               <div

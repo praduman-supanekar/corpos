@@ -818,7 +818,11 @@ export function VirtualOffice3D({
     let lastTs = performance.now();
 
     const frame = (ts: number) => {
-      if ((window as any).__CORPOS_VED_FULLSCREEN__) {
+      const vedFullscreen = Boolean(
+        (window as Window & { __CORPOS_VED_FULLSCREEN__?: boolean }).__CORPOS_VED_FULLSCREEN__,
+      );
+      if (vedFullscreen || (typeof document !== 'undefined' && document.hidden)) {
+        lastTs = ts;
         rafId = window.requestAnimationFrame(frame);
         return;
       }
