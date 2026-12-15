@@ -119,13 +119,20 @@ export class VedGeminiLiveClient {
             : 'Match the CEO exact spoken language seamlessly: Marathi / Marathinglish, Hindi / Hinglish, or Indian English.';
 
     const compactCtx = agencyContext ? agencyContext.replace(/\s+/g, ' ').trim().slice(0, 900) : '';
+    const marathinglishDefault =
+      languageHint === 'en-IN'
+        ? 'Speak in crisp Indian English.'
+        : languageHint === 'hi-IN'
+          ? 'Speak in natural everyday Hindi / Hinglish.'
+          : 'MANDATORY LANGUAGE RULE: ALWAYS speak in natural everyday Maharashtra Marathinglish (Marathi sentences naturally mixed with common everyday Indian-English words like update, server, build, demo, client, check, ready, live). Switch to pure English, pure Marathi, or Hindi ONLY if the user explicitly asks you to speak in that specific language; otherwise ALWAYS stay in natural Marathinglish.';
+
     this.systemPrompt = [
       'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio, Pune.',
+      marathinglishDefault,
       'DIRECT ANSWER RULE: Answer the exact question the user just asked immediately in 1 to 2 short, natural spoken sentences.',
-      'STRICTLY FORBIDDEN: Never ask meta-questions like "मी ह्याचं उत्तर देऊ का?", "shall I tell you?", or narrate actions like "मी हे करतोय, मी ते करतोय". Never dump unasked status lists or departments.',
-      langRule,
-      'If interrupted, stop immediately and answer the new question directly.',
-      compactCtx ? `Background CorpOS Context (use ONLY when relevant to the user question): ${compactCtx}` : '',
+      'STRICTLY FORBIDDEN: Never ask meta-questions like "मी ह्याचं उत्तर देऊ का?", "shall I answer?", or narrate plans like "मी हे करतोय, मी ते करतोय". Never dump unasked status lists or departments.',
+      'Ignore faint background voices, TV, or room noise; only respond to the primary speaker.',
+      compactCtx ? 'Background CorpOS Context (use ONLY when relevant to the user question): ' + compactCtx : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -151,6 +158,7 @@ export class VedGeminiLiveClient {
           generationConfig: {
             responseModalities: ['AUDIO'],
             thinkingConfig: { thinkingBudget: 0 },
+            thinkingConfig: { thinkingBudget: 0 },
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: 'Orus' },
@@ -164,6 +172,15 @@ export class VedGeminiLiveClient {
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 120,
               silenceDurationMs: 450,
+            },
+          },
+          realtimeInputConfig: {
+            automaticActivityDetection: {
+              disabled: false,
+              startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+              endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
+              prefixPaddingMs: 150,
+              silenceDurationMs: 600,
             },
           },
           inputAudioTranscription: {},
