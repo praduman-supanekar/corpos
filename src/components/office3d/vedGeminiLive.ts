@@ -294,7 +294,7 @@ export class VedGeminiLiveClient {
         }
         if (msg.setupComplete) {
           this.setupComplete = true;
-          await this.startMicCapture();
+          if (!this.micStream) await this.startMicCapture();
           this.callbacks.onStatus('listening', 'Gemini Live · Speak anytime');
           return;
         }
@@ -364,6 +364,7 @@ export class VedGeminiLiveClient {
     };
 
     ws.onclose = (ev: CloseEvent) => {
+      if (this.ws !== ws) return;
       if (this.isRotating) { this.isRotating = false; return; }
       const wasSetup = this.setupComplete;
       this.stopMicOnly();
@@ -422,26 +423,15 @@ export class VedGeminiLiveClient {
       // Drop stale frames if mobile network is congested (prevents lag queue)
       if (this.ws.bufferedAmount > 32768) return;
 
-      // Ultra-fast sampled RMS (0.005ms) for Smart Silence & Echo Gate
-      let sq = 0;
-      for (let i = 0; i < input.length; i += 8) sq += input[i] * input[i];
-      const rms = Math.sqrt(sq / (input.length / 8));
+      // Throttle UI audio-level callback to 4Hz (never mute or drop user speech!)
       const nowMs = performance.now();
-      const stateRef = this as unknown as { _lastLvlAt?: number; _lastSpeechAt?: number };
-
+      const stateRef = this as unknown as { _lastLvlAt?: number };
       if (!stateRef._lastLvlAt || nowMs - stateRef._lastLvlAt > 250) {
         stateRef._lastLvlAt = nowMs;
+        let sq = 0;
+        for (let i = 0; i < input.length; i += 8) sq += input[i] * input[i];
+        const rms = Math.sqrt(sq / (input.length / 8));
         this.callbacks.onAudioLevel(Math.min(1, rms * 5.5));
-      }
-
-      // While Ved is speaking, ignore speaker echo unless Boss clearly interrupts (barge-in)
-      if (this.activeSources.length > 0 && rms < 0.065) return;
-
-      // Track active speech; after 1.2s of silence stop pumping room-noise tokens into Live context
-      if (rms > 0.014) {
-        stateRef._lastSpeechAt = nowMs;
-      } else if (!stateRef._lastSpeechAt || nowMs - stateRef._lastSpeechAt > 1200) {
-        return;
       }
 
       const pcm16 = downsampleTo16kInt16(input, ctx.sampleRate);
