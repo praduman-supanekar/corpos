@@ -66,7 +66,7 @@ function queryCrm(rootDir, queryText = '') {
 }
 
 async function rewriteSimpleMarathinglish(rawFacts, userAsk = '') {
-  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.CORPOS_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
   const prompt = [
     'You are Ved (Chief-of-Staff) writing a short Telegram update for Founder Boss (Praduman).',
@@ -90,7 +90,7 @@ async function rewriteSimpleMarathinglish(rawFacts, userAsk = '') {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.25, maxOutputTokens: 450 },
+          generationConfig: { temperature: 0.25, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } },
         }),
         signal: AbortSignal.timeout(8000),
       }
