@@ -1,6 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+const NICHE_MOTION_RULES: Record<string, string> = {
+  hotel: 'STYLE: Warm Editorial / Fast Mobile. USE: Animate.css OR Lenis + GSAP ScrollTrigger (0.4s-0.7s subtle fades). FORBIDDEN: tsParticles, cartoon Rough.js, confetti.',
+  clinic: 'STYLE: Clean Medical Trust. USE: Animate.css OR minimal GSAP opacity/y fade ONLY. FORBIDDEN: Rough.js cartoon, confetti, neon bursts, particles.',
+  salon: 'STYLE: Luxury Apple Minimal. USE: Lenis + GSAP (ScrollTrigger, SplitText) + Magic UI spotlight/shimmer. FORBIDDEN: cartoon borders, loud bounce.',
+  coaching: 'STYLE: Modern Interactive EdTech. USE: Magic UI / Motion Primitives counters + bento cards + Canvas-Confetti ONLY on form submit. FORBIDDEN: nonstop loops.',
+  midc: 'STYLE: Crisp Pro B2B SaaS. USE: GSAP ScrollTrigger clean reveals + Magic UI animated-number/bento-grid. FORBIDDEN: cartoon, confetti, heavy particles.',
+  realestate: 'STYLE: Luxury Architectural Minimal. USE: Lenis + GSAP ScrollTrigger + smooth image reveal. FORBIDDEN: cartoon, confetti, heavy particles.',
+  cartoon: 'STYLE: Hand-Drawn Cartoon / Playful. USE: Rough.js + GSAP (CustomBounce/CustomWiggle) or Anime.js + Mo.js click bursts. FORBIDDEN: mixing luxury minimalism.',
+};
+
 const NICHE_DESIGN_HINTS: Record<string, string[]> = {
   hotel: ['airbnb', 'stripe', 'notion', 'framer', 'editorial'],
   clinic: ['linear', 'apple', 'cal', 'vercel', 'mint'],
@@ -71,6 +81,23 @@ export function enrichStitchPromptWithSkills(
     if (text) {
       directives.push(`[DESIGN SYSTEM REFERENCE: ${path.basename(path.dirname(matched))}]\n${text}`);
     }
+  }
+
+  // D. CorpOS Web Motion Master Playbook + Niche Motion Routing + GSAP Performance Guardrails
+  const motionRule = NICHE_MOTION_RULES[niche.toLowerCase()] ||
+    'STYLE: Crisp Modern Minimal. USE: Max 2 libraries (GSAP ScrollTrigger or Animate.css), GPU-only transform/opacity, mandatory prefers-reduced-motion.';
+  directives.push(`[NICHE MOTION RULE (${niche})]\n${motionRule}`);
+
+  const motionSkill = path.join(skillsDir, 'web-motion-master', 'SKILL.md');
+  if (fs.existsSync(motionSkill)) {
+    const text = readSnippet(motionSkill, 1400);
+    if (text) directives.push(`[CORPOS MOTION PLAYBOOK]\n${text}`);
+  }
+
+  const gsapPerfSkill = path.join(skillsDir, 'gsap-performance', 'SKILL.md');
+  if (fs.existsSync(gsapPerfSkill)) {
+    const text = readSnippet(gsapPerfSkill, 650);
+    if (text) directives.push(`[GSAP PERFORMANCE GUARDRAILS]\n${text}`);
   }
 
   if (directives.length === 0) return basePrompt;
