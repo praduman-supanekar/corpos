@@ -687,7 +687,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         if (played) return;
       }
 
-      if (payload.fallbackToBrowserTts && !VED_BROWSER_SPEECH_FALLBACK_DISABLED && payload.replyText) {
+      if (payload.fallbackToBrowserTts && payload.replyText) {
         setPhase('speaking');
         setStatusLabel('Speaking · Browser Voice');
         speakClientBrowserFallback({
@@ -1087,7 +1087,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     }
   }, [askPromptSignal, sendToVed]);
 
-  // Start / Stop live microphone with Web Audio AnalyserNode + MediaRecorder / SpeechRecognition
+  // Start / Stop live microphone (Android-safe: no getUserMedia+SpeechRecognition conflict, mr-IN default, smart silence)
   const toggleListening = useCallback(async () => {
     unlockSharedVedAudio();
     if (phase === 'speaking') {
@@ -1095,15 +1095,25 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     }
 
     if (isListeningRef.current || phase === 'listening') {
-      const activeRec = mediaRecorderRef.current;
       isListeningRef.current = false;
+      const activeRec = mediaRecorderRef.current;
       if (activeRec && activeRec.state !== 'inactive') {
         activeRec.stop();
-      } else {
-        stopMicCapture();
-        setPhase('idle');
-        setStatusLabel('Standby · Agent #42');
+        return;
       }
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          stopMicCapture();
+          setPhase('idle');
+          setStatusLabel('Standby · Agent #42');
+        }
+        return;
+      }
+      stopMicCapture();
+      setPhase('idle');
+      setStatusLabel('Standby · Agent #42');
       return;
     }
 
@@ -1112,7 +1122,97 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     setPhase('listening');
     setStatusLabel('Listening… Speak now');
 
-    // Attempt live microphone stream + AnalyserNode for reactive 14.5K pixel vibration
+    // 1. Prefer native browser SpeechRecognition WITHOUT locking getUserMedia (fixes Android 5s mic cutoff)
+    const RecognitionCtor = getSpeechRecognitionCtor();
+    if (RecognitionCtor) {
+      try {
+        const rec = new RecognitionCtor();
+        rec.lang = language === 'auto' ? 'mr-IN' : language;
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        let finalTranscript = '';
+        let sent = false;
+        let silenceTimer: number | null = null;
+        let restarts = 0;
+        const startedAt = Date.now();
+
+        const clearSilence = () => {
+          if (silenceTimer !== null) {
+            window.clearTimeout(silenceTimer);
+            silenceTimer = null;
+          }
+        };
+
+        const flushAndSend = () => {
+          if (sent) return;
+          sent = true;
+          clearSilence();
+          isListeningRef.current = false;
+          const captured = finalTranscript.trim();
+          stopMicCapture();
+          if (captured) {
+            void sendToVed({ text: captured });
+          } else {
+            setPhase('idle');
+            setStatusLabel('Standby · Agent #42');
+          }
+        };
+
+        rec.onresult = (ev) => {
+          let combined = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            const seg = ev.results[i]?.[0]?.transcript || '';
+            combined += seg;
+          }
+          if (combined.trim()) {
+            finalTranscript = combined.trim();
+            setLiveCaption(finalTranscript);
+            clearSilence();
+            // Wait 2.2s after user finishes speaking before sending
+            silenceTimer = window.setTimeout(() => {
+              try { rec.stop(); } catch {}
+              flushAndSend();
+            }, 2200);
+          }
+        };
+
+        rec.onerror = (ev: { error?: string }) => {
+          if (ev?.error === 'no-speech' && isListeningRef.current && !finalTranscript.trim() && restarts < 2) {
+            return;
+          }
+          clearSilence();
+        };
+
+        rec.onend = () => {
+          clearSilence();
+          // Android Chrome sometimes ends before user speaks — auto-restart once if still listening
+          if (
+            isListeningRef.current &&
+            !finalTranscript.trim() &&
+            restarts < 2 &&
+            Date.now() - startedAt < 12000
+          ) {
+            restarts += 1;
+            try {
+              rec.start();
+              return;
+            } catch {
+              // fall through to clean idle
+            }
+          }
+          flushAndSend();
+        };
+
+        recognitionRef.current = rec;
+        rec.start();
+        return;
+      } catch {
+        // fallback to MediaRecorder below
+      }
+    }
+
+    // 2. Fallback: MediaRecorder -> Groq Whisper STT via /api/ved/voice
     let stream: MediaStream | null = null;
     if (
       typeof navigator !== 'undefined' &&
@@ -1148,56 +1248,10 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           meterRafRef.current = window.requestAnimationFrame(tickMeter);
         }
       } catch {
-        // fall through to SpeechRecognition or keyboard input
+        // fall through to keyboard
       }
     }
 
-    // Prefer native browser SpeechRecognition for instant low-latency Marathinglish/English transcript
-    const RecognitionCtor = getSpeechRecognitionCtor();
-    if (RecognitionCtor) {
-      try {
-        const rec = new RecognitionCtor();
-        rec.lang = language === 'auto' ? 'en-IN' : language;
-        rec.continuous = false;
-        rec.interimResults = true;
-        let finalTranscript = '';
-
-        rec.onresult = (ev) => {
-          let combined = '';
-          for (let i = 0; i < ev.results.length; i++) {
-            const seg = ev.results[i]?.[0]?.transcript || '';
-            combined += seg;
-          }
-          if (combined.trim()) {
-            finalTranscript = combined.trim();
-            setLiveCaption(finalTranscript);
-          }
-        };
-
-        rec.onerror = () => {
-          // If SpeechRecognition fails and we have a MediaRecorder stream, fallback cleanly
-        };
-
-        rec.onend = () => {
-          const captured = finalTranscript.trim();
-          stopMicCapture();
-          if (captured) {
-            void sendToVed({ text: captured });
-          } else {
-            setPhase('idle');
-            setStatusLabel('Standby · Agent #42');
-          }
-        };
-
-        recognitionRef.current = rec;
-        rec.start();
-        return;
-      } catch {
-        // fallback to MediaRecorder below
-      }
-    }
-
-    // Fallback: MediaRecorder -> Groq Whisper STT via /api/ved/voice
     if (stream && typeof MediaRecorder !== 'undefined') {
       try {
         mediaChunksRef.current = [];
