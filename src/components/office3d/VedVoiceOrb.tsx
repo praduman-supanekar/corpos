@@ -1129,10 +1129,12 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
               if (d?.localGeminiKey) autoLocalKey = String(d.localGeminiKey).trim();
             }
           } catch {}
-          const entered = autoLocalKey || window.prompt(
+          const dismissed = sessionStorage.getItem('corpos_gemini_prompt_dismissed') === '1';
+          const entered = autoLocalKey || (dismissed ? '' : window.prompt(
           'Paste your free Google AI Studio Gemini API Key (AIza...) for Jarvis Live Voice (saved only on this device):'
-        );
+        ));
         if (!entered || !entered.trim()) {
+            sessionStorage.setItem('corpos_gemini_prompt_dismissed', '1');
           setErrorBanner('Gemini API Key needed for Live Mode — or tap ⚡ LIVE off for Classic Mode.');
           return;
         }
