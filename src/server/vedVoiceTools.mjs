@@ -66,7 +66,7 @@ function queryCrm(rootDir, queryText = '') {
 }
 
 async function rewriteSimpleMarathinglish(rawFacts, userAsk = '') {
-  const apiKey = (process.env.GEMINI_API_KEY || process.env.CORPOS_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
+  const apiKey = (process.env.CORPOS_GEMINI_KEY || process.env.GEMINI_API_KEY || process.env.CORPOS_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
   const prompt = [
     'You are Ved (Chief-of-Staff) writing a short Telegram update for Founder Boss (Praduman).',
@@ -196,7 +196,7 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
       const wantStatus =
         Boolean(body.includeAgencyStatus) || /status|health|स्टेटस|हेल्थ/.test(lowerMsg);
       const wantCrm =
-        Boolean(body.includeCrmSummary) || /crm|client|lead|क्लायंट|लीड/.test(lowerMsg);
+        Boolean(body.includeCrmSummary) || (!wantDaily && /crm|client|lead|क्लायंट|लीड/.test(lowerMsg)) || /client list|lead list|crm report|क्लायंट लिस्ट|लीड लिस्ट/.test(lowerMsg);
 
       let finalMsg = msg || 'CorpOS Update';
 
