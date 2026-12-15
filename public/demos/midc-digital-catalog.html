@@ -126,16 +126,17 @@
 
 
 
-<!-- CORPOS_MOTION_ENGINE_V3 (midc) -->
+
+<!-- CORPOS_MOTION_ENGINE_V4 (midc) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #F59E0B;
     --corpos-accent2: #38BDF8;
-    --corpos-glow-a: rgba(245, 158, 11, 0.22);
+    --corpos-glow-a: rgba(245, 158, 11, 0.20);
     --corpos-glow-b: rgba(56, 189, 248, 0.18);
   }
   html { scroll-behavior: smooth; }
-  body { position: relative; overflow-x: clip; }
+  body { position: relative; overflow-x: clip; perspective: 1100px; }
 
   #corpos-scroll-bar {
     position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
@@ -155,8 +156,8 @@
   #corpos-kinetic-ribbon {
     position: relative; z-index: 20; overflow: hidden;
     border-bottom: 1px solid rgba(120, 120, 120, 0.16);
-    background: linear-gradient(90deg, var(--corpos-glow-a), rgba(255,255,255,0.04) 45%, var(--corpos-glow-b));
-    padding: 9px 0;
+    background: linear-gradient(90deg, var(--corpos-glow-a), rgba(255,255,255,0.03) 50%, var(--corpos-glow-b));
+    padding: 8px 0;
   }
   .corpos-mq-track {
     display: flex; width: max-content; gap: 28px;
@@ -174,79 +175,77 @@
     box-shadow: 0 0 10px var(--corpos-accent);
     animation: corposPulseDot 1.6s ease-in-out infinite;
   }
-  @keyframes corposMarquee {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(-50%, 0, 0); }
+  @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+  @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+
+  /* Background Live Particle Canvas + Rotating Orbital Ring */
+  #corpos-particle-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
   }
-  @keyframes corposPulseDot {
-    0%, 100% { transform: scale(1); opacity: 0.85; }
-    50% { transform: scale(1.5); opacity: 1; }
+  #corpos-orbit-ring {
+    position: fixed; top: 14%; right: -90px; width: 260px; height: 260px;
+    border-radius: 9999px;
+    border: 1.5px dashed var(--corpos-glow-a);
+    box-shadow: 0 0 40px var(--corpos-glow-a), inset 0 0 36px var(--corpos-glow-b);
+    z-index: 0; pointer-events: none;
+    animation: corposOrbitSpin 24s linear infinite;
+  }
+  #corpos-orbit-ring::after {
+    content: ""; position: absolute; top: 18px; left: 32px; width: 12px; height: 12px;
+    border-radius: 9999px; background: var(--corpos-accent);
+    box-shadow: 0 0 16px var(--corpos-accent);
+  }
+  @keyframes corposOrbitSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  body > *:not(#corpos-particle-canvas):not(#corpos-orbit-ring):not(#corpos-scroll-bar) {
+    position: relative; z-index: 1;
   }
 
-  #corpos-ambient-stage {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  /* 3D Spring Pop-Out for Cards, Modals & Popups */
+  @keyframes corposPop3D {
+    0% { opacity: 0.25; transform: perspective(900px) translate3d(0, 26px, -40px) rotateX(8deg) scale(0.94); }
+    70% { opacity: 1; transform: perspective(900px) translate3d(0, -3px, 12px) rotateX(-1.5deg) scale(1.015); }
+    100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1); }
   }
-  #corpos-ambient-stage::before,
-  #corpos-ambient-stage::after {
-    content: ""; position: absolute; border-radius: 9999px; filter: blur(54px);
-    will-change: transform;
-  }
-  #corpos-ambient-stage::before {
-    width: min(76vw, 420px); height: min(76vw, 420px);
-    top: 6%; right: -16%;
-    background: radial-gradient(circle, var(--corpos-glow-a) 0%, transparent 68%);
-    animation: corposOrbA 8s ease-in-out infinite alternate;
-  }
-  #corpos-ambient-stage::after {
-    width: min(70vw, 380px); height: min(70vw, 380px);
-    bottom: 8%; left: -16%;
-    background: radial-gradient(circle, var(--corpos-glow-b) 0%, transparent 68%);
-    animation: corposOrbB 10s ease-in-out infinite alternate;
-  }
-  body > *:not(#corpos-ambient-stage):not(#corpos-scroll-bar) { position: relative; z-index: 1; }
-
-  @keyframes corposOrbA {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(-50px, 60px, 0) scale(1.18); }
-  }
-  @keyframes corposOrbB {
-    0% { transform: translate3d(0, 0, 0) scale(1.06); }
-    100% { transform: translate3d(52px, -50px, 0) scale(0.92); }
-  }
-
-  /* Pure CSS instant entrance — NEVER traps any section at opacity:0! */
-  @keyframes corposRiseIn {
-    0% { opacity: 0.01; transform: translate3d(0, 20px, 0) scale(0.98); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  }
-  main section:first-of-type {
-    animation: corposRiseIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  main article {
-    animation: corposRiseIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  main section:first-of-type { animation: corposPop3D 720ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  main article, [role="dialog"], [class*="modal"], [class*="drawer"] {
+    animation: corposPop3D 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+    transform-style: preserve-3d;
   }
-  main article:active { transform: scale(0.98); }
+  main article:active { transform: perspective(900px) scale(0.97) translateZ(8px); }
 
-  /* Glossy Apple-style light-sweep shimmer on primary buttons */
+  /* Apple Shimmer & Tap Ripple Burst on Buttons */
   button, a[class*="bg-"] {
     position: relative; overflow: hidden;
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
   }
   button.corpos-shimmer::after, a.corpos-shimmer::after {
     content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
-    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.38) 50%, transparent 85%);
+    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.40) 50%, transparent 85%);
     animation: corposSweep 3.2s ease-in-out infinite;
     pointer-events: none;
   }
-  @keyframes corposSweep {
-    0%, 50% { left: -120%; }
-    100% { left: 160%; }
+  @keyframes corposSweep { 0%, 50% { left: -120%; } 100% { left: 160%; } }
+  button:active, a:active { transform: scale(0.93) !important; }
+
+  .corpos-ripple {
+    position: absolute; border-radius: 9999px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, var(--corpos-glow-a) 60%, transparent 100%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: corposRippleOut 560ms ease-out forwards;
   }
-  button:active, a:active { transform: scale(0.95) !important; }
+  @keyframes corposRippleOut {
+    to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
+    #corpos-particle-canvas, #corpos-orbit-ring { display: none !important; }
   }
 </style>
 </head>
@@ -265,7 +264,8 @@
 <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded bg-primary-container text-on-primary-fixed font-label-sm text-label-sm tabular-nums" id="rfq-badge-count">0</span>
 </button>
 </header>
-<!-- CORPOS_RIBBON_V3 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PUNE MIDC DIRECT</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PUNE MIDC DIRECT</span></div></div><!-- /CORPOS_RIBBON_V3 -->
+<!-- CORPOS_RIBBON_V4 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span></div></div><!-- /CORPOS_RIBBON_V4 -->
+
 <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-8 overflow-x-hidden">
 <!-- Hero Section -->
 <section class="relative overflow-hidden rounded-xl bg-surface-container-high border border-outline-variant blueprint-grid p-5 md:p-8">
@@ -820,20 +820,75 @@
 
 
 
+
 <script id="corpos-motion-runtime">
 (function () {
-  if (window.__corposMotionV3) return;
-  window.__corposMotionV3 = true;
+  if (window.__corposMotionV4) return;
+  window.__corposMotionV4 = true;
 
   const bar = document.createElement('div');
   bar.id = 'corpos-scroll-bar';
   document.body.prepend(bar);
 
-  const stage = document.createElement('div');
-  stage.id = 'corpos-ambient-stage';
-  stage.setAttribute('aria-hidden', 'true');
-  document.body.prepend(stage);
+  const ring = document.createElement('div');
+  ring.id = 'corpos-orbit-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  document.body.prepend(ring);
 
+  // Floating 3D Particle & Constellation Canvas
+  const canvas = document.createElement('canvas');
+  canvas.id = 'corpos-particle-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (ctx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }, { passive: true });
+
+    const dots = Array.from({ length: 26 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 2 + Math.random() * 3.2,
+      vx: (Math.random() - 0.5) * 0.65,
+      vy: (Math.random() - 0.5) * 0.65,
+      a: 0.25 + Math.random() * 0.45,
+    }));
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > w) d.vx *= -1;
+        if (d.y < 0 || d.y > h) d.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245, 158, 11, ' + d.a + ')';
+        ctx.fill();
+        for (let j = i + 1; j < dots.length; j++) {
+          const d2 = dots[j];
+          const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d2.x, d2.y);
+            ctx.strokeStyle = 'rgba(245, 158, 11, ' + (0.14 * (1 - dist / 110)).toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    requestAnimationFrame(drawParticles);
+  }
+
+  // Shimmer on primary CTA buttons
   document.querySelectorAll('button, a').forEach((btn) => {
     const cls = String(btn.className || '');
     if (/bg-primary|bg-emerald|bg-teal|bg-amber|bg-blue|bg-stone-9|bg-slate-9|bg-[#/.test(cls)) {
@@ -841,6 +896,22 @@
     }
   });
 
+  // Tactile Ripple Burst on tap/click
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, a[role="button"]') : null;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'corpos-ripple';
+    const size = Math.max(rect.width, rect.height, 44);
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (e.clientX - rect.left) + 'px';
+    rip.style.top = (e.clientY - rect.top) + 'px';
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 600);
+  }, { passive: true });
+
+  // Scroll Progress + 3D Orbital Parallax
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return;
@@ -849,7 +920,7 @@
       const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
       bar.style.width = pct.toFixed(1) + '%';
-      stage.style.transform = 'translate3d(0,' + (-Math.min(48, window.scrollY * 0.08)).toFixed(1) + 'px,0)';
+      ring.style.transform = 'translate3d(0,' + (window.scrollY * 0.12).toFixed(1) + 'px,0) rotate(' + (window.scrollY * 0.2).toFixed(1) + 'deg)';
       ticking = false;
     });
   }, { passive: true });
