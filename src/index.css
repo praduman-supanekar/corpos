@@ -488,47 +488,13 @@
   color: #111114;
 }
 
-
-/* === CorpOS 64px Pixel-Art Studio Theme === */
-:root {
-  --font-pixel: "Pixelify Sans", "Silkscreen", sans-serif;
-  --font-caps: "Silkscreen", "Pixelify Sans", monospace;
-}
-h1, h2, h3, h4, .font-display {
-  font-family: "Pixelify Sans", "Plus Jakarta Sans", sans-serif !important;
-  letter-spacing: 0.01em !important;
-}
-.font-pixel { font-family: "Pixelify Sans", sans-serif; }
-.font-caps { font-family: "Silkscreen", "JetBrains Mono", monospace; }
-.pixel-grid-bg {
-  background-color: #070B14;
-  background-image:
-    linear-gradient(to right, rgba(130, 245, 193, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(130, 245, 193, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-.pixel-card {
-  border: 2px solid rgba(226, 232, 240, 0.22);
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 #020409;
-}
-.pixel-card-active {
-  border: 2px solid #82F5C1 !important;
-  box-shadow: 3px 3px 0 #0B6E4F !important;
-}
-.arch-glass, .arch-glass-strong {
-  border-radius: 6px !important;
-  border: 2px solid rgba(226, 232, 240, 0.22) !important;
-  box-shadow: 3px 3px 0 #020409 !important;
-}
-
-/* === CorpOS 2D Pixel Motion Graphics & Micro-Animations === */
+/* === CorpOS Global agency.html Light 64px Pixel-Art Studio + Animations === */
 @keyframes pixelGridDrift {
   0% { background-position: 0 0, 0 0; }
   100% { background-position: 64px 64px, 64px 64px; }
 }
 @keyframes pixelPopIn {
-  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes pixelFloat {
@@ -536,46 +502,123 @@ h1, h2, h3, h4, .font-display {
   50% { transform: translateY(-2.5px); }
 }
 @keyframes pixelPulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(11, 110, 79, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(11, 110, 79, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(11, 110, 79, 0); }
 }
 
-.pixel-grid-bg {
-  animation: pixelGridDrift 18s linear infinite;
+:root {
+  color-scheme: light !important;
+  --bg-void: #FAF8FF !important;
+  --bg-obsidian: #FFFFFF !important;
+  --ink-primary: #151B2D !important;
+  --ink-secondary: #333D57 !important;
+  --ink-muted: #475569 !important;
 }
 
-/* Tactile Neo-Brutalist Lift & Press on Cards & Buttons */
-[data-testid="hq-2d-list-view"] section > div,
-[data-testid="hq-2d-list-view"] section > button {
+/* Global 64px Animated Graph-Paper Background across ALL Screens (Home, 2D Office, Org, Tasks, etc.) */
+html, body, #root,
+.pixel-grid-bg,
+[class*="bg-[#05070A]"],
+[class*="bg-[#060911]"],
+[class*="bg-slate-950"] {
+  background-color: #FAF8FF !important;
+  background-image:
+    linear-gradient(to right, rgba(21, 27, 45, 0.08) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(21, 27, 45, 0.08) 1.5px, transparent 1.5px) !important;
+  background-size: 64px 64px !important;
+  color: #151B2D !important;
+  animation: pixelGridDrift 20s linear infinite;
+}
+
+/* Pixel Typography */
+h1, h2, h3, h4, .font-display {
+  font-family: "Pixelify Sans", "Silkscreen", sans-serif !important;
+  letter-spacing: 0.01em !important;
+  color: #151B2D !important;
+}
+
+/* Global Crisp White Neo-Brutalist Pixel Cards (Home KPIs, Wings, Specialists, Drawers, Nav Bars) */
+.arch-glass, .arch-glass-strong,
+[class*="bg-[#0B0E14]"],
+[class*="bg-[#0D1322]"],
+[class*="bg-[#0E131D]"],
+[class*="bg-[#0F1624]"],
+[class*="bg-[#090D16]"],
+[class*="bg-slate-900"] {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #151B2D !important;
+  border: 2.5px solid #151B2D !important;
+  border-radius: 8px !important;
+  box-shadow: 4px 4px 0 #151B2D !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Crisp High-Contrast Navy Ink on Light Cards */
+[class*="text-[#F4F6FA]"],
+[class*="text-slate-100"],
+[class*="text-slate-200"] {
+  color: #151B2D !important;
+}
+[class*="text-[#8B95A7]"],
+[class*="text-[#556072]"],
+[class*="text-slate-300"],
+[class*="text-slate-400"] {
+  color: #333D57 !important;
+}
+
+/* High-Contrast Emerald & Royal Blue Accents (readable on White Cards!) */
+[class*="text-[#10B981]"],
+[class*="text-emerald-400"] {
+  color: #0B6E4F !important;
+  font-weight: 700 !important;
+}
+[class*="text-[#38BDF8]"],
+[class*="text-sky-400"],
+[class*="text-cyan-400"] {
+  color: #092BA2 !important;
+  font-weight: 700 !important;
+}
+
+/* Active Tabs, Selected Pills & Filter Chips -> Agency.html Mint + Navy Border */
+button[aria-pressed="true"],
+button[aria-current="page"],
+[class*="bg-sky-600"] {
+  background-color: #82F5C1 !important;
+  color: #151B2D !important;
+  border: 2.5px solid #151B2D !important;
+  box-shadow: 3px 3px 0 #151B2D !important;
+  font-weight: 700 !important;
+}
+
+/* Keep 3D Tower HQ iframe Dark & Fullscreen */
+iframe[src*="tower.html"] {
+  background-color: #070B14 !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Motion Graphics: Tactile Keycap Lift & Press + Card Entrance + Live Pulse */
+main section, [data-testid="hq-2d-list-view"] section {
   animation: pixelPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-[data-testid="hq-2d-list-view"] button:hover,
-[data-testid="hq-2d-list-view"] .bg-\[\#0D1322\]:hover,
-[data-testid="hq-2d-list-view"] .bg-\[\#0B0E14\]:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 #151B2D !important;
+button:not(:disabled):hover {
+  transform: translate(-1.5px, -1.5px);
 }
-
-[data-testid="hq-2d-list-view"] button:active {
+button:not(:disabled):active {
   transform: translate(2px, 2px) !important;
   box-shadow: 1px 1px 0 #151B2D !important;
 }
-
-/* Wing Icon Gentle Pixel Float + Live Dot Radar Pulse */
-[data-testid="hq-2d-list-view"] svg {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-[data-testid="hq-2d-list-view"] button:hover svg {
-  animation: pixelFloat 0.9s ease-in-out infinite;
-}
-[data-testid="hq-2d-list-view"] .rounded-full[style*="#10B981"] {
+.rounded-full[style*="#10B981"], .bg-emerald-400, .bg-\[\#10B981\] {
   animation: pixelPulseRing 1.8s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pixel-grid-bg, [data-testid="hq-2d-list-view"] * {
+  html, body, #root, .pixel-grid-bg, main *, [data-testid="hq-2d-list-view"] * {
     animation: none !important;
     transition: none !important;
   }
