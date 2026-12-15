@@ -1,0 +1,385 @@
+/**
+ * CorpOS — Ved Gemini Live API Real-Time Voice Engine (Jarvis Mode)
+ * Bidirectional 16kHz PCM audio-in / 24kHz PCM audio-out over WebSocket
+ * with native barge-in interruption, echo cancellation, and live captions.
+ */
+
+export const VED_GEMINI_LIVE_KEY_STORAGE = 'corpos_gemini_live_key';
+export const VED_GEMINI_LIVE_MODE_STORAGE = 'corpos_ved_gemini_live_mode';
+
+const LIVE_MODELS = [
+  'models/gemini-3.1-flash-live-preview',
+  'models/gemini-2.5-flash-native-audio-preview-12-2025',
+];
+
+export interface VedLiveCallbacks {
+  onStatus: (phase: 'idle' | 'listening' | 'thinking' | 'speaking', label: string) => void;
+  onUserTranscript: (text: string) => void;
+  onModelTranscript: (text: string, isFinal: boolean) => void;
+  onAudioLevel: (level: number) => void;
+  onError: (message: string) => void;
+  onClose: () => void;
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToInt16(b64: string): Int16Array {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Int16Array(bytes.buffer);
+}
+
+function downsampleTo16kInt16(input: Float32Array, inputRate: number): Int16Array {
+  const targetRate = 16000;
+  if (inputRate <= targetRate) {
+    const out = new Int16Array(input.length);
+    for (let i = 0; i < input.length; i++) {
+      const s = Math.max(-1, Math.min(1, input[i]));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out;
+  }
+  const ratio = inputRate / targetRate;
+  const outLen = Math.floor(input.length / ratio);
+  const out = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(input.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += input[j];
+    const avg = sum / Math.max(1, end - start);
+    const s = Math.max(-1, Math.min(1, avg));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  return out;
+}
+
+export function getSavedGeminiLiveKey(): string {
+  try {
+    const envKey = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GEMINI_API_KEY || '';
+    return (window.localStorage.getItem(VED_GEMINI_LIVE_KEY_STORAGE) || envKey || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveGeminiLiveKey(key: string): void {
+  try {
+    window.localStorage.setItem(VED_GEMINI_LIVE_KEY_STORAGE, key.trim());
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export class VedGeminiLiveClient {
+  private ws: WebSocket | null = null;
+  private micStream: MediaStream | null = null;
+  private micCtx: AudioContext | null = null;
+  private processor: ScriptProcessorNode | null = null;
+  private playCtx: AudioContext | null = null;
+  private activeSources: AudioBufferSourceNode[] = [];
+  private nextPlayTime = 0;
+  private isConnected = false;
+  private setupComplete = false;
+  private modelBuffer = '';
+  private userBuffer = '';
+  private modelIdx = 0;
+  private callbacks: VedLiveCallbacks;
+  private apiKey = '';
+  private systemPrompt = '';
+
+  constructor(callbacks: VedLiveCallbacks) {
+    this.callbacks = callbacks;
+  }
+
+  public async connect(apiKey: string, languageHint: string, agencyContext: string): Promise<void> {
+    this.disconnect();
+    this.apiKey = apiKey.trim();
+    this.modelIdx = 0;
+
+    const langRule =
+      languageHint === 'mr-IN'
+        ? 'Reply primarily in natural everyday Marathi / Marathinglish.'
+        : languageHint === 'hi-IN'
+          ? 'Reply primarily in natural Hindi / Hinglish.'
+          : languageHint === 'en-IN'
+            ? 'Reply in crisp Indian English.'
+            : 'Match the CEO exact spoken language seamlessly: Marathi / Marathinglish, Hindi / Hinglish, or Indian English.';
+
+    this.systemPrompt = [
+      'You are Ved (Agent #42), Chief-of-Staff AI of CorpOS Digital Studio (42 autonomous agents across 12 departments, Pune, India, ₹0/month architecture).',
+      'Speak like JARVIS / Gemini Live: sharp, warm, confident, concise (1 to 3 short spoken sentences per turn). Never ramble.',
+      langRule,
+      'If the user interrupts you, immediately adapt to their new instruction.',
+      agencyContext ? `Current CorpOS Snapshot: ${agencyContext}` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    await this.openSocket();
+  }
+
+  private async openSocket(): Promise<void> {
+    const model = LIVE_MODELS[this.modelIdx] || LIVE_MODELS[0];
+    const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(this.apiKey)}`;
+
+    this.callbacks.onStatus('thinking', 'Connecting Gemini Live…');
+
+    const ws = new WebSocket(url);
+    this.ws = ws;
+    this.setupComplete = false;
+
+    ws.onopen = () => {
+      this.isConnected = true;
+      const setupMsg = {
+        setup: {
+          model,
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Orus' },
+              },
+            },
+          },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          systemInstruction: {
+            parts: [{ text: this.systemPrompt }],
+          },
+        },
+      };
+      ws.send(JSON.stringify(setupMsg));
+    };
+
+    ws.onmessage = async (ev: MessageEvent) => {
+      try {
+        const raw = typeof ev.data === 'string' ? ev.data : await (ev.data as Blob).text();
+        const msg = JSON.parse(raw);
+
+        if (msg.setupComplete) {
+          this.setupComplete = true;
+          await this.startMicCapture();
+          this.callbacks.onStatus('listening', 'Gemini Live · Speak anytime');
+          return;
+        }
+
+        const sc = msg.serverContent;
+        if (!sc) return;
+
+        // Instant Barge-In / Interrupt: stop queued audio immediately when user speaks
+        if (sc.interrupted) {
+          this.stopPlaybackQueue();
+          this.modelBuffer = '';
+          this.callbacks.onStatus('listening', 'Listening…');
+          return;
+        }
+
+        if (sc.inputTranscription?.text) {
+          this.userBuffer = (this.userBuffer + ' ' + sc.inputTranscription.text).trim();
+          this.callbacks.onUserTranscript(this.userBuffer);
+        }
+
+        if (sc.outputTranscription?.text) {
+          this.modelBuffer += sc.outputTranscription.text;
+          this.callbacks.onModelTranscript(this.modelBuffer.trim(), false);
+        }
+
+        if (sc.modelTurn?.parts && Array.isArray(sc.modelTurn.parts)) {
+          for (const part of sc.modelTurn.parts) {
+            if (part?.inlineData?.data) {
+              this.enqueuePcm24k(part.inlineData.data);
+            }
+          }
+        }
+
+        if (sc.turnComplete) {
+          if (this.modelBuffer.trim()) {
+            this.callbacks.onModelTranscript(this.modelBuffer.trim(), true);
+          }
+          this.modelBuffer = '';
+          this.userBuffer = '';
+          this.callbacks.onStatus('listening', 'Gemini Live · Listening');
+        }
+      } catch {
+        // ignore malformed frames
+      }
+    };
+
+    ws.onerror = () => {
+      // handled in onclose
+    };
+
+    ws.onclose = (ev: CloseEvent) => {
+      const wasSetup = this.setupComplete;
+      this.stopMicOnly();
+      this.stopPlaybackQueue();
+      this.ws = null;
+      this.isConnected = false;
+
+      // Auto-fallback to second Live model if first model was rejected during setup
+      if (!wasSetup && this.modelIdx + 1 < LIVE_MODELS.length && ev.code !== 1000) {
+        this.modelIdx += 1;
+        void this.openSocket();
+        return;
+      }
+
+      if (ev.code !== 1000 && !wasSetup) {
+        this.callbacks.onError(
+          `Gemini Live connection rejected (code ${ev.code}). Check your Gemini API key from aistudio.google.com/apikey.`
+        );
+      }
+      this.callbacks.onStatus('idle', 'Standby · Agent #42');
+      this.callbacks.onClose();
+    };
+  }
+
+  private async startMicCapture(): Promise<void> {
+    this.stopMicOnly();
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1,
+      },
+    });
+    this.micStream = stream;
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) throw new Error('AudioContext unavailable');
+
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    this.micCtx = ctx;
+
+    const source = ctx.createMediaStreamSource(stream);
+    const processor = ctx.createScriptProcessor(4096, 1, 1);
+    this.processor = processor;
+
+    processor.onaudioprocess = (e) => {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.setupComplete) return;
+      const input = e.inputBuffer.getChannelData(0);
+
+      // Compute RMS level for 3D HoloCore animation
+      let sq = 0;
+      for (let i = 0; i < input.length; i++) sq += input[i] * input[i];
+      const rms = Math.sqrt(sq / input.length);
+      this.callbacks.onAudioLevel(Math.min(1, rms * 5.5));
+
+      const pcm16 = downsampleTo16kInt16(input, ctx.sampleRate);
+      const b64 = uint8ToBase64(new Uint8Array(pcm16.buffer));
+      this.ws.send(
+        JSON.stringify({
+          realtimeInput: {
+            audio: {
+              data: b64,
+              mimeType: 'audio/pcm;rate=16000',
+            },
+          },
+        })
+      );
+    };
+
+    source.connect(processor);
+    processor.connect(ctx.destination);
+  }
+
+  private enqueuePcm24k(base64Pcm: string): void {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.playCtx) {
+      this.playCtx = new AudioCtx({ sampleRate: 24000 });
+    }
+    if (this.playCtx.state === 'suspended') {
+      void this.playCtx.resume();
+    }
+
+    const int16 = base64ToInt16(base64Pcm);
+    const float32 = new Float32Array(int16.length);
+    for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 0x8000;
+
+    const buffer = this.playCtx.createBuffer(1, float32.length, 24000);
+    buffer.copyToChannel(float32, 0);
+
+    const src = this.playCtx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.playCtx.destination);
+
+    const now = this.playCtx.currentTime;
+    const startAt = Math.max(now + 0.02, this.nextPlayTime);
+    this.nextPlayTime = startAt + buffer.duration;
+
+    this.activeSources.push(src);
+    this.callbacks.onStatus('speaking', 'Ved Live · Speaking (interrupt anytime)');
+    this.callbacks.onAudioLevel(0.68);
+
+    src.onended = () => {
+      this.activeSources = this.activeSources.filter((s) => s !== src);
+      if (this.activeSources.length === 0 && this.isConnected) {
+        this.callbacks.onStatus('listening', 'Gemini Live · Listening');
+        this.callbacks.onAudioLevel(0.08);
+      }
+    };
+
+    src.start(startAt);
+  }
+
+  public sendText(text: string): void {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.setupComplete) return;
+    this.ws.send(JSON.stringify({ realtimeInput: { text } }));
+  }
+
+  private stopPlaybackQueue(): void {
+    for (const s of this.activeSources) {
+      try { s.stop(); } catch {}
+    }
+    this.activeSources = [];
+    this.nextPlayTime = 0;
+  }
+
+  private stopMicOnly(): void {
+    if (this.processor) {
+      try { this.processor.disconnect(); } catch {}
+      this.processor = null;
+    }
+    if (this.micCtx) {
+      try { void this.micCtx.close(); } catch {}
+      this.micCtx = null;
+    }
+    if (this.micStream) {
+      this.micStream.getTracks().forEach((t) => {
+        try { t.stop(); } catch {}
+      });
+      this.micStream = null;
+    }
+  }
+
+  public disconnect(): void {
+    this.isConnected = false;
+    this.setupComplete = false;
+    this.stopMicOnly();
+    this.stopPlaybackQueue();
+    if (this.playCtx) {
+      try { void this.playCtx.close(); } catch {}
+      this.playCtx = null;
+    }
+    if (this.ws) {
+      try { this.ws.close(1000, 'user_closed'); } catch {}
+      this.ws = null;
+    }
+  }
+}

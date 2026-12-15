@@ -27,6 +27,12 @@ import {
   type VedIncomingGreetingHandoff,
 } from './vedSpeechFallback';
 import { speakClientBrowserFallback } from './vedClientSpeakFallback';
+import {
+  VedGeminiLiveClient,
+  VED_GEMINI_LIVE_MODE_STORAGE,
+  getSavedGeminiLiveKey,
+  saveGeminiLiveKey,
+} from './vedGeminiLive';
 import { VedPixelGalaxyOrb, type VedPixelOrbPhase } from './VedPixelGalaxyOrb';
 
 // Preserve lazy VedHoloCore reference for WebGL studio compatibility
@@ -457,6 +463,16 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const liveClientRef = useRef<VedGeminiLiveClient | null>(null);
+  const [geminiLiveMode, setGeminiLiveMode] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(VED_GEMINI_LIVE_MODE_STORAGE);
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+  const [geminiLiveActive, setGeminiLiveActive] = useState(false);
   const mediaChunksRef = useRef<Blob[]>([]);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const meterRafRef = useRef<number | null>(null);
@@ -1090,6 +1106,89 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   // Start / Stop live microphone (Android-safe: no getUserMedia+SpeechRecognition conflict, mr-IN default, smart silence)
   const toggleListening = useCallback(async () => {
     unlockSharedVedAudio();
+
+    // Jarvis-Style Gemini Live Bidirectional Audio Mode (Real-time & Interruptible)
+    if (geminiLiveMode) {
+      if (liveClientRef.current) {
+        liveClientRef.current.disconnect();
+        liveClientRef.current = null;
+        setGeminiLiveActive(false);
+        setPhase('idle');
+        setStatusLabel('Standby · Agent #42');
+        return;
+      }
+
+      let apiKey = getSavedGeminiLiveKey();
+      if (!apiKey) {
+        const entered = window.prompt(
+          'Paste your free Google AI Studio Gemini API Key (AIza...) for Jarvis Live Voice (saved only on this device):'
+        );
+        if (!entered || !entered.trim()) {
+          setErrorBanner('Gemini API Key needed for Live Mode — or tap ⚡ LIVE off for Classic Mode.');
+          return;
+        }
+        apiKey = entered.trim();
+        saveGeminiLiveKey(apiKey);
+      }
+
+      stopAllPlayback();
+      setErrorBanner(null);
+      setGeminiLiveActive(true);
+
+      const client = new VedGeminiLiveClient({
+        onStatus: (nextPhase, label) => {
+          setPhase(nextPhase);
+          setStatusLabel(label);
+        },
+        onUserTranscript: (text) => {
+          setLiveCaption(text);
+        },
+        onModelTranscript: (text, isFinal) => {
+          setLiveCaption(text);
+          if (isFinal && text) {
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `ved-live-${Date.now()}`,
+                role: 'ved',
+                text,
+                delegatedAgentName: 'Ved Live',
+                spokenLanguage: language === 'auto' ? 'mr-IN' : language,
+                timestamp: new Date().toISOString(),
+                provider: 'gemini-live',
+                voiceUsed: 'Orus',
+              },
+            ]);
+          }
+        },
+        onAudioLevel: (lvl) => {
+          audioLevelRef.current = lvl;
+        },
+        onError: (msg) => {
+          setErrorBanner(msg);
+          if (/code 100[78]|api key|rejected/i.test(msg)) {
+            saveGeminiLiveKey('');
+          }
+        },
+        onClose: () => {
+          liveClientRef.current = null;
+          setGeminiLiveActive(false);
+        },
+      });
+
+      liveClientRef.current = client;
+      const summary = `${state?.agents?.length || 42} agents active, ${state?.approvals?.filter((a) => a.status === 'PENDING').length || 0} pending approvals.`;
+      try {
+        await client.connect(apiKey, language, summary);
+      } catch (err) {
+        setErrorBanner(err instanceof Error ? err.message : 'Gemini Live failed to connect');
+        client.disconnect();
+        liveClientRef.current = null;
+        setGeminiLiveActive(false);
+        setPhase('idle');
+      }
+      return;
+    }
     if (phase === 'speaking') {
       stopAllPlayback();
     }
@@ -1292,7 +1391,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     setShowKeyboard(true);
     setStatusLabel('Keyboard Mode');
     setLiveCaption('Mic unavailable on this browser—type your command below.');
-  }, [language, phase, sendToVed, stopAllPlayback, stopMicCapture]);
+  }, [geminiLiveMode, language, phase, sendToVed, state, stopAllPlayback, stopMicCapture]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -1306,6 +1405,9 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   }, [stopAllPlayback]);
 
   const handleEndSession = useCallback(() => {
+    liveClientRef.current?.disconnect();
+    liveClientRef.current = null;
+    setGeminiLiveActive(false);
     stopMicCapture();
     stopAllPlayback();
     setPhase('idle');
@@ -1490,6 +1592,38 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             {lightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
 
+          <button
+            type="button"
+            data-testid="ved-live-mode-btn"
+            onClick={() => {
+              const next = !geminiLiveMode;
+              if (!next && liveClientRef.current) {
+                liveClientRef.current.disconnect();
+                liveClientRef.current = null;
+                setGeminiLiveActive(false);
+                setPhase('idle');
+              }
+              setGeminiLiveMode(next);
+              try { window.localStorage.setItem(VED_GEMINI_LIVE_MODE_STORAGE, next ? '1' : '0'); } catch {}
+              setStatusLabel(next ? '⚡ Gemini Live Ready' : 'Classic Mode Ready');
+            }}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              const k = window.prompt('Update Google AI Studio Gemini API Key (AIza...):', getSavedGeminiLiveKey());
+              if (k !== null) saveGeminiLiveKey(k);
+            }}
+            title="Toggle Gemini Live (Jarvis real-time interruptible voice). Long-press to update API key."
+            className={`flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold tracking-wide transition ${
+              geminiLiveMode
+                ? geminiLiveActive
+                  ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
+                  : 'border-sky-400/70 bg-sky-500/15 text-sky-300'
+                : 'border-slate-700 bg-[#0b101b] text-slate-400'
+            }`}
+          >
+            <span>⚡</span>
+            <span>{geminiLiveActive ? 'LIVE ON' : geminiLiveMode ? 'LIVE' : 'CLASSIC'}</span>
+          </button>
           <button
             type="button"
             onClick={() => void handleRingTest()}
