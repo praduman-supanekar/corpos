@@ -674,30 +674,14 @@ export function VirtualOfficeView({
 
       {/* Main 2D Floorplan (Responsive Zero-Overflow Mobile + Desktop SVG) OR 3D Isometric Office */}
       {viewMode === '3d' ? (
-        <VirtualOffice3DBoundary onFallbackTo2D={() => setViewMode('2d')}>
-          <Suspense
-            fallback={
-              <div className="flex h-[460px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-slate-800 bg-[#070b14] p-6 text-center sm:h-[540px]">
-                <Box className="h-7 w-7 text-sky-400" />
-                <div className="text-sm font-semibold text-slate-100">
-                  Loading 3D Isometric Virtual Office...
-                </div>
-                <p className="text-xs text-slate-400">
-                  Building {presences.length} procedural desks, 6 zones, and the Central Holographic War Room
-                </p>
-              </div>
-            }
-          >
-            <LazyVirtualOffice3D
-              state={state}
-              presences={presences}
-              visibleAgentIds={visibleIds}
-              selectedAgentId={selectedAgentId}
-              onSelectAgent={setSelectedAgentId}
-              onFallbackTo2D={() => setViewMode('2d')}
-            />
-          </Suspense>
-        </VirtualOffice3DBoundary>
+        <div className="w-full overflow-hidden rounded-[10px] border-2 border-[#151B2D] bg-[#070B14] shadow-[4px_4px_0_#151B2D]">
+          <iframe
+            src="/tower.html"
+            title="CorpOS 8-Storey Tower HQ"
+            className="block h-[68vh] min-h-[540px] w-full border-0 bg-[#070B14]"
+            allow="fullscreen"
+          />
+        </div>
       ) : (
         <div className="w-full overflow-x-hidden">
           {/* Mobile & Tablet (< lg): Responsive Zero-Overflow 2-Column Compact Zone Floorplan */}

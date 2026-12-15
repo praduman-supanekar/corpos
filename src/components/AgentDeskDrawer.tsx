@@ -76,23 +76,24 @@ export function AgentPortraitSvg({
   const isWorking = visualState === 'WORKING';
   const isApproval = visualState === 'AWAITING_APPROVAL';
 
-  const ringColor = isApproval
-    ? '#D4A853'
-    : isWorking
-      ? '#10B981'
-      : isLocked
-        ? '#556072'
-        : zone.id === 'executive'
-          ? '#D4A853'
-          : 'rgba(255,255,255,0.22)';
+  const firstName = (presence.shortName || presence.agent.name || '').split(/[\s(]/)[0];
+  const isFem = /^(Priya|Ananya|Neha|Devika|Shruti|Tara|Meenakshi|Diya|Pooja|Riya|Isha|Zoya|Tanvi|Aditi|Anjali|Sana|Meera|Kavya|Naina)$/i.test(firstName);
+  const hasBeard = !isFem && /^(Vikram|Rajesh|Aarav|Karan|Sameer|Nikhil|Harsh)$/i.test(firstName);
+  const hasGlasses = /^(Nikhil|Karan|Aarav|Siddharth|Diya|Meenakshi|Ved|Shruti)$/i.test(firstName);
+  const hasHeadset = /^(Vikram|Arjun|Rajesh|Meera|Priya|Raghav|Naina)$/i.test(firstName);
 
-  const visorFill = isLocked
-    ? '#556072'
-    : isWorking
-      ? '#10B981'
-      : isApproval
-        ? '#D4A853'
-        : '#8B95A7';
+  // Deterministic hash matching tower.html skin & hair palettes
+  let h = 0;
+  for (let i = 0; i < presence.agent.id.length; i++) h = (h * 31 + presence.agent.id.charCodeAt(i)) >>> 0;
+  const SKINS = ['#F1C27D', '#E0AC69', '#C68642', '#FFDBAC', '#D49B6A'];
+  const HAIRS = ['#18181B', '#27272A', '#451A03', '#5C2D0C', '#1E293B'];
+  const skin = SKINS[h % SKINS.length];
+  const hair = HAIRS[(h >> 2) % HAIRS.length];
+  const hairStyle = h % 3; // 0: wavy/crop, 1: ponytail/sidepart, 2: bun/fade
+
+  const ringColor = isApproval ? '#F59E0B' : isWorking ? '#0B6E4F' : isLocked ? '#64748B' : '#151B2D';
+  const bgFill = zone.id === 'executive' ? '#FEF3C7' : zone.id === 'cybersecurity' ? '#E6FBF1' : zone.id === 'engineering' ? '#E0F2FE' : zone.id === 'sales_growth' ? '#FFEDD5' : '#F2EFFA';
+  const clipId = `px-av-${presence.agent.id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
     <svg
@@ -100,85 +101,126 @@ export function AgentPortraitSvg({
       height={size}
       viewBox="0 0 64 64"
       fill="none"
+      shapeRendering="crispEdges"
       aria-hidden="true"
       className="shrink-0"
     >
-      <circle
-        cx="32"
-        cy="32"
-        r="29"
-        fill="#0B0E14"
-        stroke={ringColor}
-        strokeWidth={isApproval || isWorking ? '1.8' : '1.2'}
-        strokeOpacity={isLocked ? 0.5 : 0.9}
-        className={
-          isApproval
-            ? 'office-anim-approval'
-            : isWorking
-              ? 'office-anim-cyan'
-              : undefined
-        }
-      />
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="32" cy="32" r="28" />
+        </clipPath>
+      </defs>
 
-      <g
-        opacity={isLocked ? 0.45 : 1}
-        className={
-          isWorking
-            ? 'office-anim-working'
-            : visualState === 'IDLE'
-              ? 'office-anim-idle'
-              : undefined
-        }
-      >
-        <path
-          d="M17 48C17 39.5 23.2 35 32 35C40.8 35 47 39.5 47 48V51H17V48Z"
-          fill={zone.id === 'executive' ? '#252B37' : '#161B25'}
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="1.1"
-        />
-        <line
-          x1="32"
-          y1="36"
-          x2="32"
-          y2="48"
-          stroke={zone.id === 'executive' ? '#D4A853' : 'rgba(255,255,255,0.2)'}
-          strokeWidth="1.2"
-        />
-        <ellipse
-          cx="32"
-          cy="23.5"
-          rx="9.2"
-          ry="10"
-          fill="#1B212D"
-          stroke="rgba(255,255,255,0.18)"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M25.5 22.4C27.5 21.2 36.5 21.2 38.5 22.4C38.7 24.4 37.6 25.8 32 26.1C26.4 25.8 25.3 24.4 25.5 22.4Z"
-          fill={visorFill}
-          fillOpacity={isLocked ? 0.55 : 0.88}
-        />
-        <rect x="14" y="49" width="36" height="3.5" rx="1.75" fill="#232A36" />
+      <circle cx="32" cy="32" r="29" fill={bgFill} stroke={ringColor} strokeWidth="2.5" />
+
+      <g clipPath={`url(#${clipId})`} opacity={isLocked ? 0.5 : 1}>
+        {/* Back-layer flowing hair for female agents */}
+        {isFem && hairStyle !== 2 && (
+          <rect x="14" y="20" width="36" height="40" fill={hair} />
+        )}
+        {/* Top bun for female hairStyle === 2 */}
+        {isFem && hairStyle === 2 && (
+          <>
+            <rect x="24" y="6" width="16" height="10" fill={hair} />
+            <rect x="23" y="14" width="18" height="3" fill="#FBBF24" />
+          </>
+        )}
+        {/* High side ponytail accent */}
+        {isFem && hairStyle === 1 && (
+          <>
+            <rect x="46" y="18" width="8" height="24" fill={hair} />
+            <rect x="45" y="16" width="5" height="4" fill="#FBBF24" />
+          </>
+        )}
+
+        {/* Neck & subtle collar hint (Face-only framing) */}
+        <rect x="27" y="50" width="10" height="12" fill={skin} />
+        <rect x="19" y="56" width="26" height="8" fill={zone.accentHex || '#092BA2'} />
+        <rect x="28" y="56" width="8" height="6" fill="#FFFFFF" />
+
+        {/* Ears + Female Gold Stud Earrings */}
+        <rect x="15" y="31" width="4" height="8" fill={skin} />
+        <rect x="45" y="31" width="4" height="8" fill={skin} />
+        {isFem && (
+          <>
+            <rect x="15" y="38" width="3" height="3" fill="#FBBF24" />
+            <rect x="46" y="38" width="3" height="3" fill="#FBBF24" />
+          </>
+        )}
+
+        {/* Crisp Pixel Face */}
+        <rect x="18" y="18" width="28" height="33" fill={skin} />
+        <rect x="42" y="20" width="4" height="29" fill="rgba(0,0,0,0.10)" />
+
+        {/* Hair Crown & Side Locks */}
+        <rect x="16" y="12" width="32" height="11" fill={hair} />
+        <rect x="20" y="13" width="12" height="3" fill="rgba(255,255,255,0.16)" />
+        {isFem ? (
+          <>
+            <rect x="15" y="20" width="5" height="26" fill={hair} />
+            <rect x="44" y="20" width="5" height="26" fill={hair} />
+            <rect x="18" y="21" width="10" height="4" fill={hair} />
+          </>
+        ) : (
+          <>
+            <rect x="16" y="21" width="3" height="8" fill={hair} />
+            <rect x="45" y="21" width="3" height="8" fill={hair} />
+            {hairStyle === 1 && <rect x="18" y="21" width="9" height="4" fill={hair} />}
+            {hairStyle === 2 && <rect x="20" y="10" width="24" height="4" fill={hair} />}
+          </>
+        )}
+
+        {/* Eyebrows */}
+        <rect x="22" y="27" width="6" height={isFem ? 2 : 3} fill={hair} />
+        <rect x="36" y="27" width="6" height={isFem ? 2 : 3} fill={hair} />
+
+        {/* Pixel Eyes with White Sclera & Specular Glint */}
+        <rect x="22" y="31" width="6" height="5" fill="#FFFFFF" />
+        <rect x="24" y="31" width="4" height="5" fill="#0F172A" />
+        <rect x="24" y="31" width="2" height="2" fill="#E0F2FE" />
+        <rect x="36" y="31" width="6" height="5" fill="#FFFFFF" />
+        <rect x="38" y="31" width="4" height="5" fill="#0F172A" />
+        <rect x="38" y="31" width="2" height="2" fill="#E0F2FE" />
+
+        {/* Female Lashes & Rosy Cheeks */}
+        {isFem && (
+          <>
+            <rect x="20" y="30" width="2" height="2" fill="#0F172A" />
+            <rect x="42" y="30" width="2" height="2" fill="#0F172A" />
+            <rect x="20" y="38" width="5" height="3" fill="rgba(244,63,94,0.28)" />
+            <rect x="39" y="38" width="5" height="3" fill="rgba(244,63,94,0.28)" />
+          </>
+        )}
+
+        {/* Senior Male Beard */}
+        {hasBeard && (
+          <>
+            <rect x="19" y="42" width="26" height="9" fill={hair} />
+            <rect x="25" y="40" width="14" height="3" fill={hair} />
+          </>
+        )}
+
+        {/* Nose & Mouth */}
+        <rect x="31" y="37" width="2" height="3" fill="rgba(0,0,0,0.18)" />
+        <rect x="28" y="43" width="8" height={isFem ? 3 : 2} fill={isFem ? '#E11D48' : '#7C2D12'} />
+
+        {/* Optional Pixel Glasses */}
+        {hasGlasses && (
+          <>
+            <rect x="20" y="29" width="10" height="8" fill="rgba(56,189,248,0.2)" stroke="#0F172A" strokeWidth="2" />
+            <rect x="34" y="29" width="10" height="8" fill="rgba(56,189,248,0.2)" stroke="#0F172A" strokeWidth="2" />
+            <rect x="30" y="32" width="4" height="2" fill="#0F172A" />
+          </>
+        )}
+
+        {/* Optional Call Headset */}
+        {hasHeadset && (
+          <>
+            <rect x="13" y="29" width="4" height="10" fill="#0284C7" />
+            <rect x="16" y="39" width="12" height="2" fill="#0F172A" />
+          </>
+        )}
       </g>
-
-      {isLocked && (
-        <g transform="translate(42, 41)">
-          <circle
-            cx="8"
-            cy="8"
-            r="8"
-            fill={visualState === 'QUARANTINED' ? '#3B0F17' : '#161B25'}
-            stroke={visualState === 'QUARANTINED' ? '#EF4444' : '#556072'}
-            strokeWidth="1.1"
-          />
-          <rect x="5" y="7.5" width="6" height="4.5" rx="1" fill="#F4F6FA" />
-          <path
-            d="M6.2 7.5V6.2C6.2 5.2 7 4.5 8 4.5C9 4.5 9.8 5.2 9.8 6.2V7.5"
-            stroke="#F4F6FA"
-            strokeWidth="1.1"
-          />
-        </g>
-      )}
     </svg>
   );
 }
