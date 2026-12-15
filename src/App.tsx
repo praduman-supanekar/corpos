@@ -358,47 +358,14 @@ export default function App() {
           onToggleKillSwitch={() => corp.toggleKillSwitch()}
         />
 
-        {/* Main Spatial Surface: Photorealistic 3D Virtual HQ OR 2D Spatial Floorplan */}
+        {/* Main Spatial Surface: 8-Storey 2.5D Pixel Tower HQ OR 2D Spatial Floorplan */}
         {hqViewMode === '3d' ? (
-          <VirtualOffice3DBoundary
-            fullScreen
-            onFallbackTo2D={() => setHqViewMode('2d')}
-          >
-            <Suspense
-              fallback={
-                <div className="flex h-dvh w-screen flex-col items-center justify-center gap-2 bg-[#05070A] text-center">
-                  <Box className="h-6 w-6 text-[#D4A853]" />
-                  <div className="font-display text-sm font-semibold tracking-[-0.025em] text-[#F4F6FA]">
-                    Loading CorpOS Spatial Studio…
-                  </div>
-                  <div className="font-mono text-[11px] tabular-nums text-[#8B95A7]">
-                    {corp.state.agents.length} specialists · 6 architectural zones
-                  </div>
-                </div>
-              }
-            >
-              <LazyVirtualOffice3D
-                fullScreen
-                state={corp.state}
-                presences={officePresences}
-                visibleAgentIds={allAgentIds}
-                selectedAgentId={hqSelectedAgentId}
-                graphicsMode={graphicsMode}
-                focusAgentRequest={focusAgentRequest}
-                focusZoneRequest={focusZoneRequest}
-                askVedPromptSignal={askVedPromptSignal}
-                kernelConfig={corp.kernelConfig}
-                incomingVedCall={corp.incomingVedCall}
-                onDismissIncomingVedCall={corp.dismissIncomingVedCall}
-                onTriggerVedRingTest={corp.triggerVedRingTest}
-                onSelectAgent={(id) => {
-                  setTelemetrySheetOpen(false);
-                  setHqSelectedAgentId(id);
-                }}
-                onFallbackTo2D={() => setHqViewMode('2d')}
-              />
-            </Suspense>
-          </VirtualOffice3DBoundary>
+          <iframe
+            src="/tower.html?embed=1"
+            title="CorpOS 8-Storey Tower HQ"
+            className="fixed inset-0 h-dvh w-screen border-0 block bg-[#070B14]"
+            allow="fullscreen"
+          />
         ) : (
           <Hq2DListView
             state={corp.state}

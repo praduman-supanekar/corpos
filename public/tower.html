@@ -238,9 +238,15 @@
     }
     .fc-enter-btn:hover { background: rgba(255,255,255,0.22); }
     .fc-enter-btn:active { transform: scale(0.97); }
+    body.embed-mode .hud-top { top: 68px; }
+    body.embed-mode .brand-pill { display: none; }
+    body.embed-mode .top-actions { margin-left: auto; }
+    body.embed-mode .bottom-dock { bottom: 78px; }
+    body.embed-mode .floor-card, body.embed-mode .emp-card { bottom: 122px; }
   </style>
 </head>
 <body>
+  <script>if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed-mode');</script>
   <canvas id="tower-canvas" aria-label="CorpOS 8-Storey Isometric 2.5D Pixel Cutaway Tower"></canvas>
 
   <header class="hud-top">
