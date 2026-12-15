@@ -521,3 +521,62 @@ h1, h2, h3, h4, .font-display {
   border: 2px solid rgba(226, 232, 240, 0.22) !important;
   box-shadow: 3px 3px 0 #020409 !important;
 }
+
+/* === CorpOS 2D Pixel Motion Graphics & Micro-Animations === */
+@keyframes pixelGridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 64px 64px, 64px 64px; }
+}
+@keyframes pixelPopIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pixelFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes pixelPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.pixel-grid-bg {
+  animation: pixelGridDrift 18s linear infinite;
+}
+
+/* Tactile Neo-Brutalist Lift & Press on Cards & Buttons */
+[data-testid="hq-2d-list-view"] section > div,
+[data-testid="hq-2d-list-view"] section > button {
+  animation: pixelPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-testid="hq-2d-list-view"] button:hover,
+[data-testid="hq-2d-list-view"] .bg-\[\#0D1322\]:hover,
+[data-testid="hq-2d-list-view"] .bg-\[\#0B0E14\]:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #151B2D !important;
+}
+
+[data-testid="hq-2d-list-view"] button:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #151B2D !important;
+}
+
+/* Wing Icon Gentle Pixel Float + Live Dot Radar Pulse */
+[data-testid="hq-2d-list-view"] svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-testid="hq-2d-list-view"] button:hover svg {
+  animation: pixelFloat 0.9s ease-in-out infinite;
+}
+[data-testid="hq-2d-list-view"] .rounded-full[style*="#10B981"] {
+  animation: pixelPulseRing 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-grid-bg, [data-testid="hq-2d-list-view"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
