@@ -1222,7 +1222,12 @@ export function createLocalControlServer(options) {
       // GET /api/ved/live-context (Read-Only Full Repo, Stitch, Skills & Executive Chain Snapshot)
       if (req.method === 'GET' && pathname === '/api/ved/live-context') {
         const { buildVedLiveContext } = await import('./vedLiveContext.mjs');
-        sendJson(req, res, 200, buildVedLiveContext(process.cwd()));
+        const ctx = buildVedLiveContext(process.cwd());
+        const host = String(req.headers.host || '');
+        if (/^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(host)) {
+          ctx.localGeminiKey = String(process.env.CORPOS_GEMINI_KEY || process.env.CORPOS_GEMINI_API_KEY || '').trim();
+        }
+        sendJson(req, res, 200, ctx);
         return;
       }
 

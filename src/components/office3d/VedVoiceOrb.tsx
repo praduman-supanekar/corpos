@@ -1195,6 +1195,9 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           if (ctxResp.ok) {
             const ctxData = await ctxResp.json();
             if (ctxData?.summaryText) summary = String(ctxData.summaryText);
+            if (ctxData?.localGeminiKey && !localStorage.getItem('corpos_gemini_live_key')) {
+              localStorage.setItem('corpos_gemini_live_key', String(ctxData.localGeminiKey));
+            }
           }
         } catch {
           // Local server offline — fallback to embedded repo & Aarav CEO routing map
