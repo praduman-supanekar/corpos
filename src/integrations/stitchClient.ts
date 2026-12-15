@@ -823,6 +823,17 @@ export class StitchMcpClient {
           secrets: [this.apiKey],
         });
       }
+      if (!options.expectBinary) {
+        const txt = buf.toString('utf8').trim();
+        if (txt.startsWith('{') && txt.includes('"dataString"')) {
+          try {
+            const parsed = JSON.parse(txt);
+            if (typeof parsed?.dataString === 'string') {
+              return Buffer.from(parsed.dataString, 'utf8');
+            }
+          } catch {}
+        }
+      }
       return buf;
     }
 

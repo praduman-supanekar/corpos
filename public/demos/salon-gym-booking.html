@@ -1,3 +1,731 @@
-{
-  "dataString": "\u003c!DOCTYPE html\u003e\n\n\u003chtml class=\"dark\" lang=\"en\"\u003e\u003chead\u003e\n\u003cmeta charset=\"utf-8\"/\u003e\n\u003cmeta content=\"width=device-width, initial-scale=1.0\" name=\"viewport\"/\u003e\n\u003ctitle\u003eAtelier Noir Salon &amp; IronPulse Fitness Studio — Slot Booking\u003c/title\u003e\n\u003clink href=\"https://fonts.googleapis.com\" rel=\"preconnect\"/\u003e\n\u003clink crossorigin=\"\" href=\"https://fonts.gstatic.com\" rel=\"preconnect\"/\u003e\n\u003clink href=\"https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..700&amp;display=swap\" rel=\"stylesheet\"/\u003e\n\u003clink href=\"https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap\" rel=\"stylesheet\"/\u003e\n\u003cscript src=\"https://cdn.tailwindcss.com?plugins=forms,container-queries\"\u003e\u003c/script\u003e\n\u003cscript id=\"tailwind-config\"\u003e\n    tailwind.config = {\n      darkMode: \"class\",\n      theme: {\n        extend: {\n          \"colors\": {\n            \"surface-container-highest\": \"#343538\",\n            \"primary-fixed-dim\": \"#e8c17a\",\n            \"on-primary\": \"#412d00\",\n            \"on-surface-variant\": \"#d1c5b4\",\n            \"tertiary-fixed-dim\": \"#b2c6f6\",\n            \"on-secondary-container\": \"#b7b5af\",\n            \"error-container\": \"#93000a\",\n            \"surface-dim\": \"#121316\",\n            \"on-background\": \"#e3e2e6\",\n            \"on-secondary\": \"#31312c\",\n            \"on-tertiary\": \"#1a3057\",\n            \"primary\": \"#f2ca83\",\n            \"on-tertiary-container\": \"#31456e\",\n            \"outline\": \"#9a8f80\",\n            \"surface-tint\": \"#e8c17a\",\n            \"on-error-container\": \"#ffdad6\",\n            \"inverse-surface\": \"#e3e2e6\",\n            \"background\": \"#121316\",\n            \"on-primary-fixed\": \"#271900\",\n            \"secondary-container\": \"#474742\",\n            \"error\": \"#ffb4ab\",\n            \"surface-container-low\": \"#1b1b1f\",\n            \"on-tertiary-fixed-variant\": \"#32466f\",\n            \"tertiary-container\": \"#a0b4e3\",\n            \"surface-container-high\": \"#292a2d\",\n            \"on-primary-fixed-variant\": \"#5c4205\",\n            \"tertiary-fixed\": \"#d8e2ff\",\n            \"surface-container\": \"#1f1f23\",\n            \"primary-fixed\": \"#ffdea5\",\n            \"on-surface\": \"#e3e2e6\",\n            \"primary-container\": \"#d4af6a\",\n            \"secondary-fixed\": \"#e5e2db\",\n            \"on-secondary-fixed\": \"#1c1c18\",\n            \"secondary\": \"#c9c6c0\",\n            \"surface\": \"#121316\",\n            \"inverse-on-surface\": \"#2f3034\",\n            \"secondary-fixed-dim\": \"#c9c6c0\",\n            \"on-primary-container\": \"#5b4205\",\n            \"surface-variant\": \"#343538\",\n            \"surface-container-lowest\": \"#0d0e11\",\n            \"tertiary\": \"#bcd0ff\",\n            \"inverse-primary\": \"#775a1d\",\n            \"on-secondary-fixed-variant\": \"#474742\",\n            \"on-tertiary-fixed\": \"#011a41\",\n            \"surface-bright\": \"#38393c\",\n            \"on-error\": \"#690005\",\n            \"outline-variant\": \"#4e4639\"\n          },\n          \"borderRadius\": {\n            \"DEFAULT\": \"0.125rem\",\n            \"lg\": \"0.25rem\",\n            \"xl\": \"0.5rem\",\n            \"full\": \"0.75rem\"\n          },\n          \"spacing\": {\n            \"space-sm\": \"0.5rem\",\n            \"space-md\": \"1rem\",\n            \"gutter\": \"1.5rem\",\n            \"space-xs\": \"0.25rem\",\n            \"margin\": \"1.5rem\",\n            \"space-xl\": \"2.5rem\",\n            \"space-lg\": \"1.5rem\"\n          },\n          \"fontFamily\": {\n            \"body-sm\": [\"DM Sans\"],\n            \"body-lg\": [\"DM Sans\"],\n            \"headline-lg\": [\"Playfair Display\"],\n            \"label-lg\": [\"DM Sans\"],\n            \"label-sm\": [\"DM Sans\"],\n            \"body-md\": [\"DM Sans\"],\n            \"label-md\": [\"DM Sans\"],\n            \"display-lg\": [\"Playfair Display\"],\n            \"display-lg-mobile\": [\"Playfair Display\"],\n            \"headline-sm\": [\"Playfair Display\"],\n            \"headline-md\": [\"Playfair Display\"]\n          },\n          \"fontSize\": {\n            \"body-sm\": [\"14px\", { \"lineHeight\": \"20px\", \"fontWeight\": \"400\" }],\n            \"body-lg\": [\"18px\", { \"lineHeight\": \"28px\", \"fontWeight\": \"400\" }],\n            \"headline-lg\": [\"32px\", { \"lineHeight\": \"40px\", \"letterSpacing\": \"-0.01em\", \"fontWeight\": \"500\" }],\n            \"label-lg\": [\"14px\", { \"lineHeight\": \"20px\", \"letterSpacing\": \"0.04em\", \"fontWeight\": \"500\" }],\n            \"label-sm\": [\"11px\", { \"lineHeight\": \"16px\", \"letterSpacing\": \"0.08em\", \"fontWeight\": \"500\" }],\n            \"body-md\": [\"16px\", { \"lineHeight\": \"24px\", \"fontWeight\": \"400\" }],\n            \"label-md\": [\"12px\", { \"lineHeight\": \"16px\", \"letterSpacing\": \"0.06em\", \"fontWeight\": \"500\" }],\n            \"display-lg\": [\"48px\", { \"lineHeight\": \"56px\", \"letterSpacing\": \"-0.02em\", \"fontWeight\": \"500\" }],\n            \"display-lg-mobile\": [\"32px\", { \"lineHeight\": \"40px\", \"letterSpacing\": \"-0.015em\", \"fontWeight\": \"500\" }],\n            \"headline-sm\": [\"20px\", { \"lineHeight\": \"28px\", \"fontWeight\": \"500\" }],\n            \"headline-md\": [\"24px\", { \"lineHeight\": \"32px\", \"letterSpacing\": \"-0.01em\", \"fontWeight\": \"500\" }]\n          }\n        }\n      }\n    }\n  \u003c/script\u003e\n\u003cstyle\u003e\n    .material-symbols-outlined {\n      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;\n    }\n    .ambient-glow {\n      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.06) 0%, rgba(18, 19, 22, 0) 65%);\n    }\n    body {\n      min-height: max(884px, 100dvh);\n    }\n  \u003c/style\u003e\n\u003c/head\u003e\n\u003cbody class=\"bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-primary-container selection:text-on-primary-fixed\"\u003e\n\u003c!-- TopAppBar (Shared Component) --\u003e\n\u003cheader class=\"sticky top-0 z-40 w-full bg-surface-container-low/95 backdrop-blur-md\"\u003e\n\u003cdiv class=\"flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto\"\u003e\n\u003ca aria-label=\"Back to Agency\" class=\"flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:scale-95\" href=\"../agency.html\"\u003e\n\u003cspan class=\"material-symbols-outlined text-[20px]\"\u003earrow_back\u003c/span\u003e\n\u003cspan class=\"hidden sm:inline font-label-sm text-label-sm\"\u003eAgency\u003c/span\u003e\n\u003c/a\u003e\n\u003cspan class=\"font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold text-center\"\u003e\n        Atelier Noir &amp; IronPulse\n      \u003c/span\u003e\n\u003cdiv class=\"flex items-center gap-2 text-primary\"\u003e\n\u003cspan class=\"material-symbols-outlined text-[20px]\"\u003ediamond\u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/header\u003e\n\u003c!-- Main Content --\u003e\n\u003cmain class=\"flex-1 w-full ambient-glow\"\u003e\n\u003cdiv class=\"max-w-7xl mx-auto px-6 py-8 md:py-12\"\u003e\n\u003c!-- 1. Hero & Category Switcher --\u003e\n\u003csection class=\"mb-10 md:mb-14\"\u003e\n\u003cdiv class=\"max-w-3xl\"\u003e\n\u003cp class=\"font-label-sm text-label-sm text-primary uppercase tracking-widest mb-3\"\u003e\n            Private Reservations • Mumbai • IST\n          \u003c/p\u003e\n\u003ch1 class=\"font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface mb-4\"\u003e\n            Atelier Noir Salon &amp; IronPulse Fitness Studio\n          \u003c/h1\u003e\n\u003cp class=\"font-body-md text-body-md md:font-body-lg md:text-body-lg text-on-surface-variant mb-8 max-w-2xl\"\u003e\n            Discreet personal grooming and disciplined athletic conditioning under one roof. Select your experience, curate your session, and lock your preferred IST slot.\n          \u003c/p\u003e\n\u003c!-- Category Switcher --\u003e\n\u003cdiv aria-label=\"Experience Category\" class=\"inline-flex p-1 rounded-xl bg-surface-container border border-primary-container/20\" role=\"tablist\"\u003e\n\u003cbutton aria-selected=\"true\" class=\"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed\" id=\"tab-salon\" role=\"tab\" type=\"button\"\u003e\n              Salon &amp; Spa\n            \u003c/button\u003e\n\u003cbutton aria-selected=\"false\" class=\"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface\" id=\"tab-gym\" role=\"tab\" type=\"button\"\u003e\n              Gym &amp; Turf\n            \u003c/button\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c!-- 12-Column Grid Layout --\u003e\n\u003cdiv class=\"grid grid-cols-1 lg:grid-cols-12 gap-8 items-start\"\u003e\n\u003c!-- Left 8 Columns: Interactive Selection Steps --\u003e\n\u003cdiv class=\"lg:col-span-8 space-y-10\"\u003e\n\u003c!-- 2. Service & Package Selector --\u003e\n\u003csection aria-labelledby=\"services-heading\"\u003e\n\u003cdiv class=\"flex items-baseline justify-between mb-4\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block mb-1\"\u003e01 / CURATE SESSION\u003c/span\u003e\n\u003ch2 class=\"font-headline-md text-headline-md text-on-surface\" id=\"services-heading\"\u003e\n                  Select Services &amp; Packages\n                \u003c/h2\u003e\n\u003c/div\u003e\n\u003cspan class=\"font-label-md text-label-md text-on-surface-variant tabular-nums\" id=\"service-count-badge\"\u003e\n                0 selected\n              \u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"grid grid-cols-1 sm:grid-cols-2 gap-4\" id=\"services-grid\"\u003e\n\u003c!-- Populated dynamically via JS --\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c!-- 3. Stylist / Trainer Picker --\u003e\n\u003csection aria-labelledby=\"specialist-heading\"\u003e\n\u003cdiv class=\"mb-4\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block mb-1\"\u003e02 / RESIDENT CRAFT\u003c/span\u003e\n\u003ch2 class=\"font-headline-md text-headline-md text-on-surface\" id=\"specialist-heading\"\u003e\n                Choose Your Specialist\n              \u003c/h2\u003e\n\u003c/div\u003e\n\u003cdiv class=\"grid grid-cols-1 sm:grid-cols-3 gap-4\" id=\"specialists-grid\"\u003e\n\u003c!-- Populated dynamically via JS --\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c!-- 4. Time-Slot Locker --\u003e\n\u003csection aria-labelledby=\"timeslot-heading\"\u003e\n\u003cdiv class=\"flex flex-wrap items-baseline justify-between gap-2 mb-4\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block mb-1\"\u003e03 / SCHEDULE (IST)\u003c/span\u003e\n\u003ch2 class=\"font-headline-md text-headline-md text-on-surface\" id=\"timeslot-heading\"\u003e\n                  Lock Your Time Slot\n                \u003c/h2\u003e\n\u003c/div\u003e\n\u003cdiv class=\"flex items-center gap-4 font-label-sm text-label-sm text-on-surface-variant\"\u003e\n\u003cspan class=\"inline-flex items-center gap-1.5\"\u003e\n\u003cspan class=\"w-2 h-2 rounded-full bg-primary-container\"\u003e\u003c/span\u003e Selected\n                \u003c/span\u003e\n\u003cspan class=\"inline-flex items-center gap-1.5\"\u003e\n\u003cspan class=\"w-2 h-2 rounded-full bg-surface-container-highest\"\u003e\u003c/span\u003e Booked\n                \u003c/span\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3\" id=\"timeslots-grid\"\u003e\n\u003c!-- Populated dynamically via JS --\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003c!-- Right 4 Columns: 5. Instant Live Booking Summary Slip --\u003e\n\u003caside class=\"lg:col-span-4 lg:sticky lg:top-24\"\u003e\n\u003cdiv class=\"bg-surface-container rounded-xl p-6 border border-primary-container/25 relative overflow-hidden\"\u003e\n\u003c!-- Subtle geometric corner accent --\u003e\n\u003csvg aria-hidden=\"true\" class=\"absolute top-0 right-0 w-24 h-24 text-primary-container/10 pointer-events-none\" fill=\"none\" viewbox=\"0 0 100 100\"\u003e\n\u003cpath d=\"M100 0L0 0L100 100V0Z\" fill=\"currentColor\"\u003e\u003c/path\u003e\n\u003cline stroke=\"currentColor\" stroke-width=\"1\" x1=\"20\" x2=\"100\" y1=\"0\" y2=\"80\"\u003e\u003c/line\u003e\n\u003c/svg\u003e\n\u003cdiv class=\"flex items-center justify-between pb-4 mb-5 border-b border-primary-container/15\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block\"\u003eBOOKING SLIP\u003c/span\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface\"\u003eReservation Summary\u003c/h3\u003e\n\u003c/div\u003e\n\u003cspan class=\"px-3 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm\" id=\"summary-category-pill\"\u003e\n                Salon &amp; Spa\n              \u003c/span\u003e\n\u003c/div\u003e\n\u003c!-- Selected Services List --\u003e\n\u003cdiv class=\"mb-5\"\u003e\n\u003cp class=\"font-label-sm text-label-sm text-on-surface-variant mb-2\"\u003eSELECTED SERVICES\u003c/p\u003e\n\u003cdiv class=\"space-y-2.5 min-h-[3rem]\" id=\"summary-services-list\"\u003e\n\u003cp class=\"font-body-sm text-body-sm text-outline italic\"\u003eNo services selected yet.\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c!-- Specialist & Time Slot --\u003e\n\u003cdiv class=\"grid grid-cols-2 gap-4 py-4 border-y border-primary-container/15 mb-5\"\u003e\n\u003cdiv\u003e\n\u003cp class=\"font-label-sm text-label-sm text-on-surface-variant mb-1\"\u003eSPECIALIST\u003c/p\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface font-medium\" id=\"summary-specialist\"\u003e—\u003c/p\u003e\n\u003c/div\u003e\n\u003cdiv\u003e\n\u003cp class=\"font-label-sm text-label-sm text-on-surface-variant mb-1\"\u003eLOCKED SLOT\u003c/p\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface font-medium tabular-nums\" id=\"summary-timeslot\"\u003e—\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c!-- Total Duration & Price --\u003e\n\u003cdiv class=\"flex items-baseline justify-between mb-6\"\u003e\n\u003cdiv\u003e\n\u003cp class=\"font-label-sm text-label-sm text-on-surface-variant\"\u003eTOTAL ESTIMATE\u003c/p\u003e\n\u003cp class=\"font-body-sm text-body-sm text-outline tabular-nums\" id=\"summary-duration\"\u003e0 mins\u003c/p\u003e\n\u003c/div\u003e\n\u003cp class=\"font-headline-lg text-headline-lg text-primary tabular-nums\" id=\"summary-total\"\u003e₹0\u003c/p\u003e\n\u003c/div\u003e\n\u003c!-- Guest Email & Confirm Form --\u003e\n\u003cform class=\"space-y-4\" id=\"booking-form\" novalidate=\"\"\u003e\n\u003cdiv\u003e\n\u003clabel class=\"block font-label-sm text-label-sm text-on-surface-variant mb-1.5\" for=\"guest-email\"\u003e\n                  GUEST EMAIL FOR CONFIRMATION\n                \u003c/label\u003e\n\u003cinput class=\"w-full bg-surface text-on-surface placeholder-outline rounded-lg px-3.5 py-2.5 font-body-sm text-body-sm border border-on-surface/20 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors\" id=\"guest-email\" placeholder=\"you@domain.com\" required=\"\" type=\"email\"/\u003e\n\u003cp class=\"hidden mt-1.5 font-body-sm text-body-sm text-error\" id=\"form-error\"\u003e\n                  Please select at least one service, a specialist, a time slot, and enter a valid email.\n                \u003c/p\u003e\n\u003c/div\u003e\n\u003cbutton class=\"w-full py-3 px-6 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-colors duration-200 active:scale-[0.99] flex items-center justify-center gap-2\" id=\"confirm-btn\" type=\"submit\"\u003e\n\u003cspan\u003eConfirm Booking via Email\u003c/span\u003e\n\u003cspan class=\"material-symbols-outlined text-[18px]\"\u003earrow_forward\u003c/span\u003e\n\u003c/button\u003e\n\u003c/form\u003e\n\u003c!-- Instant Confirmation State --\u003e\n\u003cdiv class=\"hidden mt-5 p-4 rounded-xl bg-surface-container-low border border-primary-container/40\" id=\"confirmation-panel\"\u003e\n\u003cdiv class=\"flex items-start gap-3\"\u003e\n\u003cspan class=\"material-symbols-outlined text-primary text-[22px] mt-0.5\" style=\"font-variation-settings: 'FILL' 1;\"\u003echeck_circle\u003c/span\u003e\n\u003cdiv\u003e\n\u003ch4 class=\"font-headline-sm text-headline-sm text-on-surface mb-1\"\u003eSlot Reserved\u003c/h4\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant mb-3\" id=\"confirmation-details\"\u003e\u003c/p\u003e\n\u003cp class=\"font-label-sm text-label-sm text-primary\"\u003e\n                    Concierge: praduman.studio@gmail.com\n                  \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/aside\u003e\n\u003c/div\u003e\n\u003c!-- Studio Standards & Craft Highlights (Asymmetric 2-Column Bento Grid) --\u003e\n\u003csection aria-labelledby=\"standards-heading\" class=\"mt-14 md:mt-20\"\u003e\n\u003cdiv class=\"mb-6\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block mb-1\"\u003e04 / STUDIO STANDARDS\u003c/span\u003e\n\u003ch2 class=\"font-headline-md text-headline-md text-on-surface\" id=\"standards-heading\"\u003e\n            Studio Standards &amp; Craft Highlights\n          \u003c/h2\u003e\n\u003c/div\u003e\n\u003cdiv class=\"grid grid-cols-2 gap-4\"\u003e\n\u003c!-- Full-width top spanning card --\u003e\n\u003cdiv class=\"col-span-2 bg-surface-container-low border border-primary-container/20 rounded-xl p-6 relative overflow-hidden\"\u003e\n\u003cdiv class=\"flex items-start justify-between gap-4 mb-3\"\u003e\n\u003cspan class=\"px-2.5 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm\"\u003e\n                DUAL-DISCIPLINE SANCTUARY\n              \u003c/span\u003e\n\u003cspan class=\"material-symbols-outlined text-primary text-[22px]\"\u003earchitecture\u003c/span\u003e\n\u003c/div\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-2\"\u003e\n              Bespoke Grooming &amp; Athletic Conditioning\n            \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant max-w-2xl\"\u003e\n              Seamless transition between precision barbering, dermal recovery, and biomechanics-led strength training—engineered for Mumbai's discerning schedules.\n            \u003c/p\u003e\n\u003c/div\u003e\n\u003c!-- Left bottom card --\u003e\n\u003cdiv class=\"col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4\"\u003e\n\u003cdiv class=\"w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary\"\u003e\n\u003cspan class=\"material-symbols-outlined text-[20px]\"\u003elock_clock\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1.5\"\u003e\n                Private IST Suites\n              \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e\n                Sound-isolated grooming suites and capped-capacity turf blocks with zero wait times.\n              \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c!-- Right bottom card --\u003e\n\u003cdiv class=\"col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4\"\u003e\n\u003cdiv class=\"w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary\"\u003e\n\u003cspan class=\"material-symbols-outlined text-[20px]\"\u003espa\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1.5\"\u003e\n                Botanical &amp; Recovery Formulations\n              \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e\n                Small-batch vetiver, activated charcoal, and clinical-grade contrast recovery protocols.\n              \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c!-- Resident Leadership & Ritual Journey --\u003e\n\u003csection aria-labelledby=\"leadership-heading\" class=\"mt-14 md:mt-20\"\u003e\n\u003cdiv class=\"mb-6\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary block mb-1\"\u003e05 / PHILOSOPHY &amp; RITUAL\u003c/span\u003e\n\u003ch2 class=\"font-headline-md text-headline-md text-on-surface\" id=\"leadership-heading\"\u003e\n            Resident Leadership &amp; Ritual Journey\n          \u003c/h2\u003e\n\u003c/div\u003e\n\u003cdiv class=\"grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch\"\u003e\n\u003c!-- Creative Director Philosophy Quote --\u003e\n\u003cdiv class=\"lg:col-span-5 bg-surface-container-low border border-primary-container/25 rounded-xl p-6 flex flex-col justify-between\"\u003e\n\u003cdiv\u003e\n\u003cspan class=\"material-symbols-outlined text-primary text-[28px] mb-3 block\"\u003eformat_quote\u003c/span\u003e\n\u003cblockquote class=\"font-headline-sm text-headline-sm text-on-surface leading-relaxed mb-6\"\u003e\n                \"True presence is built in quiet repetition—where physical discipline meets unhurried personal craft.\"\n              \u003c/blockquote\u003e\n\u003c/div\u003e\n\u003cdiv class=\"flex items-center gap-3.5 pt-4 border-t border-primary-container/15\"\u003e\n\u003cdiv class=\"w-11 h-11 rounded-full bg-primary-container/20 border border-primary-container flex items-center justify-center text-primary font-headline-sm text-headline-sm flex-shrink-0\"\u003e\n                AM\n              \u003c/div\u003e\n\u003cdiv\u003e\n\u003cp class=\"font-body-md text-body-md text-on-surface font-medium\"\u003eAarav Mehta\u003c/p\u003e\n\u003cp class=\"font-label-sm text-label-sm text-on-surface-variant\"\u003eCreative Director • Atelier Noir\u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c!-- 3-Step Numbered Journey --\u003e\n\u003cdiv class=\"lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4\"\u003e\n\u003cdiv class=\"bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary tabular-nums\"\u003e01.\u003c/span\u003e\n\u003cdiv\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1.5\"\u003e\n                  Discipline &amp; Consultation\n                \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e\n                  Lock your IST slot online and align on grooming architecture or training benchmarks.\n                \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary tabular-nums\"\u003e02.\u003c/span\u003e\n\u003cdiv\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1.5\"\u003e\n                  Tailored Craft &amp; Conditioning\n                \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e\n                  Focused 1-on-1 execution by resident specialists with zero studio distractions.\n                \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003cdiv class=\"bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3\"\u003e\n\u003cspan class=\"font-label-sm text-label-sm text-primary tabular-nums\"\u003e03.\u003c/span\u003e\n\u003cdiv\u003e\n\u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1.5\"\u003e\n                  Recovery &amp; Private Lockout\n                \u003c/h3\u003e\n\u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e\n                  Conclude with botanical aromatics, contrast recovery, and email-verified rebooking.\n                \u003c/p\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/section\u003e\n\u003c/div\u003e\n\u003c/main\u003e\n\u003c!-- Footer (Shared Component) --\u003e\n\u003cfooter class=\"w-full bg-surface-container-lowest mt-16\"\u003e\n\u003cdiv class=\"flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-6 py-6 max-w-7xl mx-auto\"\u003e\n\u003cdiv class=\"flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left\"\u003e\n\u003cspan class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e© 2025 Atelier Noir &amp; IronPulse\u003c/span\u003e\n\u003cspan class=\"hidden sm:inline text-outline-variant\"\u003e•\u003c/span\u003e\n\u003ca class=\"font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-200\" href=\"mailto:praduman.studio@gmail.com\"\u003e\n          praduman.studio@gmail.com\n        \u003c/a\u003e\n\u003c/div\u003e\n\u003cdiv class=\"flex items-center gap-6\"\u003e\n\u003ca class=\"font-label-sm text-label-sm text-primary hover:text-primary-fixed transition-colors duration-200 active:opacity-80\" href=\"../agency.html?niche=salon#inquiry\"\u003e\n          Get This For Your Business\n        \u003c/a\u003e\n\u003ca class=\"font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80\" href=\"../agency.html\"\u003e\n          Back to Agency\n        \u003c/a\u003e\n\u003c/div\u003e\n\u003c/div\u003e\n\u003c/footer\u003e\n\u003c!-- Interactive Application Logic --\u003e\n\u003cscript\u003e\n    (function () {\n      const DATA = {\n        salon: {\n          label: \"Salon & Spa\",\n          services: [\n            { id: \"s1\", name: \"Bespoke Haircut & Styling\", duration: 45, price: 1800, desc: \"Precision architectural cut, scalp ritual & matte finish.\" },\n            { id: \"s2\", name: \"Obsidian Detox Facial\", duration: 60, price: 3200, desc: \"Activated charcoal lymphatic drainage & LED recovery.\" },\n            { id: \"s3\", name: \"Warm Cedarwood Beard Sculpt\", duration: 30, price: 1100, desc: \"Hot towel steam, straight-razor line & botanical oil.\" },\n            { id: \"s4\", name: \"Deep Tissue Aromatherapy\", duration: 75, price: 3800, desc: \"Targeted myofascial release with vetiver & bergamot.\" }\n          ],\n          specialists: [\n            { id: \"sp1\", name: \"Aarav Mehta\", role: \"Creative Director\", initials: \"AM\" },\n            { id: \"sp2\", name: \"Kavya Nair\", role: \"Lead Dermal Therapist\", initials: \"KN\" },\n            { id: \"sp3\", name: \"Rohan Verma\", role: \"Master Barber\", initials: \"RV\" }\n          ],\n          slots: [\n            { time: \"10:00 AM\", booked: false },\n            { time: \"11:00 AM\", booked: true },\n            { time: \"12:15 PM\", booked: false },\n            { time: \"01:30 PM\", booked: false },\n            { time: \"03:00 PM\", booked: true },\n            { time: \"04:15 PM\", booked: false },\n            { time: \"05:30 PM\", booked: false },\n            { time: \"06:45 PM\", booked: false }\n          ]\n        },\n        gym: {\n          label: \"Gym & Turf\",\n          services: [\n            { id: \"g1\", name: \"1-on-1 Hypertrophy Session\", duration: 60, price: 2400, desc: \"Biomechanics-led strength block with velocity tracking.\" },\n            { id: \"g2\", name: \"Turf Conditioning & Sled\", duration: 45, price: 1600, desc: \"High-output metabolic conditioning on indoor sprint turf.\" },\n            { id: \"g3\", name: \"Contrast Recovery & Mobility\", duration: 45, price: 1900, desc: \"Guided PNF stretching, breathwork & cold-plunge protocol.\" },\n            { id: \"g4\", name: \"Athletic Performance Audit\", duration: 75, price: 3500, desc: \"VO2, force-plate symmetry & custom 8-week programming.\" }\n          ],\n          specialists: [\n            { id: \"gp1\", name: \"Vikramaditya Rao\", role: \"Head Strength Coach\", initials: \"VR\" },\n            { id: \"gp2\", name: \"Meera Kapoor\", role: \"Mobility & Turf Lead\", initials: \"MK\" },\n            { id: \"gp3\", name: \"Devansh Kulkarni\", role: \"Performance Specialist\", initials: \"DK\" }\n          ],\n          slots: [\n            { time: \"06:30 AM\", booked: false },\n            { time: \"07:45 AM\", booked: true },\n            { time: \"09:00 AM\", booked: false },\n            { time: \"11:30 AM\", booked: false },\n            { time: \"04:00 PM\", booked: false },\n            { time: \"05:30 PM\", booked: true },\n            { time: \"07:00 PM\", booked: false },\n            { time: \"08:15 PM\", booked: false }\n          ]\n        }\n      };\n\n      const state = {\n        category: \"salon\",\n        selectedServiceIds: new Set([\"s1\"]),\n        selectedSpecialistId: \"sp1\",\n        selectedSlot: \"12:15 PM\"\n      };\n\n      // DOM Elements\n      const tabSalon = document.getElementById(\"tab-salon\");\n      const tabGym = document.getElementById(\"tab-gym\");\n      const servicesGrid = document.getElementById(\"services-grid\");\n      const specialistsGrid = document.getElementById(\"specialists-grid\");\n      const timeslotsGrid = document.getElementById(\"timeslots-grid\");\n      const serviceCountBadge = document.getElementById(\"service-count-badge\");\n\n      const summaryCategoryPill = document.getElementById(\"summary-category-pill\");\n      const summaryServicesList = document.getElementById(\"summary-services-list\");\n      const summarySpecialist = document.getElementById(\"summary-specialist\");\n      const summaryTimeslot = document.getElementById(\"summary-timeslot\");\n      const summaryDuration = document.getElementById(\"summary-duration\");\n      const summaryTotal = document.getElementById(\"summary-total\");\n\n      const bookingForm = document.getElementById(\"booking-form\");\n      const guestEmailInput = document.getElementById(\"guest-email\");\n      const formError = document.getElementById(\"form-error\");\n      const confirmationPanel = document.getElementById(\"confirmation-panel\");\n      const confirmationDetails = document.getElementById(\"confirmation-details\");\n\n      function formatINR(amount) {\n        return \"₹\" + amount.toLocaleString(\"en-IN\");\n      }\n\n      function switchCategory(newCat) {\n        if (state.category === newCat) return;\n        state.category = newCat;\n        const catData = DATA[newCat];\n        state.selectedServiceIds = new Set([catData.services[0].id]);\n        state.selectedSpecialistId = catData.specialists[0].id;\n        const firstAvailable = catData.slots.find(s =\u003e !s.booked);\n        state.selectedSlot = firstAvailable ? firstAvailable.time : null;\n\n        // Update tabs\n        if (newCat === \"salon\") {\n          tabSalon.className = \"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed\";\n          tabSalon.setAttribute(\"aria-selected\", \"true\");\n          tabGym.className = \"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface\";\n          tabGym.setAttribute(\"aria-selected\", \"false\");\n        } else {\n          tabGym.className = \"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed\";\n          tabGym.setAttribute(\"aria-selected\", \"true\");\n          tabSalon.className = \"category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface\";\n          tabSalon.setAttribute(\"aria-selected\", \"false\");\n        }\n\n        confirmationPanel.classList.add(\"hidden\");\n        formError.classList.add(\"hidden\");\n        renderAll();\n      }\n\n      function renderServices() {\n        const services = DATA[state.category].services;\n        servicesGrid.innerHTML = \"\";\n\n        services.forEach(service =\u003e {\n          const isSelected = state.selectedServiceIds.has(service.id);\n          const card = document.createElement(\"button\");\n          card.type = \"button\";\n          card.className = [\n            \"text-left p-5 rounded-xl transition-all duration-200 border flex flex-col justify-between gap-3\",\n            isSelected\n              ? \"bg-surface-container-high border-primary-container/60\"\n              : \"bg-surface-container border-primary-container/15 hover:border-primary-container/40\"\n          ].join(\" \");\n\n          card.innerHTML = `\n            \u003cdiv class=\"flex items-start justify-between gap-3 w-full\"\u003e\n              \u003cdiv\u003e\n                \u003ch3 class=\"font-headline-sm text-headline-sm text-on-surface mb-1\"\u003e${service.name}\u003c/h3\u003e\n                \u003cp class=\"font-body-sm text-body-sm text-on-surface-variant\"\u003e${service.desc}\u003c/p\u003e\n              \u003c/div\u003e\n              \u003cspan class=\"w-5 h-5 rounded flex-shrink-0 flex items-center justify-center border ${isSelected ? \"bg-primary-container border-primary-container text-on-primary-fixed\" : \"border-primary-container/40\"}\"\u003e\n                ${isSelected ? '\u003cspan class=\"material-symbols-outlined text-[16px]\"\u003echeck\u003c/span\u003e' : \"\"}\n              \u003c/span\u003e\n            \u003c/div\u003e\n            \u003cdiv class=\"flex items-center justify-between w-full pt-3 border-t border-primary-container/10\"\u003e\n              \u003cspan class=\"font-label-md text-label-md text-on-surface-variant tabular-nums\"\u003e${service.duration} mins\u003c/span\u003e\n              \u003cspan class=\"font-label-lg text-label-lg text-primary tabular-nums\"\u003e${formatINR(service.price)}\u003c/span\u003e\n            \u003c/div\u003e\n          `;\n\n          card.addEventListener(\"click\", () =\u003e {\n            if (state.selectedServiceIds.has(service.id)) {\n              state.selectedServiceIds.delete(service.id);\n            } else {\n              state.selectedServiceIds.add(service.id);\n            }\n            confirmationPanel.classList.add(\"hidden\");\n            renderServices();\n            renderSummary();\n          });\n\n          servicesGrid.appendChild(card);\n        });\n      }\n\n      function renderSpecialists() {\n        const specialists = DATA[state.category].specialists;\n        specialistsGrid.innerHTML = \"\";\n\n        specialists.forEach(spec =\u003e {\n          const isSelected = state.selectedSpecialistId === spec.id;\n          const card = document.createElement(\"button\");\n          card.type = \"button\";\n          card.className = [\n            \"text-left p-4 rounded-xl transition-all duration-200 border flex items-center gap-3.5\",\n            isSelected\n              ? \"bg-surface-container-high border-primary-container/60\"\n              : \"bg-surface-container border-primary-container/15 hover:border-primary-container/40\"\n          ].join(\" \");\n\n          card.innerHTML = `\n            \u003cdiv class=\"w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center border ${isSelected ? \"bg-primary-container/20 border-primary-container text-primary\" : \"bg-surface-container-low border-primary-container/25 text-on-surface-variant\"} font-headline-sm text-headline-sm\"\u003e\n              ${spec.initials}\n            \u003c/div\u003e\n            \u003cdiv class=\"min-w-0\"\u003e\n              \u003cp class=\"font-body-md text-body-md text-on-surface font-medium truncate\"\u003e${spec.name}\u003c/p\u003e\n              \u003cp class=\"font-label-sm text-label-sm text-on-surface-variant truncate\"\u003e${spec.role}\u003c/p\u003e\n            \u003c/div\u003e\n          `;\n\n          card.addEventListener(\"click\", () =\u003e {\n            state.selectedSpecialistId = spec.id;\n            confirmationPanel.classList.add(\"hidden\");\n            renderSpecialists();\n            renderSummary();\n          });\n\n          specialistsGrid.appendChild(card);\n        });\n      }\n\n      function renderSlots() {\n        const slots = DATA[state.category].slots;\n        timeslotsGrid.innerHTML = \"\";\n\n        slots.forEach(slot =\u003e {\n          const isSelected = state.selectedSlot === slot.time;\n          const btn = document.createElement(\"button\");\n          btn.type = \"button\";\n          btn.disabled = slot.booked;\n\n          if (slot.booked) {\n            btn.className = \"py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container-highest/50 text-outline line-through cursor-not-allowed border border-transparent\";\n          } else if (isSelected) {\n            btn.className = \"py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-primary-container text-on-primary-fixed border border-primary-container font-semibold\";\n          } else {\n            btn.className = \"py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container text-on-surface border border-primary-container/20 hover:border-primary-container/50 transition-colors\";\n          }\n\n          btn.textContent = slot.time;\n\n          if (!slot.booked) {\n            btn.addEventListener(\"click\", () =\u003e {\n              state.selectedSlot = slot.time;\n              confirmationPanel.classList.add(\"hidden\");\n              renderSlots();\n              renderSummary();\n            });\n          }\n\n          timeslotsGrid.appendChild(btn);\n        });\n      }\n\n      function renderSummary() {\n        const catData = DATA[state.category];\n        summaryCategoryPill.textContent = catData.label;\n\n        const selectedServices = catData.services.filter(s =\u003e state.selectedServiceIds.has(s.id));\n        serviceCountBadge.textContent = `${selectedServices.length} selected`;\n\n        if (selectedServices.length === 0) {\n          summaryServicesList.innerHTML = `\u003cp class=\"font-body-sm text-body-sm text-outline italic\"\u003eNo services selected yet.\u003c/p\u003e`;\n        } else {\n          summaryServicesList.innerHTML = selectedServices.map(s =\u003e `\n            \u003cdiv class=\"flex items-center justify-between gap-2\"\u003e\n              \u003cspan class=\"font-body-sm text-body-sm text-on-surface truncate\"\u003e${s.name}\u003c/span\u003e\n              \u003cspan class=\"font-body-sm text-body-sm text-on-surface-variant tabular-nums flex-shrink-0\"\u003e${formatINR(s.price)}\u003c/span\u003e\n            \u003c/div\u003e\n          `).join(\"\");\n        }\n\n        const spec = catData.specialists.find(sp =\u003e sp.id === state.selectedSpecialistId);\n        summarySpecialist.textContent = spec ? spec.name : \"—\";\n        summaryTimeslot.textContent = state.selectedSlot ? `${state.selectedSlot} IST` : \"—\";\n\n        const totalDuration = selectedServices.reduce((acc, s) =\u003e acc + s.duration, 0);\n        const totalPrice = selectedServices.reduce((acc, s) =\u003e acc + s.price, 0);\n\n        summaryDuration.textContent = `${totalDuration} mins`;\n        summaryTotal.textContent = formatINR(totalPrice);\n      }\n\n      function renderAll() {\n        renderServices();\n        renderSpecialists();\n        renderSlots();\n        renderSummary();\n      }\n\n      // Event Listeners\n      tabSalon.addEventListener(\"click\", () =\u003e switchCategory(\"salon\"));\n      tabGym.addEventListener(\"click\", () =\u003e switchCategory(\"gym\"));\n\n      bookingForm.addEventListener(\"submit\", (e) =\u003e {\n        e.preventDefault();\n        const email = guestEmailInput.value.trim();\n        const emailValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);\n\n        if (state.selectedServiceIds.size === 0 || !state.selectedSpecialistId || !state.selectedSlot || !emailValid) {\n          formError.classList.remove(\"hidden\");\n          confirmationPanel.classList.add(\"hidden\");\n          return;\n        }\n\n        formError.classList.add(\"hidden\");\n        const catData = DATA[state.category];\n        const spec = catData.specialists.find(sp =\u003e sp.id === state.selectedSpecialistId);\n        const total = catData.services\n          .filter(s =\u003e state.selectedServiceIds.has(s.id))\n          .reduce((acc, s) =\u003e acc + s.price, 0);\n\n        confirmationDetails.textContent = `Confirmation dispatched to ${email} for ${catData.label} with ${spec.name} at ${state.selectedSlot} IST (${formatINR(total)}).`;\n        confirmationPanel.classList.remove(\"hidden\");\n      });\n\n      // Initial Render\n      renderAll();\n    })();\n  \u003c/script\u003e\n\u003c/body\u003e\u003c/html\u003e"
-}
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Atelier Noir Salon &amp; IronPulse Fitness Studio — Slot Booking</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#343538",
+            "primary-fixed-dim": "#e8c17a",
+            "on-primary": "#412d00",
+            "on-surface-variant": "#d1c5b4",
+            "tertiary-fixed-dim": "#b2c6f6",
+            "on-secondary-container": "#b7b5af",
+            "error-container": "#93000a",
+            "surface-dim": "#121316",
+            "on-background": "#e3e2e6",
+            "on-secondary": "#31312c",
+            "on-tertiary": "#1a3057",
+            "primary": "#f2ca83",
+            "on-tertiary-container": "#31456e",
+            "outline": "#9a8f80",
+            "surface-tint": "#e8c17a",
+            "on-error-container": "#ffdad6",
+            "inverse-surface": "#e3e2e6",
+            "background": "#121316",
+            "on-primary-fixed": "#271900",
+            "secondary-container": "#474742",
+            "error": "#ffb4ab",
+            "surface-container-low": "#1b1b1f",
+            "on-tertiary-fixed-variant": "#32466f",
+            "tertiary-container": "#a0b4e3",
+            "surface-container-high": "#292a2d",
+            "on-primary-fixed-variant": "#5c4205",
+            "tertiary-fixed": "#d8e2ff",
+            "surface-container": "#1f1f23",
+            "primary-fixed": "#ffdea5",
+            "on-surface": "#e3e2e6",
+            "primary-container": "#d4af6a",
+            "secondary-fixed": "#e5e2db",
+            "on-secondary-fixed": "#1c1c18",
+            "secondary": "#c9c6c0",
+            "surface": "#121316",
+            "inverse-on-surface": "#2f3034",
+            "secondary-fixed-dim": "#c9c6c0",
+            "on-primary-container": "#5b4205",
+            "surface-variant": "#343538",
+            "surface-container-lowest": "#0d0e11",
+            "tertiary": "#bcd0ff",
+            "inverse-primary": "#775a1d",
+            "on-secondary-fixed-variant": "#474742",
+            "on-tertiary-fixed": "#011a41",
+            "surface-bright": "#38393c",
+            "on-error": "#690005",
+            "outline-variant": "#4e4639"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "headline-lg": ["Playfair Display"],
+            "label-lg": ["DM Sans"],
+            "label-sm": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "display-lg": ["Playfair Display"],
+            "display-lg-mobile": ["Playfair Display"],
+            "headline-sm": ["Playfair Display"],
+            "headline-md": ["Playfair Display"]
+          },
+          "fontSize": {
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .ambient-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.06) 0%, rgba(18, 19, 22, 0) 65%);
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- TopAppBar (Shared Component) -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-low/95 backdrop-blur-md">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<a aria-label="Back to Agency" class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors duration-200 active:scale-95" href="../agency.html">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span class="hidden sm:inline font-label-sm text-label-sm">Agency</span>
+</a>
+<span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold text-center">
+        Atelier Noir &amp; IronPulse
+      </span>
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]">diamond</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full ambient-glow">
+<div class="max-w-7xl mx-auto px-6 py-8 md:py-12">
+<!-- 1. Hero & Category Switcher -->
+<section class="mb-10 md:mb-14">
+<div class="max-w-3xl">
+<p class="font-label-sm text-label-sm text-primary uppercase tracking-widest mb-3">
+            Private Reservations • Mumbai • IST
+          </p>
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-on-surface mb-4">
+            Atelier Noir Salon &amp; IronPulse Fitness Studio
+          </h1>
+<p class="font-body-md text-body-md md:font-body-lg md:text-body-lg text-on-surface-variant mb-8 max-w-2xl">
+            Discreet personal grooming and disciplined athletic conditioning under one roof. Select your experience, curate your session, and lock your preferred IST slot.
+          </p>
+<!-- Category Switcher -->
+<div aria-label="Experience Category" class="inline-flex p-1 rounded-xl bg-surface-container border border-primary-container/20" role="tablist">
+<button aria-selected="true" class="category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed" id="tab-salon" role="tab" type="button">
+              Salon &amp; Spa
+            </button>
+<button aria-selected="false" class="category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="tab-gym" role="tab" type="button">
+              Gym &amp; Turf
+            </button>
+</div>
+</div>
+</section>
+<!-- 12-Column Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left 8 Columns: Interactive Selection Steps -->
+<div class="lg:col-span-8 space-y-10">
+<!-- 2. Service & Package Selector -->
+<section aria-labelledby="services-heading">
+<div class="flex items-baseline justify-between mb-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary block mb-1">01 / CURATE SESSION</span>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="services-heading">
+                  Select Services &amp; Packages
+                </h2>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="service-count-badge">
+                0 selected
+              </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="services-grid">
+<!-- Populated dynamically via JS -->
+</div>
+</section>
+<!-- 3. Stylist / Trainer Picker -->
+<section aria-labelledby="specialist-heading">
+<div class="mb-4">
+<span class="font-label-sm text-label-sm text-primary block mb-1">02 / RESIDENT CRAFT</span>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="specialist-heading">
+                Choose Your Specialist
+              </h2>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="specialists-grid">
+<!-- Populated dynamically via JS -->
+</div>
+</section>
+<!-- 4. Time-Slot Locker -->
+<section aria-labelledby="timeslot-heading">
+<div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary block mb-1">03 / SCHEDULE (IST)</span>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="timeslot-heading">
+                  Lock Your Time Slot
+                </h2>
+</div>
+<div class="flex items-center gap-4 font-label-sm text-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> Selected
+                </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-surface-container-highest"></span> Booked
+                </span>
+</div>
+</div>
+<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3" id="timeslots-grid">
+<!-- Populated dynamically via JS -->
+</div>
+</section>
+</div>
+<!-- Right 4 Columns: 5. Instant Live Booking Summary Slip -->
+<aside class="lg:col-span-4 lg:sticky lg:top-24">
+<div class="bg-surface-container rounded-xl p-6 border border-primary-container/25 relative overflow-hidden">
+<!-- Subtle geometric corner accent -->
+<svg aria-hidden="true" class="absolute top-0 right-0 w-24 h-24 text-primary-container/10 pointer-events-none" fill="none" viewbox="0 0 100 100">
+<path d="M100 0L0 0L100 100V0Z" fill="currentColor"></path>
+<line stroke="currentColor" stroke-width="1" x1="20" x2="100" y1="0" y2="80"></line>
+</svg>
+<div class="flex items-center justify-between pb-4 mb-5 border-b border-primary-container/15">
+<div>
+<span class="font-label-sm text-label-sm text-primary block">BOOKING SLIP</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Reservation Summary</h3>
+</div>
+<span class="px-3 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm" id="summary-category-pill">
+                Salon &amp; Spa
+              </span>
+</div>
+<!-- Selected Services List -->
+<div class="mb-5">
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-2">SELECTED SERVICES</p>
+<div class="space-y-2.5 min-h-[3rem]" id="summary-services-list">
+<p class="font-body-sm text-body-sm text-outline italic">No services selected yet.</p>
+</div>
+</div>
+<!-- Specialist & Time Slot -->
+<div class="grid grid-cols-2 gap-4 py-4 border-y border-primary-container/15 mb-5">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">SPECIALIST</p>
+<p class="font-body-sm text-body-sm text-on-surface font-medium" id="summary-specialist">—</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-1">LOCKED SLOT</p>
+<p class="font-body-sm text-body-sm text-on-surface font-medium tabular-nums" id="summary-timeslot">—</p>
+</div>
+</div>
+<!-- Total Duration & Price -->
+<div class="flex items-baseline justify-between mb-6">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">TOTAL ESTIMATE</p>
+<p class="font-body-sm text-body-sm text-outline tabular-nums" id="summary-duration">0 mins</p>
+</div>
+<p class="font-headline-lg text-headline-lg text-primary tabular-nums" id="summary-total">₹0</p>
+</div>
+<!-- Guest Email & Confirm Form -->
+<form class="space-y-4" id="booking-form" novalidate="">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5" for="guest-email">
+                  GUEST EMAIL FOR CONFIRMATION
+                </label>
+<input class="w-full bg-surface text-on-surface placeholder-outline rounded-lg px-3.5 py-2.5 font-body-sm text-body-sm border border-on-surface/20 focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="guest-email" placeholder="you@domain.com" required="" type="email"/>
+<p class="hidden mt-1.5 font-body-sm text-body-sm text-error" id="form-error">
+                  Please select at least one service, a specialist, a time slot, and enter a valid email.
+                </p>
+</div>
+<button class="w-full py-3 px-6 rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-colors duration-200 active:scale-[0.99] flex items-center justify-center gap-2" id="confirm-btn" type="submit">
+<span>Confirm Booking via Email</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</form>
+<!-- Instant Confirmation State -->
+<div class="hidden mt-5 p-4 rounded-xl bg-surface-container-low border border-primary-container/40" id="confirmation-panel">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-[22px] mt-0.5" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Slot Reserved</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3" id="confirmation-details"></p>
+<p class="font-label-sm text-label-sm text-primary">
+                    Concierge: praduman.studio@gmail.com
+                  </p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Studio Standards & Craft Highlights (Asymmetric 2-Column Bento Grid) -->
+<section aria-labelledby="standards-heading" class="mt-14 md:mt-20">
+<div class="mb-6">
+<span class="font-label-sm text-label-sm text-primary block mb-1">04 / STUDIO STANDARDS</span>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="standards-heading">
+            Studio Standards &amp; Craft Highlights
+          </h2>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Full-width top spanning card -->
+<div class="col-span-2 bg-surface-container-low border border-primary-container/20 rounded-xl p-6 relative overflow-hidden">
+<div class="flex items-start justify-between gap-4 mb-3">
+<span class="px-2.5 py-1 rounded-full bg-primary-container/15 text-primary border border-primary-container/30 font-label-sm text-label-sm">
+                DUAL-DISCIPLINE SANCTUARY
+              </span>
+<span class="material-symbols-outlined text-primary text-[22px]">architecture</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">
+              Bespoke Grooming &amp; Athletic Conditioning
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl">
+              Seamless transition between precision barbering, dermal recovery, and biomechanics-led strength training—engineered for Mumbai's discerning schedules.
+            </p>
+</div>
+<!-- Left bottom card -->
+<div class="col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
+                Private IST Suites
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Sound-isolated grooming suites and capped-capacity turf blocks with zero wait times.
+              </p>
+</div>
+</div>
+<!-- Right bottom card -->
+<div class="col-span-1 bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-4">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">spa</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
+                Botanical &amp; Recovery Formulations
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Small-batch vetiver, activated charcoal, and clinical-grade contrast recovery protocols.
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Resident Leadership & Ritual Journey -->
+<section aria-labelledby="leadership-heading" class="mt-14 md:mt-20">
+<div class="mb-6">
+<span class="font-label-sm text-label-sm text-primary block mb-1">05 / PHILOSOPHY &amp; RITUAL</span>
+<h2 class="font-headline-md text-headline-md text-on-surface" id="leadership-heading">
+            Resident Leadership &amp; Ritual Journey
+          </h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Creative Director Philosophy Quote -->
+<div class="lg:col-span-5 bg-surface-container-low border border-primary-container/25 rounded-xl p-6 flex flex-col justify-between">
+<div>
+<span class="material-symbols-outlined text-primary text-[28px] mb-3 block">format_quote</span>
+<blockquote class="font-headline-sm text-headline-sm text-on-surface leading-relaxed mb-6">
+                "True presence is built in quiet repetition—where physical discipline meets unhurried personal craft."
+              </blockquote>
+</div>
+<div class="flex items-center gap-3.5 pt-4 border-t border-primary-container/15">
+<div class="w-11 h-11 rounded-full bg-primary-container/20 border border-primary-container flex items-center justify-center text-primary font-headline-sm text-headline-sm flex-shrink-0">
+                AM
+              </div>
+<div>
+<p class="font-body-md text-body-md text-on-surface font-medium">Aarav Mehta</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Creative Director • Atelier Noir</p>
+</div>
+</div>
+</div>
+<!-- 3-Step Numbered Journey -->
+<div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
+<span class="font-label-sm text-label-sm text-primary tabular-nums">01.</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
+                  Discipline &amp; Consultation
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Lock your IST slot online and align on grooming architecture or training benchmarks.
+                </p>
+</div>
+</div>
+<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
+<span class="font-label-sm text-label-sm text-primary tabular-nums">02.</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
+                  Tailored Craft &amp; Conditioning
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Focused 1-on-1 execution by resident specialists with zero studio distractions.
+                </p>
+</div>
+</div>
+<div class="bg-surface-container border border-primary-container/15 rounded-xl p-5 flex flex-col justify-between gap-3">
+<span class="font-label-sm text-label-sm text-primary tabular-nums">03.</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1.5">
+                  Recovery &amp; Private Lockout
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Conclude with botanical aromatics, contrast recovery, and email-verified rebooking.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="w-full bg-surface-container-lowest mt-16">
+<div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-6 py-6 max-w-7xl mx-auto">
+<div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+<span class="font-body-sm text-body-sm text-on-surface-variant">© 2025 Atelier Noir &amp; IronPulse</span>
+<span class="hidden sm:inline text-outline-variant">•</span>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-200" href="mailto:praduman.studio@gmail.com">
+          praduman.studio@gmail.com
+        </a>
+</div>
+<div class="flex items-center gap-6">
+<a class="font-label-sm text-label-sm text-primary hover:text-primary-fixed transition-colors duration-200 active:opacity-80" href="../agency.html?niche=salon#inquiry">
+          Get This For Your Business
+        </a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors duration-200 active:opacity-80" href="../agency.html">
+          Back to Agency
+        </a>
+</div>
+</div>
+</footer>
+<!-- Interactive Application Logic -->
+<script>
+    (function () {
+      const DATA = {
+        salon: {
+          label: "Salon & Spa",
+          services: [
+            { id: "s1", name: "Bespoke Haircut & Styling", duration: 45, price: 1800, desc: "Precision architectural cut, scalp ritual & matte finish." },
+            { id: "s2", name: "Obsidian Detox Facial", duration: 60, price: 3200, desc: "Activated charcoal lymphatic drainage & LED recovery." },
+            { id: "s3", name: "Warm Cedarwood Beard Sculpt", duration: 30, price: 1100, desc: "Hot towel steam, straight-razor line & botanical oil." },
+            { id: "s4", name: "Deep Tissue Aromatherapy", duration: 75, price: 3800, desc: "Targeted myofascial release with vetiver & bergamot." }
+          ],
+          specialists: [
+            { id: "sp1", name: "Aarav Mehta", role: "Creative Director", initials: "AM" },
+            { id: "sp2", name: "Kavya Nair", role: "Lead Dermal Therapist", initials: "KN" },
+            { id: "sp3", name: "Rohan Verma", role: "Master Barber", initials: "RV" }
+          ],
+          slots: [
+            { time: "10:00 AM", booked: false },
+            { time: "11:00 AM", booked: true },
+            { time: "12:15 PM", booked: false },
+            { time: "01:30 PM", booked: false },
+            { time: "03:00 PM", booked: true },
+            { time: "04:15 PM", booked: false },
+            { time: "05:30 PM", booked: false },
+            { time: "06:45 PM", booked: false }
+          ]
+        },
+        gym: {
+          label: "Gym & Turf",
+          services: [
+            { id: "g1", name: "1-on-1 Hypertrophy Session", duration: 60, price: 2400, desc: "Biomechanics-led strength block with velocity tracking." },
+            { id: "g2", name: "Turf Conditioning & Sled", duration: 45, price: 1600, desc: "High-output metabolic conditioning on indoor sprint turf." },
+            { id: "g3", name: "Contrast Recovery & Mobility", duration: 45, price: 1900, desc: "Guided PNF stretching, breathwork & cold-plunge protocol." },
+            { id: "g4", name: "Athletic Performance Audit", duration: 75, price: 3500, desc: "VO2, force-plate symmetry & custom 8-week programming." }
+          ],
+          specialists: [
+            { id: "gp1", name: "Vikramaditya Rao", role: "Head Strength Coach", initials: "VR" },
+            { id: "gp2", name: "Meera Kapoor", role: "Mobility & Turf Lead", initials: "MK" },
+            { id: "gp3", name: "Devansh Kulkarni", role: "Performance Specialist", initials: "DK" }
+          ],
+          slots: [
+            { time: "06:30 AM", booked: false },
+            { time: "07:45 AM", booked: true },
+            { time: "09:00 AM", booked: false },
+            { time: "11:30 AM", booked: false },
+            { time: "04:00 PM", booked: false },
+            { time: "05:30 PM", booked: true },
+            { time: "07:00 PM", booked: false },
+            { time: "08:15 PM", booked: false }
+          ]
+        }
+      };
+
+      const state = {
+        category: "salon",
+        selectedServiceIds: new Set(["s1"]),
+        selectedSpecialistId: "sp1",
+        selectedSlot: "12:15 PM"
+      };
+
+      // DOM Elements
+      const tabSalon = document.getElementById("tab-salon");
+      const tabGym = document.getElementById("tab-gym");
+      const servicesGrid = document.getElementById("services-grid");
+      const specialistsGrid = document.getElementById("specialists-grid");
+      const timeslotsGrid = document.getElementById("timeslots-grid");
+      const serviceCountBadge = document.getElementById("service-count-badge");
+
+      const summaryCategoryPill = document.getElementById("summary-category-pill");
+      const summaryServicesList = document.getElementById("summary-services-list");
+      const summarySpecialist = document.getElementById("summary-specialist");
+      const summaryTimeslot = document.getElementById("summary-timeslot");
+      const summaryDuration = document.getElementById("summary-duration");
+      const summaryTotal = document.getElementById("summary-total");
+
+      const bookingForm = document.getElementById("booking-form");
+      const guestEmailInput = document.getElementById("guest-email");
+      const formError = document.getElementById("form-error");
+      const confirmationPanel = document.getElementById("confirmation-panel");
+      const confirmationDetails = document.getElementById("confirmation-details");
+
+      function formatINR(amount) {
+        return "₹" + amount.toLocaleString("en-IN");
+      }
+
+      function switchCategory(newCat) {
+        if (state.category === newCat) return;
+        state.category = newCat;
+        const catData = DATA[newCat];
+        state.selectedServiceIds = new Set([catData.services[0].id]);
+        state.selectedSpecialistId = catData.specialists[0].id;
+        const firstAvailable = catData.slots.find(s => !s.booked);
+        state.selectedSlot = firstAvailable ? firstAvailable.time : null;
+
+        // Update tabs
+        if (newCat === "salon") {
+          tabSalon.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed";
+          tabSalon.setAttribute("aria-selected", "true");
+          tabGym.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface";
+          tabGym.setAttribute("aria-selected", "false");
+        } else {
+          tabGym.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 bg-primary-container text-on-primary-fixed";
+          tabGym.setAttribute("aria-selected", "true");
+          tabSalon.className = "category-tab px-5 py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-200 text-on-surface-variant hover:text-on-surface";
+          tabSalon.setAttribute("aria-selected", "false");
+        }
+
+        confirmationPanel.classList.add("hidden");
+        formError.classList.add("hidden");
+        renderAll();
+      }
+
+      function renderServices() {
+        const services = DATA[state.category].services;
+        servicesGrid.innerHTML = "";
+
+        services.forEach(service => {
+          const isSelected = state.selectedServiceIds.has(service.id);
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = [
+            "text-left p-5 rounded-xl transition-all duration-200 border flex flex-col justify-between gap-3",
+            isSelected
+              ? "bg-surface-container-high border-primary-container/60"
+              : "bg-surface-container border-primary-container/15 hover:border-primary-container/40"
+          ].join(" ");
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3 w-full">
+              <div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface mb-1">${service.name}</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">${service.desc}</p>
+              </div>
+              <span class="w-5 h-5 rounded flex-shrink-0 flex items-center justify-center border ${isSelected ? "bg-primary-container border-primary-container text-on-primary-fixed" : "border-primary-container/40"}">
+                ${isSelected ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ""}
+              </span>
+            </div>
+            <div class="flex items-center justify-between w-full pt-3 border-t border-primary-container/10">
+              <span class="font-label-md text-label-md text-on-surface-variant tabular-nums">${service.duration} mins</span>
+              <span class="font-label-lg text-label-lg text-primary tabular-nums">${formatINR(service.price)}</span>
+            </div>
+          `;
+
+          card.addEventListener("click", () => {
+            if (state.selectedServiceIds.has(service.id)) {
+              state.selectedServiceIds.delete(service.id);
+            } else {
+              state.selectedServiceIds.add(service.id);
+            }
+            confirmationPanel.classList.add("hidden");
+            renderServices();
+            renderSummary();
+          });
+
+          servicesGrid.appendChild(card);
+        });
+      }
+
+      function renderSpecialists() {
+        const specialists = DATA[state.category].specialists;
+        specialistsGrid.innerHTML = "";
+
+        specialists.forEach(spec => {
+          const isSelected = state.selectedSpecialistId === spec.id;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = [
+            "text-left p-4 rounded-xl transition-all duration-200 border flex items-center gap-3.5",
+            isSelected
+              ? "bg-surface-container-high border-primary-container/60"
+              : "bg-surface-container border-primary-container/15 hover:border-primary-container/40"
+          ].join(" ");
+
+          card.innerHTML = `
+            <div class="w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center border ${isSelected ? "bg-primary-container/20 border-primary-container text-primary" : "bg-surface-container-low border-primary-container/25 text-on-surface-variant"} font-headline-sm text-headline-sm">
+              ${spec.initials}
+            </div>
+            <div class="min-w-0">
+              <p class="font-body-md text-body-md text-on-surface font-medium truncate">${spec.name}</p>
+              <p class="font-label-sm text-label-sm text-on-surface-variant truncate">${spec.role}</p>
+            </div>
+          `;
+
+          card.addEventListener("click", () => {
+            state.selectedSpecialistId = spec.id;
+            confirmationPanel.classList.add("hidden");
+            renderSpecialists();
+            renderSummary();
+          });
+
+          specialistsGrid.appendChild(card);
+        });
+      }
+
+      function renderSlots() {
+        const slots = DATA[state.category].slots;
+        timeslotsGrid.innerHTML = "";
+
+        slots.forEach(slot => {
+          const isSelected = state.selectedSlot === slot.time;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = slot.booked;
+
+          if (slot.booked) {
+            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container-highest/50 text-outline line-through cursor-not-allowed border border-transparent";
+          } else if (isSelected) {
+            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-primary-container text-on-primary-fixed border border-primary-container font-semibold";
+          } else {
+            btn.className = "py-2.5 px-2 rounded-lg font-label-md text-label-md tabular-nums bg-surface-container text-on-surface border border-primary-container/20 hover:border-primary-container/50 transition-colors";
+          }
+
+          btn.textContent = slot.time;
+
+          if (!slot.booked) {
+            btn.addEventListener("click", () => {
+              state.selectedSlot = slot.time;
+              confirmationPanel.classList.add("hidden");
+              renderSlots();
+              renderSummary();
+            });
+          }
+
+          timeslotsGrid.appendChild(btn);
+        });
+      }
+
+      function renderSummary() {
+        const catData = DATA[state.category];
+        summaryCategoryPill.textContent = catData.label;
+
+        const selectedServices = catData.services.filter(s => state.selectedServiceIds.has(s.id));
+        serviceCountBadge.textContent = `${selectedServices.length} selected`;
+
+        if (selectedServices.length === 0) {
+          summaryServicesList.innerHTML = `<p class="font-body-sm text-body-sm text-outline italic">No services selected yet.</p>`;
+        } else {
+          summaryServicesList.innerHTML = selectedServices.map(s => `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-body-sm text-body-sm text-on-surface truncate">${s.name}</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums flex-shrink-0">${formatINR(s.price)}</span>
+            </div>
+          `).join("");
+        }
+
+        const spec = catData.specialists.find(sp => sp.id === state.selectedSpecialistId);
+        summarySpecialist.textContent = spec ? spec.name : "—";
+        summaryTimeslot.textContent = state.selectedSlot ? `${state.selectedSlot} IST` : "—";
+
+        const totalDuration = selectedServices.reduce((acc, s) => acc + s.duration, 0);
+        const totalPrice = selectedServices.reduce((acc, s) => acc + s.price, 0);
+
+        summaryDuration.textContent = `${totalDuration} mins`;
+        summaryTotal.textContent = formatINR(totalPrice);
+      }
+
+      function renderAll() {
+        renderServices();
+        renderSpecialists();
+        renderSlots();
+        renderSummary();
+      }
+
+      // Event Listeners
+      tabSalon.addEventListener("click", () => switchCategory("salon"));
+      tabGym.addEventListener("click", () => switchCategory("gym"));
+
+      bookingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = guestEmailInput.value.trim();
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (state.selectedServiceIds.size === 0 || !state.selectedSpecialistId || !state.selectedSlot || !emailValid) {
+          formError.classList.remove("hidden");
+          confirmationPanel.classList.add("hidden");
+          return;
+        }
+
+        formError.classList.add("hidden");
+        const catData = DATA[state.category];
+        const spec = catData.specialists.find(sp => sp.id === state.selectedSpecialistId);
+        const total = catData.services
+          .filter(s => state.selectedServiceIds.has(s.id))
+          .reduce((acc, s) => acc + s.price, 0);
+
+        confirmationDetails.textContent = `Confirmation dispatched to ${email} for ${catData.label} with ${spec.name} at ${state.selectedSlot} IST (${formatINR(total)}).`;
+        confirmationPanel.classList.remove("hidden");
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body></html>
