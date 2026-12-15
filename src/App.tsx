@@ -37,6 +37,7 @@ import {
   LazyVirtualOffice3D,
   VirtualOffice3DBoundary,
 } from './components/office3d/VirtualOffice3DLoader.tsx';
+import { VedVoiceOrb } from './components/office3d/VedVoiceOrb.tsx';
 import {
   VedIncomingCallOverlay,
   type IncomingVedCallEvent,
@@ -431,7 +432,14 @@ export default function App() {
           />
         )}
 
-        <OfflineIndicator />
+              <VedVoiceOrb
+        state={corp.state}
+        kernelConfig={corp.kernelConfig}
+        fullScreen={shellMode === 'hq3d'}
+        askPromptSignal={askVedPromptSignal}
+        onRingTest={corp.triggerVedRingTest}
+      />
+      <OfflineIndicator />
       </div>
     );
   }
@@ -839,6 +847,13 @@ export default function App() {
         onDismiss={corp.dismissIncomingVedCall}
       />
 
+            <VedVoiceOrb
+        state={corp.state}
+        kernelConfig={corp.kernelConfig}
+        fullScreen={shellMode === 'hq3d'}
+        askPromptSignal={askVedPromptSignal}
+        onRingTest={corp.triggerVedRingTest}
+      />
       <OfflineIndicator />
     </div>
   );
