@@ -163,6 +163,10 @@ export class VedGeminiLiveClient {
   private nextPlayTime = 0;
   private isConnected = false;
   private setupComplete = false;
+  private turnCount = 0;
+  private pendingRotate = false;
+  private isRotating = false;
+  private recentTurns: string[] = [];
   private onVisibilityHide: (() => void) | null = null;
   private modelBuffer = '';
   private userBuffer = '';
@@ -266,13 +270,13 @@ export class VedGeminiLiveClient {
           },
           // Pure millisecond voice mode (tools disabled for zero latency)
           contextWindowCompression: {
-            triggerTokens: '8000',
-            slidingWindow: { targetTokens: '4000' },
+            triggerTokens: '4000',
+            slidingWindow: { targetTokens: '2000' },
           },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
-            parts: [{ text: this.systemPrompt }],
+            parts: [{ text: this.systemPrompt + (this.recentTurns.length ? '\nRECENT CHAT:\n' + this.recentTurns.join('\n') : '') }],
           },
         },
       };
@@ -325,11 +329,29 @@ export class VedGeminiLiveClient {
         }
 
         if (sc.turnComplete) {
-          if (this.modelBuffer.trim()) {
-            this.callbacks.onModelTranscript(this.modelBuffer.trim(), true);
+          const uText = this.userBuffer.trim();
+          const mText = this.modelBuffer.trim();
+          if (mText) {
+            this.callbacks.onModelTranscript(mText, true);
+          }
+          if (uText || mText) {
+            this.recentTurns.push(`Boss: ${uText.slice(0, 80)} | Ved: ${mText.slice(0, 120)}`);
+            if (this.recentTurns.length > 3) this.recentTurns.shift();
           }
           this.modelBuffer = '';
           this.userBuffer = '';
+          this.turnCount += 1;
+          if (this.turnCount >= 4) {
+            if (this.activeSources.length === 0) {
+              this.turnCount = 0;
+              this.pendingRotate = false;
+              this.isRotating = true;
+              try { this.ws?.close(1000, 'rotate'); } catch {}
+              void this.openSocket();
+              return;
+            }
+            this.pendingRotate = true;
+          }
           this.callbacks.onStatus('listening', 'Gemini Live · Listening');
         }
       } catch {
@@ -342,6 +364,7 @@ export class VedGeminiLiveClient {
     };
 
     ws.onclose = (ev: CloseEvent) => {
+      if (this.isRotating) { this.isRotating = false; return; }
       const wasSetup = this.setupComplete;
       this.stopMicOnly();
       this.stopPlaybackQueue();
@@ -480,6 +503,14 @@ export class VedGeminiLiveClient {
     src.onended = () => {
       this.activeSources = this.activeSources.filter((x) => x !== src);
       if (this.activeSources.length === 0 && this.isConnected) {
+        if (this.pendingRotate) {
+          this.pendingRotate = false;
+          this.turnCount = 0;
+          this.isRotating = true;
+          try { this.ws?.close(1000, 'rotate'); } catch {}
+          void this.openSocket();
+          return;
+        }
         this.callbacks.onStatus('listening', 'Gemini Live · Listening');
         this.callbacks.onAudioLevel(0.08);
       }
