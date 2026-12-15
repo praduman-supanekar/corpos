@@ -488,3 +488,36 @@
   color: #111114;
 }
 
+
+/* === CorpOS 64px Pixel-Art Studio Theme === */
+:root {
+  --font-pixel: "Pixelify Sans", "Silkscreen", sans-serif;
+  --font-caps: "Silkscreen", "Pixelify Sans", monospace;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: "Pixelify Sans", "Plus Jakarta Sans", sans-serif !important;
+  letter-spacing: 0.01em !important;
+}
+.font-pixel { font-family: "Pixelify Sans", sans-serif; }
+.font-caps { font-family: "Silkscreen", "JetBrains Mono", monospace; }
+.pixel-grid-bg {
+  background-color: #070B14;
+  background-image:
+    linear-gradient(to right, rgba(130, 245, 193, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(130, 245, 193, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.pixel-card {
+  border: 2px solid rgba(226, 232, 240, 0.22);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #020409;
+}
+.pixel-card-active {
+  border: 2px solid #82F5C1 !important;
+  box-shadow: 3px 3px 0 #0B6E4F !important;
+}
+.arch-glass, .arch-glass-strong {
+  border-radius: 6px !important;
+  border: 2px solid rgba(226, 232, 240, 0.22) !important;
+  box-shadow: 3px 3px 0 #020409 !important;
+}

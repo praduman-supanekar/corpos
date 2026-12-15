@@ -81,7 +81,7 @@ export function Hq2DListView({
   return (
     <div
       data-testid="hq-2d-list-view"
-      className="h-dvh w-screen overflow-y-auto bg-[#05070A] px-3 pb-16 pt-[76px] text-[#F4F6FA] sm:px-6"
+      className="pixel-grid-bg h-dvh w-screen overflow-y-auto px-3 pb-24 pt-[76px] text-[#F4F6FA] sm:px-6"
     >
       <div className="mx-auto max-w-[1440px] space-y-6">
         {/* Typographic Telemetry Filter Bar */}
@@ -137,10 +137,10 @@ export function Hq2DListView({
                 onClick={() =>
                   setStatusFilter((prev) => (prev === item.id ? 'all' : item.id))
                 }
-                className={`flex min-h-[58px] items-center justify-between rounded-[10px] border px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+                className={`flex min-h-[58px] items-center justify-between rounded-[6px] border-2 shadow-[3px_3px_0_#020409] px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
                   active
                     ? 'border-[#38BDF8]/60 bg-[#38BDF8]/10'
-                    : 'border-white/[0.08] bg-[#0B0E14] hover:border-white/[0.18]'
+                    : 'border-white/[0.08] bg-[#0D1322] hover:border-white/[0.18]'
                 }`}
               >
                 <div>
@@ -193,10 +193,10 @@ export function Hq2DListView({
               return (
                 <div
                   key={zone.id}
-                  className={`flex flex-col justify-between rounded-[12px] border p-3.5 ${
+                  className={`flex flex-col justify-between rounded-[6px] border-2 shadow-[4px_4px_0_#020409] p-3.5 ${
                     isSelected
                       ? 'border-[#38BDF8]/55 bg-[#0E131D]'
-                      : 'border-white/[0.08] bg-[#0B0E14] hover:border-white/[0.16]'
+                      : 'border-white/[0.08] bg-[#0D1322] hover:border-white/[0.16]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -210,7 +210,7 @@ export function Hq2DListView({
                       className="flex min-w-0 flex-1 items-start gap-3 text-left focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                     >
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-white/[0.08] bg-[#05070A]"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-2 border-white/[0.08] bg-[#05070A]"
                         style={{
                           borderColor: isExec ? 'rgba(212,168,83,0.35)' : undefined,
                         }}
@@ -274,7 +274,7 @@ export function Hq2DListView({
           </div>
 
           {filteredAgents.length === 0 ? (
-            <div className="rounded-[12px] border border-white/[0.08] bg-[#0B0E14] p-8 text-center text-xs text-[#8B95A7]">
+            <div className="rounded-[6px] border-2 shadow-[4px_4px_0_#020409] border-white/[0.08] bg-[#0D1322] p-8 text-center text-xs text-[#8B95A7]">
               No specialists currently match the active department or status filter.
             </div>
           ) : (
@@ -291,10 +291,10 @@ export function Hq2DListView({
                 return (
                   <div
                     key={presence.agent.id}
-                    className={`flex items-center justify-between gap-2 rounded-[10px] border p-2.5 ${
+                    className={`flex items-center justify-between gap-2 rounded-[6px] border-2 shadow-[3px_3px_0_#020409] p-2.5 ${
                       isSelected
                         ? 'border-[#38BDF8]/60 bg-[#38BDF8]/[0.08]'
-                        : 'border-white/[0.08] bg-[#0B0E14] hover:border-white/[0.16]'
+                        : 'border-white/[0.08] bg-[#0D1322] hover:border-white/[0.16]'
                     }`}
                   >
                     <button
@@ -330,7 +330,7 @@ export function Hq2DListView({
                       onClick={() => onFocusAgentIn3D(presence.agent.id)}
                       aria-label={`Locate ${presence.shortName} in 3D HQ`}
                       title="Focus in 3D"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-white/[0.08] bg-[#05070A] text-[#8B95A7] hover:border-[#38BDF8]/50 hover:text-[#38BDF8] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border-2 border-white/[0.08] bg-[#05070A] text-[#8B95A7] hover:border-[#38BDF8]/50 hover:text-[#38BDF8] focus-visible:outline-2 focus-visible:outline-[#38BDF8]"
                     >
                       <Box className="h-3.5 w-3.5" />
                     </button>
