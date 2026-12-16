@@ -9,7 +9,8 @@ export const VED_GEMINI_LIVE_KEY_STORAGE = 'corpos_gemini_live_key';
 export const VED_GEMINI_LIVE_MODE_STORAGE = 'corpos_ved_gemini_live_mode';
 
 const LIVE_MODELS = [
-  'models/gemini-2.5-flash-native-audio-preview-12-2025',
+  'models/gemini-4-live',
+  'models/gemini-3.8-live',
   'models/gemini-3.1-flash-live-preview',
 ];
 
@@ -160,6 +161,7 @@ export class VedGeminiLiveClient {
   private isMuted = false;
   private isDisconnected = false;
   private activeSources = new Set<AudioBufferSourceNode>();
+  private lastAudioLevelEmitMs = 0;
   private nextPlayTime = 0;
   private isConnected = false;
   private setupComplete = false;
@@ -288,7 +290,7 @@ export class VedGeminiLiveClient {
           model,
           generationConfig: {
             responseModalities: ['AUDIO'],
-            thinkingConfig: { thinkingBudget: 0 },
+            thinkingConfig: { thinkingLevel: 'MINIMAL' },
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: 'Orus' },
@@ -301,7 +303,7 @@ export class VedGeminiLiveClient {
               startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 100,
-              silenceDurationMs: 220,
+              silenceDurationMs: 550,
             },
           },
           contextWindowCompression: {
@@ -597,7 +599,7 @@ export class VedGeminiLiveClient {
     this.activeSources.add(src);
     if (wasIdle) {
       this.callbacks.onStatus('speaking', 'Ved Live · Speaking');
-      this.callbacks.onAudioLevel(0.68);
+      { const _now = Date.now(); if (_now - this.lastAudioLevelEmitMs >= 120) { this.lastAudioLevelEmitMs = _now; this.callbacks.onAudioLevel(0.68); } }
     }
 
     src.onended = () => {
@@ -609,7 +611,7 @@ export class VedGeminiLiveClient {
           return;
         }
         this.callbacks.onStatus('listening', 'Gemini Live · Listening');
-        this.callbacks.onAudioLevel(0.08);
+        { const _now = Date.now(); if (_now - this.lastAudioLevelEmitMs >= 120) { this.lastAudioLevelEmitMs = _now; this.callbacks.onAudioLevel(0.08); } }
       }
     };
 

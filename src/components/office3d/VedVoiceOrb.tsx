@@ -507,13 +507,9 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   const micStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const liveClientRef = useRef<VedGeminiLiveClient | null>(null);
-  const [geminiLiveMode, setGeminiLiveMode] = useState<boolean>(() => {
-    try {
-      const saved = window.localStorage.getItem(VED_GEMINI_LIVE_MODE_STORAGE);
-      return saved === null ? true : saved === '1';
-    } catch {
-      return true;
-    }
+  const [geminiLiveMode] = useState<boolean>(() => {
+    try { window.localStorage.setItem(VED_GEMINI_LIVE_MODE_STORAGE, '1'); } catch {}
+    return true;
   });
   const [geminiLiveActive, setGeminiLiveActive] = useState(false);
   const mediaChunksRef = useRef<Blob[]>([]);
@@ -1193,7 +1189,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         if (!entered || !entered.trim()) {
           sessionStorage.setItem('corpos_gemini_prompt_dismissed', '1');
           setErrorBanner(
-            'Gemini API Key needed for Live Mode — or tap ⚡ LIVE off for Classic Mode.',
+            'Gemini API Key needed for Direct Live Voice — tap ⚡ DIRECT LIVE to set key.',
           );
           return;
         }
@@ -1559,156 +1555,21 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   if (!isOpen) {
     return (
       <button
-        type="button"
-        aria-label="Ved Live Voice"
-        data-testid="ved-launcher-btn"
-        {...launcherDrag.handlers}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            unlockSharedVedAudio();
-            setIsOpen(true);
-          }
-        }}
-        className="fixed top-0 left-0 z-40 w-16 h-16 rounded-full flex flex-col items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing focus:outline-none"
-        style={{
-          transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0)`,
-          touchAction: 'none',
-          userSelect: 'none',
-          background: 'radial-gradient(circle at 32% 24%, #2e2e36 0%, #0d0d11 58%, #06080c 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.22)',
-          boxShadow:
-            'inset 0 1px 1px rgba(255,255,255,0.28), 0 14px 36px rgba(0,0,0,0.75)',
-          transition: launcherDrag.isDragging
-            ? 'none'
-            : 'box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1)',
-        }}
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[2px] border-t-2 border-l-2 border-white/75"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1.5 top-1.5 h-2 w-2 bg-[#0B6E4F]"
-        />
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 16 16"
-          shapeRendering="crispEdges"
-          className="relative z-10"
-          aria-hidden="true"
-        >
-          <rect x="6" y="2" width="4" height="6" fill="#151B2D" />
-          <rect x="7" y="3" width="1" height="3" fill="#FFFFFF" />
-          <rect x="4" y="6" width="1" height="3" fill="#151B2D" />
-          <rect x="11" y="6" width="1" height="3" fill="#151B2D" />
-          <rect x="5" y="9" width="6" height="1" fill="#151B2D" />
-          <rect x="7" y="10" width="2" height="3" fill="#151B2D" />
-          <rect x="5" y="13" width="6" height="1" fill="#151B2D" />
-        </svg>
-        <span
-          className="pointer-events-none absolute -top-2.5 -right-1 border-2 border-[#151B2D] bg-[#151B2D] px-1.5 py-[1px] text-[9px] font-bold tracking-widest text-[#82F5C1]"
-          style={{ fontFamily: "'Silkscreen', monospace" }}
-        >
-          VED
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <div data-ved-studio="true"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Ved Chief-of-Staff Live Voice Studio"
-      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden select-none ved-studio-surface ${
-        lightMode ? 'ved-light-mode' : ''
-      }`}
-      style={{
-        transition: 'background-color 260ms cubic-bezier(0.23, 1, 0.32, 1)',
-      }}
-    >
-      {/* TOP MONOCHROME STUDIO HUD */}
-      <header className="relative z-20 flex items-center justify-between gap-2 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            data-testid="ved-shift-pill-btn"
-            className="ved-hud-pill inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-left transition-transform active:scale-95"
-          >
-            <span
-              className={`h-2 w-2 rounded-full shrink-0 ${
-                phase === 'listening' || phase === 'speaking'
-                  ? lightMode
-                    ? 'bg-neutral-950 animate-pulse'
-                    : 'bg-white animate-pulse'
-                  : lightMode
-                    ? 'bg-neutral-500'
-                    : 'bg-neutral-400'
-              }`}
-            />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold tracking-[0.14em] uppercase">
-                  VED
-                </span>
-                <span className="text-[10px] opacity-55 font-mono truncate max-w-[110px]">
-                  {scheduleBoard.currentSlotKey}
-                </span>
-              </div>
-              <div className="text-[10px] opacity-65 truncate max-w-[160px]">
-                {statusLabel} · {voiceBadge}
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={toggleLightMode}
-            data-testid="ved-theme-toggle-btn"
-            aria-label={lightMode ? 'Switch to Obsidian Noir' : 'Switch to Alabaster Light'}
-            title={lightMode ? 'Obsidian Noir' : 'Alabaster Light'}
-            className="ved-hud-pill w-9 h-9 rounded-full inline-flex items-center justify-center transition-transform active:scale-95"
-          >
-            {lightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
-
-          <button
             type="button"
             data-testid="ved-live-mode-btn"
             onClick={() => {
-              const next = !geminiLiveMode;
-              if (!next && liveClientRef.current) {
-                liveClientRef.current.disconnect();
-                liveClientRef.current = null;
-                setGeminiLiveActive(false);
-                setPhase('idle');
-              }
-              setGeminiLiveMode(next);
-              try { window.localStorage.setItem(VED_GEMINI_LIVE_MODE_STORAGE, next ? '1' : '0'); } catch {}
-              setStatusLabel(next ? '⚡ Gemini Live Ready' : 'Classic Mode Ready');
-            }}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              const k = window.prompt('Update Google AI Studio Gemini API Key (AIza...):', getSavedGeminiLiveKey());
+              const k = window.prompt('Update Google AI Studio Gemini API Key (AIza...) for Direct Gemini 4 Live Voice:', getSavedGeminiLiveKey());
               if (k !== null) saveGeminiLiveKey(k);
             }}
-            title="Toggle Gemini Live (Jarvis real-time interruptible voice). Long-press to update API key."
+            title="Direct Gemini 4 Live Native Audio (Classic Mode removed). Tap to update API key."
             className={`flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold tracking-wide transition ${
-              geminiLiveMode
-                ? geminiLiveActive
-                  ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
-                  : 'border-sky-400/70 bg-sky-500/15 text-sky-300'
-                : 'border-slate-700 bg-[#0b101b] text-slate-400'
+              geminiLiveActive
+                ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
+                : 'border-sky-400/70 bg-sky-500/15 text-sky-300'
             }`}
           >
             <span>⚡</span>
-            <span>{geminiLiveActive ? 'LIVE ON' : geminiLiveMode ? 'LIVE' : 'CLASSIC'}</span>
+            <span>{geminiLiveActive ? 'LIVE ON' : 'DIRECT LIVE'}</span>
           </button>
           <button
             type="button"
