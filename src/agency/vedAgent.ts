@@ -1,3 +1,4 @@
+import { executeVedBossAction, isVedBossAction } from './vedBossRouter.ts';
 /**
  * CorpOS Part 22 — Ved (वेद): 24/7 Voice Chief-of-Staff Brain & Tool Router
  * (`src/agency/vedAgent.ts`, Agent #42 `ops-chief-of-staff`)
@@ -756,6 +757,11 @@ export type VedLlmAction =
   | 'discover_leads'
   | 'build_website'
   | 'approvals'
+  | 'add_agency_demo'
+  | 'edit_agency_site'
+  | 'revise_site'
+  | 'manage_care'
+  | 'boss_dispatch'
   | 'high_risk_confirm';
 
 interface VedLlmPlan {
@@ -772,6 +778,11 @@ const VALID_VED_LLM_ACTIONS: ReadonlySet<VedLlmAction> = new Set([
   'discover_leads',
   'build_website',
   'approvals',
+  'add_agency_demo',
+  'edit_agency_site',
+  'revise_site',
+  'manage_care',
+  'boss_dispatch',
   'high_risk_confirm',
 ]);
 
@@ -793,6 +804,11 @@ const VED_LLM_SYSTEM_PROMPT = [
   '- "discover_leads": Find local business leads. params: {"niche":"...","city":"...","limit":8}.',
   '- "build_website": Build/generate a client website demo. params: {"businessName":"...","niche":"...","city":"..."}.',
   '- "approvals": Review pending approvals or initiate approval of a ticket. params: {"approve":false,"ticketId":null}.',
+  '- "add_agency_demo": Build a new custom showcase demo site with Boss colors/layout/fonts and add it to the agency demo section. params: {"title":"...","niche":"...","slug":"...","instructions":"..."}.',
+  '- "edit_agency_site": Safely edit CorpOS own agency website (public/agency.html) with backup. params: {"instructions":"...","applyDirectly":false}.',
+  '- "revise_site": Revise an existing demo or client site (color/font/layout/copy change). params: {"slug":"...","businessName":"...","instructions":"..."}.',
+  '- "manage_care": Run Monthly Care commands (list, sweep, renew with UTR, pause). params: {"subcommand":"list"|"sweep"|"renew"|"pause","target":"...","utr":"..."}.',
+  '- "boss_dispatch": Route any other general agency command to Aarav (CEO) and target department. params: {"department":"...","instruction":"..."}.',
   '- "high_risk_confirm": REQUIRED for ANY outbound send (email/WhatsApp/pitch), payment/refund/transfer, delete/purge, or security/policy/kill-switch change. NEVER auto-execute or claim sent. params: {"riskCategory":"EXTERNAL_COMMS"|"FINANCE"|"DELETE"|"SECURITY_POLICY","summary":"..."}.',
 ].join('\n');
 
@@ -1563,6 +1579,23 @@ export async function handleVedCommand(
                 outputPath: buildOut.outputPath ?? null,
                 htmlLength: buildOut.htmlLength ?? null,
               },
+            });
+          }
+
+          // Action: Universal Boss Router (add_agency_demo, edit_agency_site, revise_site, manage_care, boss_dispatch)
+          if (isVedBossAction(plan.action)) {
+            const bossRes = await executeVedBossAction({
+              action: plan.action,
+              params: plan.params,
+              rawCommand: input.commandText,
+              rootDir: process.cwd(),
+            });
+            return finalize({
+              intent: plan.action,
+              spokenLanguage: resolvedLang,
+              replyText: resolvedLang === 'mr-IN' ? bossRes.replyMr : bossRes.replyEn,
+              delegatedAgentId: 'ceo-aarav',
+              actionResult: { mode: 'ved_boss_router', ok: bossRes.ok, ...bossRes.details },
             });
           }
 

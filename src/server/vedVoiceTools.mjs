@@ -277,6 +277,19 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
       return true;
     }
 
+    if (pathname === '/api/ved/tool/boss-command') {
+      const { executeVedBossAction, isVedBossAction } = await import('../agency/vedBossRouter.ts');
+      const action = isVedBossAction(String(body.action || '')) ? String(body.action) : 'boss_dispatch';
+      const result = await executeVedBossAction({
+        action,
+        params: (body.params && typeof body.params === 'object') ? body.params : body,
+        rawCommand: String(body.instruction || body.command || body.message || ''),
+        rootDir,
+      });
+      sendJson(res, result.ok ? 200 : 400, result);
+      return true;
+    }
+
     if (pathname === '/api/ved/tool/schedule') {
       const remPath = path.join(rootDir, '.corpos', 'ved-reminders.json');
       fs.mkdirSync(path.dirname(remPath), { recursive: true });
