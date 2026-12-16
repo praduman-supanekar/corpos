@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151B2D'/%3E%3Cpolygon points='16,4 27,10 16,16 5,10' fill='%2382F5C1'/%3E%3Cpolygon points='5,10 16,16 16,28 5,22' fill='%23092BA2'/%3E%3Cpolygon points='27,10 16,16 16,28 27,22' fill='%23F59E0B'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&family=Silkscreen:wght@400;700&family=Noto+Sans+Devanagari:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #FAF8FF;
@@ -2656,6 +2656,21 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* CORPOS_PIXEL_9_OF_10_PATCH */
+    :root { --font-dev: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif; }
+    .voxel-lang-menu { background: #151B2D !important; opacity: 1 !important; isolation: isolate; z-index: 999 !important; }
+    .voxel-lang-opt, .voxel-lang-btn { font-family: var(--font-pixel), var(--font-dev) !important; }
+    .voxel-lang-opt[data-lang="mr"] span:first-child,
+    .voxel-lang-opt[data-lang="hi"] span:first-child { font-family: var(--font-dev) !important; font-weight: 700; letter-spacing: 0; }
+    .filter-pill { background: #FFFFFF !important; color: #151B2D !important; border: 2px solid #151B2D !important; opacity: 1 !important; }
+    .filter-pill:hover { background: #FEF3C7 !important; color: #151B2D !important; }
+    .filter-pill[aria-pressed="true"] { background: #092BA2 !important; color: #FFFFFF !important; border-color: #151B2D !important; }
+    .roi-big-num { font-family: var(--font-mono) !important; font-weight: 800 !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums !important; }
+    .app-diorama, .rate-card-media { background: #F4F1FC !important; padding: 6px !important; }
+    .app-diorama-img, .rate-card-media img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; border-radius: 5px; }
+    #f-plan, #f-service { width: 100%; font-size: 0.84rem; padding-right: 28px; }
+
   </style>
 </head>
 <body>
@@ -2736,7 +2751,7 @@
       <div class="container">
         <div class="hero-grid">
           <div>
-            <span class="px-badge px-badge-emerald" data-i18n="hero_badge">41-Agent Digital Studio &middot; Zero Upfront Risk</span>
+            <span class="px-badge px-badge-emerald" data-i18n="hero_badge">42-Agent Digital Studio &middot; Zero Upfront Risk</span>
             <h1 class="hero-title" data-i18n="hero_title">Architectural websites &amp; QR apps built to convert.</h1>
             <div class="hero-price-pill" data-i18n="hero_price">Starting Just ₹499 Setup + ₹299/mo</div>
             <p class="hero-desc" data-i18n="hero_desc">
@@ -2797,13 +2812,13 @@
     <!-- 128-BIT LIVE PIXEL TICKER MARQUEE -->
     <div class="pixel-ticker-wrap" aria-label="CorpOS Digital Studio Highlights">
       <div class="pixel-ticker-track">
-        <span class="ticker-item"><span class="ticker-dot"></span>41-AGENT AI DIGITAL STUDIO &middot; PUNE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>42-AGENT AI DIGITAL STUDIO &middot; PUNE</span>
         <span class="ticker-item"><span class="ticker-dot yellow"></span>STARTING ₹499 SETUP + ₹299/MO CARE</span>
         <span class="ticker-item"><span class="ticker-dot"></span>PREVIEW ON YOUR PHONE BEFORE PAYING</span>
         <span class="ticker-item"><span class="ticker-dot yellow"></span>TAMPER-PROOF SIGNED QR MICRO-APPS</span>
         <span class="ticker-item"><span class="ticker-dot"></span>ZERO FAKE AI CLIENT PHOTOS</span>
         <span class="ticker-item"><span class="ticker-dot yellow"></span>STRICTLY EMAIL-ONLY &middot; PRADUMAN.STUDIO@GMAIL.COM</span>
-        <span class="ticker-item"><span class="ticker-dot"></span>41-AGENT AI DIGITAL STUDIO &middot; PUNE</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>42-AGENT AI DIGITAL STUDIO &middot; PUNE</span>
         <span class="ticker-item"><span class="ticker-dot yellow"></span>STARTING ₹499 SETUP + ₹299/MO CARE</span>
         <span class="ticker-item"><span class="ticker-dot"></span>PREVIEW ON YOUR PHONE BEFORE PAYING</span>
         <span class="ticker-item"><span class="ticker-dot yellow"></span>TAMPER-PROOF SIGNED QR MICRO-APPS</span>
@@ -2825,7 +2840,7 @@
             <div class="voxel-trio-media">
               <img class="pixel-art" src="/assets/agency-04-7222f1d2b8.webp" alt="CorpOS 3-Tier Studio Plaza Platform 2.5D pixel diorama" loading="lazy" />
             </div>
-            <h3 class="voxel-trio-title">3-Tier 41-Agent Studio Plaza</h3>
+            <h3 class="voxel-trio-title">3-Tier 42-Agent Studio Plaza</h3>
             <p class="voxel-trio-desc">Automated design, QA, and security checks eliminate agency bloat so setups start at ₹499 instead of ₹25,000.</p>
           </article>
           <article class="px-card voxel-trio-card reveal-voxel service-card">
@@ -3105,7 +3120,7 @@
               </span>
               <span class="roadmap-acc-icon" aria-hidden="true">+</span>
             </button>
-            <div class="roadmap-acc-panel">41-agent speed, WCAG contrast, CSP security headers, and anti-tamper QR checks.</div>
+            <div class="roadmap-acc-panel">42-agent speed, WCAG contrast, CSP security headers, and anti-tamper QR checks.</div>
           </div>
 
           <div class="roadmap-acc-item">
@@ -3218,8 +3233,8 @@
             <div class="field">
               <label for="f-plan">Delivery Plan</label>
               <select id="f-plan" name="plan">
-                <option value="Managed Live + Monthly Care (Best Value)">Managed Live + Monthly Care (Best Value)</option>
-                <option value="One-Time HTML File Only (₹0/mo)">One-Time HTML File Only (₹0/mo)</option>
+                <option value="Managed Live + Monthly Care (Best Value)">Managed Live + Care (Best Value)</option>
+                <option value="One-Time HTML File Only (₹0/mo)">One-Time HTML File (₹0/mo)</option>
               </select>
             </div>
             <div class="field field-full">
@@ -3244,7 +3259,7 @@
       <canvas id="footer-voxel-motion" aria-hidden="true"></canvas>
       <div class="voxel-footer-motion-hud" aria-live="polite">
         <span class="footer-hud-dot" aria-hidden="true"></span>
-        <span id="footer-motion-text">BUILT IN PUNE &middot; 41-AGENT 128-BIT DIGITAL STUDIO</span>
+        <span id="footer-motion-text">BUILT IN PUNE &middot; 42-AGENT 128-BIT DIGITAL STUDIO</span>
       </div>
     </div>
     <div class="container footer-inner">
@@ -3455,7 +3470,7 @@
         en: {
           nav_demos: 'Demos', nav_pricing: 'Pricing', nav_plans: 'Plans', nav_roi: 'ROI', nav_faq: 'FAQ',
           cta_book: 'Book Free Demo', cta_fit: '60-Second Fit Test', cta_explore: 'Explore 01–06 Live QR Demos ↓',
-          hero_badge: '41-Agent Digital Studio · Zero Upfront Risk',
+          hero_badge: '42-Agent Digital Studio · Zero Upfront Risk',
           hero_title: 'Architectural websites & QR apps built to convert.',
           hero_price: 'Starting Just ₹499 Setup + ₹299/mo',
           hero_desc: 'Just ₹10/day for live managed HTTPS hosting, security headers, and quick updates. Inspect your custom live preview on your phone first — confirm only if you love it.',
@@ -3539,7 +3554,7 @@
         ['128-Bit 2.5D Studio Architecture', '128-Bit 2.5D Studio Architecture', '128-Bit 2.5D Studio Architecture'],
         ['Built Like a Miniature Engineering HQ — Priced for Local India', 'Engineering HQ सारखं काम — Local Business साठी परवडणारी किंमत', 'Engineering HQ जैसी क्वालिटी — Local Business के लिए सही बजट'],
         ['Every site combines edge-hosted speed, cryptographic QR protection, and Android-first mobile ergonomics.', 'प्रत्येक Website मध्ये फास्ट Hosting Speed, Safe QR Security आणि Android Mobile साठी सोपं डिझाइन मिळतं.', 'हर Website में तेज़ Hosting Speed, Safe QR Security और Android Mobile के लिए आसान डिज़ाइन मिलता है।'],
-        ['3-Tier 41-Agent Studio Plaza', '3-Tier 41-Agent Studio Plaza', '3-Tier 41-Agent Studio Plaza'],
+        ['3-Tier 42-Agent Studio Plaza', '3-Tier 42-Agent Studio Plaza', '3-Tier 42-Agent Studio Plaza'],
         ['Automated design, QA, and security checks eliminate agency bloat so setups start at ₹499 instead of ₹25,000.', 'Automated Design, QA आणि Security मुळे Agency चा अनावश्यक खर्च वाचतो — म्हणून Setup फक्त ₹499 पासून सुरू होतं.', 'Automated Design, QA और Security से Agency का एक्स्ट्रा खर्च बचता है — इसलिए Setup सिर्फ ₹499 से शुरू होता है।'],
         ['Signed Anti-Tamper QR Monolith', 'Signed Anti-Tamper QR Monolith', 'Signed Anti-Tamper QR Monolith'],
         ['Every counter standee and table QR is backed by strict CSP headers and verified domain routing.', 'प्रत्येक Counter Standee आणि Table QR ला Strict CSP Security आणि Verified Domain Protection असतं.', 'हर Counter Standee और Table QR में Strict CSP Security और Verified Domain Protection होता है।'],
@@ -3616,7 +3631,7 @@
         ['Live Mobile Preview', 'Live Mobile Preview', 'Live Mobile Preview'],
         ['Inspect your real working preview link directly on your Android or iPhone.', 'तुमची खरी चालणारी Website Link थेट तुमच्या Android किंवा iPhone वर पहा.', 'अपनी असली चलने वाली Website Link सीधे Android या iPhone पर देखें।'],
         ['Refinements & QA Audit', 'सुधारणा आणि QA Audit', 'बदलाव और QA Audit'],
-        ['41-agent speed, WCAG contrast, CSP security headers, and anti-tamper QR checks.', '41-Agent Speed, Contrast, CSP Security Headers आणि Anti-Tamper QR तपासणी.', '41-Agent Speed, Contrast, CSP Security Headers और Anti-Tamper QR जांच।'],
+        ['42-agent speed, WCAG contrast, CSP security headers, and anti-tamper QR checks.', '42-Agent Speed, Contrast, CSP Security Headers आणि Anti-Tamper QR तपासणी.', '42-Agent Speed, Contrast, CSP Security Headers और Anti-Tamper QR जांच।'],
         ['Live HTTPS + Counter QR', 'Live HTTPS + Counter QR', 'Live HTTPS + Counter QR'],
         ['Go live on Cloudflare Pages HTTPS or receive your self-hosted HTML bundle.', 'Cloudflare Pages HTTPS वर Live व्हा किंवा तुमचा Self-Hosted HTML Bundle मिळवा.', 'Cloudflare Pages HTTPS पर Live हों या अपना Self-Hosted HTML Bundle पाएं।'],
 
@@ -3932,7 +3947,15 @@
         btn.addEventListener('click', function () {
           var target = document.getElementById(btn.getAttribute('data-carousel'));
           var dir = parseInt(btn.getAttribute('data-dir'), 10) || 1;
-          if (target) target.scrollBy({ left: dir * 310, behavior: 'smooth' });
+          if (target) {
+            var card = target.querySelector('.rate-voxel-card');
+            var step = card ? (card.offsetWidth + 20) : 340;
+            var maxScroll = target.scrollWidth - target.clientWidth;
+            var nextLeft = target.scrollLeft + (dir * step);
+            if (dir > 0 && target.scrollLeft >= maxScroll - 8) nextLeft = 0;
+            if (dir < 0 && target.scrollLeft <= 8) nextLeft = maxScroll;
+            target.scrollTo({ left: Math.max(0, nextLeft), behavior: 'smooth' });
+          }
         });
       });
 
@@ -4083,7 +4106,19 @@
         showToast('✓ Email draft opened for praduman.studio@gmail.com');
       });
 
+      function isBriefValid() {
+        var b = (document.getElementById('f-business') || {}).value || '';
+        var e = (document.getElementById('f-email') || {}).value || '';
+        return b.trim().length > 0 && e.trim().indexOf('@') > 0;
+      }
       document.getElementById('copy-brief-btn').addEventListener('click', function () {
+        if (!isBriefValid()) {
+          showToast('Please enter your Business Name & valid Email Address first.');
+          var bEl = document.getElementById('f-business');
+          var eEl = document.getElementById('f-email');
+          if (bEl && !bEl.value.trim()) bEl.focus(); else if (eEl) eEl.focus();
+          return;
+        }
         var text = buildBriefText();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -4501,9 +4536,9 @@
         }
       }
       var copyBtnEl = document.getElementById('copy-brief-btn');
-      if (copyBtnEl) { copyBtnEl.addEventListener('click', function () { spawnVoxelConfetti(copyBtnEl); }); }
+      if (copyBtnEl) { copyBtnEl.addEventListener('click', function () { if (isBriefValid()) spawnVoxelConfetti(copyBtnEl); }); }
       var inqFormEl = document.getElementById('inquiry-form');
-      if (inqFormEl) { inqFormEl.addEventListener('submit', function () { spawnVoxelConfetti(inqFormEl.querySelector('button[type="submit"]')); }); }
+      if (inqFormEl) { inqFormEl.addEventListener('submit', function () { if (isBriefValid()) spawnVoxelConfetti(inqFormEl.querySelector('button[type="submit"]')); }); }
 
 
       // 5) Footer Voxel Skyline Live Motion Graphics (Pixel Fireflies, Rising Sparks & Cycling Motion-Text)
@@ -4512,19 +4547,19 @@
       var fTextEl = document.getElementById('footer-motion-text');
       var FOOTER_LINES = {
         en: [
-          'BUILT IN PUNE · 41-AGENT 128-BIT DIGITAL STUDIO',
+          'BUILT IN PUNE · 42-AGENT 128-BIT DIGITAL STUDIO',
           'PREVIEW YOUR CUSTOM SITE ON PHONE BEFORE PAYING ₹1',
           'SIGNED ANTI-TAMPER QR MICRO-APPS · STARTING ₹499 SETUP',
           'STRICTLY EMAIL-ONLY · PRADUMAN.STUDIO@GMAIL.COM'
         ],
         mr: [
-          'पुण्यात तयार · 41-AGENT 128-BIT DIGITAL STUDIO',
+          'पुण्यात तयार · 42-AGENT 128-BIT DIGITAL STUDIO',
           '₹1 देण्याआधी तुमच्या PHONE वर LIVE PREVIEW पहा',
           'SIGNED ANTI-TAMPER QR MICRO-APPS · फक्त ₹499 पासून',
           'फक्त EMAIL-ONLY STUDIO · PRADUMAN.STUDIO@GMAIL.COM'
         ],
         hi: [
-          'पुणे में निर्मित · 41-AGENT 128-BIT DIGITAL STUDIO',
+          'पुणे में निर्मित · 42-AGENT 128-BIT DIGITAL STUDIO',
           '₹1 देने से पहले अपने PHONE पर LIVE PREVIEW देखें',
           'SIGNED ANTI-TAMPER QR MICRO-APPS · सिर्फ ₹499 से शुरू',
           'सिर्फ EMAIL-ONLY STUDIO · PRADUMAN.STUDIO@GMAIL.COM'
