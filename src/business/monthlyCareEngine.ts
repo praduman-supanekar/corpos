@@ -15,7 +15,7 @@ import {
   deployDirectoryToCloudflarePages,
   validateCloudflareProjectSlug,
 } from '../integrations/cloudflarePages.ts';
-import { hasGmailAuthConfig, sendAuthorizedEmail } from '../integrations/gmailClient.ts';
+import { fetchClientRepliesFromGmail, hasGmailAuthConfig, sendAuthorizedEmail } from '../integrations/gmailClient.ts';
 import { dispatchOwnerTelegramCard, hasTelegramOwnerConfig } from '../integrations/telegramDispatch.ts';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -43,6 +43,7 @@ export interface MonthlyCareSubscription {
   lastRenewedAt: string | null;
   lastPaymentRef: string | null;
   remindersSent: string[];
+  seenUtrMessageIds?: string[];
   deployedLive: boolean;
   updatedAt: string;
 }
@@ -402,6 +403,24 @@ export async function pauseMonthlyCareSite(
   return { ok: true, message: `Paused ${sub.clientName} (${sub.projectSlug}).` };
 }
 
+
+function parseUtrPaymentReply(text: string, fallbackSender: string): {
+  utr: string | null;
+  amount: string | null;
+  payerName: string;
+} {
+  const utrMatch = text.match(/\b(\d{12})\b/);
+  const amtMatch = text.match(/(?:amount|paid|rs\.?|inr|₹)\s*[:=-]?\s*₹?\s*([0-9,]{2,7})/i);
+  const nameMatch = text.match(/(?:upi\s*name|payer\s*name|paid\s*by|account\s*name|name)\s*[:=-]\s*([^\n\r]{2,60})/i);
+  const cleanFrom = String(fallbackSender || '').replace(/<[^>]+>/g, '').replace(/"/g, '').trim();
+  const payerName = (nameMatch ? nameMatch[1].trim() : '') || cleanFrom || 'Not mentioned in reply';
+  return {
+    utr: utrMatch ? utrMatch[1] : null,
+    amount: amtMatch ? amtMatch[1].replace(/,/g, '') : null,
+    payerName,
+  };
+}
+
 export async function runMonthlyCareRenewalSweep(
   orchestrator: CorpOSOrchestrator,
   options?: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch; now?: Date },
@@ -456,7 +475,7 @@ export async function runMonthlyCareRenewalSweep(
     const rzpLink = await createRazorpayPaymentLinkIfConfigured(sub, env, fetchImpl);
     const paymentBlock = rzpLink
       ? `Pay securely in 1 tap (UPI / Card / NetBanking):\n${rzpLink}`
-      : `UPI ID: ${upiId}\nAmount: ₹${sub.monthlyFeeInr}\n\nAfter paying, simply reply to this email with just two lines (no screenshot needed):\nAmount: ₹${sub.monthlyFeeInr}\nUTR: <your 12-digit UTR number>`;
+      : `UPI ID: ${upiId}\nAmount: ₹${sub.monthlyFeeInr}\n\nAfter paying, simply reply to this email with just three lines (no screenshot needed):\nAmount: ₹${sub.monthlyFeeInr}\nUTR: <your 12-digit UTR number>\nUPI Name: <name on the UPI account used>`;
 
     if (hasGmailAuthConfig(env) && sub.contactEmail) {
       const sent = await sendAuthorizedEmail(
@@ -502,6 +521,48 @@ export async function runMonthlyCareRenewalSweep(
         },
         { env, fetchImpl },
       ).catch(() => {});
+    }
+  }
+
+  // Check Gmail replies from Monthly Care clients for UTR + UPI Payer Name + Amount
+  if (hasGmailAuthConfig(env)) {
+    for (const sub of store.subscriptions) {
+      if (sub.status === 'CANCELLED' || !sub.contactEmail) continue;
+      const seen = Array.isArray(sub.seenUtrMessageIds) ? sub.seenUtrMessageIds : [];
+      const replies = await fetchClientRepliesFromGmail(sub.contactEmail, {
+        env,
+        fetchImpl,
+        now,
+        maxResults: 3,
+        orchestrator,
+      }).catch(() => ({ ok: false, messages: [] as Array<{ messageId: string; from: string; subject: string; bodyText: string }> }));
+      if (!replies.ok || !Array.isArray(replies.messages)) continue;
+      for (const msg of replies.messages) {
+        if (seen.includes(msg.messageId)) continue;
+        const parsed = parseUtrPaymentReply(`${msg.subject || ''}\n${msg.bodyText || ''}`, msg.from);
+        if (!parsed.utr) continue;
+        seen.push(msg.messageId);
+        sub.seenUtrMessageIds = seen.slice(-20);
+        sub.updatedAt = now.toISOString();
+        dirty = true;
+        if (hasTelegramOwnerConfig(env)) {
+          await dispatchOwnerTelegramCard(
+            orchestrator,
+            {
+              text: [
+                `💸 Monthly Care Payment Reply Received!`,
+                `🏢 Business: ${sub.clientName}`,
+                `👤 UPI Payer Name: ${parsed.payerName}`,
+                `💰 Amount: ₹${parsed.amount || sub.monthlyFeeInr}`,
+                `🔢 UTR: ${parsed.utr}`,
+                `📧 Email: ${sub.contactEmail}`,
+                `✅ Confirm & Extend 30 Days:\nnode cli.mjs care renew ${sub.projectSlug} ${parsed.utr}`,
+              ].join('\n'),
+            },
+            { env, fetchImpl },
+          ).catch(() => {});
+        }
+      }
     }
   }
 
