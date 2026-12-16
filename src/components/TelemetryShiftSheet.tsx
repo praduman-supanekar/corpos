@@ -29,12 +29,12 @@ export interface IstShiftWindow {
 
 export const IST_OFFICE_SHIFTS: readonly IstShiftWindow[] = [
   { id: 'COMPANY_OPEN_HEALTH', timeLabel: '09:00', shortName: 'Open & Health', startMinutes: 9 * 60, endMinutes: 9 * 60 + 30 },
-  { id: 'VED_MORNING_CALL', timeLabel: '09:30', shortName: 'Ved Morning', startMinutes: 9 * 60 + 30, endMinutes: 10 * 60 },
+  { id: 'VED_MORNING_CALL', timeLabel: '09:30', shortName: 'Vedika Morning', startMinutes: 9 * 60 + 30, endMinutes: 10 * 60 },
   { id: 'PROSPECT_DISCOVERY', timeLabel: '10:00', shortName: 'Discovery', startMinutes: 10 * 60, endMinutes: 13 * 60 },
   { id: 'OUTREACH_AND_FOLLOWUPS', timeLabel: '13:00', shortName: 'Outreach', startMinutes: 13 * 60, endMinutes: 15 * 60 },
   { id: 'STUDIO_BUILD_QA', timeLabel: '15:00', shortName: 'Studio QA', startMinutes: 15 * 60, endMinutes: 18 * 60 },
   { id: 'PAYMENT_AND_DELIVERY', timeLabel: '18:00', shortName: 'Delivery', startMinutes: 18 * 60, endMinutes: 20 * 60 + 30 },
-  { id: 'VED_EOD_REPORT', timeLabel: '20:30', shortName: 'Ved EOD', startMinutes: 20 * 60 + 30, endMinutes: 21 * 60 + 30 },
+  { id: 'VED_EOD_REPORT', timeLabel: '20:30', shortName: 'Vedika EOD', startMinutes: 20 * 60 + 30, endMinutes: 21 * 60 + 30 },
 ];
 
 export function getCurrentIstShiftSummary(now = new Date()): {
@@ -545,7 +545,7 @@ export function TelemetryShiftSheet({
                     No deals in pipeline yet
                   </p>
                   <p className="mt-1 text-[11px] text-[#8B95A7]">
-                    Start discovery from the Control Center or ask Ved to scan today&apos;s territory.
+                    Start discovery from the Control Center or ask Vedika to scan today&apos;s territory.
                   </p>
                 </div>
               ) : (

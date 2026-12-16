@@ -2,7 +2,7 @@
  * CorpOS Part 27 — Shared Unlocked Audio Engine & Disabled Browser Speech Fallback
  * (`src/components/office3d/vedSpeechFallback.ts`)
  *
- * Ved (Chief of Staff) plays ONLY natural server-synthesized male WAV audio:
+ * Vedika (Chief of Staff) plays ONLY natural server-synthesized male WAV audio:
  *   Tier 1 — Sarvam AI `bulbul:v3` (`shubh`)
  *   Tier 2 — Gemini Native TTS `gemini-2.5-flash-preview-tts` (`Orus`)
  *
@@ -131,7 +131,7 @@ export function unlockSharedVedAudio(): HTMLAudioElement | null {
 
 /**
  * Connects (once) a Web Audio `AnalyserNode` to the shared `HTMLAudioElement`
- * so the ambient voice orb reacts smoothly to Ved's real-time speech amplitude.
+ * so the ambient voice orb reacts smoothly to Vedika's real-time speech amplitude.
  */
 export function getSharedVedPlaybackAnalyser(): AnalyserNode | null {
   const el = getSharedVedAudioElement();

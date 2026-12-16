@@ -201,7 +201,7 @@ function getPixelGalaxyGeometry(isMobile: boolean): PixelGalaxyGeometry {
 }
 
 /**
- * Lightweight 3D Dot-Dot Galaxy Sphere Orb (`<canvas>`) for Ved Chief-of-Staff.
+ * Lightweight 3D Dot-Dot Galaxy Sphere Orb (`<canvas>`) for Vedika Chief-of-Staff.
  * Pure monochrome silver-white / obsidian depth-bucketed `fillRect` renderer (~0.4–1.0ms/frame),
  * zero `createImageData` / `putImageData`, zero Z-buffer, zero `arc()` calls,
  * interactive 3D drag-to-spin inertia, vocal harmonic pulse via `audioLevelRef`,
@@ -213,7 +213,7 @@ const VedPixelGalaxyOrbImpl: React.FC<VedPixelGalaxyOrbProps> = ({
   audioLevelRef,
   lightMode = false,
   onTap,
-  ariaLabel = 'Interactive Ved 3D pixel galaxy orb',
+  ariaLabel = 'Interactive Vedika 3D pixel galaxy orb',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const phaseRef = useRef<VedPixelOrbPhase>(phase);

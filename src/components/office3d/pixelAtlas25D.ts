@@ -221,7 +221,7 @@ export function drawIsoZoneIsland(
  * Renders a 64x64 Hi-Bit upright pixel art character sprite onto an offscreen canvas.
  * Supports all 5 animations (`typing`, `walk`, `idle_coffee`, `wave`, `sleep`),
  * 4 isometric facings (`NE`, `NW`, `SE`, `SW`), gender-matched hairstyles/silhouettes,
- * department outfits, and Ved's signature brushed-gold executive trim.
+ * department outfits, and Vedika's signature brushed-gold executive trim.
  */
 function renderCharacterSprite64(
   profile: AgentSpriteStyleProfile,
@@ -302,7 +302,7 @@ function renderCharacterSprite64(
     // Shirt collar / executive V-lapel
     px2(ctx, 15, ty, 2, 4, profile.trimHex);
     if (profile.isVed) {
-      // Ved's brushed-gold executive blazer lapels & crest pin
+      // Vedika's brushed-gold executive blazer lapels & crest pin
       px2(ctx, 14, ty, 1, 5, '#D4A853');
       px2(ctx, 17, ty, 1, 5, '#D4A853');
       px2(ctx, 15, ty + 1, 2, 3, '#F4F6FA');
@@ -321,7 +321,7 @@ function renderCharacterSprite64(
       px2(ctx, 13, ty + 2, 1, 1, profile.trimHex);
     }
   } else if (profile.isVed) {
-    // Ved gold collar & shoulder trim from back
+    // Vedika gold collar & shoulder trim from back
     px2(ctx, 12, ty, 8, 1, '#D4A853');
     px2(ctx, 12, ty + 8, 8, 1, '#D4A853');
   }
@@ -423,7 +423,7 @@ function renderCharacterSprite64(
       px2(ctx, 11, hy + 1, 1, 3, hair);
       px2(ctx, 20, hy + 1, 1, 3, hair);
       if (profile.isVed) {
-        // Ved sleek executive quiff
+        // Vedika sleek executive quiff
         px2(ctx, 12, hy - 3, 7, 2, hair);
         px2(ctx, 13, hy - 3, 4, 1, hairLight);
       } else if (profile.hairStyleIndex === 2) {

@@ -963,7 +963,7 @@ export function createLocalControlServer(options) {
         return;
       }
 
-      // POST /api/ved/voice (Part 22 — Live Voice Chief-of-Staff STT -> Ved -> Neural TTS)
+      // POST /api/ved/voice (Part 22 — Live Voice Chief-of-Staff STT -> Vedika -> Neural TTS)
       if (req.method === 'POST' && pathname === '/api/ved/voice') {
         const vedOpts = options.vedOptions || {};
         const vedEnv = vedOpts.env || process.env;
@@ -1032,7 +1032,7 @@ export function createLocalControlServer(options) {
           sendJson(req, res, 400, {
             error: sttError
               ? `Could not transcribe audio (${sttError}). Provide text or valid audio.`
-              : 'Provide either "text" or audio ("audioBase64" / multipart audio) to speak with Ved.',
+              : 'Provide either "text" or audio ("audioBase64" / multipart audio) to speak with Vedika.',
           });
           return;
         }
@@ -1233,7 +1233,7 @@ export function createLocalControlServer(options) {
         return;
       }
 
-      // POST /api/ved/dispatch (Founder-Authorized: Ved -> Aarav CEO Agent -> Department Agents)
+      // POST /api/ved/dispatch (Founder-Authorized: Vedika -> Aarav CEO Agent -> Department Agents)
       if (req.method === 'POST' && pathname === '/api/ved/dispatch') {
         const body = await readJsonBody(req);
         if (!body?.founderAuthorized) {
@@ -1248,8 +1248,8 @@ export function createLocalControlServer(options) {
           return;
         }
         const objective = storage.createObjective({
-          title: `[Ved -> Aarav (CEO) -> ${department}] ${instruction.slice(0, 80)}`,
-          description: `Founder-authorized command via Ved & Aarav (CEO Agent). Target agents: ${targetAgents.join(', ') || department}. Instruction: ${instruction}`,
+          title: `[Vedika -> Aarav (CEO) -> ${department}] ${instruction.slice(0, 80)}`,
+          description: `Founder-authorized command via Vedika & Aarav (CEO Agent). Target agents: ${targetAgents.join(', ') || department}. Instruction: ${instruction}`,
           priority: 'high',
           createdBy: 'ceo-aarav-via-ved',
         });
@@ -1452,7 +1452,7 @@ export function createLocalControlServer(options) {
         return;
       }
 
-      // POST /api/ved/call/trigger (Part 24 — Trigger / Evaluate Proactive Ved Call + SSE + Telegram Ring)
+      // POST /api/ved/call/trigger (Part 24 — Trigger / Evaluate Proactive Vedika Call + SSE + Telegram Ring)
       if (req.method === 'POST' && pathname === '/api/ved/call/trigger') {
         const vedOpts = options.vedOptions || {};
         const vedEnv = vedOpts.env || process.env;
@@ -1486,8 +1486,8 @@ export function createLocalControlServer(options) {
               : 'URGENT_ALERT';
           const fallbackBrief =
             body.language === 'en-IN'
-              ? 'Boss, Ved is on the line with your live CorpOS brief. Approve, keep pending, or reject?'
-              : 'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?';
+              ? 'Boss, Vedika is on the line with your live CorpOS brief. Approve, keep pending, or reject?'
+              : 'बॉस, वेदिका लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?';
           const { schedule: created } = scheduleVedProactiveCall(storage, {
             callType,
             scheduledTimeIst:
@@ -1532,7 +1532,7 @@ export function createLocalControlServer(options) {
           callType: ringingCall.callType,
           scheduledTimeIst: ringingCall.scheduledTimeIst,
           scheduleDateIst: ringingCall.scheduleDateIst,
-          callerName: 'Ved',
+          callerName: 'Vedika',
           callerRole: 'Chief of Staff',
           topicBrief: brief,
           spokenLanguage,
@@ -1571,7 +1571,7 @@ export function createLocalControlServer(options) {
         return;
       }
 
-      // POST /api/ved/call/accept (Part 24 — Accept Incoming Ved Call -> 15s Brief TTS + Live Listening)
+      // POST /api/ved/call/accept (Part 24 — Accept Incoming Vedika Call -> 15s Brief TTS + Live Listening)
       if (req.method === 'POST' && pathname === '/api/ved/call/accept') {
         const vedOpts = options.vedOptions || {};
         const vedEnv = vedOpts.env || process.env;
@@ -1713,7 +1713,7 @@ export function createLocalControlServer(options) {
           eventType: 'VED_CALL_ENDED',
           targetId: callId,
           outcome: 'INFO',
-          details: `Ved call ended (decision=${decision}, durationSec=${durationSec}${note ? `, note=${note}` : ''})`,
+          details: `Vedika call ended (decision=${decision}, durationSec=${durationSec}${note ? `, note=${note}` : ''})`,
         });
 
         broadcast('ved_call_ended', {

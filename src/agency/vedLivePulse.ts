@@ -1,8 +1,8 @@
 /**
- * CorpOS — Ved Continuous Live Pulse Brain (10-Minute Background Company Analyzer)
+ * CorpOS — Vedika Continuous Live Pulse Brain (10-Minute Background Company Analyzer)
  * Collects live telemetry across all 12 departments (CRM, Inbound Gmail, Approvals,
  * Shift Rotation, Ops/DLQ, Stitch Demos, Git) and writes an atomic snapshot to
- * `.corpos/ved_live_pulse.json` so Ved answers Boss INSTANTLY with zero lag.
+ * `.corpos/ved_live_pulse.json` so Vedika answers Boss INSTANTLY with zero lag.
  * Cost: ₹0/month (pure local SQLite + filesystem aggregation, 0 LLM calls).
  */
 

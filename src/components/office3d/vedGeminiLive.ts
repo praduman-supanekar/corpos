@@ -1,5 +1,5 @@
 /**
- * CorpOS — Ved Gemini Live API Real-Time Voice Engine (Jarvis Mode)
+ * CorpOS — Vedika Gemini Live API Real-Time Voice Engine (Jarvis Mode)
  * Bidirectional 16kHz PCM audio-in (dedicated AudioWorklet thread) / 24kHz PCM audio-out
  * over WebSocket with native barge-in interruption, echo cancellation, silent 4-turn
  * session rotation (reusing mic stream), and live captions.
@@ -374,7 +374,7 @@ export class VedGeminiLiveClient {
             this.callbacks.onModelTranscript(mText, true);
           }
           if (uText || mText) {
-            this.recentTurns.push(`Boss: ${uText.slice(0, 80)} | Ved: ${mText.slice(0, 120)}`);
+            this.recentTurns.push(`Boss: ${uText.slice(0, 80)} | Vedika: ${mText.slice(0, 120)}`);
             if (this.recentTurns.length > 3) this.recentTurns.shift();
           }
           this.modelBuffer = '';
@@ -440,7 +440,7 @@ export class VedGeminiLiveClient {
     // Backpressure guard: drop stale audio if mobile link is congested
     if (this.ws.bufferedAmount > 32768) return;
 
-    // Smart Echo-Gate: prevent phone speaker echo / minor room noise from self-interrupting Ved
+    // Smart Echo-Gate: prevent phone speaker echo / minor room noise from self-interrupting Vedika
     if (this.activeSources.size > 0 && rms < 0.065) return;
 
     // Smooth ~10Hz audio-level updates for orb pulse (never mute or gate soft user speech)
@@ -602,7 +602,7 @@ export class VedGeminiLiveClient {
     const wasIdle = this.activeSources.size === 0;
     this.activeSources.add(src);
     if (wasIdle) {
-      this.callbacks.onStatus('speaking', 'Ved Live · Speaking');
+      this.callbacks.onStatus('speaking', 'Vedika Live · Speaking');
       { const _now = Date.now(); if (_now - this.lastAudioLevelEmitMs >= 120) { this.lastAudioLevelEmitMs = _now; this.callbacks.onAudioLevel(0.68); } }
     }
 

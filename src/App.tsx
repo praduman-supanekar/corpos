@@ -182,11 +182,11 @@ function resolveStandaloneVedCallFromUrl(): IncomingVedCallEvent | null {
       callId: rawCallId || `ved-miniapp-${Date.now()}`,
       callType,
       scheduledTimeIst,
-      callerName: 'Ved',
+      callerName: 'Vedika',
       callerRole: 'Chief of Staff',
       topicBrief:
         rawBrief ||
-        'Boss, Ved has a quick executive brief ready. Approve, keep pending, or reject?',
+        'Boss, Vedika has a quick executive brief ready. Approve, keep pending, or reject?',
       spokenLanguage: /[\u0900-\u097F]/.test(rawBrief) ? 'mr-IN' : 'en-IN',
       status: 'RINGING',
     };

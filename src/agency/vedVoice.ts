@@ -201,9 +201,9 @@ export function resolveGeminiTtsVoice(
 }
 
 /**
- * Strictly enforces male-only Indian neural voices for Ved synthesis
+ * Strictly enforces male-only Indian neural voices for Vedika synthesis
  * (mr-IN-ManoharNeural, hi-IN-MadhurNeural, en-IN-PrabhatNeural).
- * Rejects any female or non-male voice override so Ved NEVER speaks with a female voice.
+ * Rejects any female or non-male voice override so Vedika NEVER speaks with a female voice.
  */
 export function enforceMaleVedVoice(
   candidateVoice: string | null | undefined,

@@ -1,14 +1,14 @@
 /**
- * CorpOS Ved Incoming Call Overlay — Photorealistic 3D Holographic Core
+ * CorpOS Vedika Incoming Call Overlay — Photorealistic 3D Holographic Core
  * (`src/components/office3d/VedIncomingCallOverlay.tsx`)
  *
  * Matches the deep obsidian (`#06080c` / `#030508`) studio aesthetic of `VedVoiceOrb`:
- *   - Top: `Incoming call…` subtle caption + crisp `Ved` title + `Chief of Staff · CorpOS` + call reason
+ *   - Top: `Incoming call…` subtle caption + crisp `Vedika` title + `Chief of Staff · CorpOS` + call reason
  *   - Center: photorealistic Three.js WebGL holographic acoustic core (`VedHoloCore`) + 32-bar waveform
  *   - Bottom: ONLY two large circular buttons:
  *       - Red Decline (`#E74C3C`) -> calls `POST /api/ved/call/busy` and dismisses
  *       - Green Answer (`#2ECC71`) -> unlocks shared `<audio>`, calls `POST /api/ved/call/accept`,
- *         and transitions straight into full-screen `VedVoiceOrb` live screen playing Ved's male WAV greeting.
+ *         and transitions straight into full-screen `VedVoiceOrb` live screen playing Vedika's male WAV greeting.
  *   - Zero robotic `window.speechSynthesis` fallback; solid opaque surfaces over WebGL (zero blur filters).
  */
 
@@ -297,7 +297,7 @@ export function VedIncomingCallOverlay({
       // Proceed cleanly with local brief text and silent audio notice
     }
 
-    // If mounted alongside full-screen VedVoiceOrb (HQ 3D view), transition straight into Ved Live!
+    // If mounted alongside full-screen VedVoiceOrb (HQ 3D view), transition straight into Vedika Live!
     if (onAcceptedStartListening && !standaloneMiniApp) {
       onAcceptedStartListening({
         seq: Date.now(),
@@ -363,7 +363,7 @@ export function VedIncomingCallOverlay({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Incoming call from Ved"
+      aria-label="Incoming call from Vedika"
       data-testid="ved-incoming-call-overlay"
       className="fixed inset-0 z-[75] flex flex-col items-center justify-between overflow-hidden bg-[#06080c] px-6 text-slate-100 select-none"
       style={{
@@ -383,7 +383,7 @@ export function VedIncomingCallOverlay({
               : 'Incoming call…'}
         </span>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white">
-          {incomingCall.callerName || 'Ved'}
+          {incomingCall.callerName || 'Vedika'}
         </h1>
         <p className="mt-1.5 text-sm text-slate-400">
           {incomingCall.callerRole || 'Chief of Staff'} · CorpOS · {callReason}

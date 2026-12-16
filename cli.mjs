@@ -108,7 +108,7 @@ function resolveDbPath(override, env = process.env) {
 
 function printHelp() {
   console.log(`CorpOS v4.25.0 CLI (Termux ARM64 / Node.js 24 LTS — 12 Departments, 42 Agents, L0–L5 Policy Engine)
-  ved "<command>" | --status         Speak to Ved (Agent #42 Chief-of-Staff) in Marathi, Hindi, or English
+  ved "<command>" | --status         Speak to Vedika (Agent #42 Chief-of-Staff) in Marathi, Hindi, or English
 Usage:
   node cli.mjs init
   node cli.mjs status
@@ -547,7 +547,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           try {
             const { refreshVedLivePulse } = await import('./src/agency/vedLivePulse.ts');
             const pulse = refreshVedLivePulse(process.cwd(), 10);
-            console.log(`[${new Date().toISOString()}] Ved Live Pulse refreshed: deals=${pulse.sales.activeDeals}, leads=${pulse.sales.totalLeads}, inboxPending=${pulse.inbox.pendingReplies}, approvals=${pulse.ops.pendingApprovals}`);
+            console.log(`[${new Date().toISOString()}] Vedika Live Pulse refreshed: deals=${pulse.sales.activeDeals}, leads=${pulse.sales.totalLeads}, inboxPending=${pulse.inbox.pendingReplies}, approvals=${pulse.ops.pendingApprovals}`);
           } catch (pulseErr) {
             console.error('[VedLivePulse] Refresh error:', pulseErr?.message || pulseErr);
           }
@@ -2169,7 +2169,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         if (asJson) {
           console.log(JSON.stringify(payload, null, 2));
         } else {
-          console.log(`=== Ved IST Call Schedule (${payload.dateIst}) ===`);
+          console.log(`=== Vedika IST Call Schedule (${payload.dateIst}) ===`);
           if (applied) {
             console.log(
               `Applied Rule: callback=${applied.parsed.callbackTimeIst || 'none'}, quietBlocks=${applied.parsed.doNotCallBlocks.join(', ') || 'none'}`,
@@ -2215,7 +2215,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             : undefined,
       });
       const voiceName = resolveVedVoiceName(res.spokenLanguage);
-      console.log(`=== Ved (वेद — Agent #42 Chief-of-Staff) ===`);
+      console.log(`=== Vedika (वेदिका — Agent #42 Chief-of-Staff) ===`);
       console.log(
         `Status:      ONLINE | Agents: ${orchestrator.getState().agents.length} | Language: ${res.spokenLanguage} | Voice: ${voiceName}`,
       );

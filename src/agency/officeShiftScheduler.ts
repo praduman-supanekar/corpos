@@ -4,13 +4,13 @@
  *
  * Pure Node.js ESM built-ins + node:sqlite (zero external npm packages, ₹0/month):
  *   1. 09:00 IST (`COMPANY_OPEN_HEALTH`)   — Aryan health + SQLite WAL + SHA-256 chain + 1 Academy SOP update
- *   2. 09:30 IST (`VED_MORNING_CALL`)      — Ved 10–15s `📞 VED_CALL:` morning check-in
+ *   2. 09:30 IST (`VED_MORNING_CALL`)      — Vedika 10–15s `📞 VED_CALL:` morning check-in
  *   3. 10:00–13:00 IST (`LEAD_DISCOVERY_AUDIT`) — Auto Pune Territory & Niche Rotation, max 10 leads/day,
  *                                                 Kavya audit/enrich -> Meera outreach draft (strictly ASI09 gated)
  *   4. 13:10 IST (`BREAK_APPROVAL_DIGEST`) — ONE bundled Break Approval Digest of queued leads, drafts & approvals
  *   5. 14:00–18:30 IST (`DEMO_BUILD_FOLLOWUPS`) — 5-Specialist Web Studio Squad (max 3 demos/day, 70% quota cap)
  *                                                 + Kabir due follow-ups (HARD_OPT_OUT & 2-touch cap)
- *   6. 19:30 IST (`VED_EOD_CLOSING_CALL`)  — Ved `📞 VED_CALL:` 15s EOD Closing Call + daily report + office closed
+ *   6. 19:30 IST (`VED_EOD_CLOSING_CALL`)  — Vedika `📞 VED_CALL:` 15s EOD Closing Call + daily report + office closed
  *   7. 20:00–09:00 IST (`NIGHT_STANDBY`)   — Strictly silent: zero discovery, zero outreach drafts/sends,
  *                                            zero proactive calls/digests (passive Edge drain & reply ingest only)
  */
@@ -146,7 +146,7 @@ export const OFFICE_SHIFT_SLOTS: readonly OfficeShiftSlotDefinition[] = Object.f
   },
   {
     slotKey: 'VED_MORNING_CALL',
-    label: 'Ved Morning Check-In Call',
+    label: 'Vedika Morning Check-In Call',
     windowIst: '09:30–09:59 IST',
     startMinute: 9 * 60 + 30,
     endMinute: 9 * 60 + 59,
@@ -174,7 +174,7 @@ export const OFFICE_SHIFT_SLOTS: readonly OfficeShiftSlotDefinition[] = Object.f
   },
   {
     slotKey: 'VED_EOD_CLOSING_CALL',
-    label: 'Ved EOD Closing Call & Daily Report',
+    label: 'Vedika EOD Closing Call & Daily Report',
     windowIst: '19:30–19:59 IST',
     startMinute: 19 * 60 + 30,
     endMinute: 19 * 60 + 59,

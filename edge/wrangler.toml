@@ -20,7 +20,7 @@ main = "cloudflare-worker.js"
 compatibility_date = "2026-01-15"
 
 [vars]
-GITHUB_DISPATCH_REPO = "owner/corpos-hq"
+GITHUB_DISPATCH_REPO = "praduman-supanekar/corpos"
 
 [[d1_databases]]
 binding = "EDGE_DB"

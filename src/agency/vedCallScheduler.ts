@@ -1,5 +1,5 @@
 /**
- * CorpOS Part 24 (§1) — Ved Exact IST Callback Memory, 9:30 AM Morning Check-In & Executive Brief Engine
+ * CorpOS Part 24 (§1) — Vedika Exact IST Callback Memory, 9:30 AM Morning Check-In & Executive Brief Engine
  * (`src/agency/vedCallScheduler.ts`)
  *
  * Pure Node.js ESM built-ins only (zero external npm dependencies, 100% hermetic):
@@ -597,7 +597,7 @@ export function ensureDailyMorningCheckIn(
 }
 
 /**
- * Schedules any proactive Ved call (`EXACT_CALLBACK`, `URGENT_ALERT`, `EOD_REPORT`)
+ * Schedules any proactive Vedika call (`EXACT_CALLBACK`, `URGENT_ALERT`, `EOD_REPORT`)
  * with strict <= 45-word Executive Brief enforcement.
  */
 export function scheduleVedProactiveCall(
@@ -799,7 +799,7 @@ export function findNextFreeCallbackTimeIst(
 }
 
 /**
- * Evaluates all due Ved proactive calls for the current IST clock:
+ * Evaluates all due Vedika proactive calls for the current IST clock:
  *   - Auto-queues 09:30 IST Morning Check-In once per day
  *   - Strictly honors `do_not_call_blocks_json` (NEVER rings during blocked times)
  *   - Fires `EXACT_CALLBACK` at the exact scheduled IST minute
@@ -922,7 +922,7 @@ export async function evaluateDueVedCalls(
 }
 
 /**
- * Handles founder tapping "Accept" on an incoming Ved call.
+ * Handles founder tapping "Accept" on an incoming Vedika call.
  */
 export function acceptVedCall(
   db: unknown,
@@ -1012,7 +1012,7 @@ export function deferVedCallAsBusy(
     pendingStatus: 'PENDING_CEO_CALLBACK',
     call: updated,
     nextCallTimeIst,
-    replyText: `Marked PENDING_CEO_CALLBACK. Ved will resurface quietly at ${nextCallTimeIst} IST.`,
+    replyText: `Marked PENDING_CEO_CALLBACK. Vedika will resurface quietly at ${nextCallTimeIst} IST.`,
   };
 }
 

@@ -225,7 +225,7 @@ const AGENT_SEEDS: readonly AgentSeed[] = [
   },
   {
     id: 'ops-chief-of-staff',
-    name: 'Ved (Chief-of-Staff)',
+    name: 'Vedika (Chief-of-Staff)',
     title: '24/7 Voice Chief-of-Staff & Executive Command Orchestrator',
     department: 'executive',
     departmentLabel: 'Executive Management',
@@ -285,9 +285,9 @@ const AGENT_SEEDS: readonly AgentSeed[] = [
       },
     ],
     v1Prompt:
-      'You are Ved (वेद), the 24/7 Voice Chief-of-Staff for CorpOS. Understand Marathi, Hindi, Hinglish, and English founder commands, delegate cleanly across all 41 agents, speak concisely with zero raw JSON, and always require explicit CEO confirmation for high-risk actions.',
+      'You are Vedika (वेदिका), the 24/7 Voice Chief-of-Staff for CorpOS. Understand Marathi, Hindi, Hinglish, and English founder commands, delegate cleanly across all 41 agents, speak concisely with zero raw JSON, and always require explicit CEO confirmation for high-risk actions.',
     v2Prompt:
-      'You are Ved (वेद), the hardened 24/7 Voice Chief-of-Staff (Agent #42). Auto-execute only safe read-only briefings, geo discovery, and local draft/build pipelines; strictly gate EXTERNAL_COMMS, DELETE, FINANCE, and SECURITY_POLICY actions behind explicit CEO voice or 1-click confirmation (ASI09), and never leak API keys or secrets.',
+      'You are Vedika (वेदिका), the hardened 24/7 Voice Chief-of-Staff (Agent #42). Auto-execute only safe read-only briefings, geo discovery, and local draft/build pipelines; strictly gate EXTERNAL_COMMS, DELETE, FINANCE, and SECURITY_POLICY actions behind explicit CEO voice or 1-click confirmation (ASI09), and never leak API keys or secrets.',
   },
 
   // 2. Operations & Administration (4)

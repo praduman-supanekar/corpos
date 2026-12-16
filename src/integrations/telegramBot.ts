@@ -418,7 +418,7 @@ export function buildVedIncomingCallKeyboard(
   if (webAppUrl) {
     return {
       inline_keyboard: [
-        [{ text: '📞 Answer Ved', web_app: { url: webAppUrl } }],
+        [{ text: '📞 Answer Vedika', web_app: { url: webAppUrl } }],
         fallbackRow,
       ],
     };
@@ -430,10 +430,10 @@ export function buildVedIncomingCallKeyboard(
 }
 
 /**
- * Dispatches a concise Ved Proactive Incoming Call Ring Alert strictly to `CORPOS_TELEGRAM_CHAT_ID`.
+ * Dispatches a concise Vedika Proactive Incoming Call Ring Alert strictly to `CORPOS_TELEGRAM_CHAT_ID`.
  * - Every proactive call alert MUST start with the exact prefix `📞 VED_CALL:` so Android
- *   MacroDroid / Tasker automation can trigger full-volume ringing ONLY on real Ved calls.
- * - When `CORPOS_PUBLIC_APP_URL` is configured (valid `https://`), includes the `📞 Answer Ved`
+ *   MacroDroid / Tasker automation can trigger full-volume ringing ONLY on real Vedika calls.
+ * - When `CORPOS_PUBLIC_APP_URL` is configured (valid `https://`), includes the `📞 Answer Vedika`
  *   Telegram Mini App (`web_app`) button alongside 1-click inline `Accept / Pending / Reject` fallbacks.
  */
 export async function sendVedIncomingCallTelegramAlert(params: {
@@ -888,7 +888,7 @@ export async function handleTelegramUpdate(
       };
     }
 
-    // Part 24: Ved Proactive Incoming Call inline callbacks (Accept / Pending / Reject)
+    // Part 24: Vedika Proactive Incoming Call inline callbacks (Accept / Pending / Reject)
     if (
       callbackData.startsWith('ved_call_accept:') ||
       callbackData.startsWith('ved_call_pending:') ||
@@ -923,7 +923,7 @@ export async function handleTelegramUpdate(
         const res = deferVedCallAsBusy(orchestrator.storage, callId);
         acceptedOk = res.ok;
         replyText = res.ok
-          ? `Marked PENDING_CEO_CALLBACK. Ved will stay quiet and call back at ${res.nextCallTimeIst} IST.`
+          ? `Marked PENDING_CEO_CALLBACK. Vedika will stay quiet and call back at ${res.nextCallTimeIst} IST.`
           : `Call "${callId}" was not found.`;
       } else {
         const completed = completeVedCall(orchestrator.storage, callId);
@@ -955,7 +955,7 @@ export async function handleTelegramUpdate(
             'sendMessage',
             {
               chat_id: ownerChatId,
-              text: redactVedSecrets(`Ved (वेद): ${replyText}`, options.env),
+              text: redactVedSecrets(`Vedika (वेदिका): ${replyText}`, options.env),
               disable_web_page_preview: true,
             },
             fetchImpl,
@@ -979,7 +979,7 @@ export async function handleTelegramUpdate(
       };
     }
 
-    // Part 22: Ved ASI09 1-Click Inline Confirm / Cancel callbacks
+    // Part 22: Vedika ASI09 1-Click Inline Confirm / Cancel callbacks
     if (
       callbackData.startsWith('ved_confirm:') ||
       callbackData.startsWith('ved_cancel:')
@@ -1020,7 +1020,7 @@ export async function handleTelegramUpdate(
             'sendMessage',
             {
               chat_id: ownerChatId,
-              text: `Ved (वेद): ${confirmRes.replyText}`,
+              text: `Vedika (वेदिका): ${confirmRes.replyText}`,
               disable_web_page_preview: true,
             },
             fetchImpl,
@@ -1906,7 +1906,7 @@ export async function handleTelegramUpdate(
 
   // Part 20 (§3) & Part 22: Telegram Voice Notes
   // - Voice notes captioned with a deal_... ID or /brief route to Priya's Voice-to-Brief pipeline.
-  // - All other CEO voice notes (or captioned /ved) route to Agent #42 Ved (Chief-of-Staff) with Neural TTS sendVoice + text!
+  // - All other CEO voice notes (or captioned /ved) route to Agent #42 Vedika (Chief-of-Staff) with Neural TTS sendVoice + text!
   const voiceMedia = message?.voice ?? message?.audio;
   if (voiceMedia && voiceMedia.file_id) {
     const caption = String(message?.caption ?? '').trim();
@@ -1939,7 +1939,7 @@ export async function handleTelegramUpdate(
 
       if (!vedTranscript) {
         const errReply =
-          'Ved could not transcribe that voice note. Ensure CORPOS_GROQ_KEY is configured or send /ved <command>.';
+          'Vedika could not transcribe that voice note. Ensure CORPOS_GROQ_KEY is configured or send /ved <command>.';
         let sentErr = false;
         if (botToken) {
           try {
@@ -1990,7 +1990,7 @@ export async function handleTelegramUpdate(
           ? buildVedConfirmationKeyboard(vedRes.approvalId)
           : undefined;
       const safeText = redactVedSecrets(
-        `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
+        `Vedika (वेदिका → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
         resolvedEnv,
       );
 
@@ -2530,7 +2530,7 @@ export async function handleTelegramUpdate(
       ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
     });
     const safeReply = redactVedSecrets(
-      `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
+      `Vedika (वेदिका → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
       resolvedEnv,
     );
     const vedMarkup =

@@ -403,7 +403,7 @@
           num: 8, code: 'F8', short: 'EXECUTIVE', name: 'Executive Office',
           floorA: '#8B5E3C', floorB: '#7A5031', floorStyle: 'walnut',
           wallL: '#3E3631', wallR: '#2E2824', accent: '#38BDF8', lightTone: 'warm',
-          agents: ['Aarav (CEO)', 'Siddharth (CSO)', 'Ved (Chief-of-Staff #42)'],
+          agents: ['Aarav (CEO)', 'Siddharth (CSO)', 'Vedika (Chief-of-Staff #42)'],
           desc: 'Top-floor penthouse suite with polished walnut flooring, CEO mahogany executive desk, dual displays, private leather lounge sofa, trophy bookcase, and panoramic windows.',
           items: ['CEO Mahogany Desk', 'Leather Lounge', 'Trophy Cabinet', 'Panoramic Windows', 'Warm Brass Lamp'],
           layout: 'executive',
@@ -2337,7 +2337,7 @@
         { homeX: 3.04, homeY: 2.08, seatDir: 'SE', act: 'typing', alt: [{ x: 8.2, y: 1.65, act: 'reading', label: 'Inspecting awards at trophy cabinet' }, { x: 2.8, y: 6.6, act: 'talking', label: 'Strategic huddle on leather lounge sofa' }] },
         // Siddharth (CSO) -> Executive Strategy Desk (6.4, 2.55) -> chair (6.95, 2.00)
         { homeX: 7.24, homeY: 2.28, seatDir: 'SE', act: 'reading', alt: [{ x: 4.3, y: 1.5, act: 'presenting', label: 'Reviewing Q4 growth KPIs on penthouse wall' }, { x: 3.1, y: 6.55, act: 'talking', label: 'Boardroom alignment with CEO' }] },
-        // Ved (Chief-of-Staff #42) -> Side Executive Console (4.3, 4.9) -> chair (4.85, 4.35)
+        // Vedika (Chief-of-Staff #42) -> Side Executive Console (4.3, 4.9) -> chair (4.85, 4.35)
         { homeX: 5.14, homeY: 4.63, seatDir: 'SE', act: 'monitoring', alt: [{ x: 9.1, y: 5.95, act: 'coffee', label: 'Preparing espresso for Executive lounge' }, { x: 3.7, y: 3.7, act: 'talking', label: 'Briefing CEO on 42-agent morning digest' }] },
       ];
 
@@ -2368,7 +2368,7 @@
           emp.iOutfitStyle = isFemale ? (idx % 2 === 0 ? 'skirt_blazer' : 'kurti_tunic') : 'suit_tie';
           emp.iHasBeard = !isFemale && /^(Vikram|Rajesh|Aarav|Karan|Sameer|Nikhil|Harsh)$/i.test(emp.name);
           emp.iOutfit = outfitPalette[idx % outfitPalette.length];
-          emp.iHasGlasses = /Nikhil|Karan|Aarav|Siddharth|Diya|Meenakshi|Ved|Shruti/i.test(emp.name);
+          emp.iHasGlasses = /Nikhil|Karan|Aarav|Siddharth|Diya|Meenakshi|Vedika|Shruti/i.test(emp.name);
           emp.iHasHeadset = /Vikram|Arjun|Rajesh|Meera|Priya|Raghav|Naina/i.test(emp.name);
           emp.iSeatDir = spot.seatDir;
           emp.iAct = spot.act;
@@ -3638,7 +3638,7 @@
           const f8Desks = [
             { x: 2.2, y: 2.35, dual: true, top: '#92400E' }, // Aarav (CEO)
             { x: 6.4, y: 2.55, dual: true, top: '#78350F' }, // Siddharth (CSO)
-            { x: 4.3, y: 4.9, dual: true, top: '#451A03' },  // Ved (#42)
+            { x: 4.3, y: 4.9, dual: true, top: '#451A03' },  // Vedika (#42)
           ];
           f8Desks.forEach((dk) => {
             drawList.push({ d: dk.x + dk.y - 0.65, fn: () => drawHiChair(dk.x + 0.58, dk.y - 0.70, '#38BDF8') });

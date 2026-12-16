@@ -1,5 +1,5 @@
 /**
- * CorpOS Ved UI — Photorealistic 3D WebGL Holographic Acoustic Core
+ * CorpOS Vedika UI — Photorealistic 3D WebGL Holographic Acoustic Core
  * (`src/components/office3d/VedHoloCore.tsx`)
  *
  * Features:
@@ -1027,7 +1027,7 @@ export function VedHoloCore({
         <button
           type="button"
           onClick={onClick}
-          aria-label={ariaLabel || 'Interact with Ved holographic core'}
+          aria-label={ariaLabel || 'Interact with Vedika holographic core'}
           className="group relative flex items-center justify-center rounded-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-sky-400"
         >
           {coreVisual}
