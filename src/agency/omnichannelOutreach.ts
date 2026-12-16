@@ -393,6 +393,149 @@ function normalizeSocialProfile(lead: OmnichannelLeadInput): {
   return { platform: null, handle: null, url: null };
 }
 
+function inferSalesNicheProfile(clientName: string, rawNiche: string): {
+  key: string;
+  label: string;
+  demoUrl: string;
+  painPoint: string;
+} {
+  const hay = `${clientName} ${rawNiche}`.toLowerCase();
+  const base = 'https://corpos-studio.pages.dev/demos';
+  if (/(gym|fitness|workout|crossfit|salon|spa|beauty|unisex|parlour)/.test(hay)) {
+    return {
+      key: 'gym',
+      label: 'Gym & Fitness Studio',
+      demoUrl: `${base}/salon-gym-booking.html`,
+      painPoint: 'Google par log search karte hain par dedicated website na hone se direct free-trial passes aur membership enquiries miss ho jaati hain',
+    };
+  }
+  if (/(coach|academy|class|education|institute|tuition|school|jee|neet|upsc|mpsc)/.test(hay)) {
+    return {
+      key: 'coaching',
+      label: 'Coaching Institute',
+      demoUrl: `${base}/coaching-admission.html`,
+      painPoint: 'Parents & students Google par batch timings, results aur fees dekhte hain — website na hone se admission leads competitors ko chali jaati hain',
+    };
+  }
+  if (/(hotel|restaurant|cafe|kitchen|bar|bistro|dine|food|biryani|sweet|bakery)/.test(hay)) {
+    return {
+      key: 'hotel',
+      label: 'Restaurant & Cafe',
+      demoUrl: `${base}/hotel-qr-menu.html`,
+      painPoint: 'Aggregator apps heavy commission lete hain aur bina QR digital menu / website ke direct table bookings & repeat orders miss hote hain',
+    };
+  }
+  if (/(clinic|dental|dentist|doctor|hospital|physio|ayurved|ortho|skin|care)/.test(hay)) {
+    return {
+      key: 'clinic',
+      label: 'Clinic & Healthcare',
+      demoUrl: `${base}/clinic-token-pass.html`,
+      painPoint: 'Patients Google par doctor profile aur instant appointment booking dhundhte hain — clean website se trust aur direct bookings badhti hain',
+    };
+  }
+  if (/(midc|industr|manufactur|mech|engineer|metal|auto|process|fabricat|factory|pvt|ltd)/.test(hay)) {
+    return {
+      key: 'midc',
+      label: 'Manufacturing & Industrial Unit',
+      demoUrl: `${base}/midc-digital-catalog.html`,
+      painPoint: 'B2B buyers aur procurement teams supplier verify karne ke liye digital product catalog dekhte hain — bina website ke bade RFQs miss hote hain',
+    };
+  }
+  if (/(real estate|builder|property|properties|infra|realtor|housing)/.test(hay)) {
+    return {
+      key: 'realestate',
+      label: 'Real Estate & Builders',
+      demoUrl: `${base}/real-estate-showcase.html`,
+      painPoint: 'Homebuyers site visit se pehle floor plans, amenities aur location online check karte hain',
+    };
+  }
+  return {
+    key: 'general',
+    label: rawNiche && rawNiche !== 'local business' ? rawNiche : 'Local Business',
+    demoUrl: 'https://corpos-studio.pages.dev',
+    painPoint: 'Google par customers search karte hain — fast mobile website hone se direct WhatsApp enquiries aur trust dono badhte hain',
+  };
+}
+
+async function generateUniqueSalesWhatsAppPitch(args: {
+  clientName: string;
+  nicheLabel: string;
+  painPoint: string;
+  demoUrl: string;
+  quoteStr: string;
+  language: OmnichannelLanguage;
+  env: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+}): Promise<string | null> {
+  const apiKey = String(args.env.CORPOS_GEMINI_KEY || args.env.CORPOS_GEMINI_API_KEY || '').trim();
+  if (!apiKey || (args.env.CORPOS_OFFLINE_ONLY === '1' && !args.fetchImpl)) return null;
+  const fetcher = args.fetchImpl ?? fetch;
+
+  const langRule =
+    args.language === 'marathi'
+      ? 'Write in warm, natural, respectful Marathi (Devanagari script) mixed with common business terms (Website, Demo, WhatsApp).'
+      : args.language === 'english'
+        ? 'Write in crisp, friendly Indian business English.'
+        : 'Write in warm, professional, natural Hinglish (Roman Hindi + English) that Pune/Maharashtra business owners love.';
+
+  const prompt = [
+    'You are the Head of Sales at CorpOS Digital Studio (Pune, India).',
+    'Write ONE unique, high-converting, friendly WhatsApp outreach message for this specific business.',
+    `Business Name: ${args.clientName}`,
+    `Industry: ${args.nicheLabel}`,
+    `Core Pain Point: ${args.painPoint}`,
+    `Live Industry Demo URL (MUST include verbatim): ${args.demoUrl}`,
+    `Offer (MUST include verbatim): Founding Client rate ${args.quoteStr}, ₹0 monthly hosting, FREE custom live preview first — pay only if you love it.`,
+    '',
+    'Strict Rules:',
+    `- ${langRule}`,
+    '- Use clean WhatsApp formatting: short paragraphs, *bold* for key highlights, 3 concise ✅ bullet points tailored specifically to this industry, and 4-5 tasteful emojis (👋, 🎯, ✅, 💡, 🙏).',
+    '- Sound genuinely human, consultative, and non-spammy — ask about their specific need, never use robotic "(local business)" labels, never invent fake metrics or fake client counts.',
+    '- Keep total length under 110 words so it fits cleanly on one phone screen without "Read more".',
+    '- Return ONLY the final WhatsApp message text (no quotes, no explanation).',
+  ].join('\n');
+
+  const envModel = String(args.env.CORPOS_GEMINI_MODEL || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
+  const modelChain = Array.from(
+    new Set([
+      ...(envModel && envModel !== 'gemini-2.5-flash' ? [envModel] : []),
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+    ]),
+  );
+
+  for (const model of modelChain) {
+    try {
+      const res = await fetcher(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.75, maxOutputTokens: 350 },
+          }),
+          signal: AbortSignal.timeout(12000),
+        },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+        const text = data?.candidates?.[0]?.content?.parts?.map((pt) => pt?.text || '').join('').trim() || '';
+        if (text.length >= 60 && text.includes(args.demoUrl)) {
+          return text;
+        }
+      }
+      if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+    } catch {
+      // fall down to next weaker model
+    }
+  }
+  return null;
+}
+
 function buildWhatsAppPitch(input: {
   clientName: string;
   contactName: string;
@@ -557,7 +700,8 @@ export function prepareOmnichannelOutreach(
     lead.clientName || lead.companyName || 'Local Business',
   ).trim();
   const contactName = String(lead.contactName || 'Sir/Ma\'am').trim();
-  const niche = String(lead.niche || 'local business').trim();
+  const _salesProf = inferSalesNicheProfile(clientName, String(lead.niche || ''));
+  const niche = String(lead.niche || _salesProf.label || 'local business').trim();
   const previewUrl =
     (options.previewUrl ?? lead.previewUrl ?? '').trim() || null;
 
@@ -582,7 +726,7 @@ export function prepareOmnichannelOutreach(
     serviceId !== 'boutique_website' &&
     serviceTargetedUrl !== publicBaseUrl
       ? serviceTargetedUrl
-      : buildTargetedAgencyShowcaseUrl(niche);
+      : (_salesProf.demoUrl || buildTargetedAgencyShowcaseUrl(niche));
 
   // =========================================================================
   // CHANNEL 1: EMAIL (Valid email exists -> Gmail approval pipeline)
@@ -939,6 +1083,42 @@ export async function prepareOutreachForLeadOrDeal(
       updatedAt: nowIso(),
     };
     await orchestrator.storage.upsertCrmLead(updatedLead);
+  }
+
+  if (plan.ok && plan.primary_channel === 'PHONE_WHATSAPP_DUAL' && plan.whatsapp_e164 && plan.whatsapp_message) {
+    const prof = inferSalesNicheProfile(plan.clientName, plan.niche);
+    const aiPitch = await generateUniqueSalesWhatsAppPitch({
+      clientName: plan.clientName,
+      nicheLabel: prof.label,
+      painPoint: prof.painPoint,
+      demoUrl: plan.targeted_showcase_url || prof.demoUrl,
+      quoteStr: `₹${formatInr(plan.standardQuoteInr)}`,
+      language: options.language ?? 'hinglish',
+      env,
+      fetchImpl: options.fetchImpl,
+    });
+    if (aiPitch) {
+      const oldMsg = plan.whatsapp_message;
+      const newWaUrl = `https://wa.me/${plan.whatsapp_e164}?text=${encodeURIComponent(aiPitch)}`;
+      plan = {
+        ...plan,
+        whatsapp_message: aiPitch,
+        wa_me_url: newWaUrl,
+        telegramCardText: plan.telegramCardText.replace(oldMsg, aiPitch),
+        replyMarkup: plan.replyMarkup
+          ? {
+              ...plan.replyMarkup,
+              inline_keyboard: plan.replyMarkup.inline_keyboard.map((row) =>
+                row.map((btn) =>
+                  typeof btn.url === 'string' && btn.url.startsWith('https://wa.me/')
+                    ? { ...btn, url: newWaUrl }
+                    : btn,
+                ),
+              ),
+            }
+          : plan.replyMarkup,
+      };
+    }
   }
 
   await orchestrator.appendAudit({
