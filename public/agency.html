@@ -2671,6 +2671,120 @@
     .app-diorama-img, .rate-card-media img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; border-radius: 5px; }
     #f-plan, #f-service { width: 100%; font-size: 0.84rem; padding-right: 28px; }
 
+
+    /* CORPOS_98_PART1 */
+    .founder-promise-bar {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FFFFFF 55%, #E6FBF1 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .founder-promise-copy { flex: 1 1 320px; }
+    .founder-promise-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .founder-promise-title {
+      font-family: var(--font-pixel), var(--font-dev);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+    .founder-promise-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .footer-ist-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 3px 9px;
+      background: rgba(130, 245, 193, 0.14);
+      border: 1.5px solid rgba(130, 245, 193, 0.45);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #82F5C1;
+    }
+
+
+    /* CORPOS_98_PART2 */
+    #bp-grid-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 22%), rgba(9, 43, 162, 0.08), rgba(130, 245, 193, 0.06) 42%, transparent 72%);
+      transition: opacity 0.3s ease;
+    }
+    .px-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+    }
+    .px-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .px-btn:active {
+      transform: translate(2px, 2px) !important;
+      box-shadow: 1px 1px 0 var(--ink) !important;
+    }
+    .reveal-98 {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-98.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #bp-grid-glow { display: none !important; }
+      .reveal-98 { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+
+    /* CORPOS_98_PART3_COMPARE */
+    .ba-compare-wrap { margin: 0 0 26px; background: #FFFFFF; border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 5px 5px 0 var(--ink); padding: 16px; }
+    .ba-compare-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .ba-compare-title { font-family: var(--font-pixel), var(--font-dev); font-size: 1.08rem; font-weight: 700; margin: 0; color: var(--ink); }
+    .ba-stage { position: relative; height: 224px; border: 2.5px solid var(--ink); border-radius: 9px; overflow: hidden; user-select: none; touch-action: pan-y; background: #151B2D; }
+    .ba-layer { position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .ba-after { background: linear-gradient(135deg, #0D1428 0%, #151B2D 100%); color: #FFFFFF; }
+    .ba-before { background: #EFE7F6; color: #4A3F5C; clip-path: inset(0 50% 0 0); }
+    .ba-tag { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 4px 9px; border-radius: 5px; border: 2px solid var(--ink); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; }
+    .ba-tag-bad { background: #FEE2E2; color: #991B1B; }
+    .ba-tag-good { background: #82F5C1; color: #151B2D; margin-left: auto; }
+    .ba-mock-bad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; opacity: 0.78; }
+    .ba-bad-box { background: #DDD1EA; border: 1.5px dashed #7C6A94; border-radius: 5px; padding: 8px; font-size: 0.72rem; font-family: var(--font-mono); }
+    .ba-mock-good { background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(130, 245, 193, 0.4); border-radius: 8px; padding: 12px; text-align: right; }
+    .ba-good-h { font-family: var(--font-pixel); font-size: 1.15rem; color: #FFFFFF; margin: 0 0 4px; }
+    .ba-good-sub { font-family: var(--font-mono); font-size: 0.74rem; color: #82F5C1; margin: 0; }
+    .ba-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #F59E0B; transform: translateX(-50%); pointer-events: none; z-index: 4; }
+    .ba-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; background: #F59E0B; color: #151B2D; border: 2.5px solid #151B2D; box-shadow: 0 3px 0 #151B2D; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 800; font-size: 0.85rem; }
+    .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 5; }
+    .ba-foot { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); margin-top: 8px; }
+
   </style>
 </head>
 <body>
@@ -2699,11 +2813,6 @@
       </nav>
 
       <div class="header-actions">
-        <div class="ist-pill" aria-label="Pune IST Live Time">
-          <span class="ist-dot" aria-hidden="true"></span>
-          <span>Pune IST</span>
-          <span id="ist-clock">--:--</span>
-        </div>
 
         <button type="button" id="font-mode-btn" class="font-toggle-btn" aria-pressed="false" title="Switch between 128-Bit Pixel Font and Clean Readable Font" aria-label="Toggle Clean Readable Font">Aa</button>
         <div class="voxel-lang-wrap" id="voxel-lang-wrap">
@@ -2858,6 +2967,14 @@
             <p class="voxel-trio-desc">Test your real interactive website on 360px&ndash;412px Android screens first &mdash; confirm only when you love it.</p>
           </article>
         </div>
+        <div class="founder-promise-bar" aria-label="Direct Founder Guarantee">
+          <div class="founder-promise-copy">
+            <div class="founder-promise-kicker">&#9679; DIRECT FOUNDER GUARANTEE &middot; ZERO MIDDLEMEN</div>
+            <h3 class="founder-promise-title">Personally Reviewed by Praduman (Pune &amp; Satara)</h3>
+            <p class="founder-promise-desc">Every live website preview is tested on real Android 4G screens before it reaches your inbox. Inspect first, pay ₹0 advance until you approve — 100% written scope via <strong>praduman.studio@gmail.com</strong>.</p>
+          </div>
+          <a href="#inquiry" class="px-btn px-btn-primary" style="white-space:nowrap;">Request Free Preview &rarr;</a>
+        </div>
       </div>
     </section>
 
@@ -2868,6 +2985,37 @@
           <span class="px-badge px-badge-blue">Interactive Showcase &middot; 01 to 06</span>
           <h2 class="section-title">Six Live Tamper-Proof QR Micro-Apps</h2>
           <p class="section-sub">Filter by industry and launch an interactive mobile demo right here &mdash; crafted for Pune and Indian local businesses.</p>
+        </div>
+
+        <div class="ba-compare-wrap" aria-label="Generic Template versus CorpOS Craft Comparison">
+          <div class="ba-compare-head">
+            <h3 class="ba-compare-title">Drag to Compare: Generic Template vs. CorpOS Craft</h3>
+            <span class="px-badge px-badge-yellow">Touch / Drag Slider &harr;</span>
+          </div>
+          <div class="ba-stage" id="ba-stage">
+            <div class="ba-layer ba-after">
+              <span class="ba-tag ba-tag-good">CORPOS CRAFT &middot; 1.1s 4G</span>
+              <div class="ba-mock-good">
+                <p class="ba-good-h">Trust in 3 Seconds. 60fps Android.</p>
+                <p class="ba-good-sub">&#10003; Cloudflare Edge HTTPS &middot; &#10003; Signed QR &middot; &#10003; ₹499 Setup</p>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:#CBD5E1;text-align:right;">Zero bloated plugins &middot; Instant mobile tap CTAs</span>
+            </div>
+            <div class="ba-layer ba-before" id="ba-before">
+              <span class="ba-tag ba-tag-bad">GENERIC TEMPLATE &middot; 5.8s 4G</span>
+              <div class="ba-mock-bad">
+                <div class="ba-bad-box">Slow 4MB stock banner...<br/>Loading spinner</div>
+                <div class="ba-bad-box">Broken mobile font<br/>Hidden price &amp; popups</div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:#7C6A94;">High bounce rate on Jio/Airtel 4G</span>
+            </div>
+            <div class="ba-divider" id="ba-divider"><div class="ba-knob">&harr;</div></div>
+            <input id="ba-range" class="ba-range" type="range" min="10" max="90" value="50" aria-label="Compare Generic Template and CorpOS Craft" />
+          </div>
+          <div class="ba-foot">
+            <span>&larr; Generic Slow Site (5.8s)</span>
+            <span>CorpOS Architectural Build (1.1s) &rarr;</span>
+          </div>
         </div>
 
         <div class="filter-bar" role="group" aria-label="Filter QR Micro-Apps by Industry">
@@ -3270,6 +3418,7 @@
         <div>
           <strong style="font-family:var(--font-pixel);font-size:1.12rem;">CorpOS Digital Studio</strong> &middot; Pune, India
           <div class="footer-copyright">&copy; 2026 CorpOS Digital Studio. All Rights Reserved.</div>
+          <div class="footer-ist-badge" aria-label="Pune IST Live Time"><span class="ist-dot" aria-hidden="true"></span><span>Pune &amp; Satara IST:</span> <span id="ist-clock">--:--</span></div>
         </div>
       </div>
       <div>
@@ -4682,5 +4831,94 @@
   } catch (e) {}
 })();
 </script>
+
+<div id="bp-grid-glow" aria-hidden="true"></div>
+<script>
+/* CORPOS_98_MOTION */
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var glow = document.getElementById('bp-grid-glow');
+  if (glow) {
+    var raf = 0;
+    window.addEventListener('pointermove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        glow.style.setProperty('--gx', e.clientX + 'px');
+        glow.style.setProperty('--gy', e.clientY + 'px');
+        raf = 0;
+      });
+    }, { passive: true });
+    window.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        var pct = Math.min(85, 15 + (window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)) * 65);
+        glow.style.setProperty('--gy', pct.toFixed(1) + '%');
+        raf = 0;
+      });
+    }, { passive: true });
+  }
+  var cards = document.querySelectorAll('.app-card, .voxel-trio-card, .afford-card, .founder-promise-bar');
+  if ('IntersectionObserver' in window && cards.length) {
+    cards.forEach(function (el, idx) {
+      el.classList.add('reveal-98');
+      el.style.transitionDelay = ((idx % 3) * 65) + 'ms';
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    cards.forEach(function (el) { io.observe(el); });
+  }
+  var roiEl = document.getElementById('roi-total');
+  if ('IntersectionObserver' in window && roiEl) {
+    var roiRan = false;
+    var roiIo = new IntersectionObserver(function (entries) {
+      if (roiRan || !entries[0].isIntersecting) return;
+      roiRan = true;
+      roiIo.disconnect();
+      var txt = roiEl.textContent || '';
+      var m = txt.match(/[0-9,]+/);
+      if (!m) return;
+      var targetNum = parseInt(m[0].replace(/,/g, ''), 10);
+      if (!targetNum || isNaN(targetNum)) return;
+      var suffix = txt.slice(txt.indexOf(m[0]) + m[0].length);
+      var prefix = txt.slice(0, txt.indexOf(m[0]));
+      var start = performance.now();
+      function tick(now) {
+        var p = Math.min(1, (now - start) / 680);
+        var eased = 1 - Math.pow(1 - p, 3);
+        roiEl.textContent = prefix + Math.round(targetNum * eased).toLocaleString('en-IN') + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }, { threshold: 0.35 });
+    roiIo.observe(roiEl);
+  }
+})();
+</script>
+
+
+<script>
+/* CORPOS_98_COMPARE_JS */
+(function () {
+  var range = document.getElementById('ba-range');
+  var before = document.getElementById('ba-before');
+  var divider = document.getElementById('ba-divider');
+  if (!range || !before || !divider) return;
+  function sync() {
+    var v = Number(range.value) || 50;
+    before.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
+    divider.style.left = v + '%';
+  }
+  range.addEventListener('input', sync);
+  range.addEventListener('change', sync);
+  sync();
+})();
+</script>
+
 </body>
 </html>
