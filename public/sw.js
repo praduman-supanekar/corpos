@@ -1,4 +1,4 @@
-const CACHE_NAME = 'corpos-v1-cache';
+const CACHE_NAME = 'corpos-v2-ved-male-cache';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
