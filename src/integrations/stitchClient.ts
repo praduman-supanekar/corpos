@@ -834,12 +834,16 @@ export class StitchMcpClient {
           secrets: [this.apiKey],
         });
       }
-      if (!options.expectBinary) {
+      if (buf.length > 0 && buf[0] === 0x7b) {
         const txt = buf.toString('utf8').trim();
         if (txt.startsWith('{') && txt.includes('"dataString"')) {
           try {
             const parsed = JSON.parse(txt);
             if (typeof parsed?.dataString === 'string') {
+              if (options.expectBinary) {
+                const cleanB64 = parsed.dataString.replace(/^data:image\/[a-z+]+;base64,/i, '');
+                return Buffer.from(cleanB64, 'base64');
+              }
               return Buffer.from(parsed.dataString, 'utf8');
             }
           } catch {}
