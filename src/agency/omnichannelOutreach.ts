@@ -537,6 +537,86 @@ async function generateUniqueSalesWhatsAppPitch(args: {
   return null;
 }
 
+async function generateUniqueSalesEmailPitch(args: {
+  clientName: string;
+  nicheLabel: string;
+  painPoint: string;
+  demoUrl: string;
+  quoteStr: string;
+  language: OmnichannelLanguage;
+  env: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+}): Promise<{ subject: string; body: string } | null> {
+  const apiKey = String(args.env.CORPOS_GEMINI_KEY || args.env.CORPOS_GEMINI_API_KEY || '').trim();
+  if (!apiKey || (args.env.CORPOS_OFFLINE_ONLY === '1' && !args.fetchImpl)) return null;
+  const fetcher = args.fetchImpl ?? fetch;
+
+  const prompt = [
+    'You are Meera, Client Manager at CorpOS Digital Studio (Pune, Maharashtra).',
+    'Write ONE crisp, executive, trustworthy, unique B2B/SMB outreach email for this specific business.',
+    `Business Name: ${args.clientName}`,
+    `Industry: ${args.nicheLabel}`,
+    `Core Need / Pain Point: ${args.painPoint}`,
+    `Live Industry Demo URL (MUST include verbatim): ${args.demoUrl}`,
+    `Official Studio Showcase: https://corpos-studio.pages.dev`,
+    `Offer: Founding Client rate ${args.quoteStr}, ₹0 monthly Cloudflare global hosting, FREE custom live preview built in 24-48 hours — pay only if you love it.`,
+    '',
+    'Strict Rules:',
+    '- Write in polished, warm, confident professional business English (natural for Maharashtra/India business owners).',
+    '- Sound like an established, trusted studio serving growing businesses across Maharashtra with fast websites and reliable ₹0 Cloudflare hosting — NEVER invent fake client numbers or fake metrics, and NEVER mention "AI agent" or "bot".',
+    '- Include 3 crisp bullet points tailored to this specific industry.',
+    '- Sign off strictly as:',
+    'Warm regards,',
+    'Meera',
+    'Client Manager, CorpOS Digital Studio',
+    'https://corpos-studio.pages.dev',
+    '- Return STRICT JSON only: {"subject":"...","body":"..."} (under 150 words for body).',
+  ].join('\n');
+
+  const envModel = String(args.env.CORPOS_GEMINI_MODEL || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
+  const modelChain = Array.from(
+    new Set([
+      ...(envModel && envModel !== 'gemini-2.5-flash' ? [envModel] : []),
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+    ]),
+  );
+
+  for (const model of modelChain) {
+    try {
+      const res = await fetcher(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 500, responseMimeType: 'application/json' },
+          }),
+          signal: AbortSignal.timeout(12000),
+        },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+        const raw = data?.candidates?.[0]?.content?.parts?.map((pt) => pt?.text || '').join('').trim() || '';
+        const parsed = JSON.parse(raw);
+        const subject = String(parsed?.subject || '').trim();
+        const body = String(parsed?.body || '').trim();
+        if (subject.length >= 10 && body.length >= 80 && body.includes(args.demoUrl)) {
+          return { subject, body };
+        }
+      }
+      if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+    } catch {
+      // fall down to next weaker model
+    }
+  }
+  return null;
+}
+
 function buildWhatsAppPitch(input: {
   clientName: string;
   contactName: string;
@@ -1118,6 +1198,31 @@ export async function prepareOutreachForLeadOrDeal(
               ),
             }
           : plan.replyMarkup,
+      };
+    }
+  }
+
+  if (plan.ok && plan.primary_channel === 'EMAIL' && plan.email) {
+    const prof = inferSalesNicheProfile(plan.clientName, plan.niche);
+    const aiEmail = await generateUniqueSalesEmailPitch({
+      clientName: plan.clientName,
+      nicheLabel: prof.label,
+      painPoint: prof.painPoint,
+      demoUrl: plan.targeted_showcase_url || prof.demoUrl,
+      quoteStr: `₹${formatInr(plan.standardQuoteInr)}`,
+      language: options.language ?? 'english',
+      env,
+      fetchImpl: options.fetchImpl,
+    });
+    if (aiEmail) {
+      plan = {
+        ...plan,
+        email_subject: aiEmail.subject,
+        email_body: aiEmail.body,
+        telegramCardText: plan.telegramCardText.replace(
+          `Subject: ${plan.email_subject}`,
+          `Subject: ${aiEmail.subject}\n\n${aiEmail.body}`,
+        ),
       };
     }
   }
