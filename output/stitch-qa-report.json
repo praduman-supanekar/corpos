@@ -1,11 +1,11 @@
 {
-  "ok": false,
+  "ok": true,
   "mcpUrl": "https://stitch.googleapis.com/mcp",
   "force": true,
-  "builtCount": 0,
+  "builtCount": 6,
   "skippedCount": 0,
-  "failedCount": 6,
-  "refinementCount": 0,
+  "failedCount": 0,
+  "refinementCount": 3,
   "failoverEvents": [],
   "stateFile": "output/stitch-state.json",
   "qaReportFile": "output/stitch-qa-report.json",
@@ -14,122 +14,218 @@
       "slug": "hotel-qr-menu",
       "file": "public/demos/hotel-qr-menu.html",
       "screenshot": "output/stitch-previews/hotel-qr-menu.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
+      "projectId": "4654398813426892556",
+      "screenId": "ac6ee388faf243e6994c660b1e99aa3a",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 54210,
+      "screenshotBytes": 534927,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.96,
+        "notes": "Image is a screenshot of an existing digital QR menu for Spice Courtyard Craft Cafe, Koregaon Park, Pune."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:42:27.414Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:25:10.821Z"
     },
     {
       "slug": "clinic-token-pass",
       "file": "public/demos/clinic-token-pass.html",
       "screenshot": "output/stitch-previews/clinic-token-pass.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
+      "projectId": "4654398813426892556",
+      "screenId": "870460d72a184094ba525adb16669a31",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 42508,
+      "screenshotBytes": 392470,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.85,
+        "notes": "Image is a digital mobile interface/fee estimator rather than a printed paper menu."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:44:00.522Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:33:38.966Z"
     },
     {
       "slug": "salon-gym-booking",
       "file": "public/demos/salon-gym-booking.html",
       "screenshot": "output/stitch-previews/salon-gym-booking.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
+      "projectId": "4654398813426892556",
+      "screenId": "74c0d7a2030e4e9bb99b195ad06d3418",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 43842,
+      "screenshotBytes": 1016952,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.85,
+        "notes": "Image is a digital web/mobile booking UI screenshot ('Atelier Noir & IronPulse') rather than a physical printed rate card.; Only the 'Salon & Spa' tab services are visible; services and prices under the 'Gym & Turf' tab are not shown in this screenshot."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:45:27.944Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:37:07.430Z"
     },
     {
       "slug": "coaching-admission",
       "file": "public/demos/coaching-admission.html",
       "screenshot": "output/stitch-previews/coaching-admission.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
-      "refinementTriggered": false,
+      "projectId": "4654398813426892556",
+      "screenId": "bae2dd84cf3442e193c935bed31e0855",
+      "refinementTriggered": true,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 59678,
+      "screenshotBytes": 909150,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.95,
+        "notes": "Image is a full-page website screenshot for Apex Science Academy, Pune, rather than a printed rate card, visiting card, logo, portrait, or shop/product photo."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:47:21.639Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:39:56.661Z"
     },
     {
       "slug": "midc-digital-catalog",
       "file": "public/demos/midc-digital-catalog.html",
       "screenshot": "output/stitch-previews/midc-digital-catalog.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
-      "refinementTriggered": false,
+      "projectId": "4654398813426892556",
+      "screenId": "90358bd399414e40b96abbeca848b467",
+      "refinementTriggered": true,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 50777,
+      "screenshotBytes": 901352,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "NEEDS_MANUAL_REVIEW",
+        "confidence": 0,
+        "notes": "Network error during Gemini Vision scan; gracefully routed to manual review."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:49:05.434Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:51:15.108Z"
     },
     {
       "slug": "real-estate-showcase",
       "file": "public/demos/real-estate-showcase.html",
       "screenshot": "output/stitch-previews/real-estate-showcase.png",
-      "status": "FAILED",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": null,
-      "screenId": null,
-      "refinementTriggered": false,
+      "projectId": "4654398813426892556",
+      "screenId": "e4b1eadd5cfe4c35b3ec5a4a08b76d68",
+      "refinementTriggered": true,
       "refinementSucceeded": false,
-      "htmlBytes": 0,
-      "screenshotBytes": 0,
-      "policyAudit": null,
-      "visualQa": null,
-      "visionScan": null,
+      "htmlBytes": 53232,
+      "screenshotBytes": 708875,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "NEEDS_MANUAL_REVIEW",
+        "confidence": 0,
+        "notes": "Gemini Vision returned malformed JSON; zero items extracted and routed to manual review."
+      },
       "failovers": [],
-      "error": "No downloadUrl or fileName available for Stitch artifact.",
-      "updatedAt": "2026-12-15T18:50:48.983Z"
+      "error": null,
+      "updatedAt": "2026-12-16T05:53:24.665Z"
     }
   ],
-  "generatedAt": "2026-12-15T18:50:48.985Z"
+  "generatedAt": "2026-12-16T05:53:24.667Z"
 }
