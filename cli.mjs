@@ -515,7 +515,9 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       process.on('unhandledRejection', (err) => {
         console.error('[daemon][unhandledRejection]', err?.stack || err);
       });
+      let daemonTickCount = 0;
       const cycle = async () => {
+        daemonTickCount += 1;
         if (stopped) return;
         try {
           const result = await runCliTick(storage, orchestrator, meetings, false, {
@@ -540,6 +542,15 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           }
         } catch (careErr) {
           console.error('[MonthlyCare] Sweep error:', careErr?.message || careErr);
+        }
+        if (daemonTickCount === 1 || daemonTickCount % 2 === 0) {
+          try {
+            const { refreshVedLivePulse } = await import('./src/agency/vedLivePulse.ts');
+            const pulse = refreshVedLivePulse(process.cwd(), 10);
+            console.log(`[${new Date().toISOString()}] Ved Live Pulse refreshed: deals=${pulse.sales.activeDeals}, leads=${pulse.sales.totalLeads}, inboxPending=${pulse.inbox.pendingReplies}, approvals=${pulse.ops.pendingApprovals}`);
+          } catch (pulseErr) {
+            console.error('[VedLivePulse] Refresh error:', pulseErr?.message || pulseErr);
+          }
         }
         if (!stopped) {
             timer = setTimeout(cycle, intervalMs);

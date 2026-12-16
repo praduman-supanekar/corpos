@@ -1224,7 +1224,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
                 spokenLanguage: language === 'auto' ? 'mr-IN' : language,
                 timestamp: new Date().toISOString(),
                 provider: 'gemini-live',
-                voiceUsed: 'Orus',
+                voiceUsed: 'Leda',
               },
             ]);
           }

@@ -68,11 +68,25 @@ export const VED_GEMINI_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
 export const VED_GEMINI_TTS_ENDPOINT =
   `https://generativelanguage.googleapis.com/v1beta/models/${VED_GEMINI_TTS_MODEL}:generateContent`;
 export const VED_GEMINI_DEFAULT_VOICE = 'Orus';
+export const VED_SARVAM_ALLOWED_FEMALE_SPEAKERS: ReadonlySet<string> = new Set([
+  'priya', 'ritu', 'suhani', 'kavya', 'neha', 'pooja', 'simran',
+  'ishita', 'shreya', 'roopa', 'tanya', 'shruti', 'kavitha', 'rupali',
+]);
+
 export const VED_GEMINI_ALLOWED_MALE_VOICES: readonly string[] = Object.freeze([
   'Orus',
   'Charon',
   'Fenrir',
   'Puck',
+]);
+
+export const VED_GEMINI_ALLOWED_FEMALE_VOICES: readonly string[] = Object.freeze([
+  'Leda',
+  'Zephyr',
+  'Aoede',
+  'Kore',
+  'Autonoe',
+  'Sulafat',
 ]);
 
 const FEMALE_NEURAL_VOICE_PATTERN =
@@ -140,9 +154,16 @@ export function resolveSarvamSpeaker(
   speakerOverride?: string,
 ): string {
   const env = readRuntimeEnv(envOverride);
+  const preferFemale = String(env.CORPOS_VED_VOICE_GENDER || '').trim().toLowerCase() === 'female';
   const candidate = String(speakerOverride || env.CORPOS_SARVAM_SPEAKER || '')
     .trim()
     .toLowerCase();
+  if (preferFemale) {
+    if (candidate && VED_SARVAM_ALLOWED_FEMALE_SPEAKERS.has(candidate)) {
+      return candidate;
+    }
+    return 'priya';
+  }
   if (
     candidate &&
     VED_SARVAM_ALLOWED_MALE_SPEAKERS.has(candidate) &&
@@ -162,7 +183,14 @@ export function resolveGeminiTtsVoice(
   voiceOverride?: string,
 ): string {
   const env = readRuntimeEnv(envOverride);
+  const preferFemale = String(env.CORPOS_VED_VOICE_GENDER || '').trim().toLowerCase() === 'female';
   const candidate = String(voiceOverride || env.CORPOS_GEMINI_TTS_VOICE || '').trim();
+  if (preferFemale) {
+    const matchedFemale = VED_GEMINI_ALLOWED_FEMALE_VOICES.find(
+      (allowed) => allowed.toLowerCase() === candidate.toLowerCase(),
+    );
+    return matchedFemale || 'Leda';
+  }
   if (candidate && !FEMALE_NEURAL_VOICE_PATTERN.test(candidate)) {
     const matched = VED_GEMINI_ALLOWED_MALE_VOICES.find(
       (allowed) => allowed.toLowerCase() === candidate.toLowerCase(),

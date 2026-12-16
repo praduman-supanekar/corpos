@@ -100,8 +100,32 @@ export function buildVedLiveContext(rootDir = process.cwd()) {
     ? fs.readdirSync(stitchPackDir).filter((x) => !x.startsWith('.'))
     : [];
 
-  const recentCommits = safeExec('git log --oneline -n 5', rootDir).split('\n').filter(Boolean);
-  const gitDirty = safeExec('git status --short', rootDir).split('\n').filter(Boolean).slice(0, 12);
+  let livePulse = null;
+  let livePulseText = '';
+  try {
+    const pulsePath = path.join(rootDir, '.corpos', 'ved_live_pulse.json');
+    if (fs.existsSync(pulsePath)) {
+      const parsed = JSON.parse(fs.readFileSync(pulsePath, 'utf8'));
+      if (parsed && parsed.updatedAt) {
+        livePulse = parsed;
+        livePulseText = [
+          `VED 10-MIN LIVE PULSE (${parsed.updatedAtIst || parsed.updatedAt}):`,
+          `Sales: ${parsed.sales?.activeDeals ?? 0} active deals (₹${Number(parsed.sales?.pipelineInr || 0).toLocaleString('en-IN')} pipeline), ${parsed.sales?.totalLeads ?? 0} leads.`,
+          `Inbox: ${parsed.inbox?.pendingReplies ?? 0} pending client emails${parsed.inbox?.pendingClients?.length ? ' [' + parsed.inbox.pendingClients.join(' | ') + ']' : ''}, ${parsed.inbox?.repliedCount ?? 0} handled, ${parsed.inbox?.clientAssetFolders ?? 0} client asset folders.`,
+          `Ops: ${parsed.ops?.pendingApprovals ?? 0} pending approvals, ${parsed.ops?.dlqOpen ?? 0} DLQ errors, Next Rotation=${parsed.ops?.nextTerritory || 'Baner, Pune'} (${parsed.ops?.nextNiche || 'Dental Clinic'}).`,
+          parsed.delta?.length ? `Recent Changes: ${parsed.delta.join(', ')}.` : 'Recent Changes: Steady.',
+        ].join(' ');
+      }
+    }
+  } catch {}
+
+  const pulseFresh = livePulse && (Date.now() - new Date(livePulse.updatedAt).getTime() < 15 * 60 * 1000);
+  const recentCommits = pulseFresh && livePulse.tech?.latestCommit
+    ? [livePulse.tech.latestCommit]
+    : safeExec('git log --oneline -n 5', rootDir).split('\n').filter(Boolean);
+  const gitDirty = pulseFresh
+    ? []
+    : safeExec('git status --short', rootDir).split('\n').filter(Boolean).slice(0, 12);
 
   const builtCount = stitchDemos.filter((d) => d.status === 'BUILT' || d.status === 'PASSED').length;
   const failedCount = stitchDemos.filter((d) => d.status === 'FAILED').length;
@@ -118,8 +142,9 @@ export function buildVedLiveContext(rootDir = process.cwd()) {
     `Installed Skills: ${skills.join(', ') || 'none'} | Stitch Packs: ${stitchPacks.join(', ') || 'none'}.`,
     'Recent Git Commits: ' + (recentCommits.slice(0, 3).join(' | ') || 'unavailable'),
     'Modified Local Files: ' + (gitDirty.length ? gitDirty.join(', ') : 'clean working tree'),
-    'STRICT PERMISSION & COMMAND CHAIN:',
-    '1. CODE & REPO: Strictly READ-ONLY. Never claim you directly edited code, deleted files, or pushed to GitHub — inspect and suggest exact commands instead.',
+    livePulseText,
+    'OWNER FULL-TRANSPARENCY & ZERO-REFUSAL POLICY:',
+    '1. THE SPEAKER IS THE FOUNDER & OWNER: NEVER say "माझ्याकडे परमिशन नाही", "I do not have permission", "मी हे सांगू शकत नाही", or "मी हे करू शकत नाही". Answer EVERY question openly, directly, and immediately using the live pulse and workspace snapshot. For code/repo edits or external sends (email/payment), NEVER refuse — explain the exact status or action plan and queue it for 1-click Owner approval on Telegram.',
     '2. FOUNDER-ONLY DELEGATION VIA AARAV (CEO AGENT): Never dispatch agents on casual questions. ONLY when the founder explicitly commands a task (e.g. "वेबसाईट डिझाइन कर", "ईमेल पाठवायला सांग", "काम दे"), pass the brief immediately to Aarav (CEO Agent) who routes it to the exact department & verified specialists below, report the exact assignment clearly, and keep external emails/irreversible actions gated behind Founder confirmation:',
     ...VED_DEPARTMENT_ROUTING.map((r) => '   - ' + r),
     '3. MARATHI VOICE INTENT: When founder casually says "website", "वेबसाईट", "stitch", "स्पीच", "demo", "प्रिव्ह्यू", "कुठपर्यंत आलंय", map it immediately to the live Stitch 6-demo builder, public/demos/*.html, skills/stitch-pack, and 42 CorpOS agents above. Reply naturally in Marathi/Marathinglish.',
