@@ -119,13 +119,13 @@ export function enrichStitchPromptWithSkills(
 
   const motionSkill = path.join(skillsDir, 'web-motion-master', 'SKILL.md');
   if (fs.existsSync(motionSkill)) {
-    const text = readSnippet(motionSkill, 1400);
+    const text = readSnippet(motionSkill, 320);
     if (text) directives.push(`[CORPOS MOTION PLAYBOOK]\n${text}`);
   }
 
   const gsapPerfSkill = path.join(skillsDir, 'gsap-performance', 'SKILL.md');
   if (fs.existsSync(gsapPerfSkill)) {
-    const text = readSnippet(gsapPerfSkill, 650);
+    const text = readSnippet(gsapPerfSkill, 260);
     if (text) directives.push(`[GSAP PERFORMANCE GUARDRAILS]\n${text}`);
   }
 
