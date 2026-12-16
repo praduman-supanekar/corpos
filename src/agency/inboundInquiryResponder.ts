@@ -161,6 +161,7 @@ async function generateMeeraDraft(args: {
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(args.apiKey)}`,
         {
           method: 'POST',
+          signal: AbortSignal.timeout(15000),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -204,6 +205,7 @@ async function sendTelegramApprovalCard(args: {
 
   await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
+    signal: AbortSignal.timeout(12000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
@@ -322,7 +324,7 @@ export async function processNewInboundInquiries(args?: {
   if (!hasGmailAuthConfig(env)) {
     return result;
   }
-  const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.VITE_GEMINI_API_KEY || env.CORPOS_GEMINI_API_KEY || (env.GEMINI_API_KEYS || '').split(',')[0]?.trim() || '';
+  const apiKey = env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.VITE_GEMINI_API_KEY || (env.GEMINI_API_KEYS || '').split(',')[0]?.trim() || '';
   if (!apiKey) {
     result.errors.push('Missing GEMINI_API_KEY');
     return result;
