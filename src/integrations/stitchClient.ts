@@ -69,8 +69,8 @@ export interface StitchDemoSpec {
 
 const SHARED_STITCH_POLICY_GUARD = [
   `Strictly email-only public contact: ${STITCH_PUBLIC_CONTACT_EMAIL} (ZERO phone numbers, ZERO +91 numbers, ZERO tel: links, ZERO wa.me links, ZERO personal emails).`,
-  'Zero-Fake Media Policy: Do NOT embed fake AI-generated photographs or external stock photo URLs of food, doctors, staff, salons, factories, or interiors; rely on crisp typography, elevated interactive UI cards, structured data tables, and clean inline geometric/pixel SVG accents.',
-  'Mobile-first responsive layout optimized for 360px-412px touch screens and desktop viewports with high contrast (WCAG AA+), zero horizontal overflow, zero inline onclick= handlers (use clean addEventListener JS), and real working client-side interactivity.',
+  'Showcase Demo Visual Policy (CorpOS Portfolio Demo ONLY): Include rich, high-resolution, photorealistic AI-generated showcase photography (hero background banners, dish/doctor/salon/gym/classroom/CNC-part/building visuals) so prospective SMB clients see how a finished photo-rich site looks. Display one subtle pill badge: "Illustrative Demo — Replaced with your real business photos".',
+  'Mobile-first responsive layout optimized for 360px-412px touch screens and desktop viewports with high contrast (WCAG AA+), smooth GPU-only motion effects (Blur-Fade reveals, Border-Beam glow, Shimmer CTA, tactile card hover, prefers-reduced-motion safe), zero page-level horizontal overflow, zero inline onclick= handlers (use clean addEventListener JS), and real working client-side interactivity.',
   'Include a subtle back-link to ../agency.html and a Get This For Your Business email CTA linking to ../agency.html?niche=<niche>#inquiry.',
 ].join(' ');
 
@@ -81,16 +81,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'hotel-qr-menu.html',
     title: 'Hotel QR Menu — Spice Courtyard Craft Cafe',
     niche: 'hotel',
-    themeSummary: 'Warm Spice, Terracotta & Ivory Craft Cafe',
+    themeSummary: 'Warm Spice, Terracotta & Ivory Craft Cafe with Horizontal Swipe Menu Carousel',
     interactiveFeatures: [
-      'Signed Table T05 QR verification badge',
-      'Veg / Non-Veg dietary filter',
-      'Category tabs (Starters, Mains, Drinks, Desserts)',
+      'Photorealistic hero cafe ambiance & dish photography',
+      'Horizontal swipeable menu card carousel (scroll-snap) inside vertical page',
+      'Veg / Non-Veg dietary filter & category tabs',
       'Live INR (₹) table cart with quantity controls & KOT summary',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive Hotel & Craft Cafe QR Menu web app ("Spice Courtyard Craft Cafe", Pune). Palette: Warm Spice Terracotta (#B44C2E), Roasted Espresso (#2A1812), Warm Ivory Alabaster (#FBF7F0), Saffron Gold (#C98A2B). Interactive widgets: Signed Table T05 QR badge, Veg / Non-Veg filter buttons, category tabs (Starters, Mains, Tandoor & Breads, Beverages), and a live INR (₹) table cart drawer with add/remove quantity controls, subtotal, GST estimate, and Kitchen Order Ticket (KOT) preview. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'hotel')}`,
+      `Design a complete standalone mobile-first interactive Hotel & Craft Cafe QR Menu web app ("Spice Courtyard Craft Cafe", Pune). Palette: Warm Spice Terracotta (#B44C2E), Roasted Espresso (#2A1812), Warm Ivory Alabaster (#FBF7F0), Saffron Gold (#C98A2B). Visuals & Layout: Full-bleed atmospheric warm craft cafe hero banner photo; keep the overall page vertical, EXCEPT make the signature Menu Items showcase a smooth HORIZONTAL SWIPEABLE CARD CAROUSEL (overflow-x: auto, scroll-snap-type: x mandatory, touch-friendly peek of next card, plus left/right swipe arrow buttons) where every dish card has a mouth-watering photorealistic food photo (Paneer Tikka, Tandoori Platter, Butter Chicken, Truffle Garlic Naan, Mango Saffron Lassi, Filter Coffee Tiramisu), INR price, Veg/Non-Veg badge, and Add-to-Table button. Interactive widgets: Signed Table T05 QR badge, Veg / Non-Veg filter, category tabs (Starters, Mains, Tandoor & Breads, Beverages), and live INR (₹) cart drawer with KOT preview. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'hotel')}`,
   },
   {
     slug: 'clinic-token-pass',
@@ -98,16 +98,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'clinic-token-pass.html',
     title: 'Clinic Token Pass — Althea Dental & Care Clinic',
     niche: 'clinic',
-    themeSummary: 'Calm Clinical Mint, Deep Teal & Crisp White',
+    themeSummary: 'Calm Clinical Mint, Deep Teal & Crisp White with Doctor Portraits',
     interactiveFeatures: [
+      'Photorealistic doctor portraits & bright modern clinic interior hero',
       'Live OPD token generator with instant token number & pass card',
-      'Doctor & treatment slot selector with transparent INR consultation fees',
+      'Doctor & treatment slot selector with transparent INR fees',
       'Live estimated wait-time queue card',
-      'Email reception confirmation brief (praduman.studio@gmail.com)',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive Clinic OPD Token Pass web app ("Althea Dental & Care Clinic", Pune). Palette: Calm Clinical Mint (#E8F7F3), Deep Clinical Teal (#0D6E6E), Crisp Pure White (#FFFFFF), Slate Ink (#0F172A). Interactive widgets: Doctor roster selector, morning/evening appointment slot picker, treatment fee estimator (From ₹300), live estimated wait-time card, and instant Digital OPD Token Pass generator with queue status and email-only confirmation summary. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'clinic')}`,
+      `Design a complete standalone mobile-first interactive Clinic OPD Token Pass web app ("Althea Dental & Care Clinic", Pune). Palette: Calm Clinical Mint (#E8F7F3), Deep Clinical Teal (#0D6E6E), Crisp Pure White (#FFFFFF), Slate Ink (#0F172A). Visuals: Clean sunlit modern dental clinic interior hero photo with frosted glass overlay, plus friendly photorealistic Indian doctor portraits on each doctor card in the roster. Interactive widgets: Doctor roster selector with portraits, morning/evening appointment slot picker, treatment fee estimator (From ₹300), live estimated wait-time card, and instant Digital OPD Token Pass generator with email-only confirmation summary. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'clinic')}`,
   },
   {
     slug: 'salon-gym-booking',
@@ -115,16 +115,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'salon-gym-booking.html',
     title: 'Salon & Gym Booking — Atelier Noir & IronPulse',
     niche: 'salon',
-    themeSummary: 'Editorial Noir, Champagne Gold & Charcoal',
+    themeSummary: 'Editorial Noir, Champagne Gold & Charcoal with Luxury Visuals',
     interactiveFeatures: [
+      'Photorealistic luxury salon & modern dark gym hero and service cards',
       'Salon / Gym & Turf mode switcher',
-      'Service & stylist/trainer slot picker',
-      'Transparent INR (₹) packages & add-ons',
+      'Service & stylist/trainer slot picker with INR (₹) packages',
       'Instant live booking summary card',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive Salon, Spa & Gym Slot Booking web app ("Atelier Noir Salon & IronPulse Fitness Studio"). Palette: Editorial Noir Charcoal (#121316), Warm Obsidian Surface (#1C1E24), Champagne Gold (#D4AF6A), Warm Ivory text (#F8F5EE). Interactive widgets: Salon vs Gym/Turf category switcher, service & package selector with INR (₹) rates, stylist/trainer picker, time-slot locker, and instant live booking summary slip with email confirmation. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'salon')}`,
+      `Design a complete standalone mobile-first interactive Salon, Spa & Gym Slot Booking web app ("Atelier Noir Salon & IronPulse Fitness Studio"). Palette: Editorial Noir Charcoal (#121316), Warm Obsidian Surface (#1C1E24), Champagne Gold (#D4AF6A), Warm Ivory text (#F8F5EE). Visuals: Dramatic luxury salon interior & sleek dark-noir fitness studio hero photography, plus crisp lifestyle/service visual cards for haircuts, spa therapy, personal training, and strength zone with subtle Border-Beam glow on featured packages. Interactive widgets: Salon vs Gym/Turf category switcher, service & package selector with INR (₹) rates, stylist/trainer picker, time-slot locker, and instant live booking summary slip. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'salon')}`,
   },
   {
     slug: 'coaching-admission',
@@ -132,16 +132,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'coaching-admission.html',
     title: 'Coaching Admission — Apex Science Academy',
     niche: 'coaching',
-    themeSummary: 'Crisp Academic Cobalt Blue, Chalk White & Amber',
+    themeSummary: 'Crisp Academic Cobalt Blue, Chalk White & Amber with Campus Visuals',
     interactiveFeatures: [
-      'Interactive 6-module JEE/NEET/Boards syllabus tabs',
-      'Live batch timetable & topper metrics',
-      'Transparent INR (₹) fee structure & scholarship calculator',
+      'Photorealistic smart classroom, faculty & student study visuals',
+      'Interactive 6-module JEE/NEET/Boards syllabus Bento cards',
+      'Live batch timetable & transparent INR (₹) fee + scholarship calculator',
       'Email-only admission & Free Demo Class pass form',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive Coaching Class Admission & Syllabus Portal ("Apex Science Academy", Pune). Palette: Academic Cobalt Blue (#1D4ED8), Deep Navy Ink (#0F1B3D), Chalk White (#F8FAFC), Scholar Amber (#D97706). Interactive widgets: Interactive syllabus tabs across 6 modules, batch timetable filter (Morning/Evening/Weekend), transparent INR (₹) fee breakdown, topper proof strip, and an email-only Free Demo Class & Admission Pass form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'coaching')}`,
+      `Design a complete standalone mobile-first interactive Coaching Class Admission & Syllabus Portal ("Apex Science Academy", Pune). Palette: Academic Cobalt Blue (#1D4ED8), Deep Navy Ink (#0F1B3D), Chalk White (#F8FAFC), Scholar Amber (#D97706). Visuals: Bright modern smart-classroom hero photo, senior faculty portrait cards, and modern study lab visuals arranged in a crisp Bento Grid with staggered blur-fade scroll reveals. Interactive widgets: Interactive syllabus tabs across 6 modules, batch timetable filter (Morning/Evening/Weekend), transparent INR (₹) fee breakdown & scholarship estimator, and an email-only Free Demo Class & Admission Pass form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'coaching')}`,
   },
   {
     slug: 'midc-digital-catalog',
@@ -149,16 +149,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'midc-digital-catalog.html',
     title: 'MIDC Digital Catalog — Bhosari Precision Engineering',
     niche: 'midc',
-    themeSummary: 'Industrial Blueprint Navy, Brushed Steel & Safety Amber',
+    themeSummary: 'Industrial Blueprint Navy, Brushed Steel & Safety Amber with CNC Visuals',
     interactiveFeatures: [
+      'Photorealistic CNC machining, precision steel gears & industrial plant photography',
       'Live SKU search & industrial category filter',
       'Technical specifications & MOQ comparison table',
       'Interactive multi-SKU Bulk RFQ basket with INR estimate',
-      'Email RFQ dispatch to praduman.studio@gmail.com',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive MIDC Industrial Digital Catalog & Bulk RFQ web app ("Bhosari Precision Engineering Works", Pune MIDC). Palette: Industrial Blueprint Navy (#0E223D), Brushed Steel (#E2E8F0), Graphite Surface (#162D4C), Safety Amber (#F59E0B). Interactive widgets: Live SKU search input, material/category filters, precision technical specs & MOQ table, and a working Bulk RFQ Basket with MOQ-stepped quantity controls and email RFQ summary generator. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'midc')}`,
+      `Design a complete standalone mobile-first interactive MIDC Industrial Digital Catalog & Bulk RFQ web app ("Bhosari Precision Engineering Works", Pune MIDC). Palette: Industrial Blueprint Navy (#0E223D), Brushed Steel (#E2E8F0), Graphite Surface (#162D4C), Safety Amber (#F59E0B). Visuals: High-contrast industrial CNC milling workshop hero photo plus crisp studio product photos of machined stainless steel shafts, helical gears, hydraulic manifolds, and brass fittings on SKU cards in a Swiss Industrial Grid. Interactive widgets: Live SKU search input, material/category filters, precision technical specs & MOQ table, and a working Bulk RFQ Basket with MOQ-stepped quantity controls and email RFQ summary generator. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'midc')}`,
   },
   {
     slug: 'real-estate-showcase',
@@ -166,16 +166,16 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     fileName: 'real-estate-showcase.html',
     title: 'Real Estate Showcase — Skyline Greens Residences',
     niche: 'realestate',
-    themeSummary: 'Luxury Architectural Warm Sand, Deep Navy & Emerald',
+    themeSummary: 'Luxury Architectural Warm Sand, Deep Navy & Emerald with Tower Visuals',
     interactiveFeatures: [
-      'Interactive 2 BHK / 3 BHK architectural floor-plan switcher with SVG blueprint',
-      'Curated RERA highlights & amenities grid',
+      'Photorealistic luxury residential tower elevation & sunlit interior photography',
+      'Interactive 2 BHK / 3 BHK architectural floor-plan switcher',
+      'Curated RERA highlights & amenities gallery',
       'Live INR (₹) Home Loan EMI calculator with range sliders',
-      'Email site-visit & brochure request desk',
     ],
     deviceType: 'MOBILE',
     prompt:
-      `Design a complete standalone mobile-first interactive Real Estate Property Showcase web app ("Skyline Greens Residences", Wakad Pune). Palette: Luxury Warm Sand (#F6F1E7), Deep Architectural Navy (#112236), Emerald Accent (#0F766E), Warm Brass (#B68D40). Interactive widgets: Interactive 2 BHK vs 3 BHK floor-plan switcher with crisp architectural SVG blueprint & carpet area specs, curated amenities grid, real-time INR (₹) Home Loan EMI calculator using range sliders (loan amount, interest rate, tenure), and an email-only site-visit slot request form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'realestate')}`,
+      `Design a complete standalone mobile-first interactive Real Estate Property Showcase web app ("Skyline Greens Residences", Wakad Pune). Palette: Luxury Warm Sand (#F6F1E7), Deep Architectural Navy (#112236), Emerald Accent (#0F766E), Warm Brass (#B68D40). Visuals: Striking architectural golden-hour luxury high-rise residential tower elevation hero photo, plus photorealistic modern living room, landscaped rooftop garden, and balcony sunset interior cards with subtle parallax depth. Interactive widgets: Interactive 2 BHK vs 3 BHK floor-plan switcher with carpet area specs, curated amenities grid, real-time INR (₹) Home Loan EMI calculator using range sliders (loan amount, interest rate, tenure), and an email-only site-visit slot request form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'realestate')}`,
   },
 ]);
 
