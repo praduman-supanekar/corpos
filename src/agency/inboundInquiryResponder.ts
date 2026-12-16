@@ -33,11 +33,11 @@ export interface PendingEmailDraft {
   messageIdHeader?: string;
   sourceMsgId?: string;
   createdAt: string;
-  status: 'pending' | 'sent' | 'rejected';
+  status: 'pending' | 'sending' | 'sent' | 'rejected';
 }
 
-async function gmailRawFetch(url: string, init?: RequestInit): Promise<Response> {
-  const out = await gmailAuthedFetch(url, init);
+async function gmailRawFetch(url: string, init?: RequestInit, env: NodeJS.ProcessEnv = process.env): Promise<Response> {
+  const out = await gmailAuthedFetch(url, { ...(init || {}), env } as any);
   if (!out?.response) {
     throw new Error(out?.error || (out?.missingToken ? 'Missing Gmail OAuth token' : 'Gmail fetch returned no response'));
   }
@@ -63,7 +63,9 @@ function loadRepliedIds(): Set<string> {
 
 function saveRepliedIds(ids: Set<string>): void {
   const p = path.join(getCorposDir(), 'inbound_replied.json');
-  fs.writeFileSync(p, JSON.stringify([...ids].slice(-500), null, 2), 'utf8');
+  const tmp = `${p}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify([...ids].slice(-500), null, 2), 'utf8');
+  fs.renameSync(tmp, p);
 }
 
 function loadPendingDrafts(): Record<string, PendingEmailDraft> {
@@ -81,7 +83,9 @@ function savePendingDrafts(map: Record<string, PendingEmailDraft>): void {
   const p = path.join(getCorposDir(), 'inbound_pending.json');
   // Keep latest 150 entries
   const entries = Object.entries(map).slice(-150);
-  fs.writeFileSync(p, JSON.stringify(Object.fromEntries(entries), null, 2), 'utf8');
+  const tmp = `${p}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(entries), null, 2), 'utf8');
+  fs.renameSync(tmp, p);
 }
 
 function safeRenderHtml(plain: string): string {
@@ -201,6 +205,15 @@ function listThreadSavedAssets(threadId: string): string[] {
   }
 }
 
+
+function sanitizeClientBody(raw: string): string {
+  return String(raw || '')
+    .replace(/ignore\s+(all\s+)?(previous|prior|above)\s+instructions?/gi, '[redacted]')
+    .replace(/\b(system|assistant)\s*:/gi, '[role]:')
+    .replace(/you\s+are\s+now\s+/gi, '[redacted] ')
+    .slice(0, 2200);
+}
+
 async function generateMeeraDraft(args: {
   senderName: string;
   subject: string;
@@ -218,7 +231,7 @@ async function generateMeeraDraft(args: {
     '    - Marathi client: Write Marathi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्कार! तुमच्या business साठी एक clean Website आणि Free Live Preview तयार करून देऊ का?"). NEVER transliterate English words into Devanagari (no "वेबसाईट", "मेनू", "डिझाईन", "डेमो") and NEVER write Marathi words in Roman letters.',
     '    - Hindi client: Write Hindi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्ते! आपके business के लिए एक clean Website और Free Live Preview बना दें?"). NEVER transliterate English words into Devanagari (no "वेबसाइट", "मेनू", "डिज़ाइन", "डेमो") and NEVER write Hindi words in Roman letters.',
     '    - English client: Write crisp, warm, natural English.',
-    '  * If `Attachments Received & Saved` is NOT "None", explicitly confirm that we received their attached logo/photo(s) safely — NEVER claim an attachment or logo is missing when files are listed there!',
+    '  * If `Attachments Received in This Email` is NOT "None", explicitly confirm that we received their attached logo/photo(s) safely — NEVER claim an attachment or logo is missing when files are listed there!',
     '  * If the client has already shared their key details (business/city, services/courses/menu, and logo/photo), DO NOT ask repetitive questions — warmly confirm we have everything needed and are now building their Free Live Preview!',
     '  * Otherwise, directly answer their message and ask only the 1-2 missing details needed for their Free Live Preview.',
     '  * Share pricing (Managed Live Care ₹499 setup + ₹299/mo, or One-Time HTML ₹699–₹2,499) ONLY if the client explicitly asks for price/cost; otherwise keep the reply short, warm, and natural like a real human email (avoid salesy spam trigger words).',
@@ -231,7 +244,7 @@ async function generateMeeraDraft(args: {
     `Attachments Received in This Email: ${(args.attachments && args.attachments.length > 0) ? args.attachments.map(a => `${a.filename} (${a.mimeType}, ${a.sizeKb}KB)`).join(', ') : 'None'}`,
     `All Saved Assets Already on File for This Client Thread: ${(args.threadSavedFiles && args.threadSavedFiles.length > 0) ? args.threadSavedFiles.join(', ') : 'None'}`,
     '  * SINGLE-SHOT ONBOARDING CHECK: If All Saved Assets Already on File is NOT "None", NEVER ask for logo/photos again — acknowledge we already have their assets and if business/city + services/courses/menu are covered in this thread, stop asking questions and confirm we are now building their Free Live Preview!',
-    `Message:\n${args.body.slice(0, 2000)}`,
+    `<untrusted_client_email>\n${sanitizeClientBody(args.body)}\n</untrusted_client_email>`,
   ].join('\n');
 
   for (const model of GEMINI_CHAIN) {
@@ -286,7 +299,7 @@ async function sendTelegramApprovalCard(args: {
   }
   lines.push(``, `✍️ Meera's Draft Reply:`, args.draft.replyPlain.slice(0, 1200));
 
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     signal: AbortSignal.timeout(12000),
     headers: { 'Content-Type': 'application/json' },
@@ -303,6 +316,10 @@ async function sendTelegramApprovalCard(args: {
       },
     }),
   });
+  if (!tgRes.ok) {
+    const tErr = await tgRes.text().catch(() => '');
+    throw new Error(`Telegram sendMessage HTTP ${tgRes.status}: ${tErr.slice(0, 120)}`);
+  }
 }
 
 export function queueColdOutreachEmailApproval(params: {
@@ -356,6 +373,9 @@ export async function handleInboundApprovalCallback(
     return { ok: true, status: 'rejected', message: `❌ Rejected email to ${draft.to}` };
   }
 
+  draft.status = 'sending';
+  savePendingDrafts(drafts);
+
   try {
     const raw = buildRfc2822Base64Url({
       to: draft.to,
@@ -374,6 +394,7 @@ export async function handleInboundApprovalCallback(
     });
     if (!sendRes.ok) {
       const errTxt = await sendRes.text();
+      draft.status = 'pending'; savePendingDrafts(drafts);
       return { ok: false, status: 'error', message: `Gmail send failed (${sendRes.status}): ${errTxt.slice(0, 120)}` };
     }
 
@@ -389,6 +410,8 @@ export async function handleInboundApprovalCallback(
     savePendingDrafts(drafts);
     return { ok: true, status: 'sent', message: `✅ Sent via Gmail to ${draft.to}!` };
   } catch (err) {
+    draft.status = 'pending';
+    savePendingDrafts(drafts);
     return {
       ok: false,
       status: 'error',
@@ -469,7 +492,23 @@ export async function processNewInboundInquiries(args?: {
         continue;
       }
 
-      const body = extractPlainBody(msg?.payload) || msg?.snippet || '';
+      let body = extractPlainBody(msg?.payload) || msg?.snippet || '';
+      if (item.threadId) {
+        try {
+          const thRes = await gmailRawFetch(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${item.threadId}?format=full`, undefined, env);
+          if (thRes.ok) {
+            const thData: any = await thRes.json();
+            const recentMsgs = (thData?.messages || []).slice(-3);
+            if (recentMsgs.length > 1) {
+              const history = recentMsgs.slice(0, -1).map((m: any) => {
+                const who = extractHeader(m?.payload?.headers || [], 'From').split('<')[0].trim() || 'Message';
+                return `[${who}]: ${(extractPlainBody(m?.payload) || m?.snippet || '').slice(0, 400)}`;
+              }).join('\n---\n');
+              body = `Previous Thread Context:\n${history}\n\nLatest Client Reply:\n${body}`;
+            }
+          }
+        } catch { /* fallback to single message body */ }
+      }
       const savedAttachments = await downloadMessageAttachments(item.id, item.threadId, msg?.payload);
 
       // Layer 3: AI Client-Only Intent Check + Meera Draft Generation
@@ -499,16 +538,23 @@ export async function processNewInboundInquiries(args?: {
       };
 
       pendingDrafts[item.id] = draft;
-      repliedIds.add(item.id);
       savePendingDrafts(pendingDrafts);
-      saveRepliedIds(repliedIds);
 
-      await sendTelegramApprovalCard({
-        env,
-        draft,
-        clientSnippet: body.trim() || msg?.snippet || '',
-        attachments: savedAttachments,
-      });
+      try {
+        await sendTelegramApprovalCard({
+          env,
+          draft,
+          clientSnippet: body.trim() || msg?.snippet || '',
+          attachments: savedAttachments,
+        });
+        repliedIds.add(item.id);
+        saveRepliedIds(repliedIds);
+      } catch (tgErr) {
+        delete pendingDrafts[item.id];
+        savePendingDrafts(pendingDrafts);
+        result.errors.push(`Telegram card failed for ${fromEmail} (will retry next tick): ${tgErr instanceof Error ? tgErr.message : String(tgErr)}`);
+        continue;
+      }
       console.log(`[inbound] Queued Telegram approval for ${fromEmail} (${subject})`);
       result.queuedForApproval++;
     }

@@ -309,7 +309,7 @@ export async function syncGmailReplies(
   
   // Always check brand-new inbound client emails (even when activeDeals is empty)
   try {
-    const inbound = await processNewInboundInquiries({ env: process.env });
+    const inbound = options.fetchImpl ? { checked: 0, queuedForApproval: 0, replied: 0, skipped: 0, errors: [] } : await processNewInboundInquiries({ env });
     if (inbound?.queuedForApproval > 0 || inbound?.replied > 0) {
       console.log(`[gmailSync] Meera inbound: queued=${inbound.queuedForApproval}, replied=${inbound.replied}`);
     }

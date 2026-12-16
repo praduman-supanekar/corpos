@@ -536,7 +536,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           const { runMonthlyCareRenewalSweep } = await import('./src/business/monthlyCareEngine.ts');
           const careSweep = await runMonthlyCareRenewalSweep(orchestrator, { env, fetchImpl });
           if (careSweep.remindersSent > 0 || careSweep.autoPaused > 0) {
-            console.log(`[${result.ranAt}] Monthly Care Sweep: checked=${careSweep.checked}, reminders=${careSweep.remindersSent}, paused=${careSweep.autoPaused}`);
+            console.log(`[${new Date().toISOString()}] Monthly Care Sweep: checked=${careSweep.checked}, reminders=${careSweep.remindersSent}, paused=${careSweep.autoPaused}`);
           }
         } catch (careErr) {
           console.error('[MonthlyCare] Sweep error:', careErr?.message || careErr);
