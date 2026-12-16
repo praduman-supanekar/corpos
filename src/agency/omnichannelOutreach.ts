@@ -818,7 +818,8 @@ export function prepareOmnichannelOutreach(
   // CHANNEL 1: EMAIL (Valid email exists -> Gmail approval pipeline)
   // =========================================================================
   if (resolvedEmail) {
-    const emailSubject = `Quick website preview idea for ${clientName}`;
+    const shortBizName = String(clientName || '').split(/\s+[-—|]\s+/)[0].trim().slice(0, 28) || 'your business';
+    const emailSubject = `Preview idea — ${shortBizName}`.slice(0, 45);
     const emailBody = [
       `Hi ${contactName},`,
       '',

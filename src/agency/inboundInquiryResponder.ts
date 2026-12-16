@@ -190,11 +190,23 @@ async function downloadMessageAttachments(msgId: string, threadId: string, paylo
   return saved;
 }
 
+
+function listThreadSavedAssets(threadId: string): string[] {
+  try {
+    const dir = path.join(getCorposDir(), 'client_assets', threadId);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter((name) => !name.startsWith('.'));
+  } catch {
+    return [];
+  }
+}
+
 async function generateMeeraDraft(args: {
   senderName: string;
   subject: string;
   body: string;
   attachments?: SavedAttachmentInfo[];
+  threadSavedFiles?: string[];
   apiKey: string;
 }): Promise<string> {
   const prompt = [
@@ -216,7 +228,9 @@ async function generateMeeraDraft(args: {
     '',
     `Sender Name: ${args.senderName}`,
     `Subject: ${args.subject}`,
-    `Attachments Received & Saved: ${(args.attachments && args.attachments.length > 0) ? args.attachments.map(a => `${a.filename} (${a.mimeType}, ${a.sizeKb}KB)`).join(', ') : 'None'}`,
+    `Attachments Received in This Email: ${(args.attachments && args.attachments.length > 0) ? args.attachments.map(a => `${a.filename} (${a.mimeType}, ${a.sizeKb}KB)`).join(', ') : 'None'}`,
+    `All Saved Assets Already on File for This Client Thread: ${(args.threadSavedFiles && args.threadSavedFiles.length > 0) ? args.threadSavedFiles.join(', ') : 'None'}`,
+    '  * SINGLE-SHOT ONBOARDING CHECK: If All Saved Assets Already on File is NOT "None", NEVER ask for logo/photos again — acknowledge we already have their assets and if business/city + services/courses/menu are covered in this thread, stop asking questions and confirm we are now building their Free Live Preview!',
     `Message:\n${args.body.slice(0, 2000)}`,
   ].join('\n');
 
@@ -459,7 +473,8 @@ export async function processNewInboundInquiries(args?: {
       const savedAttachments = await downloadMessageAttachments(item.id, item.threadId, msg?.payload);
 
       // Layer 3: AI Client-Only Intent Check + Meera Draft Generation
-      const draftPlain = await generateMeeraDraft({ senderName, subject, body, attachments: savedAttachments, apiKey });
+      const threadSavedFiles = listThreadSavedAssets(item.threadId || item.id);
+      const draftPlain = await generateMeeraDraft({ senderName, subject, body, attachments: savedAttachments, threadSavedFiles, apiKey });
       if (!draftPlain || /^SKIP_NOT_CLIENT\b/i.test(draftPlain.trim())) {
         repliedIds.add(item.id);
         result.skipped++;
