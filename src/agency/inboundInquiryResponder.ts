@@ -30,6 +30,7 @@ export interface PendingEmailDraft {
   replyPlain: string;
   replyHtml: string;
   threadId?: string;
+  messageIdHeader?: string;
   sourceMsgId?: string;
   createdAt: string;
   status: 'pending' | 'sent' | 'rejected';
@@ -148,7 +149,7 @@ async function generateMeeraDraft(args: {
     '    - Hindi client: Write Hindi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्ते! आपके business के लिए एक clean Website और Free Live Preview बना दें?"). NEVER transliterate English words into Devanagari (no "वेबसाइट", "मेनू", "डिज़ाइन", "डेमो") and NEVER write Hindi words in Roman letters.',
     '    - English client: Write crisp, warm, natural English.',
     '  * Directly answer their request and ask 2-3 quick details needed to build their free live preview (business name, city/area, main services/menu, and logo/photos if ready).',
-    '  * Share transparent pricing only if relevant: Managed Live Care (₹399–₹1,499 setup + ₹199–₹399/mo, typical ₹499 setup + ₹299/mo) or One-Time HTML File (₹699–₹2,499 one-time, ₹0/mo).',
+    '  * Share pricing (Managed Live Care ₹499 setup + ₹299/mo, or One-Time HTML ₹699–₹2,499) ONLY if the client explicitly asks for price/cost; otherwise keep the reply short, warm, and natural like a real human email (avoid salesy spam trigger words).',
     '  * Mention showcase link cleanly without https:// -> corpos-studio.pages.dev',
     '  * Sign off strictly as: Meera\\nClient Manager, CorpOS Digital Studio',
     '  * Return ONLY the plain email body (no subject line, no markdown fences).',
@@ -281,7 +282,8 @@ export async function handleInboundApprovalCallback(
       to: draft.to,
       subject: draft.replySubject,
       body: draft.replyPlain,
-      htmlBody: draft.replyHtml,
+      inReplyTo: draft.messageIdHeader,
+      references: draft.messageIdHeader,
     });
     const sendPayload: Record<string, string> = { raw };
     if (draft.threadId) sendPayload.threadId = draft.threadId;
@@ -368,6 +370,7 @@ export async function processNewInboundInquiries(args?: {
       const headers = msg?.payload?.headers || [];
       const fromRaw = extractHeader(headers, 'From');
       const subject = extractHeader(headers, 'Subject') || '(No Subject)';
+      const messageIdHeader = extractHeader(headers, 'Message-ID');
       const listUnsub = extractHeader(headers, 'List-Unsubscribe');
       const listId = extractHeader(headers, 'List-Id');
       const autoSubmitted = extractHeader(headers, 'Auto-Submitted');
@@ -408,6 +411,7 @@ export async function processNewInboundInquiries(args?: {
         replyPlain: draftPlain,
         replyHtml: safeRenderHtml(draftPlain),
         threadId: item.threadId,
+        messageIdHeader: messageIdHeader || undefined,
         sourceMsgId: item.id,
         createdAt: new Date().toISOString(),
         status: 'pending',

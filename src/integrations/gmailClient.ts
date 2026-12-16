@@ -64,6 +64,8 @@ export interface SendAuthorizedEmailInput {
   htmlBody?: string;
   /** Optional file attachments (encoded via multipart/mixed + RFC 2045 base64). */
   attachments?: EmailAttachment[];
+  inReplyTo?: string;
+  references?: string;
   actorId?: string;
   taskId?: string | null;
   contactRecord?: GmailContactRecord | null;
@@ -578,6 +580,8 @@ export function buildRfc2822Base64Url(params: {
   const rfc2822 = [
     `To: ${params.to}`,
     `Subject: ${encodedSubject}`,
+    ...(params.inReplyTo ? [`In-Reply-To: ${params.inReplyTo}`] : []),
+    ...(params.references || params.inReplyTo ? [`References: ${params.references || params.inReplyTo}`] : []),
     'MIME-Version: 1.0',
     `Content-Type: ${contentType}`,
     'Content-Transfer-Encoding: 8bit',
