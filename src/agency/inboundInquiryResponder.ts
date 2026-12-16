@@ -133,10 +133,68 @@ function extractPlainBody(payload: any): string {
   return '';
 }
 
+
+interface SavedAttachmentInfo {
+  filename: string;
+  mimeType: string;
+  savedPath: string;
+  sizeKb: number;
+}
+
+function collectAttachmentParts(payload: any, out: Array<{ filename: string; mimeType: string; attachmentId: string }> = []): Array<{ filename: string; mimeType: string; attachmentId: string }> {
+  if (!payload) return out;
+  const mime = String(payload.mimeType || '').toLowerCase();
+  const attId = payload.body?.attachmentId;
+  const isMedia = mime.startsWith('image/') || mime === 'application/pdf';
+  if (attId && (isMedia || (payload.filename && payload.filename.trim()))) {
+    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : mime.includes('pdf') ? 'pdf' : 'jpg';
+    const rawName = (payload.filename && payload.filename.trim()) || `inline_${out.length + 1}.${ext}`;
+    out.push({ filename: rawName, mimeType: mime || 'application/octet-stream', attachmentId: attId });
+  }
+  if (Array.isArray(payload.parts)) {
+    for (const part of payload.parts) collectAttachmentParts(part, out);
+  }
+  return out;
+}
+
+async function downloadMessageAttachments(msgId: string, threadId: string, payload: any): Promise<SavedAttachmentInfo[]> {
+  const parts = collectAttachmentParts(payload);
+  if (parts.length === 0) return [];
+  const assetDir = path.join(getCorposDir(), 'client_assets', threadId || msgId);
+  fs.mkdirSync(assetDir, { recursive: true });
+  const saved: SavedAttachmentInfo[] = [];
+
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    try {
+      const res = await gmailRawFetch(
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${msgId}/attachments/${encodeURIComponent(p.attachmentId)}`
+      );
+      if (!res.ok) continue;
+      const data: any = await res.json();
+      if (!data?.data) continue;
+      const buf = Buffer.from(String(data.data).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+      const safeName = `${Date.now()}_${i + 1}_${p.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const fullPath = path.join(assetDir, safeName);
+      fs.writeFileSync(fullPath, buf);
+      saved.push({
+        filename: p.filename,
+        mimeType: p.mimeType,
+        savedPath: fullPath,
+        sizeKb: Math.max(1, Math.round(buf.length / 1024)),
+      });
+    } catch {
+      // Skip unreadable attachment
+    }
+  }
+  return saved;
+}
+
 async function generateMeeraDraft(args: {
   senderName: string;
   subject: string;
   body: string;
+  attachments?: SavedAttachmentInfo[];
   apiKey: string;
 }): Promise<string> {
   const prompt = [
@@ -148,7 +206,9 @@ async function generateMeeraDraft(args: {
     '    - Marathi client: Write Marathi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्कार! तुमच्या business साठी एक clean Website आणि Free Live Preview तयार करून देऊ का?"). NEVER transliterate English words into Devanagari (no "वेबसाईट", "मेनू", "डिझाईन", "डेमो") and NEVER write Marathi words in Roman letters.',
     '    - Hindi client: Write Hindi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्ते! आपके business के लिए एक clean Website और Free Live Preview बना दें?"). NEVER transliterate English words into Devanagari (no "वेबसाइट", "मेनू", "डिज़ाइन", "डेमो") and NEVER write Hindi words in Roman letters.',
     '    - English client: Write crisp, warm, natural English.',
-    '  * Directly answer their request and ask 2-3 quick details needed to build their free live preview (business name, city/area, main services/menu, and logo/photos if ready).',
+    '  * If `Attachments Received & Saved` is NOT "None", explicitly confirm that we received their attached logo/photo(s) safely — NEVER claim an attachment or logo is missing when files are listed there!',
+    '  * If the client has already shared their key details (business/city, services/courses/menu, and logo/photo), DO NOT ask repetitive questions — warmly confirm we have everything needed and are now building their Free Live Preview!',
+    '  * Otherwise, directly answer their message and ask only the 1-2 missing details needed for their Free Live Preview.',
     '  * Share pricing (Managed Live Care ₹499 setup + ₹299/mo, or One-Time HTML ₹699–₹2,499) ONLY if the client explicitly asks for price/cost; otherwise keep the reply short, warm, and natural like a real human email (avoid salesy spam trigger words).',
     '  * Mention showcase link cleanly without https:// -> corpos-studio.pages.dev',
     '  * Sign off strictly as: Meera\\nClient Manager, CorpOS Digital Studio',
@@ -156,6 +216,7 @@ async function generateMeeraDraft(args: {
     '',
     `Sender Name: ${args.senderName}`,
     `Subject: ${args.subject}`,
+    `Attachments Received & Saved: ${(args.attachments && args.attachments.length > 0) ? args.attachments.map(a => `${a.filename} (${a.mimeType}, ${a.sizeKb}KB)`).join(', ') : 'None'}`,
     `Message:\n${args.body.slice(0, 2000)}`,
   ].join('\n');
 
@@ -192,6 +253,7 @@ async function sendTelegramApprovalCard(args: {
   env: NodeJS.ProcessEnv;
   draft: PendingEmailDraft;
   clientSnippet?: string;
+  attachments?: SavedAttachmentInfo[];
 }): Promise<void> {
   const token = args.env.TELEGRAM_BOT_TOKEN || args.env.CORPOS_TELEGRAM_BOT_TOKEN;
   const chatId = args.env.TELEGRAM_CHAT_ID || args.env.CORPOS_TELEGRAM_CHAT_ID;
@@ -202,6 +264,9 @@ async function sendTelegramApprovalCard(args: {
     `• From: ${args.draft.senderName} (${args.draft.to})`,
     `• Subject: ${args.draft.subject}`,
   ];
+  if (args.attachments && args.attachments.length > 0) {
+    lines.push(`📎 Attachments Saved: ${args.attachments.length} file(s) (${args.attachments.map((a) => a.filename).join(', ')})`);
+  }
   if (args.clientSnippet) {
     lines.push(``, `👤 Client Message:`, args.clientSnippet.slice(0, 320));
   }
@@ -391,9 +456,10 @@ export async function processNewInboundInquiries(args?: {
       }
 
       const body = extractPlainBody(msg?.payload) || msg?.snippet || '';
+      const savedAttachments = await downloadMessageAttachments(item.id, item.threadId, msg?.payload);
 
       // Layer 3: AI Client-Only Intent Check + Meera Draft Generation
-      const draftPlain = await generateMeeraDraft({ senderName, subject, body, apiKey });
+      const draftPlain = await generateMeeraDraft({ senderName, subject, body, attachments: savedAttachments, apiKey });
       if (!draftPlain || /^SKIP_NOT_CLIENT\b/i.test(draftPlain.trim())) {
         repliedIds.add(item.id);
         result.skipped++;
@@ -426,6 +492,7 @@ export async function processNewInboundInquiries(args?: {
         env,
         draft,
         clientSnippet: body.trim() || msg?.snippet || '',
+        attachments: savedAttachments,
       });
       console.log(`[inbound] Queued Telegram approval for ${fromEmail} (${subject})`);
       result.queuedForApproval++;
