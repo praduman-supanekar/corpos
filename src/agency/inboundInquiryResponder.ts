@@ -121,7 +121,7 @@ async function generateMeeraInboundReply(args: {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.4, maxOutputTokens: 500 },
+            generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
           }),
           signal: AbortSignal.timeout(20_000),
         },
