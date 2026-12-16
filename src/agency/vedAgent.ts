@@ -1,4 +1,3 @@
-import { executeVedBossAction, isVedBossAction } from './vedBossRouter.ts';
 /**
  * CorpOS Part 22 — Ved (वेद): 24/7 Voice Chief-of-Staff Brain & Tool Router
  * (`src/agency/vedAgent.ts`, Agent #42 `ops-chief-of-staff`)
@@ -1583,7 +1582,8 @@ export async function handleVedCommand(
           }
 
           // Action: Universal Boss Router (add_agency_demo, edit_agency_site, revise_site, manage_care, boss_dispatch)
-          if (isVedBossAction(plan.action)) {
+          if (['add_agency_demo','edit_agency_site','revise_site','manage_care','boss_dispatch'].includes(plan.action)) {
+            const { executeVedBossAction } = await import('./vedBossRouter.ts');
             const bossRes = await executeVedBossAction({
               action: plan.action,
               params: plan.params,

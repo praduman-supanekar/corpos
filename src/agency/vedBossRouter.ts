@@ -1,6 +1,11 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+let _fs: any, _path: any, _execFileSync: any;
+async function loadNodeDeps() {
+  if (!_fs) {
+    _fs = (await import('node:fs')).default;
+    _path = (await import('node:path')).default;
+    _execFileSync = (await import('node:child_process')).execFileSync;
+  }
+}
 
 export type VedBossActionName =
   | 'add_agency_demo'
@@ -104,11 +109,11 @@ function slugify(input: string, fallback = 'custom-demo'): string {
 }
 
 function backupFile(rootDir: string, filePath: string, label: string): string | null {
-  if (!fs.existsSync(filePath)) return null;
-  const dir = path.join(rootDir, '.corpos', 'backups');
-  fs.mkdirSync(dir, { recursive: true });
-  const dst = path.join(dir, `${label}-${Date.now()}.html`);
-  fs.copyFileSync(filePath, dst);
+  if (!_fs.existsSync(filePath)) return null;
+  const dir = _path.join(rootDir, '.corpos', 'backups');
+  _fs.mkdirSync(dir, { recursive: true });
+  const dst = _path.join(dir, `${label}-${Date.now()}.html`);
+  _fs.copyFileSync(filePath, dst);
   return dst;
 }
 
@@ -152,7 +157,8 @@ export async function executeVedBossAction(opts: {
   rawCommand: string;
   rootDir?: string;
 }): Promise<{ ok: boolean; replyMr: string; replyEn: string; details: Record<string, unknown> }> {
-  const rootDir = path.resolve(opts.rootDir || process.cwd());
+  await loadNodeDeps();
+  const rootDir = _path.resolve(opts.rootDir || process.cwd());
   const p = opts.params || {};
 
   // 1) BUILD NEW CUSTOM SHOWCASE DEMO + ADD TO public/demos & public/agency.html
@@ -181,16 +187,16 @@ export async function executeVedBossAction(opts: {
     ].join('\n');
 
     const html = await callGeminiHtml(prompt, 8192);
-    const demosDir = path.join(rootDir, 'public', 'demos');
-    fs.mkdirSync(demosDir, { recursive: true });
-    const outPath = path.join(demosDir, `${slug}.html`);
-    fs.writeFileSync(outPath, html, 'utf8');
+    const demosDir = _path.join(rootDir, 'public', 'demos');
+    _fs.mkdirSync(demosDir, { recursive: true });
+    const outPath = _path.join(demosDir, `${slug}.html`);
+    _fs.writeFileSync(outPath, html, 'utf8');
 
-    const agencyPath = path.join(rootDir, 'public', 'agency.html');
+    const agencyPath = _path.join(rootDir, 'public', 'agency.html');
     let addedToAgency = false;
-    if (fs.existsSync(agencyPath)) {
+    if (_fs.existsSync(agencyPath)) {
       backupFile(rootDir, agencyPath, 'agency-before-demo');
-      const agencyHtml = fs.readFileSync(agencyPath, 'utf8');
+      const agencyHtml = _fs.readFileSync(agencyPath, 'utf8');
       const updated = appendDemoCardToAgencyHtml(agencyHtml, {
         slug,
         title,
@@ -198,7 +204,7 @@ export async function executeVedBossAction(opts: {
         badge: niche.toUpperCase(),
       });
       if (updated.inserted) {
-        fs.writeFileSync(agencyPath, updated.html, 'utf8');
+        _fs.writeFileSync(agencyPath, updated.html, 'utf8');
         addedToAgency = true;
       }
     }
@@ -217,8 +223,8 @@ export async function executeVedBossAction(opts: {
 
   // 2) SAFE STAGED EDIT OF OWN AGENCY SITE (public/agency.html -> public/agency-preview.html)
   if (opts.action === 'edit_agency_site') {
-    const agencyPath = path.join(rootDir, 'public', 'agency.html');
-    if (!fs.existsSync(agencyPath)) {
+    const agencyPath = _path.join(rootDir, 'public', 'agency.html');
+    if (!_fs.existsSync(agencyPath)) {
       return {
         ok: false,
         replyMr: 'agency.html फाईल सापडली नाही Boss.',
@@ -229,7 +235,7 @@ export async function executeVedBossAction(opts: {
     const changeReq = String(p.instructions || p.changes || opts.rawCommand).trim();
     const applyDirect = Boolean(p.applyDirectly);
     const backup = backupFile(rootDir, agencyPath, 'agency-edit');
-    const currentHtml = fs.readFileSync(agencyPath, 'utf8');
+    const currentHtml = _fs.readFileSync(agencyPath, 'utf8');
 
     const prompt = [
       'You are editing CorpOS Digital Studio agency website HTML (public/agency.html).',
@@ -246,11 +252,11 @@ export async function executeVedBossAction(opts: {
     const updatedHtml = await callGeminiHtml(prompt, 12000);
     const targetPath = applyDirect
       ? agencyPath
-      : path.join(rootDir, 'public', 'agency-preview.html');
-    fs.writeFileSync(targetPath, updatedHtml, 'utf8');
+      : _path.join(rootDir, 'public', 'agency-preview.html');
+    _fs.writeFileSync(targetPath, updatedHtml, 'utf8');
 
     await notifyOwnerTelegram(
-      `🛠️ एजन्सी वेबसाईट एडिट तयार!\n• बदल: ${changeReq.slice(0, 200)}\n• बॅकअप सेव्ह: ${backup ? path.basename(backup) : 'N/A'}\n• सेव्ह लोकेशन: ${applyDirect ? 'public/agency.html (Direct)' : 'public/agency-preview.html (Safe Preview)'}`,
+      `🛠️ एजन्सी वेबसाईट एडिट तयार!\n• बदल: ${changeReq.slice(0, 200)}\n• बॅकअप सेव्ह: ${backup ? _path.basename(backup) : 'N/A'}\n• सेव्ह लोकेशन: ${applyDirect ? 'public/agency.html (Direct)' : 'public/agency-preview.html (Safe Preview)'}`,
     );
 
     return {
@@ -259,7 +265,7 @@ export async function executeVedBossAction(opts: {
         ? `Boss, एजन्सी वेबसाईटमध्ये तुझा बदल सेफ बॅकअप घेऊन सेव्ह केला आहे. टेलिग्रामवर डिटेल्स पाठवलेत.`
         : `Boss, तुझ्या एजन्सी साईटचा नवीन प्रिव्ह्यू सेफ बॅकअप घेऊन तयार ठेवला आहे (agency-preview.html). ओके म्हणाल्यावर मुख्य साईटवर लाईव्ह करू!`,
       replyEn: `Boss, saved your agency site update with an automatic backup and sent details to Telegram.`,
-      details: { targetFile: path.relative(rootDir, targetPath), backup, bytes: updatedHtml.length },
+      details: { targetFile: _path.relative(rootDir, targetPath), backup, bytes: updatedHtml.length },
     };
   }
 
@@ -267,8 +273,8 @@ export async function executeVedBossAction(opts: {
   if (opts.action === 'revise_site') {
     const targetName = slugify(String(p.slug || p.businessName || ''), '');
     const instructions = String(p.instructions || p.changes || opts.rawCommand).trim();
-    const demosDir = path.join(rootDir, 'public', 'demos');
-    const files = fs.existsSync(demosDir) ? fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')) : [];
+    const demosDir = _path.join(rootDir, 'public', 'demos');
+    const files = _fs.existsSync(demosDir) ? _fs.readdirSync(demosDir).filter((f) => f.endsWith('.html')) : [];
     const match =
       files.find((f) => targetName && f.toLowerCase().includes(targetName)) ||
       files.find((f) => instructions.toLowerCase().includes(f.replace('.html', '').split('-')[0]));
@@ -282,9 +288,9 @@ export async function executeVedBossAction(opts: {
       };
     }
 
-    const filePath = path.join(demosDir, match);
+    const filePath = _path.join(demosDir, match);
     const backup = backupFile(rootDir, filePath, `revise-${match.replace('.html', '')}`);
-    const existingHtml = fs.readFileSync(filePath, 'utf8');
+    const existingHtml = _fs.readFileSync(filePath, 'utf8');
 
     const prompt = [
       `Revise this website HTML (${match}) according to the founder's exact instructions.`,
@@ -295,10 +301,10 @@ export async function executeVedBossAction(opts: {
     ].join('\n');
 
     const revisedHtml = await callGeminiHtml(prompt, 10000);
-    fs.writeFileSync(filePath, revisedHtml, 'utf8');
+    _fs.writeFileSync(filePath, revisedHtml, 'utf8');
 
     await notifyOwnerTelegram(
-      `🎨 साईट रिव्हिजन पूर्ण!\n• फाईल: public/demos/${match}\n• बदल: ${instructions.slice(0, 200)}\n• बॅकअप: ${backup ? path.basename(backup) : 'N/A'}`,
+      `🎨 साईट रिव्हिजन पूर्ण!\n• फाईल: public/demos/${match}\n• बदल: ${instructions.slice(0, 200)}\n• बॅकअप: ${backup ? _path.basename(backup) : 'N/A'}`,
     );
 
     return {
@@ -319,7 +325,7 @@ export async function executeVedBossAction(opts: {
       args.push(String(p.target).trim());
       if (cmd === 'renew' && p.utr) args.push(String(p.utr).trim());
     }
-    const out = execFileSync('node', args, { cwd: rootDir, encoding: 'utf8', timeout: 25_000 }).trim();
+    const out = _execFileSync('node', args, { cwd: rootDir, encoding: 'utf8', timeout: 25_000 }).trim();
     await notifyOwnerTelegram(`💼 Monthly Care (${cmd}):\n${out.slice(0, 1500)}`);
     return {
       ok: true,
@@ -332,9 +338,9 @@ export async function executeVedBossAction(opts: {
   // 5) UNIVERSAL BOSS DISPATCH (Team Orders / Safe Status / Live Push Request)
   const dept = String(p.department || 'Operations').trim();
   const taskText = String(p.instruction || opts.rawCommand).trim();
-  const tasksPath = path.join(rootDir, '.corpos', 'ved-boss-orders.json');
-  fs.mkdirSync(path.dirname(tasksPath), { recursive: true });
-  const prev = fs.existsSync(tasksPath) ? JSON.parse(fs.readFileSync(tasksPath, 'utf8') || '[]') : [];
+  const tasksPath = _path.join(rootDir, '.corpos', 'ved-boss-orders.json');
+  _fs.mkdirSync(_path.dirname(tasksPath), { recursive: true });
+  const prev = _fs.existsSync(tasksPath) ? JSON.parse(_fs.readFileSync(tasksPath, 'utf8') || '[]') : [];
   const order = {
     id: `boss_${Date.now()}`,
     department: dept,
@@ -343,7 +349,7 @@ export async function executeVedBossAction(opts: {
     createdAt: new Date().toISOString(),
   };
   prev.unshift(order);
-  fs.writeFileSync(tasksPath, JSON.stringify(prev.slice(0, 100), null, 2), 'utf8');
+  _fs.writeFileSync(tasksPath, JSON.stringify(prev.slice(0, 100), null, 2), 'utf8');
   await notifyOwnerTelegram(`📋 Ved Boss Order (${dept}):\n${taskText}`);
 
   return {
