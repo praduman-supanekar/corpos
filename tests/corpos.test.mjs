@@ -20127,10 +20127,10 @@ test('178. Part 21 (§3): CLI `pipeline discover --provider auto` + `--no-enrich
 });
 
 // ============================================================================
-// CorpOS Part 22 — Vedika (वेदिका): 24/7 Voice Chief-of-Staff (Tests 179–183)
+// CorpOS Part 22 — Ved (वेद): 24/7 Voice Chief-of-Staff (Tests 179–183)
 // ============================================================================
 
-test('179. Part 22: Agent #42 Vedika (ops-chief-of-staff) registered with valid manifest, SOP & alias, idempotent 41 -> 42 SQLite migration preserving SHA-256 chain, and zero 2D/3D Executive Pod collisions', async () => {
+test('179. Part 22: Agent #42 Ved (ops-chief-of-staff) registered with valid manifest, SOP & alias, idempotent 41 -> 42 SQLite migration preserving SHA-256 chain, and zero 2D/3D Executive Pod collisions', async () => {
   const { dir, dbPath } = makeTempDbPath('t179-ved42');
   let storage = new SqliteStorageAdapter(dbPath);
   await storage.init();
@@ -20139,7 +20139,7 @@ test('179. Part 22: Agent #42 Vedika (ops-chief-of-staff) registered with valid 
     const state = storage.getState();
     assert.equal(state.agents.length, 42);
     const ved = state.agents.find((a) => a.id === 'ops-chief-of-staff');
-    assert.ok(ved, 'Agent #42 Vedika (ops-chief-of-staff) must exist');
+    assert.ok(ved, 'Agent #42 Ved (ops-chief-of-staff) must exist');
     assert.equal(ved.department, 'executive');
     assert.equal(ved.managerId, 'exec-ceo');
     assert.equal(await verifyCapabilityManifest(ved.manifest), true);
@@ -20178,7 +20178,7 @@ test('179. Part 22: Agent #42 Vedika (ops-chief-of-staff) registered with valid 
     const orch = createOfflineOrchestrator(storage);
     const deal = await discoverAgencyLead(orch, {
       niche: 'Dental Clinic',
-      clientName: 'Vedika Migration Dental',
+      clientName: 'Ved Migration Dental',
       contactName: 'Dr. Deshmukh',
       contactEmail: 'deshmukh@vedmig.example',
       amountInr: 799,
@@ -20218,7 +20218,7 @@ test('179. Part 22: Agent #42 Vedika (ops-chief-of-staff) registered with valid 
   }
 });
 
-test('180. Part 22: Multilingual Vedika Brain (Marathi/Hindi/English), rolling 8-turn session memory, ASI09 high-risk confirmation gate, and Natural Indian Neural TTS + browser fallback', async () => {
+test('180. Part 22: Multilingual Ved Brain (Marathi/Hindi/English), rolling 8-turn session memory, ASI09 high-risk confirmation gate, and Natural Indian Neural TTS + browser fallback', async () => {
   const storage = new SqliteStorageAdapter(':memory:');
   await storage.init();
   const sessionId = 'test-ved-180';
@@ -20391,7 +20391,7 @@ test('180. Part 22: Multilingual Vedika Brain (Marathi/Hindi/English), rolling 8
     assert.equal(confirmed.executed, true);
     assert.equal(confirmed.decision, 'CONFIRM');
 
-    // Rolling session memory capped at 8 CEO+Vedika turns (16 messages)
+    // Rolling session memory capped at 8 CEO+Ved turns (16 messages)
     for (let i = 0; i < 5; i += 1) {
       await handleVedCommand({
         orchestrator: orch,
@@ -20402,7 +20402,7 @@ test('180. Part 22: Multilingual Vedika Brain (Marathi/Hindi/English), rolling 8
     }
     const snap = getVedSessionSnapshot(sessionId);
     assert.ok(snap);
-    assert.equal(snap.turns.length, 16, 'Rolling 8-turn memory must cap at 16 CEO+Vedika turn entries');
+    assert.equal(snap.turns.length, 16, 'Rolling 8-turn memory must cap at 16 CEO+Ved turn entries');
 
     // 6. vedVoice.ts language detection, voice resolution, SSML, mocked WebSocket binary Edge TTS & browser fallback
     assert.equal(detectVedSpokenLanguage('आज काय झालं?'), 'mr-IN');
@@ -20486,7 +20486,7 @@ test('180. Part 22: Multilingual Vedika Brain (Marathi/Hindi/English), rolling 8
   }
 });
 
-test('181. Part 22: Local Control Server POST /api/ved/voice & /api/ved/confirm enforce Bearer auth, run .webm STT -> Vedika -> Neural TTS, complete ASI09 confirmation, and leak ZERO secrets', async () => {
+test('181. Part 22: Local Control Server POST /api/ved/voice & /api/ved/confirm enforce Bearer auth, run .webm STT -> Ved -> Neural TTS, complete ASI09 confirmation, and leak ZERO secrets', async () => {
   const { dir, dbPath } = makeTempDbPath('t181-ved-server');
   const storage = new SqliteStorageAdapter(dbPath);
   await storage.init();
@@ -20539,7 +20539,7 @@ test('181. Part 22: Local Control Server POST /api/ved/voice & /api/ved/confirm 
     });
     assert.equal(unauth.status, 401);
 
-    // 2. Authenticated .webm base64 audio -> Groq Whisper STT -> Vedika -> Neural TTS
+    // 2. Authenticated .webm base64 audio -> Groq Whisper STT -> Ved -> Neural TTS
     const webmBytes = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04]);
     const voiceRes = await fetch(`${baseUrl}/api/ved/voice`, {
       method: 'POST',
@@ -20685,7 +20685,7 @@ test('182. Part 22: 24/7 Telegram Voice (sendVoice + sendMessage), /ved ASI09 co
     assert.equal(intruder.securityDenied, true);
     assert.ok(storage.getState().auditLog.some((e) => e.eventType === 'TELEGRAM_UNAUTHORIZED'));
 
-    // 2. Authorized CEO message.voice -> Whisper STT -> Vedika -> sends BOTH sendVoice AND sendMessage
+    // 2. Authorized CEO message.voice -> Whisper STT -> Ved -> sends BOTH sendVoice AND sendMessage
     tgCalls.length = 0;
     const voiceRes = await handleTelegramUpdate(
       orch,
@@ -20898,14 +20898,14 @@ test('183. Part 22: CLI `node cli.mjs ved --status` & `ved "आज काय झ
     try {
       await runCli(['ved', '--status'], { dbPath, env: {} });
       const statusOut = captured.join('\n');
-      assert.match(statusOut, /Vedika \(वेदिका/);
+      assert.match(statusOut, /Ved \(वेद/);
       assert.match(statusOut, /Agent #42 Chief-of-Staff/);
       assert.match(statusOut, /mr-IN-ManoharNeural/);
 
       captured.length = 0;
       await runCli(['ved', 'आज काय झालं?'], { dbPath, env: {} });
       const cmdOut = captured.join('\n');
-      assert.match(cmdOut, /Vedika \(वेदिका/);
+      assert.match(cmdOut, /Ved \(वेद/);
       assert.match(cmdOut, /Delegated:.*sales-director/);
       assert.match(cmdOut, /Language: mr-IN/);
     } finally {
@@ -21180,7 +21180,7 @@ test('186. Part 23: Zoya rejects AI-slop clichés, neon purple/indigo gradients,
 });
 
 // ============================================================================
-// Part 24 — Vedika Proactive Calling, Exact IST Callback Memory,
+// Part 24 — Ved Proactive Calling, Exact IST Callback Memory,
 // Daily 70/30 Quota Governor & 5-Specialist Web Studio Squad (Tests 187–190)
 // ============================================================================
 
@@ -21259,7 +21259,7 @@ test('187. Part 24: Exact IST Voice Time Parser, SQLite Persistence Across Reloa
 
       // 4. Executive Brief strict <= 3 sentences & <= 45 words cap (no essays read aloud)
       const longEssay =
-        'Sentence one explains the complete quarterly roadmap with extensive background details for every stakeholder. Sentence two lists five different restaurant leads across Pune, Mumbai, Nashik, Kolhapur, and Satara with full descriptions. Sentence three adds twenty extra words about website templates, typography, hosting, SSL certificates, DNS records, and billing cycles. Sentence four should definitely never be spoken aloud by Vedika.';
+        'Sentence one explains the complete quarterly roadmap with extensive background details for every stakeholder. Sentence two lists five different restaurant leads across Pune, Mumbai, Nashik, Kolhapur, and Satara with full descriptions. Sentence three adds twenty extra words about website templates, typography, hosting, SSL certificates, DNS records, and billing cycles. Sentence four should definitely never be spoken aloud by Ved.';
       const briefRes = formatExecutiveCallBrief(longEssay);
       assert.ok(briefRes.wordCount <= 45, `Brief exceeded 45 words (${briefRes.wordCount})`);
       assert.ok(briefRes.sentenceCount <= 3, `Brief exceeded 3 sentences (${briefRes.sentenceCount})`);
@@ -21379,7 +21379,7 @@ test('188. Part 24: 09:30 IST Morning Check-In Idempotency, Busy Deferral, Local
     // Give SSE connection a brief moment to register
     await new Promise((r) => setTimeout(r, 40));
 
-    // Trigger proactive Vedika call -> fires SSE + Telegram alert
+    // Trigger proactive Ved call -> fires SSE + Telegram alert
     const triggerResp = await fetch(`${baseUrl}/api/ved/call/trigger`, {
       method: 'POST',
       headers: authHeaders,
@@ -21540,12 +21540,12 @@ test('189. Part 24: Daily Quota Governor 70% Autopilot Pause + 30% CEO Emergency
     assert.equal(autopilotNext.allowed, false);
     assert.equal(autopilotNext.status, 'QUOTA_AUTOPILOT_PAUSED');
 
-    // Vedika EOD_REPORT call must have been scheduled idempotently
+    // Ved EOD_REPORT call must have been scheduled idempotently
     const schedulesDay1 = listVedCallSchedules(storage, { dateIst: '2026-06-18' });
     const eodCalls = schedulesDay1.schedules.filter((c) => c.callType === 'EOD_REPORT');
     assert.equal(eodCalls.length, 1);
 
-    // Direct CEO / Vedika & Urgent Client commands MUST succeed using the 30% Emergency Reserve!
+    // Direct CEO / Ved & Urgent Client commands MUST succeed using the 30% Emergency Reserve!
     const ceoReserve = consumeDailyQuota(storage, {
       provider: 'serper',
       lane: 'ceo_ved',
@@ -21720,7 +21720,7 @@ test('191. Part 24B: Mandatory 📞 VED_CALL: prefix, zero VED_CALL leakage on n
       now: new Date('2026-06-19T06:15:00.000Z'),
     });
 
-    // 1. With valid HTTPS CORPOS_PUBLIC_APP_URL -> includes 📞 VED_CALL: prefix AND 📞 Answer Vedika web_app button
+    // 1. With valid HTTPS CORPOS_PUBLIC_APP_URL -> includes 📞 VED_CALL: prefix AND 📞 Answer Ved web_app button
     const resWithMiniApp = await sendVedIncomingCallTelegramAlert({
       call,
       env: {
@@ -21738,7 +21738,7 @@ test('191. Part 24B: Mandatory 📞 VED_CALL: prefix, zero VED_CALL leakage on n
     assert.equal(sentWithMiniApp.body.text.startsWith('📞 VED_CALL:'), true);
     const rowsWithMiniApp = sentWithMiniApp.body.reply_markup.inline_keyboard;
     assert.equal(rowsWithMiniApp.length, 2);
-    assert.equal(rowsWithMiniApp[0][0].text, '📞 Answer Vedika');
+    assert.equal(rowsWithMiniApp[0][0].text, '📞 Answer Ved');
     assert.ok(
       rowsWithMiniApp[0][0].web_app?.url.startsWith(
         'https://pancham2008.github.io/corpos/ved-call?',
@@ -21993,7 +21993,7 @@ test('193. Part 25 — Flagship 3D Architectural Redesign of public/agency.html 
   assert.equal(craft.score, 100, `Part 23 Craft Design Skills score must be 100/100, got ${craft.score} (${JSON.stringify(craft.warnings)})`);
 });
 
-test('194. Part 26 — Vite /api proxy (SSE no-buffering), loopback Vedika proxy auth preserving 401 security, and instant POST /api/ved/call/trigger SSE broadcast', async () => {
+test('194. Part 26 — Vite /api proxy (SSE no-buffering), loopback Ved proxy auth preserving 401 security, and instant POST /api/ved/call/trigger SSE broadcast', async () => {
   // 1. Verify vite.config.ts configures /api -> 127.0.0.1:4317 proxy with SSE no-buffering
   const viteCfg = fs.readFileSync(path.resolve('vite.config.ts'), 'utf8');
   assert.match(viteCfg, /proxy:\s*\{/);
@@ -22049,7 +22049,7 @@ test('194. Part 26 — Vite /api proxy (SSE no-buffering), loopback Vedika proxy
     });
     assert.equal(badBearer.status, 401);
 
-    // Non-Vedika route (e.g. /api/overview) MUST still require Bearer token even with X-CorpOS-Local-Proxy
+    // Non-Ved route (e.g. /api/overview) MUST still require Bearer token even with X-CorpOS-Local-Proxy
     const nonVedProxy = await fetch(`${baseUrl}/api/overview`, {
       headers: { 'X-CorpOS-Local-Proxy': '1' },
     });
@@ -22941,7 +22941,7 @@ test('201. Part 28 — Hermetic CLI `node cli.mjs shift status --json`, Telegram
   }
 });
 
-test('202. Vedika UI Upgrade — 3D WebGL Holographic Acoustic Core (VedHoloCore.tsx), Disposal/Fallback & Draggable Thumb-Friendly Pointer Controls', () => {
+test('202. Ved UI Upgrade — 3D WebGL Holographic Acoustic Core (VedHoloCore.tsx), Disposal/Fallback & Draggable Thumb-Friendly Pointer Controls', () => {
   // 1. VedHoloCore.tsx exists and implements custom GLSL Fresnel plasma sphere, 3 gyroscope rings, neural particles, waveform, DPR cap, disposal & 2D fallback
   const holoPath = path.resolve('src/components/office3d/VedHoloCore.tsx');
   assert.equal(fs.existsSync(holoPath), true, 'src/components/office3d/VedHoloCore.tsx must exist');
@@ -23069,14 +23069,14 @@ test('203. Part 29 — Obsidian Architectural Studio Spatial UI, Photorealistic 
   assert.match(sheetSrc, /30% Academy/);
   assert.match(sheetSrc, /open-control-center-btn/);
 
-  // 5. Agent Inspector (360px right drawer / 65dvh mobile bottom sheet + SOP + Focus Camera + Ask Vedika)
+  // 5. Agent Inspector (360px right drawer / 65dvh mobile bottom sheet + SOP + Focus Camera + Ask Ved)
   const drawerSrc = fs.readFileSync(path.resolve('src/components/AgentDeskDrawer.tsx'), 'utf8');
   assert.match(drawerSrc, /max-h-\[65dvh\]/);
   assert.match(drawerSrc, /sm:w-\[360px\]/);
   assert.match(drawerSrc, /SOP v\{agent\.activePromptVersion\}/);
   assert.match(drawerSrc, /Focus Camera/);
   assert.match(drawerSrc, /inspector-ask-ved-btn/);
-  assert.match(drawerSrc, /Ask Vedika/);
+  assert.match(drawerSrc, /Ask Ved/);
 });
 
 test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-female), 6-Zone Color-Coded 42-Desk Zero-Collision HQ, Gender Model Routing & Live Behaviors', async () => {
@@ -23158,7 +23158,6 @@ test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-f
       'prod-docs', // Tanvi
       'prod-ux', // Aditi
       'data-analyst', // Naina
-      'ops-chief-of-staff', // Vedika
     ]);
 
     for (const agent of allAgents) {
@@ -23174,10 +23173,10 @@ test('204. Part 30 — Custom Stylized GLB Assets (desk-pod, agent-male, agent-f
     storage.close();
   }
 
-  for (const name of ['Vedika', 'Meera', 'Zoya', 'Priya', 'Kavya', 'Ananya', 'Aditi', 'Naina', 'Meenakshi', 'Devika', 'Riya', 'Tara', 'Sanya', 'Neha', 'Pooja', 'Isha', 'Kriti', 'Shruti', 'Simran', 'Diya', 'Aisha']) {
+  for (const name of ['Meera', 'Zoya', 'Priya', 'Kavya', 'Ananya', 'Aditi', 'Naina', 'Meenakshi', 'Devika', 'Riya', 'Tara', 'Sanya', 'Neha', 'Pooja', 'Isha', 'Kriti', 'Shruti', 'Simran', 'Diya', 'Aisha']) {
     assert.equal(getAgentGenderModel(name), 'female', `${name} must map to female`);
   }
-  for (const name of ['Aarav', 'Raghav', 'Kabir', 'Devansh', 'Aryan', 'Sameer', 'Nikhil', 'Arjun', 'Karan', 'Siddharth', 'Harsh', 'Rajesh', 'Vikrant']) {
+  for (const name of ['Ved', 'Aarav', 'Raghav', 'Kabir', 'Devansh', 'Aryan', 'Sameer', 'Nikhil', 'Arjun', 'Karan', 'Siddharth', 'Harsh', 'Rajesh', 'Vikrant']) {
     assert.equal(getAgentGenderModel(name), 'male', `${name} must map to male`);
   }
 
@@ -23576,7 +23575,7 @@ test('209. Part 32 — 2-Step Outreach -> Onboarding Funnel: Meera Step 1 Cold C
   assert.match(step2.textBody, /60-Second Fit Test/);
 });
 
-test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ (All 42 Employees, Painter Y-Sort, 5 Animations, Night Standby Vedika Glow, Exact Hit-Testing & Zero Three.js/GLB/Bloom Overhead)', async () => {
+test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ (All 42 Employees, Painter Y-Sort, 5 Animations, Night Standby Ved Glow, Exact Hit-Testing & Zero Three.js/GLB/Bloom Overhead)', async () => {
   const {
     ISO_TILE_W,
     ISO_TILE_H,
@@ -23629,10 +23628,10 @@ test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ 
   const uniqueZones = new Set(poses.map((d) => d.zoneId));
   assert.equal(uniqueZones.size, 6, 'All 6 departments must be populated');
 
-  // Vedika centered in Executive Pod
+  // Ved centered in Executive Pod
   const vedPose = layout['ops-chief-of-staff'];
   assert.ok(vedPose && vedPose.zoneId === 'executive' && vedPose.isExecutiveHero === true);
-  assert.equal(vedPose.gx, 0, 'Vedika must sit centered on gx=0 in Executive Pod');
+  assert.equal(vedPose.gx, 0, 'Ved must sit centered on gx=0 in Executive Pod');
 
   // Verify strict non-overlap between all 42 desks & Central Scrum Pavilion
   for (let i = 0; i < poses.length; i += 1) {
@@ -23667,7 +23666,7 @@ test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ 
   );
   assert.equal(pathToScrum.length, 3, 'Aisle routing should use island exit -> scrum approach -> seat');
 
-  // 4. All 5 Animation States + 4-Direction Isometric Walk + 20:00-09:00 IST Night Standby Vedika Glow
+  // 4. All 5 Animation States + 4-Direction Isometric Walk + 20:00-09:00 IST Night Standby Ved Glow
   assert.equal(resolveIsoFacing(1, 1), 'SE');
   assert.equal(resolveIsoFacing(-1, 1), 'SW');
   assert.equal(resolveIsoFacing(1, -1), 'NE');
@@ -23721,7 +23720,7 @@ test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ 
     }),
     'idle_coffee',
   );
-  // Night standby: regular idle agent sleeps, Vedika stays awake & warmly lit!
+  // Night standby: regular idle agent sleeps, Ved stays awake & warmly lit!
   assert.equal(
     resolveIsoAgentAnimState({
       agentId: 'sales-prospector',
@@ -23743,7 +23742,7 @@ test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ 
     clockSec: 1,
     seedIndex: 0,
   });
-  assert.notEqual(vedNightAnim, 'sleep', 'Vedika must NEVER sleep during 20:00-09:00 IST Night Standby');
+  assert.notEqual(vedNightAnim, 'sleep', 'Ved must NEVER sleep during 20:00-09:00 IST Night Standby');
   const nightUtc = new Date('2026-05-01T18:30:00Z'); // 00:00 IST (Night Standby)
   const vedNightLight = isAgentLitAtNight('ops-chief-of-staff', 'IDLE', nightUtc);
   const idleNightLight = isAgentLitAtNight('sales-prospector', 'IDLE', nightUtc);
@@ -23768,10 +23767,10 @@ test('210. Part 33 — 2.5D Isometric Hi-Bit / HD-2D 64x64 Pixel Art Virtual HQ 
   assert.equal(hit, 'agent-front', 'Hit-testing must return front-most Painter-sorted agent');
 
   // Gender-matched sprite profile
-  const vedProfile = buildAgentSpriteProfile('ops-chief-of-staff', 'Vedika (वेदिका)', 'executive');
+  const vedProfile = buildAgentSpriteProfile('ops-chief-of-staff', 'Ved (वेद)', 'executive');
   const priyaProfile = buildAgentSpriteProfile('sales-prospector', 'Priya', 'sales_growth');
   assert.equal(vedProfile.isVed, true);
-  assert.equal(vedProfile.gender, 'female');
+  assert.equal(vedProfile.gender, 'male');
   assert.equal(priyaProfile.gender, 'female');
 
   // 6. Camera Presets & Source Integrity Check on VirtualOffice3D.tsx & pixelAtlas25D.ts
@@ -24729,7 +24728,7 @@ test('215. Google Stitch MCP Native Integration: 3-key per-account failover, per
   assert.match(cloudPulseYml, /STITCH_API_KEYS:\s*\$\{\{\s*secrets\.STITCH_API_KEYS\s*\}\}/);
 });
 
-test('216. Vedika LLM-First Conversational Chief-of-Staff: natural Marathi/English Q&A, dynamic set_schedule persistence, ASI09 floor, Romanized Marathi detection & key-redacted TTS diagnostics', async () => {
+test('216. Ved LLM-First Conversational Chief-of-Staff: natural Marathi/English Q&A, dynamic set_schedule persistence, ASI09 floor, Romanized Marathi detection & key-redacted TTS diagnostics', async () => {
   // 1. Romanized Marathi language detection cleanly maps to mr-IN without breaking Hindi/English
   assert.equal(detectVedSpokenLanguage('aaj college la yenar nahi'), 'mr-IN');
   assert.equal(detectVedSpokenLanguage('me aaj ghari aahe'), 'mr-IN');
@@ -24774,7 +24773,7 @@ test('216. Vedika LLM-First Conversational Chief-of-Staff: natural Marathi/Engli
       },
     };
 
-    // 2. Natural conversational Q&A (NEVER returns canned "मी वेदिका आहे, तुमचा चीफ ऑफ स्टाफ..." greeting)
+    // 2. Natural conversational Q&A (NEVER returns canned "मी वेद आहे, तुमचा चीफ ऑफ स्टाफ..." greeting)
     queuedLlmResponses.push(
       JSON.stringify({
         language: 'mr-IN',
@@ -24797,7 +24796,7 @@ test('216. Vedika LLM-First Conversational Chief-of-Staff: natural Marathi/Engli
     assert.equal(chatRes.spokenLanguage, 'mr-IN');
     assert.equal(chatRes.actionResult.mode, 'llm_first');
     assert.equal(
-      chatRes.replyText.includes('मी वेदिका आहे, तुमचा चीफ ऑफ स्टाफ'),
+      chatRes.replyText.includes('मी वेद आहे, तुमचा चीफ ऑफ स्टाफ'),
       false,
       'Live LLM reply must never return the static canned greeting',
     );
@@ -24913,7 +24912,7 @@ test('216. Vedika LLM-First Conversational Chief-of-Staff: natural Marathi/Engli
     assert.equal(leadRes.actionResult.totalFound, 1);
     assert.equal(getVedSessionSnapshot(sessionId)?.lastDiscoveredLeads.length, 1);
 
-    // 6. Strict ASI09 Hard Safety Floor: even if LLM misclassifies an outbound send as "chat", Vedika MUST pause for CEO confirmation
+    // 6. Strict ASI09 Hard Safety Floor: even if LLM misclassifies an outbound send as "chat", Ved MUST pause for CEO confirmation
     queuedLlmResponses.push(
       JSON.stringify({
         language: 'en-IN',
@@ -25124,7 +25123,7 @@ test('216. Vedika LLM-First Conversational Chief-of-Staff: natural Marathi/Engli
   }
 });
 
-test('217. Vedika Part A+B Upgrade: Marathinglish detection, /api/ved/speak & /api/ved/schedule, 14.5K pixel galaxy orb & Smoked Obsidian 4-col glass dock', async () => {
+test('217. Ved Part A+B Upgrade: Marathinglish detection, /api/ved/speak & /api/ved/schedule, 14.5K pixel galaxy orb & Smoked Obsidian 4-col glass dock', async () => {
   const { detectVedSpokenLanguage } = await import('../src/agency/vedVoice.ts');
   const { clearVedSession, handleVedCommand } = await import('../src/agency/vedAgent.ts');
   const { getOwnerDailySchedule } = await import('../src/core/ownerSchedule.ts');
@@ -25254,9 +25253,9 @@ test('217. Vedika Part A+B Upgrade: Marathinglish detection, /api/ved/speak & /a
       'utf8',
     );
     for (const label of [
-      'Vedika Live Voice',
-      'Open Vedika Live Voice',
-      'Close Vedika and stop microphone',
+      'Ved Live Voice',
+      'Open Ved Live Voice',
+      'Close Ved and stop microphone',
     ]) {
       assert.ok(voiceOrbSrc.includes(label), `Missing preserved aria-label: ${label}`);
     }

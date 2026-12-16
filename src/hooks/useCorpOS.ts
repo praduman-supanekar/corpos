@@ -433,7 +433,7 @@ export function useCorpOS(): CorpOSController {
           callType: 'URGENT_ALERT',
           notifyTelegram: false,
           topicBrief:
-            'बॉस, वेदिका लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+            'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
         }),
       });
       if (resp.ok) {
@@ -454,11 +454,11 @@ export function useCorpOS(): CorpOSController {
             callType: data.call.callType || 'URGENT_ALERT',
             scheduledTimeIst: data.call.scheduledTimeIst || nowIst,
             scheduleDateIst: data.call.scheduleDateIst,
-            callerName: 'Vedika',
+            callerName: 'Ved',
             callerRole: 'Chief of Staff',
             topicBrief:
               data.brief ||
-              'बॉस, वेदिका लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+              'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
             spokenLanguage: data.spokenLanguage || 'mr-IN',
             status: data.call.status || 'RINGING',
             ringingAt: new Date().toISOString(),
@@ -474,10 +474,10 @@ export function useCorpOS(): CorpOSController {
       callId: `ved-ring-test-${Date.now()}`,
       callType: 'URGENT_ALERT',
       scheduledTimeIst: nowIst,
-      callerName: 'Vedika',
+      callerName: 'Ved',
       callerRole: 'Chief of Staff',
       topicBrief:
-        'बॉस, वेदिका लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
+        'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
       spokenLanguage: 'mr-IN',
       status: 'RINGING',
       ringingAt: new Date().toISOString(),

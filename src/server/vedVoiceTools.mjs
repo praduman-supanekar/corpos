@@ -69,7 +69,7 @@ async function rewriteSimpleMarathinglish(rawFacts, userAsk = '') {
   const apiKey = (process.env.CORPOS_GEMINI_KEY || process.env.GEMINI_API_KEY || process.env.CORPOS_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
   const prompt = [
-    'You are Vedika (Chief-of-Staff) writing a short Telegram update for Founder Boss (Praduman).',
+    'You are Ved (Chief-of-Staff) writing a short Telegram update for Founder Boss (Praduman).',
     'Rewrite the raw technical facts below into VERY SHORT, SIMPLE, everyday Maharashtra Marathinglish (Marathi + simple English words).',
     'Rules:',
     '- NO git commit hashes, NO file paths, NO technical jargon.',
@@ -230,7 +230,7 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
         finalMsg = (wantDaily || wantStatus) ? `${finalMsg}\n\n${crmBlock}` : crmBlock;
       }
 
-      const tg = await sendOwnerTelegramMessage(`🎙️ Vedika (CorpOS):\n${finalMsg}`);
+      const tg = await sendOwnerTelegramMessage(`🎙️ Ved (CorpOS):\n${finalMsg}`);
       sendJson(res, tg.ok ? 200 : 500, tg);
       return true;
     }
@@ -310,7 +310,7 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
       return true;
     }
 
-    sendJson(res, 404, { ok: false, error: `Unknown Vedika tool route: ${pathname}` });
+    sendJson(res, 404, { ok: false, error: `Unknown Ved tool route: ${pathname}` });
     return true;
   } catch (err) {
     sendJson(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });

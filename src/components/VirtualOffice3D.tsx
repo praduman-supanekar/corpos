@@ -79,14 +79,14 @@ export interface VirtualOffice3DProps {
   focusAgentRequest?: { agentId: string; seq: number } | null;
   /** Incrementing command token to glide camera smoothly to one of the 6 department zones */
   focusZoneRequest?: { zoneId: OfficeZoneId; seq: number } | null;
-  /** Optional Termux Local Control Server connection config for live Vedika STT/TTS */
+  /** Optional Termux Local Control Server connection config for live Ved STT/TTS */
   kernelConfig?: KernelConnectionConfig;
   /** Live proactive incoming call pushed from Local Control Server SSE */
   incomingVedCall?: IncomingVedCallEvent | null;
   onDismissIncomingVedCall?: () => void;
   /** 1-tap founder preview & live SSE trigger for Samsung One UI Call screen */
   onTriggerVedRingTest?: () => void | Promise<void>;
-  /** Optional 1-click "Ask Vedika about this agent" prompt handoff from Agent Inspector */
+  /** Optional 1-click "Ask Ved about this agent" prompt handoff from Agent Inspector */
   askVedPromptSignal?: { seq: number; prompt: string } | null;
 }
 
@@ -411,7 +411,7 @@ export function VirtualOffice3D({
     syncAgentsRef.current?.();
   }, [presences, visibleAgentIds, scrumState, state.tasks, delegatedAgentId]);
 
-  // Smoothly focus camera when user selects an agent from Search / Agent Drawer / Vedika Voice
+  // Smoothly focus camera when user selects an agent from Search / Agent Drawer / Ved Voice
   useEffect(() => {
     if (!focusAgentRequest?.agentId) return;
     triggerAgentFocusRef.current?.(focusAgentRequest.agentId);
@@ -1145,7 +1145,7 @@ export function VirtualOffice3D({
           overlays.push({
             x: charPt.screenX,
             y: charPt.screenY - 56 + seatShiftY,
-            name: isVed ? 'Vedika · CoS' : ag.shortName,
+            name: isVed ? 'Ved · CoS' : ag.shortName,
             accent:
               selectedId === ag.agentId || delegatedId === ag.agentId
                 ? '#38BDF8'
@@ -1177,7 +1177,7 @@ export function VirtualOffice3D({
         ctx.restore();
       }
 
-      // 6b. Additive Warm Desk Lamp Pools, Vedika Executive Golden Aura & Scrum Holo-Glow
+      // 6b. Additive Warm Desk Lamp Pools, Ved Executive Golden Aura & Scrum Holo-Glow
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
@@ -1310,7 +1310,7 @@ export function VirtualOffice3D({
                 <span aria-hidden="true" className="text-[#556072]">·</span>
                 <span className="inline-flex items-center gap-1 text-[#D4A853]">
                   <Moon className="h-3 w-3" />
-                  <span>Night Standby · Vedika Awake</span>
+                  <span>Night Standby · Ved Awake</span>
                 </span>
               </>
             )}
@@ -1330,7 +1330,7 @@ export function VirtualOffice3D({
           </div>
         )}
 
-        {/* Sleek Single-Row Bottom Zone Dock (Obsidian Architectural Glass, clear of Vedika launcher) */}
+        {/* Sleek Single-Row Bottom Zone Dock (Obsidian Architectural Glass, clear of Ved launcher) */}
         <div
           className={`pointer-events-none z-20 flex flex-col items-center ${
             fullScreen
@@ -1425,7 +1425,7 @@ export function VirtualOffice3D({
           )}
         </div>
 
-        {/* Vedika (वेदिका) 24/7 Live Voice Chief-of-Staff Floating Orb */}
+        {/* Ved (वेद) 24/7 Live Voice Chief-of-Staff Floating Orb */}
         <VedVoiceOrb
           state={state}
           kernelConfig={kernelConfig}
@@ -1440,7 +1440,7 @@ export function VirtualOffice3D({
           }}
         />
 
-        {/* Vedika Proactive Incoming Call Overlay */}
+        {/* Ved Proactive Incoming Call Overlay */}
         <VedIncomingCallOverlay
           incomingCall={incomingVedCall ?? null}
           kernelConfig={kernelConfig}

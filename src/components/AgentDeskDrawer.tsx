@@ -79,7 +79,7 @@ export function AgentPortraitSvg({
   const firstName = (presence.shortName || presence.agent.name || '').split(/[\s(]/)[0];
   const isFem = /^(Priya|Ananya|Neha|Devika|Shruti|Tara|Meenakshi|Diya|Pooja|Riya|Isha|Zoya|Tanvi|Aditi|Anjali|Sana|Meera|Kavya|Naina)$/i.test(firstName);
   const hasBeard = !isFem && /^(Vikram|Rajesh|Aarav|Karan|Sameer|Nikhil|Harsh)$/i.test(firstName);
-  const hasGlasses = /^(Nikhil|Karan|Aarav|Siddharth|Diya|Meenakshi|Vedika|Shruti)$/i.test(firstName);
+  const hasGlasses = /^(Nikhil|Karan|Aarav|Siddharth|Diya|Meenakshi|Ved|Shruti)$/i.test(firstName);
   const hasHeadset = /^(Vikram|Arjun|Rajesh|Meera|Priya|Raghav|Naina)$/i.test(firstName);
 
   // Deterministic hash matching tower.html skin & hair palettes
@@ -353,7 +353,7 @@ export function AgentDeskDrawer({
           </button>
         </div>
 
-        {/* 1-Click Spatial Action Bar: Focus Camera + Ask Vedika */}
+        {/* 1-Click Spatial Action Bar: Focus Camera + Ask Ved */}
         {(onLocateIn3D || onAskVedAboutAgent) && (
           <div className="grid grid-cols-2 gap-2 border-b border-white/[0.08] bg-[#05070A]/45 px-4 py-2.5">
             {onLocateIn3D && (
@@ -377,7 +377,7 @@ export function AgentDeskDrawer({
                 className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[8px] border border-[#D4A853]/35 bg-[#D4A853]/12 px-2.5 text-[11px] font-medium text-[#D4A853] hover:border-[#D4A853]/60 hover:bg-[#D4A853]/20 focus-visible:outline-2 focus-visible:outline-[#D4A853]"
               >
                 <Mic className="h-3.5 w-3.5" />
-                <span>Ask Vedika</span>
+                <span>Ask Ved</span>
               </button>
             )}
           </div>

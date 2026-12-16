@@ -657,7 +657,7 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
         ? `Latest synced snapshot (${snapshot.updatedAt || 'recent'}): ${snapshot.activeDeals ?? 0} active deals, ${snapshot.pendingApprovals ?? 0} pending approvals, ₹${snapshot.pipelineInr ?? 0} active pipeline.`
         : 'Termux HQ is currently asleep; your command is safely queued for the next sync pulse.';
       const queueNote = isHeavyCommand
-        ? 'Queued in Cloudflare D1 (PENDING) — Vedika will execute this on the next Termux / Cloud Pulse drain and send you the full voice + text report.'
+        ? 'Queued in Cloudflare D1 (PENDING) — Ved will execute this on the next Termux / Cloud Pulse drain and send you the full voice + text report.'
         : 'Queued in Cloudflare D1 (PENDING) for live confirmation when Termux wakes.';
 
       return jsonResponse(
@@ -670,7 +670,7 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
           snapshotUsed: Boolean(snapshot),
           method: 'sendMessage',
           chat_id: ownerChatId,
-          text: `Vedika (वेदिका · Edge 24/7): ${snapLine} ${queueNote}`,
+          text: `Ved (वेद · Edge 24/7): ${snapLine} ${queueNote}`,
         },
         200,
       );
@@ -687,7 +687,7 @@ export async function handleEdgeRequest(request, env = {}, fetchImpl = fetch) {
     );
   }
 
-  // 5b. POST /edge/snapshot (Bearer-authenticated D1 agency_snapshot sync from Termux for offline Vedika answers)
+  // 5b. POST /edge/snapshot (Bearer-authenticated D1 agency_snapshot sync from Termux for offline Ved answers)
   if (method === 'POST' && pathname === '/edge/snapshot') {
     const auth = verifyEdgeBearerAuth(request, env);
     if (!auth.ok) {

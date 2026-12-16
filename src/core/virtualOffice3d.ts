@@ -81,7 +81,7 @@ export const OFFICE_FLOOR_3D = {
 
 /**
  * Exact 6-Zone Color-Coded Architectural Floor Islands connected by `#0A0D12` walkways:
- *   01 — Executive & Vedika Command Pod (`#D4A853` Brushed Brass Gold) — Center + North-Center Deck
+ *   01 — Executive & Ved Command Pod (`#D4A853` Brushed Brass Gold) — Center + North-Center Deck
  *   02 — Sales & Prospector Floor (`#C86446` Warm Terracotta) — NW Island (10 desks)
  *   03 — Web Studio & Creative Lab (`#D99B38` Warm Amber) — SW Island (6 desks)
  *   04 — Engineering & Ops Deck (`#38A3B8` Slate Cyan-Teal) — NE Island (11 desks)
@@ -92,7 +92,7 @@ export const OFFICE_ZONES_3D: readonly Zone3DFloorRect[] = [
   {
     id: 'executive',
     zoneCode: '01',
-    name: 'Executive & Vedika Command Pod',
+    name: 'Executive & Ved Command Pod',
     accentHex: '#D4A853',
     mascotHex: '#D4A853',
     floorTintHex: '#2a2417',
@@ -234,11 +234,10 @@ const FEMALE_AGENT_FIRST_NAMES: ReadonlySet<string> = new Set([
   'swati',
   'radhika',
   'pallavi',
-  'vedika',
 ]);
 
 /**
- * Maps any CorpOS agent display name (e.g. "Meera (Outreach)", "Vedika (Chief-of-Staff)", "Zoya")
+ * Maps any CorpOS agent display name (e.g. "Meera (Outreach)", "Ved (Chief-of-Staff)", "Zoya")
  * deterministically to `"female"` (`/models/agent-female.glb`) or `"male"` (`/models/agent-male.glb`).
  */
 export function getAgentGenderModel(agentName: string): AgentGenderModel {
@@ -267,7 +266,7 @@ export function isIstNightStandby(now: Date = new Date()): boolean {
  * active in SQLite, 2D view, Search, and when toggling to "All 42" in the 3D dock).
  */
 export const CORE_HERO_10_AGENT_IDS: readonly string[] = [
-  'ops-chief-of-staff', // Vedika (Executive Center)
+  'ops-chief-of-staff', // Ved (Executive Center)
   'sales-prospector', // Raghav (Sales Prospector)
   'sales-auditor', // Kavya (Auditor)
   'sales-copywriter', // Meera (Copywriter)
@@ -445,7 +444,7 @@ export function computeAisleWaypoints(
  */
 export const SCRUM_CORE_AGENT_IDS: readonly string[] = [
   'exec-ceo', // Aarav
-  'ops-chief-of-staff', // Vedika
+  'ops-chief-of-staff', // Ved
   'sales-director', // Rajesh
   'sales-prospector', // Raghav
   'sales-auditor', // Kavya

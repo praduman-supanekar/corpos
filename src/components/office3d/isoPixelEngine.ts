@@ -132,7 +132,7 @@ export const ISO_ZONE_ISLANDS: readonly IsoZoneIsland[] = Object.freeze([
   {
     id: 'executive',
     zoneCode: '01',
-    label: 'Executive & Vedika Pod',
+    label: 'Executive & Ved Pod',
     shortLabel: 'Executive',
     accentHex: '#D4A853',
     topHex: '#241E14',
@@ -343,7 +343,7 @@ export function buildIso25DLayout(): Record<string, IsoDeskPose> {
     const island = ISO_ZONE_BY_ID[zone.id];
     const agentIds = [...zone.agentIds];
 
-    // Place Vedika (ops-chief-of-staff) dead center in Executive & Vedika Pod
+    // Place Ved (ops-chief-of-staff) dead center in Executive & Ved Pod
     if (zone.id === 'executive') {
       const vedIdx = agentIds.indexOf('ops-chief-of-staff');
       if (vedIdx >= 0 && agentIds.length === 3) {
@@ -484,7 +484,7 @@ export interface ResolveIsoAgentAnimInput {
 /**
  * Resolves the exact 5-state pixel animation (`typing` | `walk` | `idle_coffee` | `wave` | `sleep`).
  * During 20:00–09:00 IST Night Standby, sleeping agents render cozy `sleep` + floating `Zzz`
- * while Vedika (`ops-chief-of-staff`) stays awake and warmly lit!
+ * while Ved (`ops-chief-of-staff`) stays awake and warmly lit!
  */
 export function resolveIsoAgentAnimState(input: ResolveIsoAgentAnimInput): IsoAgentAnimState {
   const isVed = input.agentId === 'ops-chief-of-staff';
@@ -508,7 +508,7 @@ export function resolveIsoAgentAnimState(input: ResolveIsoAgentAnimInput): IsoAg
     return 'typing';
   }
 
-  // Deterministic coffee/stretch rhythm for awake idle agents (including Vedika on Night Standby)
+  // Deterministic coffee/stretch rhythm for awake idle agents (including Ved on Night Standby)
   const phase = Math.floor((input.clockSec + input.seedIndex * 3.7) / 6) % 4;
   return phase === 1 ? 'idle_coffee' : 'typing';
 }

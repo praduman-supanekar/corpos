@@ -210,7 +210,7 @@ export async function executeVedBossAction(opts: {
     }
 
     await notifyOwnerTelegram(
-      `✨ वेदिकाने नवीन डेमो तयार केला!\n• नाव: ${title}\n• फाईल: public/demos/${slug}.html (${html.length} bytes)\n• Agency डेमो गॅलरीत ॲड: ${addedToAgency ? 'हो ✅' : 'आधीपासून आहे'}\n\nलाईव्ह पुश करण्यासाठी मला सांग "पुश कर" किंवा टर्मक्सवर git push कर.`,
+      `✨ वेदने नवीन डेमो तयार केला!\n• नाव: ${title}\n• फाईल: public/demos/${slug}.html (${html.length} bytes)\n• Agency डेमो गॅलरीत ॲड: ${addedToAgency ? 'हो ✅' : 'आधीपासून आहे'}\n\nलाईव्ह पुश करण्यासाठी मला सांग "पुश कर" किंवा टर्मक्सवर git push कर.`,
     );
 
     return {
@@ -350,7 +350,7 @@ export async function executeVedBossAction(opts: {
   };
   prev.unshift(order);
   _fs.writeFileSync(tasksPath, JSON.stringify(prev.slice(0, 100), null, 2), 'utf8');
-  await notifyOwnerTelegram(`📋 Vedika Boss Order (${dept}):\n${taskText}`);
+  await notifyOwnerTelegram(`📋 Ved Boss Order (${dept}):\n${taskText}`);
 
   return {
     ok: true,

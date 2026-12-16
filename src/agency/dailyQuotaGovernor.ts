@@ -11,8 +11,8 @@
  *         while usage < 70% of daily cap (and within safe daily caps: maxLeadsPerDay=10,
  *         maxBuildsPerDay=3, maxAuditsPerDay=5).
  *       * At >= 70%, autopilot pauses cleanly (`QUOTA_AUTOPILOT_PAUSED`) and triggers an
- *         idempotent Vedika `EOD_REPORT` call summarizing today's completed work.
- *       * The remaining 30% Emergency Reserve stays strictly unlocked for live CEO Vedika
+ *         idempotent Ved `EOD_REPORT` call summarizing today's completed work.
+ *       * The remaining 30% Emergency Reserve stays strictly unlocked for live CEO Ved
  *         calls (`ceo_ved`) and urgent hot-client replies (`urgent_client`).
  */
 
@@ -362,7 +362,7 @@ export function checkQuotaAllowance(
         autopilotCap: snap.autopilotCap,
         reserveRemaining: snap.reserveRemaining,
         usagePct: snap.usagePct,
-        reason: `${input.provider} reached 70% autopilot cap (${snap.totalCalls}/${snap.dailyCap}); 30% reserved for CEO Vedika & urgent client replies.`,
+        reason: `${input.provider} reached 70% autopilot cap (${snap.totalCalls}/${snap.dailyCap}); 30% reserved for CEO Ved & urgent client replies.`,
         shouldTriggerEodReport: true,
       };
     }
@@ -383,7 +383,7 @@ export function checkQuotaAllowance(
     };
   }
 
-  // CEO Vedika & Urgent Hot-Client Reply lane: allowed up to 100% using the 30% Emergency Reserve
+  // CEO Ved & Urgent Hot-Client Reply lane: allowed up to 100% using the 30% Emergency Reserve
   if (snap.totalCalls + count > snap.dailyCap) {
     return {
       allowed: false,
@@ -422,7 +422,7 @@ export function checkQuotaAllowance(
 
 /**
  * Checks allowance and persists usage into `daily_api_quotas` (+ `daily_autopilot_work_quotas`).
- * Automatically schedules an idempotent Vedika `EOD_REPORT` call when autopilot hits >= 70%.
+ * Automatically schedules an idempotent Ved `EOD_REPORT` call when autopilot hits >= 70%.
  */
 export function consumeDailyQuota(
   db: unknown,

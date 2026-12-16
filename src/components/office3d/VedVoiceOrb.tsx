@@ -433,7 +433,7 @@ const VedLiveCaptionText = React.memo(
 );
 
 /**
- * Vedika (Agent #42 Chief-of-Staff) — Full-Screen Monochrome Studio Live Voice Console
+ * Ved (Agent #42 Chief-of-Staff) — Full-Screen Monochrome Studio Live Voice Console
  * Features:
  * - Real-time Z-buffered 14,500 micro-pixel galaxy orb (`VedPixelGalaxyOrb`)
  * - Obsidian Noir (#020203) default + 1-tap Alabaster Gallery Light (#F5F5F7) theme toggle
@@ -478,7 +478,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     'Ready Boss. Tap the orb or speak in Marathinglish, Hinglish, or English.',
   );
   const [statusLabel, setStatusLabel] = useState('Standby · Agent #42');
-  const [voiceBadge, setVoiceBadge] = useState('Vedika Neural');
+  const [voiceBadge, setVoiceBadge] = useState('Ved Neural');
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState(initialSessionId);
   const [messages, setMessages] = useState<VedTurnMessage[]>([]);
@@ -720,7 +720,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       ttsError?: string | null;
     }) => {
       if (payload.voiceUsed || payload.provider) {
-        setVoiceBadge(payload.voiceUsed || payload.provider || 'Vedika Neural');
+        setVoiceBadge(payload.voiceUsed || payload.provider || 'Ved Neural');
       }
       if (muted) {
         setPhase(pendingApproval ? 'confirm' : 'idle');
@@ -800,7 +800,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     [muted, pendingApproval],
   );
 
-  // Replay any Vedika message via dedicated POST /api/ved/speak endpoint
+  // Replay any Ved message via dedicated POST /api/ved/speak endpoint
   const replayMessageViaSpeak = useCallback(
     async (msg: VedTurnMessage) => {
       unlockSharedVedAudio();
@@ -916,7 +916,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             role: 'ved',
             text: replyText,
             intent: data.intent,
-            delegatedAgentName: data.delegatedAgentName || 'Vedika',
+            delegatedAgentName: data.delegatedAgentName || 'Ved',
             spokenLanguage: spokenLang,
             timestamp: new Date().toISOString(),
             provider: data.provider,
@@ -928,7 +928,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           setPendingApproval({
             approvalId: String(data.approvalId),
             prompt: String(data.prompt || replyText),
-            delegatedAgentName: String(data.delegatedAgentName || 'Vedika'),
+            delegatedAgentName: String(data.delegatedAgentName || 'Ved'),
             summary: String(data.actionResult?.summary || data.prompt || replyText),
           });
           setPhase('confirm');
@@ -957,7 +957,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         const offlineMsg =
           /failed to fetch|network|load failed|econnrefused/i.test(msg)
             ? 'Server offline — start node cli.mjs serve'
-            : `Vedika request failed: ${msg}`;
+            : `Ved request failed: ${msg}`;
         setErrorBanner(offlineMsg);
         setLiveCaption(offlineMsg);
         setPhase('idle');
@@ -1010,7 +1010,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             role: 'ved',
             text: replyText,
             intent: 'high_risk_confirmation',
-            delegatedAgentName: 'Vedika',
+            delegatedAgentName: 'Ved',
             spokenLanguage: (data.spokenLanguage || 'mr-IN') as 'mr-IN' | 'hi-IN' | 'en-IN',
             timestamp: new Date().toISOString(),
             provider: data.provider,
@@ -1127,7 +1127,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           id: `ved-handoff-${incomingHandoff.seq}`,
           role: 'ved',
           text: incomingHandoff.replyText,
-          delegatedAgentName: 'Vedika',
+          delegatedAgentName: 'Ved',
           spokenLanguage: incomingHandoff.spokenLanguage,
           timestamp: new Date().toISOString(),
           provider: incomingHandoff.provider || undefined,
@@ -1313,11 +1313,11 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
                 id: `ved-live-${Date.now()}`,
                 role: 'ved',
                 text,
-                delegatedAgentName: 'Vedika Live',
+                delegatedAgentName: 'Ved Live',
                 spokenLanguage: language === 'auto' ? 'mr-IN' : language,
                 timestamp: new Date().toISOString(),
                 provider: 'gemini-live',
-                voiceUsed: 'Leda',
+                voiceUsed: 'Orus',
               },
             ]);
           }
@@ -1649,7 +1649,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
     return (
       <button
         type="button"
-        aria-label="Open Vedika Live Voice"
+        aria-label="Open Ved Live Voice"
         data-testid="ved-launcher-btn"
         {...launcherDrag.handlers}
         onKeyDown={(e) => {
@@ -1761,7 +1761,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
       data-ved-studio="true"
       role="dialog"
       aria-modal="true"
-      aria-label="Vedika Live Voice"
+      aria-label="Ved Live Voice"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none bg-[#050609] text-white"
     >
       {/* Single Clean Top-Right Cut (X) Button: Stops Mic, Disconnects Live & Exits */}
@@ -1769,7 +1769,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         type="button"
         onClick={handleEndSession}
         data-testid="ved-close-btn"
-        aria-label="Close Vedika and stop microphone"
+        aria-label="Close Ved and stop microphone"
         className="fixed top-[max(18px,env(safe-area-inset-top))] right-5 z-30 w-11 h-11 rounded-full flex items-center justify-center border border-white/20 bg-white/5 text-white/90 hover:bg-white/15 active:scale-95 transition"
       >
         <span className="text-xl leading-none font-light">✕</span>
@@ -1782,7 +1782,7 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           audioLevelRef={audioLevelRef}
           lightMode={false}
           onTap={handleOrbTap}
-          ariaLabel="Tap orb to speak with Vedika"
+          ariaLabel="Tap orb to speak with Ved"
         />
       </main>
     </div>

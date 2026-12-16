@@ -153,7 +153,7 @@ export function buildVedLiveContext(rootDir = process.cwd()) {
   return {
     ok: true,
     readOnlyCode: true,
-    delegationChain: 'Founder -> Vedika (Chief-of-Staff) -> Aarav (CEO Agent) -> Department Agents',
+    delegationChain: 'Founder -> Ved (Chief-of-Staff) -> Aarav (CEO Agent) -> Department Agents',
     generatedAt: new Date().toISOString(),
     stitch: { updatedAt: stitchUpdatedAt, builtCount, failedCount, demos: stitchDemos },
     demoFiles,

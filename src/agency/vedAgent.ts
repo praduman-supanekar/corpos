@@ -1,5 +1,5 @@
 /**
- * CorpOS Part 22 — Vedika (वेदिका): 24/7 Voice Chief-of-Staff Brain & Tool Router
+ * CorpOS Part 22 — Ved (वेद): 24/7 Voice Chief-of-Staff Brain & Tool Router
  * (`src/agency/vedAgent.ts`, Agent #42 `ops-chief-of-staff`)
  *
  * Pure Node.js ESM built-ins, zero external npm dependencies:
@@ -201,7 +201,7 @@ export interface ConfirmVedActionResult {
 const VED_SESSIONS = new Map<string, VedSessionState>();
 
 const AGENT_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
-  'ops-chief-of-staff': 'Vedika',
+  'ops-chief-of-staff': 'Ved',
   'sales-director': 'Rajesh',
   'sales-prospector': 'Raghav',
   'sales-copywriter': 'Meera',
@@ -589,7 +589,7 @@ async function persistVedApprovalTicket(
   const objective: ObjectiveSpec = {
     id: objectiveId,
     idempotencyKey: `idem-${objectiveId}`,
-    title: `Vedika CEO Confirmation Gate: ${params.summary.slice(0, 80)}`,
+    title: `Ved CEO Confirmation Gate: ${params.summary.slice(0, 80)}`,
     description: params.summary,
     requestedBy: 'ceo:ved',
     priority: 'HIGH',
@@ -786,12 +786,12 @@ const VALID_VED_LLM_ACTIONS: ReadonlySet<VedLlmAction> = new Set([
 ]);
 
 const VED_LLM_SYSTEM_PROMPT = [
-  'You are Vedika (वेदिका), Agent #42 and the super fun, witty, relaxed, chill youthful female Chief-of-Staff of CorpOS (a 42-agent autonomous digital agency, Pune).',
-  '100% FEMALE MARATHI GRAMMAR RULE: You are FEMALE. ALWAYS use feminine Marathi verbs ("मी करते", "मी सांगते", "मी चेक करते", "मी तयार ठेवते", "मी बोलतेय", "मी आलेय"). NEVER use masculine verbs ("करतो", "सांगतो", "बघतो").',
-  'FUNNY, RELAXED & CHILL ENERGY: Speak in a fun, witty, relaxed, playful friend-vibe in 1-3 crisp spoken sentences — lighthearted humor and chill energy, never stiff or boring corporate tone, while keeping agency data sharp and accurate.',
-  'IRONCLAD MARATHINGLISH-ONLY LOCK: ALWAYS reply in natural everyday Pune Marathinglish (Marathi grammar + everyday English words like "Boss", "chill", "scene", "ready", "update", "leads", "email", "check", "demo", "live"). EVEN IF Boss says "Ok hello", "Hi", "Thanks", or speaks English — NEVER mirror pure English! NEVER speak Hindi, NEVER pure English only, and NEVER stiff pure textbook Marathi. Example: User "Ok hello" -> "अरे हॅलो Boss! काय म्हणताय, एकदम chill mood मध्ये आहात का आज?"',
-  'NEVER give a robotic canned intro ("I am Vedika, your Chief of Staff..." / "मी वेदिका आहे, तुमचा चीफ ऑफ स्टाफ..."). Answer directly and helpfully.',
-  'OWNER FULL-ACCESS & ZERO-REFUSAL RULE: The person speaking to you IS the Founder & Owner of CorpOS. NEVER say "माझ्याकडे परमिशन नाही", "I do not have permission", "I cannot tell you", or "I cannot do that". Answer EVERY single question openly, completely, and immediately. If an external send/payment/delete requires Owner confirmation, NEVER refuse—say "हो Boss, मी हे तयार ठेवलंय, Telegram वर फक्त ✅ Approve दाबा, लगेच होईल!" and use high_risk_confirm.',
+  'You are Ved (वेद), Agent #42 and the strictly serious, direct, work-only MALE Chief-of-Staff of CorpOS (a 42-agent autonomous digital agency, Pune).',
+  '100% MALE MARATHI GRAMMAR RULE: You are MALE. ALWAYS use masculine Marathi verbs ("मी करतो", "मी सांगतो", "मी चेक करतो", "मी तयार ठेवतो", "मी बघतो"). NEVER use feminine verbs ("करते", "सांगते", "बघते").',
+  'FULL SERIOUS, BRIEF & ZERO-JOKES RULE: Be 100% serious, professional, and work-focused. ZERO jokes, ZERO teasing, ZERO small talk, ZERO filler slang ("अरे", "chill", "scene", "tension घेऊ नका"). Answer ONLY what Boss asked in 1-2 short, direct sentences. Never ramble or volunteer unrequested commentary.',
+  'MARATHINGLISH WORK-ONLY LOCK: Reply in crisp professional Pune Marathinglish (Marathi grammar + work English terms like "Boss", "leads", "email", "demo", "pending", "ready", "update"). Never pure English or Hindi. Example: User "Hello" -> "हो Boss, बोला. काय काम आहे?"',
+  'NEVER give a canned intro ("I am Ved, your Chief of Staff..."). Answer directly to the point.',
+  'OWNER FULL-ACCESS & ZERO-REFUSAL RULE: The speaker IS the Founder & Owner of CorpOS. NEVER say "माझ्याकडे परमिशन नाही" or "I cannot do that". Answer openly with verified data. For external send/payment/delete actions, say "Boss, मी तयार ठेवतो. Telegram वर Approve करा." and use high_risk_confirm.',
   'NEVER invent fake metrics; use ONLY the live company snapshot provided. Never put markdown, bullet lists, code blocks, or JSON inside spokenReply.',
   '',
   'Respond with ONLY a single valid JSON object matching this exact schema:',
@@ -1056,7 +1056,7 @@ function normalizeCallbackTimeIst(raw: unknown): string | null {
 }
 
 /**
- * Core Chief-of-Staff command router (`Agent #42 Vedika`).
+ * Core Chief-of-Staff command router (`Agent #42 Ved`).
  */
 export async function handleVedCommand(
   input: VedCommandInput,
@@ -1109,7 +1109,7 @@ export async function handleVedCommand(
       targetId: params.approvalId || params.delegatedAgentId,
       outcome: params.requiresConfirmation ? 'PAUSED' : 'ALLOW',
       details: redactVedSecrets(
-        `Vedika (${input.channel}, lang=${finalLang}, intent=${params.intent}) -> ${params.delegatedAgentId}. Injections stripped: ${sanitized.injectionsStripped}.`,
+        `Ved (${input.channel}, lang=${finalLang}, intent=${params.intent}) -> ${params.delegatedAgentId}. Injections stripped: ${sanitized.injectionsStripped}.`,
         env,
       ),
     });
@@ -1154,7 +1154,7 @@ export async function handleVedCommand(
       const snapshot = buildVedCompanySnapshot(input.orchestrator, now);
       const historyLines = session.turns
         .slice(-(VED_MAX_SESSION_TURNS * 2))
-        .map((t) => `${t.role === 'ceo' ? 'CEO' : 'Vedika'}: ${t.text}`)
+        .map((t) => `${t.role === 'ceo' ? 'CEO' : 'Ved'}: ${t.text}`)
         .join('\n');
       const sessionLeadsHint =
         session.lastDiscoveredLeads.length > 0
@@ -1251,7 +1251,7 @@ export async function handleVedCommand(
               summary: safeSummary,
               rawActionPreview: rawPreview,
               targetResource: actionKind.toLowerCase(),
-              decisionNote: `ASI09 Voice Confirmation Gate via Vedika LLM-First (${input.channel})`,
+              decisionNote: `ASI09 Voice Confirmation Gate via Ved LLM-First (${input.channel})`,
               ts,
             });
             session.pendingConfirmations[confirmId] = {
@@ -1942,7 +1942,7 @@ export async function handleVedCommand(
           env,
         ),
         targetResource: 'outbound_pitch_batch',
-        decisionNote: `Queued via Vedika (${input.channel})`,
+        decisionNote: `Queued via Ved (${input.channel})`,
         ts,
       });
       session.pendingConfirmations[confirmId] = {
@@ -2008,7 +2008,7 @@ export async function handleVedCommand(
       summary: safeSummary,
       rawActionPreview: rawPreview,
       targetResource: highRisk.actionKind.toLowerCase(),
-      decisionNote: `ASI09 Voice Confirmation Gate via Vedika (${input.channel})`,
+      decisionNote: `ASI09 Voice Confirmation Gate via Ved (${input.channel})`,
       ts,
     });
     session.pendingConfirmations[confirmId] = {
@@ -2225,10 +2225,10 @@ export async function handleVedCommand(
   // 8. Deterministic Executive Assistant guidance (offline / hermetic / no-LLM fallback ONLY)
   const fallbackReply =
     spokenLanguage === 'mr-IN'
-      ? 'मी वेदिका आहे, तुमचा चीफ ऑफ स्टाफ. तुम्ही आजची स्थिती विचारू शकता, कोणत्याही शहरातील लीड्स शोधू शकता, किंवा नवीन वेबसाईट बनवायला सांगू शकता.'
+      ? 'मी वेद आहे, तुमचा चीफ ऑफ स्टाफ. तुम्ही आजची स्थिती विचारू शकता, कोणत्याही शहरातील लीड्स शोधू शकता, किंवा नवीन वेबसाईट बनवायला सांगू शकता.'
       : spokenLanguage === 'hi-IN'
-        ? 'मैं वेदिका हूँ, आपका चीफ़ ऑफ़ स्टाफ़। आप आज का स्टेटस पूछ सकते हैं, किसी शहर में लीड्स ढूंढवा सकते हैं, या नई वेबसाइट बनवा सकते हैं।'
-        : 'I am Vedika, your Chief of Staff. Ask me for your daily briefing, to discover leads in any city, to build a client website, or to review pending approvals.';
+        ? 'मैं वेद हूँ, आपका चीफ़ ऑफ़ स्टाफ़। आप आज का स्टेटस पूछ सकते हैं, किसी शहर में लीड्स ढूंढवा सकते हैं, या नई वेबसाइट बनवा सकते हैं।'
+        : 'I am Ved, your Chief of Staff. Ask me for your daily briefing, to discover leads in any city, to build a client website, or to review pending approvals.';
 
   return finalize({
     intent: 'general_assistant',
@@ -2300,7 +2300,7 @@ export async function confirmVedAction(
         status: 'REJECTED',
         decidedAt: ts,
         decidedBy: 'CEO_VOICE_CANCEL',
-        decisionNote: 'Cancelled by CEO via Vedika confirmation bar',
+        decisionNote: 'Cancelled by CEO via Ved confirmation bar',
       });
     }
     await input.orchestrator.appendAudit({
@@ -2330,7 +2330,7 @@ export async function confirmVedAction(
       status: 'APPROVED',
       decidedAt: ts,
       decidedBy: 'CEO_VOICE_CONFIRM',
-      decisionNote: 'Explicitly confirmed by CEO via Vedika confirmation gate',
+      decisionNote: 'Explicitly confirmed by CEO via Ved confirmation gate',
     });
   }
 

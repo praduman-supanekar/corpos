@@ -1,5 +1,5 @@
 /**
- * CorpOS — Vedika Voice Superpowers (`src/agency/vedVoiceActions.ts`)
+ * CorpOS — Ved Voice Superpowers (`src/agency/vedVoiceActions.ts`)
  *   1. sendTelegramLeadsReport()      — Full numbered leads list (Name, Phone, Email, Website ✅/❌, Counts) -> Telegram
  *   2. runVoiceLeadSearchAndNotify()  — Waterfall local search (Satara, Karad, or any city + niche) -> SQLite + Telegram
  *   3. reprioritizeClientDeals()      — Pause Client A (FOLLOW_UP_LATER) & Prioritize Client B (WORK_IN_PROGRESS) -> SQLite + Telegram
@@ -76,7 +76,7 @@ export async function sendTelegramLeadsReport(options: {
   });
 
   const header = [
-    `📋 Vedika — Full CRM Leads Report (${rows.length} leads)`,
+    `📋 Ved — Full CRM Leads Report (${rows.length} leads)`,
     `• शिल्लक (Remaining): ${remaining} | 🌐 Website आहे: ${withSite} | ❌ Website नाही: ${noSite}`,
     `• 📞 Mobile आहेत: ${withPhone} | ✉️ Email आहेत: ${withEmail}`,
     '',
@@ -153,7 +153,7 @@ export async function runVoiceLeadSearchAndNotify(options: {
           phone || null,
           site || null,
           status,
-          disc.sourceUsed || 'vedika-voice',
+          disc.sourceUsed || 'ved-voice',
           now,
           now,
         );
@@ -178,7 +178,7 @@ export async function runVoiceLeadSearchAndNotify(options: {
 
   await sendOwnerTelegramText(
     [
-      `🔍 Vedika Lead Search — ${niche} (${city})`,
+      `🔍 Ved Lead Search — ${niche} (${city})`,
       `सापडले: ${leads.length} | नवीन सेव्ह: ${inserted} | ❌ No Website: ${noSiteCount}`,
       '',
       preview || 'या एरियात सध्या नवीन रिझल्ट्स मिळाले नाहीत.',
@@ -253,7 +253,7 @@ export async function reprioritizeClientDeals(options: {
   } catch {}
 
   const summary = [
-    '⚡ Vedika — Client Priority Updated',
+    '⚡ Ved — Client Priority Updated',
     paused.length ? `⏸️ Paused (On Hold): ${paused.join(', ')}` : '',
     prioritized.length ? `🚀 Top Priority (Active Now): ${prioritized.join(', ')}` : '',
     !paused.length && !prioritized.length ? 'दिलेल्या नावाचा active deal SQLite मध्ये सापडला नाही.' : '',

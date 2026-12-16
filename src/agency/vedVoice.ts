@@ -154,7 +154,7 @@ export function resolveSarvamSpeaker(
   speakerOverride?: string,
 ): string {
   const env = readRuntimeEnv(envOverride);
-  const preferFemale = String(env.CORPOS_VED_VOICE_GENDER || '').trim().toLowerCase() === 'female';
+  const preferFemale = false; // Strictly male Ved voice lock
   const candidate = String(speakerOverride || env.CORPOS_SARVAM_SPEAKER || '')
     .trim()
     .toLowerCase();
@@ -183,7 +183,7 @@ export function resolveGeminiTtsVoice(
   voiceOverride?: string,
 ): string {
   const env = readRuntimeEnv(envOverride);
-  const preferFemale = String(env.CORPOS_VED_VOICE_GENDER || '').trim().toLowerCase() === 'female';
+  const preferFemale = false; // Strictly male Ved voice lock
   const candidate = String(voiceOverride || env.CORPOS_GEMINI_TTS_VOICE || '').trim();
   if (preferFemale) {
     const matchedFemale = VED_GEMINI_ALLOWED_FEMALE_VOICES.find(
@@ -201,9 +201,9 @@ export function resolveGeminiTtsVoice(
 }
 
 /**
- * Strictly enforces male-only Indian neural voices for Vedika synthesis
+ * Strictly enforces male-only Indian neural voices for Ved synthesis
  * (mr-IN-ManoharNeural, hi-IN-MadhurNeural, en-IN-PrabhatNeural).
- * Rejects any female or non-male voice override so Vedika NEVER speaks with a female voice.
+ * Rejects any female or non-male voice override so Ved NEVER speaks with a female voice.
  */
 export function enforceMaleVedVoice(
   candidateVoice: string | null | undefined,
