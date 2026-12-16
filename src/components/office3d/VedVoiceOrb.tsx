@@ -1551,512 +1551,147 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
   // Keep LazyVedHoloCore referenced cleanly without tree-shaking break
   void LazyVedHoloCore;
 
-  // Closed State: Draggable Monochrome Studio Launcher Button
+  // Closed State: High-Resolution Circular Micro-Dot Rotating Galaxy Orb Launcher
   if (!isOpen) {
     return (
       <button
-            type="button"
-            data-testid="ved-live-mode-btn"
-            onClick={() => {
-              const k = window.prompt('Update Google AI Studio Gemini API Key (AIza...) for Direct Gemini 4 Live Voice:', getSavedGeminiLiveKey());
-              if (k !== null) saveGeminiLiveKey(k);
-            }}
-            title="Direct Gemini 4 Live Native Audio (Classic Mode removed). Tap to update API key."
-            className={`flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold tracking-wide transition ${
-              geminiLiveActive
-                ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-300'
-                : 'border-sky-400/70 bg-sky-500/15 text-sky-300'
-            }`}
-          >
-            <span>⚡</span>
-            <span>{geminiLiveActive ? 'LIVE ON' : 'DIRECT LIVE'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleRingTest()}
-            disabled={ringBusy}
-            data-testid="ved-ring-test-btn"
-            aria-label="📞 Ring Test"
-            className="ved-hud-pill h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide transition-transform active:scale-95 disabled:opacity-50"
-          >
-            <Phone className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Ring Test</span>
-          </button>
+        type="button"
+        aria-label="Open Ved Live Voice"
+        data-testid="ved-launcher-btn"
+        {...launcherDrag.handlers}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            unlockSharedVedAudio();
+            setIsOpen(true);
+          }
+        }}
+        className="fixed top-0 left-0 z-40 w-16 h-16 rounded-full flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing focus:outline-none overflow-hidden"
+        style={{
+          transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0)`,
+          touchAction: 'none',
+          userSelect: 'none',
+          background: 'radial-gradient(circle at 35% 28%, #1e222d 0%, #090b10 62%, #030407 100%)',
+          border: '1px solid rgba(255, 255, 255, 0.22)',
+          boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.22), 0 12px 32px rgba(0,0,0,0.82)',
+        }}
+      >
+        <style>{`@keyframes vedMiniOrbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+        <svg
+          width="58"
+          height="58"
+          viewBox="0 0 64 64"
+          className="pointer-events-none"
+          style={{ animation: 'vedMiniOrbSpin 14s linear infinite' }}
+          aria-hidden="true"
+        >
+          <circle cx="32.00" cy="53.00" r="0.93" fill="#F8FAFC" fillOpacity="0.61" />
+          <circle cx="28.35" cy="52.41" r="0.98" fill="#F8FAFC" fillOpacity="0.67" />
+          <circle cx="32.61" cy="51.82" r="0.80" fill="#F8FAFC" fillOpacity="0.48" />
+          <circle cx="37.14" cy="51.23" r="1.04" fill="#F8FAFC" fillOpacity="0.73" />
+          <circle cx="22.46" cy="50.63" r="0.89" fill="#F8FAFC" fillOpacity="0.58" />
+          <circle cx="41.07" cy="50.04" r="0.82" fill="#F8FAFC" fillOpacity="0.50" />
+          <circle cx="28.97" cy="49.45" r="1.13" fill="#F8FAFC" fillOpacity="0.82" />
+          <circle cx="26.23" cy="48.86" r="0.73" fill="#F8FAFC" fillOpacity="0.40" />
+          <circle cx="44.47" cy="48.27" r="1.01" fill="#F8FAFC" fillOpacity="0.69" />
+          <circle cx="19.08" cy="47.68" r="1.02" fill="#F8FAFC" fillOpacity="0.71" />
+          <circle cx="38.19" cy="47.08" r="0.69" fill="#F8FAFC" fillOpacity="0.36" />
+          <circle cx="36.55" cy="46.49" r="1.18" fill="#F8FAFC" fillOpacity="0.88" />
+          <circle cx="18.38" cy="45.90" r="0.78" fill="#F8FAFC" fillOpacity="0.46" />
+          <circle cx="47.86" cy="45.31" r="0.86" fill="#F8FAFC" fillOpacity="0.55" />
+          <circle cx="22.39" cy="44.72" r="1.17" fill="#F8FAFC" fillOpacity="0.86" />
+          <circle cx="29.80" cy="44.13" r="0.62" fill="#F8FAFC" fillOpacity="0.29" />
+          <circle cx="45.42" cy="43.54" r="1.13" fill="#F8FAFC" fillOpacity="0.82" />
+          <circle cx="14.09" cy="42.94" r="0.94" fill="#F8FAFC" fillOpacity="0.62" />
+          <circle cx="44.95" cy="42.35" r="0.69" fill="#F8FAFC" fillOpacity="0.37" />
+          <circle cx="31.14" cy="41.76" r="1.26" fill="#F8FAFC" fillOpacity="0.95" />
+          <circle cx="19.90" cy="41.17" r="0.67" fill="#F8FAFC" fillOpacity="0.34" />
+          <circle cx="51.00" cy="40.58" r="0.97" fill="#F8FAFC" fillOpacity="0.66" />
+          <circle cx="16.06" cy="39.99" r="1.12" fill="#F8FAFC" fillOpacity="0.82" />
+          <circle cx="36.31" cy="39.39" r="0.58" fill="#F8FAFC" fillOpacity="0.25" />
+          <circle cx="41.88" cy="38.80" r="1.23" fill="#F8FAFC" fillOpacity="0.93" />
+          <circle cx="12.89" cy="38.21" r="0.82" fill="#F8FAFC" fillOpacity="0.50" />
+          <circle cx="50.37" cy="37.62" r="0.77" fill="#F8FAFC" fillOpacity="0.45" />
+          <circle cx="24.13" cy="37.03" r="1.26" fill="#F8FAFC" fillOpacity="0.96" />
+          <circle cx="25.05" cy="36.44" r="0.58" fill="#F8FAFC" fillOpacity="0.25" />
+          <circle cx="50.27" cy="35.85" r="1.10" fill="#F8FAFC" fillOpacity="0.79" />
+          <circle cx="11.94" cy="35.25" r="1.02" fill="#F8FAFC" fillOpacity="0.71" />
+          <circle cx="43.27" cy="34.66" r="0.61" fill="#F8FAFC" fillOpacity="0.28" />
+          <circle cx="35.54" cy="34.07" r="1.29" fill="#F8FAFC" fillOpacity="0.99" />
+          <circle cx="15.44" cy="33.48" r="0.70" fill="#F8FAFC" fillOpacity="0.37" />
+          <circle cx="52.91" cy="32.89" r="0.89" fill="#F8FAFC" fillOpacity="0.58" />
+          <circle cx="17.74" cy="32.30" r="1.20" fill="#F8FAFC" fillOpacity="0.90" />
+          <circle cx="32.10" cy="31.70" r="0.55" fill="#F8FAFC" fillOpacity="0.22" />
+          <circle cx="46.10" cy="31.11" r="1.20" fill="#F8FAFC" fillOpacity="0.90" />
+          <circle cx="11.14" cy="30.52" r="0.89" fill="#F8FAFC" fillOpacity="0.57" />
+          <circle cx="48.65" cy="29.93" r="0.70" fill="#F8FAFC" fillOpacity="0.38" />
+          <circle cx="28.27" cy="29.34" r="1.29" fill="#F8FAFC" fillOpacity="0.99" />
+          <circle cx="20.95" cy="28.75" r="0.61" fill="#F8FAFC" fillOpacity="0.28" />
+          <circle cx="51.91" cy="28.15" r="1.02" fill="#F8FAFC" fillOpacity="0.71" />
+          <circle cx="13.74" cy="27.56" r="1.09" fill="#F8FAFC" fillOpacity="0.78" />
+          <circle cx="39.09" cy="26.97" r="0.58" fill="#F8FAFC" fillOpacity="0.25" />
+          <circle cx="39.63" cy="26.38" r="1.26" fill="#F8FAFC" fillOpacity="0.96" />
+          <circle cx="13.87" cy="25.79" r="0.77" fill="#F8FAFC" fillOpacity="0.45" />
+          <circle cx="50.99" cy="25.20" r="0.82" fill="#F8FAFC" fillOpacity="0.50" />
+          <circle cx="22.06" cy="24.61" r="1.23" fill="#F8FAFC" fillOpacity="0.92" />
+          <circle cx="27.92" cy="24.01" r="0.59" fill="#F8FAFC" fillOpacity="0.26" />
+          <circle cx="47.63" cy="23.42" r="1.12" fill="#F8FAFC" fillOpacity="0.82" />
+          <circle cx="13.25" cy="22.83" r="0.97" fill="#F8FAFC" fillOpacity="0.65" />
+          <circle cx="44.05" cy="22.24" r="0.67" fill="#F8FAFC" fillOpacity="0.35" />
+          <circle cx="32.67" cy="21.65" r="1.25" fill="#F8FAFC" fillOpacity="0.95" />
+          <circle cx="19.42" cy="21.06" r="0.70" fill="#F8FAFC" fillOpacity="0.37" />
+          <circle cx="49.53" cy="20.46" r="0.94" fill="#F8FAFC" fillOpacity="0.63" />
+          <circle cx="18.78" cy="19.87" r="1.12" fill="#F8FAFC" fillOpacity="0.81" />
+          <circle cx="34.31" cy="19.28" r="0.63" fill="#F8FAFC" fillOpacity="0.30" />
+          <circle cx="41.21" cy="18.69" r="1.16" fill="#F8FAFC" fillOpacity="0.86" />
+          <circle cx="16.66" cy="18.10" r="0.86" fill="#F8FAFC" fillOpacity="0.54" />
+          <circle cx="45.22" cy="17.51" r="0.79" fill="#F8FAFC" fillOpacity="0.47" />
+          <circle cx="27.49" cy="16.92" r="1.17" fill="#F8FAFC" fillOpacity="0.87" />
+          <circle cx="26.20" cy="16.32" r="0.70" fill="#F8FAFC" fillOpacity="0.37" />
+          <circle cx="44.23" cy="15.73" r="1.02" fill="#F8FAFC" fillOpacity="0.71" />
+          <circle cx="20.20" cy="15.14" r="1.00" fill="#F8FAFC" fillOpacity="0.69" />
+          <circle cx="37.49" cy="14.55" r="0.74" fill="#F8FAFC" fillOpacity="0.42" />
+          <circle cx="34.69" cy="13.96" r="1.11" fill="#F8FAFC" fillOpacity="0.80" />
+          <circle cx="23.88" cy="13.37" r="0.83" fill="#F8FAFC" fillOpacity="0.51" />
+          <circle cx="40.33" cy="12.77" r="0.90" fill="#F8FAFC" fillOpacity="0.58" />
+          <circle cx="27.72" cy="12.18" r="1.02" fill="#F8FAFC" fillOpacity="0.71" />
+          <circle cx="31.62" cy="11.59" r="0.84" fill="#F8FAFC" fillOpacity="0.52" />
+          <circle cx="32.00" cy="11.00" r="0.93" fill="#F8FAFC" fillOpacity="0.61" />
+        </svg>
+      </button>
+    );
+  }
 
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((v) => !v)}
-            data-testid="ved-console-toggle-btn"
-            aria-label="Transcript and voice options"
-            className="ved-hud-pill w-9 h-9 rounded-full inline-flex items-center justify-center transition-transform active:scale-95"
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
+  // Open State: Ultra-Minimal Pure Voice Studio (Rotating Micro-Dot Galaxy Orb + Single Top-Right Cut Button Only)
+  return (
+    <div
+      data-ved-studio="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ved Live Voice"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none bg-[#050609] text-white"
+    >
+      {/* Single Clean Top-Right Cut (X) Button: Stops Mic, Disconnects Live & Exits */}
+      <button
+        type="button"
+        onClick={handleEndSession}
+        data-testid="ved-close-btn"
+        aria-label="Close Ved and stop microphone"
+        className="fixed top-[max(18px,env(safe-area-inset-top))] right-5 z-30 w-11 h-11 rounded-full flex items-center justify-center border border-white/20 bg-white/5 text-white/90 hover:bg-white/15 active:scale-95 transition"
+      >
+        <span className="text-xl leading-none font-light">✕</span>
+      </button>
 
-      {/* CENTER STAGE: 14.5K MICRO-PIXEL GALAXY ORB + SMOKED CAPTION + MARATHINGLISH CHIPS */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 min-h-0">
-        <div className="relative flex flex-col items-center justify-center">
-          <VedPixelGalaxyOrb
-            phase={phase}
-            audioLevelRef={audioLevelRef}
-            lightMode={lightMode}
-            onTap={handleOrbTap}
-            ariaLabel="Tap to speak with Ved or drag to spin 3D pixel galaxy orb"
-          />
-
-          <div
-            className={`mt-1 text-[10px] font-mono uppercase tracking-[0.22em] ${
-              lightMode ? 'text-neutral-500' : 'text-neutral-400'
-            }`}
-          >
-            {phase === 'listening'
-              ? 'Listening · Tap orb to send'
-              : phase === 'thinking'
-                ? 'Routing across 42 agents'
-                : phase === 'speaking'
-                  ? 'Speaking · Tap to interrupt'
-                  : phase === 'confirm'
-                    ? 'ASI09 Approval Gate'
-                    : 'Drag to spin · Tap to speak'}
-          </div>
-        </div>
-
-        {/* SMOKED OBSIDIAN CAPTION CARD + INLINE MONOCHROME ASI09 GATE */}
-        <section className="w-full max-w-md mt-3 space-y-2.5">
-          <div className="ved-glass-card rounded-2xl px-4 py-3">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
-                {language === 'auto'
-                  ? 'AUTO · MARATHINGLISH / EN'
-                  : language === 'mr-IN'
-                    ? 'MARATHINGLISH · मराठी'
-                    : language === 'hi-IN'
-                      ? 'HINGLISH · HI-IN'
-                      : 'ENGLISH · EN-IN'}
-              </span>
-              <span className="text-[10px] font-mono opacity-50">
-                {activeQuickMode}
-              </span>
-            </div>
-
-            <VedLiveCaptionText ref={captionRef} text={liveCaption} />
-
-            {errorBanner && (
-              <div
-                role="alert"
-                className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-mono border ${
-                  lightMode
-                    ? 'bg-neutral-900/5 border-neutral-900/15 text-neutral-800'
-                    : 'bg-white/5 border-white/15 text-neutral-300'
-                }`}
-              >
-                {errorBanner}
-              </div>
-            )}
-
-            {/* INLINE MONOCHROME ASI09 CONFIRM / CANCEL CARD */}
-            {pendingApproval && (
-              <div
-                data-testid="ved-asi09-confirm-card"
-                className={`mt-3 rounded-xl p-3 border ${
-                  lightMode
-                    ? 'bg-neutral-900/[0.04] border-neutral-900/15'
-                    : 'bg-white/[0.04] border-white/15'
-                }`}
-              >
-                <div className="flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 opacity-80" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.16em] opacity-65">
-                      ASI09 Guardrail · {pendingApproval.delegatedAgentName}
-                    </div>
-                    <p className="text-xs mt-0.5 leading-snug opacity-90">
-                      {pendingApproval.prompt}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleConfirmDecision('CONFIRM')}
-                    className={`h-9 rounded-full text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-1.5 transition-transform active:scale-95 ${
-                      lightMode
-                        ? 'bg-neutral-950 text-white hover:bg-neutral-800'
-                        : 'bg-white text-black hover:bg-neutral-200'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleConfirmDecision('CANCEL')}
-                    className={`h-9 rounded-full text-xs font-medium tracking-wide border transition-transform active:scale-95 ${
-                      lightMode
-                        ? 'border-neutral-900/20 text-neutral-800 hover:bg-neutral-900/5'
-                        : 'border-white/20 text-neutral-200 hover:bg-white/10'
-                    }`}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 4 NATURAL MARATHINGLISH QUICK COMMAND CHIPS */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {QUICK_MARATHINGLISH_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => void sendToVed({ text: preset.command })}
-                className="ved-chip rounded-full px-3 py-1.5 text-[11px] font-medium tracking-tight"
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </section>
+      {/* Center Stage: Pure Rotating Micro-Dot Pixel Galaxy Orb Only */}
+      <main className="relative z-10 flex-1 w-full flex items-center justify-center px-4">
+        <VedPixelGalaxyOrb
+          phase={phase}
+          audioLevelRef={audioLevelRef}
+          lightMode={false}
+          onTap={handleOrbTap}
+          ariaLabel="Tap orb to speak with Ved"
+        />
       </main>
-
-      {/* BOTTOM COMMAND AREA: OPTIONAL KEYBOARD INPUT + EQUAL 4-COLUMN SMOKED OBSIDIAN CAPSULE DOCK */}
-      <footer className="relative z-20 flex flex-col items-center gap-2.5 px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-2">
-        {showKeyboard && (
-          <form
-            onSubmit={handleTextSubmit}
-            className="ved-glass-card w-full max-w-md rounded-full flex items-center gap-2 px-3 py-1.5"
-          >
-            <input
-              type="text"
-              value={textInput}
-              onChange={(e) => setTextInput(e.target.value)}
-              placeholder="Marathinglish, Hinglish, or English command..."
-              className="flex-1 bg-transparent text-sm px-2 py-1.5 focus:outline-none placeholder:opacity-45"
-              autoFocus
-            />
-            <button
-              type="submit"
-              aria-label="Send message to Ved"
-              className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-transform active:scale-95 ${
-                lightMode ? 'bg-neutral-950 text-white' : 'bg-white text-black'
-              }`}
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
-        )}
-
-        {/* EQUAL 4-COLUMN SMOKED OBSIDIAN 3D LIQUID GLASS CAPSULE DOCK */}
-        <nav
-          aria-label="Ved voice controls"
-          data-testid="ved-obsidian-dock"
-          className="ved-obsidian-dock"
-        >
-          {/* 1. Keyboard */}
-          <button
-            type="button"
-            onClick={() => setShowKeyboard((v) => !v)}
-            aria-label="Toggle text input"
-            aria-pressed={showKeyboard}
-            className="ved-dock-btn"
-          >
-            <Keyboard className="w-[18px] h-[18px]" />
-          </button>
-
-          {/* 2. Speaker */}
-          <button
-            type="button"
-            onClick={toggleMute}
-            data-testid="ved-draggable-speaker-btn"
-            aria-label={muted ? 'Unmute Ved voice' : 'Mute Ved voice'}
-            aria-pressed={muted}
-            className="ved-dock-btn"
-          >
-            {muted ? (
-              <VolumeX className="w-[18px] h-[18px] opacity-60" />
-            ) : (
-              <Volume2 className="w-[18px] h-[18px]" />
-            )}
-          </button>
-
-          {/* 3. Mic Hero (Polished Black-Chrome Orb) */}
-          <button
-            type="button"
-            onClick={() => void toggleListening()}
-            data-testid="ved-draggable-mic-btn"
-            aria-label={phase === 'listening' ? 'Stop listening' : 'Start listening'}
-            aria-pressed={phase === 'listening'}
-            className={`ved-dock-btn ved-mic-hero ${phase === 'listening' ? 'active' : ''}`}
-          >
-            {phase === 'listening' ? (
-              <MicOff className="w-[19px] h-[19px]" />
-            ) : (
-              <Mic className="w-[19px] h-[19px]" />
-            )}
-          </button>
-
-          {/* 4. End Call */}
-          <button
-            type="button"
-            onClick={handleEndSession}
-            aria-label="End live voice session"
-            className="ved-dock-btn ved-end-btn"
-          >
-            <PhoneOff className="w-[18px] h-[18px]" />
-          </button>
-        </nav>
-      </footer>
-
-      {/* EXECUTIVE CONSOLE DRAWER (Language, Owner Availability, Live IST Shift Board, Transcript) */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          style={{ backgroundColor: lightMode ? 'rgba(15,15,20,0.22)' : 'rgba(0,0,0,0.62)' }}
-          onClick={() => setDrawerOpen(false)}
-        >
-          <aside
-            role="region"
-            aria-label="Ved Executive Console"
-            data-testid="ved-executive-console"
-            onClick={(e) => e.stopPropagation()}
-            className="ved-drawer-sheet office-drawer-enter w-full sm:w-[400px] h-full flex flex-col overflow-hidden"
-          >
-            <div
-              className={`flex items-center justify-between px-5 py-4 border-b ${
-                lightMode ? 'border-neutral-900/10' : 'border-white/10'
-              }`}
-            >
-              <div>
-                <h2 className="text-sm font-semibold tracking-wide uppercase">
-                  Ved Executive Console
-                </h2>
-                <p className="text-[11px] opacity-55 font-mono">
-                  Agent #42 · {scheduleBoard.dateIst || 'IST Live'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close transcript drawer"
-                className="ved-hud-pill w-8 h-8 rounded-full inline-flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-              {/* 1. LANGUAGE SELECTOR */}
-              <section>
-                <div className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55 mb-2">
-                  Voice Language
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      { id: 'auto', label: 'Auto' },
-                      { id: 'mr-IN', label: 'Marathinglish (मराठी)' },
-                      { id: 'hi-IN', label: 'Hinglish' },
-                      { id: 'en-IN', label: 'English' },
-                    ] as const
-                  ).map((opt) => {
-                    const active = language === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setLanguage(opt.id)}
-                        className={`rounded-xl px-3 py-2 text-xs font-medium text-left border transition-colors ${
-                          active
-                            ? lightMode
-                              ? 'bg-neutral-950 text-white border-neutral-950'
-                              : 'bg-white text-black border-white'
-                            : lightMode
-                              ? 'border-neutral-900/12 hover:border-neutral-900/30'
-                              : 'border-white/12 hover:border-white/30'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* 2. OWNER AVAILABILITY QUICK TOGGLES */}
-              <section>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
-                    Owner Availability
-                  </span>
-                  <span className="text-[10px] font-mono opacity-60">
-                    {scheduleSaving ? 'Saving…' : scheduleBoard.ownerAvailabilityStatus}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {OWNER_AVAILABILITY_MODES.map((m) => {
-                    const selected = activeQuickMode === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        disabled={scheduleSaving}
-                        onClick={() => void handleOwnerAvailabilityToggle(m.id)}
-                        data-testid={`ved-mode-${m.id}`}
-                        className={`rounded-xl px-3 py-2.5 text-left border transition-colors ${
-                          selected
-                            ? lightMode
-                              ? 'bg-neutral-950 text-white border-neutral-950'
-                              : 'bg-white text-black border-white'
-                            : lightMode
-                              ? 'border-neutral-900/12 hover:border-neutral-900/30'
-                              : 'border-white/12 hover:border-white/30'
-                        }`}
-                      >
-                        <div className="text-[11px] font-mono font-semibold">{m.label}</div>
-                        <div
-                          className={`text-[10px] mt-0.5 ${selected ? 'opacity-75' : 'opacity-55'}`}
-                        >
-                          {m.subtitle}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* 3. LIVE IST OFFICE SHIFT BOARD */}
-              <section>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55 inline-flex items-center gap-1.5">
-                    <Clock className="w-3 h-3" />
-                    IST Office Shift Board
-                  </span>
-                  <span className="text-[10px] font-mono opacity-60">
-                    {scheduleBoard.officeOpen ? 'OPEN' : 'QUIET'}
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  {scheduleBoard.slots.map((slot) => (
-                    <div
-                      key={slot.slotKey}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs border ${
-                        slot.active
-                          ? lightMode
-                            ? 'bg-neutral-950 text-white border-neutral-950'
-                            : 'bg-white text-black border-white'
-                          : lightMode
-                            ? 'border-neutral-900/10 opacity-75'
-                            : 'border-white/10 opacity-75'
-                      }`}
-                    >
-                      <span className="font-medium truncate pr-2">{slot.label}</span>
-                      <span className="font-mono text-[10px] shrink-0">
-                        {slot.active ? 'LIVE' : slot.startIst || slot.slotKey}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              {/* 4. LIVE CONVERSATION TRANSCRIPT */}
-              <section>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-55">
-                    Conversation Transcript ({messages.length})
-                  </span>
-                  {messages.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setMessages([])}
-                      className="text-[10px] font-mono opacity-60 hover:opacity-100 underline"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                  {messages.length === 0 ? (
-                    <p className="text-xs opacity-50 py-3">
-                      No voice turns yet. Tap a Marathinglish chip or speak to Ved.
-                    </p>
-                  ) : (
-                    messages.map((m) => (
-                      <div
-                        key={m.id}
-                        className={`rounded-xl px-3 py-2.5 text-xs border ${
-                          m.role === 'ceo'
-                            ? lightMode
-                              ? 'bg-neutral-900/5 border-neutral-900/12 ml-6'
-                              : 'bg-white/10 border-white/15 ml-6'
-                            : lightMode
-                              ? 'bg-white border-neutral-900/10 mr-4'
-                              : 'bg-white/[0.03] border-white/10 mr-4'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-[10px] font-mono uppercase tracking-wider opacity-60">
-                            {m.role === 'ceo' ? 'CEO' : `VED · ${m.delegatedAgentName || 'Chief'}`}
-                          </span>
-                          {m.role === 'ved' && (
-                            <button
-                              type="button"
-                              onClick={() => void replayMessageViaSpeak(m)}
-                              className="inline-flex items-center gap-1 text-[10px] font-mono opacity-65 hover:opacity-100"
-                            >
-                              <Volume2 className="w-3 h-3" />
-                              Speak
-                            </button>
-                          )}
-                        </div>
-                        <p className="leading-relaxed">{m.text}</p>
-                      </div>
-                    ))
-                  )}
-                  <div ref={transcriptEndRef} />
-                </div>
-              </section>
-            </div>
-
-            {/* DRAWER FOOTER: RING TEST + RESET CONTROL POSITIONS */}
-            <div
-              className={`px-5 py-3 border-t flex items-center justify-between gap-2 ${
-                lightMode ? 'border-neutral-900/10' : 'border-white/10'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => void handleRingTest()}
-                disabled={ringBusy}
-                className={`flex-1 h-9 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border ${
-                  lightMode
-                    ? 'border-neutral-900/15 hover:bg-neutral-900/5'
-                    : 'border-white/15 hover:bg-white/10'
-                }`}
-              >
-                <Phone className="w-3.5 h-3.5" />
-                📞 Ring Test
-              </button>
-              <button
-                type="button"
-                onClick={handleResetControlPositions}
-                data-testid="ved-reset-positions-btn"
-                className={`h-9 px-3.5 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 border ${
-                  lightMode
-                    ? 'border-neutral-900/15 hover:bg-neutral-900/5'
-                    : 'border-white/15 hover:bg-white/10'
-                }`}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Reset
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
     </div>
   );
 };
