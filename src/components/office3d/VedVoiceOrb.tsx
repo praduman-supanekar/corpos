@@ -1216,6 +1216,76 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
             /(?:telegram|टेलिग्राम|approve|अप्रूव्ह|अप्रूवल|card|कार्ड|पाठव|सेंड|send|queue)/i.test(lower);
           const nowMs = Date.now();
           const lastRun = Number((window as unknown as { __corposLastEmailQueueMs?: number }).__corposLastEmailQueueMs || 0);
+          const authHdrs: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (authToken) authHdrs.Authorization = `Bearer ${authToken}`;
+          const winMap = window as unknown as Record<string, number>;
+
+          // Trigger A: Full Leads + Mobile + Website List -> Telegram
+          const wantsLeadsList =
+            /(?:list|लिस्ट|यादी|number|नंबर|मोबाईल|mobile)/i.test(lower) &&
+            /(?:lead|लीड|नाव|website|वेबसाईट|शिल्लक|पाठव|send|telegram|टेलिग्राम)/i.test(lower);
+          if (wantsLeadsList && nowMs - Number(winMap.__corposLastLeadsListMs || 0) > 45_000) {
+            winMap.__corposLastLeadsListMs = nowMs;
+            void fetch(`${resolvedApiBase}/api/ved/leads-report`, { method: 'POST', headers: authHdrs, body: '{}' })
+              .then((r) => r.json())
+              .then((d: { ok?: boolean; total?: number }) => {
+                if (d?.ok) setStatusLabel(`Telegram वर ${d.total ?? 0} leads ची पूर्ण लिस्ट पाठवली!`);
+              })
+              .catch(() => {});
+          }
+
+          // Trigger B: Area Lead Search (Satara, Karad, Pune, Kolhapur, Sangli, Nashik, etc.)
+          const cityMatch = text.match(/(?:सातारा|satara|कराड|karad|पुणे|pune|कोल्हापूर|kolhapur|सांगली|sangli|नाशिक|nashik|बाणेर|baner|कोथरूड|kothrud|वाकड|wakad|सोलापूर|solapur|अहमदनगर|ahmednagar|बारामती|baramati)/i);
+          const wantsSearch = /(?:search|सर्च|शोध|find|काढ|leads|लीड्स)/i.test(lower) && Boolean(cityMatch);
+          if (wantsSearch && cityMatch && nowMs - Number(winMap.__corposLastLeadSearchMs || 0) > 45_000) {
+            winMap.__corposLastLeadSearchMs = nowMs;
+            const rawCity = cityMatch[0].toLowerCase();
+            const cityNorm: Record<string, string> = {
+              'सातारा': 'Satara', 'कराड': 'Karad', 'पुणे': 'Pune', 'कोल्हापूर': 'Kolhapur',
+              'सांगली': 'Sangli', 'नाशिक': 'Nashik', 'बाणेर': 'Baner, Pune', 'कोथरूड': 'Kothrud, Pune',
+              'वाकड': 'Wakad, Pune', 'सोलापूर': 'Solapur', 'अहमदनगर': 'Ahmednagar', 'बारामती': 'Baramati',
+            };
+            const city = cityNorm[rawCity] || cityMatch[0];
+            const niche =
+              /(?:dental|clinic|doctor|क्लिनिक|डॉक्टर|दवाखाना)/i.test(lower) ? 'Dental Clinic'
+              : /(?:hotel|restaurant|cafe|हॉटेल|रेस्टॉरंट|कॅफे)/i.test(lower) ? 'Restaurant & Cafe'
+              : /(?:salon|gym|fitness|सलून|जिम)/i.test(lower) ? 'Salon & Gym'
+              : /(?:coaching|class|academy|क्लासेस|अकॅडमी)/i.test(lower) ? 'Coaching Classes'
+              : /(?:midc|factory|manufacturing|कारखाना)/i.test(lower) ? 'MIDC Manufacturing'
+              : /(?:real estate|builder|property|बिल्डर)/i.test(lower) ? 'Real Estate'
+              : 'Local Business';
+            setStatusLabel(`${city} मध्ये ${niche} शोधतेय...`);
+            void fetch(`${resolvedApiBase}/api/ved/lead-search`, {
+              method: 'POST',
+              headers: authHdrs,
+              body: JSON.stringify({ city, niche, limit: 12 }),
+            })
+              .then((r) => r.json())
+              .then((d: { ok?: boolean; found?: number; inserted?: number }) => {
+                if (d?.ok) setStatusLabel(`${city}: ${d.found ?? 0} सापडले (${d.inserted ?? 0} नवीन) — Telegram वर पाठवले!`);
+              })
+              .catch(() => {});
+          }
+
+          // Trigger C: Pause Client A & Prioritize Client B
+          const wantsPriority = /(?:थांबव|थांबवून|pause|hold)/i.test(lower) && /(?:आधी|पहिले|priority|prioritize|करायला घे)/i.test(lower);
+          if (wantsPriority && nowMs - Number(winMap.__corposLastPriorityMs || 0) > 30_000) {
+            winMap.__corposLastPriorityMs = nowMs;
+            const m = text.match(/([A-Za-z0-9][A-Za-z0-9\s]{1,28})\s*(?:चं|चे|चा|la|ला)?\s*(?:काम)?\s*(?:थांबव|थांबवून|pause|hold).*?([A-Za-z0-9][A-Za-z0-9\s]{1,28})\s*(?:चं|चे|चा|la|ला)?\s*(?:आधी|पहिले|priority|prioritize|करायला)/i);
+            if (m) {
+              void fetch(`${resolvedApiBase}/api/ved/deal-priority`, {
+                method: 'POST',
+                headers: authHdrs,
+                body: JSON.stringify({ pauseClient: m[1].trim(), prioritizeClient: m[2].trim() }),
+              })
+                .then((r) => r.json())
+                .then((d: { ok?: boolean }) => {
+                  if (d?.ok) setStatusLabel('Client priority अपडेट केली — Telegram वर कळवले!');
+                })
+                .catch(() => {});
+            }
+          }
+
           if (wantsEmailQueue && nowMs - lastRun > 60_000) {
             (window as unknown as { __corposLastEmailQueueMs?: number }).__corposLastEmailQueueMs = nowMs;
             const headers: Record<string, string> = { 'Content-Type': 'application/json' };

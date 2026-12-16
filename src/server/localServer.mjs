@@ -1275,6 +1275,57 @@ export function createLocalControlServer(options) {
         return;
       }
 
+      // POST /api/ved/leads-report (Vedika Voice -> Full CRM Leads + Mobile + Website List to Telegram)
+      if (req.method === 'POST' && pathname === '/api/ved/leads-report') {
+        try {
+          const { sendTelegramLeadsReport } = await import('../agency/vedVoiceActions.ts');
+          const result = await sendTelegramLeadsReport({ rootDir: process.cwd(), env: vedEnv, fetchImpl });
+          sendJson(req, res, 200, result);
+        } catch (err) {
+          sendJson(req, res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
+
+      // POST /api/ved/lead-search (Vedika Voice -> Local Area Lead Search e.g. Satara / Karad + Telegram Summary)
+      if (req.method === 'POST' && pathname === '/api/ved/lead-search') {
+        const body = await readJsonBody(req);
+        try {
+          const { runVoiceLeadSearchAndNotify } = await import('../agency/vedVoiceActions.ts');
+          const result = await runVoiceLeadSearchAndNotify({
+            city: String(body?.city || 'Satara'),
+            niche: String(body?.niche || 'Local Business'),
+            limit: Number(body?.limit || 12),
+            rootDir: process.cwd(),
+            env: vedEnv,
+            fetchImpl,
+          });
+          sendJson(req, res, 200, result);
+        } catch (err) {
+          sendJson(req, res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
+
+      // POST /api/ved/deal-priority (Vedika Voice -> Pause Client A & Prioritize Client B)
+      if (req.method === 'POST' && pathname === '/api/ved/deal-priority') {
+        const body = await readJsonBody(req);
+        try {
+          const { reprioritizeClientDeals } = await import('../agency/vedVoiceActions.ts');
+          const result = await reprioritizeClientDeals({
+            pauseClient: body?.pauseClient ? String(body.pauseClient) : undefined,
+            prioritizeClient: body?.prioritizeClient ? String(body.prioritizeClient) : undefined,
+            rootDir: process.cwd(),
+            env: vedEnv,
+            fetchImpl,
+          });
+          sendJson(req, res, 200, result);
+        } catch (err) {
+          sendJson(req, res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
+
       // GET /api/ved/schedule (Part 24 + Executive Console — IST Call Schedule, Owner Availability & Office Shift Board)
       if (req.method === 'GET' && pathname === '/api/ved/schedule') {
         const dateParam = url.searchParams.get('date') || undefined;
