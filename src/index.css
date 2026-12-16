@@ -628,14 +628,13 @@ button:not(:disabled):active {
 
 /* === CorpOS Ved Obsidian Dark Theme Shield === */
 [data-testid="ved-launcher-btn"] {
-  background: #82F5C1 !important;
-  background-color: #82F5C1 !important;
-  color: #151B2D !important;
-  border: 2.5px solid #151B2D !important;
-  border-radius: 0px !important;
-  box-shadow: 4px 4px 0 #151B2D !important;
-  width: 58px !important;
-  height: 58px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  width: 64px !important;
+  height: 64px !important;
   z-index: 45 !important;
   overflow: visible !important;
 }

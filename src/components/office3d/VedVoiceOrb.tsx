@@ -1571,9 +1571,9 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
           transform: `translate3d(${launcherDrag.pos.x}px, ${launcherDrag.pos.y}px, 0)`,
           touchAction: 'none',
           userSelect: 'none',
-          background: 'radial-gradient(circle at 35% 28%, #1e222d 0%, #090b10 62%, #030407 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.22)',
-          boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.22), 0 12px 32px rgba(0,0,0,0.82)',
+          background: 'transparent',
+          border: 'none',
+          boxShadow: 'none',
         }}
       >
         <style>{`@keyframes vedMiniOrbSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
