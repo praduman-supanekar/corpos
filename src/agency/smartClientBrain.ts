@@ -629,34 +629,45 @@ async function callFreeRestLlmForClientBrain(
 
   const geminiKey = (env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || '').trim();
   if (geminiKey) {
-    const model =
-      (env.CORPOS_GEMINI_MODEL || 'gemini-2.5-flash').trim().replace(/[^A-Za-z0-9._-]/g, '') ||
-      'gemini-2.5-flash';
-    try {
-      const res = await fetcher(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 320 },
-          }),
-        },
-      );
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const text =
-          data?.candidates?.[0]?.content?.parts
-            ?.map((p) => (typeof p?.text === 'string' ? p.text : ''))
-            .join('\n')
-            .trim() || '';
-        if (text) return text;
+    const envModel = (env.CORPOS_GEMINI_MODEL || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
+    const geminiModels = Array.from(
+      new Set([
+        ...(envModel && envModel !== 'gemini-2.5-flash' ? [envModel] : []),
+        'gemini-4-hydrogen',
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+      ]),
+    );
+    for (const model of geminiModels) {
+      try {
+        const res = await fetcher(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.2, maxOutputTokens: 320 },
+            }),
+          },
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const text =
+            data?.candidates?.[0]?.content?.parts
+              ?.map((p) => (typeof p?.text === 'string' ? p.text : ''))
+              .join('\n')
+              .trim() || '';
+          if (text) return text;
+        }
+        if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+      } catch {
+        // try next weaker Gemini model, then fall through to Groq free tier
       }
-    } catch {
-      // fall through to Groq free tier
     }
   }
 

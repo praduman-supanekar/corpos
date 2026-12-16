@@ -636,22 +636,27 @@ export async function classifyAndExtractPhoto(
     );
   }
 
-  const model = (
-    options.model ||
-    env.CORPOS_VISION_MODEL ||
-    'gemini-2.5-flash'
-  )
+  const defaultChain = [
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+  ];
+  const explicitModel = (options.model || env.CORPOS_VISION_MODEL || '')
     .trim()
-    .replace(/[^A-Za-z0-9._-]/g, '') || 'gemini-2.5-flash';
+    .replace(/[^A-Za-z0-9._-]/g, '');
+  const modelChain = Array.from(
+    new Set([
+      ...(explicitModel && explicitModel !== 'gemini-2.5-flash' ? [explicitModel] : []),
+      ...defaultChain,
+    ]),
+  );
 
   const fetcher = typeof fetchImpl === 'function' ? fetchImpl : globalThis.fetch;
   if (typeof fetcher !== 'function') {
     return buildFallbackResult('Global fetch API unavailable in this runtime.');
   }
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model,
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const requestBody = {
     contents: [
@@ -675,23 +680,37 @@ export async function classifyAndExtractPhoto(
   };
 
   try {
-    const response = await fetcher(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
-    });
+    let response: Response | null = null;
+    let lastStatus = 0;
+    for (const candidateModel of modelChain) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        candidateModel,
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetcher(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody),
+      });
+      if (res.ok) {
+        response = res;
+        break;
+      }
+      lastStatus = res.status;
+      if (![404, 429, 500, 502, 503, 504].includes(res.status)) {
+        break;
+      }
+    }
 
-    if (!response.ok) {
-      const status = response.status;
-      if (status === 429) {
+    if (!response) {
+      if (lastStatus === 429) {
         return buildFallbackResult(
-          'Gemini free-tier rate limit reached (HTTP 429); gracefully routed to manual review.',
+          'Gemini free-tier rate limit reached across all fallback models (HTTP 429); gracefully routed to manual review.',
         );
       }
       return buildFallbackResult(
-        `Gemini Vision request failed with HTTP ${status}; routed to manual review.`,
+        `Gemini Vision request failed across fallback chain with HTTP ${lastStatus}; routed to manual review.`,
       );
     }
 

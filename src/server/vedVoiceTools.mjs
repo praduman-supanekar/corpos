@@ -82,25 +82,42 @@ async function rewriteSimpleMarathinglish(rawFacts, userAsk = '') {
     rawFacts,
   ].join('\n');
 
-  try {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.25, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } },
-        }),
-        signal: AbortSignal.timeout(8000),
+  const envModel = String(process.env.CORPOS_GEMINI_MODEL || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
+  const geminiModels = Array.from(
+    new Set([
+      ...(envModel && envModel !== 'gemini-2.5-flash' ? [envModel] : []),
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+    ]),
+  );
+  for (const model of geminiModels) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.25, maxOutputTokens: 700 },
+          }),
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+        if (text) return text;
       }
-    );
-    const data = await resp.json().catch(() => ({}));
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
-    return text || null;
-  } catch {
-    return null;
+      if (![404, 429, 500, 502, 503, 504].includes(resp.status)) break;
+    } catch {
+      // try next weaker Gemini model
+    }
   }
+  return null;
 }
 
 function collectRawDailyFacts(rootDir) {
