@@ -552,6 +552,25 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             console.error('[VedLivePulse] Refresh error:', pulseErr?.message || pulseErr);
           }
         }
+        // Daily 07:30 AM IST Auto Skill-Vault Upgrade (idempotent once-per-IST-day lock)
+        try {
+          const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+          const istDate = istNow.toISOString().slice(0, 10);
+          const istMins = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+          const lockFile = path.join(process.cwd(), '.corpos', 'last_730_skill_upgrade.txt');
+          const lastRan = fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8').trim() : '';
+          if (istMins >= 450 && lastRan !== istDate && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs'))) {
+            fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+            fs.writeFileSync(lockFile, istDate, 'utf8');
+            const { execFile } = await import('node:child_process');
+            execFile(process.execPath, [path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs')], { cwd: process.cwd(), timeout: 120000 }, (err, stdout) => {
+              if (err) console.error('[Daily730SkillUpgrade] Error:', err.message);
+              else console.log(`[${new Date().toISOString()}] Daily 07:30 IST Skill Upgrade completed: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+            });
+          }
+        } catch (skillSchedErr) {
+          console.error('[Daily730SkillUpgrade] Schedule check error:', skillSchedErr?.message || skillSchedErr);
+        }
         if (!stopped) {
             timer = setTimeout(cycle, intervalMs);
           }
