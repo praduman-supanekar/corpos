@@ -290,7 +290,6 @@ export class VedGeminiLiveClient {
           model,
           generationConfig: {
             responseModalities: ['AUDIO'],
-            thinkingConfig: { thinkingLevel: 'MINIMAL' },
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: 'Orus' },
@@ -300,10 +299,10 @@ export class VedGeminiLiveClient {
           realtimeInputConfig: {
             automaticActivityDetection: {
               disabled: false,
-              startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+              startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
               endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
               prefixPaddingMs: 100,
-              silenceDurationMs: 550,
+              silenceDurationMs: 380,
             },
           },
           contextWindowCompression: {
@@ -438,6 +437,9 @@ export class VedGeminiLiveClient {
 
     // Backpressure guard: drop stale audio if mobile link is congested
     if (this.ws.bufferedAmount > 32768) return;
+
+    // Smart Echo-Gate: prevent phone speaker echo / minor room noise from self-interrupting Ved
+    if (this.activeSources.size > 0 && rms < 0.065) return;
 
     // Smooth ~10Hz audio-level updates for orb pulse (never mute or gate soft user speech)
     const nowMs = performance.now();
