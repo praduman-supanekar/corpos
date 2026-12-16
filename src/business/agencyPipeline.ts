@@ -103,6 +103,7 @@ import {
 } from '../integrations/telegramDispatch.ts';
 import { buildWaMeLink } from '../integrations/whatsapp.ts';
 import { createInvoiceDraft } from './studioOps.ts';
+import { activateManagedLiveSubscription } from './monthlyCareEngine.ts';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -3698,6 +3699,20 @@ export async function handleOwnerDealAction(
           await orchestrator.storage.upsertInvoice(paidInvoice);
         }
       }
+
+      // Auto-deploy Managed Live Care sites to Cloudflare Pages & start 30-day renewal cycle
+      const careActivation = await activateManagedLiveSubscription(
+        orchestrator,
+        deal,
+        finalAsset.content,
+        { env, fetchImpl: options?.fetchImpl, now: nowDate },
+      ).catch((err) => ({
+        planMode: 'ONE_TIME_HTML' as const,
+        subscription: null,
+        deployedLive: false,
+        liveUrl: null,
+        deployError: err instanceof Error ? err.message : String(err),
+      }));
 
       const delivered: AgencyDeal = {
         ...deal,
