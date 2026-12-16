@@ -24,7 +24,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     particleRgb: '180, 76, 46',
     glowA: 'rgba(180, 76, 46, 0.22)',
     glowB: 'rgba(201, 138, 43, 0.20)',
-    confettiOnSubmit: true,
+    confettiOnSubmit: false,
     marqueeItems: ['LIVE QR TABLE MENU', 'WOOD-FIRED TANDOOR', 'SINGLE-ESTATE BREWS', 'INSTANT KOT ORDER'],
   },
   clinic: {
@@ -83,7 +83,7 @@ export function inferNicheFromSlug(slugOrNiche: string): string {
   if (s.includes('coach') || s.includes('academy') || s.includes('admission')) return 'coaching';
   if (s.includes('midc') || s.includes('catalog') || s.includes('industrial') || s.includes('factory')) return 'midc';
   if (s.includes('estate') || s.includes('realty') || s.includes('property') || s.includes('builder')) return 'realestate';
-  return 'realestate';
+  return 'general';
 }
 
 export function stripExistingCorposMotion(html: string): string {
@@ -98,7 +98,8 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   if (!rawHtml) return rawHtml;
   const cleaned = stripExistingCorposMotion(rawHtml);
   const niche = inferNicheFromSlug(nicheHint);
-  const p = NICHE_PROFILES[niche] || NICHE_PROFILES.realestate;
+  const GENERAL_PROFILE: NicheMotionProfile = { accent: '#0F766E', accent2: '#F59E0B', particleRgb: '15, 118, 110', glowA: 'rgba(15, 118, 110, 0.16)', glowB: 'rgba(245, 158, 11, 0.14)', confettiOnSubmit: false, marqueeItems: ['MOBILE-FIRST WEB DESIGN', 'FAST PAGESPEED', 'CUSTOM BUSINESS STUDIO'] };
+  const p = NICHE_PROFILES[niche] || GENERAL_PROFILE;
   const marqueeHtml = [...p.marqueeItems, ...p.marqueeItems]
     .map((t) => `<span class="corpos-mq-item"><span class="corpos-mq-dot"></span>${t}</span>`)
     .join('');
@@ -176,7 +177,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
     50% { transform: rotate(180deg) scale(1.06); }
     100% { transform: rotate(360deg) scale(1); }
   }
-  body > *:not(#corpos-particle-canvas):not(#corpos-orbit-ring):not(#corpos-scroll-bar) {
+  main, footer {
     position: relative; z-index: 1;
   }
 

@@ -512,18 +512,29 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
       console.log(`Interval: ${intervalMin} min | DB: ${dbPath}`);
       console.log(`Press Ctrl+C to shut down gracefully.`);
 
+      process.on('unhandledRejection', (err) => {
+        console.error('[daemon][unhandledRejection]', err?.stack || err);
+      });
       const cycle = async () => {
         if (stopped) return;
-        const result = await runCliTick(storage, orchestrator, meetings, false, {
-          env,
-          fetchImpl,
-          hasInjectedFetch: Boolean(runtimeDeps.fetchImpl),
-        });
-        console.log(
-          `[${result.ranAt}] Tick: ran=${result.executedCount}, skipped=${result.skippedCount}, failed=${result.failedCount}${result.gmailReplySync ? `, gmailReplies=${result.gmailReplySync.processed.length}` : ''}${result.haltedByKillSwitch ? ' (HALTED BY KILL SWITCH)' : ''}`,
-        );
-        if (!stopped) {
-          timer = setTimeout(cycle, intervalMs);
+        try {
+          const result = await runCliTick(storage, orchestrator, meetings, false, {
+            env,
+            fetchImpl,
+            hasInjectedFetch: Boolean(runtimeDeps.fetchImpl),
+          });
+          console.log(
+            `[${result.ranAt}] Tick: ran=${result.executedCount}, skipped=${result.skippedCount}, failed=${result.failedCount}${result.gmailReplySync ? `, gmailReplies=${result.gmailReplySync.processed.length}` : ''}${result.haltedByKillSwitch ? ' (HALTED BY KILL SWITCH)' : ''}`,
+          );
+          if (result.gmailReplySync?.skipped) {
+            console.warn('[daemon] Gmail sync skipped (check CORPOS_GMAIL_* env or OFFLINE_ONLY)');
+          }
+        } catch (err) {
+          console.error(`[${new Date().toISOString()}] Tick FAILED:`, err?.stack || err);
+        } finally {
+          if (!stopped) {
+            timer = setTimeout(cycle, intervalMs);
+          }
         }
       };
 

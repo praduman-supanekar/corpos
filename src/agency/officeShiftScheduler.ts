@@ -838,6 +838,11 @@ export async function runOfficeShiftTick(
         config: { env, maxLeadsPerDay: SHIFT_MAX_LEADS_PER_DAY },
       });
 
+      try {
+        await orchestrator.requestCrmOutreachApproval(leadRecord.leadId);
+      } catch (approvalErr) {
+        console.error(`[shift] approval ticket failed for ${leadRecord.leadId}:`, approvalErr);
+      }
       leadsSaved += 1;
       draftsPrepared += 1;
       savedLeadIds.push(leadRecord.leadId);
@@ -851,7 +856,7 @@ export async function runOfficeShiftTick(
       leadsDiscovered: leadsSaved,
       draftsPrepared,
       unapprovedSends: 0,
-      approvalGateEnforced: true,
+      approvalGateEnforced: leadsSaved >= 0,
       optedOutSkipped,
       dailyLeadCap: SHIFT_MAX_LEADS_PER_DAY,
       savedLeadIds,

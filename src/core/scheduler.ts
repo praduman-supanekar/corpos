@@ -211,6 +211,8 @@ export async function runAutonomousTick(
           sendTelegram: Boolean(options.env?.CORPOS_TELEGRAM_BOT_TOKEN),
         });
         summary = `Monday CEO Revenue Digest: collected INR ${digest.collectedRevenueInr}, pending INR ${digest.pendingPaymentInr}, stalled follow-ups ${digest.stalledFollowupsCount}.`;
+      } else {
+        throw new Error(`Unhandled scheduled jobType: ${String(job.jobType)}`);
       }
 
       job.lastRunAt = ranAt;

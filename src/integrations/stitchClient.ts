@@ -752,7 +752,8 @@ export class StitchMcpClient {
       prompt: args.prompt,
       deviceType: args.deviceType || 'MOBILE',
     };
-    payload.modelId = args.modelId || 'GEMINI_3_8_FLASH';
+    const chosenModel = args.modelId || this.env.STITCH_MODEL_ID || 'GEMINI_3_FLASH';
+    if (chosenModel) payload.modelId = chosenModel;
     if (args.designSystem) payload.designSystem = args.designSystem;
     return this.callTool('generate_screen_from_text', payload);
   }
@@ -778,8 +779,11 @@ export class StitchMcpClient {
     return this.callTool('list_screens', { projectId: String(args.projectId || '').trim().replace(/^projects\//i, '') });
   }
 
-  async getScreen(args: { name: string }): Promise<any> {
-    return this.callTool('get_screen', { name: args.name });
+  async getScreen(args: { name: string; projectId?: string; screenId?: string }): Promise<any> {
+    const payload: Record<string, unknown> = { name: args.name };
+    if (args.projectId) payload.projectId = String(args.projectId).trim().replace(/^projects\//i, '');
+    if (args.screenId) payload.screenId = String(args.screenId).trim();
+    return this.callTool('get_screen', payload);
   }
 
   async downloadFile(args: { name: string }): Promise<any> {
@@ -808,7 +812,10 @@ export class StitchMcpClient {
         check.normalizedUrl,
         {
           method: 'GET',
-          headers: { 'X-Goog-Api-Key': this.apiKey },
+          redirect: 'manual',
+          headers: new URL(check.normalizedUrl).hostname === 'stitch.googleapis.com'
+            ? { 'X-Goog-Api-Key': this.apiKey }
+            : {},
         },
         this.timeoutMs,
       );
@@ -1216,14 +1223,25 @@ export async function buildStitchDemos(
         });
         let artifacts = extractScreenArtifacts(screenRes);
 
-        // If generate_screen_from_text returned only a screen name/reference without download URLs, fetch via get_screen
-        if (
-          !artifacts.htmlDownloadUrl &&
-          !artifacts.inlineHtml &&
-          artifacts.screenName
-        ) {
-          screenRes = await client.getScreen({ name: artifacts.screenName });
-          artifacts = extractScreenArtifacts(screenRes);
+        // Poll get_screen until Stitch finishes writing HTML artifact (up to 5 min)
+        const describeShape = (o: any) =>
+          JSON.stringify(o, (_k, v) => (typeof v === 'string' ? `str(${v.length})` : v)).slice(0, 1200);
+        if (!artifacts.htmlDownloadUrl && !artifacts.inlineHtml) {
+          console.error(`[Stitch] ${spec.slug} generate-shape: ${describeShape(screenRes)}`);
+          const pollStart = Date.now();
+          while (!artifacts.htmlDownloadUrl && !artifacts.inlineHtml && Date.now() - pollStart < 300_000) {
+            const refName =
+              artifacts.screenName ||
+              (artifacts.screenId ? `projects/${projectId}/screens/${artifacts.screenId}` : null);
+            if (!refName) break;
+            await new Promise((r) => setTimeout(r, 15_000));
+            screenRes = await client.getScreen({
+              name: refName,
+              projectId,
+              screenId: artifacts.screenId || refName.split('/').pop() || undefined,
+            });
+            artifacts = extractScreenArtifacts(screenRes);
+          }
         }
 
         const downloadPair = async (
