@@ -7,6 +7,14 @@ import {
   gmailAuthedFetch,
   hasGmailAuthConfig,
 } from '../integrations/gmailClient.ts';
+
+async function gmailRawFetch(url: string, init?: RequestInit): Promise<Response> {
+  const out = await gmailAuthedFetch(url, init);
+  if (!out?.response) {
+    throw new Error(out?.error || (out?.missingToken ? 'Missing Gmail OAuth token' : 'Gmail fetch returned no response'));
+  }
+  return out.response;
+}
 import { renderPlainCopyAsClientHtml } from './deliverableGenerator.ts';
 
 const GEMINI_CHAIN = [
@@ -172,7 +180,7 @@ export async function processNewInboundInquiries(args: {
   }
 
   const q = 'in:inbox is:unread category:primary -from:me newer_than:2d';
-  const listRes = await gmailAuthedFetch(
+  const listRes = await gmailRawFetch(
     `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(q)}&maxResults=8`,
     { method: 'GET' },
     { env },
@@ -194,7 +202,7 @@ export async function processNewInboundInquiries(args: {
     }
 
     try {
-      const msgRes = await gmailAuthedFetch(
+      const msgRes = await gmailRawFetch(
         `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(m.id)}?format=full`,
         { method: 'GET' },
         { env },
@@ -233,7 +241,7 @@ export async function processNewInboundInquiries(args: {
         htmlBody,
       });
 
-      const sendRes = await gmailAuthedFetch(
+      const sendRes = await gmailRawFetch(
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
         {
           method: 'POST',
@@ -247,7 +255,7 @@ export async function processNewInboundInquiries(args: {
         repliedIds.add(m.id);
         saveRepliedIds(storePath, repliedIds);
         // Mark message as read so it isn't re-fetched
-        await gmailAuthedFetch(
+        await gmailRawFetch(
           `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(m.id)}/modify`,
           {
             method: 'POST',

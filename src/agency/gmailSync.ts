@@ -1,3 +1,4 @@
+import { processNewInboundInquiries } from './inboundInquiryResponder.ts';
 /**
  * CorpOS v4.3.0 Live Gmail Inbox Reply Reader & Pipeline Sync (`src/agency/gmailSync.ts`).
  *
@@ -303,6 +304,18 @@ export async function syncGmailReplies(
       // Process only the newest unread/unprocessed reply per deal on each sync cycle
       break;
     }
+  }
+
+    try {
+    const inbound = await processNewInboundInquiries();
+    if (inbound?.replied > 0) {
+      console.log(`[gmailSync] Meera auto-replied to ${inbound.replied} new inbound email(s).`);
+    }
+    if (inbound?.errors?.length) {
+      errors.push(...inbound.errors.map((e: string) => `inbound: ${e}`));
+    }
+  } catch (err) {
+    errors.push(`inbound: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   return {
