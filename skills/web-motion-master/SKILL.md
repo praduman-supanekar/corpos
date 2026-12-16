@@ -35,3 +35,15 @@ description: Master CorpOS motion graphics, scroll choreography, UI micro-intera
 4. **Fast Above-the-Fold Paint:** Keep hero entrance animations between `0.4s` and `0.9s`. Never hide hero text behind long splash loaders.
 5. **Mobile ARM64 Budget:** Cap canvas DPR at `Math.min(window.devicePixelRatio, 2)` and particle count at `<= 50` on mobile screens.
 6. **Zero Fake Media & Clean Cleanup:** Motion never replaces real client photos; always clean up timers/listeners on unmount (`gsap.context().revert()`, `lenis.destroy()`).
+
+## 4. Smooth Sliders & Real-World Color Palettes (Smooothy + MaxiBestOf)
+
+- **Smooothy (`smooothy` installed in package.json / `smooothy.federic.ooo`):** Use for Real Estate galleries, Hotel dish carousels, Salon lookbooks, and Portfolio showcases (infinite loop, snap, parallax, lerp easing). Disable auto-scroll/parallax when `prefers-reduced-motion: reduce` is active.
+- **MaxiBestOf Curated Real-World HEX Palettes (`maxibestof.one/colors/palettes`):** Lock one proven palette before writing layout CSS:
+  - **Hotel / Culinary:** `#B02409`, `#471C0E`, `#F0EAD5`, `#BF6C34`, `#6E9EB8`
+  - **Clinic / Medical:** `#F9F6F3`, `#121715`, `#0C8C5E`, `#0077A6`, `#EFFFEE`
+  - **Salon / Luxury:** `#1B1E18`, `#FBFBFA`, `#844119`, `#DFC79F`, `#978769`
+  - **MIDC / B2B SaaS:** `#1C1C1B`, `#2D5463`, `#E5E3DC`, `#4775F7`, `#848A87`
+  - **Real Estate:** `#0D4B35`, `#1B1512`, `#F3F3EB`, `#A56058`, `#B5BDAC`
+  - **Coaching / Youth:** `#060907`, `#3069D5`, `#B0E630`, `#F4F7F6`, `#FC4C7C`
+- **Award-Winning Reference Vaults:** `details.so/mcp` (3,700+ handpicked sections via MCP), `osmo.supply` (GSAP interactions), `annnimate.com` (180+ GSAP components).
