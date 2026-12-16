@@ -58,16 +58,30 @@ export const SHIFT_MAX_LEADS_PER_DAY = 10;
 export const SHIFT_MAX_DEMOS_PER_DAY = 3;
 
 export const PUNE_TERRITORIES: readonly string[] = Object.freeze([
-  'Baner',
-  'Kothrud',
-  'Wakad',
-  'Hinjewadi',
-  'Aundh',
-  'Viman Nagar',
-  'Hadapsar',
-  'Kalyani Nagar',
+  'Baner, Pune',
+  'Kothrud, Pune',
+  'Wakad, Pune',
+  'Kharadi, Pune',
+  'Hadapsar, Pune',
   'Pimpri-Chinchwad',
-  'Deccan',
+  'Chakan MIDC, Pune',
+  'Nashik',
+  'Nagpur',
+  'Chhatrapati Sambhajinagar',
+  'Kolhapur',
+  'Satara',
+  'Sangli',
+  'Solapur',
+  'Thane',
+  'Navi Mumbai',
+  'Kalyan-Dombivli',
+  'Andheri, Mumbai',
+  'Ahmednagar',
+  'Jalgaon',
+  'Amravati',
+  'Latur',
+  'Ratnagiri',
+  'Baramati',
 ]);
 
 export const SMB_NICHES: readonly string[] = Object.freeze([
@@ -77,7 +91,50 @@ export const SMB_NICHES: readonly string[] = Object.freeze([
   'Fitness Gym',
   'Real Estate',
   'Coaching Institute',
+  'Manufacturing MIDC',
 ]);
+
+function formatMaharashtraCity(territory: string): string {
+  const t = String(territory || '').trim();
+  if (!t) return 'Pune, Maharashtra';
+  return /maharashtra/i.test(t) ? t : `${t}, Maharashtra`;
+}
+
+function pickMaharashtraLanguage(territory: string, niche: string): 'marathi' | 'hinglish' | 'english' {
+  const t = String(territory || '').toLowerCase();
+  const n = String(niche || '').toLowerCase();
+  if (/(mumbai|navi mumbai)/.test(t) || /(midc|manufactur|real estate)/.test(n)) return 'english';
+  if (/(satara|kolhapur|sangli|solapur|ratnagiri|latur|baramati|ahmednagar|nashik)/.test(t)) return 'marathi';
+  return 'hinglish';
+}
+
+async function auditWebsiteNeedForShift(
+  websiteUrl: string | null | undefined,
+  offlineBlocked: boolean,
+  fetchImpl?: typeof fetch,
+): Promise<{ keep: boolean; status: string }> {
+  const url = String(websiteUrl || '').trim();
+  if (!url) return { keep: true, status: 'NO_WEBSITE' };
+  if (offlineBlocked) return { keep: true, status: 'HAS_WEBSITE' };
+  const fetcher = fetchImpl ?? fetch;
+  try {
+    const t0 = Date.now();
+    const res = await fetcher(url, {
+      redirect: 'follow',
+      signal: AbortSignal.timeout(6000),
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    const ms = Date.now() - t0;
+    if (!res.ok) return { keep: true, status: `BROKEN_HTTP_${res.status}` };
+    if (url.startsWith('http://') && res.url.startsWith('http://')) return { keep: true, status: 'OUTDATED_NO_HTTPS' };
+    const html = await res.text();
+    if (!/name=["']viewport["']/i.test(html)) return { keep: true, status: 'OUTDATED_NO_MOBILE' };
+    if (ms > 4500) return { keep: true, status: 'SLOW_WEBSITE' };
+    return { keep: false, status: 'WELL_MAINTAINED' };
+  } catch {
+    return { keep: true, status: 'BROKEN_UNREACHABLE' };
+  }
+}
 
 export const OFFICE_SHIFT_SLOTS: readonly OfficeShiftSlotDefinition[] = Object.freeze([
   {
@@ -741,7 +798,7 @@ export async function runOfficeShiftTick(
       if (typeof options.discoverLeadsImpl === 'function') {
         discoveredRaw = await options.discoverLeadsImpl({
           territory: selectedTerritory,
-          city: `${selectedTerritory}, Pune`,
+          city: formatMaharashtraCity(selectedTerritory),
           niche: selectedNiche,
           limit: remainingLeadCap,
         });
@@ -749,7 +806,7 @@ export async function runOfficeShiftTick(
         const { discoverLocalLeads } = await import('./prospectorProviders.ts');
         const wf = await discoverLocalLeads({
           niche: selectedNiche,
-          city: `${selectedTerritory}, Pune`,
+          city: formatMaharashtraCity(selectedTerritory),
           limit: remainingLeadCap,
           env,
           fetchImpl,
@@ -757,7 +814,7 @@ export async function runOfficeShiftTick(
         discoveredRaw = wf.leads.map((l) => ({
           businessName: l.name,
           niche: l.niche || selectedNiche,
-          city: l.city || `${selectedTerritory}, Pune`,
+          city: l.city || formatMaharashtraCity(selectedTerritory),
           territory: selectedTerritory,
           email: l.email,
           phone: l.phone,
@@ -769,10 +826,13 @@ export async function runOfficeShiftTick(
 
     // Enforce hard daily cap (max 10 new local leads/day) & HARD_OPT_OUT filter & ASI09 approval gate
     const cappedLeads = discoveredRaw.slice(0, remainingLeadCap);
-    const { prepareOmnichannelOutreach } = await import('./omnichannelOutreach.ts');
+    const { prepareOmnichannelOutreach, prepareOutreachForLeadOrDeal } = await import('./omnichannelOutreach.ts');
+    const { discoverAgencyLead } = await import('../business/agencyPipeline.ts');
+    const autoLang = pickMaharashtraLanguage(selectedTerritory, selectedNiche);
 
     let leadsSaved = 0;
     let optedOutSkipped = 0;
+    let wellMaintainedSkipped = 0;
     let draftsPrepared = 0;
     const savedLeadIds: string[] = [];
 
@@ -782,6 +842,12 @@ export async function runOfficeShiftTick(
 
       if (isHardOptedOut(orchestrator, companyName, rawLead.email)) {
         optedOutSkipped += 1;
+        continue;
+      }
+
+      const siteCheck = await auditWebsiteNeedForShift(rawLead.websiteUrl, offlineBlocked, fetchImpl);
+      if (!siteCheck.keep) {
+        wellMaintainedSkipped += 1;
         continue;
       }
 
@@ -797,17 +863,18 @@ export async function runOfficeShiftTick(
         break;
       }
 
+      const leadCity = rawLead.city || formatMaharashtraCity(selectedTerritory);
       const plan = prepareOmnichannelOutreach(
         {
           companyName,
           contactName: rawLead.contactName || `${companyName} Owner`,
           niche: rawLead.niche || selectedNiche,
-          city: rawLead.city || `${selectedTerritory}, Pune`,
+          city: leadCity,
           email: rawLead.email ?? null,
           phone: rawLead.phone ?? null,
           whatsapp: rawLead.whatsapp ?? null,
         },
-        { language: 'marathi' },
+        { language: autoLang },
       );
 
       const draftText =
@@ -819,14 +886,44 @@ export async function runOfficeShiftTick(
       const leadRecord = await orchestrator.addCrmLead({
         companyName,
         contactName: rawLead.contactName || `${companyName} Owner`,
-        notes: `[Shift ${istDate}] ${selectedTerritory}, Pune · ${selectedNiche} · Channel: ${plan.primary_channel} · Showcase: ${plan.targeted_showcase_url} · ASI09 Approval Required`,
+        notes: `[Shift ${istDate}] ${leadCity} · ${selectedNiche} · Site: ${siteCheck.status} · Lang: ${autoLang} · Channel: ${plan.primary_channel} · Showcase: ${plan.targeted_showcase_url}`,
         draftOutreach: draftText,
         email: rawLead.email ?? undefined,
         phone: rawLead.phone ?? undefined,
         website: rawLead.websiteUrl ?? undefined,
-        websiteStatus: rawLead.websiteUrl ? 'HAS_WEBSITE' : 'NO_WEBSITE',
+        websiteStatus: siteCheck.status,
         discoverySource: rawLead.source || `shift_rotation:${selectedTerritory}`,
       });
+
+      // Route by channel: Email -> 1-Click Telegram Approve/Reject Deal; Phone -> 1-Click WhatsApp AI Pitch Card
+      if (rawLead.email && !offlineBlocked) {
+        try {
+          await discoverAgencyLead(
+            orchestrator,
+            {
+              niche: rawLead.niche || selectedNiche,
+              clientName: companyName,
+              contactName: rawLead.contactName || `${companyName} Owner`,
+              contactEmail: rawLead.email,
+              contactPhone: rawLead.phone ?? undefined,
+              city: leadCity,
+              website: rawLead.websiteUrl ?? null,
+            },
+            { env, fetchImpl },
+          );
+        } catch {
+          try { await orchestrator.requestCrmOutreachApproval(leadRecord.leadId); } catch {}
+        }
+      } else if ((rawLead.phone || rawLead.whatsapp) && !offlineBlocked) {
+        try {
+          await prepareOutreachForLeadOrDeal(orchestrator, leadRecord.leadId, {
+            language: autoLang,
+            sendTelegram: true,
+            env,
+            fetchImpl,
+          });
+        } catch {}
+      }
 
       consumeDailyQuota(db, {
         provider: 'serper',
@@ -838,11 +935,6 @@ export async function runOfficeShiftTick(
         config: { env, maxLeadsPerDay: SHIFT_MAX_LEADS_PER_DAY },
       });
 
-      try {
-        await orchestrator.requestCrmOutreachApproval(leadRecord.leadId);
-      } catch (approvalErr) {
-        console.error(`[shift] approval ticket failed for ${leadRecord.leadId}:`, approvalErr);
-      }
       leadsSaved += 1;
       draftsPrepared += 1;
       savedLeadIds.push(leadRecord.leadId);
