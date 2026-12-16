@@ -19,8 +19,10 @@ import { fetchClientRepliesFromGmail, hasGmailAuthConfig, sendAuthorizedEmail } 
 import { dispatchOwnerTelegramCard, hasTelegramOwnerConfig } from '../integrations/telegramDispatch.ts';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const STORE_PATH = path.resolve(process.cwd(), '.corpos', 'monthly-care.json');
-const SITES_DIR = path.resolve(process.cwd(), '.corpos', 'sites');
+const _safeCwd = () => (typeof process !== 'undefined' && typeof process.cwd === 'function' ? process.cwd() : '.');
+const _safeResolve = (...p: string[]) => (typeof path?.resolve === 'function' ? path.resolve(...p) : p.join('/'));
+const STORE_PATH = _safeResolve(_safeCwd(), '.corpos', 'monthly-care.json');
+const SITES_DIR = _safeResolve(_safeCwd(), '.corpos', 'sites');
 
 export type CarePlanMode = 'MANAGED_LIVE' | 'ONE_TIME_HTML';
 export type CareSubscriptionStatus = 'ACTIVE' | 'GRACE' | 'PAUSED' | 'CANCELLED';

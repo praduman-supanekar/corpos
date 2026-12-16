@@ -40,7 +40,7 @@ function nicheKeywords(niche: string): string[] {
 export function selectDesignVaultDirective(
   niche: string,
   seedText: string = '',
-  rootDir: string = process.cwd(),
+  rootDir: string = (typeof process !== 'undefined' && typeof process.cwd === 'function' ? process.cwd() : '.'),
 ): string {
   const vaultPath = path.join(rootDir, 'skills', 'design-motion-vault', 'vault.json');
   if (!fs.existsSync(vaultPath)) return '';
