@@ -1,0 +1,185 @@
+{
+  "department": "Sales & Customer Relations",
+  "agents": [
+    "sales-director",
+    "sales-prospector",
+    "sales-auditor",
+    "sales-copywriter",
+    "sales-followup",
+    "sales-portfolio",
+    "sales-support"
+  ],
+  "updatedAt": "2026-12-16T16:56:42.022Z",
+  "coldEmailAngles": [
+    {
+      "niche": "hotel_restaurant",
+      "subject": "तुमच्या हॉटेलसाठी QR Digital Menu Demo",
+      "hook": "ग्राहकांना टेबलावरच मोबाईलमध्ये फोटोसकट मेन्यू आणि WhatsApp ऑर्डर मिळाला तर टेबल टर्नओव्हर वाढतो.",
+      "cta": "तुमच्या नावाने फ्री लाइव डेमो पाहण्यासाठी फक्त YES रिप्लाय करा."
+    },
+    {
+      "niche": "dental_clinic",
+      "subject": "Clinic Online Appointment & Token Demo",
+      "hook": "रुग्णांना मोबाईलवरच टाइम स्लॉट आणि QR टोकन मिळालं तर रिसेप्शनवरची गर्दी व कॉल कमी होतात.",
+      "cta": "तुमच्या क्लिनिकचा फ्री डेमो लिंक पाठवू का?"
+    },
+    {
+      "niche": "salon_spa",
+      "subject": "Salon Booking & Rate Card Page Demo",
+      "hook": "Instagram वरून येणाऱ्या ग्राहकांना थेट सर्व्हिस रेट्स आणि १-क्लिक WhatsApp बुकिंग मिळालं तर नो-शो कमी होतात.",
+      "cta": "फ्री सॅम्पल पेज बघायला आवडेल का?"
+    },
+    {
+      "niche": "gym_fitness",
+      "subject": "Gym Trial Booking & Plans Demo",
+      "hook": "मेंबरशिप प्लॅन्स, ट्रान्सफॉर्मेशन प्रूफ आणि फ्री ट्रायल फॉर्म एकाच फास्ट पेजवर असला तर वॉक-इन वाढतात.",
+      "cta": "तुमच्या जिमसाठी बनवलेला डेमो पाठवू का?"
+    },
+    {
+      "niche": "coaching_academy",
+      "subject": "Coaching Admission & Batch Info Page",
+      "hook": "पालकांना बॅच टाइमिंग, टॉपर रिझल्ट्स आणि फ्री डेमो लेक्चर फॉर्म मोबाईलवरच मिळाला तर चौकशी वाढते.",
+      "cta": "तुमच्या क्लाससाठी फ्री डेमो लिंक पाठवू का?"
+    },
+    {
+      "niche": "midc_factory",
+      "subject": "B2B Product Catalog & Direct RFQ Page",
+      "hook": "बाहेरच्या बायर्सना तुमच्या प्रॉडक्ट स्पेक्स, MOQ आणि डायरेक्ट कोटेशन फॉर्म एका प्रोफेशनल लिंकवर मिळतो.",
+      "cta": "तुमच्या कंपनीचा सॅम्पल B2B कॅटलॉग पाहणार का?"
+    },
+    {
+      "niche": "real_estate",
+      "subject": "Project Showcase & Site Visit Page Demo",
+      "hook": "फ्लोअर प्लॅन, लोकेशन हायलाईट्स आणि साईट व्हिजिट बुकिंग एकाच लिंकवर शेअर करता येतं.",
+      "cta": "सॅम्पल प्रॉपर्टी शोकेस लिंक पाठवू का?"
+    },
+    {
+      "niche": "local_retail",
+      "subject": "तुमच्या दुकानासाठी फास्ट मोबाईल कॅटलॉग",
+      "hook": "ग्राहकांना WhatsApp वर दरवेळी १० फोटो पाठवण्याऐवजी एकच फास्ट कॅटलॉग लिंक पाठवता येते.",
+      "cta": "फ्री डेमो लिंक पाहण्यासाठी YES म्हणा."
+    }
+  ],
+  "whatsappOpeners": [
+    "नमस्कार {{name}}, Google Maps वर तुमचं बिझनेस प्रोफाइल पाहिलं — मोबाईलवर डायरेक्ट बुकिंग/मेन्यू दाखवणारा एक फ्री डेमो तयार केलाय. लिंक पाठवू का?",
+    "Hello {{name}}! तुमच्या एरियातील (Satara/Karad/Pune) ग्राहकांसाठी मोबाईल-फर्स्ट वेबपेज खूप छान चालतं. तुमच्यासाठी १ फ्री सॅम्पल लिंक पाठवू का?",
+    "नमस्कार {{name}}, तुमची सध्याची साईट मोबाईलवर थोडी स्लो लोड होतेय — त्याचं फास्ट रीडिझाइन डेमो तयार आहे. पाहायला आवडेल का?",
+    "Hi {{name}}, फक्त ₹499 सेटअपमध्ये तुमचं स्वतःचं प्रोफेशनल मोबाईल वेबपेज लाइव होऊ शकतं. आधी फ्री डेमो लिंक पाठवू का?",
+    "नमस्कार {{name}}, ग्राहकांना WhatsApp वर तुमचे रेट्स व सर्व्हिसेस एकाच लिंकमध्ये दाखवता येतील. सॅम्पल बघणार का?",
+    "Hello {{name}}, कोणतंही ॲडव्हान्स न घेता आधी तुमच्या बिझनेसचा लाइव डेमो दाखवतो — आवडला तरच पुढे जाऊ. लिंक पाठवू का?"
+  ],
+  "objectionPlaybooks": [
+    {
+      "type": "OBJECTION_PRICE",
+      "angle": "Managed Care Entry",
+      "reply": "समजलं सर! म्हणूनच आम्ही मोठं ₹15,000 बिल न लावता फक्त ₹499 सेटअप + ₹299/महिना ठेवलंय — एका नवीन ग्राहकातून पूर्ण खर्च निघून जातो."
+    },
+    {
+      "type": "OBJECTION_PRICE",
+      "angle": "One-Time Ownership",
+      "reply": "तुम्हाला महिन्याचा खर्च नको असेल तर ₹699 पासून One-Time HTML पॅकेज आहे — एकदाच भरा आणि कायमची साईट तुमची."
+    },
+    {
+      "type": "OBJECTION_PRICE",
+      "angle": "Risk-Free Preview First",
+      "reply": "पैसे नंतर द्या सर — आधी तुमच्या खऱ्या फोटोसह फ्री डेमो बघा, १००% आवडला तरच पुढे जाऊ."
+    },
+    {
+      "type": "OBJECTION_ALREADY_HAVE",
+      "angle": "Mobile Speed Upgrade",
+      "reply": "छान आहे सर! आम्ही तुमची सध्याची साईट चेक केली — मोबाईल लोड स्पीड आणि WhatsApp बुकिंग फ्लो सुधारला तर जास्त लीड्स कन्व्हर्ट होतील. तुलना करण्यासाठी फ्री डेमो पाठवू का?"
+    },
+    {
+      "type": "OBJECTION_ALREADY_HAVE",
+      "angle": "QR Micro-App Companion",
+      "reply": "तुमची मुख्य साईट तशीच राहू द्या — आम्ही फक्त सोबत फास्ट QR Menu / Token / Booking पेज देऊ शकतो जे WhatsApp वरून लगेच उघडतं."
+    },
+    {
+      "type": "OBJECTION_TIMING",
+      "angle": "Polite Snooze",
+      "reply": "काही हरकत नाही सर! पुढच्या महिन्यात किंवा तुम्हाला सोयीच्या तारखेला एक छोटी रिमाइंडर लिंक पाठवतो — कोणती तारीख योग्य राहील?"
+    },
+    {
+      "type": "OBJECTION_TIMING",
+      "angle": "Zero Effort From Owner",
+      "reply": "तुमचा फक्त २ मिनिटं वेळ लागेल सर — फक्त लोगो आणि ५ फोटो पाठवा, बाकी सगळी साईट आम्ही ७ दिवसांत तयार करून देतो."
+    },
+    {
+      "type": "OBJECTION_TRUST",
+      "angle": "Live Proof Portfolio",
+      "reply": "नक्कीच सर! आधी आमचे लाइव डेमो (corpos-studio.pages.dev) मोबाईलवर उघडून बघा — आणि तुमच्या बिझनेसचा डेमो लाइव झाल्यावरच पेमेंट करा."
+    },
+    {
+      "type": "OBJECTION_TRUST",
+      "angle": "Zero Lock-In Guarantee",
+      "reply": "आमच्याकडे कोणताही छुपा खर्च किंवा लॉक-इन नाही — तुमचा कोड आणि कन्टेन्ट १००% तुमचाच राहतो."
+    }
+  ],
+  "followupCadence": [
+    {
+      "touch": 2,
+      "day": 3,
+      "style": "Gentle Value Bump",
+      "template": "नमस्कार {{name}}, ३ दिवसांपूर्वी तुमच्या {{niche}} साठी फ्री लाइव डेमो लिंकबद्दल मेल केला होता. पाहायला वेळ मिळाला का? (फक्त YES म्हणा, लगेच पाठवतो.)"
+    },
+    {
+      "touch": 2,
+      "day": 3,
+      "style": "Speed Audit Angle",
+      "template": "Hi {{name}}, quick bump — तुमच्या बिझनेससाठी बनवलेला मोबाईल-फर्स्ट प्रीव्ह्यू अजून रेडी आहे. लिंक शेअर करू का?"
+    },
+    {
+      "touch": 3,
+      "day": 7,
+      "style": "Polite Breakup",
+      "template": "नमस्कार {{name}}, तुम्हाला त्रास द्यायचा नाहीये त्यामुळे हा शेवटचा मेसेज. सध्या गरज नसेल तर काही हरकत नाही — भविष्यात वेबसाईट हवी असल्यास कधीही praduman.studio@gmail.com वर मेल करा!"
+    },
+    {
+      "touch": 3,
+      "day": 7,
+      "style": "Door Open Close",
+      "template": "Hi {{name}}, closing the loop on the free website preview for now. Whenever you want a fast mobile site later, just reply here — happy to help anytime!"
+    }
+  ],
+  "auditHooksForKavya": [
+    "No website linked on Google Maps — losing high-intent mobile searchers to nearby competitors.",
+    "Website takes >4s on 4G mobile or lacks responsive viewport meta tag.",
+    "No clear 1-click WhatsApp/Call booking button above the fold on mobile.",
+    "Missing LocalBusiness schema / inconsistent NAP (Name, Address, Phone) hurts local ranking.",
+    "Outdated desktop-only table layout that forces pinch-to-zoom on phones.",
+    "No visible pricing, menu, or service highlights — forces customers to call for basic info.",
+    "Unsecured HTTP (non-HTTPS) site shows \"Not Secure\" warning in Chrome.",
+    "Broken images or placeholder text visible on homepage."
+  ],
+  "onboardingFiveItemChecklist": [
+    "1. Business Logo + 5-8 real phone photos (shop/interior/work — zero fake stock photos)",
+    "2. Top services or menu items with INR ₹ prices",
+    "3. Business WhatsApp/Call number, exact address & open timings",
+    "4. Preferred color/vibe (Minimal Ivory, Dark Luxury, Clean Clinical, Vibrant, etc.)",
+    "5. Any current offer, doctor/founder name & qualification, or Google Maps link"
+  ],
+  "githubSources": [
+    {
+      "repo": "coreyhaines31/marketingskills/cold-email",
+      "rules": [
+        "What do you want? — The outcome (meeting, reply, intro, demo)",
+        "What's your proof? — A result, case study, or credibility signal",
+        "Cold email is ruthlessly short. If a sentence doesn't move the reader toward replying, cut it. The best cold emails feel like they could have been shorter, not longer.",
+        "The reader should see their own situation reflected back. \"You/your\" should dominate over \"I/we.\" Don't open with who you are or what your company does.",
+        "One CTA per email. Make it easy to say yes with a one-line reply. Which ask to use is a choice to test, not a matter of taste; see \"Which ask goes where\" below.",
+        "An AI-generated email (avoid the telltale patterns: \"I hope this email finds you well,\" \"I came across your profile,\" \"leverage,\" \"synergy,\" \"best-in-class\")"
+      ]
+    },
+    {
+      "repo": "coreyhaines31/marketingskills/prospecting",
+      "rules": [
+        "Prospecting motions differ enough that the workflow forks at intake. Pick one branch based on who the user is selling to:",
+        "SaaS → see [references/saas-prospecting.md](references/saas-prospecting.md)",
+        "B2B → see [references/b2b-prospecting.md](references/b2b-prospecting.md)",
+        "Local SMB → see [references/local-prospecting.md](references/local-prospecting.md)",
+        "Demand-signal (find your first customers) → see [references/demand-signals.md](references/demand-signals.md)",
+        "Every prospecting engagement follows the same five phases. Tools and qualification signals change per branch; the phases don't."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "department": "Engineering, QA, DevOps & Security",
+  "agents": [
+    "eng-cto",
+    "eng-dev",
+    "eng-frontend",
+    "eng-qa",
+    "qa-design-critic",
+    "eng-devops",
+    "sec-ciso",
+    "sec-appsec",
+    "academy-evaluator"
+  ],
+  "updatedAt": "2026-12-16T16:56:42.025Z",
+  "engineeringPatterns": [
+    "Pure Node.js v24 ESM + built-in node:sqlite (zero heavy npm bloat; keep Termux RSS < 120 MB).",
+    "Every website deliverable must be 1 self-contained HTML5 file with inline CSS + ES5-safe vanilla JS.",
+    "Write smallest verifiable change first -> run syntax/unit checks -> hand off to independent QA (ASI03).",
+    "Atomic writes (.tmp -> rename) for all JSON state/pulse files so crashes never corrupt state."
+  ],
+  "qaDefectMatrix": [
+    "Compile-check every inline <script> block via new Function() before delivery.",
+    "Enforce <=64px mobile sticky header, >=44px tap targets, zero horizontal overflow at 360px.",
+    "Zero raw field-label leaks (Address:, Colors:, Timings:), zero blank wa.me/? links, zero alert()/confirm().",
+    "Independent VerificationReceipt (SHA-256) required — creator agent can NEVER self-verify (ASI03)."
+  ],
+  "devopsRunbook": [
+    "Clean 1-1-1 Termux trio: cli.mjs serve + cli.mjs daemon --interval-min 5 + cli.mjs telegram watch.",
+    "Unset CORPOS_CF_TOKEN / CORPOS_CF_ACCOUNT_ID locally unless explicitly deploying to Cloudflare.",
+    "SQLite online VACUUM INTO + AES-256-GCM encrypted backup verification before schema migrations.",
+    "Retry ONLY transient network/timeout DLQ items; never auto-retry security/opt-out/financial blocks."
+  ],
+  "securityOwaspChecklist": [
+    "Pre-Model DLP secret scan before every external LLM or A2A call (zero API keys/tokens/UPI IDs).",
+    "SSRF URL block on localhost, RFC1918 private IPs, 169.254.169.254 metadata, non-HTTP(S) schemes.",
+    "ASI09 Anti-Spoofing 1-Click Owner Telegram Approval mandatory for EXTERNAL_COMMS, DEPLOY, DELETE, FINANCE.",
+    "Strict workspace path-jail canonicalization blocking .. traversal and protected-file edits."
+  ],
+  "githubSources": [
+    {
+      "repo": "obra/superpowers",
+      "syncedAt": "2026-12-16T16:56:45.689Z",
+      "rules": [
+        "Update to the latest version with:",
+        "using-git-worktrees - Activates at execution start (after plan approval). Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.",
+        "requesting-code-review - Activates on whole branches, milestones, or before merging. Reviews against plan, reports issues by severity. Critical issues block progress.",
+        "finishing-a-development-branch - Activates when tasks complete. Verifies tests, prese"
+      ]
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "syncedAt": "2026-12-16T16:56:48.648Z",
+      "rules": [
+        "DEFINE          PLAN           BUILD          VERIFY         REVIEW          SHIP",
+        "│ Idea │ ───▶ │ Spec │ ───▶ │ Code │ ───▶ │ Test │ ───▶ │  QA  │ ───▶ │  Go  │",
+        "│Refine│      │  PRD │      │ Impl │      │Debug │      │ Gate │      │ Live │",
+        "/spec          /plan          /build        /test         /review       /ship",
+        "| Prove it works | `/test` | Tests are proof |",
+        "| Review before merge | `/review` | Improve code health |"
+      ]
+    },
+    {
+      "repo": "BagelHole/DevOps-Security-Agent-Skills",
+      "syncedAt": "2026-12-16T16:56:55.768Z",
+      "rules": [
+        "🛡️ DevOps & Security Agent Skills",
+        "Your AI-Powered Second Brain for Infrastructure & Security",
+        "| 🔧 DevOps | 40+ | CI/CD pipelines, K8s ops, observability, release strategies, platform engineering |",
+        "| 🔒 Security | 35+ | Vulnerability scanning, secrets management, hardening, AI agent security, MCP security |",
+        "| 🤖 AI Engineering | 20+ | LLMOps, agent evals, RAG infrastructure, inference scaling, coding agent guardrails |",
+        "| 📋 Compliance | 20+ | SOC2, HIPAA, GDPR, PCI-DSS, policy-as-code, auditing |"
+      ]
+    },
+    {
+      "repo": "cloudflare/security-audit-skill",
+      "syncedAt": "2026-12-16T16:57:31.860Z",
+      "rules": [
+        "security audit this codebase",
+        "security review of this branch against main",
+        "A full audit of a medium repository takes about 1-2.5 hours and $17-51 at effort `medium`; a small one 20-40 minutes.",
+        "Findings are strong leads from reading the code, not proof: the default audit runs no code. Confirm them before you act.",
+        "Questions and feedback: security-ai-research@cloudflare.com",
+        "To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in the skill, read [SECURITY.md](SECURITY.md)."
+      ]
+    }
+  ]
+}

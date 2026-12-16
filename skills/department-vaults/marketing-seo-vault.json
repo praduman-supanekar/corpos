@@ -1,0 +1,143 @@
+{
+  "department": "Marketing, SEO & Conversion Copy",
+  "agents": [
+    "mkt-director",
+    "mkt-seo",
+    "mkt-content",
+    "sales-copywriter"
+  ],
+  "updatedAt": "2026-12-16T16:56:42.015Z",
+  "fourTierSeoChecklist": [
+    {
+      "tier": 1,
+      "name": "Crawlability & Indexation",
+      "checks": [
+        "Valid robots.txt allowing public pages",
+        "Clean XML sitemap submitted",
+        "Self-referencing canonical URL",
+        "HTTPS enforced with zero mixed content"
+      ]
+    },
+    {
+      "tier": 2,
+      "name": "Technical & Core Web Vitals",
+      "checks": [
+        "LCP < 2.5s on 4G mobile",
+        "INP < 200ms on tap/click",
+        "CLS < 0.1 (explicit width/height on images)",
+        "Viewport meta + zero horizontal scroll at 360px"
+      ]
+    },
+    {
+      "tier": 3,
+      "name": "On-Page SEO",
+      "checks": [
+        "Unique Title 50-60 chars with city + service",
+        "Meta Description 150-160 chars with CTA",
+        "Single H1 matching primary local keyword",
+        "Descriptive alt text on all real business photos"
+      ]
+    },
+    {
+      "tier": 4,
+      "name": "Local SEO & E-E-A-T (Maharashtra)",
+      "checks": [
+        "Exact NAP (Name, Address, Phone) match with Google Business Profile",
+        "City/locality terms (Pune, Satara, Karad, Kolhapur) naturally woven",
+        "LocalBusiness JSON-LD schema (mark unverified if JS-injected)",
+        "Real founder/doctor credentials + Google Maps embed/link"
+      ]
+    }
+  ],
+  "copyFrameworks": [
+    {
+      "name": "Feature -> Benefit -> Outcome",
+      "useWhen": "Hero & service cards",
+      "formula": "Show what it is -> how it saves customer time -> real business result."
+    },
+    {
+      "name": "PAS (Problem-Agitate-Solve)",
+      "useWhen": "Cold outreach & landing intros",
+      "formula": "Name exact mobile/booking pain -> show lost customer cost -> offer live ₹499 preview solution."
+    },
+    {
+      "name": "AIDA (Attention-Interest-Desire-Action)",
+      "useWhen": "Campaign promos & YouTube descriptions",
+      "formula": "Local hook -> real visual demo -> clear INR value -> 1 low-friction CTA."
+    },
+    {
+      "name": "Proof-First Local Trust",
+      "useWhen": "Clinics, Coaching, Real Estate",
+      "formula": "Lead with verified experience/results -> founder spotlight -> transparent process -> direct booking."
+    },
+    {
+      "name": "Clarity Over Cleverness",
+      "useWhen": "Every above-the-fold headline",
+      "formula": "In 3 seconds a visitor must know: What you offer, Which city you serve, and How to book."
+    }
+  ],
+  "headlineFormulas": [
+    "{{City}} मधील विश्वासार्ह {{Service}} — आता १-क्लिक ऑनलाइन बुकिंगसह",
+    "{{Outcome}} in {{City}} — Fast, Transparent & Trusted Since {{Year}}",
+    "No Waiting, No Confusion: Book Your {{Service}} Slot in 30 Seconds",
+    "Direct {{Product}} Catalog for {{City}} & MIDC Buyers — Instant RFQ",
+    "Fresh {{Food/Specialty}} in {{Area}} — Scan QR Menu & Order on WhatsApp",
+    "Modern {{Service}} Care by {{Founder/Doctor}} — Clear Rates, Zero Hidden Fees"
+  ],
+  "ctaFormulas": [
+    "View Free Live Preview",
+    "Book Appointment on WhatsApp",
+    "Scan & See Full Menu (₹)",
+    "Get Instant Quote / RFQ",
+    "Reserve Free Demo Class",
+    "Schedule Site Visit"
+  ],
+  "antiHypeCopyRules": [
+    "Zero fake statistics, zero invented Google review counts, zero fake client testimonials.",
+    "Zero generic AI filler (\"revolutionize\", \"elevate\", \"cutting-edge synergy\").",
+    "One clear primary CTA above the fold — never confuse visitors with 4 competing buttons.",
+    "Short mobile-scannable paragraphs (max 2-3 lines per block)."
+  ],
+  "githubSources": [
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "syncedAt": "2026-12-16T16:56:36.745Z",
+      "rules": [
+        "You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.",
+        "What objections or hesitations do they have?",
+        "What's the key transformation or outcome?",
+        "Any proof points (numbers, testimonials, case studies)?",
+        "Where is traffic coming from? (ads, organic, email)",
+        "Can the reader picture it? A specific image, scene, or object beats an abstraction.",
+        "Features: What it does. Benefits: What that means for the customer.",
+        "Customer Language Over Company Language"
+      ]
+    },
+    {
+      "repo": "superamped/ai-marketing-skills",
+      "syncedAt": "2026-12-16T16:56:38.931Z",
+      "rules": [
+        "| “Audit this landing page for conversion problems.” | Scored 53-point audit with prioritized fixes | [Conversion Audit](skills/conversion/conversion-audit/SKILL.md) |",
+        "| [Ad Angles](skills/ads/ad-angles/SKILL.md) | Brainstorms concepts across problem, solution, comparison, proof, and curiosity angles |",
+        "| [Content Strategy](skills/content/content-strategy/SKILL.md) | Plans pillars, topic clusters, buyer-stage keyword mapping, and an editorial calendar |",
+        "| [Conversion Audit](skills/conversion/conversion-audit/SKILL.md) | Runs a 53-point audit of customer focus, narrative, copy, design, CTAs, and proof |",
+        "| [Competitor Content Analysis](skills/research/competitor-content-analysis/SKILL.md) | Maps a competitor’s content engine, SEO plays, and gaps |",
+        "| [Competitor Keyword Analysis](skills/research/competitor-keyword-analysis/SKILL.md) | Maps ranking keywords, estimated traffic, and content themes |",
+        "| [Competitor Site Analysis](skills/research/competitor-site-analysis/SKILL.md) | Extracts positioning, pricing, proof, and hiring signals from a competitor website |"
+      ]
+    },
+    {
+      "repo": "blader/humanizer",
+      "syncedAt": "2026-12-16T16:56:42.014Z",
+      "rules": [
+        "Preserve requests, deadlines, exceptions and anything the reader needs to act.",
+        "Remove the negative half when it invents a position nobody took. Keep a real correction or a contrast where both halves tell the reader something.",
+        "Preserve a real comparison (\"the slowest step\"), a literal part of a whole and a warning the reader needs. \"Look\" and \"honestly\" can be ordinary speech.",
+        "Look for an objection or discarded",
+        "[![Sponsored by cfo.ai. Meet Ari, your AI finance team. Try it free.](assets/cfo-ai.svg)](https://cfo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=humanizer)",
+        "npx skills add blader/humanizer",
+        "No terminal? [Open the prompt](SKILL.md), copy it into your chat and paste your draft underneath."
+      ]
+    }
+  ]
+}

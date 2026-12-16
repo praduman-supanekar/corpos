@@ -1,0 +1,109 @@
+{
+  "scheduleName": "CorpOS Daily 7:30 AM IST Skill Vault Upgrade Schedule",
+  "timeIst": "07:30",
+  "timezone": "Asia/Kolkata",
+  "days": [
+    {
+      "day": "Monday",
+      "focus": "Web Design, Color-Font Combos & Layouts",
+      "agents": [
+        "prod-ux",
+        "eng-frontend"
+      ],
+      "vaultFile": "skills/design-motion-vault/vault.json",
+      "repos": [
+        "nextlevelbuilder/ui-ux-pro-max-skill"
+      ]
+    },
+    {
+      "day": "Tuesday",
+      "focus": "Motion Graphics, Transitions & Micro-Interactions",
+      "agents": [
+        "eng-frontend",
+        "qa-design-critic"
+      ],
+      "vaultFile": "skills/design-motion-vault/vault.json",
+      "repos": [
+        "animate-css/animate.css",
+        "matinmonshizadeh/animation-handbook"
+      ]
+    },
+    {
+      "day": "Wednesday",
+      "focus": "Lead Discovery & Website Pain-Point Audits",
+      "agents": [
+        "sales-prospector",
+        "sales-auditor"
+      ],
+      "vaultFile": "skills/department-vaults/sales-outreach-vault.json",
+      "repos": [
+        "coreyhaines31/marketingskills"
+      ]
+    },
+    {
+      "day": "Thursday",
+      "focus": "Cold Email, WhatsApp & Objection Mastery",
+      "agents": [
+        "sales-copywriter",
+        "sales-followup",
+        "sales-portfolio",
+        "sales-support"
+      ],
+      "vaultFile": "skills/department-vaults/sales-outreach-vault.json",
+      "repos": [
+        "coreyhaines31/marketingskills",
+        "blader/humanizer"
+      ]
+    },
+    {
+      "day": "Friday",
+      "focus": "Local SEO, GBP & Conversion Copywriting",
+      "agents": [
+        "mkt-director",
+        "mkt-seo",
+        "mkt-content"
+      ],
+      "vaultFile": "skills/department-vaults/marketing-seo-vault.json",
+      "repos": [
+        "coreyhaines31/marketingskills",
+        "superamped/ai-marketing-skills",
+        "blader/humanizer"
+      ]
+    },
+    {
+      "day": "Saturday",
+      "focus": "HTML/JS Assembly, QA Defects & Termux Reliability",
+      "agents": [
+        "eng-cto",
+        "eng-dev",
+        "eng-qa",
+        "qa-design-critic",
+        "eng-devops"
+      ],
+      "vaultFile": "skills/department-vaults/engineering-qa-sec-vault.json",
+      "repos": [
+        "obra/superpowers",
+        "addyosmani/agent-skills"
+      ]
+    },
+    {
+      "day": "Sunday",
+      "focus": "Security, ₹0/mo Finance, Legal & BI Review",
+      "agents": [
+        "sec-ciso",
+        "sec-appsec",
+        "fin-cfo",
+        "fin-cost",
+        "legal-manager",
+        "data-cdo",
+        "ops-chief-of-staff"
+      ],
+      "vaultFile": "skills/department-vaults/exec-ops-fin-legal-vault.json",
+      "repos": [
+        "BagelHole/DevOps-Security-Agent-Skills",
+        "cloudflare/security-audit-skill",
+        "JuliusBrussee/caveman"
+      ]
+    }
+  ]
+}

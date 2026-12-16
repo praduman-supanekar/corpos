@@ -1,0 +1,54 @@
+{
+  "department": "Executive, Operations, Finance, Legal, HR & Data/BI",
+  "agents": [
+    "exec-ceo",
+    "exec-cso",
+    "ops-chief-of-staff",
+    "ops-coo",
+    "ops-continuity",
+    "ops-telegram-router",
+    "ops-auth-keeper",
+    "fin-cfo",
+    "fin-cost",
+    "legal-manager",
+    "legal-privacy",
+    "legal-policy",
+    "hr-manager",
+    "hr-evaluator",
+    "data-cdo",
+    "data-analyst",
+    "data-quality"
+  ],
+  "updatedAt": "2026-12-16T16:56:42.025Z",
+  "financeZeroCostRules": [
+    "Hard ₹0/month operating spend lock — DENY_SPEND_LIMIT on any autonomous paid API or subscription.",
+    "Soft-throttle departments at 80% daily free-tier quota and switch routine ticks to deterministic_offline.",
+    "Use concise prompts & cached 10-min Live Pulse (.corpos/ved_live_pulse.json) to save 70%+ tokens.",
+    "Transparent CorpOS INR pricing: Managed Care ₹499 setup + ₹299/mo; One-Time HTML ₹699-₹2,499."
+  ],
+  "legalPrivacyChecklist": [
+    "Prefix all legal/IP/privacy briefs with [PRELIMINARY AI ASSESSMENT — NOT LEGAL ADVICE].",
+    "Honor HARD_OPT_OUT across English, Marathi (\"नको\", \"बंद करा\"), and Hindi (\"मत भेजो\", \"बंद करो\") immediately.",
+    "Audit package.json SPDX licenses (flag GPL/AGPL/unknown) and expire EXTERNAL_UNTRUSTED TTL rows.",
+    "Zero raw passwords, OAuth refresh tokens, or client secrets stored in SQLite or logs."
+  ],
+  "dataBiFormulas": [
+    "Reply Rate % = (Interested + Replied Leads / Total Outreach Sent) * 100 — SQLite verified only.",
+    "Verification Rate % = (VERIFIED tasks / Total completed tasks) * 100 — zero synthetic estimates.",
+    "Anomaly Alert: Flag any task >85% tokenBudget or COMPLETED without signed VerificationReceipt."
+  ],
+  "githubSources": [
+    {
+      "repo": "JuliusBrussee/caveman",
+      "syncedAt": "2026-12-16T16:57:43.241Z",
+      "rules": [
+        "why many token when few do trick",
+        "<th width=\"50%\">Normal agent · 63 tokens</th>",
+        "<th width=\"50%\"><img src=\"docs/assets/dancing-rock.svg\" width=\"18\" height=\"18\" alt=\"\"> Caveman agent · 20 tokens</th>",
+        "Same fix. 63 token become 20. Brain still big.",
+        "| Skill | Same answer | Tokens |",
+        "<sub>Token counts: tiktoken o200k.</sub>"
+      ]
+    }
+  ]
+}

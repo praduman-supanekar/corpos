@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T09:22:03.511Z",
+  "updatedAt": "2026-12-16T16:46:15.062Z",
   "counts": {
     "superdesign": 60,
     "styles": 84,
@@ -1654,5 +1654,41 @@
     "ALWAYS import the assigned Google Font Heading + Body pairing and establish a bold typographic scale (H1 >= 2.6rem, tight tracking).",
     "ALWAYS use asymmetric/editorial or Bento grids with intentional 8px spacing rhythm and genuine whitespace.",
     "ALL motion must use GPU-only properties (transform, opacity) and honor @media (prefers-reduced-motion: reduce)."
+  ],
+  "githubSources": [
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "topic": "UI/UX Styles, Palettes, Typography & Patterns",
+      "syncedAt": "2026-12-16T16:45:08.757Z",
+      "rules": [
+        "<img src=\"https://img.shields.io/badge/python-3.x-yellow?style=for-the-badge&logo=python&logoColor=white\" alt=\"Python 3.x\">",
+        "<source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cdn.nextlevelbuilder.io/skills/3dviz/wordmark-dark.svg\">",
+        "|  PATTERN: Hero-Centric + Social Proof                                                  |",
+        "|     Conversion: Emotion-driven with trust elements                                     |",
+        "|  COLORS:                                                                               |",
+        "|     Notes: Calming palette with gold accents for luxury feel                           |"
+      ]
+    },
+    {
+      "repo": "animate-css/animate.css",
+      "topic": "Cross-Browser CSS Keyframe Animations",
+      "syncedAt": "2026-12-16T16:45:56.227Z",
+      "rules": [
+        "_Just-add-water CSS animation_"
+      ]
+    },
+    {
+      "repo": "matinmonshizadeh/animation-handbook",
+      "topic": "Zero-Dependency Scroll & Micro-Interactions",
+      "syncedAt": "2026-12-16T16:46:15.014Z",
+      "rules": [
+        "[Open the live handbook →](https://matinmonshizadeh.github.io/animation-handbook/)",
+        "| 01 | [Scroll-Based](#01) | 27 |",
+        "| 03 | [Page Transitions](#03) | 17 |",
+        "| 04 | [Micro-Interactions](#04) | 44 |",
+        "| 05 | [Text & Typography](#05) | 19 |",
+        "Each technique's code and README are in its folder under [animations/](animations/)."
+      ]
+    }
   ]
 }
