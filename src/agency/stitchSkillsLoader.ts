@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { selectDesignVaultDirective } from './designVaultSelector.ts';
 
 const NICHE_MOTION_RULES: Record<string, string> = {
   hotel: 'STYLE: Warm Editorial / Fast Mobile. USE: Animate.css OR Lenis + GSAP ScrollTrigger (0.4s-0.7s subtle fades). FORBIDDEN: tsParticles, cartoon Rough.js, confetti.',
@@ -128,6 +129,10 @@ export function enrichStitchPromptWithSkills(
     const text = readSnippet(gsapPerfSkill, 260);
     if (text) directives.push(`[GSAP PERFORMANCE GUARDRAILS]\n${text}`);
   }
+
+  // E. Multi-Style Design & Motion Pro Vault (Superdesign + Genjutsu + MagicUI/Uiverse)
+  const vaultDirective = selectDesignVaultDirective(niche, basePrompt, rootDir);
+  if (vaultDirective) directives.push(vaultDirective);
 
   if (directives.length === 0) return basePrompt;
 
