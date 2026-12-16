@@ -1323,35 +1323,54 @@ export async function buildStitchDemos(
         // Trigger 1 automatic refinement pass via edit_screens on the SAME key & projectId
         if (audit.criticalIssues.length > 0 && artifacts.screenId) {
           refinementTriggered = true;
-          const refinePrompt = buildRefinementPrompt(spec, audit.criticalIssues);
-          const editedRes = await client.editScreens({
-            projectId,
-            selectedScreenIds: [artifacts.screenId],
-            prompt: refinePrompt,
-            deviceType: spec.deviceType,
-          });
-          let editedArtifacts = extractScreenArtifacts(editedRes);
-          if (
-            !editedArtifacts.htmlDownloadUrl &&
-            !editedArtifacts.inlineHtml &&
-            editedArtifacts.screenName
-          ) {
-            const fetched = await client.getScreen({
-              name: editedArtifacts.screenName,
+          console.error(`[Stitch] ${spec.slug} refinement triggered (${audit.criticalIssues.length} issues): ${audit.criticalIssues.join(' | ')}`);
+          try {
+            const refinePrompt = buildRefinementPrompt(spec, audit.criticalIssues);
+            const editedRes = await client.editScreens({
+              projectId,
+              selectedScreenIds: [artifacts.screenId],
+              prompt: refinePrompt,
+              deviceType: spec.deviceType,
             });
-            editedArtifacts = extractScreenArtifacts(fetched);
-          }
-
-          const updatedPair = await downloadPair(editedArtifacts);
-          html = updatedPair.html;
-          pngBuffer = updatedPair.pngBuffer;
-          fs.writeFileSync(htmlPath, html, 'utf8');
-          fs.writeFileSync(pngPath, pngBuffer);
-
-          audit = await runAuditCycle(html);
-          refinementSucceeded = audit.criticalIssues.length === 0;
-          if (editedArtifacts.screenId) {
-            artifacts = editedArtifacts;
+            let editedArtifacts = extractScreenArtifacts(editedRes);
+            if (!editedArtifacts.htmlDownloadUrl && !editedArtifacts.htmlFileName && !editedArtifacts.inlineHtml) {
+              const targetScreenId = editedArtifacts.screenId || artifacts.screenId;
+              const targetScreenName = editedArtifacts.screenName || `projects/${projectId}/screens/${targetScreenId}`;
+              for (let poll = 0; poll < 4; poll += 1) {
+                await new Promise((r) => setTimeout(r, 10_000));
+                const fetched = await client.getScreen({
+                  name: targetScreenName,
+                  projectId,
+                  screenId: targetScreenId,
+                });
+                const nextArt = extractScreenArtifacts(fetched);
+                if (nextArt.htmlDownloadUrl || nextArt.htmlFileName || nextArt.inlineHtml) {
+                  editedArtifacts = nextArt;
+                  break;
+                }
+              }
+            }
+            if (editedArtifacts.htmlDownloadUrl || editedArtifacts.htmlFileName || editedArtifacts.inlineHtml) {
+              const updatedPair = await downloadPair(editedArtifacts);
+              html = updatedPair.html;
+              pngBuffer = updatedPair.pngBuffer;
+              fs.writeFileSync(htmlPath, html, 'utf8');
+              fs.writeFileSync(pngPath, pngBuffer);
+              audit = await runAuditCycle(html);
+              refinementSucceeded = audit.criticalIssues.length === 0;
+              if (editedArtifacts.screenId) {
+                artifacts = editedArtifacts;
+              }
+            } else {
+              console.error(`[Stitch] ${spec.slug} edit_screens returned no downloadable HTML; keeping initial build.`);
+              refinementSucceeded = false;
+            }
+          } catch (refineErr) {
+            console.error(
+              `[Stitch] ${spec.slug} refinement failed (keeping initial build):`,
+              redactStitchSecrets(refineErr instanceof Error ? refineErr.message : String(refineErr), keys),
+            );
+            refinementSucceeded = false;
           }
         }
 
