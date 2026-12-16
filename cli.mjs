@@ -532,7 +532,16 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         } catch (err) {
           console.error(`[${new Date().toISOString()}] Tick FAILED:`, err?.stack || err);
         } finally {
-          if (!stopped) {
+          try {
+          const { runMonthlyCareRenewalSweep } = await import('./src/business/monthlyCareEngine.ts');
+          const careSweep = await runMonthlyCareRenewalSweep(orchestrator, { env, fetchImpl });
+          if (careSweep.remindersSent > 0 || careSweep.autoPaused > 0) {
+            console.log(`[${result.ranAt}] Monthly Care Sweep: checked=${careSweep.checked}, reminders=${careSweep.remindersSent}, paused=${careSweep.autoPaused}`);
+          }
+        } catch (careErr) {
+          console.error('[MonthlyCare] Sweep error:', careErr?.message || careErr);
+        }
+        if (!stopped) {
             timer = setTimeout(cycle, intervalMs);
           }
         }
@@ -3586,8 +3595,40 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
 
     if (cmd === 'care') {
       const sub = (positionalArgs[0] || '').toLowerCase();
+      if (['list', 'sweep', 'renew', 'pause'].includes(sub)) {
+        const {
+          listMonthlyCareSubscriptions,
+          runMonthlyCareRenewalSweep,
+          confirmMonthlyCareRenewal,
+          pauseMonthlyCareSite,
+        } = await import('./src/business/monthlyCareEngine.ts');
+        if (sub === 'list') {
+          const subs = listMonthlyCareSubscriptions();
+          if (!subs.length) { console.log('No active Monthly Care subscriptions yet.'); return; }
+          console.log(`=== Monthly Care Subscriptions (${subs.length}) ===`);
+          for (const s of subs) {
+            console.log(`  - ${s.projectSlug} | ${s.status} | ${s.clientName} | ₹${s.monthlyFeeInr}/mo | expires=${s.expiresAt.slice(0, 10)} | live=${s.deployedLive ? s.liveUrl : 'pending CF keys'}`);
+          }
+          return;
+        }
+        if (sub === 'sweep') {
+          const res = await runMonthlyCareRenewalSweep(orchestrator, { env, fetchImpl });
+          console.log('Monthly Care Sweep:', JSON.stringify(res));
+          return;
+        }
+        if (sub === 'renew' && positionalArgs[1]) {
+          const res = await confirmMonthlyCareRenewal(orchestrator, positionalArgs[1], positionalArgs[2] || 'OWNER_CONFIRMED', { env, fetchImpl });
+          console.log(res.message);
+          return;
+        }
+        if (sub === 'pause' && positionalArgs[1]) {
+          const res = await pauseMonthlyCareSite(orchestrator, positionalArgs[1], { env, fetchImpl });
+          console.log(res.message);
+          return;
+        }
+      }
       if (sub !== 'report') {
-        throw new Error('Usage: node cli.mjs care report [--deal <id>] [--url <url>] [--json]');
+        throw new Error('Usage: node cli.mjs care [list | sweep | renew <slug_or_dealId> [UTR] | pause <slug_or_dealId> | report]');
       }
       let rest = positionalArgs.slice(1);
       const jsonMode = rest.includes('--json');
