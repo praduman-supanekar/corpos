@@ -306,16 +306,18 @@ export async function syncGmailReplies(
     }
   }
 
-    try {
+  
+  // Always check brand-new inbound client emails (even when activeDeals is empty)
+  try {
     const inbound = await processNewInboundInquiries({ env: process.env });
-    if (inbound?.replied > 0) {
-      console.log(`[gmailSync] Meera auto-replied to ${inbound.replied} new inbound email(s).`);
+    if (inbound?.queuedForApproval > 0 || inbound?.replied > 0) {
+      console.log(`[gmailSync] Meera inbound: queued=${inbound.queuedForApproval}, replied=${inbound.replied}`);
     }
     if (inbound?.errors?.length) {
-      errors.push(...inbound.errors.map((e: string) => `inbound: ${e}`));
+      console.warn('[gmailSync] inbound warnings:', inbound.errors.join('; '));
     }
   } catch (err) {
-    errors.push(`inbound: ${err instanceof Error ? err.message : String(err)}`);
+    console.warn('[gmailSync] inbound error:', err instanceof Error ? err.message : String(err));
   }
 
   return {

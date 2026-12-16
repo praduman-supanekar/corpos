@@ -10,10 +10,10 @@ import {
 import { renderPlainCopyAsClientHtml } from './deliverableGenerator.ts';
 
 const GEMINI_CHAIN = [
-  'gemini-4-hydrogen',
   'gemini-3.8-flash',
   'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
+  'gemini-4-hydrogen',
   'gemini-3.1-flash-lite',
 ];
 
@@ -164,7 +164,7 @@ async function generateMeeraDraft(args: {
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(args.apiKey)}`,
         {
           method: 'POST',
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(10000),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -423,6 +423,7 @@ export async function processNewInboundInquiries(args?: {
         draft,
         clientSnippet: body.trim() || msg?.snippet || '',
       });
+      console.log(`[inbound] Queued Telegram approval for ${fromEmail} (${subject})`);
       result.queuedForApproval++;
     }
 
