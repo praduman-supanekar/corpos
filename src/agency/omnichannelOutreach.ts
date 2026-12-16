@@ -491,7 +491,7 @@ async function generateUniqueSalesWhatsAppPitch(args: {
     `- ${langRule}`,
     '- Use clean WhatsApp formatting: short paragraphs, *bold* for key highlights, 3 concise ✅ bullet points tailored specifically to this industry, and 4-5 tasteful emojis (👋, 🎯, ✅, 💡, 🙏).',
     '- Sound genuinely human, consultative, and non-spammy — ask about their specific need, never use robotic "(local business)" labels, never invent fake metrics or fake client counts.',
-    '- Invite them to reply here OR email praduman.studio@gmail.com anytime (24x7 support) for details or their custom website preview.',
+    '- STRICT CTA RULE: NEVER ask them to reply on WhatsApp or call. Always close by telling them that for any questions, details, or their FREE custom website preview, simply email praduman.studio@gmail.com anytime (our 24x7 team handles everything on email).',
     '- Keep total length under 115 words so it fits cleanly on one phone screen without "Read more".',
     '- Return ONLY the final WhatsApp message text (no quotes, no explanation).',
   ].join('\n');
