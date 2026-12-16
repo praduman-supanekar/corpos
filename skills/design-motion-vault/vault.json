@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T16:46:15.062Z",
+  "updatedAt": "2026-12-16T17:21:51.824Z",
   "counts": {
     "superdesign": 60,
     "styles": 84,
@@ -1653,7 +1653,12 @@
     "NEVER use generic default Inter + indigo-500 + cookie-cutter 3-column icon cards.",
     "ALWAYS import the assigned Google Font Heading + Body pairing and establish a bold typographic scale (H1 >= 2.6rem, tight tracking).",
     "ALWAYS use asymmetric/editorial or Bento grids with intentional 8px spacing rhythm and genuine whitespace.",
-    "ALL motion must use GPU-only properties (transform, opacity) and honor @media (prefers-reduced-motion: reduce)."
+    "ALL motion must use GPU-only properties (transform, opacity) and honor @media (prefers-reduced-motion: reduce).",
+    "COLOR & SHADOW DISCIPLINE: Never use pure #000000 black or pure #FFFFFF white — tint blacks/off-whites with brand hue, follow 60-30-10 color balance, and use darker surface-hue shadows instead of pure-black drop shadows.",
+    "FULL VISUAL LANGUAGE: Never stop at fonts + colors — unify corner radius, shadow style, spacing rhythm, filled vs outlined icons, curved vs straight dividers, and photography/illustration treatment across every section.",
+    "OFFER-FIRST HERO: Hero must have 1 focal point + concrete offer headline (never vague slogans); never waste Section 2 explaining the brand name; never repeat hero numbers verbatim in case studies.",
+    "BESPOKE MOTION DIRECTION: Take choreography direction from motion libraries, then rebuild inside the client own design system (purposeful hover, scroll, page, and loading animations tailored to the business).",
+    "CREATIVE PROCESS: Use Forced Connection (pair niche with unrelated object/ritual) + Five Whys (dig 5 levels deep) before designing; always design for the end customer, not the client."
   ],
   "githubSources": [
     {
@@ -1690,5 +1695,23 @@
         "Each technique's code and README are in its folder under [animations/](animations/)."
       ]
     }
+  ],
+  "layoutPatterns": [
+    {
+      "name": "Real Estate Developer 8-Section Conversion Flow",
+      "bestFor": "real estate, builders, property developers, housing projects",
+      "structure": "Hero (home type + city + why-you + project visual + 1 primary & 1 secondary CTA) -> Scale Social Proof (units, years, awards, cities) -> 5-6 Featured Projects (location, unit type, status + per-listing testimonial) -> 3-4 Step Inquiry-to-Keys Process -> 1-Paragraph Trust About -> Buyer Testimonials (name + photo + project + quote) -> FAQs -> Benefit-Driven Final CTA + City + Footer"
+    },
+    {
+      "name": "High-Converting Agency Redesign Flow",
+      "bestFor": "agency, ads agency, digital studio, B2B service, SaaS",
+      "structure": "Offer Hero + Bold Brand Motif Visual + Client Work BG -> Credible Average Social Proof Marquee -> Visual Problem Storytelling -> Proof-Backed Case Studies (actual creatives + metrics) -> Scroll-Driven 4-Step Process -> Interactive Testimonials Grid -> On-Brand Motif Footer CTA"
+    }
+  ],
+  "qaDefectChecks": [
+    "No pure #000000 black or sterile #FFFFFF white defaults — verify brand-tinted neutrals, 60-30-10 ratio, and surface-hue shadows.",
+    "Hero headline states the concrete offer/problem solved (no vague slogans) and Testimonials / Social Proof section is present.",
+    "Consistent visual language across all sections (matching border radii, icon style, divider geometry, and no raw copy-pasted components).",
+    "Balance real-world 4G mobile load speed with visual craft — never strip signature personality just to chase a sterile 100/100 score."
   ]
 }

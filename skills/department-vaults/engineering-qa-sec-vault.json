@@ -11,12 +11,14 @@
     "sec-appsec",
     "academy-evaluator"
   ],
-  "updatedAt": "2026-12-16T16:56:42.025Z",
+  "updatedAt": "2026-12-16T17:21:51.857Z",
   "engineeringPatterns": [
     "Pure Node.js v24 ESM + built-in node:sqlite (zero heavy npm bloat; keep Termux RSS < 120 MB).",
     "Every website deliverable must be 1 self-contained HTML5 file with inline CSS + ES5-safe vanilla JS.",
     "Write smallest verifiable change first -> run syntax/unit checks -> hand off to independent QA (ASI03).",
-    "Atomic writes (.tmp -> rename) for all JSON state/pulse files so crashes never corrupt state."
+    "Atomic writes (.tmp -> rename) for all JSON state/pulse files so crashes never corrupt state.",
+    "Platform Selection Matrix: Editable simple landing page -> Framer; animated CMS site -> Webflow; e-commerce -> Shopify; complex custom animations/interactions with content-only client edits -> Custom Code (HTML/CSS/JS, React, Node.js, Lenis).",
+    "Performance vs Visual Craft: Ensure fast real-world 4G mobile load and multi-device responsiveness without stripping brand animations purely to chase a sterile 100/100 Lighthouse score."
   ],
   "qaDefectMatrix": [
     "Compile-check every inline <script> block via new Function() before delivery.",

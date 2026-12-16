@@ -9,7 +9,7 @@
     "sales-portfolio",
     "sales-support"
   ],
-  "updatedAt": "2026-12-16T16:56:42.022Z",
+  "updatedAt": "2026-12-16T17:21:51.848Z",
   "coldEmailAngles": [
     {
       "niche": "hotel_restaurant",
@@ -113,6 +113,14 @@
       "type": "OBJECTION_TRUST",
       "angle": "Zero Lock-In Guarantee",
       "reply": "आमच्याकडे कोणताही छुपा खर्च किंवा लॉक-इन नाही — तुमचा कोड आणि कन्टेन्ट १००% तुमचाच राहतो."
+    },
+    {
+      "type": "price_discount_pushback",
+      "reply": "Never give a free discount on price pushback — first explain the concrete value and ROI; if they still need a lower budget, reduce project scope proportionally instead of undercutting rates."
+    },
+    {
+      "type": "low_budget_lead_filter",
+      "reply": "Display transparent minimum/starting pricing on the website and booking flow so unqualified low-budget leads self-filter before consuming founder call time."
     }
   ],
   "followupCadence": [
@@ -180,6 +188,35 @@
         "Demand-signal (find your first customers) → see [references/demand-signals.md](references/demand-signals.md)",
         "Every prospecting engagement follows the same five phases. Tools and qualification signals change per branch; the phases don't."
       ]
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "syncedAt": "2026-12-16T17:08:44.847Z",
+      "rules": [
+        "Marketing Skills for AI Agents",
+        "New to the terminal and coding agents? Check out the companion guide [Coding for Marketers](https://codingformarketers.com?ref=marketingskills).",
+        "Want your agent to read your marketing accounts? Follow the [guided tool connection workflow](tools/SETUP.md) for scoped credentials and a first read-only result.",
+        "Contributions welcome! Found a way to improve a skill or have a new one to add? [Open a PR](#contributing).",
+        "Run into a problem or have a question? [Open an issue](https://github.com/coreyhaines31/marketingskills/issues) — we're happy to help.",
+        "<!-- The Partners block above is generated from partners.json — run `node scripts/sync-partners.mjs` after editing it. -->"
+      ]
     }
-  ]
+  ],
+  "proAgencyDeliveryPlaybook": {
+    "oneGoApproval": [
+      "Always send an animated motion prototype / screen recording instead of a dead static screenshot for 10x first impression.",
+      "Attach a 3-5 min walkthrough video explaining WHY each design decision was made so the client never reviews without context."
+    ],
+    "stageByStageSharing": [
+      "Pre-design: Sitemap / user flow of all pages",
+      "Design start: Mood board + style direction (3 moodboards if client has no brand guide)",
+      "Homepage done: Share link + motion prototype + walkthrough video",
+      "Full design done: Share link + recorded walkthrough of all design decisions",
+      "Post-dev handover: Live link + short handover video showing how to edit content"
+    ],
+    "portfolioAndClientAcquisition": [
+      "Showcase only the best 4-6 projects matching target clients — always with Problem -> Process -> Client Results (never bare screenshots).",
+      "Build consistent visibility on one primary platform first, pair portfolio with targeted outreach, and explicitly ask every happy client for referrals at project completion."
+    ]
+  }
 }

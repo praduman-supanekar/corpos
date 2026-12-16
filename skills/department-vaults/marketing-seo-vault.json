@@ -6,7 +6,7 @@
     "mkt-content",
     "sales-copywriter"
   ],
-  "updatedAt": "2026-12-16T16:56:42.015Z",
+  "updatedAt": "2026-12-16T17:21:51.852Z",
   "fourTierSeoChecklist": [
     {
       "tier": 1,
@@ -74,6 +74,14 @@
       "name": "Clarity Over Cleverness",
       "useWhen": "Every above-the-fold headline",
       "formula": "In 3 seconds a visitor must know: What you offer, Which city you serve, and How to book."
+    },
+    {
+      "name": "Five Whys Pain-Point Mining",
+      "formula": "Ask Why 5 levels deep from the surface symptom to uncover the root customer fear/desire before writing hero hooks or content."
+    },
+    {
+      "name": "Forced Connection Concepting",
+      "formula": "Pair the client niche with a completely unrelated object/ritual to generate original visual metaphors, color stories, and campaign angles in seconds."
     }
   ],
   "headlineFormulas": [
@@ -96,7 +104,9 @@
     "Zero fake statistics, zero invented Google review counts, zero fake client testimonials.",
     "Zero generic AI filler (\"revolutionize\", \"elevate\", \"cutting-edge synergy\").",
     "One clear primary CTA above the fold — never confuse visitors with 4 competing buttons.",
-    "Short mobile-scannable paragraphs (max 2-3 lines per block)."
+    "Short mobile-scannable paragraphs (max 2-3 lines per block).",
+    "Frame social proof as credible averages across clients rather than isolated one-off claims, and never repeat hero numbers verbatim in case studies.",
+    "Never waste Section 2 explaining the meaning of the brand name — lead with offer, proof, and customer problem."
   ],
   "githubSources": [
     {
