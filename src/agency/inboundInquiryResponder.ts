@@ -82,14 +82,14 @@ async function generateMeeraInboundReply(args: {
   env: Record<string, string | undefined>;
 }): Promise<string> {
   const apiKey = String(
-    args.env.CORPOS_GEMINI_KEY ||
-      args.env.GEMINI_API_KEY ||
-      args.env.CORPOS_GEMINI_API_KEY ||
-      args.env.GOOGLE_API_KEY ||
+    args?.env.CORPOS_GEMINI_KEY ||
+      args?.env.GEMINI_API_KEY ||
+      args?.env.CORPOS_GEMINI_API_KEY ||
+      args?.env.GOOGLE_API_KEY ||
       '',
   ).trim();
 
-  const fallback = `नमस्कार ${args.senderName},\n\nCorpOS Digital Studio ला email केल्याबद्दल धन्यवाद! तुमचा message मिळाला.\n\nआम्ही Maharashtra मधील businesses साठी fast, mobile-friendly Websites बनवतो:\n• Managed Live Care Plan: ₹399–₹1,499 setup + ₹199–₹399/month (hosting + updates सह)\n• One-Time HTML File Plan: ₹699–₹2,499 one-time (₹0/month)\n\nतुमच्या business चा free custom Website preview तयार करण्यासाठी फक्त तुमचं Business Name, City आणि तुमच्या services बद्दल २ ओळी reply मध्ये पाठवा.\n\nधन्यवाद,\nMeera — Client Manager, CorpOS Digital Studio\ncorpos-studio.pages.dev`;
+  const fallback = `नमस्कार ${args?.senderName},\n\nCorpOS Digital Studio ला email केल्याबद्दल धन्यवाद! तुमचा message मिळाला.\n\nआम्ही Maharashtra मधील businesses साठी fast, mobile-friendly Websites बनवतो:\n• Managed Live Care Plan: ₹399–₹1,499 setup + ₹199–₹399/month (hosting + updates सह)\n• One-Time HTML File Plan: ₹699–₹2,499 one-time (₹0/month)\n\nतुमच्या business चा free custom Website preview तयार करण्यासाठी फक्त तुमचं Business Name, City आणि तुमच्या services बद्दल २ ओळी reply मध्ये पाठवा.\n\nधन्यवाद,\nMeera — Client Manager, CorpOS Digital Studio\ncorpos-studio.pages.dev`;
 
   if (!apiKey) return fallback;
 
@@ -107,9 +107,9 @@ async function generateMeeraInboundReply(args: {
     '- Sign off strictly as: Meera — Client Manager, CorpOS Digital Studio, and on the last line write ONLY "corpos-studio.pages.dev" (WITHOUT https://).',
     '- Return ONLY the plain email body (no Subject line, no markdown code fences).',
     '',
-    `Sender Name: ${args.senderName}`,
-    `Subject: ${args.subject}`,
-    `Incoming Message:\n${args.bodyText.slice(0, 1500)}`,
+    `Sender Name: ${args?.senderName}`,
+    `Subject: ${args?.subject}`,
+    `Incoming Message:\n${args?.bodyText.slice(0, 1500)}`,
   ].join('\n');
 
   for (const model of GEMINI_CHAIN) {
@@ -161,8 +161,8 @@ export async function processNewInboundInquiries(args: {
   env?: Record<string, string | undefined>;
   rootDir?: string;
 }): Promise<{ checked: number; replied: number; skipped: number; errors: string[] }> {
-  const env = args.env || (process.env as Record<string, string | undefined>);
-  const rootDir = path.resolve(args.rootDir || process.cwd());
+  const env = args?.env || (process.env as Record<string, string | undefined>);
+  const rootDir = path.resolve(args?.rootDir || process.cwd());
   const summary = { checked: 0, replied: 0, skipped: 0, errors: [] as string[] };
   if (!hasGmailAuthConfig(env)) return summary;
 
@@ -171,7 +171,7 @@ export async function processNewInboundInquiries(args: {
 
   const knownDealEmails = new Set<string>();
   try {
-    const deals = args.orchestrator?.getState?.()?.agencyDeals || [];
+    const deals = args?.orchestrator?.getState?.()?.agencyDeals || [];
     for (const d of deals) {
       if (d?.clientEmail) knownDealEmails.add(String(d.clientEmail).trim().toLowerCase());
     }
@@ -179,7 +179,7 @@ export async function processNewInboundInquiries(args: {
     // ignore
   }
 
-  const q = 'in:inbox is:unread category:primary -from:me newer_than:2d';
+  const q = 'in:inbox -category:promotions -category:social -category:updates -category:forums is:unread category:primary -from:me newer_than:2d';
   const listRes = await gmailRawFetch(
     `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(q)}&maxResults=8`,
     { method: 'GET' },

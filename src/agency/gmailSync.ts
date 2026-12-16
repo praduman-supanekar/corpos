@@ -307,7 +307,7 @@ export async function syncGmailReplies(
   }
 
     try {
-    const inbound = await processNewInboundInquiries();
+    const inbound = await processNewInboundInquiries({ env: process.env });
     if (inbound?.replied > 0) {
       console.log(`[gmailSync] Meera auto-replied to ${inbound.replied} new inbound email(s).`);
     }
