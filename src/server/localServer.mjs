@@ -520,7 +520,7 @@ export function createLocalControlServer(options) {
           `corpos-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite.enc`,
         );
         const passphrase =
-          process.env.CORPOS_BACKUP_PASSPHRASE || 'corpos-local-termux-default-key';
+          (() => { const v = (process.env.CORPOS_BACKUP_PASSPHRASE || '').trim(); if (!v) throw new Error('CORPOS_BACKUP_PASSPHRASE is required in .env'); return v; })();
         const backup = storage.createEncryptedBackup(outPath, passphrase);
         await orchestrator.appendAudit({
           actorId: 'human-owner',

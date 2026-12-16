@@ -309,7 +309,7 @@ async function runCliTick(
         `corpos-auto-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite.enc`,
       );
       const passphrase =
-        process.env.CORPOS_BACKUP_PASSPHRASE || 'corpos-local-termux-default-key';
+        (() => { const v = (process.env.CORPOS_BACKUP_PASSPHRASE || '').trim(); if (!v) throw new Error('CORPOS_BACKUP_PASSPHRASE is required in .env'); return v; })();
       const result = storage.createEncryptedBackup(outPath, passphrase);
       return `AES-256-GCM backup ${path.basename(result.path)} (${result.bytes}B, sha256:${result.sha256.slice(0, 12)})`;
     },
@@ -1112,7 +1112,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           `corpos-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite.enc`,
         );
       const passphrase =
-        process.env.CORPOS_BACKUP_PASSPHRASE || 'corpos-local-termux-default-key';
+        (() => { const v = (process.env.CORPOS_BACKUP_PASSPHRASE || '').trim(); if (!v) throw new Error('CORPOS_BACKUP_PASSPHRASE is required in .env'); return v; })();
       const result = storage.createEncryptedBackup(outPath, passphrase);
       await orchestrator.appendAudit({
         actorId: 'human-owner',
