@@ -1,3 +1,4 @@
+import { queueColdOutreachEmailApproval } from './inboundInquiryResponder.ts';
 /**
  * CorpOS v4.7.0 Smart Omnichannel Client Outreach Handoff (`src/agency/omnichannelOutreach.ts`).
  *
@@ -870,7 +871,7 @@ export function prepareOmnichannelOutreach(
       targeted_showcase_url: targetedShowcaseUrl,
       upgradedFromSocialBio: false,
       telegramCardText,
-      replyMarkup: null,
+      replyMarkup: queueColdOutreachEmailApproval({ to: resolvedEmail, clientName, subject: emailSubject, body: emailBody }),
     };
   }
 

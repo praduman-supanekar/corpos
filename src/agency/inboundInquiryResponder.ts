@@ -1,20 +1,12 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { CorpOSOrchestrator } from '../core/orchestrator.ts';
 import {
   buildRfc2822Base64Url,
   decodeBase64Url,
   gmailAuthedFetch,
   hasGmailAuthConfig,
 } from '../integrations/gmailClient.ts';
-
-async function gmailRawFetch(url: string, init?: RequestInit): Promise<Response> {
-  const out = await gmailAuthedFetch(url, init);
-  if (!out?.response) {
-    throw new Error(out?.error || (out?.missingToken ? 'Missing Gmail OAuth token' : 'Gmail fetch returned no response'));
-  }
-  return out.response;
-}
 import { renderPlainCopyAsClientHtml } from './deliverableGenerator.ts';
 
 const GEMINI_CHAIN = [
@@ -26,47 +18,112 @@ const GEMINI_CHAIN = [
 ];
 
 const AUTOMATED_SENDER_RE =
-  /noreply|no-reply|donotreply|mailer-daemon|notifications?|alerts?|newsletter|bounce|automated|google\.com|accounts\.google|razorpay|github\.com|cloudflare\.com|utiitsl|protean|linkedin\.com|facebookmail|instagram\.com|youtube\.com|telegram\.org/i;
+  /noreply|no-reply|donotreply|do-not-reply|mailer-daemon|notifications?|alerts?|newsletter|bounce|automated|support@|billing@|google\.com|accounts\.google|razorpay|github\.com|cloudflare\.com|utiitsl|protean|linkedin\.com|facebookmail|instagram\.com|youtube\.com|telegram\.org|hdfcbank|icicibank|sbi\.co\.in|axisbank|paytm|phonepe|swiggy|zomato|amazon\.|flipkart/i;
 
-function loadRepliedIds(storePath: string): Set<string> {
+export interface PendingEmailDraft {
+  id: string;
+  kind: 'inbound' | 'outreach';
+  to: string;
+  senderName: string;
+  subject: string;
+  replySubject: string;
+  replyPlain: string;
+  replyHtml: string;
+  threadId?: string;
+  sourceMsgId?: string;
+  createdAt: string;
+  status: 'pending' | 'sent' | 'rejected';
+}
+
+async function gmailRawFetch(url: string, init?: RequestInit): Promise<Response> {
+  const out = await gmailAuthedFetch(url, init);
+  if (!out?.response) {
+    throw new Error(out?.error || (out?.missingToken ? 'Missing Gmail OAuth token' : 'Gmail fetch returned no response'));
+  }
+  return out.response;
+}
+
+function getCorposDir(): string {
+  const dir = path.join(process.cwd(), '.corpos');
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function loadRepliedIds(): Set<string> {
+  const p = path.join(getCorposDir(), 'inbound_replied.json');
   try {
-    if (!fs.existsSync(storePath)) return new Set();
-    const arr = JSON.parse(fs.readFileSync(storePath, 'utf8') || '[]');
-    return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    if (!fs.existsSync(p)) return new Set();
+    const arr = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return new Set(Array.isArray(arr) ? arr : []);
   } catch {
     return new Set();
   }
 }
 
-function saveRepliedIds(storePath: string, ids: Set<string>): void {
-  fs.mkdirSync(path.dirname(storePath), { recursive: true });
-  fs.writeFileSync(storePath, JSON.stringify([...ids].slice(-500), null, 2), 'utf8');
+function saveRepliedIds(ids: Set<string>): void {
+  const p = path.join(getCorposDir(), 'inbound_replied.json');
+  fs.writeFileSync(p, JSON.stringify([...ids].slice(-500), null, 2), 'utf8');
+}
+
+function loadPendingDrafts(): Record<string, PendingEmailDraft> {
+  const p = path.join(getCorposDir(), 'inbound_pending.json');
+  try {
+    if (!fs.existsSync(p)) return {};
+    const obj = JSON.parse(fs.readFileSync(p, 'utf8'));
+    return obj && typeof obj === 'object' ? obj : {};
+  } catch {
+    return {};
+  }
+}
+
+function savePendingDrafts(map: Record<string, PendingEmailDraft>): void {
+  const p = path.join(getCorposDir(), 'inbound_pending.json');
+  // Keep latest 150 entries
+  const entries = Object.entries(map).slice(-150);
+  fs.writeFileSync(p, JSON.stringify(Object.fromEntries(entries), null, 2), 'utf8');
+}
+
+function safeRenderHtml(plain: string): string {
+  try {
+    const html = renderPlainCopyAsClientHtml(plain);
+    if (html && html.trim().length > 0) return html;
+  } catch {
+    // Fallback below
+  }
+  const esc = plain
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;white-space:pre-line;">${esc}</div>`;
 }
 
 function extractHeader(headers: Array<{ name?: string; value?: string }>, name: string): string {
   const target = name.toLowerCase();
-  const h = (headers || []).find((x) => String(x?.name || '').toLowerCase() === target);
-  return String(h?.value || '').trim();
+  const h = (headers || []).find((x) => (x.name || '').toLowerCase() === target);
+  return h?.value || '';
 }
 
-function parseEmailAddress(fromHeader: string): { name: string; email: string } {
+function parseSender(fromHeader: string): { name: string; email: string } {
   const m = fromHeader.match(/^(.*?)\s*<([^>]+)>$/);
   if (m) {
-    return { name: m[1].replace(/^["']|["']$/g, '').trim(), email: m[2].trim().toLowerCase() };
+    return {
+      name: m[1].replace(/^["']|["']$/g, '').trim() || m[2].split('@')[0],
+      email: m[2].trim().toLowerCase(),
+    };
   }
   const email = fromHeader.trim().toLowerCase();
   return { name: email.split('@')[0] || 'there', email };
 }
 
-function extractPlainTextBody(payload: any): string {
+function extractPlainBody(payload: any): string {
   if (!payload) return '';
   if (payload.mimeType === 'text/plain' && payload.body?.data) {
     return decodeBase64Url(payload.body.data);
   }
   if (Array.isArray(payload.parts)) {
     for (const part of payload.parts) {
-      const t = extractPlainTextBody(part);
-      if (t) return t;
+      const txt = extractPlainBody(part);
+      if (txt.trim()) return txt;
     }
   }
   if (payload.body?.data) {
@@ -75,47 +132,33 @@ function extractPlainTextBody(payload: any): string {
   return '';
 }
 
-async function generateMeeraInboundReply(args: {
+async function generateMeeraDraft(args: {
   senderName: string;
   subject: string;
-  bodyText: string;
-  env: Record<string, string | undefined>;
+  body: string;
+  apiKey: string;
 }): Promise<string> {
-  const apiKey = String(
-    args?.env.CORPOS_GEMINI_KEY ||
-      args?.env.GEMINI_API_KEY ||
-      args?.env.CORPOS_GEMINI_API_KEY ||
-      args?.env.GOOGLE_API_KEY ||
-      '',
-  ).trim();
-
-  const fallback = `नमस्कार ${args?.senderName},\n\nCorpOS Digital Studio ला email केल्याबद्दल धन्यवाद! तुमचा message मिळाला.\n\nआम्ही Maharashtra मधील businesses साठी fast, mobile-friendly Websites बनवतो:\n• Managed Live Care Plan: ₹399–₹1,499 setup + ₹199–₹399/month (hosting + updates सह)\n• One-Time HTML File Plan: ₹699–₹2,499 one-time (₹0/month)\n\nतुमच्या business चा free custom Website preview तयार करण्यासाठी फक्त तुमचं Business Name, City आणि तुमच्या services बद्दल २ ओळी reply मध्ये पाठवा.\n\nधन्यवाद,\nMeera — Client Manager, CorpOS Digital Studio\ncorpos-studio.pages.dev`;
-
-  if (!apiKey) return fallback;
-
   const prompt = [
-    'You are Meera, Client Manager at CorpOS Digital Studio (Pune, Maharashtra).',
-    'Write a warm, concise, natural human reply (80-130 words) to this incoming client email.',
-    'STRICT RULES:',
-    '- NEVER mention AI, bot, automation, or agent. You are a real Client Manager named Meera.',
-    '- Match the sender language naturally:',
-    '  * If Marathi: write warm conversational Marathi in Devanagari, keeping simple English words strictly in English letters (Website, Live Demo, Preview, Price, Hosting, Design).',
-    '  * If Hindi: write warm conversational Hinglish with English words in English letters.',
-    '  * If English: write crisp, friendly English.',
-    '- Directly answer their question. Mention our verified pricing briefly if relevant: Managed Live Care (₹399–₹1,499 setup + ₹199–₹399/mo) or One-Time HTML File (₹699–₹2,499 one-time, ₹0/mo).',
-    '- Invite them to share their Business Name, City, and 2 lines about their work for a FREE custom Website preview.',
-    '- Sign off strictly as: Meera — Client Manager, CorpOS Digital Studio, and on the last line write ONLY "corpos-studio.pages.dev" (WITHOUT https://).',
-    '- Return ONLY the plain email body (no Subject line, no markdown code fences).',
+    'You are Meera, Client Manager at CorpOS Digital Studio (Pune / Maharashtra). NEVER mention AI, bots, or automation.',
+    'FIRST, act as a strict client-only gatekeeper:',
+    '- If this email is NOT a genuine business or client inquiry (e.g. it is an advertisement, newsletter, promo offer, OTP, bank/delivery/security alert, job application/spam, or casual non-business personal email), reply with ONLY the exact token: SKIP_NOT_CLIENT',
+    '- If it IS a genuine business/client inquiry (asking for a website, live preview, demo, QR menu, online booking, digital catalog, pricing, redesign, or web/digital services), write a warm, helpful, concise reply as Meera:',
+    '  * Match the sender language: Marathi inquiries -> natural Marathi in Devanagari with common English words in English letters (Website, Live Demo, QR Menu, Design, Preview); Hindi -> friendly Hinglish with English words in English letters; English -> crisp friendly English.',
+    '  * Directly answer their request and ask 2-3 quick details needed to build their free live preview (business name, city/area, main services/menu, and logo/photos if ready).',
+    '  * Share transparent pricing only if relevant: Managed Live Care (₹399–₹1,499 setup + ₹199–₹399/mo, typical ₹499 setup + ₹299/mo) or One-Time HTML File (₹699–₹2,499 one-time, ₹0/mo).',
+    '  * Mention showcase link cleanly without https:// -> corpos-studio.pages.dev',
+    '  * Sign off strictly as: Meera\\nClient Manager, CorpOS Digital Studio',
+    '  * Return ONLY the plain email body (no subject line, no markdown fences).',
     '',
-    `Sender Name: ${args?.senderName}`,
-    `Subject: ${args?.subject}`,
-    `Incoming Message:\n${args?.bodyText.slice(0, 1500)}`,
+    `Sender Name: ${args.senderName}`,
+    `Subject: ${args.subject}`,
+    `Message:\n${args.body.slice(0, 2000)}`,
   ].join('\n');
 
   for (const model of GEMINI_CHAIN) {
     try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(args.apiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -123,159 +166,265 @@ async function generateMeeraInboundReply(args: {
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
           }),
-          signal: AbortSignal.timeout(20_000),
-        },
+        }
       );
-      if (!resp.ok) continue;
-      const data: any = await resp.json().catch(() => ({}));
-      const txt = (data?.candidates?.[0]?.content?.parts || [])
-        .map((p: any) => p.text || '')
+      if (!res.ok) continue;
+      const data: any = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts || [])
+        .filter((p: any) => !p?.thought && typeof p?.text === 'string')
+        .map((p: any) => p.text)
         .join('')
         .trim();
-      if (txt.length > 40) return txt;
+      if (text) return text;
     } catch {
-      // try next model
-    }
-  }
-  return fallback;
-}
-
-async function notifyTelegram(env: Record<string, string | undefined>, text: string): Promise<void> {
-  const token = String(env.CORPOS_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN || '').trim();
-  const chatId = String(env.CORPOS_TELEGRAM_CHAT_ID || env.TELEGRAM_CHAT_ID || '').trim();
-  if (!token || !chatId) return;
-  try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 3800) }),
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch {
-    // ignore telegram errors
-  }
-}
-
-export async function processNewInboundInquiries(args: {
-  orchestrator?: CorpOSOrchestrator;
-  env?: Record<string, string | undefined>;
-  rootDir?: string;
-}): Promise<{ checked: number; replied: number; skipped: number; errors: string[] }> {
-  const env = args?.env || (process.env as Record<string, string | undefined>);
-  const rootDir = path.resolve(args?.rootDir || process.cwd());
-  const summary = { checked: 0, replied: 0, skipped: 0, errors: [] as string[] };
-  if (!hasGmailAuthConfig(env)) return summary;
-
-  const storePath = path.join(rootDir, '.corpos', 'inbound-replied-ids.json');
-  const repliedIds = loadRepliedIds(storePath);
-
-  const knownDealEmails = new Set<string>();
-  try {
-    const deals = args?.orchestrator?.getState?.()?.agencyDeals || [];
-    for (const d of deals) {
-      if (d?.clientEmail) knownDealEmails.add(String(d.clientEmail).trim().toLowerCase());
-    }
-  } catch {
-    // ignore
-  }
-
-  const q = 'in:inbox -category:promotions -category:social -category:updates -category:forums is:unread category:primary -from:me newer_than:2d';
-  const listRes = await gmailRawFetch(
-    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(q)}&maxResults=8`,
-    { method: 'GET' },
-    { env },
-  );
-  if (!listRes.ok) {
-    summary.errors.push(`Gmail list HTTP ${listRes.status}`);
-    return summary;
-  }
-  const listJson: any = await listRes.json().catch(() => ({}));
-  const messages: Array<{ id: string; threadId?: string }> = Array.isArray(listJson?.messages)
-    ? listJson.messages
-    : [];
-
-  for (const m of messages) {
-    summary.checked += 1;
-    if (!m?.id || repliedIds.has(m.id)) {
-      summary.skipped += 1;
       continue;
     }
+  }
+  throw new Error('All Gemini models failed to generate Meera draft');
+}
 
-    try {
+async function sendTelegramApprovalCard(args: {
+  env: NodeJS.ProcessEnv;
+  draft: PendingEmailDraft;
+  clientSnippet?: string;
+}): Promise<void> {
+  const token = args.env.TELEGRAM_BOT_TOKEN;
+  const chatId = args.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+
+  const lines = [
+    `📩 नवीन Client Email आला — Approval साठी Meera चा Draft तयार आहे!`,
+    `• From: ${args.draft.senderName} (${args.draft.to})`,
+    `• Subject: ${args.draft.subject}`,
+  ];
+  if (args.clientSnippet) {
+    lines.push(``, `👤 Client Message:`, args.clientSnippet.slice(0, 320));
+  }
+  lines.push(``, `✍️ Meera's Draft Reply:`, args.draft.replyPlain.slice(0, 1200));
+
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: lines.join('\n').slice(0, 3900),
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: '✅ Approve & Send', callback_data: `inb_approve:${args.draft.id}` },
+            { text: '❌ Reject', callback_data: `inb_reject:${args.draft.id}` },
+          ],
+        ],
+      },
+    }),
+  });
+}
+
+export function queueColdOutreachEmailApproval(params: {
+  to: string;
+  clientName: string;
+  subject: string;
+  body: string;
+}): { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> } {
+  const id = `out_${crypto.randomBytes(5).toString('hex')}`;
+  const drafts = loadPendingDrafts();
+  drafts[id] = {
+    id,
+    kind: 'outreach',
+    to: params.to.trim(),
+    senderName: params.clientName.trim(),
+    subject: params.subject,
+    replySubject: params.subject,
+    replyPlain: params.body,
+    replyHtml: safeRenderHtml(params.body),
+    createdAt: new Date().toISOString(),
+    status: 'pending',
+  };
+  savePendingDrafts(drafts);
+  return {
+    inline_keyboard: [
+      [
+        { text: '✅ Approve & Send Email', callback_data: `inb_approve:${id}` },
+        { text: '❌ Reject', callback_data: `inb_reject:${id}` },
+      ],
+    ],
+  };
+}
+
+export async function handleInboundApprovalCallback(
+  action: 'approve' | 'reject',
+  draftId: string,
+  env: NodeJS.ProcessEnv = process.env
+): Promise<{ ok: boolean; status: 'sent' | 'rejected' | 'already_done' | 'error'; message: string }> {
+  const drafts = loadPendingDrafts();
+  const draft = drafts[draftId];
+  if (!draft) {
+    return { ok: false, status: 'already_done', message: 'Draft not found or expired.' };
+  }
+  if (draft.status !== 'pending') {
+    return { ok: true, status: 'already_done', message: `Already ${draft.status}.` };
+  }
+
+  if (action === 'reject') {
+    draft.status = 'rejected';
+    savePendingDrafts(drafts);
+    return { ok: true, status: 'rejected', message: `❌ Rejected email to ${draft.to}` };
+  }
+
+  try {
+    const raw = buildRfc2822Base64Url({
+      to: draft.to,
+      subject: draft.replySubject,
+      body: draft.replyPlain,
+      htmlBody: draft.replyHtml,
+    });
+    const sendPayload: Record<string, string> = { raw };
+    if (draft.threadId) sendPayload.threadId = draft.threadId;
+
+    const sendRes = await gmailRawFetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sendPayload),
+    });
+    if (!sendRes.ok) {
+      const errTxt = await sendRes.text();
+      return { ok: false, status: 'error', message: `Gmail send failed (${sendRes.status}): ${errTxt.slice(0, 120)}` };
+    }
+
+    if (draft.sourceMsgId) {
+      await gmailRawFetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${draft.sourceMsgId}/modify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ removeLabelIds: ['UNREAD'] }),
+      }).catch(() => {});
+    }
+
+    draft.status = 'sent';
+    savePendingDrafts(drafts);
+    return { ok: true, status: 'sent', message: `✅ Sent via Gmail to ${draft.to}!` };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 'error',
+      message: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+export async function processNewInboundInquiries(args?: {
+  env?: NodeJS.ProcessEnv;
+  maxMessages?: number;
+}): Promise<{ checked: number; queuedForApproval: number; replied: number; skipped: number; errors: string[] }> {
+  const env = args?.env || process.env;
+  const maxMessages = args?.maxMessages ?? 8;
+  const result = { checked: 0, queuedForApproval: 0, replied: 0, skipped: 0, errors: [] as string[] };
+
+  if (!hasGmailAuthConfig(env)) {
+    return result;
+  }
+  const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
+  if (!apiKey) {
+    result.errors.push('Missing GEMINI_API_KEY');
+    return result;
+  }
+
+  try {
+    const q = encodeURIComponent(
+      'in:inbox is:unread -from:me -category:promotions -category:social -category:updates -category:forums'
+    );
+    const listRes = await gmailRawFetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=${maxMessages}`
+    );
+    if (!listRes.ok) {
+      result.errors.push(`Gmail list HTTP ${listRes.status}`);
+      return result;
+    }
+    const listData: any = await listRes.json();
+    const messages: Array<{ id: string; threadId: string }> = listData?.messages || [];
+    const repliedIds = loadRepliedIds();
+    const pendingDrafts = loadPendingDrafts();
+    const ownEmail = (env.CORPOS_GMAIL_ADDRESS || 'praduman.studio@gmail.com').toLowerCase();
+
+    for (const item of messages) {
+      if (repliedIds.has(item.id) || pendingDrafts[item.id]) {
+        result.skipped++;
+        continue;
+      }
+      result.checked++;
+
       const msgRes = await gmailRawFetch(
-        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(m.id)}?format=full`,
-        { method: 'GET' },
-        { env },
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${item.id}?format=full`
       );
-      if (!msgRes.ok) continue;
-      const msgData: any = await msgRes.json().catch(() => ({}));
-      const headers = msgData?.payload?.headers || [];
+      if (!msgRes.ok) {
+        result.errors.push(`Message ${item.id} HTTP ${msgRes.status}`);
+        continue;
+      }
+      const msg: any = await msgRes.json();
+      const headers = msg?.payload?.headers || [];
       const fromRaw = extractHeader(headers, 'From');
-      const subject = extractHeader(headers, 'Subject') || 'Website Inquiry';
+      const subject = extractHeader(headers, 'Subject') || '(No Subject)';
       const listUnsub = extractHeader(headers, 'List-Unsubscribe');
-      const autoSub = extractHeader(headers, 'Auto-Submitted');
+      const listId = extractHeader(headers, 'List-Id');
+      const autoSubmitted = extractHeader(headers, 'Auto-Submitted');
       const precedence = extractHeader(headers, 'Precedence');
-      const { name: senderName, email: senderEmail } = parseEmailAddress(fromRaw);
+      const { name: senderName, email: fromEmail } = parseSender(fromRaw);
 
-      if (
-        !senderEmail ||
-        senderEmail === 'praduman.studio@gmail.com' ||
-        AUTOMATED_SENDER_RE.test(senderEmail) ||
+      // Layer 2: Skip self, automated senders, and bulk/marketing/newsletter headers
+      const isBulkHeader =
         Boolean(listUnsub) ||
-        (autoSub && autoSub.toLowerCase() !== 'no') ||
-        /bulk|list|junk/i.test(precedence) ||
-        knownDealEmails.has(senderEmail)
-      ) {
-        summary.skipped += 1;
+        Boolean(listId) ||
+        (Boolean(autoSubmitted) && autoSubmitted.toLowerCase() !== 'no') ||
+        /bulk|list|junk/i.test(precedence);
+
+      if (!fromEmail || fromEmail === ownEmail || AUTOMATED_SENDER_RE.test(fromRaw) || isBulkHeader) {
+        repliedIds.add(item.id);
+        result.skipped++;
         continue;
       }
 
-      const bodyText = extractPlainTextBody(msgData?.payload) || String(msgData?.snippet || '');
-      const replyBody = await generateMeeraInboundReply({ senderName, subject, bodyText, env });
-      const htmlBody = renderPlainCopyAsClientHtml(replyBody);
-      const replySubject = /^re:/i.test(subject) ? subject : `Re: ${subject}`;
-      const raw = buildRfc2822Base64Url({
-        to: senderEmail,
-        subject: replySubject,
-        body: replyBody,
-        htmlBody,
-      });
+      const body = extractPlainBody(msg?.payload) || msg?.snippet || '';
 
-      const sendRes = await gmailRawFetch(
-        'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ raw, threadId: msgData?.threadId || m.threadId }),
-        },
-        { env },
-      );
-
-      if (sendRes.ok) {
-        repliedIds.add(m.id);
-        saveRepliedIds(storePath, repliedIds);
-        // Mark message as read so it isn't re-fetched
-        await gmailRawFetch(
-          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(m.id)}/modify`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ removeLabelIds: ['UNREAD'] }),
-          },
-          { env },
-        ).catch(() => {});
-
-        summary.replied += 1;
-        await notifyTelegram(
-          env,
-          `📩 नवीन Client Email आला → Meera ने रिप्लाय दिला!\n• From: ${senderName} (${senderEmail})\n• Subject: ${subject}\n\n💬 Meera's Reply:\n${replyBody.slice(0, 500)}`,
-        );
-      } else {
-        summary.errors.push(`Send failed for ${senderEmail}: HTTP ${sendRes.status}`);
+      // Layer 3: AI Client-Only Intent Check + Meera Draft Generation
+      const draftPlain = await generateMeeraDraft({ senderName, subject, body, apiKey });
+      if (!draftPlain || /^SKIP_NOT_CLIENT\b/i.test(draftPlain.trim())) {
+        repliedIds.add(item.id);
+        result.skipped++;
+        continue;
       }
-    } catch (err: any) {
-      summary.errors.push(err?.message || String(err));
+
+      const replySubject = /^re:/i.test(subject) ? subject : `Re: ${subject}`;
+      const draft: PendingEmailDraft = {
+        id: item.id,
+        kind: 'inbound',
+        to: fromEmail,
+        senderName,
+        subject,
+        replySubject,
+        replyPlain: draftPlain,
+        replyHtml: safeRenderHtml(draftPlain),
+        threadId: item.threadId,
+        sourceMsgId: item.id,
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+      };
+
+      pendingDrafts[item.id] = draft;
+      repliedIds.add(item.id);
+      savePendingDrafts(pendingDrafts);
+      saveRepliedIds(repliedIds);
+
+      await sendTelegramApprovalCard({
+        env,
+        draft,
+        clientSnippet: body.trim() || msg?.snippet || '',
+      });
+      result.queuedForApproval++;
     }
+
+    saveRepliedIds(repliedIds);
+  } catch (err) {
+    result.errors.push(err instanceof Error ? err.message : String(err));
   }
-  return summary;
+
+  return result;
 }

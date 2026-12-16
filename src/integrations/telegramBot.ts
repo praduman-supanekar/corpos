@@ -1,3 +1,4 @@
+import { handleInboundApprovalCallback } from '../agency/inboundInquiryResponder.ts';
 /**
  * CorpOS v4.0.0-stage4a Telegram Owner Bot Controller.
  * - Zero-cost native `fetch()` ONLY (`https://api.telegram.org/bot<token>/...`)
@@ -802,7 +803,59 @@ export async function handleTelegramUpdate(
       };
     }
 
-    // Idempotency check in SQLite telegram_callbacks (prevents duplicate execution)
+    // 1-Click Approval handler for Meera Inbound Replies & Cold Outreach Emails
+  if (callbackData.startsWith('inb_approve:') || callbackData.startsWith('inb_reject:')) {
+    const action = callbackData.startsWith('inb_approve:') ? 'approve' : 'reject';
+    const draftId = callbackData.slice(callbackData.indexOf(':') + 1).trim();
+    const res = await handleInboundApprovalCallback(action, draftId, process.env);
+    if (botToken) {
+      try {
+        await telegramApiCall(
+          botToken,
+          'answerCallbackQuery',
+          { callback_query_id: cb.id, text: res.message.slice(0, 180) },
+          fetchImpl,
+        );
+        const msgChatId = cb.message?.chat?.id;
+        const msgId = cb.message?.message_id;
+        if (msgChatId && msgId) {
+          const btnLabel =
+            res.status === 'sent'
+              ? '✅ Sent via Gmail!'
+              : res.status === 'rejected'
+                ? '❌ Rejected'
+                : res.status === 'already_done'
+                  ? '✓ Already Processed'
+                  : '⚠️ Send Failed (Retry)';
+          await telegramApiCall(
+            botToken,
+            'editMessageReplyMarkup',
+            {
+              chat_id: msgChatId,
+              message_id: msgId,
+              reply_markup: {
+                inline_keyboard: [[{ text: btnLabel, callback_data: res.status === 'error' ? callbackData : 'noop' }]],
+              },
+            },
+            fetchImpl,
+          );
+        }
+      } catch {
+        // Ignore Telegram ack errors
+      }
+    }
+    return {
+      accepted: true,
+      command: callbackData,
+      callbackData,
+      replyText: res.message,
+      sentToTelegram: true,
+      securityDenied: false,
+      updateId: update.update_id,
+    };
+  }
+
+  // Idempotency check in SQLite telegram_callbacks (prevents duplicate execution)
     const existingCb =
       typeof orchestrator.storage.getTelegramCallback === 'function'
         ? await orchestrator.storage.getTelegramCallback(cb.id)
