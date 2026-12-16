@@ -344,22 +344,39 @@ export async function loadOrGenerateDeliverableHtml(
  * Converts clean plain-text outreach/follow-up copy into mobile-readable UTF-8 HTML.
  */
 export function renderPlainCopyAsClientHtml(text: string): string {
+  const isIndic = /[\u0900-\u097F]/.test(String(text || ''));
+  const formatLine = (raw: string): string => {
+    let s = escapeHtml(raw);
+    // Replace direct niche demo URL (with or without https://) with a clean clickable button
+    s = s.replace(
+      /(?:https?:\/\/)?(corpos-studio\.pages\.dev\/demos\/[a-zA-Z0-9._-]+(?:\?[a-zA-Z0-9=&_-]+)?)/g,
+      (_m, cleanPath) => {
+        const label = isIndic ? '✨ Live Demo बघा →' : '✨ View Live Demo →';
+        return `<div style="margin:12px 0;"><a href="https://${cleanPath}" target="_blank" rel="noopener" style="display:inline-block;padding:11px 20px;background:#0f172a;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;letter-spacing:0.2px;">${label}</a></div>`;
+      },
+    );
+    // Replace main agency URL (with or without https://) with clean visible domain (no https://)
+    s = s.replace(
+      /(?:https?:\/\/)?(corpos-studio\.pages\.dev(?:\?[a-zA-Z0-9=&_-]+)?)(?!\/demos\/)/g,
+      (_m, cleanHost) =>
+        `<a href="https://${cleanHost}" target="_blank" rel="noopener" style="color:#0f172a;font-weight:600;text-decoration:underline;">corpos-studio.pages.dev</a>`,
+    );
+    return s.replace(/\n/g, '<br />');
+  };
+
   const paragraphs = String(text || '')
     .replace(/\r\n?/g, '\n')
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map(
-      (p) =>
-        `<p style="margin:0 0 14px 0;line-height:1.6;">${escapeHtml(p).replace(/\n/g, '<br />')}</p>`,
-    )
+    .map((p) => `<p style="margin:0 0 14px 0;line-height:1.65;">${formatLine(p)}</p>`)
     .join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8" /></head>
-<body style="margin:0;padding:0;background:#ffffff;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;">
-  <div style="max-width:600px;margin:0 auto;padding:24px 16px;">
+<body style="margin:0;padding:0;background:#f8fafc;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;">
+  <div style="max-width:600px;margin:16px auto;padding:26px 22px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;">
     ${paragraphs}
   </div>
 </body>

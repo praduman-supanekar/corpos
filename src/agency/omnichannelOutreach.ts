@@ -452,7 +452,7 @@ function inferSalesNicheProfile(clientName: string, rawNiche: string): {
   return {
     key: 'general',
     label: rawNiche && rawNiche !== 'local business' ? rawNiche : 'Local Business',
-    demoUrl: 'https://corpos-studio.pages.dev',
+    demoUrl: 'corpos-studio.pages.dev',
     painPoint: 'Google par customers search karte hain — fast mobile website hone se direct WhatsApp enquiries aur trust dono badhte hain',
   };
 }
@@ -491,6 +491,8 @@ async function generateUniqueSalesWhatsAppPitch(args: {
     `- ${langRule}`,
     '- Use clean WhatsApp formatting: short paragraphs, *bold* for key highlights, 3 concise ✅ bullet points tailored specifically to this industry, and 4-5 tasteful emojis (👋, 🎯, ✅, 💡, 🙏).',
     '- Sound genuinely human, consultative, and non-spammy — ask about their specific need, never use robotic "(local business)" labels, never invent fake metrics or fake client counts.',
+    '- SCRIPT & TONE RULE: For Marathi leads, write warm everyday Marathi in Devanagari script, keeping common English words strictly in English letters (e.g. Website, Live Demo, QR Menu, Online Booking, Design, Preview — NEVER transliterate English words into Devanagari). For Hindi leads, write warm everyday Hinglish with common English words in English letters. For English/B2B leads, write crisp friendly English.',
+    '- CLEAN LINK & EMOJI RULE: Put the direct niche demo link FIRST near the top WITHOUT "https://" (e.g. corpos-studio.pages.dev/demos/...) and put our main studio website cleanly at the bottom as "corpos-studio.pages.dev" (NO "https://"). Use only 1-2 tasteful emojis so the message looks clean, friendly, and lands in Primary inbox.',
     '- STRICT PERSONA & CTA RULE: NEVER mention "AI agent" or "bot", and NEVER ask them to reply on WhatsApp or call. Always close by inviting them to email our Client Manager, Meera, directly at praduman.studio@gmail.com anytime for details or their FREE custom website preview.',
     '- Keep total length under 115 words so it fits cleanly on one phone screen without "Read more".',
     '- Return ONLY the final WhatsApp message text (no quotes, no explanation).',
@@ -558,7 +560,9 @@ async function generateUniqueSalesEmailPitch(args: {
     `Industry: ${args.nicheLabel}`,
     `Core Need / Pain Point: ${args.painPoint}`,
     `Live Industry Demo URL (MUST include verbatim): ${args.demoUrl}`,
-    `Official Studio Showcase: https://corpos-studio.pages.dev`,
+    `Official Studio Showcase (display WITHOUT https://): corpos-studio.pages.dev`,
+    '- SCRIPT & TONE RULE: For Marathi leads, write warm everyday Marathi in Devanagari script, keeping common English words strictly in English letters (e.g. Website, Live Demo, QR Menu, Online Booking, Design, Preview — NEVER transliterate English words into Devanagari). For Hindi leads, write warm everyday Hinglish with common English words in English letters. For English/B2B leads, write crisp friendly English.',
+    '- CLEAN LINK & EMOJI RULE: Put the direct niche demo link FIRST near the top WITHOUT "https://" (e.g. corpos-studio.pages.dev/demos/...) and put our main studio website cleanly at the bottom as "corpos-studio.pages.dev" (NO "https://"). Use only 1-2 tasteful emojis so the message looks clean, friendly, and lands in Primary inbox.',
     `Offer: Founding Client rate ${args.quoteStr}, ₹0 monthly Cloudflare global hosting, FREE custom live preview built in 24-48 hours — pay only if you love it.`,
     '',
     'Strict Rules:',
@@ -569,7 +573,7 @@ async function generateUniqueSalesEmailPitch(args: {
     'Warm regards,',
     'Meera',
     'Client Manager, CorpOS Digital Studio',
-    'https://corpos-studio.pages.dev',
+    'corpos-studio.pages.dev',
     '- Return STRICT JSON only: {"subject":"...","body":"..."} (under 150 words for body).',
   ].join('\n');
 
