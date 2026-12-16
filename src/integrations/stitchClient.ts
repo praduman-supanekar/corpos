@@ -610,6 +610,7 @@ export class StitchMcpClient {
   readonly keyFingerprint: string;
   readonly keyLabel: string;
   private readonly apiKey: string;
+  private readonly env: Record<string, string | undefined>;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private rpcSeq = 0;
@@ -627,6 +628,7 @@ export class StitchMcpClient {
       throw new Error('StitchMcpClient requires a non-empty Stitch API key.');
     }
     this.apiKey = cleanedKey;
+    this.env = readEnv(options.env);
     this.keyFingerprint = getStitchKeyFingerprint(cleanedKey);
     this.keyLabel = maskStitchKeyLabel(options.keyIndex ?? 0);
     this.mcpUrl = options.mcpUrl
@@ -752,7 +754,8 @@ export class StitchMcpClient {
       prompt: args.prompt,
       deviceType: args.deviceType || 'MOBILE',
     };
-    const chosenModel = args.modelId || this.env.STITCH_MODEL_ID || 'GEMINI_3_FLASH';
+    const envModel = (this.env.STITCH_MODEL_ID || '').trim();
+    const chosenModel = args.modelId || envModel;
     if (chosenModel) payload.modelId = chosenModel;
     if (args.designSystem) payload.designSystem = args.designSystem;
     return this.callTool('generate_screen_from_text', payload);
@@ -1403,6 +1406,7 @@ export async function buildStitchDemos(
 
         built = true;
       } catch (err) {
+        console.error(`[Stitch] ${spec.slug} FAILED:`, redactStitchSecrets(err instanceof Error ? (err.stack || err.message) : String(err), keys));
         lastError = redactStitchSecrets(
           err instanceof Error ? err.message : String(err),
           keys,
