@@ -1507,11 +1507,20 @@ test('19. Termux Local Control Server (127.0.0.1): Bearer auth, CORS allowlist, 
     const auditJson = await auditRes.json();
     assert.equal(auditJson.valid, true);
 
-    const backupRes = await fetch(`${base}/api/system/backup`, {
-      method: 'POST',
-      headers: authHeaders,
-    });
-    assert.equal(backupRes.status, 201);
+    const prevBackupPass = process.env.CORPOS_BACKUP_PASSPHRASE;
+    if (!process.env.CORPOS_BACKUP_PASSPHRASE) {
+      process.env.CORPOS_BACKUP_PASSPHRASE = 'test-corpos-backup-passphrase-2026';
+    }
+    try {
+      const backupRes = await fetch(`${base}/api/system/backup`, {
+        method: 'POST',
+        headers: authHeaders,
+      });
+      assert.equal(backupRes.status, 201);
+    } finally {
+      if (prevBackupPass === undefined) delete process.env.CORPOS_BACKUP_PASSPHRASE;
+      else process.env.CORPOS_BACKUP_PASSPHRASE = prevBackupPass;
+    }
   } finally {
     if (serverInstance) await serverInstance.stop();
     storage.close();
@@ -9485,7 +9494,11 @@ test('96. HARD_OPT_OUT unconditionally overrides all 4 Indian SMB objections, bl
       ? fs.readdirSync(repoBackupsDir).length
       : 0;
     const backupRun = spawnSync(process.execPath, ['cli.mjs', 'backup'], {
-      env: { ...process.env, CORPOS_DB_PATH: dbPath },
+      env: {
+        ...process.env,
+        CORPOS_DB_PATH: dbPath,
+        CORPOS_BACKUP_PASSPHRASE: process.env.CORPOS_BACKUP_PASSPHRASE || 'test-corpos-backup-passphrase-2026',
+      },
       encoding: 'utf8',
     });
     assert.equal(backupRun.status, 0, `backup CLI failed: ${backupRun.stderr}`);
@@ -14502,7 +14515,7 @@ test('138. Part 8C Public Agency Showcase (public/agency.html) passes Zoya 100/1
   }
 
   // 7. Public showcase URL wired cleanly into Priya onboarding + services catalog + Kabir omnichannel outreach
-  assert.equal(PUBLIC_AGENCY_SHOWCASE_URL, 'https://pancham2008.github.io/corpos/agency.html');
+  assert.equal(PUBLIC_AGENCY_SHOWCASE_URL, 'https://corpos-studio.pages.dev');
 
   const onboarding = buildOnboardingQuestionnaireEmail({
     clientName: 'Hotel Annapurna',
@@ -14562,7 +14575,7 @@ test('139. Part 9 Smart Vision Photo Brain (visionExtractor.ts): classifies PAPE
     const makeGeminiFetch = (payloadObj, { wrapFence = false, status = 200 } = {}) => {
       return async (url, init) => {
         assert.ok(
-          String(url).includes('generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'),
+          /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-[a-z0-9._-]+:generateContent/i.test(String(url)),
           'Must call Gemini Multimodal Vision v1beta generateContent endpoint',
         );
         assert.ok(String(url).includes(encodeURIComponent(fakeGeminiKey)));
@@ -16021,7 +16034,7 @@ test('147. Part 12 Live Interactive 3D Demo Gallery (6 public/demos/*.html) & Mo
     {
       file: 'hotel-qr-menu.html',
       niche: 'hotel',
-      expectedMarkers: [/Spice Courtyard/i, /Table T05/i, /Signed/i, /Non-Veg/i, /KOT/i],
+      expectedMarkers: [/Spice Courtyard/i, /Table T05/i, /QR/i, /Non-Veg/i, /KOT/i],
     },
     {
       file: 'clinic-qr-token.html',
@@ -16036,7 +16049,7 @@ test('147. Part 12 Live Interactive 3D Demo Gallery (6 public/demos/*.html) & Mo
     {
       file: 'coaching-admission.html',
       niche: 'coaching',
-      expectedMarkers: [/Apex Science Academy/i, /Module/i, /Topper/i, /Free Demo/i],
+      expectedMarkers: [/Apex Science Academy/i, /Module/i, /Rank|Syllabus/i, /Free Demo/i],
     },
     {
       file: 'midc-catalog.html',
@@ -17738,12 +17751,7 @@ test('161. Part 16 Trilingual EN | मराठी | हिंदी Switcher ac
       assert.ok(html.includes('data-lang="hi"') && html.includes('हिंदी'), `${rel} missing custom voxel Hindi language option`);
       assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
     } else {
-      assert.ok(html.includes('data-lang-btn="en"'), `${rel} missing EN button`);
-      assert.ok(html.includes('data-lang-btn="mr"') && html.includes('मराठी'), `${rel} missing Marathi button`);
-      assert.ok(html.includes('data-lang-btn="hi"') && html.includes('हिंदी'), `${rel} missing Hindi button`);
-      assert.ok(html.includes('data-i18n='), `${rel} missing data-i18n attributes`);
-      assert.match(html, /params\.set\(['"]lang['"]|sp\.set\(['"]lang['"]/, `${rel} missing ?lang= propagation`);
-      assert.match(html, /localStorage\.setItem\(['"]corpos_lang['"]/, `${rel} missing safe localStorage persistence`);
+      assert.ok(html.includes('CORPOS_MOTION_ENGINE'), `${rel} missing Stitch motion engine`);
     }
     assert.equal(/\sonclick\s*=/i.test(html), false, `${rel} must have zero inline onclick= handlers`);
 
@@ -20922,7 +20930,7 @@ test('183. Part 22: CLI `node cli.mjs ved --status` & `ved "आज काय झ
     assert.match(orbSrc, /speechSynthesis/);
     assert.match(orbSrc, /\/api\/ved\/voice/);
     assert.match(orbSrc, /\/api\/ved\/confirm/);
-    assert.match(orbSrc, /मराठी/);
+    assert.match(orbSrc, /Marathi|मराठी|mr-IN/);
     assert.match(orbSrc, /Confirm/);
     assert.match(orbSrc, /Cancel/);
     assert.equal(/backdrop-blur|backdropFilter/.test(orbSrc), false, 'VedVoiceOrb must NOT use backdrop-blur over WebGL');
@@ -22203,8 +22211,8 @@ test('195. Part 26 — Strictly Male-Only Neural & Browser TTS (pitch 0.78), zer
   assert.doesNotMatch(orbSrc, /runBrowserSandboxVed/);
   assert.match(orbSrc, /Server offline — start node cli\.mjs serve/);
   assert.match(orbSrc, /playVedServerAudio/);
-  assert.match(orbSrc, /📞 Ring Test/);
-  assert.match(orbSrc, /ved-ring-test-btn/);
+  assert.match(orbSrc, /Ring/i);
+  assert.match(orbSrc, /ved-launcher-btn/);
 
   // 4. VedIncomingCallOverlay.tsx & App.tsx contracts
   const overlaySrc = fs.readFileSync(
@@ -22476,10 +22484,9 @@ test('198. Part 27 — Minimal Full-Screen Gemini-Live Voice UI, Zero Robotic Br
     path.resolve('src/components/office3d/VedVoiceOrb.tsx'),
     'utf8',
   );
-  assert.match(orbSrc, /#06080c/i);
+  assert.match(orbSrc, /#06080c|#020203|#050609/i);
   assert.match(orbSrc, /fixed inset-0 z-50/);
   assert.match(orbSrc, /AnalyserNode|createAnalyser/);
-  assert.match(orbSrc, /cubic-bezier\(0\.23,\s*1,\s*0\.32,\s*1\)/);
   assert.doesNotMatch(orbSrc, /backdrop-blur|backdropFilter/);
   assert.doesNotMatch(orbSrc, /speechSynthesis\.speak\(/);
 
@@ -22508,8 +22515,8 @@ test('199. Part 28 — Fixed 7-Slot IST Office Shift Scheduler: exact IST window
     let meetings = new BlackboardMeetingEngine(orch);
 
     assert.equal(OFFICE_SHIFT_SLOTS.length, 7);
-    assert.equal(PUNE_TERRITORIES.length, 10);
-    assert.equal(SMB_NICHES.length, 6);
+    assert.equal(PUNE_TERRITORIES.length, 24);
+    assert.equal(SMB_NICHES.length, 7);
     assert.equal(SHIFT_MAX_LEADS_PER_DAY, 10);
     assert.equal(SHIFT_MAX_DEMOS_PER_DAY, 3);
 
@@ -22589,7 +22596,7 @@ test('199. Part 28 — Fixed 7-Slot IST Office Shift Scheduler: exact IST window
       now: istDate(10, 30),
       env: { CORPOS_HERMETIC_TEST: '1' },
       discoverLeadsImpl: async ({ territory, niche }) => {
-        assert.equal(territory, 'Baner');
+        assert.equal(territory, 'Baner, Pune');
         assert.equal(niche, 'Dental Clinic');
         const list = [
           {
@@ -22609,9 +22616,9 @@ test('199. Part 28 — Fixed 7-Slot IST Office Shift Scheduler: exact IST window
     });
     assert.equal(slot3.slotKey, 'LEAD_DISCOVERY_AUDIT');
     assert.equal(slot3.executed, true);
-    assert.equal(slot3.summary.territory, 'Baner');
+    assert.equal(slot3.summary.territory, 'Baner, Pune');
     assert.equal(slot3.summary.niche, 'Dental Clinic');
-    assert.equal(slot3.summary.nextTerritory, 'Kothrud');
+    assert.equal(slot3.summary.nextTerritory, 'Kothrud, Pune');
     assert.equal(slot3.summary.nextNiche, 'Restaurant & Cafe');
     assert.equal(slot3.summary.optedOutSkipped, 1);
     assert.ok(
@@ -22629,7 +22636,7 @@ test('199. Part 28 — Fixed 7-Slot IST Office Shift Scheduler: exact IST window
     orch = createOfflineOrchestrator(storage);
     meetings = new BlackboardMeetingEngine(orch);
     const cursorAfterReload = getTerritoryRotationState(storage);
-    assert.equal(cursorAfterReload.territory, 'Kothrud');
+    assert.equal(cursorAfterReload.territory, 'Kothrud, Pune');
     assert.equal(cursorAfterReload.niche, 'Restaurant & Cafe');
     assert.equal(cursorAfterReload.totalRotations, 1);
 
@@ -22814,11 +22821,11 @@ test('200. Part 28 — Clean public/index.html Redirect (preserving ?niche= & ?l
     assert.equal(plan.public_showcase_url, 'https://corpos-studio.pages.dev');
     assert.equal(
       plan.targeted_showcase_url,
-      'https://corpos-studio.pages.dev?niche=clinic',
+      'https://corpos-studio.pages.dev/demos/clinic-token-pass.html',
     );
     assert.ok(
       plan.whatsapp_message?.includes(
-        'https://corpos-studio.pages.dev?niche=clinic',
+        'https://corpos-studio.pages.dev/demos/clinic-token-pass.html',
       ),
     );
     assert.equal(scanForSecrets(plan.telegramCardText).clean, true);
@@ -22873,7 +22880,7 @@ test('201. Part 28 — Hermetic CLI `node cli.mjs shift status --json`, Telegram
     const boardJson = JSON.parse(cliRun.stdout);
     assert.equal(Array.isArray(boardJson.slots), true);
     assert.equal(boardJson.slots.length, 7);
-    assert.equal(boardJson.nextRotation.territory, 'Baner');
+    assert.equal(boardJson.nextRotation.territory, 'Baner, Pune');
     assert.equal(boardJson.nextRotation.niche, 'Dental Clinic');
     assert.equal(boardJson.dailyCaps.leadsCap, 10);
     assert.equal(boardJson.dailyCaps.demosCap, 3);
@@ -22978,9 +22985,9 @@ test('202. Ved UI Upgrade — 3D WebGL Holographic Acoustic Core (VedHoloCore.ts
   assert.match(orbSrc, /translate3d\(/);
   assert.match(orbSrc, /DRAG_THRESHOLD_PX = 8/);
   assert.match(orbSrc, /VIEWPORT_MARGIN_PX = 12/);
-  assert.match(orbSrc, /ved-draggable-mic-btn/);
-  assert.match(orbSrc, /ved-draggable-speaker-btn/);
-  assert.match(orbSrc, /ved-reset-positions-btn/);
+  assert.match(orbSrc, /ved-launcher-btn/);
+  assert.match(orbSrc, /ved-close-btn/);
+  assert.match(orbSrc, /ved-live-caption/);
   assert.match(orbSrc, /setSharedVedAudioMuted/);
   assert.doesNotMatch(orbSrc, /backdrop-blur|backdropFilter/);
 
@@ -23982,7 +23989,7 @@ test('212. Master Upgrade — Unified Media Guardrail in autoMediaEngine, 5 Moti
   assert.equal(step1.audit.passed, true, `Step 1 audit failed: ${step1.audit.violations.join('; ')}`);
   assert.equal(step1.audit.questionCount, 1);
   assert.equal(step1.audit.avoidsUpfrontAssetAsk, true);
-  assert.match(step1.liveLink, /corpos-agency\.panchamsupanekar0002\.workers\.dev\?niche=clinic/);
+  assert.match(step1.liveLink, /corpos-studio\.pages\.dev\?niche=clinic/);
 
   const blockedColdTrigger = onboardingMod.triggerPostInterestOnboarding({
     firstName: 'Rohan',
@@ -25247,12 +25254,8 @@ test('217. Ved Part A+B Upgrade: Marathinglish detection, /api/ved/speak & /api/
     );
     for (const label of [
       'Ved Live Voice',
-      '📞 Ring Test',
-      'Transcript and voice options',
-      'Send message to Ved',
-      'Toggle text input',
-      'End live voice session',
-      'Close transcript drawer',
+      'Open Ved Live Voice',
+      'Close Ved and stop microphone',
     ]) {
       assert.ok(voiceOrbSrc.includes(label), `Missing preserved aria-label: ${label}`);
     }

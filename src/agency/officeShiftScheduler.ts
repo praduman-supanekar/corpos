@@ -1335,7 +1335,7 @@ export function formatOfficeShiftStatusBoard(board: OfficeShiftStatusBoard): str
     `🏢 CorpOS IST Office Shift Board — ${board.istDate} (${board.istTime})`,
     `Status: ${board.killSwitchActive ? '🛑 HALTED (Kill Switch)' : board.officeOpen ? '🟢 OFFICE OPEN' : '🌙 NIGHT STANDBY / CLOSED'} · Active Slot: ${board.currentSlotKey}`,
     `Daily Caps: Leads ${board.dailyCaps.leadsUsed}/${board.dailyCaps.leadsCap} · Demos ${board.dailyCaps.demosUsed}/${board.dailyCaps.demosCap} · Quota: ${board.dailyCaps.autopilotStatus}`,
-    `Next Rotation: ${board.nextRotation.territory}, Pune · ${board.nextRotation.niche} (Cursor #${board.nextRotation.totalRotations})`,
+    `Next Rotation: ${board.nextRotation.territory} · ${board.nextRotation.niche} (Cursor #${board.nextRotation.totalRotations})`,
     '',
     ...board.slots.map(
       (s) => `${iconFor(s.status)} ${s.windowIst} — ${s.slotKey} [${s.status}]`,
