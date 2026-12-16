@@ -1210,6 +1210,29 @@ export const VedVoiceOrb: React.FC<VedVoiceOrbProps> = ({
         },
         onUserTranscript: (text) => {
           captionRef.current?.setLiveText(text);
+          const lower = String(text || '').toLowerCase();
+          const wantsEmailQueue =
+            /(?:email|ईमेल|मेल)/i.test(lower) &&
+            /(?:telegram|टेलिग्राम|approve|अप्रूव्ह|अप्रूवल|card|कार्ड|पाठव|सेंड|send|queue)/i.test(lower);
+          const nowMs = Date.now();
+          const lastRun = Number((window as unknown as { __corposLastEmailQueueMs?: number }).__corposLastEmailQueueMs || 0);
+          if (wantsEmailQueue && nowMs - lastRun > 60_000) {
+            (window as unknown as { __corposLastEmailQueueMs?: number }).__corposLastEmailQueueMs = nowMs;
+            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            if (authToken) headers.Authorization = `Bearer ${authToken}`;
+            void fetch(`${resolvedApiBase}/api/ved/queue-email-approvals`, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ limit: 25 }),
+            })
+              .then((r) => r.json())
+              .then((d: { ok?: boolean; sentCards?: number }) => {
+                if (d?.ok) {
+                  setStatusLabel(`Telegram वर ${d.sentCards ?? 0} email approval cards पाठवले!`);
+                }
+              })
+              .catch(() => {});
+          }
         },
         onModelTranscript: (text, isFinal) => {
           captionRef.current?.setLiveText(text);

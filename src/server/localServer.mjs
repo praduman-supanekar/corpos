@@ -1257,6 +1257,24 @@ export function createLocalControlServer(options) {
         return;
       }
 
+      // POST /api/ved/queue-email-approvals (Vedika Voice -> 1-Click Telegram Approval Cards for no/weak-website email leads)
+      if (req.method === 'POST' && pathname === '/api/ved/queue-email-approvals') {
+        const body = await readJsonBody(req);
+        try {
+          const { dispatchColdEmailApprovalCardsForLeads } = await import('../agency/coldEmailQueue.ts');
+          const result = await dispatchColdEmailApprovalCardsForLeads({
+            rootDir: process.cwd(),
+            limit: Number(body?.limit || 25),
+            env: vedEnv,
+            fetchImpl,
+          });
+          sendJson(req, res, 200, result);
+        } catch (err) {
+          sendJson(req, res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
+
       // GET /api/ved/schedule (Part 24 + Executive Console — IST Call Schedule, Owner Availability & Office Shift Board)
       if (req.method === 'GET' && pathname === '/api/ved/schedule') {
         const dateParam = url.searchParams.get('date') || undefined;
