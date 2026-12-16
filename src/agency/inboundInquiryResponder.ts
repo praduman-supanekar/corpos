@@ -188,8 +188,8 @@ async function sendTelegramApprovalCard(args: {
   draft: PendingEmailDraft;
   clientSnippet?: string;
 }): Promise<void> {
-  const token = args.env.TELEGRAM_BOT_TOKEN;
-  const chatId = args.env.TELEGRAM_CHAT_ID;
+  const token = args.env.TELEGRAM_BOT_TOKEN || args.env.CORPOS_TELEGRAM_BOT_TOKEN;
+  const chatId = args.env.TELEGRAM_CHAT_ID || args.env.CORPOS_TELEGRAM_CHAT_ID;
   if (!token || !chatId) return;
 
   const lines = [
@@ -322,7 +322,7 @@ export async function processNewInboundInquiries(args?: {
   if (!hasGmailAuthConfig(env)) {
     return result;
   }
-  const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '';
+  const apiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.VITE_GEMINI_API_KEY || env.CORPOS_GEMINI_API_KEY || (env.GEMINI_API_KEYS || '').split(',')[0]?.trim() || '';
   if (!apiKey) {
     result.errors.push('Missing GEMINI_API_KEY');
     return result;
