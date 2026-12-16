@@ -783,10 +783,13 @@ export class StitchMcpClient {
   }
 
   async getScreen(args: { name: string; projectId?: string; screenId?: string }): Promise<any> {
-    const payload: Record<string, unknown> = { name: args.name };
-    if (args.projectId) payload.projectId = String(args.projectId).trim().replace(/^projects\//i, '');
-    if (args.screenId) payload.screenId = String(args.screenId).trim();
-    return this.callTool('get_screen', payload);
+    let resourceName = String(args.name || '').trim();
+    if (!/^projects\/[^/]+\/screens\/[^/]+$/i.test(resourceName) && args.projectId && args.screenId) {
+      const pid = String(args.projectId).trim().replace(/^projects\//i, '');
+      const sid = String(args.screenId).trim().replace(/^.*\/screens\//i, '');
+      resourceName = `projects/${pid}/screens/${sid}`;
+    }
+    return this.callTool('get_screen', { name: resourceName });
   }
 
   async downloadFile(args: { name: string }): Promise<any> {

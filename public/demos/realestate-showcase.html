@@ -4,11 +4,14 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Skyline Greens Residences | Wakad, Pune</title>
+<!-- Google Fonts: Playfair Display, Manrope, Ubuntu Mono -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Ubuntu+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Ubuntu+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
     tailwind.config = {
@@ -16,53 +19,53 @@
       theme: {
         extend: {
           "colors": {
-            "tertiary-container": "#2e1e00",
-            "surface-tint": "#4f5f76",
-            "surface-bright": "#fef9ef",
-            "on-primary-fixed": "#0b1c30",
-            "on-primary-container": "#798aa2",
-            "surface-container": "#f2ede3",
-            "on-secondary-fixed": "#00201d",
-            "surface-dim": "#dedad0",
-            "primary-container": "#112236",
-            "secondary": "#006a63",
-            "tertiary-fixed": "#ffdea8",
-            "on-surface": "#1d1c16",
-            "tertiary": "#100800",
-            "outline-variant": "#c4c6cd",
-            "surface-container-highest": "#e7e2d8",
-            "surface": "#fef9ef",
-            "tertiary-fixed-dim": "#eebf6d",
             "primary-fixed": "#d3e4ff",
-            "on-tertiary-fixed-variant": "#5e4200",
-            "primary-fixed-dim": "#b7c8e2",
-            "on-error": "#ffffff",
-            "on-tertiary-container": "#aa8236",
-            "primary": "#000b1b",
-            "on-background": "#1d1c16",
-            "on-secondary-fixed-variant": "#00504a",
-            "secondary-fixed-dim": "#80d5cb",
-            "on-tertiary-fixed": "#271900",
-            "error": "#ba1a1a",
-            "inverse-surface": "#32302a",
             "surface-container-high": "#ede8de",
             "on-primary": "#ffffff",
-            "on-primary-fixed-variant": "#38485e",
-            "surface-container-low": "#f8f3e9",
-            "on-tertiary": "#ffffff",
-            "secondary-container": "#99efe5",
-            "on-surface-variant": "#44474d",
-            "surface-variant": "#e7e2d8",
-            "inverse-primary": "#b7c8e2",
-            "on-error-container": "#93000a",
-            "background": "#fef9ef",
-            "outline": "#74777d",
-            "surface-container-lowest": "#ffffff",
-            "on-secondary-container": "#006f67",
+            "primary": "#000b1b",
             "inverse-on-surface": "#f5f0e6",
-            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "outline-variant": "#c4c6cd",
+            "on-tertiary-fixed-variant": "#5e4200",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#0b1c30",
+            "background": "#fef9ef",
             "secondary-fixed": "#9cf2e8",
-            "on-secondary": "#ffffff"
+            "tertiary-fixed": "#ffdea8",
+            "surface-container": "#f2ede3",
+            "on-tertiary-container": "#aa8236",
+            "on-error-container": "#93000a",
+            "secondary-container": "#99efe5",
+            "surface-tint": "#4f5f76",
+            "on-secondary-fixed": "#00201d",
+            "inverse-primary": "#b7c8e2",
+            "primary-fixed-dim": "#b7c8e2",
+            "surface-container-low": "#f8f3e9",
+            "on-tertiary-fixed": "#271900",
+            "tertiary-container": "#2e1e00",
+            "on-primary-container": "#798aa2",
+            "surface": "#fef9ef",
+            "surface-container-highest": "#e7e2d8",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#1d1c16",
+            "primary-container": "#112236",
+            "outline": "#74777d",
+            "secondary-fixed-dim": "#80d5cb",
+            "surface-bright": "#fef9ef",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#00504a",
+            "tertiary-fixed-dim": "#eebf6d",
+            "on-surface-variant": "#44474d",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#e7e2d8",
+            "on-primary-fixed-variant": "#38485e",
+            "on-secondary-container": "#006f67",
+            "inverse-surface": "#32302a",
+            "surface-dim": "#dedad0",
+            "tertiary": "#100800",
+            "on-background": "#1d1c16",
+            "secondary": "#006a63"
           },
           "borderRadius": {
             "DEFAULT": "0.125rem",
@@ -71,90 +74,141 @@
             "full": "0.75rem"
           },
           "spacing": {
-            "space-xl": "2rem",
-            "space-lg": "1.5rem",
             "space-sm": "0.5rem",
             "gutter": "1.5rem",
-            "space-xs": "0.25rem",
             "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
             "space-md": "1rem"
           },
           "fontFamily": {
-            "label-sm": ["Ubuntu Mono"],
-            "label-md": ["Ubuntu Mono"],
-            "body-sm": ["Manrope"],
-            "body-md": ["Manrope"],
-            "body-lg": ["Manrope"],
-            "headline-lg-mobile": ["Playfair Display"],
-            "headline-lg": ["Playfair Display"],
             "display-lg": ["Playfair Display"],
+            "headline-lg-mobile": ["Playfair Display"],
+            "body-sm": ["Manrope"],
             "display-lg-mobile": ["Playfair Display"],
             "label-lg": ["Ubuntu Mono"],
+            "body-md": ["Manrope"],
+            "headline-sm": ["Playfair Display"],
+            "label-md": ["Ubuntu Mono"],
             "headline-md": ["Playfair Display"],
-            "headline-sm": ["Playfair Display"]
+            "label-sm": ["Ubuntu Mono"],
+            "body-lg": ["Manrope"],
+            "headline-lg": ["Playfair Display"]
           },
           "fontSize": {
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "400" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "400" }],
-            "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" }],
-            "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
-            "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400" }],
-            "headline-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
-            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
             "display-lg": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" }],
             "display-lg-mobile": ["36px", { "lineHeight": "42px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
             "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.06em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "400" }],
             "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
-            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }]
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.015em", "fontWeight": "500" }]
           }
         }
       }
     }
   </script>
 <style>
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    input[type="range"] {
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* GPU-only Blur-Fade Reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(4px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform, filter;
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Subtle Border-Beam Glow on Primary CTA */
+    .cta-beam {
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-beam::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(110deg, transparent 25%, rgba(238, 191, 109, 0.75) 50%, transparent 75%);
+      background-size: 200% 100%;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: beam-slide 3.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes beam-slide {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].luxury-slider {
       -webkit-appearance: none;
       appearance: none;
-      background: transparent;
+      height: 4px;
+      border-radius: 2px;
+      background: #e7e2d8;
+      outline: none;
+    }
+    input[type="range"].luxury-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #006a63;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(17, 34, 54, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].luxury-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type="range"].luxury-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #006a63;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(17, 34, 54, 0.25);
       cursor: pointer;
     }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 2px;
-      background: #c4c6cd;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #006a63;
-      border: 2px solid #ffffff;
-      margin-top: -7px;
-      box-shadow: 0 1px 3px rgba(0, 11, 27, 0.25);
-    }
-    input[type="range"]::-moz-range-track {
-      height: 4px;
-      border-radius: 2px;
-      background: #c4c6cd;
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #006a63;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 11, 27, 0.25);
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+      }
+      .cta-beam::after {
+        animation: none;
+      }
+      * {
+        scroll-behavior: auto !important;
+      }
     }
   </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  <!-- CORPOS_MOTION_ENGINE_V5 (realestate) -->
+<!-- CORPOS_MOTION_ENGINE_V5 (realestate) -->
 <style id="corpos-motion-engine">
   :root {
     --corpos-accent: #059669;
@@ -280,543 +334,506 @@
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
 <!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
-<body class="bg-surface text-on-surface font-body-md text-body-md antialiased overflow-x-hidden">
-<!-- Sticky TopAppBar -->
-<header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md shadow-sm">
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased overflow-x-hidden selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- TopAppBar (Shared Component) -->
+<header class="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md">
 <div class="flex justify-between items-center w-full px-space-lg py-space-md max-w-7xl mx-auto">
-<div class="flex items-center gap-space-sm min-w-0">
-<a aria-label="Back to agency" class="p-space-xs -ml-space-xs rounded-lg text-on-surface-variant hover:text-primary active:scale-95 transition-all duration-200 flex items-center justify-center" href="../agency.html">
-<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<div class="flex items-center gap-space-md">
+<a aria-label="Back to Agency" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-on-surface-variant hover:text-primary transition-all duration-200 active:scale-95" href="../agency.html">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
 </a>
-<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-primary truncate">Skyline Greens Residences</span>
+<a class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight" href="#">
+          Skyline Greens Residences
+        </a>
 </div>
-<a class="shrink-0 bg-secondary text-on-secondary font-label-sm text-label-sm font-bold px-space-md py-space-sm rounded-lg hover:bg-on-secondary-fixed-variant active:scale-95 transition-all duration-200" href="#site-visit-form">
-        Inquire
-      </a>
+<div class="flex items-center gap-space-md">
+<a class="hidden md:inline-block font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#floor-plans">Floor Plans</a>
+<a class="hidden md:inline-block font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#emi-calculator">EMI Calculator</a>
+<a class="inline-flex items-center justify-center px-space-md py-space-sm rounded-lg bg-secondary text-on-secondary font-label-md text-label-md font-bold tracking-wide hover:bg-on-secondary-fixed-variant transition-all duration-200 active:scale-95" href="#inquire">
+          Inquire
+        </a>
+</div>
 </div>
 </header>
 <!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>MAHARERA VERIFIED</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>72% MIYAWAKI GREENS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>2 & 3 BHK SUITES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE EMI CALCULATOR</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>MAHARERA VERIFIED</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>72% MIYAWAKI GREENS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>2 & 3 BHK SUITES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE EMI CALCULATOR</span></div></div><!-- /CORPOS_RIBBON_V5 -->
 <main class="w-full">
 <!-- Hero Section -->
-<section class="max-w-7xl mx-auto px-space-lg pt-space-xl pb-12 md:pt-12 md:pb-16">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-<!-- Hero Copy -->
-<div class="lg:col-span-6 flex flex-col gap-space-lg">
-<div class="inline-flex items-center gap-space-sm self-start px-3 py-1.5 rounded-lg bg-surface-container-low border border-on-tertiary-container">
-<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">verified</span>
-<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant uppercase">MAHARERA: P52100048912</span>
+<section class="relative w-full max-w-7xl mx-auto px-space-lg pt-space-md pb-space-xl md:py-space-xl">
+<!-- Subtle Demo Pill Badge -->
+<div class="mb-space-md flex flex-wrap items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
+          Wakad, Pune • RERA Registered
+        </span>
 </div>
-<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-primary">
-            Architectural Living in Wakad, Pune
-          </h1>
-<p class="font-body-md text-body-md md:font-body-lg md:text-body-lg text-on-surface-variant max-w-xl">
-            Two sculpted residential towers framed by 72% open Miyawaki greens. Crafted for natural cross-ventilation, sunlit proportions, and quiet permanence in West Pune.
-          </p>
-<!-- 3-Column Key Stats -->
-<div class="grid grid-cols-3 gap-space-md py-space-md border-y border-outline-variant">
-<div class="flex flex-col gap-1">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Residences</span>
-<span class="font-label-lg text-label-lg text-primary tabular-nums">2 &amp; 3 BHK</span>
+<!-- Hero Card with Golden-Hour Elevation -->
+<div class="relative rounded-xl overflow-hidden border border-primary-container/15 bg-primary-container">
+<div class="relative h-[460px] sm:h-[520px] md:h-[580px] w-full">
+<div aria-hidden="true" class="w-full h-full bg-primary-container flex items-start justify-end p-space-lg md:p-12"><div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest/10 border border-on-primary/20 text-primary-fixed/80"><span class="material-symbols-outlined text-[20px]">apartment</span><span class="font-label-sm text-label-sm uppercase tracking-widest">Twin-Tower Architecture</span></div></div>
+<!-- High-contrast editorial gradient overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/55 to-primary/15"></div>
+<!-- Foreground Content -->
+<div class="absolute inset-0 flex flex-col justify-end p-space-lg sm:p-space-xl md:p-12 max-w-3xl">
+<div class="inline-flex items-center gap-2 self-start px-3 py-1 mb-space-md rounded-lg bg-surface-container-lowest/90 backdrop-blur-sm border border-on-tertiary-container/60">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">2 &amp; 3 BHK Sky Residences</span>
 </div>
-<div class="flex flex-col gap-1 border-l border-outline-variant pl-space-md">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Open Space</span>
-<span class="font-label-lg text-label-lg text-primary tabular-nums">72% Greens</span>
-</div>
-<div class="flex flex-col gap-1 border-l border-outline-variant pl-space-md">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Possession</span>
-<span class="font-label-lg text-label-lg text-primary tabular-nums">Dec 2026</span>
-</div>
-</div>
-<!-- Dual CTAs -->
-<div class="flex flex-col sm:flex-row gap-space-md pt-space-xs">
-<a class="inline-flex items-center justify-center gap-space-sm bg-secondary text-on-secondary font-body-sm text-body-sm font-semibold px-space-lg py-3 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-200" href="#floor-plans">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-space-md">
+              Architectural Calm Above Wakad’s Canopy.
+            </h1>
+<p class="font-body-md md:font-body-lg text-body-md md:text-body-lg text-primary-fixed/90 mb-space-lg max-w-xl">
+              Twin-tower low-density living surrounded by a private Miyawaki forest, sunlit sky-decks, and timeless warm-sand stonework.
+            </p>
+<!-- Hero CTAs -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
+<a class="cta-beam inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-secondary text-on-secondary font-body-sm text-body-sm font-semibold hover:bg-on-secondary-fixed-variant transition-all duration-200 active:scale-[0.98]" href="#floor-plans">
 <span>Explore Floor Plans</span>
-<span class="material-symbols-outlined text-[18px]">architecture</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </a>
-<a class="inline-flex items-center justify-center gap-space-sm bg-transparent text-primary border border-primary-container font-body-sm text-body-sm font-semibold px-space-lg py-3 rounded-lg hover:bg-surface-container active:scale-[0.98] transition-all duration-200" href="#emi-calculator">
-<span>Calculate EMI</span>
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-surface-container-lowest/10 backdrop-blur-md border border-on-primary/40 text-on-primary font-body-sm text-body-sm font-semibold hover:bg-surface-container-lowest/20 transition-all duration-200 active:scale-[0.98]" href="#emi-calculator">
 <span class="material-symbols-outlined text-[18px]">calculate</span>
+<span>Calculate EMI</span>
 </a>
 </div>
-</div>
-<!-- Architectural SVG Elevation Plate -->
-<div class="lg:col-span-6">
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md md:p-space-lg">
-<div class="flex justify-between items-center pb-space-sm mb-space-sm border-b border-outline-variant">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">PLATE 01 // SOUTH-WEST ELEVATION</span>
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">TOWER A &amp; B</span>
-</div>
-<svg aria-label="Architectural elevation drawing of Tower A and Tower B at Skyline Greens Residences" class="w-full h-auto" role="img" viewbox="0 0 560 380">
-<rect fill="#fef9ef" height="380" width="560"></rect>
-<!-- Subtle Architectural Grid -->
-<g stroke="#e7e2d8" stroke-width="0.75">
-<line x1="0" x2="560" y1="60" y2="60"></line>
-<line x1="0" x2="560" y1="120" y2="120"></line>
-<line x1="0" x2="560" y1="180" y2="180"></line>
-<line x1="0" x2="560" y1="240" y2="240"></line>
-<line x1="0" x2="560" y1="300" y2="300"></line>
-<line x1="140" x2="140" y1="0" y2="380"></line>
-<line x1="280" x2="280" y1="0" y2="380"></line>
-<line x1="420" x2="420" y1="0" y2="380"></line>
-</g>
-<!-- Ground & Podium -->
-<line stroke="#112236" stroke-width="1.5" x1="24" x2="536" y1="330" y2="330"></line>
-<rect fill="#f2ede3" height="28" stroke="#112236" stroke-width="1.2" width="440" x="60" y="302"></rect>
-<!-- Tower A (Left) -->
-<rect fill="#ffffff" height="238" stroke="#112236" stroke-width="1.5" width="144" x="100" y="64"></rect>
-<rect fill="#112236" height="16" width="128" x="108" y="48"></rect>
-<text fill="#ffffff" font-family="Ubuntu Mono, monospace" font-size="9" letter-spacing="1" text-anchor="middle" x="172" y="60">TOWER A</text>
-<!-- Tower A Floor Plates -->
-<g fill="#f8f3e9" stroke="#112236" stroke-width="0.75">
-<rect height="18" width="50" x="114" y="80"></rect><rect height="18" width="50" x="180" y="80"></rect>
-<rect height="18" width="50" x="114" y="108"></rect><rect height="18" width="50" x="180" y="108"></rect>
-<rect height="18" width="50" x="114" y="136"></rect><rect height="18" width="50" x="180" y="136"></rect>
-<rect height="18" width="50" x="114" y="164"></rect><rect height="18" width="50" x="180" y="164"></rect>
-<rect height="18" width="50" x="114" y="192"></rect><rect height="18" width="50" x="180" y="192"></rect>
-<rect height="18" width="50" x="114" y="220"></rect><rect height="18" width="50" x="180" y="220"></rect>
-<rect height="18" width="50" x="114" y="248"></rect><rect height="18" width="50" x="180" y="248"></rect>
-<rect height="18" width="50" x="114" y="276"></rect><rect height="18" width="50" x="180" y="276"></rect>
-</g>
-<!-- Sky Bridge / Greenery -->
-<rect fill="#006a63" height="12" opacity="0.85" width="72" x="244" y="164"></rect>
-<line stroke="#112236" stroke-width="1" x1="244" x2="316" y1="164" y2="164"></line>
-<line stroke="#112236" stroke-width="1" x1="244" x2="316" y1="176" y2="176"></line>
-<!-- Tower B (Right) -->
-<rect fill="#ffffff" height="260" stroke="#112236" stroke-width="1.5" width="144" x="316" y="42"></rect>
-<rect fill="#112236" height="16" width="128" x="324" y="26"></rect>
-<text fill="#ffffff" font-family="Ubuntu Mono, monospace" font-size="9" letter-spacing="1" text-anchor="middle" x="388" y="38">TOWER B</text>
-<!-- Tower B Floor Plates -->
-<g fill="#f8f3e9" stroke="#112236" stroke-width="0.75">
-<rect height="18" width="50" x="330" y="56"></rect><rect height="18" width="50" x="396" y="56"></rect>
-<rect height="18" width="50" x="330" y="84"></rect><rect height="18" width="50" x="396" y="84"></rect>
-<rect height="18" width="50" x="330" y="112"></rect><rect height="18" width="50" x="396" y="112"></rect>
-<rect height="18" width="50" x="330" y="140"></rect><rect height="18" width="50" x="396" y="140"></rect>
-<rect height="18" width="50" x="330" y="168"></rect><rect height="18" width="50" x="396" y="168"></rect>
-<rect height="18" width="50" x="330" y="196"></rect><rect height="18" width="50" x="396" y="196"></rect>
-<rect height="18" width="50" x="330" y="224"></rect><rect height="18" width="50" x="396" y="224"></rect>
-<rect height="18" width="50" x="330" y="252"></rect><rect height="18" width="50" x="396" y="252"></rect>
-<rect height="14" width="50" x="330" y="280"></rect><rect height="14" width="50" x="396" y="280"></rect>
-</g>
-<!-- Miyawaki Trees Silhouette -->
-<g fill="#006a63" opacity="0.2">
-<circle cx="46" cy="316" r="14"></circle><circle cx="78" cy="320" r="10"></circle>
-<circle cx="484" cy="316" r="14"></circle><circle cx="514" cy="320" r="10"></circle>
-</g>
-<!-- Dimension Callouts -->
-<text fill="#44474d" font-family="Ubuntu Mono, monospace" font-size="10" text-anchor="middle" x="280" y="358">WAKAD, PUNE // 22 STOREYS // SCALE 1:500</text>
-</svg>
 </div>
 </div>
 </div>
 </section>
-<!-- Interactive Floor Plans Section -->
-<section class="bg-surface-container-low border-y border-outline-variant py-12 md:py-16" id="floor-plans">
-<div class="max-w-7xl mx-auto px-space-lg">
-<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+<!-- Curated Spaces (3 Photorealistic Cards with Hover Depth) -->
+<section class="reveal-section w-full max-w-7xl mx-auto px-space-lg py-space-xl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
 <div>
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">ARCHITECTURAL BLUEPRINTS</span>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mt-1">
-              Interactive Floor Plans
+<p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-xs">Curated Spaces</p>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">
+            Crafted for Sunlit Serenity
+          </h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+          Every residence is oriented for cross-ventilation, framed by floor-to-ceiling glazing and tactile natural materials.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Card 1: Modern Living Room -->
+<article class="group rounded-xl bg-surface-container-lowest border border-primary-container/12 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-on-tertiary-container/50">
+<div class="relative h-60 overflow-hidden"><div class="w-full h-full bg-surface-container-low border-b border-primary-container/10 flex flex-col items-center justify-center gap-2 p-space-lg"><div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[26px]">weekend</span></div><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">01 / Living Sanctuary</span></div></div>
+<div class="p-space-lg">
+<span class="inline-block font-label-sm text-label-sm text-on-tertiary-container uppercase tracking-wider mb-space-xs">Residence Interior</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Modern Living Room</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Double-glazed floor-to-ceiling windows, warm sand walls, and teakwood-brass detailing bathed in natural light.
+            </p>
+</div>
+</article>
+<!-- Card 2: Landscaped Rooftop Garden -->
+<article class="group rounded-xl bg-surface-container-lowest border border-primary-container/12 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-on-tertiary-container/50">
+<div class="relative h-60 overflow-hidden"><div class="w-full h-full bg-surface-container-low border-b border-primary-container/10 flex flex-col items-center justify-center gap-2 p-space-lg"><div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[26px]">deck</span></div><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">02 / Rooftop Retreat</span></div></div>
+<div class="p-space-lg">
+<span class="inline-block font-label-sm text-label-sm text-on-tertiary-container uppercase tracking-wider mb-space-xs">Skyline Sanctuary</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Landscaped Rooftop Garden</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              An elevated dusk retreat featuring native flora, warm architectural lighting, and panoramic Wakad skyline views.
+            </p>
+</div>
+</article>
+<!-- Card 3: Balcony Sunset Sky-Deck -->
+<article class="group rounded-xl bg-surface-container-lowest border border-primary-container/12 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-on-tertiary-container/50">
+<div class="relative h-60 overflow-hidden"><div class="w-full h-full bg-surface-container-low border-b border-primary-container/10 flex flex-col items-center justify-center gap-2 p-space-lg"><div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center"><span class="material-symbols-outlined text-[26px]">balcony</span></div><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">03 / Private Sky-Deck</span></div></div>
+<div class="p-space-lg">
+<span class="inline-block font-label-sm text-label-sm text-on-tertiary-container uppercase tracking-wider mb-space-xs">Private Outdoor</span>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-space-sm">Balcony Sunset Sky-Deck</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Expansive 118–165 sq.ft. private decks with sand-stone flooring and frameless glass railings overlooking tree canopies.
+            </p>
+</div>
+</article>
+</div>
+</section>
+<!-- Interactive Widget 1: 2 BHK vs 3 BHK Floor-Plan Switcher -->
+<section class="reveal-section w-full max-w-7xl mx-auto px-space-lg py-space-xl" id="floor-plans">
+<div class="rounded-xl bg-surface-container-low border border-primary-container/12 p-space-lg md:p-space-xl">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-lg border-b border-outline-variant/50">
+<div>
+<p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-xs">Architectural Blueprints</p>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">
+              Residence Configurations
             </h2>
 </div>
-<!-- Tab Switcher -->
-<div aria-label="Residence Configurations" class="inline-flex p-1 bg-surface-container-highest rounded-lg border border-outline-variant self-start" role="tablist">
-<button aria-selected="true" class="px-space-md py-2 rounded-lg font-label-md text-label-md font-bold bg-primary-container text-on-primary transition-all duration-200" id="tab-2bhk" role="tab" type="button">
+<!-- Toggle Buttons (Zero inline onclick) -->
+<div aria-label="Floor Plan Configuration" class="inline-flex p-1 rounded-lg bg-surface-container-high border border-primary-container/12 self-start md:self-auto" role="tablist">
+<button aria-selected="true" class="px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 bg-primary-container text-on-primary" id="btn-2bhk" role="tab" type="button">
               2 BHK Luxe
             </button>
-<button aria-selected="false" class="px-space-md py-2 rounded-lg font-label-md text-label-md font-bold text-on-surface-variant hover:text-primary transition-all duration-200" id="tab-3bhk" role="tab" type="button">
+<button aria-selected="false" class="px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 text-on-surface-variant hover:text-primary" id="btn-3bhk" role="tab" type="button">
               3 BHK Grand
             </button>
 </div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
-<!-- Blueprint SVG Viewer -->
-<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md md:p-space-lg">
-<div class="flex justify-between items-center pb-space-sm mb-space-md border-b border-outline-variant">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase" id="bp-plate-label">UNIT TYPE A // 2 BHK LUXE</span>
-<span class="font-label-sm text-label-sm text-secondary uppercase">VASTU COMPLIANT</span>
+<!-- Dynamic Floor Plan Content -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg pt-space-lg items-start">
+<!-- Left: Key Specs & Price -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="flex items-baseline justify-between">
+<span class="inline-block px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-on-tertiary-container text-on-tertiary-fixed-variant font-label-sm text-label-sm uppercase" id="fp-badge">
+                2 BHK Luxe • Tower A &amp; B
+              </span>
+<span class="font-headline-md text-headline-md text-primary tabular-nums font-bold" id="fp-price">
+                ₹1.08 Cr*
+              </span>
 </div>
-<!-- 2 BHK Luxe Blueprint SVG -->
-<svg aria-label="2 BHK Luxe architectural floor plan blueprint" class="w-full h-auto" id="svg-2bhk" role="img" viewbox="0 0 520 340">
-<rect fill="#fef9ef" height="340" width="520"></rect>
-<g fill="#ffffff" stroke="#112236" stroke-width="1.5">
-<!-- Living & Dining -->
-<rect height="160" width="220" x="40" y="40"></rect>
-<!-- Sky Deck -->
-<rect fill="#f2ede3" height="50" stroke-dasharray="4 2" width="220" x="40" y="200"></rect>
-<!-- Kitchen -->
-<rect height="110" width="110" x="260" y="40"></rect>
-<!-- Master Bedroom -->
-<rect height="130" width="140" x="260" y="150"></rect>
-<!-- Bedroom 2 -->
-<rect height="130" width="80" x="400" y="40"></rect>
-<!-- Baths -->
-<rect fill="#f8f3e9" height="55" width="80" x="400" y="170"></rect>
-<rect fill="#f8f3e9" height="55" width="80" x="400" y="225"></rect>
-</g>
-<g fill="#112236" font-family="Ubuntu Mono, monospace" font-size="10" text-anchor="middle">
-<text x="150" y="115">LIVING &amp; DINING</text>
-<text fill="#44474d" font-size="9" x="150" y="130">18'6" x 11'0"</text>
-<text fill="#006a63" x="150" y="228">PRIVATE SKY DECK (11'0" x 5'0")</text>
-<text x="315" y="95">KITCHEN</text>
-<text fill="#44474d" font-size="9" x="315" y="110">10'0" x 8'6"</text>
-<text x="330" y="212">MASTER SUITE</text>
-<text fill="#44474d" font-size="9" x="330" y="227">13'0" x 11'0"</text>
-<text x="440" y="105">BED 2</text>
-<text fill="#44474d" font-size="9" x="440" y="120">11'x10'</text>
-<text font-size="9" x="440" y="202">BATH 1</text>
-<text font-size="9" x="440" y="257">BATH 2</text>
-</g>
-<text fill="#44474d" font-family="Ubuntu Mono, monospace" font-size="10" text-anchor="middle" x="260" y="315">NORTH-EAST ENTRY // RERA CARPET: 842 SQ.FT.</text>
-</svg>
-<!-- 3 BHK Grand Blueprint SVG (Hidden by default) -->
-<svg aria-label="3 BHK Grand architectural floor plan blueprint" class="w-full h-auto hidden" id="svg-3bhk" role="img" viewbox="0 0 520 340">
-<rect fill="#fef9ef" height="340" width="520"></rect>
-<g fill="#ffffff" stroke="#112236" stroke-width="1.5">
-<!-- Grand Living & Dining -->
-<rect height="175" width="230" x="30" y="35"></rect>
-<!-- Wrap Sky Deck -->
-<rect fill="#f2ede3" height="60" stroke-dasharray="4 2" width="230" x="30" y="210"></rect>
-<!-- Kitchen + Utility -->
-<rect height="115" width="115" x="260" y="35"></rect>
-<!-- Master Suite -->
-<rect height="120" width="135" x="260" y="150"></rect>
-<!-- Bedroom 2 -->
-<rect height="115" width="115" x="375" y="35"></rect>
-<!-- Bedroom 3 -->
-<rect height="120" width="95" x="395" y="150"></rect>
-</g>
-<g fill="#112236" font-family="Ubuntu Mono, monospace" font-size="10" text-anchor="middle">
-<text x="145" y="118">GRAND LIVING &amp; DINING</text>
-<text fill="#44474d" font-size="9" x="145" y="133">22'0" x 13'0"</text>
-<text fill="#006a63" x="145" y="244">CORNER SKY DECK (14'0" x 6'0")</text>
-<text x="317" y="92">CHEF'S KITCHEN</text>
-<text fill="#44474d" font-size="9" x="317" y="107">11'6" x 9'0"</text>
-<text x="327" y="208">MASTER SUITE</text>
-<text fill="#44474d" font-size="9" x="327" y="223">14'6" x 12'0"</text>
-<text x="432" y="92">GUEST SUITE</text>
-<text fill="#44474d" font-size="9" x="432" y="107">12'0" x 11'0"</text>
-<text x="442" y="208">STUDIO / BED 3</text>
-<text fill="#44474d" font-size="9" x="442" y="223">11'0" x 10'6"</text>
-</g>
-<text fill="#44474d" font-family="Ubuntu Mono, monospace" font-size="10" text-anchor="middle" x="260" y="315">EAST-FACING CORNER // RERA CARPET: 1,185 SQ.FT.</text>
-</svg>
+<div class="rounded-xl bg-surface-container-lowest border border-primary-container/12 divide-y divide-outline-variant/40">
+<div class="flex items-center justify-between px-space-md py-3.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">RERA Carpet Area</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums" id="fp-carpet">842 sq.ft.</span>
 </div>
-<!-- Technical Specifications Card -->
-<div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-lg">
-<div>
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">TECHNICAL SPECIFICATIONS</span>
-<h3 class="font-headline-md text-headline-md text-primary mt-1" id="spec-title">2 BHK Luxe Residence</h3>
+<div class="flex items-center justify-between px-space-md py-3.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Balcony / Sky Deck</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums" id="fp-balcony">118 sq.ft.</span>
 </div>
-<dl class="divide-y divide-outline-variant border-y border-outline-variant">
-<div class="py-3 flex justify-between items-center gap-4">
-<dt class="font-body-sm text-body-sm text-on-surface-variant">RERA Carpet Area</dt>
-<dd class="font-label-md text-label-md font-bold text-primary tabular-nums" id="spec-area">842 sq.ft.</dd>
+<div class="flex items-center justify-between px-space-md py-3.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vastu Orientation</span>
+<span class="font-label-lg text-label-lg text-primary" id="fp-facing">East / North-East</span>
 </div>
-<div class="py-3 flex justify-between items-center gap-4">
-<dt class="font-body-sm text-body-sm text-on-surface-variant">Balcony / Sky Deck</dt>
-<dd class="font-label-md text-label-md font-bold text-primary tabular-nums" id="spec-balcony">98 sq.ft.</dd>
+<div class="flex items-center justify-between px-space-md py-3.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Ceiling Height</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums">10.5 ft. Clear</span>
 </div>
-<div class="py-3 flex justify-between items-center gap-4">
-<dt class="font-body-sm text-body-sm text-on-surface-variant">Indicative Price</dt>
-<dd class="font-label-lg text-label-lg text-secondary tabular-nums" id="spec-price">₹ 94.50 Lakhs*</dd>
 </div>
-<div class="py-3 flex justify-between items-center gap-4">
-<dt class="font-body-sm text-body-sm text-on-surface-variant">Unit Facing</dt>
-<dd class="font-label-md text-label-md font-bold text-primary" id="spec-facing">North-East</dd>
+<a class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-lg border border-primary-container text-primary font-body-sm text-body-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-all duration-200" href="#inquire">
+<span>Request Detailed Floor-Plan PDF</span>
+<span class="material-symbols-outlined text-[18px]">description</span>
+</a>
 </div>
-</dl>
-<button class="w-full inline-flex items-center justify-center gap-space-sm bg-secondary text-on-secondary font-body-sm text-body-sm font-semibold px-space-lg py-3 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-200" id="schedule-walkthrough-btn" type="button">
-<span>Schedule Unit Walkthrough</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</button>
+<!-- Right: Room Dimensions Grid -->
+<div class="lg:col-span-7 rounded-xl bg-surface-container-lowest border border-primary-container/12 p-space-lg">
+<div class="flex items-center justify-between mb-space-md">
+<h3 class="font-headline-sm text-headline-sm text-primary">Room-by-Room Dimensions</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Imperial (ft.)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md" id="fp-rooms">
+<!-- Populated dynamically by JS -->
+</div>
 </div>
 </div>
 </div>
 </section>
-<!-- Curated Lifestyle & Amenities Grid -->
-<section class="max-w-7xl mx-auto px-space-lg py-12 md:py-16">
-<div class="mb-space-xl">
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">CURATED LIFESTYLE</span>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mt-1">
-          Elevated Amenities
+<!-- Curated Amenities Grid -->
+<section class="reveal-section w-full max-w-7xl mx-auto px-space-lg py-space-xl">
+<div class="mb-space-lg">
+<p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-xs">Lifestyle &amp; Wellness</p>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">
+          Curated Amenities
         </h2>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Amenity 1 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined">deck</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">Rooftop Infinity Deck</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">22nd-floor sky lounge overlooking Wakad's western horizon with sunset seating.</p>
-</article>
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
-<span class="material-symbols-outlined">forest</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Rooftop Infinity Deck</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Elevated sunset lounge with unobstructed Wakad skyline vistas.</p>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">Miyawaki Forest Trail</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Dense native woodland walking path designed for natural micro-climate cooling.</p>
-</article>
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+</div>
+<!-- Amenity 2 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">park</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Miyawaki Forest Trail</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dense native micro-forest with shaded morning reflexology paths.</p>
+</div>
+</div>
+<!-- Amenity 3 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined">laptop_mac</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">Co-Working Conservatory</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Acoustic-treated glass pods with high-speed fiber for uninterrupted remote work.</p>
-</article>
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Co-Working Conservatory</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Acoustic glass pods, high-speed fiber, and artisanal coffee bar.</p>
+</div>
+</div>
+<!-- Amenity 4 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined">ev_station</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">EV Charging Bays</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Dedicated fast-charging points across basement levels for every residence.</p>
-</article>
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">EV Charging Bays</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dedicated fast-charging points at every basement parking level.</p>
+</div>
+</div>
+<!-- Amenity 5 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined">pool</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">Heated Lap Pool</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Temperature-controlled 25-meter lap pool with separate kids' splash zone.</p>
-</article>
-<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-sm">
-<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Heated Lap Pool</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Temperature-controlled 25m lap pool with timber sun loungers.</p>
+</div>
+</div>
+<!-- Amenity 6 -->
+<div class="flex items-start gap-space-md p-space-lg rounded-xl bg-surface-container-lowest border border-primary-container/12 hover:border-on-tertiary-container/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/50 text-secondary flex items-center justify-center shrink-0">
 <span class="material-symbols-outlined">verified_user</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-primary mt-1">24/7 Biometric Security</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Multi-tier access control, boom barriers, and encrypted video intercoms.</p>
-</article>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">24/7 Biometric Security</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Multi-tier facial &amp; biometric access with video intercoms.</p>
+</div>
+</div>
 </div>
 </section>
-<!-- Real-Time INR (₹) Home Loan EMI Calculator -->
-<section class="bg-surface-container-low border-y border-outline-variant py-12 md:py-16" id="emi-calculator">
-<div class="max-w-7xl mx-auto px-space-lg">
-<div class="mb-space-xl">
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">FINANCIAL PLANNING</span>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mt-1">
+<!-- Interactive Widget 3 & 4: Real-time INR EMI Calculator + Email-Only Site-Visit Form -->
+<section class="reveal-section w-full max-w-7xl mx-auto px-space-lg py-space-xl" id="emi-calculator">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- EMI Calculator -->
+<div class="lg:col-span-7 rounded-xl bg-surface-container-lowest border border-primary-container/12 p-space-lg md:p-space-xl">
+<p class="font-label-md text-label-md text-secondary uppercase tracking-widest mb-space-xs">Financial Planning</p>
+<h2 class="font-headline-md md:font-headline-lg text-headline-md md:text-headline-lg text-primary mb-space-lg">
             Home Loan EMI Calculator
           </h2>
+<div class="space-y-6">
+<!-- Loan Amount Slider -->
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-body-sm text-body-sm font-semibold text-primary" for="emi-amount">Loan Amount</label>
+<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="emi-amount-val">₹85,00,000</span>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-stretch">
-<!-- Sliders Panel -->
-<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col justify-between gap-space-xl">
-<!-- Loan Amount -->
-<div class="flex flex-col gap-space-sm">
-<div class="flex justify-between items-center">
-<label class="font-body-sm text-body-sm font-semibold text-primary" for="loan-amount">Loan Amount</label>
-<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="loan-amount-display">₹ 75,00,000</span>
-</div>
-<input class="w-full" id="loan-amount" max="20000000" min="2000000" step="100000" type="range" value="7500000"/>
-<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<input class="luxury-slider w-full" id="emi-amount" max="20000000" min="2000000" step="100000" type="range" value="8500000"/>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-1 tabular-nums">
 <span>₹20L</span>
 <span>₹2Cr</span>
 </div>
 </div>
-<!-- Interest Rate -->
-<div class="flex flex-col gap-space-sm">
-<div class="flex justify-between items-center">
-<label class="font-body-sm text-body-sm font-semibold text-primary" for="interest-rate">Interest Rate (p.a.)</label>
-<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="interest-rate-display">8.5%</span>
+<!-- Interest Rate Slider -->
+<div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-body-sm text-body-sm font-semibold text-primary" for="emi-rate">Interest Rate (% p.a.)</label>
+<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="emi-rate-val">8.5%</span>
 </div>
-<input class="w-full" id="interest-rate" max="11.5" min="7.0" step="0.1" type="range" value="8.5"/>
-<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<input class="luxury-slider w-full" id="emi-rate" max="11.5" min="7.0" step="0.1" type="range" value="8.5"/>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-1 tabular-nums">
 <span>7.0%</span>
 <span>11.5%</span>
 </div>
 </div>
-<!-- Loan Tenure -->
-<div class="flex flex-col gap-space-sm">
-<div class="flex justify-between items-center">
-<label class="font-body-sm text-body-sm font-semibold text-primary" for="loan-tenure">Loan Tenure</label>
-<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="loan-tenure-display">20 Years</span>
-</div>
-<input class="w-full" id="loan-tenure" max="30" min="5" step="1" type="range" value="20"/>
-<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
-<span>5 Years</span>
-<span>30 Years</span>
-</div>
-</div>
-</div>
-<!-- Dark Navy Summary Card -->
-<div class="lg:col-span-5 bg-primary-container text-on-primary rounded-xl p-space-lg flex flex-col justify-between gap-space-lg">
+<!-- Tenure Slider -->
 <div>
-<span class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase">ESTIMATED MONTHLY OUTFLOW</span>
-<div class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-primary mt-2 tabular-nums" id="emi-monthly">
-                ₹ 65,087 / mo
-              </div>
+<div class="flex justify-between items-center mb-2">
+<label class="font-body-sm text-body-sm font-semibold text-primary" for="emi-tenure">Loan Tenure (Years)</label>
+<span class="font-label-lg text-label-lg text-secondary tabular-nums" id="emi-tenure-val">20 Years</span>
 </div>
-<dl class="divide-y divide-on-primary-fixed-variant border-t border-on-primary-fixed-variant pt-space-md">
-<div class="py-3 flex justify-between items-center">
-<dt class="font-body-sm text-body-sm text-primary-fixed-dim">Principal Amount</dt>
-<dd class="font-label-md text-label-md text-on-primary tabular-nums" id="emi-principal">₹ 75,00,000</dd>
-</div>
-<div class="py-3 flex justify-between items-center">
-<dt class="font-body-sm text-body-sm text-primary-fixed-dim">Total Interest</dt>
-<dd class="font-label-md text-label-md text-tertiary-fixed-dim tabular-nums" id="emi-interest">₹ 81,20,819</dd>
-</div>
-<div class="py-3 flex justify-between items-center">
-<dt class="font-body-sm text-body-sm text-primary-fixed-dim">Total Payable</dt>
-<dd class="font-label-lg text-label-lg text-on-primary tabular-nums" id="emi-total">₹ 1,56,20,819</dd>
-</div>
-</dl>
+<input class="luxury-slider w-full" id="emi-tenure" max="30" min="5" step="1" type="range" value="20"/>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-1 tabular-nums">
+<span>5 Yrs</span>
+<span>30 Yrs</span>
 </div>
 </div>
 </div>
-</section>
-<!-- Email-Only Site Visit Request Form -->
-<section class="max-w-3xl mx-auto px-space-lg py-12 md:py-16" id="site-visit-form">
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg md:p-space-xl">
-<div class="mb-space-lg">
-<span class="font-label-sm text-label-sm text-on-tertiary-container uppercase">PRIVATE VIEWING</span>
-<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-primary mt-1">
-            Request a Site Visit
+<!-- EMI Output Panel -->
+<div class="mt-space-xl p-space-lg rounded-xl bg-surface-container-low border border-primary-container/12">
+<div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-space-md border-b border-outline-variant/50">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Estimated Monthly Outflow</span>
+<span class="font-headline-lg text-headline-lg text-secondary tabular-nums font-bold" id="emi-monthly">₹73,765</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-md">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Principal Amount</p>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1" id="emi-principal">₹85,00,000</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Total Interest</p>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1" id="emi-interest">₹92,03,560</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Total Payable</p>
+<p class="font-label-lg text-label-lg text-primary tabular-nums mt-1" id="emi-total">₹1,77,03,560</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Email-Only Site-Visit Slot Request Form -->
+<div class="lg:col-span-5 rounded-xl bg-primary-container text-on-primary p-space-lg md:p-space-xl" id="inquire">
+<p class="font-label-md text-label-md text-secondary-fixed uppercase tracking-widest mb-space-xs">Private Viewing</p>
+<h2 class="font-headline-md text-headline-md text-on-primary mb-space-sm">
+            Schedule a Site Visit
           </h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-            Experience the sample residence and Miyawaki greens in Wakad. Confirmation will be sent to your email.
+<p class="font-body-sm text-body-sm text-primary-fixed/80 mb-space-lg">
+            Experience the show residence in Wakad. Confirmation and location pin will be sent to your email.
           </p>
+<form class="space-y-4" id="visit-form">
+<div>
+<label class="block font-label-sm text-label-sm text-primary-fixed uppercase mb-1.5" for="visitor-name">Full Name</label>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-primary border border-primary-container/20 font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary" id="visitor-name" placeholder="Aarav Deshmukh" required="" type="text"/>
 </div>
-<form class="flex flex-col gap-space-md" id="visit-form">
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-<div class="flex flex-col gap-1.5">
-<label class="font-label-sm text-label-sm text-primary uppercase" for="visitor-name">Full Name</label>
-<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 font-body-sm text-body-sm text-on-surface focus:border-secondary focus:ring-secondary" id="visitor-name" name="name" placeholder="e.g. Aarav Deshmukh" required="" type="text"/>
+<div>
+<label class="block font-label-sm text-label-sm text-primary-fixed uppercase mb-1.5" for="visitor-email">Email Address</label>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-primary border border-primary-container/20 font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary" id="visitor-email" placeholder="aarav@example.com" required="" type="email"/>
 </div>
-<div class="flex flex-col gap-1.5">
-<label class="font-label-sm text-label-sm text-primary uppercase" for="visitor-email">Email Address</label>
-<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 font-body-sm text-body-sm text-on-surface focus:border-secondary focus:ring-secondary" id="visitor-email" name="email" placeholder="aarav@example.com" required="" type="email"/>
-</div>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-<div class="flex flex-col gap-1.5">
-<label class="font-label-sm text-label-sm text-primary uppercase" for="visitor-config">Preferred Configuration</label>
-<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 font-body-sm text-body-sm text-on-surface focus:border-secondary focus:ring-secondary" id="visitor-config" name="configuration">
-<option value="2 BHK Luxe">2 BHK Luxe (842 sq.ft.)</option>
-<option value="3 BHK Grand">3 BHK Grand (1,185 sq.ft.)</option>
+<div>
+<label class="block font-label-sm text-label-sm text-primary-fixed uppercase mb-1.5" for="visitor-config">Preferred Configuration</label>
+<select class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-primary border border-primary-container/20 font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary" id="visitor-config">
+<option value="2 BHK Luxe (842 sq.ft.)">2 BHK Luxe (842 sq.ft.)</option>
+<option value="3 BHK Grand (1,185 sq.ft.)">3 BHK Grand (1,185 sq.ft.)</option>
 </select>
 </div>
-<div class="flex flex-col gap-1.5">
-<label class="font-label-sm text-label-sm text-primary uppercase" for="visitor-slot">Preferred Date &amp; Time Slot</label>
-<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md py-3 font-body-sm text-body-sm text-on-surface focus:border-secondary focus:ring-secondary" id="visitor-slot" name="slot" placeholder="e.g. Sat, 11:00 AM" required="" type="text"/>
+<div>
+<label class="block font-label-sm text-label-sm text-primary-fixed uppercase mb-1.5" for="visitor-slot">Preferred Date &amp; Time Slot</label>
+<input class="w-full px-4 py-3 rounded-lg bg-surface-container-lowest text-primary border border-primary-container/20 font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary" id="visitor-slot" required="" type="datetime-local"/>
 </div>
-</div>
-<button class="mt-space-sm w-full inline-flex items-center justify-center gap-space-sm bg-secondary text-on-secondary font-body-sm text-body-sm font-semibold px-space-lg py-3.5 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-200" type="submit">
-<span>Confirm Private Visit Request</span>
-<span class="material-symbols-outlined text-[18px]">calendar_month</span>
-</button>
+<button class="w-full mt-2 py-3.5 px-6 rounded-lg bg-secondary text-on-secondary font-body-sm text-body-sm font-semibold hover:bg-on-secondary-fixed-variant transition-all duration-200 active:scale-[0.98]" type="submit">
+              Confirm Private Visit Request
+            </button>
 </form>
 <!-- Confirmation State -->
-<div class="hidden mt-space-lg p-space-md rounded-lg bg-secondary-container/40 border border-secondary text-on-secondary-fixed flex items-start gap-space-sm" id="visit-confirmation">
-<span class="material-symbols-outlined text-secondary shrink-0">check_circle</span>
-<div class="font-body-sm text-body-sm">
-<p class="font-semibold">Private Visit Request Confirmed</p>
-<p class="text-on-surface-variant mt-1" id="confirmation-details"></p>
+<div class="hidden mt-space-md p-space-md rounded-lg bg-secondary-container/20 border border-secondary-fixed/40" id="visit-confirmation">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed">check_circle</span>
+<div>
+<p class="font-body-sm text-body-sm font-semibold text-on-primary">Private Visit Request Confirmed</p>
+<p class="font-body-sm text-body-sm text-primary-fixed/90 mt-1" id="visit-summary"></p>
+</div>
+</div>
 </div>
 </div>
 </div>
 </section>
 </main>
-<!-- Footer -->
-<footer class="bg-surface-container-low border-t border-outline-variant">
+<!-- Footer (Shared Component) -->
+<footer class="w-full bg-surface-container-low border-t border-outline-variant mt-space-xl">
 <div class="w-full px-space-lg py-space-xl max-w-7xl mx-auto flex flex-col gap-space-md">
-<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
 <div>
-<span class="font-headline-sm text-headline-sm text-primary">Skyline Greens Residences</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">© 2025 Skyline Greens Residences, Wakad, Pune. All rights reserved.</p>
+<p class="font-headline-sm text-headline-sm text-primary">Skyline Greens Residences</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Email-only concierge: <a class="text-secondary hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
+</p>
 </div>
-<div class="flex flex-col sm:items-end gap-space-sm">
-<a class="font-label-md text-label-md text-on-surface-variant hover:text-secondary transition-colors" href="mailto:praduman.studio@gmail.com">
-            praduman.studio@gmail.com
+<div class="flex flex-wrap items-center gap-space-md">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-secondary transition-colors" href="mailto:concierge@skylinegreens.in">
+            concierge@skylinegreens.in
           </a>
-<a class="inline-flex items-center gap-space-xs font-label-md text-label-md font-bold text-secondary hover:text-primary transition-colors" href="../agency.html?niche=realestate#inquiry">
+<a class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-bold hover:bg-primary transition-all duration-200 active:scale-[0.98]" href="../agency.html?niche=realestate#inquiry">
 <span>Get This For Your Business</span>
 <span class="material-symbols-outlined text-[16px]">arrow_outward</span>
 </a>
 </div>
 </div>
+<div class="pt-space-md border-t border-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          © 2025 Skyline Greens Residences, Wakad, Pune. All rights reserved.
+        </p>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="../agency.html">
+          Business Inquiry
+        </a>
+</div>
 </div>
 </footer>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // 1. Floor Plan Switcher
-      const tab2 = document.getElementById('tab-2bhk');
-      const tab3 = document.getElementById('tab-3bhk');
-      const svg2 = document.getElementById('svg-2bhk');
-      const svg3 = document.getElementById('svg-3bhk');
-      const bpLabel = document.getElementById('bp-plate-label');
-      const specTitle = document.getElementById('spec-title');
-      const specArea = document.getElementById('spec-area');
-      const specBalcony = document.getElementById('spec-balcony');
-      const specPrice = document.getElementById('spec-price');
-      const specFacing = document.getElementById('spec-facing');
-      const walkthroughBtn = document.getElementById('schedule-walkthrough-btn');
-      const configSelect = document.getElementById('visitor-config');
+    (function () {
+      // 1. Floor-Plan Switcher
+      const floorPlans = {
+        "2bhk": {
+          badge: "2 BHK Luxe • Tower A & B",
+          price: "₹1.08 Cr*",
+          carpet: "842 sq.ft.",
+          balcony: "118 sq.ft.",
+          facing: "East / North-East",
+          rooms: [
+            { name: "Living & Dining", size: "11'0\" × 18'6\"" },
+            { name: "Master Bedroom", size: "11'6\" × 13'0\"" },
+            { name: "Guest Bedroom", size: "10'0\" × 11'6\"" },
+            { name: "Modular Kitchen", size: "8'0\" × 10'6\"" },
+            { name: "Sunset Sky-Deck", size: "11'0\" × 10'8\"" },
+            { name: "2 Designer Baths", size: "5'0\" × 8'0\"" }
+          ]
+        },
+        "3bhk": {
+          badge: "3 BHK Grand • Corner Sky Suite",
+          price: "₹1.48 Cr*",
+          carpet: "1,185 sq.ft.",
+          balcony: "165 sq.ft.",
+          facing: "East / West",
+          rooms: [
+            { name: "Grand Living & Dining", size: "13'0\" × 22'0\"" },
+            { name: "Master Suite", size: "12'6\" × 14'6\"" },
+            { name: "Bedroom 2", size: "11'0\" × 12'0\"" },
+            { name: "Bedroom 3 / Study", size: "10'6\" × 11'6\"" },
+            { name: "Kitchen + Utility", size: "9'0\" × 12'0\"" },
+            { name: "Wrap-Around Sky-Deck", size: "13'0\" × 12'8\"" }
+          ]
+        }
+      };
 
-      let activeConfig = '2 BHK Luxe';
+      const btn2 = document.getElementById("btn-2bhk");
+      const btn3 = document.getElementById("btn-3bhk");
+      const fpBadge = document.getElementById("fp-badge");
+      const fpPrice = document.getElementById("fp-price");
+      const fpCarpet = document.getElementById("fp-carpet");
+      const fpBalcony = document.getElementById("fp-balcony");
+      const fpFacing = document.getElementById("fp-facing");
+      const fpRooms = document.getElementById("fp-rooms");
 
-      function selectPlan(type) {
-        activeConfig = type;
-        if (type === '2 BHK Luxe') {
-          tab2.classList.add('bg-primary-container', 'text-on-primary');
-          tab2.classList.remove('text-on-surface-variant');
-          tab2.setAttribute('aria-selected', 'true');
-          tab3.classList.remove('bg-primary-container', 'text-on-primary');
-          tab3.classList.add('text-on-surface-variant');
-          tab3.setAttribute('aria-selected', 'false');
+      function renderFloorPlan(key) {
+        const data = floorPlans[key];
+        fpBadge.textContent = data.badge;
+        fpPrice.textContent = data.price;
+        fpCarpet.textContent = data.carpet;
+        fpBalcony.textContent = data.balcony;
+        fpFacing.textContent = data.facing;
 
-          svg2.classList.remove('hidden');
-          svg3.classList.add('hidden');
-          bpLabel.textContent = 'UNIT TYPE A // 2 BHK LUXE';
-          specTitle.textContent = '2 BHK Luxe Residence';
-          specArea.textContent = '842 sq.ft.';
-          specBalcony.textContent = '98 sq.ft.';
-          specPrice.textContent = '₹ 94.50 Lakhs*';
-          specFacing.textContent = 'North-East';
+        fpRooms.innerHTML = data.rooms.map(function (room) {
+          return (
+            '<div class="p-3.5 rounded-lg bg-surface-container-low border border-primary-container/10 flex items-center justify-between">' +
+              '<span class="font-body-sm text-body-sm text-on-surface font-medium">' + room.name + '</span>' +
+              '<span class="font-label-md text-label-md text-secondary tabular-nums font-bold">' + room.size + '</span>' +
+            '</div>'
+          );
+        }).join("");
+
+        if (key === "2bhk") {
+          btn2.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 bg-primary-container text-on-primary";
+          btn2.setAttribute("aria-selected", "true");
+          btn3.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 text-on-surface-variant hover:text-primary";
+          btn3.setAttribute("aria-selected", "false");
         } else {
-          tab3.classList.add('bg-primary-container', 'text-on-primary');
-          tab3.classList.remove('text-on-surface-variant');
-          tab3.setAttribute('aria-selected', 'true');
-          tab2.classList.remove('bg-primary-container', 'text-on-primary');
-          tab2.classList.add('text-on-surface-variant');
-          tab2.setAttribute('aria-selected', 'false');
-
-          svg3.classList.remove('hidden');
-          svg2.classList.add('hidden');
-          bpLabel.textContent = 'UNIT TYPE B // 3 BHK GRAND';
-          specTitle.textContent = '3 BHK Grand Residence';
-          specArea.textContent = '1,185 sq.ft.';
-          specBalcony.textContent = '145 sq.ft.';
-          specPrice.textContent = '₹ 1.38 Cr*';
-          specFacing.textContent = 'East Corner';
+          btn3.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 bg-primary-container text-on-primary";
+          btn3.setAttribute("aria-selected", "true");
+          btn2.className = "px-4 py-2 rounded-lg font-label-md text-label-md font-bold transition-all duration-200 text-on-surface-variant hover:text-primary";
+          btn2.setAttribute("aria-selected", "false");
         }
       }
 
-      tab2.addEventListener('click', () => selectPlan('2 BHK Luxe'));
-      tab3.addEventListener('click', () => selectPlan('3 BHK Grand'));
+      btn2.addEventListener("click", function () { renderFloorPlan("2bhk"); });
+      btn3.addEventListener("click", function () { renderFloorPlan("3bhk"); });
+      renderFloorPlan("2bhk");
 
-      walkthroughBtn.addEventListener('click', () => {
-        configSelect.value = activeConfig;
-        document.getElementById('site-visit-form').scrollIntoView({ behavior: 'smooth' });
+      // 2. Real-time INR Home Loan EMI Calculator
+      const amountSlider = document.getElementById("emi-amount");
+      const rateSlider = document.getElementById("emi-rate");
+      const tenureSlider = document.getElementById("emi-tenure");
+
+      const amountVal = document.getElementById("emi-amount-val");
+      const rateVal = document.getElementById("emi-rate-val");
+      const tenureVal = document.getElementById("emi-tenure-val");
+
+      const monthlyEl = document.getElementById("emi-monthly");
+      const principalEl = document.getElementById("emi-principal");
+      const interestEl = document.getElementById("emi-interest");
+      const totalEl = document.getElementById("emi-total");
+
+      const inrFormatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
       });
 
-      // 2. Real-Time INR EMI Calculator
-      const loanSlider = document.getElementById('loan-amount');
-      const rateSlider = document.getElementById('interest-rate');
-      const tenureSlider = document.getElementById('loan-tenure');
-
-      const loanDisplay = document.getElementById('loan-amount-display');
-      const rateDisplay = document.getElementById('interest-rate-display');
-      const tenureDisplay = document.getElementById('loan-tenure-display');
-
-      const emiMonthly = document.getElementById('emi-monthly');
-      const emiPrincipal = document.getElementById('emi-principal');
-      const emiInterest = document.getElementById('emi-interest');
-      const emiTotal = document.getElementById('emi-total');
-
-      const formatINR = (num) => '₹ ' + Math.round(num).toLocaleString('en-IN');
-
       function updateEMI() {
-        const P = parseFloat(loanSlider.value);
-        const annualRate = parseFloat(rateSlider.value);
-        const years = parseInt(tenureSlider.value, 10);
+        const P = Number(amountSlider.value);
+        const annualRate = Number(rateSlider.value);
+        const years = Number(tenureSlider.value);
 
         const r = annualRate / 12 / 100;
         const n = years * 12;
@@ -825,38 +842,55 @@
         const totalPayable = emi * n;
         const totalInterest = totalPayable - P;
 
-        loanDisplay.textContent = formatINR(P);
-        rateDisplay.textContent = annualRate.toFixed(1) + '%';
-        tenureDisplay.textContent = years + ' Years';
+        amountVal.textContent = inrFormatter.format(P);
+        rateVal.textContent = annualRate.toFixed(1) + "%";
+        tenureVal.textContent = years + " Years";
 
-        emiMonthly.textContent = formatINR(emi) + ' / mo';
-        emiPrincipal.textContent = formatINR(P);
-        emiInterest.textContent = formatINR(totalInterest);
-        emiTotal.textContent = formatINR(totalPayable);
+        monthlyEl.textContent = inrFormatter.format(Math.round(emi));
+        principalEl.textContent = inrFormatter.format(P);
+        interestEl.textContent = inrFormatter.format(Math.round(totalInterest));
+        totalEl.textContent = inrFormatter.format(Math.round(totalPayable));
       }
 
-      loanSlider.addEventListener('input', updateEMI);
-      rateSlider.addEventListener('input', updateEMI);
-      tenureSlider.addEventListener('input', updateEMI);
+      amountSlider.addEventListener("input", updateEMI);
+      rateSlider.addEventListener("input", updateEMI);
+      tenureSlider.addEventListener("input", updateEMI);
       updateEMI();
 
-      // 3. Site Visit Form Submission
-      const visitForm = document.getElementById('visit-form');
-      const confirmationBox = document.getElementById('visit-confirmation');
-      const confirmationDetails = document.getElementById('confirmation-details');
+      // 3. Site-Visit Form Submission
+      const visitForm = document.getElementById("visit-form");
+      const visitConfirmation = document.getElementById("visit-confirmation");
+      const visitSummary = document.getElementById("visit-summary");
 
-      visitForm.addEventListener('submit', (e) => {
+      visitForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        const name = document.getElementById('visitor-name').value.trim();
-        const email = document.getElementById('visitor-email').value.trim();
-        const config = configSelect.value;
-        const slot = document.getElementById('visitor-slot').value.trim();
+        const name = document.getElementById("visitor-name").value.trim();
+        const email = document.getElementById("visitor-email").value.trim();
+        const config = document.getElementById("visitor-config").value;
 
-        confirmationDetails.textContent = `Thank you, ${name}. Your ${config} walkthrough for ${slot} has been registered. Details sent to ${email}.`;
-        confirmationBox.classList.remove('hidden');
+        visitSummary.textContent =
+          "Thank you, " + name + ". Your viewing for " + config + " has been logged. Details will be sent to " + email + ".";
+        visitConfirmation.classList.remove("hidden");
         visitForm.reset();
       });
-    });
+
+      // 4. IntersectionObserver for Blur-Fade Reveals
+      const revealEls = document.querySelectorAll(".reveal-section");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealEls.forEach(function (el) { observer.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+      }
+    })();
   </script>
 <script id="corpos-motion-runtime">
 (function () {
