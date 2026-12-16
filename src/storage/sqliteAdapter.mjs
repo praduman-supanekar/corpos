@@ -592,6 +592,7 @@ export class SqliteStorageAdapter {
       fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
     }
     this.db = new DatabaseSync(dbPath);
+    this.db.exec('PRAGMA busy_timeout = 10000;');
     this.db.exec(SCHEMA_SQL);
     this._migrateQuotaColumns();
     this._migrateCompanyStateToV4();
