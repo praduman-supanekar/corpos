@@ -6,6 +6,7 @@ const HTTPS = 'https:' + '//';
 const WA_BASE = HTTPS + 'wa.me/';
 const TG_BASE = HTTPS + 'api.telegram.org/bot';
 const SITE_URL = HTTPS + 'corpos-studio.pages.dev';
+const STUDIO_EMAIL = 'praduman.studio@gmail.com';
 
 const BIG_CORP_OR_SEED_RE =
   /\b(belrise|badve|physics\s*wallah|career\s*launcher|t\.?i\.?m\.?e\.?|walter\s*pack|astemo|vaishali\s*restaurant|persian\s*darbar|savya\s*rasa|sassy\s*spoon|the\s*mills|thyme\s*&\s*whisk|kestrel\s*edge|northstar\s*oss)\b/i;
@@ -47,7 +48,55 @@ function shortName(name) {
     .split(/[|—–-]/)[0]
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 38);
+    .slice(0, 36);
+}
+
+function pickDemoUrl(name) {
+  const n = String(name || '').toLowerCase();
+  if (/dental|dentist|tooth|clinic|dr\.?\s|hospital|medical|health/.test(n)) {
+    return `${SITE_URL}/demos/clinic-token-pass.html`;
+  }
+  if (/gym|fitness|salon|spa|studio|velocity|workout/.test(n)) {
+    return `${SITE_URL}/demos/salon-gym-booking.html`;
+  }
+  if (/class|coach|academy|institute|education|jee|neet|upsc|mpsc|school/.test(n)) {
+    return `${SITE_URL}/demos/coaching-admission.html`;
+  }
+  if (/hotel|cafe|restaurant|kitchen|dining|bakery|food|bar/.test(n)) {
+    return `${SITE_URL}/demos/hotel-qr-menu.html`;
+  }
+  if (/real\s*estate|builder|property|housing|infra|constructions/.test(n)) {
+    return `${SITE_URL}/demos/real-estate-showcase.html`;
+  }
+  return `${SITE_URL}/demos/midc-digital-catalog.html`;
+}
+
+function buildProWhatsAppMessage(cleanName, fullName) {
+  const demoUrl = pickDemoUrl(fullName);
+  return [
+    `नमस्कार *${cleanName}* Team 👋`,
+    ``,
+    `मी *Praduman* — *CorpOS Digital Studio, Pune* मधून.`,
+    `तुमच्या business साठी आम्ही fast, mobile-ready custom website & QR system तयार करतो ✨`,
+    ``,
+    `✅ *Plans & Features:*`,
+    `• Mobile-first custom design + fast speed`,
+    `• Managed Care: ₹499 setup + ₹299/mo`,
+    `• One-Time: ₹699-₹2,499 (₹0/mo)`,
+    ``,
+    `🎯 *Live Demo (Tumchya Business Sathi):*`,
+    demoUrl,
+    ``,
+    `🌐 *Main Website:*`,
+    SITE_URL,
+    ``,
+    `⚡ *लवकर Reply साठी Email वरच Contact करा* (WhatsApp वर late reply होऊ शकतो):`,
+    `📧 ${STUDIO_EMAIL}`,
+    ``,
+    `तुमच्यासाठी free sample preview पाठवू का?`,
+    `— *Praduman* | CorpOS Digital Studio, Pune`,
+    `📧 ${STUDIO_EMAIL}`,
+  ].join('\n');
 }
 
 async function tryExtractEmail(website) {
@@ -132,14 +181,12 @@ async function main() {
     let email = r.email && String(r.email).includes('@') ? String(r.email).trim() : null;
     const digits = cleanDigits(r.whatsapp_e164 || r.phone);
 
-    // 1. Auto-filter big corporate chains, demo seeds, or completely contact-less dead leads
     if (BIG_CORP_OR_SEED_RE.test(name) || (!email && !digits && !r.website)) {
       updateOptOut.run(`${notes} [AUTO_FILTERED_${istDate}]`.trim(), nowIso, r.lead_id);
       filteredCount++;
       continue;
     }
 
-    // 2. Auto-enrich email from website if missing (max 10 fetches per run to stay fast)
     if (!email && r.website && enrichedCount < 10) {
       const found = await tryExtractEmail(r.website);
       if (found) {
@@ -149,14 +196,13 @@ async function main() {
       }
     }
 
-    // 3. Route into Email batch vs WhatsApp-only batch (skip already-sent)
     if (email) {
       if (!notes.includes('[EMAIL_DIGEST_SENT')) {
-        emailReady.push({ ...r, cleanName: shortName(name), email });
+        emailReady.push({ ...r, fullName: name, cleanName: shortName(name), email });
       }
     } else if (digits) {
       if (!notes.includes('[WA_DIGEST_SENT')) {
-        waReady.push({ ...r, cleanName: shortName(name), digits });
+        waReady.push({ ...r, fullName: name, cleanName: shortName(name), digits });
       }
     } else {
       updateOptOut.run(`${notes} [AUTO_FILTERED_NO_CONTACT_${istDate}]`.trim(), nowIso, r.lead_id);
@@ -167,14 +213,14 @@ async function main() {
   const emailBatch = emailReady.slice(0, maxEmailPerBatch);
   const waBatch = waReady.slice(0, maxWaPerBatch);
 
-  // Message 1: Batched Email Ready Digest (max 5 in ONE message)
   if (emailBatch.length > 0) {
     const lines = [
       `📧 CorpOS Email-Ready Leads (${istDate} · Batch ${emailBatch.length}/${emailReady.length})`,
       '',
       ...emailBatch.map((l, i) => `${i + 1}. ${l.cleanName}`),
       '',
-      'यांच्यासाठी ईमेल ड्राफ्ट तयार आहेत — Telegram वर /approvals दाबून १-क्लिक Approve करा.',
+      `यांच्यासाठी ईमेल ड्राफ्ट तयार आहेत — Telegram वर /approvals दाबून १-क्लिक Approve करा.`,
+      `📩 Official Reply Email: ${STUDIO_EMAIL}`,
     ];
     const sent = await sendTelegram(lines.join('\n'));
     if (sent?.ok) {
@@ -184,15 +230,9 @@ async function main() {
     }
   }
 
-  // Message 2: Batched WhatsApp Ready-to-Send Links (max 5 clickable buttons in ONE message!)
   if (waBatch.length > 0) {
     const buttons = waBatch.map((l, i) => {
-      const msg =
-        `नमस्कार ${l.cleanName} टीम,\n` +
-        `मी प्रद्युम्न (CorpOS Digital Studio, पुणे) मधून बोलतोय. ` +
-        `तुमच्या बिझनेससाठी आम्ही एक फास्ट, मोबाईल-रेडी वेबसाईट प्रिव्ह्यू तयार करू शकतो — ₹499 पासून सुरू.\n` +
-        `आमचं काम इथे बघू शकता: ${SITE_URL}\n` +
-        `तुमच्यासाठी फ्री सॅम्पल प्रिव्ह्यू पाठवू का?`;
+      const msg = buildProWhatsAppMessage(l.cleanName, l.fullName);
       return [
         {
           text: `💬 ${i + 1}. ${l.cleanName}`,
@@ -202,9 +242,9 @@ async function main() {
     });
 
     const waText =
-      `📱 CorpOS WhatsApp Ready-to-Send (${istDate} · Batch ${waBatch.length}/${waReady.length})\n` +
-      `खालील कोणत्याही नावावर टॅप करा — मेसेज आधीच टाईप केलेला असेल, फक्त Send दाबा!\n` +
-      `(उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये आपोआप येतील.)`;
+      `📱 CorpOS Pro WhatsApp Ready-to-Send (${istDate} · Batch ${waBatch.length}/${waReady.length})\n` +
+      `प्रत्येक बटनात त्या बिझनेसचा Live Demo + Main Website + Fast Reply Email (${STUDIO_EMAIL}) आधीच सेट आहे.\n` +
+      `टॅप करा → तपासून Send दाबा! (उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये येतील.)`;
 
     const sent = await sendTelegram(waText, buttons);
     if (sent?.ok) {
@@ -217,7 +257,7 @@ async function main() {
   db.close();
   console.log(
     JSON.stringify({
-      status: 'AUTO_LEAD_ROUTER_OK',
+      status: 'AUTO_LEAD_ROUTER_PRO_OK',
       istDate,
       autoFilteredDeadOrBigCorp: filteredCount,
       autoEnrichedEmails: enrichedCount,
