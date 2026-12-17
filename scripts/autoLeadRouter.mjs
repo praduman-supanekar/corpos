@@ -87,7 +87,7 @@ function buildProWhatsAppMessage(cleanName, fullName) {
     `🎯 *Live Demo (Tumchya Business Sathi):*`,
     demoUrl,
     ``,
-    `🌐 *Main Website:*`,
+    `🌐 *Booking & Itar Brands che Websites / Review Pahanyasathi (Main Website):*`,
     SITE_URL,
     ``,
     `⚡ *लवकर Reply साठी Email वरच Contact करा* (WhatsApp वर late reply होऊ शकतो):`,
