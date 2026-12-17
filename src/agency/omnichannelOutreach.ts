@@ -1425,6 +1425,8 @@ export function buildStep1ColdOutreachEmail(
     issueLine,
     `We combine proven high-converting UX patterns with live PageSpeed proof so local customers convert on 4G mobile — inspect a working interactive animated ${niche} preview here: ${liveLink} (${startingPriceNote}).`,
     '',
+    `Note: That link is only a sample demo — we build 100% custom-made sites tailored with your real visuals, preferred designs, modern effects, and your final approval. Explore more brand websites or book directly on our main site: ${showcaseUrl} (reply directly to this email for the fastest response).`,
+    '',
     `Reply YES if you would like to see a private interactive animated preview built for ${client} in 7 days?`,
     '',
     `Warm regards,`,
