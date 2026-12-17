@@ -165,8 +165,8 @@ async function buildCustomWhatsAppMessage(cleanName, fullName) {
     `🎯 *Live Demo (${nicheInfo.niche}):* ${nicheInfo.demoUrl}`,
     `🌐 *Booking & Itar Brands Review:* ${SITE_URL}`,
     ``,
-    `⚡ *Fast Reply साठी Email वरच Contact करा* (WhatsApp वर late reply होऊ शकतो):`,
-    `📧 ${STUDIO_EMAIL}`,
+    `💬 *हवं असल्यास इथेच WhatsApp वर "Yes" किंवा "Demo" रिप्लाय करा* — मी स्वतः लगेच बोलतो!`,
+    `🛠️ *(Website नंतर 24/7 Fast Support & Updates साठी Email Desk: ${STUDIO_EMAIL})*`,
     ``,
     `तुमच्यासाठी free sample preview पाठवू का?`,
     `— *Praduman* | CorpOS Digital Studio`,
@@ -220,7 +220,7 @@ async function sendTelegram(text, inlineKeyboard = null) {
 async function main() {
   const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
   const istDate = istNow.toISOString().slice(0, 10);
-  const maxEmailPerBatch = Number(process.env.CORPOS_DAILY_EMAIL_BATCH || 5);
+  const maxEmailPerBatch = Number(process.env.CORPOS_DAILY_EMAIL_BATCH || 0);
   const maxWaPerBatch = Number(process.env.CORPOS_DAILY_WA_BATCH || 5);
 
   const db = new DatabaseSync(findDb());
@@ -261,22 +261,13 @@ async function main() {
       continue;
     }
 
-    if (!email && r.website && enrichedCount < 10) {
-      const found = await tryExtractEmail(r.website);
-      if (found) {
-        email = found;
-        updateEmail.run(found, nowIso, r.lead_id);
-        enrichedCount++;
-      }
-    }
-
-    if (email) {
-      if (!notes.includes('[EMAIL_DIGEST_SENT')) {
-        emailReady.push({ ...r, fullName: name, cleanName: shortName(name), email });
-      }
-    } else if (digits) {
+    if (digits) {
       if (!notes.includes('[WA_DIGEST_SENT')) {
         waReady.push({ ...r, fullName: name, cleanName: shortName(name), digits });
+      }
+    } else if (maxEmailPerBatch > 0 && email) {
+      if (!notes.includes('[EMAIL_DIGEST_SENT')) {
+        emailReady.push({ ...r, fullName: name, cleanName: shortName(name), email });
       }
     } else {
       updateOptOut.run(`${notes} [AUTO_FILTERED_NO_CONTACT_${istDate}]`.trim(), nowIso, r.lead_id);
@@ -319,7 +310,7 @@ async function main() {
 
     const waText =
       `📱 CorpOS Gemini-Custom WhatsApp Batch (${istDate} · ${waBatch.length}/${waReady.length})\n` +
-      `प्रत्येक क्लायंटसाठी Gemini ने वेगळा कस्टम मेसेज + त्याचा Live Demo + Booking Main Website + Fast Reply Email तयार केलाय.\n` +
+      `प्रत्येक क्लायंटसाठी Gemini ने वेगळा कस्टम मेसेज + त्याचा Live Demo + Direct WhatsApp Reply CTA तयार केलाय.\n` +
       `टॅप करा → Send दाबा! (उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये येतील.)`;
 
     const sent = await sendTelegram(waText, buttons);
