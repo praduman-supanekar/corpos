@@ -43,6 +43,9 @@ export function loadDepartmentBrainForAgent(
     const obj = v.objectionPlaybooks?.[seed % v.objectionPlaybooks.length];
     const hook = v.auditHooksForKavya?.[seed % v.auditHooksForKavya.length];
     const gh = (v.githubSources || []).flatMap((g: any) => g.rules || []).slice(0, 4);
+    const tones = (v.toneRules || []).slice(0, 4);
+    const banned = (v.wordsToAvoid || []).slice(0, 8);
+    const ytFw = v.youtubeFrameworks?.[seed % (v.youtubeFrameworks?.length || 1)];
     return [
       `[SALES & OUTREACH BRAIN — ${id}]`,
       email ? `Email Angle (${email.niche}): ${email.subject} | Hook: ${email.hook} | CTA: ${email.cta}` : '',
@@ -50,6 +53,9 @@ export function loadDepartmentBrainForAgent(
       obj ? `Objection Playbook (${obj.type}): ${obj.reply}` : '',
       hook ? `Audit Hook: ${hook}` : '',
       gh.length ? `GitHub Sales Intel: ${gh.join(' | ')}` : '',
+      ytFw ? `Framework (${ytFw.name}): ${ytFw.rule}` : '',
+      tones.length ? `Tone Rules: ${tones.join(' | ')}` : '',
+      banned.length ? `STRICTLY AVOID WORDS: ${banned.join(', ')}` : '',
     ].filter(Boolean).join('\n');
   }
 

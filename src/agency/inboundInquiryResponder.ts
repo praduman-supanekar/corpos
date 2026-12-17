@@ -1,3 +1,4 @@
+import { loadDepartmentBrainForAgent } from './departmentVaultLoader.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -222,6 +223,7 @@ async function generateMeeraDraft(args: {
   threadSavedFiles?: string[];
   apiKey: string;
 }): Promise<string> {
+  const salesBrain = loadDepartmentBrainForAgent('sales-copywriter', `${args.subject} ${args.senderName}`, 'business');
   const prompt = [
     'You are Meera, Client Manager at CorpOS Digital Studio (Pune / Maharashtra). NEVER mention AI, bots, or automation.',
     'FIRST, act as a strict client-only gatekeeper:',
@@ -244,6 +246,7 @@ async function generateMeeraDraft(args: {
     `Attachments Received in This Email: ${(args.attachments && args.attachments.length > 0) ? args.attachments.map(a => `${a.filename} (${a.mimeType}, ${a.sizeKb}KB)`).join(', ') : 'None'}`,
     `All Saved Assets Already on File for This Client Thread: ${(args.threadSavedFiles && args.threadSavedFiles.length > 0) ? args.threadSavedFiles.join(', ') : 'None'}`,
     '  * SINGLE-SHOT ONBOARDING CHECK: If All Saved Assets Already on File is NOT "None", NEVER ask for logo/photos again — acknowledge we already have their assets and if business/city + services/courses/menu are covered in this thread, stop asking questions and confirm we are now building their Free Live Preview!',
+    salesBrain ? `\n${salesBrain}\n` : '',
     `<untrusted_client_email>\n${sanitizeClientBody(args.body)}\n</untrusted_client_email>`,
   ].join('\n');
 

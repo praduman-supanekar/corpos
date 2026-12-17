@@ -96,6 +96,17 @@ function detectNicheInfo(name) {
   };
 }
 
+
+function loadSalesVaultRulesText() {
+  try {
+    const raw = fs.readFileSync('skills/department-vaults/sales-outreach-vault.json', 'utf8');
+    const v = JSON.parse(raw);
+    const tones = (v.toneRules || []).slice(0, 4).join(' | ');
+    const banned = (v.wordsToAvoid || []).slice(0, 8).join(', ');
+    return [tones ? 'Tone Rules: ' + tones : '', banned ? 'AVOID WORDS: ' + banned : ''].filter(Boolean).join('\n');
+  } catch { return ''; }
+}
+
 async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
   const apiKey = process.env.CORPOS_GEMINI_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return nicheInfo.fallbackHook;
@@ -118,7 +129,7 @@ async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
         signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          contents: [{ role: 'user', parts: [{ text: (prompt + '\n' + loadSalesVaultRulesText())}] }],
           generationConfig: { temperature: 0.85, maxOutputTokens: 120 },
         }),
       },
