@@ -2134,3 +2134,35 @@ ${CRAFT_SKILLS_SHARED_CSS}
     qa,
   };
 }
+
+// === CORPOS_INDIA_MICRO_APP_BUILDER_MODES ===
+export const INDIA_MICRO_APP_BUILDER_MODES = Object.freeze({
+  wedding_microsite: {
+    niche: 'luxury-animated-wedding-microsite',
+    style: 'ARDEN_LUXURY_VILLA',
+    effect: 'WARM_IVORY_GALLERY',
+    demoPath: 'public/demos/wedding-microsite.html',
+    requiredWidgets: ['wax_seal_reveal', 'bilingual_toggle', 'event_timeline', 'countdown_timer', 'rsvp_whatsapp'],
+  },
+  digital_catalogue: {
+    niche: 'interactive-digital-catalogue',
+    style: 'BEAUTY_SPA_LUXURY',
+    effect: 'HORIZONTAL_LOOKBOOK_RAIL',
+    demoPath: 'public/demos/digital-catalogue.html',
+    requiredWidgets: ['live_search', 'category_filter', 'cart_drawer', 'whatsapp_checkout'],
+  },
+  plot_availability_map: {
+    niche: 'builder-plot-availability-map',
+    style: 'FORMA_ARCHITECTURAL',
+    effect: 'CINEMATIC_DARK_MONOLITH',
+    demoPath: 'public/demos/plot-availability-map.html',
+    requiredWidgets: ['clickable_svg_plot_map', 'status_filters', 'plot_detail_popup', 'live_emi_calculator'],
+  },
+  catering_menu_builder: {
+    niche: 'caterer-interactive-menu-estimator',
+    style: 'MENUMAISON_STICKY',
+    effect: 'EDITORIAL_SPLIT_ATELIER',
+    demoPath: 'public/demos/catering-menu-builder.html',
+    requiredWidgets: ['guest_count_slider', 'veg_jain_menu_selector', 'live_per_plate_estimator', 'whatsapp_quote'],
+  },
+});

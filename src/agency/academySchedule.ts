@@ -550,3 +550,31 @@ export async function runScheduledAcademyTrainingIfDue(
     slotKey: activeSlot.slotKey,
   });
 }
+
+// === CORPOS_INDIA_MICRO_APP_ACADEMY_TOPICS ===
+export const INDIA_MICRO_APP_ACADEMY_TOPICS: ReadonlyArray<{
+  readonly id: string;
+  readonly targetAgent: string;
+  readonly youtubeQuery: string;
+}> = Object.freeze([
+  {
+    id: 'wedding-microsite-craft',
+    targetAgent: 'prod-ux',
+    youtubeQuery: 'interactive animated Indian wedding invitation website HTML CSS GSAP envelope reveal',
+  },
+  {
+    id: 'whatsapp-digital-catalogue-ux',
+    targetAgent: 'eng-frontend',
+    youtubeQuery: 'vanilla JS digital product catalogue search filter cart WhatsApp checkout mobile UX',
+  },
+  {
+    id: 'builder-plot-map-emi',
+    targetAgent: 'eng-frontend',
+    youtubeQuery: 'interactive SVG real estate plot availability map tooltip home loan EMI calculator JS',
+  },
+  {
+    id: 'caterer-menu-estimator',
+    targetAgent: 'qa-design-critic',
+    youtubeQuery: 'interactive catering per plate menu builder guest count slider price estimator HTML JS',
+  },
+]);

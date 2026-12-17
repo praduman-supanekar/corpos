@@ -964,3 +964,59 @@ export function formatUnexpectedQuestionTelegramCard(
     reply_markup,
   };
 }
+
+// === CORPOS_PRIYA_INDIA_MICRO_APP_INTAKE ===
+export interface IndiaMicroAppIntakeSpec {
+  readonly id: 'luxury_wedding_microsite' | 'interactive_digital_catalogue' | 'builder_plot_availability_map' | 'caterer_interactive_menu_builder';
+  readonly matchPattern: RegExp;
+  readonly introMarathi: string;
+  readonly questions: readonly string[];
+}
+
+export const INDIA_MICRO_APP_QUESTIONNAIRES: ReadonlyArray<IndiaMicroAppIntakeSpec> = Object.freeze([
+  {
+    id: 'luxury_wedding_microsite',
+    matchPattern: /\b(?:wedding|marriage|invitation|patrika|mangal\s*karyalaya|lawn|event\s*planner|photographer)\b|लग्न|पत्रिका|मंगल\s*कार्यालय/iu,
+    introMarathi: 'Chhan! Luxury Animated Wedding Micro-Site sathi tumhala kahich type karaychi garaj nahi — fakt he pathva:',
+    questions: [
+      '1. Tumchya original lagnapatrikecha (wedding card) 1 clear photo pathva (patrika ajun chhapli nasel tarach vadhu-var naav, tarikh, muhurta ani venue lihun pathva).',
+      '2. Pre-wedding / couple che 3-5 khare photos + RSVP sathi kutumbatil ekacha WhatsApp number.',
+      '3. Bhasha nivad: Marathi, English ki donhi (Bilingual)?',
+    ],
+  },
+  {
+    id: 'interactive_digital_catalogue',
+    matchPattern: /\b(?:saree|paithani|clothing|furniture|tiles|electronics|showroom|digital\s*catalog|whatsapp\s*checkout)\b|साडी|फर्निचर|टाईल्स|कॅटलॉग/iu,
+    introMarathi: 'Mast! Interactive Digital Catalogue + WhatsApp Checkout sathi fakt he pathva:',
+    questions: [
+      '1. Tumchya products chi PDF catalogue (kitihi MB chi aso) kinva 10-25 khare product photos + naav + kimmat pathva.',
+      '2. Dukanache naav, patta, timings ani order ghenyacha WhatsApp number.',
+      '3. Delivery / payment niyam (Home delivery / Store pickup / UPI) ani logo (nasel tar clean monogram banvu).',
+    ],
+  },
+  {
+    id: 'builder_plot_availability_map',
+    matchPattern: /\b(?:plot|plots|na\s*plot|layout\s*map|availability\s*map|builder|developer|township|rera)\b|प्लॉट|बिल्डर|लेआउट/iu,
+    introMarathi: 'Uttam! Builders Interactive Plot/Flat Availability Map + EMI sathi fakt he pathva:',
+    questions: [
+      '1. Layout map cha clear photo/PDF + Brochure PDF (RERA/PMRDA number ani sq.ft. dar aslela).',
+      '2. Konte plots Available (Green), Hold (Yellow) ani Sold (Red) ahet tyachi chhoti yadi.',
+      '3. Site Google Maps link + Sales team cha WhatsApp number.',
+    ],
+  },
+  {
+    id: 'caterer_interactive_menu_builder',
+    matchPattern: /\b(?:caterer|catering|per[-\s]?plate|menu\s*builder|feast|buffet|thali\s*package)\b|केटरर्स|केटरिंग|प्लेट/iu,
+    introMarathi: 'Chhan! Caterers Interactive Per-Plate Menu Builder & Estimator sathi fakt he pathva:',
+    questions: [
+      '1. Tumchya chhaplelya menu card cha clear photo kinva PDF (Starters, Main Course, Live Counters, Sweets + per-plate dar).',
+      '2. Pure Veg / Jain / Non-Veg options ani minimum guest limit (e.g. 50 / 100 guests).',
+      '3. Business naav, service city ani booking WhatsApp number.',
+    ],
+  },
+]);
+
+export function getIndiaMicroAppQuestions(nicheOrMessage: string): IndiaMicroAppIntakeSpec | null {
+  const txt = String(nicheOrMessage || '');
+  return INDIA_MICRO_APP_QUESTIONNAIRES.find((q) => q.matchPattern.test(txt)) ?? null;
+}

@@ -739,3 +739,48 @@ export const OUTREACH_VALUE_LADDER = {
   mainProfitMaker: 'Custom Business Website + QR System (₹2,999–₹6,999): Clinics, MIDC, Real Estate, Multi-Page',
   monthlyCare: 'Monthly Care (₹499–₹999/mo): Hosting + Updates + Google Maps SEO',
 } as const;
+
+// === CORPOS_INDIA_MICRO_APPS_PRICING_REF ===
+export interface IndiaMicroAppServiceRef {
+  readonly id: 'luxury_wedding_microsite' | 'interactive_digital_catalogue' | 'builder_plot_availability_map' | 'caterer_interactive_menu_builder';
+  readonly name: string;
+  readonly priceRangeInr: string;
+  readonly demoUrl: string;
+  readonly targetBuyers: readonly string[];
+  readonly zeroFrictionInput: string;
+}
+
+export const INDIA_MICRO_APP_SERVICES_REFERENCE: ReadonlyArray<IndiaMicroAppServiceRef> = Object.freeze([
+  {
+    id: 'luxury_wedding_microsite',
+    name: 'Luxury Animated Indian Wedding Micro-Site',
+    priceRangeInr: '₹999–₹2,999',
+    demoUrl: 'https://corpos-studio.pages.dev/demos/wedding-microsite.html',
+    targetBuyers: ['Mangal Karyalaya', 'Wedding Lawns', 'Wedding Photographers', 'Event Planners'],
+    zeroFrictionInput: 'Printed Wedding Card photo + 3-5 pre-wedding photos + 1 family RSVP WhatsApp number',
+  },
+  {
+    id: 'interactive_digital_catalogue',
+    name: 'Interactive Digital Catalogue + WhatsApp Checkout',
+    priceRangeInr: '₹1,499–₹3,999',
+    demoUrl: 'https://corpos-studio.pages.dev/demos/digital-catalogue.html',
+    targetBuyers: ['Saree & Clothing Showrooms', 'Furniture Showrooms', 'Tiles & Sanitaryware', 'Electronics'],
+    zeroFrictionInput: 'Existing Product PDF Catalogue (any size) OR 10-25 real product photos + prices + WhatsApp number',
+  },
+  {
+    id: 'builder_plot_availability_map',
+    name: 'Builders Interactive Plot / Flat Availability Map + EMI',
+    priceRangeInr: '₹2,999–₹6,999+',
+    demoUrl: 'https://corpos-studio.pages.dev/demos/plot-availability-map.html',
+    targetBuyers: ['Real Estate Builders', 'NA Plot Developers', 'Township Promoters'],
+    zeroFrictionInput: 'Plot Layout Map photo/PDF + Brochure PDF + list of Sold/Hold plot numbers + Sales WhatsApp',
+  },
+  {
+    id: 'caterer_interactive_menu_builder',
+    name: 'Caterers Interactive Per-Plate Menu Builder & Estimator',
+    priceRangeInr: '₹2,499–₹4,999',
+    demoUrl: 'https://corpos-studio.pages.dev/demos/catering-menu-builder.html',
+    targetBuyers: ['Wedding Caterers', 'Event Catering Groups', 'Pure Veg & Jain Caterers'],
+    zeroFrictionInput: 'Printed Menu Card photo/PDF + minimum guest count + booking WhatsApp number',
+  },
+]);

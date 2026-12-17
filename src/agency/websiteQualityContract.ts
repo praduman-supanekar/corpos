@@ -1304,4 +1304,62 @@ export function auditProDesignGuardrails(
   };
 }
 
+// === CORPOS_ZOYA_INDIA_MICRO_APP_QA ===
+export type IndiaMicroAppQaType =
+  | 'wedding_microsite'
+  | 'digital_catalogue'
+  | 'plot_availability_map'
+  | 'catering_menu_builder';
 
+export interface IndiaMicroAppQaResult {
+  passed: boolean;
+  appType: IndiaMicroAppQaType;
+  hardFails: string[];
+  warnings: string[];
+}
+
+export function auditIndiaMicroAppQuality(
+  html: string,
+  appType: IndiaMicroAppQaType,
+): IndiaMicroAppQaResult {
+  const raw = String(html || '');
+  const hardFails: string[] = [];
+  const warnings: string[] = [];
+
+  if (!/prefers-reduced-motion/i.test(raw)) {
+    warnings.push('MISSING_PREFERS_REDUCED_MOTION');
+  }
+  if (!/min-heights*:s*4[4-9]px|min-heights*:s*[5-9]dpx|paddings*:s*1[2-9]px/i.test(raw)) {
+    warnings.push('CHECK_44PX_MOBILE_TAP_TARGETS');
+  }
+
+  if (appType === 'wedding_microsite') {
+    if (!/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(raw)) {
+      hardFails.push('WEDDING_MISSING_NOINDEX_META');
+    }
+    if (/panchamsupanekar0001@gmail\.com/i.test(raw)) {
+      hardFails.push('PRIVATE_FOUNDER_EMAIL_LEAKED');
+    }
+  }
+
+  if (appType === 'digital_catalogue' || appType === 'plot_availability_map' || appType === 'catering_menu_builder') {
+    if (!/tabular-nums/i.test(raw)) {
+      warnings.push('MISSING_TABULAR_NUMS_FOR_INR_FIGURES');
+    }
+  }
+
+  if (appType === 'digital_catalogue' && !/wa\.me|whatsapp/i.test(raw)) {
+    hardFails.push('CATALOGUE_MISSING_WHATSAPP_CHECKOUT');
+  }
+
+  if ((appType === 'plot_availability_map' || appType === 'catering_menu_builder') && !/<input[^>]+type=["']range["']|addEventListener/i.test(raw)) {
+    hardFails.push('INTERACTIVE_ESTIMATOR_JS_MISSING');
+  }
+
+  return {
+    passed: hardFails.length === 0,
+    appType,
+    hardFails,
+    warnings,
+  };
+}
