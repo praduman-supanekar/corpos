@@ -1694,6 +1694,42 @@
         "| 05 | [Text & Typography](#05) | 19 |",
         "Each technique's code and README are in its folder under [animations/](animations/)."
       ]
+    },
+    {
+      "repo": "make-interfaces-feel-better",
+      "topic": "Tactile UI polish & micro-interactions",
+      "rules": [
+        "AGENTS.md",
+        "What this repository is",
+        "Structure",
+        "Authoring conventions",
+        "CLAUDE.md",
+        "Install"
+      ]
+    },
+    {
+      "repo": "transitions-dev",
+      "topic": "View transitions & fluid motion choreography",
+      "rules": [
+        "Transitions.dev",
+        "Transitions",
+        "Install with the CLI (npm)",
+        "Use as an agent skill",
+        "Refine tool",
+        "inject the panel + start the local relay (deterministic suggestions work immediately)"
+      ]
+    },
+    {
+      "repo": "impeccable",
+      "topic": "Anti-AI-slop design craft & visual hierarchy",
+      "rules": [
+        "Setup",
+        "Modes",
+        "Commands",
+        "Assess Adaptation Challenge",
+        "Plan Adaptation Strategy",
+        "Mobile Adaptation (Desktop → Mobile)"
+      ]
     }
   ],
   "layoutPatterns": [
