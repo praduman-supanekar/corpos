@@ -5,7 +5,7 @@
   "builtCount": 6,
   "skippedCount": 0,
   "failedCount": 0,
-  "refinementCount": 3,
+  "refinementCount": 6,
   "failoverEvents": [],
   "stateFile": "output/stitch-state.json",
   "qaReportFile": "output/stitch-qa-report.json",
@@ -18,155 +18,11 @@
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": "ac6ee388faf243e6994c660b1e99aa3a",
-      "refinementTriggered": false,
-      "refinementSucceeded": false,
-      "htmlBytes": 54210,
-      "screenshotBytes": 534927,
-      "policyAudit": {
-        "passed": true,
-        "zoyaScore": 100,
-        "criticalIssues": [],
-        "warnings": []
-      },
-      "visualQa": {
-        "status": "VISUAL_QA_SKIPPED",
-        "passed": true,
-        "score": null,
-        "defects": [],
-        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
-      },
-      "visionScan": {
-        "category": "PAPER_MENU_OR_RATE_CARD",
-        "routingAction": "EXTRACT_DATA_ONLY",
-        "confidence": 0.96,
-        "notes": "Image is a screenshot of an existing digital QR menu for Spice Courtyard Craft Cafe, Koregaon Park, Pune."
-      },
-      "failovers": [],
-      "error": null,
-      "updatedAt": "2026-12-16T05:25:10.821Z"
-    },
-    {
-      "slug": "clinic-token-pass",
-      "file": "public/demos/clinic-token-pass.html",
-      "screenshot": "output/stitch-previews/clinic-token-pass.png",
-      "status": "BUILT",
-      "keyLabel": "Key #1",
-      "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": "4654398813426892556",
-      "screenId": "870460d72a184094ba525adb16669a31",
-      "refinementTriggered": false,
-      "refinementSucceeded": false,
-      "htmlBytes": 42508,
-      "screenshotBytes": 392470,
-      "policyAudit": {
-        "passed": true,
-        "zoyaScore": 100,
-        "criticalIssues": [],
-        "warnings": []
-      },
-      "visualQa": {
-        "status": "VISUAL_QA_SKIPPED",
-        "passed": true,
-        "score": null,
-        "defects": [],
-        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
-      },
-      "visionScan": {
-        "category": "PAPER_MENU_OR_RATE_CARD",
-        "routingAction": "EXTRACT_DATA_ONLY",
-        "confidence": 0.85,
-        "notes": "Image is a digital mobile interface/fee estimator rather than a printed paper menu."
-      },
-      "failovers": [],
-      "error": null,
-      "updatedAt": "2026-12-16T05:33:38.966Z"
-    },
-    {
-      "slug": "salon-gym-booking",
-      "file": "public/demos/salon-gym-booking.html",
-      "screenshot": "output/stitch-previews/salon-gym-booking.png",
-      "status": "BUILT",
-      "keyLabel": "Key #1",
-      "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": "4654398813426892556",
-      "screenId": "74c0d7a2030e4e9bb99b195ad06d3418",
-      "refinementTriggered": false,
-      "refinementSucceeded": false,
-      "htmlBytes": 43842,
-      "screenshotBytes": 1016952,
-      "policyAudit": {
-        "passed": true,
-        "zoyaScore": 100,
-        "criticalIssues": [],
-        "warnings": []
-      },
-      "visualQa": {
-        "status": "VISUAL_QA_SKIPPED",
-        "passed": true,
-        "score": null,
-        "defects": [],
-        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
-      },
-      "visionScan": {
-        "category": "PAPER_MENU_OR_RATE_CARD",
-        "routingAction": "EXTRACT_DATA_ONLY",
-        "confidence": 0.85,
-        "notes": "Image is a digital web/mobile booking UI screenshot ('Atelier Noir & IronPulse') rather than a physical printed rate card.; Only the 'Salon & Spa' tab services are visible; services and prices under the 'Gym & Turf' tab are not shown in this screenshot."
-      },
-      "failovers": [],
-      "error": null,
-      "updatedAt": "2026-12-16T05:37:07.430Z"
-    },
-    {
-      "slug": "coaching-admission",
-      "file": "public/demos/coaching-admission.html",
-      "screenshot": "output/stitch-previews/coaching-admission.png",
-      "status": "BUILT",
-      "keyLabel": "Key #1",
-      "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": "4654398813426892556",
-      "screenId": "bae2dd84cf3442e193c935bed31e0855",
+      "screenId": "9de3ea08f6b34506a5f29c1372403e27",
       "refinementTriggered": true,
       "refinementSucceeded": false,
-      "htmlBytes": 59678,
-      "screenshotBytes": 909150,
-      "policyAudit": {
-        "passed": true,
-        "zoyaScore": 100,
-        "criticalIssues": [],
-        "warnings": []
-      },
-      "visualQa": {
-        "status": "VISUAL_QA_SKIPPED",
-        "passed": true,
-        "score": null,
-        "defects": [],
-        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
-      },
-      "visionScan": {
-        "category": "UNUSABLE_OR_IRRELEVANT",
-        "routingAction": "REJECT_POLITELY",
-        "confidence": 0.95,
-        "notes": "Image is a full-page website screenshot for Apex Science Academy, Pune, rather than a printed rate card, visiting card, logo, portrait, or shop/product photo."
-      },
-      "failovers": [],
-      "error": null,
-      "updatedAt": "2026-12-16T05:39:56.661Z"
-    },
-    {
-      "slug": "midc-digital-catalog",
-      "file": "public/demos/midc-digital-catalog.html",
-      "screenshot": "output/stitch-previews/midc-digital-catalog.png",
-      "status": "BUILT",
-      "keyLabel": "Key #1",
-      "keyFingerprint": "key_f58abeefd6ac",
-      "projectId": "4654398813426892556",
-      "screenId": "90358bd399414e40b96abbeca848b467",
-      "refinementTriggered": true,
-      "refinementSucceeded": false,
-      "htmlBytes": 50777,
-      "screenshotBytes": 901352,
+      "htmlBytes": 55476,
+      "screenshotBytes": 494441,
       "policyAudit": {
         "passed": true,
         "zoyaScore": 100,
@@ -188,21 +44,21 @@
       },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-16T05:51:15.108Z"
+      "updatedAt": "2026-12-16T09:57:46.771Z"
     },
     {
-      "slug": "real-estate-showcase",
-      "file": "public/demos/real-estate-showcase.html",
-      "screenshot": "output/stitch-previews/real-estate-showcase.png",
+      "slug": "clinic-token-pass",
+      "file": "public/demos/clinic-token-pass.html",
+      "screenshot": "output/stitch-previews/clinic-token-pass.png",
       "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": "e4b1eadd5cfe4c35b3ec5a4a08b76d68",
+      "screenId": "90bceaa5f2e9465f8f3f733fcb6ebef6",
       "refinementTriggered": true,
       "refinementSucceeded": false,
-      "htmlBytes": 53232,
-      "screenshotBytes": 708875,
+      "htmlBytes": 43823,
+      "screenshotBytes": 404107,
       "policyAudit": {
         "passed": true,
         "zoyaScore": 100,
@@ -218,14 +74,158 @@
       },
       "visionScan": {
         "category": "UNUSABLE_OR_IRRELEVANT",
-        "routingAction": "NEEDS_MANUAL_REVIEW",
-        "confidence": 0,
-        "notes": "Gemini Vision returned malformed JSON; zero items extracted and routed to manual review."
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.92,
+        "notes": "Image is a mobile web app UI screenshot rather than a physical rate card, visiting card, logo, doctor portrait, or clinic photo."
       },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-16T05:53:24.665Z"
+      "updatedAt": "2026-12-16T10:02:56.519Z"
+    },
+    {
+      "slug": "salon-gym-booking",
+      "file": "public/demos/salon-gym-booking.html",
+      "screenshot": "output/stitch-previews/salon-gym-booking.png",
+      "status": "BUILT",
+      "keyLabel": "Key #1",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "projectId": "4654398813426892556",
+      "screenId": "2752f94580de49399eb6bcea158979ae",
+      "refinementTriggered": true,
+      "refinementSucceeded": true,
+      "htmlBytes": 44817,
+      "screenshotBytes": 628647,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.88,
+        "notes": "Image is a mobile website/app UI screenshot rather than a physical printed rate card.; Only Salon & Spa services are visible; the Gym & Turf tab items are not shown."
+      },
+      "failovers": [],
+      "error": null,
+      "updatedAt": "2026-12-16T10:07:04.841Z"
+    },
+    {
+      "slug": "coaching-admission",
+      "file": "public/demos/coaching-admission.html",
+      "screenshot": "output/stitch-previews/coaching-admission.png",
+      "status": "BUILT",
+      "keyLabel": "Key #1",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "projectId": "4654398813426892556",
+      "screenId": "001349ab706a438b8c81e4a818b0037f",
+      "refinementTriggered": true,
+      "refinementSucceeded": false,
+      "htmlBytes": 53668,
+      "screenshotBytes": 857063,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.96,
+        "notes": "Image is a mobile website screenshot rather than a photo of a printed rate card, visiting card, logo, owner portrait, or premises."
+      },
+      "failovers": [],
+      "error": null,
+      "updatedAt": "2026-12-16T10:13:38.000Z"
+    },
+    {
+      "slug": "midc-digital-catalog",
+      "file": "public/demos/midc-digital-catalog.html",
+      "screenshot": "output/stitch-previews/midc-digital-catalog.png",
+      "status": "BUILT",
+      "keyLabel": "Key #1",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "projectId": "4654398813426892556",
+      "screenId": "7ba46c40236a4e25ae73b8cf3f70434e",
+      "refinementTriggered": true,
+      "refinementSucceeded": false,
+      "htmlBytes": 51268,
+      "screenshotBytes": 881429,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.92,
+        "notes": "Image is a full-page mobile website screenshot with broken product image icons rather than a physical menu, visiting card, logo, or product photo."
+      },
+      "failovers": [],
+      "error": null,
+      "updatedAt": "2026-12-16T10:18:58.083Z"
+    },
+    {
+      "slug": "real-estate-showcase",
+      "file": "public/demos/real-estate-showcase.html",
+      "screenshot": "output/stitch-previews/real-estate-showcase.png",
+      "status": "BUILT",
+      "keyLabel": "Key #1",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "projectId": "4654398813426892556",
+      "screenId": "13ca36130d98456ab81aefcc692d28a3",
+      "refinementTriggered": true,
+      "refinementSucceeded": false,
+      "htmlBytes": 54112,
+      "screenshotBytes": 996286,
+      "policyAudit": {
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
+        "warnings": []
+      },
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.94,
+        "notes": "Image is a full-page mobile website screenshot for a real estate project (Skyline Greens Residences) rather than a menu, rate card, visiting card, logo, portrai"
+      },
+      "failovers": [],
+      "error": null,
+      "updatedAt": "2026-12-16T10:23:39.165Z"
     }
   ],
-  "generatedAt": "2026-12-16T05:53:24.667Z"
+  "generatedAt": "2026-12-16T10:23:39.166Z"
 }

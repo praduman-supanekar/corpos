@@ -160,7 +160,7 @@ async function buildCustomWhatsAppMessage(cleanName, fullName) {
     ``,
     `🎨 *100% Custom-Made (Tumchya Aavdinusar):*`,
     `• Khali dileli fakt demo site aahe — tumche real photos, pasantiche design, modern effects & tumchya approval nusar purna custom banavun deu.`,
-    `• Plans: ₹499 setup + ₹299/mo | One-Time: ₹699-₹2,499 (₹0/mo)`,
+    `• Plans: QR Menu / Rate Card ₹999–₹1,499 (1-day) | Custom Website + QR ₹2,999–₹6,999 | Monthly Care ₹499–₹999/mo (Hosting + Updates + Google Maps SEO)`,
     ``,
     `🎯 *Live Demo (${nicheInfo.niche}):* ${nicheInfo.demoUrl}`,
     `🌐 *Booking & Itar Brands Review:* ${SITE_URL}`,

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-16T10:23:39.164Z",
+  "projectByKey": {
+    "key_f58abeefd6ac": {
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "title": "CorpOS Live Demos (Key #1)",
+      "createdAt": "2026-12-15T09:51:42.763Z"
+    }
+  },
+  "demos": {
+    "hotel-qr-menu": {
+      "slug": "hotel-qr-menu",
+      "file": "public/demos/hotel-qr-menu.html",
+      "screenshot": "output/stitch-previews/hotel-qr-menu.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "9de3ea08f6b34506a5f29c1372403e27",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T09:57:46.723Z"
+    },
+    "clinic-token-pass": {
+      "slug": "clinic-token-pass",
+      "file": "public/demos/clinic-token-pass.html",
+      "screenshot": "output/stitch-previews/clinic-token-pass.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "90bceaa5f2e9465f8f3f733fcb6ebef6",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T10:02:56.510Z"
+    },
+    "salon-gym-booking": {
+      "slug": "salon-gym-booking",
+      "file": "public/demos/salon-gym-booking.html",
+      "screenshot": "output/stitch-previews/salon-gym-booking.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "2752f94580de49399eb6bcea158979ae",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T10:07:04.837Z"
+    },
+    "coaching-admission": {
+      "slug": "coaching-admission",
+      "file": "public/demos/coaching-admission.html",
+      "screenshot": "output/stitch-previews/coaching-admission.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "001349ab706a438b8c81e4a818b0037f",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T10:13:37.995Z"
+    },
+    "midc-digital-catalog": {
+      "slug": "midc-digital-catalog",
+      "file": "public/demos/midc-digital-catalog.html",
+      "screenshot": "output/stitch-previews/midc-digital-catalog.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "7ba46c40236a4e25ae73b8cf3f70434e",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T10:18:58.076Z"
+    },
+    "real-estate-showcase": {
+      "slug": "real-estate-showcase",
+      "file": "public/demos/real-estate-showcase.html",
+      "screenshot": "output/stitch-previews/real-estate-showcase.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": "13ca36130d98456ab81aefcc692d28a3",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-16T10:23:39.158Z"
+    }
+  }
+}

@@ -726,7 +726,7 @@ export function buildOtherServicesCatalogReply(input: {
       subject,
       message: [
         `Namaskar ${name}!`,
-        `Amchya 13 services (Boutique Websites ₹499 pasun, Multi-Page Websites, Google Maps SEO + Review QR, aani 6 Tamper-Proof QR Micro-Apps — Hotel Table Menu, Clinic Token Pass, Salon/Turf Booking, Coaching Demo Pass, MIDC Bulk Catalog, Real Estate EMI Showcase) yancha purna Rate Card ithe baghu shakta:`,
+        `Amchya 13 services (Simple QR Menu / Digital Rate Card ₹999–₹1,499 (1-day build), Custom Business Website + QR System ₹2,999–₹6,999 (Clinics, MIDC, Real Estate, Multi-Page), aani Monthly Care ₹499–₹999/mo (Hosting + Updates + Google Maps SEO) — Hotel Table Menu, Clinic Token Pass, Salon/Turf Booking, Coaching Demo Pass, MIDC Bulk Catalog, Real Estate EMI Showcase) yancha purna Rate Card ithe baghu shakta:`,
         PUBLIC_AGENCY_SHOWCASE_URL,
         `Kuthlihi service aavadli tar reply kara — aadhi free live preview pathavto!`,
         `— ${sender}`,
@@ -740,7 +740,7 @@ export function buildOtherServicesCatalogReply(input: {
       subject,
       message: [
         `Namaskar ${name}!`,
-        `${biz} ke liye humari saari 13 Local Impulse-Buy services (Websites ₹499 setup + ₹299/mo Care se lekar Hotel QR Table Menu, Clinic Reception Pass, Salon/Gym Booking, Coaching Demo Pass, MIDC Bulk Catalog aur Real Estate EMI Showcase) ka live Rate Card yahan dekh sakte hain:`,
+        `${biz} ke liye humari saari 13 Local Impulse-Buy services (Simple QR Menu / Digital Rate Card ₹999–₹1,499 (fast 1-day build), Custom Business Website + QR System ₹2,999–₹6,999 (Clinics, MIDC, Real Estate, Multi-Page), aur Monthly Care ₹499–₹999/mo (Hosting + Updates + Google Maps SEO)) ka live Rate Card yahan dekh sakte hain:`,
         PUBLIC_AGENCY_SHOWCASE_URL,
         `Jo bhi pasand aaye bas reply kar dijiye — pehle free live preview bhejenge!`,
         `— ${sender}`,
@@ -754,7 +754,7 @@ export function buildOtherServicesCatalogReply(input: {
     message: [
       `Hi ${name},`,
       '',
-      `Here is our full 1-link catalog & Local Impulse-Buy Rate Card covering all 13 services for ${biz} (Boutique & Multi-Page Websites from ₹499 setup + ₹299/mo Care, Google Maps SEO + Review QR, WhatsApp Auto Follow-up, plus all 6 Tamper-Proof QR Micro-Apps):`,
+      `Here is our full 1-link catalog & Local Impulse-Buy Rate Card covering all 13 services for ${biz} (Simple QR Menu / Digital Rate Card ₹999–₹1,499 (fast 1-day build), Custom Business Website + QR System ₹2,999–₹6,999 (Clinics, MIDC, Real Estate, Multi-Page), and Monthly Care ₹499–₹999/mo (Hosting + Updates + Google Maps SEO)):`,
       PUBLIC_AGENCY_SHOWCASE_URL,
       '',
       `Every service comes with a live preview first — just reply with whichever service fits best and we will prepare a preview for ${biz}.`,

@@ -733,3 +733,9 @@ export function formatPricingRateCard(): string {
 
   return lines.join('\n');
 }
+
+export const OUTREACH_VALUE_LADDER = {
+  entryHook: 'Entry Hook (₹999–₹1,499): Simple QR Menu / Digital Rate Card (fast 1-day build)',
+  mainProfitMaker: 'Custom Business Website + QR System (₹2,999–₹6,999): Clinics, MIDC, Real Estate, Multi-Page',
+  monthlyCare: 'Monthly Care (₹499–₹999/mo): Hosting + Updates + Google Maps SEO',
+} as const;

@@ -236,7 +236,7 @@ async function generateMeeraDraft(args: {
     '  * If `Attachments Received in This Email` is NOT "None", explicitly confirm that we received their attached logo/photo(s) safely — NEVER claim an attachment or logo is missing when files are listed there!',
     '  * If the client has already shared their key details (business/city, services/courses/menu, and logo/photo), DO NOT ask repetitive questions — warmly confirm we have everything needed and are now building their Free Live Preview!',
     '  * Otherwise, directly answer their message and ask only the 1-2 missing details needed for their Free Live Preview.',
-    '  * Share pricing (Managed Live Care ₹499 setup + ₹299/mo, or One-Time HTML ₹699–₹2,499) ONLY if the client explicitly asks for price/cost; otherwise keep the reply short, warm, and natural like a real human email (avoid salesy spam trigger words).',
+    '  * Share pricing (Simple QR Menu / Digital Rate Card ₹999–₹1,499 fast 1-day build; Custom Business Website + QR System ₹2,999–₹6,999 for Clinics, MIDC, Real Estate, Multi-Page; Monthly Care ₹499–₹999/mo for Hosting + Updates + Google Maps SEO) ONLY if the client explicitly asks for price/cost; otherwise keep the reply short, warm, and natural like a real human email (avoid salesy spam trigger words).',
     '  * Mention showcase link cleanly without https:// -> corpos-studio.pages.dev',
     '  * Sign off strictly as: Meera\\nClient Manager, CorpOS Digital Studio',
     '  * Return ONLY the plain email body (no subject line, no markdown fences).',
