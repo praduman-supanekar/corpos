@@ -12,7 +12,9 @@
       ],
       "vaultFile": "skills/design-motion-vault/vault.json",
       "repos": [
-        "nextlevelbuilder/ui-ux-pro-max-skill"
+        "nextlevelbuilder/ui-ux-pro-max-skill",
+        "thesurajdev/wedding-invite",
+        "Yoel1345/toko-online-template"
       ]
     },
     {
@@ -83,7 +85,9 @@
       "vaultFile": "skills/department-vaults/engineering-qa-sec-vault.json",
       "repos": [
         "obra/superpowers",
-        "addyosmani/agent-skills"
+        "addyosmani/agent-skills",
+        "alisaitteke/seatmap-canvas",
+        "TheAlgo7/munna-catering-frontend"
       ]
     },
     {

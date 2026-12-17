@@ -56,6 +56,7 @@ import {
   type VisualQaInspectionResult,
 } from './browserVisionQa.ts';
 import { resolveClientFormAccessKey } from './r2MediaHosting.ts';
+import { loadIndiaVisualSolutionForNiche } from './departmentVaultLoader.ts';
 import {
   CRAFT_SKILLS_DIRECTIVE,
   auditCraftDesignSkills,
@@ -342,6 +343,7 @@ export function buildCreativeDesignPrompt(options: AiCreativeBuildOptions): stri
     WEBSITE_CRAFT_CONTRACT,
     '',
     CRAFT_SKILLS_DIRECTIVE,
+    loadIndiaVisualSolutionForNiche(options.niche || 'business'),
     '',
     '=== STRICT QUALITY, ACCESSIBILITY & ZOYA 100/100 QA REQUIREMENTS ===',
     '1. Use Tailwind CSS CDN (`<script src="https://cdn.tailwindcss.com/3.4.17"></script>`), GSAP 3.12.5 + ScrollTrigger (`https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js` and `https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js`), Three.js r128 (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`), and Google Fonts (`https://fonts.googleapis.com/css2?...`). Keep the entire HTML5 file ultra-modern and concise (~250–380 lines instead of bloated raw CSS) so it ALWAYS finishes cleanly with `</body></html>`. ZERO untrusted external scripts.',
@@ -2116,6 +2118,7 @@ export function buildProCreativePrompt(
     WEBSITE_CRAFT_CONTRACT,
     '',
     CRAFT_SKILLS_DIRECTIVE,
+    loadIndiaVisualSolutionForNiche(options.niche || 'business'),
     critiqueBlock,
   ]
     .filter((line) => line !== undefined)

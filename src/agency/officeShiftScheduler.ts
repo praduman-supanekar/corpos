@@ -94,6 +94,16 @@ export const SMB_NICHES: readonly string[] = Object.freeze([
   'Manufacturing MIDC',
 ]);
 
+export const INDIA_HIGH_VALUE_NICHES: readonly string[] = Object.freeze([
+  'Saree & Clothing Showroom',
+  'Furniture & Tiles Showroom',
+  'Electrical & Electronics Shop',
+  'Builders & Developers',
+  'Caterers & Banquet Hall',
+  'Mangal Karyalaya & Wedding Venue',
+  'Wedding Photographer & Planner',
+]);
+
 function formatMaharashtraCity(territory: string): string {
   const t = String(territory || '').trim();
   if (!t) return 'Pune, Maharashtra';

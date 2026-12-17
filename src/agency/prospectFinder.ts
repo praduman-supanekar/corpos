@@ -55,6 +55,26 @@ const CATEGORY_OSM_FILTERS: Record<string, Array<{ key: string; value: string }>
     { key: 'shop', value: 'hairdresser' },
     { key: 'shop', value: 'beauty' },
   ],
+  retail_catalog: [
+    { key: 'shop', value: 'clothes' },
+    { key: 'shop', value: 'furniture' },
+    { key: 'shop', value: 'tiles' },
+    { key: 'shop', value: 'electronics' },
+    { key: 'shop', value: 'electrical' },
+  ],
+  wedding_b2b: [
+    { key: 'amenity', value: 'events_venue' },
+    { key: 'amenity', value: 'community_centre' },
+    { key: 'craft', value: 'photographer' },
+  ],
+  catering: [
+    { key: 'craft', value: 'caterer' },
+    { key: 'amenity', value: 'events_venue' },
+  ],
+  builder: [
+    { key: 'office', value: 'construction_company' },
+    { key: 'office', value: 'estate_agent' },
+  ],
 };
 
 export interface DiscoverProspectsOptions {
@@ -91,7 +111,7 @@ export function buildGoogleMapsUrl(name: string, address: string): string {
 }
 
 const HIGH_VALUE_NICHE_RE =
-  /\b(?:dental|dentist|clinic|doctor|hospital|diagnostic|physio|salon|spa|beauty|gym|fitness|real[\s_-]*estate|property|coaching|academy|institute|tuition|architecture|interior|ca\s+firm|chartered|law\s+firm|restaurant|cafe|hotel)\b/i;
+  /\b(?:dental|dentist|clinic|doctor|hospital|diagnostic|physio|salon|spa|beauty|gym|fitness|real[\s_-]*estate|builder|developer|plotting|property|saree|clothing|garment|furniture|tile|ceramic|electrical|electronic|wedding|karyalaya|banquet|cater|photographer|event|coaching|academy|institute|tuition|architecture|interior|ca\s+firm|chartered|law\s+firm|restaurant|cafe|hotel)\b/i;
 
 const GENERIC_EMAIL_DOMAINS = new Set([
   'gmail.com',

@@ -38,6 +38,7 @@ import {
   auditCraftDesignSkills,
   type CraftDesignAuditResult,
 } from './craftDesignSkills.ts';
+import { loadIndiaVisualSolutionForNiche } from './departmentVaultLoader.ts';
 import {
   selectDesignDna,
   type DesignDnaStyle,
@@ -457,7 +458,7 @@ export async function runWebStudioSquad(
         niche,
         city,
         services: rawServices,
-        craftDirective: CRAFT_SKILLS_DIRECTIVE,
+        craftDirective: [CRAFT_SKILLS_DIRECTIVE, loadIndiaVisualSolutionForNiche(niche)].filter(Boolean).join('\n\n'),
       });
       if (Array.isArray(generated)) {
         customDescriptions = generated.map((g) => String(g || '').trim());

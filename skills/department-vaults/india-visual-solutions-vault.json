@@ -31,6 +31,25 @@
         "sales-prospector",
         "eng-frontend",
         "qa-design-critic"
+      ],
+      "referenceRepos": [
+        "https://github.com/Yoel1345/toko-online-template",
+        "https://github.com/Sairam-Radhakrishnan/Style-Stich-E-commerce",
+        "https://github.com/sujit-khilar/Ecommerce-website-2"
+      ],
+      "githubPatterns": [
+        "Store all products in a single clean JS/JSON array for instant search, category filter pills, price sort (low/high), and size/color variants.",
+        "Persist cart in localStorage with +/- quantity steppers and generate a clean itemized WhatsApp order message with tabular-nums INR totals.",
+        "Include product detail zoom modal and zero-backend static architecture for ₹0 Cloudflare Pages hosting."
+      ],
+      "onboardingQuestions": [
+        "Main product categories (e.g., Saree/Clothing/Furniture/Tiles/Electronics) and top 10–25 items with INR prices.",
+        "Real product photos clicked on phone (strictly Zero-Fake AI product photos).",
+        "Shop city/timings, delivery/pickup note, and preferred WhatsApp order number."
+      ],
+      "qaRules": [
+        "Use real client product photos only — reject AI-generated merchandise photos.",
+        "All INR prices must use font-variant-numeric: tabular-nums; buttons must be >= 44x44px on 375px mobile."
       ]
     },
     {
@@ -100,6 +119,25 @@
         "eng-frontend",
         "data-analyst",
         "qa-design-critic"
+      ],
+      "referenceRepos": [
+        "https://github.com/alisaitteke/seatmap-canvas",
+        "https://github.com/spatialkit/spatial",
+        "https://github.com/casasoftch/complex-manager"
+      ],
+      "githubPatterns": [
+        "Use the seatmap-canvas pattern: clickable SVG/canvas plot polygons mapped over the builder layout image with zoom & legend.",
+        "Color status system: Green = Available, Yellow = On Hold, Red = Booked; tapping shows plot ID, sq.ft area, facing, price, and preselected unit_id inquiry.",
+        "Pair unit selection with a live INR EMI slider (80% loan, tenure years, interest %) and click-to-inquire site visit booking."
+      ],
+      "onboardingQuestions": [
+        "Project name, city, RERA registration number (important trust signal), and layout plan image/PDF.",
+        "Plot/Flat list with unit ID, sq.ft area, facing direction, current status (Available/Hold/Booked), and INR price.",
+        "Key nearby landmarks (highway/school/hospital/MIDC) and site-visit contact."
+      ],
+      "qaRules": [
+        "Display RERA number prominently when provided; never invent fake RERA IDs or sold counts.",
+        "Ensure tap targets are usable on Slow 4G mid-range Android screens with crisp SVG scaling."
       ]
     },
     {
@@ -238,6 +276,27 @@
         "eng-frontend",
         "qa-design-critic",
         "sales-copywriter"
+      ],
+      "referenceRepos": [
+        "https://github.com/thesurajdev/wedding-invite",
+        "https://github.com/amanprojects-ops/wadding-card",
+        "https://github.com/vinitshahdeo/Wedding-Invitation"
+      ],
+      "githubPatterns": [
+        "Separate ALL couple/venue/event data into ONE JSON config block so a new wedding micro-site takes 5 minutes to customize.",
+        "Opening temple-door / envelope wax-seal reveal, floating marigold/rose petals, and swipeable event carousel (Haldi, Mehandi, Sangeet, Muhurt, Reception).",
+        "Include live countdown timer, Add-to-Calendar button, Google Maps Get Directions link, and guest-controlled optional music.",
+        "Use Maroon/Gold/Saffron/Cream palette with Noto Serif Devanagari + Playfair Display for Marathi/Hindi elegance."
+      ],
+      "onboardingQuestions": [
+        "Couple names (Marathi/English), both family names, and optional Sanskrit/Marathi mantra line.",
+        "Exact dates, timings, and Google Maps link for Haldi, Sangeet, Wedding Muhurt, and Reception.",
+        "Real couple photos (if client wants them public) + preferred color theme + WhatsApp RSVP preference."
+      ],
+      "qaRules": [
+        "Always include <meta name=\"robots\" content=\"noindex, nofollow\"> so private weddings stay unlisted on Google.",
+        "Never display private family phone numbers or home addresses in public HTML.",
+        "Strictly honor prefers-reduced-motion and skip-intro accessibility button."
       ]
     },
     {
@@ -286,7 +345,27 @@
         "eng-frontend",
         "data-analyst",
         "qa-design-critic"
+      ],
+      "referenceRepos": [
+        "https://github.com/TheAlgo7/munna-catering-frontend",
+        "https://github.com/birkaany/food-order-page",
+        "https://github.com/21A35A0503/Food-Order-Bill"
+      ],
+      "githubPatterns": [
+        "Replace static Contact Us forms with an Instant Per-Plate Quote Calculator (Starters, Mains, Breads, Rice, Sweets, Live Counters).",
+        "Render menu from a single data.js array with checkbox toggles + guest count slider updating per-plate & total INR live (tabular-nums).",
+        "One-tap inquiry button sends exact guest count, selected dish list, and estimated budget."
+      ],
+      "onboardingQuestions": [
+        "Dish categories with veg/non-veg tags and realistic per-plate INR rates.",
+        "Minimum/maximum guest capacity, live counter add-ons, and service cities.",
+        "Real event/buffet photos (never AI-generated food photos) + GST/advance terms if any."
+      ],
+      "qaRules": [
+        "Verify live math for per-plate * guest count updates accurately with zero NaN errors.",
+        "Zero fake testimonials or AI-generated food photos; mobile bottom total bar stays compact."
       ]
     }
-  ]
+  ],
+  "updatedAt": "2026-12-17T14:37:39.664Z"
 }

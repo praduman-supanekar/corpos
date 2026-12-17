@@ -82,11 +82,32 @@ function detectNicheInfo(name) {
       fallbackHook: 'Tumchya restaurant sathi table QR digital menu ani direct table booking site mule customer experience fast hoto.',
     };
   }
-  if (/real\s*estate|builder|property|housing|infra|constructions/.test(n)) {
+  if (/wedding|karyalaya|lawn|mangal|banquet|event\s*plan|photographer|lagna|card\s*print/.test(n)) {
+    return {
+      niche: 'Wedding Venue / B2B Partner',
+      demoUrl: `${SITE_URL}/demos/wedding-microsite.html`,
+      fallbackHook: 'Tumchya wedding clients sathi PDF patrika ऐवजी luxury animated wedding micro-site (timeline, Google Map, RSVP) add karun extra revenue milavta yeto.',
+    };
+  }
+  if (/cater|bhojan|thali|dining\s*hall/.test(n)) {
+    return {
+      niche: 'Caterers / Event Food',
+      demoUrl: `${SITE_URL}/demos/catering-menu-builder.html`,
+      fallbackHook: 'Tumchya catering clients sathi interactive per-plate menu builder mule quote kadhne 2 mintat hote ani direct booking yete.',
+    };
+  }
+  if (/saree|cloth|garment|vastra|textile|furniture|tile|ceramic|granite|marble|electr|tv\s*repair|sound\s*system|hardware|showroom|sales\s*and\s*service/.test(n)) {
+    return {
+      niche: 'Retail / Digital Catalogue',
+      demoUrl: `${SITE_URL}/demos/digital-catalogue.html`,
+      fallbackHook: 'WhatsApp var 50 photo pathvanya ऐवजी ekach clean Digital Catalogue + 1-tap WhatsApp order link mule customers lagech pasand kartat.',
+    };
+  }
+  if (/real\s*estate|builder|property|housing|infra|constructions|plot|layout|developer/.test(n)) {
     return {
       niche: 'Real Estate / Builder',
-      demoUrl: `${SITE_URL}/demos/real-estate-showcase.html`,
-      fallbackHook: 'Tumchya projects sathi interactive floor-plan showcase ani site-visit booking website direct buyer leads dete.',
+      demoUrl: `${SITE_URL}/demos/plot-availability-map.html`,
+      fallbackHook: 'Tumchya projects sathi clickable SVG plot/flat availability map (Available/Booked) ani live EMI calculator direct site-visit leads dete.',
     };
   }
   return {
