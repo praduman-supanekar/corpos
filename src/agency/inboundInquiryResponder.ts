@@ -420,6 +420,44 @@ export async function handleInboundApprovalCallback(
   }
 }
 
+function detectMeeraEscalationRisk(clientText: string, draftText: string): { risky: boolean; reason: string; hardOptOut: boolean } {
+  const c = String(clientText || '');
+  const d = String(draftText || '');
+  if (/\b(unsubscribe|stop emailing|do not contact|remove me|spam|fraud|legal|lawyer|court|police|nakko|band kara|message karu naka)\b/i.test(c)) {
+    return { risky: true, reason: 'HARD_OPT_OUT_OR_COMPLAINT', hardOptOut: true };
+  }
+  if (/\b(discount|bargain|kam kara|kami kara|less price|upi|gpay|phonepe|paytm|payment|refund|bank|account number|gst invoice|free madhe)\b/i.test(c)) {
+    return { risky: true, reason: 'PRICING_DISCOUNT_OR_PAYMENT', hardOptOut: false };
+  }
+  if (/\b(android app|ios app|mobile app|play store|erp|crm software|custom software|call me|phone number|whatsapp number|meet in person)\b/i.test(c)) {
+    return { risky: true, reason: 'OUT_OF_SCOPE_OR_PHONE_REQUEST', hardOptOut: false };
+  }
+  if (/\b(upi|@ok|@ybl|@ibl|gemini|chatgpt|ai bot|automation|91\d{10})\b/i.test(d)) {
+    return { risky: true, reason: 'DRAFT_SAFETY_GUARD', hardOptOut: false };
+  }
+  return { risky: false, reason: 'SAFE_STANDARD_INQUIRY', hardOptOut: false };
+}
+
+async function notifyTelegramAutoReplied(env: NodeJS.ProcessEnv, draft: PendingEmailDraft, clientSnippet: string): Promise<void> {
+  const token = env.CORPOS_TELEGRAM_BOT_TOKEN;
+  const chatId = env.CORPOS_TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+  const tgUrl = ['https:', '', 'api.telegram.org', 'bot' + token, 'sendMessage'].join('/');
+  const text = [
+    '⚡ Meera Auto-Replied (24x7 Safe Inquiry)',
+    `Client: ${draft.senderName} <${draft.to}>`,
+    `Subject: ${draft.subject}`,
+    `Client Asked: ${String(clientSnippet || '').replace(/\s+/g, ' ').slice(0, 160)}`,
+    '',
+    `Meera Sent: ${String(draft.replyPlain || '').slice(0, 320)}`,
+  ].join('\n');
+  await fetch(tgUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+  }).catch(() => {});
+}
+
 export async function processNewInboundInquiries(args?: {
   env?: NodeJS.ProcessEnv;
   maxMessages?: number;
@@ -539,6 +577,30 @@ export async function processNewInboundInquiries(args?: {
 
       pendingDrafts[item.id] = draft;
       savePendingDrafts(pendingDrafts);
+
+      // Smart Hybrid Auto-Reply (24x7 for safe client inquiries when CORPOS_MEERA_AUTO_REPLY=1; risky cases always escalate to Telegram Approval)
+      const autoReplyOn = String(env.CORPOS_MEERA_AUTO_REPLY || '').trim() === '1';
+      const risk = detectMeeraEscalationRisk(`${subject}\n${body}`, draftPlain);
+      if (risk.hardOptOut) {
+        delete pendingDrafts[item.id];
+        savePendingDrafts(pendingDrafts);
+        repliedIds.add(item.id);
+        saveRepliedIds(repliedIds);
+        await notifyTelegramAutoReplied(env, { ...draft, replyPlain: '[BLOCKED: Client requested stop/opt-out — ZERO reply sent]' }, body);
+        result.skipped++;
+        continue;
+      }
+      if (autoReplyOn && !risk.risky) {
+        const autoRes = await handleInboundApprovalCallback('approve', item.id, env);
+        if (autoRes.ok && autoRes.status === 'sent') {
+          repliedIds.add(item.id);
+          saveRepliedIds(repliedIds);
+          await notifyTelegramAutoReplied(env, draft, body.trim() || msg?.snippet || '');
+          console.log(`[inbound] ⚡ Auto-replied 24x7 to ${fromEmail} (${subject})`);
+          result.replied++;
+          continue;
+        }
+      }
 
       try {
         await sendTelegramApprovalCard({

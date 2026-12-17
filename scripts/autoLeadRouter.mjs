@@ -49,7 +49,7 @@ function shortName(name) {
     .split(/[|—–-]/)[0]
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 36);
+    .slice(0, 38).replace(/\s+\S*$/, '');
 }
 
 function detectNicheInfo(name) {
@@ -58,14 +58,14 @@ function detectNicheInfo(name) {
     return {
       niche: 'Dental / Medical Clinic',
       demoUrl: `${SITE_URL}/demos/clinic-token-pass.html`,
-      fallbackHook: 'Tumchya clinic sathi online appointment booking ani QR token pass system muLe patients cha waiting time kami hoto.',
+      fallbackHook: 'Tumchya clinic sathi online appointment booking ani QR token pass system mule patients cha waiting time kami hoto.',
     };
   }
   if (/gym|fitness|salon|spa|studio|velocity|workout/.test(n)) {
     return {
       niche: 'Gym / Fitness Studio',
       demoUrl: `${SITE_URL}/demos/salon-gym-booking.html`,
-      fallbackHook: 'Tumchya gym sathi membership plans, free trial booking ani fast mobile website muLe navin inquiries direct yetat.',
+      fallbackHook: 'Tumchya gym sathi membership plans, free trial booking ani fast mobile website mule navin inquiries direct yetat.',
     };
   }
   if (/class|coach|academy|institute|education|jee|neet|upsc|mpsc|school/.test(n)) {
@@ -79,7 +79,7 @@ function detectNicheInfo(name) {
     return {
       niche: 'Hotel / Cafe / Restaurant',
       demoUrl: `${SITE_URL}/demos/hotel-qr-menu.html`,
-      fallbackHook: 'Tumchya restaurant sathi table QR digital menu ani direct table booking site muLe customer experience fast hoto.',
+      fallbackHook: 'Tumchya restaurant sathi table QR digital menu ani direct table booking site mule customer experience fast hoto.',
     };
   }
   if (/real\s*estate|builder|property|housing|infra|constructions/.test(n)) {
@@ -92,7 +92,7 @@ function detectNicheInfo(name) {
   return {
     niche: 'Manufacturing / Industrial / Local Business',
     demoUrl: `${SITE_URL}/demos/midc-digital-catalog.html`,
-    fallbackHook: 'Tumchya company sathi digital product catalog ani direct B2B quote inquiry website muLe navin clients milayla madat hote.',
+    fallbackHook: 'Tumchya company sathi digital product catalog ani direct B2B quote inquiry website mule navin clients milayla madat hote.',
   };
 }
 
