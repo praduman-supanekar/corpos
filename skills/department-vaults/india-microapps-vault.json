@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-17T13:37:53.404Z",
+  "note": "Top 3 India high-demand interactive web-app skills wired to local open-source reference repos.",
+  "skills": [
+    {
+      "id": "india-wedding-microsite",
+      "title": "Luxury Animated Indian Wedding Micro-Site",
+      "priceRangeInr": "₹999–₹2,999",
+      "referenceRepo": ".corpos/reference-skills/wedding-card",
+      "assignedAgents": [
+        "prod-ux",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "india-whatsapp-digital-catalog",
+      "title": "Interactive Digital Catalogue + WhatsApp Checkout",
+      "priceRangeInr": "₹1,499–₹3,999",
+      "referenceRepo": ".corpos/reference-skills/wa-catalog",
+      "assignedAgents": [
+        "prod-ux",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "india-catering-plot-estimator",
+      "title": "Caterers Per-Plate Menu Builder & Builders Plot Map",
+      "priceRangeInr": "₹2,999–₹6,999+",
+      "referenceRepo": ".corpos/reference-skills/wa-menu",
+      "assignedAgents": [
+        "prod-ux",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    }
+  ]
+}
