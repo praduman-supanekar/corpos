@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 const HTTPS = 'https:' + '//';
 const WA_BASE = HTTPS + 'wa.me/';
 const TG_BASE = HTTPS + 'api.telegram.org/bot';
+const GEMINI_BASE = HTTPS + 'generativelanguage.googleapis.com/v1beta/models/';
 const SITE_URL = HTTPS + 'corpos-studio.pages.dev';
 const STUDIO_EMAIL = 'praduman.studio@gmail.com';
 
@@ -51,51 +52,116 @@ function shortName(name) {
     .slice(0, 36);
 }
 
-function pickDemoUrl(name) {
+function detectNicheInfo(name) {
   const n = String(name || '').toLowerCase();
   if (/dental|dentist|tooth|clinic|dr\.?\s|hospital|medical|health/.test(n)) {
-    return `${SITE_URL}/demos/clinic-token-pass.html`;
+    return {
+      niche: 'Dental / Medical Clinic',
+      demoUrl: `${SITE_URL}/demos/clinic-token-pass.html`,
+      fallbackHook: 'Tumchya clinic sathi online appointment booking ani QR token pass system muLe patients cha waiting time kami hoto.',
+    };
   }
   if (/gym|fitness|salon|spa|studio|velocity|workout/.test(n)) {
-    return `${SITE_URL}/demos/salon-gym-booking.html`;
+    return {
+      niche: 'Gym / Fitness Studio',
+      demoUrl: `${SITE_URL}/demos/salon-gym-booking.html`,
+      fallbackHook: 'Tumchya gym sathi membership plans, free trial booking ani fast mobile website muLe navin inquiries direct yetat.',
+    };
   }
   if (/class|coach|academy|institute|education|jee|neet|upsc|mpsc|school/.test(n)) {
-    return `${SITE_URL}/demos/coaching-admission.html`;
+    return {
+      niche: 'Coaching / Education Institute',
+      demoUrl: `${SITE_URL}/demos/coaching-admission.html`,
+      fallbackHook: 'Tumchya classes sathi batch timetable, results showcase ani online admission inquiry form asleli fast website banavta yete.',
+    };
   }
   if (/hotel|cafe|restaurant|kitchen|dining|bakery|food|bar/.test(n)) {
-    return `${SITE_URL}/demos/hotel-qr-menu.html`;
+    return {
+      niche: 'Hotel / Cafe / Restaurant',
+      demoUrl: `${SITE_URL}/demos/hotel-qr-menu.html`,
+      fallbackHook: 'Tumchya restaurant sathi table QR digital menu ani direct table booking site muLe customer experience fast hoto.',
+    };
   }
   if (/real\s*estate|builder|property|housing|infra|constructions/.test(n)) {
-    return `${SITE_URL}/demos/real-estate-showcase.html`;
+    return {
+      niche: 'Real Estate / Builder',
+      demoUrl: `${SITE_URL}/demos/real-estate-showcase.html`,
+      fallbackHook: 'Tumchya projects sathi interactive floor-plan showcase ani site-visit booking website direct buyer leads dete.',
+    };
   }
-  return `${SITE_URL}/demos/midc-digital-catalog.html`;
+  return {
+    niche: 'Manufacturing / Industrial / Local Business',
+    demoUrl: `${SITE_URL}/demos/midc-digital-catalog.html`,
+    fallbackHook: 'Tumchya company sathi digital product catalog ani direct B2B quote inquiry website muLe navin clients milayla madat hote.',
+  };
 }
 
-function buildProWhatsAppMessage(cleanName, fullName) {
-  const demoUrl = pickDemoUrl(fullName);
+async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
+  const apiKey = process.env.CORPOS_GEMINI_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) return nicheInfo.fallbackHook;
+
+  const model = process.env.CORPOS_GEMINI_MODEL || 'gemini-2.5-flash';
+  const prompt = [
+    `Write a unique, crisp 2-line WhatsApp opening hook (MAX 140 characters total, Romanized Marathi + English Pune style, plain text only, NO links, NO prices, NO email, NO greeting) for this local Pune business:`,
+    `Business: ${fullName}`,
+    `Niche: ${nicheInfo.niche}`,
+    `Goal: Mention ONE specific, practical benefit of a fast mobile website/QR system tailored specifically to "${cleanName}" so it feels genuinely custom-written for them. Keep it polite, natural, and under 140 characters.`,
+  ].join('\n');
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const res = await fetch(
+      `${GEMINI_BASE}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.85, maxOutputTokens: 120 },
+        }),
+      },
+    );
+    clearTimeout(timer);
+    if (!res.ok) return nicheInfo.fallbackHook;
+    const data = await res.json();
+    const text = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+      .replace(/[*_`#"]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 155);
+    return text.length >= 25 ? text : nicheInfo.fallbackHook;
+  } catch {
+    return nicheInfo.fallbackHook;
+  }
+}
+
+async function buildCustomWhatsAppMessage(cleanName, fullName) {
+  const nicheInfo = detectNicheInfo(fullName);
+  const customHook = await generateGeminiCustomHook(cleanName, fullName, nicheInfo);
+
   return [
     `नमस्कार *${cleanName}* Team 👋`,
     ``,
-    `मी *Praduman* — *CorpOS Digital Studio, Pune* मधून.`,
-    `तुमच्या business साठी आम्ही fast, mobile-ready custom website & QR system तयार करतो ✨`,
+    `मी *Praduman* — *CorpOS Digital Studio, Pune* मधून ✨`,
+    customHook,
     ``,
-    `✅ *Plans & Features:*`,
-    `• Mobile-first custom design + fast speed`,
+    `✅ *Plans:*`,
     `• Managed Care: ₹499 setup + ₹299/mo`,
     `• One-Time: ₹699-₹2,499 (₹0/mo)`,
     ``,
-    `🎯 *Live Demo (Tumchya Business Sathi):*`,
-    demoUrl,
+    `🎯 *Live Demo (${nicheInfo.niche}):*`,
+    nicheInfo.demoUrl,
     ``,
-    `🌐 *Booking & Itar Brands che Websites / Review Pahanyasathi (Main Website):*`,
+    `🌐 *Booking & Itar Brands che Websites / Review (Main Website):*`,
     SITE_URL,
     ``,
-    `⚡ *लवकर Reply साठी Email वरच Contact करा* (WhatsApp वर late reply होऊ शकतो):`,
+    `⚡ *Fast Reply साठी Email वरच Contact करा* (WhatsApp वर late reply होऊ शकतो):`,
     `📧 ${STUDIO_EMAIL}`,
     ``,
     `तुमच्यासाठी free sample preview पाठवू का?`,
-    `— *Praduman* | CorpOS Digital Studio, Pune`,
-    `📧 ${STUDIO_EMAIL}`,
+    `— *Praduman* | CorpOS Digital Studio`,
   ].join('\n');
 }
 
@@ -219,7 +285,7 @@ async function main() {
       '',
       ...emailBatch.map((l, i) => `${i + 1}. ${l.cleanName}`),
       '',
-      `यांच्यासाठी ईमेल ड्राफ्ट तयार आहेत — Telegram वर /approvals दाबून १-क्लिक Approve करा.`,
+      `Telegram वर /approvals दाबून १-क्लिक Approve करा.`,
       `📩 Official Reply Email: ${STUDIO_EMAIL}`,
     ];
     const sent = await sendTelegram(lines.join('\n'));
@@ -231,38 +297,41 @@ async function main() {
   }
 
   if (waBatch.length > 0) {
-    const buttons = waBatch.map((l, i) => {
-      const msg = buildProWhatsAppMessage(l.cleanName, l.fullName);
-      return [
+    const buttons = [];
+    for (let i = 0; i < waBatch.length; i++) {
+      const l = waBatch[i];
+      const msg = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
+      buttons.push([
         {
           text: `💬 ${i + 1}. ${l.cleanName}`,
           url: `${WA_BASE}${l.digits}?text=${encodeURIComponent(msg)}`,
         },
-      ];
-    });
+      ]);
+    }
 
     const waText =
-      `📱 CorpOS Pro WhatsApp Ready-to-Send (${istDate} · Batch ${waBatch.length}/${waReady.length})\n` +
-      `प्रत्येक बटनात त्या बिझनेसचा Live Demo + Main Website + Fast Reply Email (${STUDIO_EMAIL}) आधीच सेट आहे.\n` +
-      `टॅप करा → तपासून Send दाबा! (उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये येतील.)`;
+      `📱 CorpOS Gemini-Custom WhatsApp Batch (${istDate} · ${waBatch.length}/${waReady.length})\n` +
+      `प्रत्येक क्लायंटसाठी Gemini ने वेगळा कस्टम मेसेज + त्याचा Live Demo + Booking Main Website + Fast Reply Email तयार केलाय.\n` +
+      `टॅप करा → Send दाबा! (उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये येतील.)`;
 
     const sent = await sendTelegram(waText, buttons);
     if (sent?.ok) {
       for (const l of waBatch) {
         updateNotes.run(`${l.notes || ''} [WA_DIGEST_SENT_${istDate}]`.trim(), nowIso, l.lead_id);
       }
+    } else {
+      console.error('[autoLeadRouter] Telegram WA batch error:', JSON.stringify(sent));
     }
   }
 
   db.close();
   console.log(
     JSON.stringify({
-      status: 'AUTO_LEAD_ROUTER_PRO_OK',
+      status: 'AUTO_LEAD_ROUTER_GEMINI_CUSTOM_OK',
       istDate,
       autoFilteredDeadOrBigCorp: filteredCount,
       autoEnrichedEmails: enrichedCount,
       emailSentThisBatch: emailBatch.length,
-      emailRemaining: Math.max(0, emailReady.length - emailBatch.length),
       waSentThisBatch: waBatch.length,
       waRemaining: Math.max(0, waReady.length - waBatch.length),
     }),
