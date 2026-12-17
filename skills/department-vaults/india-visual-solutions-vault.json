@@ -1,0 +1,292 @@
+{
+  "version": "1.0.0",
+  "market": "India (Tier-1, Tier-2, Tier-3 SMBs & Events)",
+  "uniqueDesignRule": "Every client gets a unique bespoke visual design — zero template clones.",
+  "designPacks": [
+    "impeccable",
+    "transitions-dev",
+    "make-interfaces-feel-better",
+    "gsap"
+  ],
+  "services": [
+    {
+      "id": "interactive-digital-catalogue",
+      "category": "Retail & Wholesale",
+      "title": "Interactive Visual Digital Catalogue & WhatsApp Quote Builder",
+      "keywords": [
+        "saree",
+        "clothes",
+        "furniture",
+        "tiles",
+        "marble",
+        "electronics",
+        "shop",
+        "catalogue",
+        "retail"
+      ],
+      "problemHook": "Sending 50+ messy photos on WhatsApp overwhelms buyers.",
+      "visualSolution": "Filterable luxury catalogue with pinch-zoom, category tabs, and 1-tap WhatsApp quote/order builder.",
+      "priceInr": "₹1,499–₹3,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "jeweller-gold-rate-visualizer",
+      "category": "Retail & Jewellery",
+      "title": "Jewellers Live Gold Rate + Making Charge Visualizer",
+      "keywords": [
+        "jeweller",
+        "jewellery",
+        "gold",
+        "silver",
+        "sonar",
+        "saraf"
+      ],
+      "problemHook": "Customers hesitate because gold rate, making charge, and GST breakdown is unclear.",
+      "visualSolution": "Interactive jewellery showcase with transparent live gold-rate, making-charge, and GST calculator.",
+      "priceInr": "₹2,999–₹5,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "midc-spec-sheet-rfq",
+      "category": "MIDC & Manufacturing",
+      "title": "MIDC Factory Interactive Spec-Sheet & Instant RFQ Portal",
+      "keywords": [
+        "midc",
+        "factory",
+        "manufacturing",
+        "industrial",
+        "machinery",
+        "engineering",
+        "b2b"
+      ],
+      "problemHook": "Outdated scanned PDF brochures cost factories high-value B2B contracts.",
+      "visualSolution": "Crisp visual spec-sheets, technical comparison tables, and instant bulk RFQ quotation portal.",
+      "priceInr": "₹4,999–₹12,000",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "builder-plot-availability-map",
+      "category": "Real Estate & Plotting",
+      "title": "Builders Interactive Plot/Flat Availability Map & EMI Visualizer",
+      "keywords": [
+        "builder",
+        "real estate",
+        "plotting",
+        "plot",
+        "flat",
+        "developer",
+        "construction",
+        "property"
+      ],
+      "problemHook": "Builders still mark sold plots with pencil on paper maps.",
+      "visualSolution": "Clickable SVG/Canvas plot & flat availability map (Available/Booked/Hold), location highlights, and EMI visualizer.",
+      "priceInr": "₹4,999–₹15,000",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "interior-before-after-estimator",
+      "category": "Interior & Architecture",
+      "title": "Interior Designers Before/After Slider + 2BHK/3BHK Budget Estimator",
+      "keywords": [
+        "interior",
+        "architect",
+        "decor",
+        "modular kitchen",
+        "renovation"
+      ],
+      "problemHook": "Instagram grids lack interactive proof and instant budget clarity.",
+      "visualSolution": "Tactile Before/After drag slider paired with interactive room-by-room budget estimator.",
+      "priceInr": "₹2,999–₹6,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "housing-society-visual-portal",
+      "category": "Housing Societies",
+      "title": "Housing Society Visual Notice, Maintenance & Complaint Board",
+      "keywords": [
+        "society",
+        "apartment",
+        "housing",
+        "chs",
+        "rwa",
+        "maintenance"
+      ],
+      "problemHook": "Society WhatsApp groups bury notices and cause maintenance confusion.",
+      "visualSolution": "Clean mobile-first visual board for notices, upcoming events, maintenance status, and complaint tracking.",
+      "priceInr": "₹999 + ₹299/mo",
+      "squad": [
+        "eng-frontend",
+        "ops-automation",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "coaching-result-wall-batch-finder",
+      "category": "Education & Coaching",
+      "title": "Coaching Academy Animated Result Wall & Batch Finder",
+      "keywords": [
+        "coaching",
+        "classes",
+        "academy",
+        "tuition",
+        "neet",
+        "jee",
+        "mpsc",
+        "upsc",
+        "institute"
+      ],
+      "problemHook": "Flex banners look outdated and do not convert parents online.",
+      "visualSolution": "Animated topper result wall, batch timing & fee comparator, and 1-tap demo class booking.",
+      "priceInr": "₹2,499–₹4,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "clinic-visual-treatment-guide",
+      "category": "Healthcare & Clinics",
+      "title": "Doctors & Dentists Visual Treatment Guide + Slot Card",
+      "keywords": [
+        "doctor",
+        "dentist",
+        "dental",
+        "clinic",
+        "hospital",
+        "ortho",
+        "skin",
+        "derma",
+        "physio"
+      ],
+      "problemHook": "Patients delay visits due to fear of unknown procedures and treatment costs.",
+      "visualSolution": "Step-by-step visual treatment explainer, transparent price ranges, and instant appointment card.",
+      "priceInr": "₹1,999–₹4,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "ca-tax-sip-explainer",
+      "category": "CA, Tax & Insurance",
+      "title": "CA & Advisors Visual Old-vs-New Tax / SIP / Loan Explainer Portal",
+      "keywords": [
+        "ca",
+        "chartered accountant",
+        "tax",
+        "gst",
+        "insurance",
+        "lic",
+        "mutual fund",
+        "finance",
+        "advisor"
+      ],
+      "problemHook": "Clients struggle to understand Old vs New Tax Regime or loan/SIP numbers.",
+      "visualSolution": "Branded visual Tax/SIP/Loan comparison calculator with interactive document checklist.",
+      "priceInr": "₹2,499–₹5,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "luxury-animated-wedding-microsite",
+      "category": "Weddings & Events",
+      "title": "Luxury Animated Indian Wedding Micro-Site (RSVP + Timeline + Map + Photo Wall)",
+      "keywords": [
+        "wedding",
+        "lagna",
+        "marriage",
+        "invitation",
+        "event",
+        "patrika",
+        "haldi",
+        "sangeet"
+      ],
+      "problemHook": "Boring static PDF wedding invites get ignored on WhatsApp.",
+      "visualSolution": "GSAP & transitions.dev animated luxury wedding site with Haldi/Sangeet/Wedding timeline, Google Map pins, RSVP, and guest photo wall.",
+      "priceInr": "₹999–₹2,999",
+      "squad": [
+        "eng-frontend",
+        "qa-design-critic",
+        "sales-copywriter"
+      ]
+    },
+    {
+      "id": "homestay-travel-visual-itinerary",
+      "category": "Travel, Homestays & Resorts",
+      "title": "Homestays, Resorts & Travel Agents Visual Day-by-Day Itinerary Page",
+      "keywords": [
+        "homestay",
+        "resort",
+        "hotel",
+        "travel",
+        "tour",
+        "konkan",
+        "mahabaleshwar",
+        "goa",
+        "lonavala"
+      ],
+      "problemHook": "Plain text WhatsApp tour packages fail to inspire bookings.",
+      "visualSolution": "Magazine-style visual day-by-day itinerary, room gallery, local attractions map, and instant inquiry card.",
+      "priceInr": "₹1,999–₹4,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "qa-design-critic"
+      ]
+    },
+    {
+      "id": "caterer-interactive-menu-estimator",
+      "category": "Caterers & Marriage Halls",
+      "title": "Caterers & Mangal Karyalaya Interactive Menu Builder & Per-Plate Estimator",
+      "keywords": [
+        "caterer",
+        "catering",
+        "mangal karyalaya",
+        "banquet",
+        "hall",
+        "lawn",
+        "food",
+        "thali"
+      ],
+      "problemHook": "Finalizing wedding thali menus and per-plate pricing wastes hours back-and-forth.",
+      "visualSolution": "Interactive menu builder where clients pick starters, sweets, and mains to see live per-plate budget estimates.",
+      "priceInr": "₹2,499–₹4,999",
+      "squad": [
+        "sales-prospector",
+        "eng-frontend",
+        "data-analyst",
+        "qa-design-critic"
+      ]
+    }
+  ]
+}

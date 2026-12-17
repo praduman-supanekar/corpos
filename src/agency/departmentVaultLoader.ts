@@ -110,3 +110,25 @@ export function getTodaySkillScheduleIst(
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return sched.days.find((d: any) => d.day === dayNames[ist.getUTCDay()]) || sched.days[0];
 }
+
+export function loadIndiaVisualSolutionForNiche(
+  niche: string = 'business',
+  seed: number = 0,
+  rootDir: string = (typeof process !== 'undefined' && typeof process.cwd === 'function' ? process.cwd() : '.'),
+): string {
+  const v = readJsonSafe(path.join(rootDir, 'skills', 'department-vaults', 'india-visual-solutions-vault.json'));
+  const list = Array.isArray(v?.services) ? v.services : [];
+  if (list.length === 0) return '';
+  const needle = String(niche || '').toLowerCase();
+  const matched = list.find((s: any) =>
+    Array.isArray(s.keywords) && s.keywords.some((kw: string) => needle.includes(kw.toLowerCase()))
+  ) || list[Math.abs(seed) % list.length];
+  if (!matched) return '';
+  return [
+    '[INDIA VISUAL SOLUTION PLAYBOOK]',
+    `Service: ${matched.title} (${matched.priceInr})`,
+    `Problem Hook: ${matched.problemHook}`,
+    `Visual Build: ${matched.visualSolution}`,
+    `Squad: ${(matched.squad || []).join(', ')}`,
+  ].join('\n');
+}
