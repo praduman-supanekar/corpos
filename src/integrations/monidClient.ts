@@ -109,7 +109,7 @@ export function getMonidConfig(
   env?: Record<string, string | undefined>,
 ): MonidConfig {
   const resolved = resolveEnv(env);
-  const rawKey = (resolved.CORPOS_MONID_KEY ?? '').trim();
+  const rawKey = (resolved.CORPOS_MONID_KEY ?? resolved.MONID_API_KEY ?? '').trim();
   return {
     configured: rawKey.length > 0,
     dailyCap: MONID_DAILY_CAP,
@@ -227,7 +227,7 @@ async function fetchWithTimeout(
  * automatically handling both synchronous output and async `GET /v1/runs/<runId>` polling.
  */
 async function monidRunEndpoint(
-  endpoint: '/free/youtube/search' | '/free/youtube/transcript' | '/free/reddit/search',
+  endpoint: '/free/youtube/search' | '/free/youtube/transcript' | '/free/reddit/search' | '/free/linkedin/search' | '/free/linkedin/enrich' | '/free/people/enrich',
   input: Record<string, unknown>,
   options: MonidCallOptions,
 ): Promise<{
@@ -240,7 +240,7 @@ async function monidRunEndpoint(
   error?: string;
 }> {
   const env = resolveEnv(options.env);
-  const apiKey = (env.CORPOS_MONID_KEY ?? '').trim();
+  const apiKey = (env.CORPOS_MONID_KEY ?? env.MONID_API_KEY ?? '').trim();
   const dateKey = options.dateKey ?? utcDateKey();
   const usedBefore = readDailyUsage(dateKey, options.storage);
 
@@ -707,6 +707,175 @@ export async function searchRedditMonid(
     capReached: false,
     unconfigured: false,
     injectionsStrippedTotal,
+    statusCode: resp.statusCode,
+  };
+}
+
+export interface MonidLinkedInPerson {
+  name: string;
+  headline: string;
+  title: string;
+  company: string;
+  location: string;
+  linkedinUrl: string | null;
+  trustLevel: 'EXTERNAL_UNTRUSTED';
+  fetchedAt: string;
+}
+
+export interface MonidLinkedInSearchResponse {
+  ok: boolean;
+  people: MonidLinkedInPerson[];
+  callsUsedToday: number;
+  dailyCap: number;
+  capReached: boolean;
+  unconfigured: boolean;
+  statusCode?: number;
+  error?: string;
+}
+
+export interface MonidWorkEmailResponse {
+  ok: boolean;
+  email: string | null;
+  verified: boolean;
+  employerName: string | null;
+  employerDomain: string | null;
+  callsUsedToday: number;
+  dailyCap: number;
+  capReached: boolean;
+  unconfigured: boolean;
+  trustLevel: 'EXTERNAL_UNTRUSTED';
+  fetchedAt: string;
+  statusCode?: number;
+  error?: string;
+}
+
+export async function searchMonidLinkedInPeople(
+  query: { title?: string; company?: string; location?: string; keywords?: string },
+  options: MonidCallOptions = {},
+): Promise<MonidLinkedInSearchResponse> {
+  const limit = Math.max(1, Math.min(10, Math.floor(options.limit ?? 5)));
+  const input: Record<string, unknown> = { limit };
+  if (query.title?.trim()) input.title = query.title.trim().slice(0, 120);
+  if (query.company?.trim()) input.company = query.company.trim().slice(0, 120);
+  if (query.location?.trim()) input.location = query.location.trim().slice(0, 120);
+  if (query.keywords?.trim()) input.keywords = query.keywords.trim().slice(0, 120);
+
+  const resp = await monidRunEndpoint('/free/linkedin/search', input, options);
+  if (!resp.ok) {
+    return {
+      ok: false,
+      people: [],
+      callsUsedToday: resp.callsUsedToday,
+      dailyCap: MONID_DAILY_CAP,
+      capReached: resp.capReached,
+      unconfigured: resp.unconfigured,
+      statusCode: resp.statusCode,
+      error: resp.error,
+    };
+  }
+  const fetchedAt = nowIso();
+  const payload = resp.data as Record<string, unknown> | unknown[];
+  const rawList: unknown[] = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as Record<string, unknown>)?.people)
+      ? ((payload as Record<string, unknown>).people as unknown[])
+      : Array.isArray((payload as Record<string, unknown>)?.items)
+        ? ((payload as Record<string, unknown>).items as unknown[])
+        : [];
+
+  const people: MonidLinkedInPerson[] = [];
+  for (const item of rawList.slice(0, limit)) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    people.push({
+      name: stripAcademyPromptInjections(String(rec.name ?? '')).text,
+      headline: stripAcademyPromptInjections(String(rec.headline ?? '')).text,
+      title: stripAcademyPromptInjections(String(rec.title ?? '')).text,
+      company: stripAcademyPromptInjections(String(rec.company ?? '')).text,
+      location: stripAcademyPromptInjections(String(rec.location ?? '')).text,
+      linkedinUrl: rec.linkedinUrl ? String(rec.linkedinUrl).trim() : null,
+      trustLevel: 'EXTERNAL_UNTRUSTED',
+      fetchedAt,
+    });
+  }
+  return {
+    ok: true,
+    people,
+    callsUsedToday: resp.callsUsedToday,
+    dailyCap: MONID_DAILY_CAP,
+    capReached: false,
+    unconfigured: false,
+    statusCode: resp.statusCode,
+  };
+}
+
+export async function enrichMonidLinkedInProfile(
+  linkedinUrl: string,
+  options: MonidCallOptions = {},
+): Promise<{ ok: boolean; profile?: Record<string, unknown>; callsUsedToday: number; error?: string }> {
+  const cleanUrl = linkedinUrl.trim().slice(0, 2000);
+  const resp = await monidRunEndpoint('/free/linkedin/enrich', { url: cleanUrl }, options);
+  if (!resp.ok) {
+    return { ok: false, callsUsedToday: resp.callsUsedToday, error: resp.error };
+  }
+  const rec = (resp.data && typeof resp.data === 'object' ? resp.data : {}) as Record<string, unknown>;
+  return {
+    ok: true,
+    callsUsedToday: resp.callsUsedToday,
+    profile: {
+      ...rec,
+      bio: stripAcademyPromptInjections(String(rec.bio ?? '')).text,
+      headline: stripAcademyPromptInjections(String(rec.headline ?? '')).text,
+      trustLevel: 'EXTERNAL_UNTRUSTED',
+      fetchedAt: nowIso(),
+    },
+  };
+}
+
+export async function findMonidWorkEmail(
+  params: { url?: string; firstName?: string; lastName?: string; companyDomain?: string },
+  options: MonidCallOptions = {},
+): Promise<MonidWorkEmailResponse> {
+  const input: Record<string, unknown> = {};
+  if (params.url?.trim()) input.url = params.url.trim().slice(0, 2000);
+  else {
+    if (params.firstName?.trim()) input.firstName = params.firstName.trim();
+    if (params.lastName?.trim()) input.lastName = params.lastName.trim();
+    if (params.companyDomain?.trim()) input.companyDomain = params.companyDomain.trim();
+  }
+  const resp = await monidRunEndpoint('/free/people/enrich', input, options);
+  const fetchedAt = nowIso();
+  if (!resp.ok) {
+    return {
+      ok: false,
+      email: null,
+      verified: false,
+      employerName: null,
+      employerDomain: null,
+      callsUsedToday: resp.callsUsedToday,
+      dailyCap: MONID_DAILY_CAP,
+      capReached: resp.capReached,
+      unconfigured: resp.unconfigured,
+      trustLevel: 'EXTERNAL_UNTRUSTED',
+      fetchedAt,
+      statusCode: resp.statusCode,
+      error: resp.error,
+    };
+  }
+  const rec = (resp.data && typeof resp.data === 'object' ? resp.data : {}) as Record<string, unknown>;
+  const emp = (rec.employer && typeof rec.employer === 'object' ? rec.employer : {}) as Record<string, unknown>;
+  return {
+    ok: true,
+    email: rec.email ? String(rec.email).trim() : null,
+    verified: Boolean(rec.verified),
+    employerName: emp.name ? stripAcademyPromptInjections(String(emp.name)).text : null,
+    employerDomain: emp.domain ? String(emp.domain).trim() : null,
+    callsUsedToday: resp.callsUsedToday,
+    dailyCap: MONID_DAILY_CAP,
+    capReached: false,
+    unconfigured: false,
+    trustLevel: 'EXTERNAL_UNTRUSTED',
+    fetchedAt,
     statusCode: resp.statusCode,
   };
 }
