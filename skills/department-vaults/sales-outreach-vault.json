@@ -9,7 +9,7 @@
     "sales-portfolio",
     "sales-support"
   ],
-  "updatedAt": "2026-12-16T17:21:51.848Z",
+  "updatedAt": "2026-12-17T06:32:02.418Z",
   "coldEmailAngles": [
     {
       "niche": "hotel_restaurant",
@@ -168,37 +168,24 @@
   ],
   "githubSources": [
     {
-      "repo": "coreyhaines31/marketingskills/cold-email",
+      "repo": "github.com/weilun88313/B2B-Playbook",
       "rules": [
-        "What do you want? — The outcome (meeting, reply, intro, demo)",
-        "What's your proof? — A result, case study, or credibility signal",
-        "Cold email is ruthlessly short. If a sentence doesn't move the reader toward replying, cut it. The best cold emails feel like they could have been shorter, not longer.",
-        "The reader should see their own situation reflected back. \"You/your\" should dominate over \"I/we.\" Don't open with who you are or what your company does.",
-        "One CTA per email. Make it easy to say yes with a one-line reply. Which ask to use is a choice to test, not a matter of taste; see \"Which ask goes where\" below.",
-        "An AI-generated email (avoid the telltale patterns: \"I hope this email finds you well,\" \"I came across your profile,\" \"leverage,\" \"synergy,\" \"best-in-class\")"
+        "Start every pitch from buyer problem and observable trigger, never product features.",
+        "Separate verified facts from assumptions; never invent metrics or fake case studies."
       ]
     },
     {
-      "repo": "coreyhaines31/marketingskills/prospecting",
+      "repo": "github.com/EmailAwesome/emailawesome-b2b-cold-outreach-skill",
       "rules": [
-        "Prospecting motions differ enough that the workflow forks at intake. Pick one branch based on who the user is selling to:",
-        "SaaS → see [references/saas-prospecting.md](references/saas-prospecting.md)",
-        "B2B → see [references/b2b-prospecting.md](references/b2b-prospecting.md)",
-        "Local SMB → see [references/local-prospecting.md](references/local-prospecting.md)",
-        "Demand-signal (find your first customers) → see [references/demand-signals.md](references/demand-signals.md)",
-        "Every prospecting engagement follows the same five phases. Tools and qualification signals change per branch; the phases don't."
+        "Verify contact & ICP fit before first touch to keep bounce rate under 3%.",
+        "Always keep human approval before first cold send; use 2 distinct follow-up angles."
       ]
     },
     {
-      "repo": "coreyhaines31/marketingskills",
-      "syncedAt": "2026-12-16T17:08:44.847Z",
+      "repo": "github.com/Kohimedia/cold-email-sequence",
       "rules": [
-        "Marketing Skills for AI Agents",
-        "New to the terminal and coding agents? Check out the companion guide [Coding for Marketers](https://codingformarketers.com?ref=marketingskills).",
-        "Want your agent to read your marketing accounts? Follow the [guided tool connection workflow](tools/SETUP.md) for scoped credentials and a first read-only result.",
-        "Contributions welcome! Found a way to improve a skill or have a new one to add? [Open a PR](#contributing).",
-        "Run into a problem or have a question? [Open an issue](https://github.com/coreyhaines31/marketingskills/issues) — we're happy to help.",
-        "<!-- The Partners block above is generated from partners.json — run `node scripts/sync-partners.mjs` after editing it. -->"
+        "Use natural bilingual personalization (Marathi+English or Hindi+English) matched to local business owners.",
+        "Keep 3-touch sequence under 100 words each with one clear soft CTA."
       ]
     }
   ],
@@ -218,5 +205,55 @@
       "Showcase only the best 4-6 projects matching target clients — always with Problem -> Process -> Client Results (never bare screenshots).",
       "Build consistent visibility on one primary platform first, pair portfolio with targeted outreach, and explicitly ask every happy client for referrals at project completion."
     ]
-  }
+  },
+  "benchmarks2026": {
+    "idealWords": "50-125 words (best under 80)",
+    "subjectChars": "36-43 chars, all-lowercase (+21% opens)",
+    "gapMentionReplyRate": "15-20% vs 1-3% generic",
+    "followupShareOfReplies": "42% of replies come from follow-ups 1-3",
+    "maxBounceRatePct": 3
+  },
+  "toneRules": [
+    "You-First Rule: never start with I/We; start with a verified observation about their business.",
+    "Peer-to-Peer Consultant Tone: calm, concise, zero begging, zero brochure jargon.",
+    "Value-First Partial Solution (PPC): offer a niche demo or free 1-page custom preview before asking for a sale.",
+    "Zero-Pressure Exit: always include a polite opt-out (\"sadhya garaj nasel tar kahi harkat nahi\").",
+    "100% Custom-Made Promise: never imply ready-made clones; demos are visual examples only."
+  ],
+  "wordsToUse": [
+    "Noticed your...",
+    "Quick question about [Business]",
+    "Worth a quick look?",
+    "If not, no problem at all",
+    "100% Custom-Made for your brand"
+  ],
+  "wordsToAvoid": [
+    "I hope this email finds you well",
+    "FREE!!!",
+    "URGENT",
+    "GUARANTEE",
+    "ACT NOW",
+    "20% OFF",
+    "best-in-class / leading agency",
+    "fake Re: or Fwd: prefix",
+    "ALL CAPS"
+  ],
+  "youtubeFrameworks": [
+    {
+      "name": "PC (Pain + CTA)",
+      "rule": "1 researched business gap + 1 low-friction yes/no question."
+    },
+    {
+      "name": "PPC (Pain + Partial Solution + CTA)",
+      "rule": "Name specific gap -> share niche demo / free 1-page preview -> soft CTA with zero-pressure exit."
+    },
+    {
+      "name": "PEC (Desire/Fear + Evidence + CTA)",
+      "rule": "Highlight lost local Google inquiries -> real proof -> soft ask."
+    },
+    {
+      "name": "4T (Trigger + Thought + Third-Party + Talk)",
+      "rule": "Observable trigger -> helpful thought -> brief proof -> low-friction reply."
+    }
+  ]
 }
