@@ -787,6 +787,17 @@ export function buildShortBumpTemplates(input: {
   ];
 }
 
+function resolveDirectStandaloneDemoUrl(nicheInput: string): string {
+  const n = String(nicheInput || '').toLowerCase();
+  const base = PUBLIC_AGENCY_SHOWCASE_URL.replace(/\/+$/, '');
+  if (/dental|dentist|clinic|doctor|hospital|medical/.test(n)) return `${base}/demos/clinic-token-pass.html`;
+  if (/gym|fitness|salon|spa|studio/.test(n)) return `${base}/demos/salon-gym-booking.html`;
+  if (/coach|class|academy|institute|school|education/.test(n)) return `${base}/demos/coaching-admission.html`;
+  if (/hotel|cafe|restaurant|dining|food/.test(n)) return `${base}/demos/hotel-qr-menu.html`;
+  if (/real\s*estate|builder|property/.test(n)) return `${base}/demos/real-estate-showcase.html`;
+  return `${base}/demos/midc-digital-catalog.html`;
+}
+
 export function draftHumanToneOutreach(input: {
   clientName: string;
   contactName: string;
@@ -899,7 +910,7 @@ export function draftHumanToneOutreach(input: {
   const sampleLine = input.sampleProject
     ? hasRealSampleUrl
       ? `Here is a live working preview (${input.sampleProject.title}: ${input.sampleProject.demoUrl}${hasNicheDeepLink ? ` | ${targetedDemoUrl}` : ''}) showing how ${niche} teams turn mobile traffic into direct inquiries.`
-      : `Here is a live ${niche} preview (${targetedDemoUrl}) built with proven high-converting UX patterns and live PageSpeed proof.`
+      : `Here is a live ${niche} demo (${resolveDirectStandaloneDemoUrl(input.niche)}) and our main booking & brand showcase (${targetedDemoUrl}) — demos are examples only; we build every site 100% custom-made uniquely for your brand with proven high-converting UX patterns and live PageSpeed proof.`
     : serviceBrain
       ? `Our studio focuses on ${serviceBrain.title.toLowerCase()} with proven high-converting UX patterns + live PageSpeed proof — inspect a live preview here: ${targetedDemoUrl}.`
       : `You can inspect a live ${niche} preview here (${targetedDemoUrl}) built with proven high-converting UX patterns + live PageSpeed proof.`;
