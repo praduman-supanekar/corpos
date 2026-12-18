@@ -14,7 +14,7 @@ const INDEX_PATH = path.join(VAULT_ROOT, 'index.json');
 const MAX_VAULT_MB = Number(process.env.CORPOS_MAX_VAULT_MB || 100);
 const MAX_VAULT_BYTES = MAX_VAULT_MB * 1024 * 1024;
 const MAX_FILE_CHARS = 35000;
-const PER_VAULT_DAILY = Number(process.env.CORPOS_PER_VAULT_DAILY || 1);
+const PER_VAULT_DAILY = Number(process.env.CORPOS_FOCUS_DAILY_TARGET || process.env.CORPOS_PER_VAULT_DAILY || 15);
 const MIN_AI_SCORE = Number(process.env.CORPOS_MIN_AI_SCORE || 8);
 
 const BANNED_LANGS = new Set(['Python', 'Java', 'C', 'C++', 'C#', 'Go', 'Rust', 'PHP', 'Ruby', 'Kotlin', 'Swift', 'Dart', 'Jupyter Notebook']);
@@ -207,12 +207,15 @@ async function main() {
   let addedCount = 0;
   let rejectedCount = 0;
 
-  for (const v of VAULTS) {
+  const focusMode = (process.env.CORPOS_HARVEST_MODE || 'focus') === 'focus';
+  const targetVaults = focusMode ? [VAULTS[dayNum % VAULTS.length]] : VAULTS;
+  if (focusMode) console.log(`[Genome V2 Focus Mode] Today's Focus Vault: ${targetVaults[0].id} (Target: +${PER_VAULT_DAILY} AI-verified skills)`);
+  for (const v of targetVaults) {
     if (dirSizeBytes(VAULT_ROOT) >= MAX_VAULT_BYTES) break;
 
     const query = await pickDailyQuery(v, index.usedQueries);
     const page = 1 + (dayNum % 3);
-    const searchUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=${sortMode}&order=desc&per_page=10&page=${page}`;
+    const searchUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=${sortMode}&order=desc&per_page=30&page=${page}`;
     console.log(`\n[Vault: ${v.id}] Query: "${query}" (sort=${sortMode})`);
 
     let data;

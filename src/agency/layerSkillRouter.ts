@@ -1,3 +1,4 @@
+import { buildMultiFusionGenomePrompt } from './genomeFusionBrain.ts';
 /**
  * CorpOS Multi-Layer Skill Router, Unique Design Synthesizer & Zoya Viewer/Buyer Brain
  * (`src/agency/layerSkillRouter.ts`)
@@ -191,6 +192,24 @@ export function synthesizeUniqueDesignRecipe(options: {
   ]
     .filter(Boolean)
     .join('\n');
+  const _nicheKey = String(options.niche || '').toLowerCase();
+  const _gVault = _nicheKey.includes('hotel') ? 'niche-hotel'
+    : _nicheKey.includes('clinic') ? 'niche-clinic'
+    : _nicheKey.includes('salon') || _nicheKey.includes('gym') ? 'niche-salon-gym'
+    : _nicheKey.includes('coach') ? 'niche-coaching'
+    : _nicheKey.includes('midc') ? 'niche-midc'
+    : _nicheKey.includes('estate') ? 'niche-real-estate'
+    : (_genomeNicheMap[serviceCategory] || 'layouts-architecture');
+  const _genomeDna = buildMultiFusionGenomePrompt(root, _gVault, `${options.company || 'client'}:${options.niche || 'web'}`, 1800);
+  if (_genomeDna.selectedFiles.length) {
+    loadedSkills.push(..._genomeDna.selectedFiles.map((f) => 'genome-vault/' + f));
+  }
+  const _gsapCore = readCompactSkill(path.join(root, 'skills/gsap-core/SKILL.md'), 700);
+  const _gsapScroll = readCompactSkill(path.join(root, 'skills/gsap-scrolltrigger/SKILL.md'), 700);
+  const _extraBrain = [_genomeDna.promptContext, _gsapCore ? '## GSAP CORE SKILL\n' + _gsapCore : '', _gsapScroll ? '## GSAP SCROLLTRIGGER SKILL\n' + _gsapScroll : ''].filter(Boolean).join('\n\n');
+  if (_extraBrain && typeof combinedPrompt === 'string') {
+    combinedPrompt = combinedPrompt + '\n\n' + _extraBrain;
+  }
 
   return {
     recipeId,
@@ -247,7 +266,7 @@ export function getZoyaBuyerEmpathyRubric(nicheOrCategory: string): ZoyaBuyerEmp
       ],
     },
     builder_plot: {
-      viewerPersona: 'Pune/Satara NA Plot or Villa Buyer comparing layout availability, RERA trust, and monthly EMI',
+      viewerPersona: 'Maharashtra & India NA Plot or Villa Buyer comparing layout availability, RERA trust, and monthly EMI',
       first3SecondsCheck:
         'Project name, location advantage, RERA/PMRDA credibility, starting plot price, and clear path to Plot Map + EMI must stand out in 3 seconds.',
       buyerDecisionChecklist: [
@@ -308,6 +327,11 @@ export function getZoyaBuyerEmpathyRubric(nicheOrCategory: string): ZoyaBuyerEmp
     ...r.buyerDecisionChecklist.map((item, idx) => `  ${idx + 1}. ${item}`),
     `Instant Rejection Triggers (MUST FIX if present):`,
     ...r.visualRejectionTriggers.map((item) => `  - ${item}`),
+    '  - [ANTI-CLASH VISUAL HARMONY] Reject clashing colors or unreadable contrast (<4.5:1) caused by mixing mismatched palettes',
+    '  - [ANTI-CLASH VISUAL HARMONY] Reject font chaos (>3 discordant fonts or missing Devanagari fallback on Marathi/Hindi text)',
+    '  - [ANTI-CLASH VISUAL HARMONY] Reject overlapping/clipped cards, horizontal scroll overflow on 390px mobile, or competing noisy animations',
+    '  - [ANTI-CLASH VISUAL HARMONY] Reject generic copy-paste backgrounds (shared spinning dotted orbit rings or identical constellation dots)',
+    '  - [ZOYA VISUAL GATE] Judge the ACTUAL rendered visual craft — if it looks ugly, messy, or amateurish (<8.5/10), REJECT and redesign cleanly',
   ].join('\n');
 
   return {
@@ -332,6 +356,9 @@ function getServiceSkillPath(root: string, category: StudioServiceCategory): str
 }
 
 export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): LayerSkillBundle {
+  const _genomeNicheMap: Record<string, string> = {
+    wedding: 'niche-wedding', catalog: 'niche-digital-catalogue', builder_plot: 'niche-plot-map', catering: 'niche-catering',
+  };
   const root = options.workspaceRoot || process.cwd();
   const maxPer = options.maxCharsPerSkill ?? 1400;
   const recipe = synthesizeUniqueDesignRecipe({

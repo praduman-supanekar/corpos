@@ -31,7 +31,8 @@ jobs:
           CORPOS_TELEGRAM_BOT_TOKEN: ${{ secrets.CORPOS_TELEGRAM_BOT_TOKEN }}
           CORPOS_TELEGRAM_CHAT_ID: ${{ secrets.CORPOS_TELEGRAM_CHAT_ID }}
           CORPOS_MAX_VAULT_MB: "100"
-          CORPOS_PER_VAULT_DAILY: "1"
+          CORPOS_HARVEST_MODE: "focus"
+          CORPOS_FOCUS_DAILY_TARGET: "15"
           CORPOS_MIN_AI_SCORE: "8"
         run: node scripts/harvest-skill-genome.mjs
 
