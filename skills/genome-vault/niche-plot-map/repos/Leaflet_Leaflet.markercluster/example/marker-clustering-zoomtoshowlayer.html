@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Leaflet.markercluster: zoomToShowLayer</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
+	<link rel="stylesheet" href="../src/MarkerCluster.Default.css">
+	<script type="importmap">
+		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
+	</script>
+	<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+
+<p>
+	<button id="zoom">Zoom to a random marker</button> zooms down to a marker with
+	<code>zoomToShowLayer</code>, spiderfying its cluster if needed, then opens its popup.
+	<a href="index.html">All demos</a>.
+</p>
+
+<div id="map"></div>
+
+<script type="module">
+	import {LeafletMap, TileLayer, Marker} from 'leaflet';
+	import {MarkerClusterGroup} from '../src/index.js';
+
+	const map = new LeafletMap('map').setView([-37.82, 175.24], 13);
+
+	new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+		maxZoom: 18,
+		attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors, points &copy; 2012 LINZ'
+	}).addTo(map);
+
+	const points = await (await fetch('realworld.388.json')).json();
+	const markerList = points.map(([lat, lng, title]) => new Marker([lat, lng], {title}).bindPopup(title));
+	const markers = new MarkerClusterGroup().addLayers(markerList);
+	map.addLayer(markers);
+
+	document.getElementById('zoom').onclick = () => {
+		const marker = markerList[Math.floor(Math.random() * markerList.length)];
+		markers.zoomToShowLayer(marker, () => marker.openPopup());
+	};
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Leaflet.markercluster: 10,000 markers</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
+	<link rel="stylesheet" href="../src/MarkerCluster.Default.css">
+	<script type="importmap">
+		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
+	</script>
+	<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+
+<p>
+	10,000 address points clustered by Leaflet.markercluster, added in chunks so the page stays responsive.
+	<a href="index.html">All demos</a>.
+</p>
+
+<div id="map"></div>
+
+<script type="module">
+	import {LeafletMap, TileLayer, Marker} from 'leaflet';
+	import {MarkerClusterGroup} from '../src/index.js';
+
+	const map = new LeafletMap('map').setView([-37.89, 175.46], 13);
+
+	new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+		maxZoom: 18,
+		attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors, points &copy; 2012 LINZ'
+	}).addTo(map);
+
+	const points = await (await fetch('realworld.10000.json')).json();
+	const markers = new MarkerClusterGroup({chunkedLoading: true});
+
+	markers.addLayers(points.map(([lat, lng, title]) => new Marker([lat, lng], {title}).bindPopup(title)));
+	map.addLayer(markers);
+</script>
+</body>
+</html>
