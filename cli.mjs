@@ -2608,6 +2608,20 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         return;
       }
 
+      if (sub === 'queue-status') {
+        const { listClientJobs } = await import('./src/agency/clientJobQueue.ts');
+        const jobs = listClientJobs(process.cwd());
+        if (jobs.length === 0) {
+          console.log('No tracked client jobs yet in data/hydrogen-polish-queue.json.');
+        } else {
+          console.log(`=== CorpOS Client Jobs & Hydrogen Polish Queue (${jobs.length} total) ===`);
+          for (const j of jobs) {
+            console.log(`- [${j.status}] ${j.jobId} | ${j.company} (${j.serviceCategory}) | email=${j.clientEmail || '-'} | out=${j.publicOutPath || j.finalHtmlPath}`);
+          }
+        }
+        return;
+      }
+
       if (sub === 'build-multilayer') {
         let rest = positionalArgs.slice(1);
         const jsonMode = rest.includes('--json');
@@ -2623,6 +2637,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         const city = (takeFlag('--city') || '').trim() || undefined;
         const owner = (takeFlag('--owner') || '').trim() || undefined;
         const whatsapp = (takeFlag('--whatsapp') || '').trim() || undefined;
+        const clientEmail = (takeFlag('--client-email') || '').trim() || undefined;
         const servicesRaw = (takeFlag('--services') || '').trim();
         const modeRaw = (takeFlag('--mode') || 'pro').trim().toLowerCase();
         const mode = modeRaw === 'fast' ? 'fast' : 'pro';
@@ -2649,6 +2664,8 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           city,
           owner,
           whatsapp,
+          clientEmail,
+          trackClientJob: Boolean(clientEmail || outPath),
           services,
           mode,
           stitchBaseHtml,

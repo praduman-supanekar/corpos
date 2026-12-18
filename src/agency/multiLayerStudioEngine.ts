@@ -26,6 +26,11 @@ import {
   type UniqueDesignRecipe,
 } from './layerSkillRouter.ts';
 import { enhanceStitchHtmlWithMotion } from './stitchMotionEnhancer.ts';
+import {
+  createClientJobRecord,
+  updateClientJobStatus,
+  type ClientJobRecord,
+} from './clientJobQueue.ts';
 
 export type MultiLayerMode = 'pro' | 'fast';
 
@@ -46,6 +51,8 @@ export interface MultiLayerBuildOptions {
   city?: string;
   owner?: string;
   whatsapp?: string;
+  clientEmail?: string;
+  trackClientJob?: boolean;
   services?: string[];
   mode?: MultiLayerMode;
   stitchBaseHtml?: string;
@@ -88,6 +95,7 @@ export interface MultiLayerBuildResult {
   checkpointPath: string | null;
   finalGate: DeterministicGateResult;
   rolledBackFromLayer4: boolean;
+  clientJob?: ClientJobRecord | null;
   traces: LayerExecutionTrace[];
 }
 
@@ -150,9 +158,18 @@ async function defaultGeminiModelCaller(
     }
   };
 
+  const retryDelaysMs = [8_000, 20_000];
   let res = await runFetch(true);
   if (res.status === 400) {
     res = await runFetch(false);
+  }
+  for (const delay of retryDelaysMs) {
+    if (res.status !== 503 && res.status !== 429) break;
+    await new Promise((r) => setTimeout(r, delay));
+    res = await runFetch(true);
+    if (res.status === 400) {
+      res = await runFetch(false);
+    }
   }
   if (!res.ok) {
     throw new Error(`HTTP_${res.status}`);
@@ -459,6 +476,25 @@ export async function buildMultiLayerWebsite(
     };
   }
 
+  // Client Job Isolation (separate folder per client in data/client-jobs/<jobId>/)
+  let clientJob: ClientJobRecord | null = null;
+  if (options.trackClientJob || options.clientEmail) {
+    clientJob = createClientJobRecord({
+      company: options.company,
+      niche: options.niche,
+      serviceCategory: layer1Bundle.serviceCategory,
+      city: options.city,
+      clientEmail: options.clientEmail || null,
+      clientWhatsapp: options.whatsapp || null,
+      services,
+      recipeId: layer1Bundle.recipe.recipeId,
+      baseDesignSystem: layer1Bundle.recipe.baseDesignSystem,
+      publicOutPath: options.outPath || null,
+      workspaceRoot: options.workspaceRoot,
+    });
+    fs.writeFileSync(clientJob.checkpointPath, layer2Html, 'utf8');
+  }
+
   // SAFETY PIN #2: Save Layer 2 Checkpoint immediately so work is never lost
   let checkpointPath: string | null = null;
   const targetCheckpoint =
@@ -536,10 +572,10 @@ export async function buildMultiLayerWebsite(
         ? `--- LAYER 3 DEFECTS TO FIX ---\n${layer2Gate.defects.map((d) => `- ${d}`).join('\n')}`
         : '--- LAYER 3 GATE: 0 HARD FAILS ---',
       layer4Bundle.promptDirective,
-      `--- CURRENT HTML (${workingHtml.length} chars) ---\n${workingHtml.slice(0, 75_000)}`,
+      `--- CURRENT HTML COMPACT SNAPSHOT (${workingHtml.length} total chars) ---\n${workingHtml.replace(/<svg\b[^>]*>[\s\S]{1200,}?<\/svg>/gi, "<!-- [large inline SVG omitted for Layer 4 payload diet] -->").slice(0, 28_000)}`,
     ].join('\n\n');
 
-    const l4Ladder = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
+    const l4Ladder = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash'];
     let l4Winner = l4Ladder[0];
     let l4Raw = '';
     let l4Err = '';
@@ -680,6 +716,21 @@ export async function buildMultiLayerWebsite(
     fs.writeFileSync(options.outPath, workingHtml, 'utf8');
   }
 
+  if (clientJob) {
+    fs.writeFileSync(clientJob.finalHtmlPath, workingHtml, 'utf8');
+    const l4Trace = traces.find((t) => t.layer === 4);
+    const usedHydrogen = l4Trace?.status === 'ok' && l4Trace.model === 'gemini-4-hydrogen';
+    clientJob = updateClientJobStatus(
+      clientJob.jobId,
+      {
+        status: usedHydrogen ? 'HYDROGEN_POLISHED' : 'PENDING_HYDROGEN',
+        layer4ModelUsed: l4Trace ? l4Trace.model : null,
+        lastError: rolledBackFromLayer4 ? (l4Trace?.notes || 'Layer 4 deferred to queue') : null,
+      },
+      options.workspaceRoot,
+    );
+  }
+
   return {
     ok: workingGate.jsSyntaxErrors.length === 0 && workingHtml.length > 500,
     mode,
@@ -689,6 +740,7 @@ export async function buildMultiLayerWebsite(
     checkpointPath,
     finalGate: workingGate,
     rolledBackFromLayer4,
+    clientJob,
     traces,
   };
 }
