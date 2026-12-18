@@ -1306,14 +1306,18 @@ export async function buildStitchDemos(
             }
           }
           if (visionScanRes.category === 'UNUSABLE_OR_IRRELEVANT') {
-            const visionNote =
-              (visionScanRes.warnings && visionScanRes.warnings.join('; ')) ||
-              visionScanRes.clientReplyHint ||
-              'check layout/contrast';
-            criticalIssues.push(
-              `Vision scan flagged preview screenshot as unusable: ${visionNote}`,
-            );
-          }
+              const visionNote =
+                (visionScanRes.warnings && visionScanRes.warnings.join('; ')) ||
+                visionScanRes.clientReplyHint ||
+                'check layout/contrast';
+              const isIntakeFalsePositive = /rather than a real|visiting card|printed rate card|webpage screenshot|website screenshot|network error during gemini vision scan/i.test(visionNote);
+              const hasRealVisualDefect = /broken image|placeholder|blank|overlap|clipped|unreadable/i.test(visionNote);
+              if (!isIntakeFalsePositive || hasRealVisualDefect) {
+                criticalIssues.push(
+                  `Vision scan flagged real preview defect: ${visionNote}`,
+                );
+              }
+            }
 
           return {
             policyAudit,

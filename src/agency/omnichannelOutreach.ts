@@ -702,12 +702,11 @@ function buildDualCallScript(input: {
   targetedShowcaseUrl: string;
   senderName: string;
 }): string {
-  const quoteStr = `₹${formatInr(input.standardQuoteInr)}`;
   return [
     `[30-Second Calling Script — Marathi / English]`,
-    `• Opening (Marathi): "Namaskar ${input.contactName}, me ${input.senderName} boltoy. Tumchya ${input.clientName} baddal 30 second bolu shakto ka?"`,
-    `• Hook: "Aamhi Pune/Maharashtra madhlya ${input.niche} sathi mobile-friendly website aani 1-click WhatsApp booking banavto — AI-automated agency mule regular ₹25,000-₹35,000 chi website Founding Client rate fakta ${quoteStr} madhe milte (free hosting ₹0)."`,
-    `• Zero-Risk Close (English/Marathi): "Aadhi tumhala live preview pathavto — aavadla tarach confirm kara. Tumcha WhatsApp number haach aahe ka, ki dusra number aahe?"`,
+    `• Opening: "नमस्कार सर/मॅडम, मी ${input.senderName} बोलतोय. तुमच्या ${input.clientName} बद्दल फक्त ३० सेकंद बोलू शकतो का?"`,
+    `• Hook: "आम्ही महाराष्ट्रातील ${input.niche} साठी 100% custom mobile website आणि WhatsApp booking system बनवतो — साधा 1-page / QR menu build ₹999–₹1,499 मध्ये आणि पूर्ण custom interactive system ₹2,999–₹6,999 मध्ये (मराठी/इंग्रजी आणि hosting फ्री)."`,
+    `• Zero-Risk Close: "आधी तुमच्यासाठी फ्री live preview बनवून WhatsApp वर पाठवतो — आवडला तरच पुढे जाऊया, नाहीतर ₹0 खर्च. हाच तुमचा WhatsApp नंबर आहे का?"`,
     `• Targeted Demo Link (send right after call): ${input.targetedShowcaseUrl}`,
   ].join('\n');
 }

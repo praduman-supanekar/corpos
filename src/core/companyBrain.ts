@@ -44,7 +44,7 @@ export function createDefaultCompanyBrain(
       category: 'PRICING',
       title: 'Transparent Fixed-Scope INR Pricing Tiers',
       content:
-        'Starter Mobile Website + WhatsApp Booking: INR 15,000 (5-day delivery). Growth Site + Lead Intake & Follow-Up Automation: INR 25,000 (7-day delivery). Custom AI Ops Setup: INR 35,000+.',
+        'Simple Fast Build (1-page / QR Menu / Visiting Card): ₹999–₹1,499 (1-day delivery). Custom Website & Interactive System (Booking / Catalog / Plot Map / Wedding): ₹2,999–₹6,999. Optional Monthly Care: ₹499/mo Essential | ₹999/mo Growth. Free Marathi/English & hosting included; Pay ₹0 until live preview approved.',
       updatedAt: timestamp,
     },
     {
