@@ -9841,6 +9841,7 @@
   </script>
 
 
+
 <!-- CORPOS_MODAL_DEMO_BTN_START -->
 <style>
   html[data-corpos-lang="mr"], html[data-corpos-lang="hi"],
@@ -9848,18 +9849,30 @@
     --font-pixel: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
     --font-caps: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
     --font-heading: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
+    --font-mono: 'Noto Sans Devanagari', 'JetBrains Mono', 'Inter', monospace !important;
   }
+  html[data-corpos-lang="mr"] .wiz-tab,
+  html[data-corpos-lang="hi"] .wiz-tab,
+  html[data-corpos-lang="mr"] .v14-trust-item,
+  html[data-corpos-lang="hi"] .v14-trust-item {
+    font-family: 'Noto Sans Devanagari', 'JetBrains Mono', 'Inter', sans-serif !important;
+  }
+  [data-theme="space"] #voxel-lang-menu .voxel-lang-opt,
   [data-theme="dark"] [role="listbox"] button,
-  [data-theme="dark"] [role="option"],
-  body.dark-mode [role="option"] {
+  [data-theme="dark"] [role="option"] {
     color: #111827 !important;
+    background: #ffffff !important;
   }
-  [data-theme="dark"] [role="option"][aria-selected="true"],
-  body.dark-mode [role="option"][aria-selected="true"] {
+  [data-theme="space"] #voxel-lang-menu .voxel-lang-opt.is-active,
+  [data-theme="dark"] [role="option"][aria-selected="true"] {
+    background: #065f46 !important;
     color: #ffffff !important;
   }
 </style>
 <script>
+window.formatINR = window.formatINR || function (n) {
+  return Number(n || 0).toLocaleString('en-IN');
+};
 (function () {
   var DEMOS = {
     wedding: '/demos/wedding-microsite.html',
@@ -9874,13 +9887,13 @@
     realestate: '/demos/real-estate-showcase.html'
   };
 
-  function matchDemoUrl(txt) {
+  function matchByText(txt) {
     var t = (txt || '').toLowerCase();
     if (t.indexOf('wedding') !== -1 || t.indexOf('haldi') !== -1) return DEMOS.wedding;
     if (t.indexOf('cater') !== -1 || t.indexOf('per-plate') !== -1) return DEMOS.caterer;
     if (t.indexOf('plot') !== -1 || t.indexOf('builder') !== -1) return DEMOS.builder;
+    if (t.indexOf('digital catalogue') !== -1 || t.indexOf('catalogue') !== -1 || t.indexOf('retail') !== -1 || t.indexOf('d2c') !== -1) return DEMOS.catalogue;
     if (t.indexOf('midc') !== -1 || t.indexOf('industrial') !== -1) return DEMOS.midc;
-    if (t.indexOf('catalogue') !== -1 || t.indexOf('retail') !== -1 || t.indexOf('d2c') !== -1) return DEMOS.catalogue;
     if (t.indexOf('hotel') !== -1 || t.indexOf('qr menu') !== -1) return DEMOS.hotel;
     if (t.indexOf('clinic') !== -1 || t.indexOf('token') !== -1 || t.indexOf('opd') !== -1) return DEMOS.clinic;
     if (t.indexOf('salon') !== -1 || t.indexOf('gym') !== -1) return DEMOS.salon;
@@ -9889,11 +9902,16 @@
     return null;
   }
 
+  function matchDemoUrl(modal) {
+    var titleEl = document.getElementById('preview-modal-title');
+    return matchByText(titleEl ? titleEl.textContent : '') || matchByText(modal.textContent);
+  }
+
   function ensureDemoButton() {
     var modal = document.getElementById('preview-modal');
     var body = document.getElementById('preview-body');
     if (!modal || !body || !body.children.length) return;
-    var url = matchDemoUrl(modal.textContent);
+    var url = matchDemoUrl(modal);
     if (!url) return;
 
     var existing = body.querySelector('a[href*="/demos/"], #corpos-open-demo-btn');
@@ -9923,7 +9941,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var opt = e.target && e.target.closest ? e.target.closest('[data-lang], [role="option"]') : null;
+    var opt = e.target && e.target.closest ? e.target.closest('[data-lang], [role="option"], .voxel-lang-opt') : null;
     if (opt) {
       var l = (opt.getAttribute('data-lang') || opt.textContent || '').toLowerCase();
       if (l.indexOf('mr') !== -1 || l.indexOf('मराठी') !== -1) document.documentElement.setAttribute('data-corpos-lang', 'mr');
