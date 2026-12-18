@@ -150,7 +150,7 @@ export function buildDynamicLayerSkillPack(
   rootDir: string,
   nicheHint: string,
   layer: 'layer1-ui' | 'layer2-motion',
-  maxChars = 4600
+  maxChars = 9000
 ): string {
   const vaultRoot = path.join(rootDir, 'skills/genome-vault');
   if (!fs.existsSync(vaultRoot)) return COMMON_SENSE_TASTE_RULES;
@@ -159,7 +159,7 @@ export function buildDynamicLayerSkillPack(
   const relatedVaults = RELATED_NICHE_VAULTS[primaryVault] || [];
   const folders =
     layer === 'layer1-ui'
-      ? [primaryVault, 'layouts-architecture', 'ux-placement-systems', 'color-grading', 'typography-fonts', ...relatedVaults]
+      ? [primaryVault, 'ux-placement-systems', 'layouts-architecture', 'color-grading', 'typography-fonts', ...relatedVaults]
       : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
   const chunks: string[] = [
