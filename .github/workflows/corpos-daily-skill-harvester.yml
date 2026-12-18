@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   harvest-skills:
-    name: Daily Skill Genome Harvest (15 Vaults, 100MB Cap)
+    name: Daily Skill Genome Harvest (3-Layer AI Gatekeeper, 100MB Cap)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,13 +23,16 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Harvest 1+ new full GitHub skill per vault
+      - name: Harvest verified GitHub skills (8/10+ AI Gatekeeper)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CORPOS_MAX_VAULT_MB: "100"
-          CORPOS_PER_VAULT_DAILY: "1"
+          CORPOS_GEMINI_API_KEY: ${{ secrets.CORPOS_GEMINI_API_KEY }}
+          CORPOS_GROQ_API_KEY: ${{ secrets.CORPOS_GROQ_API_KEY }}
           CORPOS_TELEGRAM_BOT_TOKEN: ${{ secrets.CORPOS_TELEGRAM_BOT_TOKEN }}
           CORPOS_TELEGRAM_CHAT_ID: ${{ secrets.CORPOS_TELEGRAM_CHAT_ID }}
+          CORPOS_MAX_VAULT_MB: "100"
+          CORPOS_PER_VAULT_DAILY: "1"
+          CORPOS_MIN_AI_SCORE: "8"
         run: node scripts/harvest-skill-genome.mjs
 
       - name: Commit & Push newly learned skills
@@ -37,4 +40,4 @@ jobs:
           git config user.name "CorpOS Skill Genome Bot"
           git config user.email "bot@corpos-studio.pages.dev"
           git add skills/genome-vault/
-          git diff --cached --quiet || (git commit -m "chore(genome): daily auto-harvest new GitHub skills & code patterns" && git push)
+          git diff --cached --quiet || (git commit -m "chore(genome): daily AI-verified GitHub skills & code patterns" && git push)

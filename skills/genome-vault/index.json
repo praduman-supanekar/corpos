@@ -1,8 +1,8 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-18T10:15:17.666Z",
-  "totalSkills": 10,
+  "updatedAt": "2026-12-18T10:17:52.091Z",
+  "totalSkills": 12,
   "harvestedRepos": [
     "cujojs/curl",
     "codrops/PageTransitions",
@@ -13,7 +13,9 @@
     "HFIProgramming/mikutap",
     "ColorlibHQ/gentelella",
     "The-Cool-Coders/Project-Ideas-And-Resources",
-    "DioxusLabs/dioxus"
+    "DioxusLabs/dioxus",
+    "lordicondev/ui-components",
+    "ahmedabbas52233-a11y/Forwardsols"
   ],
   "entries": [
     {
@@ -146,7 +148,58 @@
         "native"
       ],
       "harvested": "2026-12-18"
+    },
+    {
+      "vault": "micro-animations",
+      "file": "micro-animations/2026-12-18-lordicondev-ui-components.md",
+      "repo": "lordicondev/ui-components",
+      "stars": 5,
+      "aiScore": 8,
+      "harvested": "2026-12-18"
+    },
+    {
+      "vault": "layouts-architecture",
+      "file": "layouts-architecture/2026-12-18-ahmedabbas52233-a11y-forwardsols.md",
+      "repo": "ahmedabbas52233-a11y/Forwardsols",
+      "stars": 5,
+      "aiScore": 8,
+      "harvested": "2026-12-18"
     }
   ],
-  "sizeMb": 0.16
+  "sizeMb": 0.2,
+  "usedQueries": {
+    "motion-graphics": [
+      "gsap scrolltrigger website animation"
+    ],
+    "micro-animations": [
+      "css micro-interactions ui components"
+    ],
+    "typography-fonts": [
+      "variable fonts css animation showcase"
+    ],
+    "color-grading": [
+      "dark mode luxury theme css variables"
+    ],
+    "layouts-architecture": [
+      "modern agency landing page html css"
+    ],
+    "niche-wedding": [
+      "wedding rsvp microsite template html"
+    ],
+    "niche-hotel": [
+      "qr code food menu web app html css"
+    ],
+    "niche-clinic": [
+      "doctor appointment booking ui html css js"
+    ],
+    "niche-salon-gym": [
+      "gym fitness landing page html css js"
+    ],
+    "niche-coaching": [
+      "online course landing page html css js"
+    ],
+    "niche-midc": [
+      "b2b product catalog html css js"
+    ]
+  }
 }

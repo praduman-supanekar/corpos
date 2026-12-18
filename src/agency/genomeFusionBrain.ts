@@ -1,8 +1,8 @@
 /**
  * CorpOS Multi-Fusion Genome Brain
- * Lazily reads skills/genome-vault/index.json (zero RAM bloat on mobile)
- * and fuses MULTIPLE skills per craft (2-3 motion + 2-3 micro-animations +
- * layouts + typography + color grading + niche) into a unique DNA per site.
+ * Reads lightweight skills/genome-vault/index.json and blends MULTIPLE skills
+ * per dimension (2-3 motion + 2-3 micro-animations + layouts + typography + color + niche)
+ * into a 100% unique website DNA for every client build.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ export interface GenomeEntry {
   file: string;
   repo: string;
   stars: number;
-  topics: string[];
+  aiScore?: number;
   harvested: string;
 }
 
@@ -52,7 +52,6 @@ export function buildMultiFusionGenomePrompt(
   const entries: GenomeEntry[] = index.entries || [];
   const byVault = (id: string) => entries.filter((e) => e.vault === id);
 
-  // Multi-fusion blend: 2-3 motion, 2-3 micro-animations, 2 layouts, 1-2 fonts, 1-2 color systems, 2 niche skills
   const chosen: GenomeEntry[] = [
     ...pickMultiple(byVault('motion-graphics'), 2, `${clientSeed}:motion`),
     ...pickMultiple(byVault('micro-animations'), 2, `${clientSeed}:micro`),
@@ -69,13 +68,8 @@ export function buildMultiFusionGenomePrompt(
   });
 
   const promptContext = blocks.length
-    ? `## CORPOS MULTI-FUSION GENOME DNA (Seed: ${clientSeed})\nBlend these distinct motion, animation, layout, typography, color, and niche architectures into ONE 100% original website (never clone a single template):\n\n${blocks.join('\n\n')}`
+    ? `## CORPOS MULTI-FUSION GENOME DNA (Seed: ${clientSeed})\nFuse multiple motion, micro-animation, layout, typography, color, and niche patterns below into ONE 100% original design (never repeat a single template):\n\n${blocks.join('\n\n')}`
     : '';
 
-  return {
-    seed: clientSeed,
-    nicheVault,
-    selectedFiles: chosen.map((c) => c.file),
-    promptContext,
-  };
+  return { seed: clientSeed, nicheVault, selectedFiles: chosen.map((c) => c.file), promptContext };
 }
