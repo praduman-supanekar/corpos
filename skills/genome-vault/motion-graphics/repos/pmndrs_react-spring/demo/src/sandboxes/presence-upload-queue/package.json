@@ -1,0 +1,29 @@
+{
+  "name": "Presence Upload Queue",
+  "version": "1.0.0",
+  "description": "An upload queue whose rows enter, leave and clear together with usePresenceList, plus an empty state that fades with usePresence.",
+  "keywords": [
+    "usePresence",
+    "usePresenceList",
+    "trail",
+    "list"
+  ],
+  "main": "src/index.tsx",
+  "dependencies": {
+    "@react-spring/web": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}

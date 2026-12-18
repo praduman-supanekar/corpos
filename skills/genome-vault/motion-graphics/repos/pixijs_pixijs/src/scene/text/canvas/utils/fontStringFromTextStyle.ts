@@ -1,0 +1,44 @@
+import type { TextStyle } from '../../TextStyle';
+
+const genericFontFamilies = [
+    'serif',
+    'sans-serif',
+    'monospace',
+    'cursive',
+    'fantasy',
+    'system-ui',
+];
+
+/**
+ * Generates a font style string to use for `TextMetrics.measureFont()`.
+ * @param style
+ * @returns Font style string, for passing to `TextMetrics.measureFont()`
+ * @internal
+ */
+export function fontStringFromTextStyle(style: TextStyle): string
+{
+    // build canvas api font setting from individual components. Convert a numeric style.fontSize to px
+    const fontSizeString = (typeof style.fontSize === 'number') ? `${style.fontSize}px` : style.fontSize;
+
+    // Clean-up fontFamily property by quoting each font name
+    // this will support font names with spaces
+    // an array is copied, so the one the style was given is left as it is
+    const fontFamilies: string[] = Array.isArray(style.fontFamily)
+        ? [...style.fontFamily]
+        : style.fontFamily.split(',');
+
+    for (let i = fontFamilies.length - 1; i >= 0; i--)
+    {
+        // Trim any extra white-space
+        let fontFamily = fontFamilies[i].trim();
+
+        // Check if font already contains strings
+        if (!(/([\"\'])[^\'\"]+\1/).test(fontFamily) && !genericFontFamilies.includes(fontFamily))
+        {
+            fontFamily = `"${fontFamily}"`;
+        }
+        fontFamilies[i] = fontFamily;
+    }
+
+    return `${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${fontSizeString} ${fontFamilies.join(',')}`;
+}
