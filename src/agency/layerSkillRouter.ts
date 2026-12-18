@@ -441,3 +441,7 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
     promptDirective: sections.join('\n\n'),
   };
 }
+
+export function getDynamicVaultContext(root: string, nicheHint: string, layer: 'layer1-ui' | 'layer2-motion', maxChars = 4200): string {
+  return buildDynamicLayerSkillPack(root, nicheHint, layer, maxChars);
+}
