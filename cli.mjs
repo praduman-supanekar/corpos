@@ -557,6 +557,18 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
           const istDate = istNow.toISOString().slice(0, 10);
           const istMins = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+                    // Daily 07:05 IST Diverse 15-Field Lead Discovery (1 lead per field across Maharashtra)
+          const leadLockFile = path.join(process.cwd(), '.corpos', 'last_0705_lead_discovery.txt');
+          const lastLeadRan = fs.existsSync(leadLockFile) ? fs.readFileSync(leadLockFile, 'utf8').trim() : '';
+          if (istMins >= 425 && lastLeadRan !== istDate && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailyLeadDiscovery0700.mjs'))) {
+            fs.mkdirSync(path.dirname(leadLockFile), { recursive: true });
+            fs.writeFileSync(leadLockFile, istDate, 'utf8');
+            const { execFile } = await import('node:child_process');
+            execFile(process.execPath, ['--env-file=.env', path.join(process.cwd(), 'scripts', 'dailyLeadDiscovery0700.mjs')], { cwd: process.cwd(), timeout: 300000 }, (err, stdout) => {
+              if (err) console.error('[Daily0705LeadDiscovery] Error:', err.message);
+              else console.log(`[${new Date().toISOString()}] Daily 07:05 IST Lead Discovery: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+            });
+          }
           const lockFile = path.join(process.cwd(), '.corpos', 'last_730_skill_upgrade.txt');
           const lastRan = fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8').trim() : '';
           if (istMins >= 450 && lastRan !== istDate && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs'))) {
