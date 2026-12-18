@@ -9839,48 +9839,68 @@
     }
   })();
   </script>
-<!-- CORPOS_DIRECT_DEMO_REDIRECT_START -->
+
+<!-- CORPOS_MODAL_DEMO_BTN_START -->
 <script>
 (function () {
-  var DEMOS = {"wedding":"/demos/wedding-microsite.html","catalogue":"/demos/digital-catalogue.html","builder":"/demos/plot-availability-map.html","caterer":"/demos/catering-menu-builder.html","hotel":"/demos/hotel-qr-menu.html","clinic":"/demos/clinic-token-pass.html","salon":"/demos/salon-gym-booking.html","coaching":"/demos/coaching-admission.html","midc":"/demos/midc-digital-catalog.html","realestate":"/demos/real-estate-showcase.html"};
-  function resolveDemo(el) {
-    var attr = (el.getAttribute('data-demo') || el.getAttribute('data-preview') || el.getAttribute('data-key') || '').toLowerCase();
-    var oc = (el.getAttribute('onclick') || '').toLowerCase();
-    var combined = attr + ' ' + oc;
-    for (var k in DEMOS) {
-      if (combined.indexOf(k) !== -1) return DEMOS[k];
-    }
-    var href = el.getAttribute('href') || '';
-    if (href.indexOf('/demos/') !== -1) return href;
-    var card = el.closest('article, [class*="card"], [class*="demo"], [class*="app"], li') || el.parentElement.parentElement || el.parentElement;
-    var txt = (card ? card.textContent : '').toLowerCase();
-    if (/wedding|haldi|sangeet|लग्न|विवाह/.test(txt)) return DEMOS.wedding;
-    if (/cater|per-plate|plate|केटर/.test(txt)) return DEMOS.caterer;
-    if (/plot|emi|builder|बिल्डर/.test(txt)) return DEMOS.builder;
-    if (/midc|industrial|factory/.test(txt)) return DEMOS.midc;
-    if (/catalogue|retail|d2c|whatsapp checkout/.test(txt)) return DEMOS.catalogue;
-    if (/hotel|qr menu|हॉटेल/.test(txt)) return DEMOS.hotel;
-    if (/clinic|token|opd|क्लिनिक/.test(txt)) return DEMOS.clinic;
-    if (/salon|gym|सलून/.test(txt)) return DEMOS.salon;
-    if (/coaching|admission|कोचिंग/.test(txt)) return DEMOS.coaching;
-    if (/real estate|showcase|रिअल इस्टेट/.test(txt)) return DEMOS.realestate;
+  var DEMOS = {
+    wedding: '/demos/wedding-microsite.html',
+    catalogue: '/demos/digital-catalogue.html',
+    builder: '/demos/plot-availability-map.html',
+    caterer: '/demos/catering-menu-builder.html',
+    hotel: '/demos/hotel-qr-menu.html',
+    clinic: '/demos/clinic-token-pass.html',
+    salon: '/demos/salon-gym-booking.html',
+    coaching: '/demos/coaching-admission.html',
+    midc: '/demos/midc-digital-catalog.html',
+    realestate: '/demos/real-estate-showcase.html'
+  };
+
+  function matchDemoUrl(txt) {
+    var t = (txt || '').toLowerCase();
+    if (t.indexOf('wedding') !== -1 || t.indexOf('haldi') !== -1) return DEMOS.wedding;
+    if (t.indexOf('cater') !== -1 || t.indexOf('per-plate') !== -1) return DEMOS.caterer;
+    if (t.indexOf('plot') !== -1 || t.indexOf('builder') !== -1) return DEMOS.builder;
+    if (t.indexOf('midc') !== -1 || t.indexOf('industrial') !== -1) return DEMOS.midc;
+    if (t.indexOf('catalogue') !== -1 || t.indexOf('retail') !== -1 || t.indexOf('d2c') !== -1) return DEMOS.catalogue;
+    if (t.indexOf('hotel') !== -1 || t.indexOf('qr menu') !== -1) return DEMOS.hotel;
+    if (t.indexOf('clinic') !== -1 || t.indexOf('token') !== -1 || t.indexOf('opd') !== -1) return DEMOS.clinic;
+    if (t.indexOf('salon') !== -1 || t.indexOf('gym') !== -1) return DEMOS.salon;
+    if (t.indexOf('coaching') !== -1 || t.indexOf('admission') !== -1) return DEMOS.coaching;
+    if (t.indexOf('real estate') !== -1 || t.indexOf('showcase') !== -1) return DEMOS.realestate;
     return null;
   }
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('a, button');
-    if (!btn) return;
-    var label = (btn.textContent || '').trim().toLowerCase();
-    var isPreview = /live preview|preview|डेमो|प्रिव्ह्यू|प्रिव्यू/.test(label) && !/request|free preview|विनंती/.test(label);
-    if (!isPreview) return;
-    var url = resolveDemo(btn);
-    if (url) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      window.location.href = url;
+
+  function ensureDemoButton() {
+    var modal = document.getElementById('preview-modal') || document.querySelector('[role="dialog"], .preview-modal, .modal');
+    if (!modal) return;
+    var url = matchDemoUrl(modal.textContent);
+    if (!url) return;
+
+    var existing = modal.querySelector('a[href*="/demos/"], #corpos-open-demo-btn');
+    if (existing) {
+      existing.setAttribute('href', url);
+      existing.removeAttribute('target');
+      return;
     }
-  }, true);
+
+    var reqBtn = modal.querySelector('#prev-req-btn, button.px-btn-primary, a.px-btn-primary');
+    if (!reqBtn || !reqBtn.parentNode) return;
+
+    var a = document.createElement('a');
+    a.id = 'corpos-open-demo-btn';
+    a.href = url;
+    a.className = 'px-btn px-btn-secondary';
+    a.style.cssText = 'display:flex;width:100%;justify-content:center;align-items:center;text-decoration:none;margin-bottom:10px;text-align:center;';
+    a.textContent = 'Open Full Live Demo ↗';
+    reqBtn.parentNode.insertBefore(a, reqBtn);
+  }
+
+  var obs = new MutationObserver(function () { ensureDemoButton(); });
+  obs.observe(document.body, { childList: true, subtree: true, attributes: true });
+  document.addEventListener('click', function () { setTimeout(ensureDemoButton, 40); });
 })();
 </script>
-<!-- CORPOS_DIRECT_DEMO_REDIRECT_END -->
+<!-- CORPOS_MODAL_DEMO_BTN_END -->
 </body>
 </html>
