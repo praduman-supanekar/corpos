@@ -9840,7 +9840,25 @@
   })();
   </script>
 
+
 <!-- CORPOS_MODAL_DEMO_BTN_START -->
+<style>
+  html[data-corpos-lang="mr"], html[data-corpos-lang="hi"],
+  html[lang="mr"], html[lang="hi"] {
+    --font-pixel: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
+    --font-caps: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
+    --font-heading: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif !important;
+  }
+  [data-theme="dark"] [role="listbox"] button,
+  [data-theme="dark"] [role="option"],
+  body.dark-mode [role="option"] {
+    color: #111827 !important;
+  }
+  [data-theme="dark"] [role="option"][aria-selected="true"],
+  body.dark-mode [role="option"][aria-selected="true"] {
+    color: #ffffff !important;
+  }
+</style>
 <script>
 (function () {
   var DEMOS = {
@@ -9872,19 +9890,20 @@
   }
 
   function ensureDemoButton() {
-    var modal = document.getElementById('preview-modal') || document.querySelector('[role="dialog"], .preview-modal, .modal');
-    if (!modal) return;
+    var modal = document.getElementById('preview-modal');
+    var body = document.getElementById('preview-body');
+    if (!modal || !body || !body.children.length) return;
     var url = matchDemoUrl(modal.textContent);
     if (!url) return;
 
-    var existing = modal.querySelector('a[href*="/demos/"], #corpos-open-demo-btn');
+    var existing = body.querySelector('a[href*="/demos/"], #corpos-open-demo-btn');
     if (existing) {
-      existing.setAttribute('href', url);
-      existing.removeAttribute('target');
+      if (existing.getAttribute('href') !== url) existing.setAttribute('href', url);
+      if (existing.hasAttribute('target')) existing.removeAttribute('target');
       return;
     }
 
-    var reqBtn = modal.querySelector('#prev-req-btn, button.px-btn-primary, a.px-btn-primary');
+    var reqBtn = body.querySelector('#prev-req-btn, button.px-btn-primary, a.px-btn-primary');
     if (!reqBtn || !reqBtn.parentNode) return;
 
     var a = document.createElement('a');
@@ -9896,9 +9915,22 @@
     reqBtn.parentNode.insertBefore(a, reqBtn);
   }
 
-  var obs = new MutationObserver(function () { ensureDemoButton(); });
-  obs.observe(document.body, { childList: true, subtree: true, attributes: true });
-  document.addEventListener('click', function () { setTimeout(ensureDemoButton, 40); });
+  var pBody = document.getElementById('preview-body');
+  if (pBody) {
+    new MutationObserver(function () {
+      setTimeout(ensureDemoButton, 10);
+    }).observe(pBody, { childList: true });
+  }
+
+  document.addEventListener('click', function (e) {
+    var opt = e.target && e.target.closest ? e.target.closest('[data-lang], [role="option"]') : null;
+    if (opt) {
+      var l = (opt.getAttribute('data-lang') || opt.textContent || '').toLowerCase();
+      if (l.indexOf('mr') !== -1 || l.indexOf('मराठी') !== -1) document.documentElement.setAttribute('data-corpos-lang', 'mr');
+      else if (l.indexOf('hi') !== -1 || l.indexOf('हिंदी') !== -1) document.documentElement.setAttribute('data-corpos-lang', 'hi');
+      else if (l.indexOf('en') !== -1 || l.indexOf('english') !== -1) document.documentElement.setAttribute('data-corpos-lang', 'en');
+    }
+  });
 })();
 </script>
 <!-- CORPOS_MODAL_DEMO_BTN_END -->
