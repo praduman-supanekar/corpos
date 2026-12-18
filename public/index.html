@@ -9839,5 +9839,48 @@
     }
   })();
   </script>
+<!-- CORPOS_DIRECT_DEMO_REDIRECT_START -->
+<script>
+(function () {
+  var DEMOS = {"wedding":"/demos/wedding-microsite.html","catalogue":"/demos/digital-catalogue.html","builder":"/demos/catering-menu-builder.html","caterer":"/demos/catering-menu-builder.html","hotel":"/demos/hotel-qr-menu.html","clinic":"/demos/clinic-qr-token.html","salon":"/demos/salon-gym-booking.html","coaching":"/demos/coaching-admission.html","midc":"/demos/midc-catalog.html","realestate":"/demos/real-estate-showcase.html"};
+  function resolveDemo(el) {
+    var attr = (el.getAttribute('data-demo') || el.getAttribute('data-preview') || el.getAttribute('data-key') || '').toLowerCase();
+    var oc = (el.getAttribute('onclick') || '').toLowerCase();
+    var combined = attr + ' ' + oc;
+    for (var k in DEMOS) {
+      if (combined.indexOf(k) !== -1) return DEMOS[k];
+    }
+    var href = el.getAttribute('href') || '';
+    if (href.indexOf('/demos/') !== -1) return href;
+    var card = el.closest('article, [class*="card"], [class*="demo"], [class*="app"], li') || el.parentElement.parentElement || el.parentElement;
+    var txt = (card ? card.textContent : '').toLowerCase();
+    if (/wedding|haldi|sangeet|लग्न|विवाह/.test(txt)) return DEMOS.wedding;
+    if (/cater|per-plate|plate|केटर/.test(txt)) return DEMOS.caterer;
+    if (/plot|emi|builder|बिल्डर/.test(txt)) return DEMOS.builder;
+    if (/midc|industrial|factory/.test(txt)) return DEMOS.midc;
+    if (/catalogue|retail|d2c|whatsapp checkout/.test(txt)) return DEMOS.catalogue;
+    if (/hotel|qr menu|हॉटेल/.test(txt)) return DEMOS.hotel;
+    if (/clinic|token|opd|क्लिनिक/.test(txt)) return DEMOS.clinic;
+    if (/salon|gym|सलून/.test(txt)) return DEMOS.salon;
+    if (/coaching|admission|कोचिंग/.test(txt)) return DEMOS.coaching;
+    if (/real estate|showcase|रिअल इस्टेट/.test(txt)) return DEMOS.realestate;
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('a, button');
+    if (!btn) return;
+    var label = (btn.textContent || '').trim().toLowerCase();
+    var isPreview = /live preview|preview|डेमो|प्रिव्ह्यू|प्रिव्यू/.test(label) && !/request|free preview|विनंती/.test(label);
+    if (!isPreview) return;
+    var url = resolveDemo(btn);
+    if (url) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.location.href = url;
+    }
+  }, true);
+})();
+</script>
+<!-- CORPOS_DIRECT_DEMO_REDIRECT_END -->
 </body>
 </html>
