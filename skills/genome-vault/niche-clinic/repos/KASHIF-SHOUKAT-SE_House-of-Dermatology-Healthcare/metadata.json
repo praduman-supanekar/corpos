@@ -1,0 +1,5 @@
+{
+  "name": "Revive - House of Dermatology & Healthcare",
+  "description": "Professional healthcare website for Revive Healthcare, specializing in dermatology and general wellness.",
+  "requestFramePermissions": ["geolocation"]
+}

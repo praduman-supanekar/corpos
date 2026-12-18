@@ -1,0 +1,24 @@
+<svg width="230" height="46" viewBox="0 0 230 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Glowing Sparkle / Smile Icon -->
+  <g>
+    <!-- Soft Glow Background -->
+    <circle cx="23" cy="23" r="20" fill="#DBEAFE"/>
+    
+    <!-- Smile Arc -->
+    <path d="M13 22C15.5 28 30.5 28 33 22" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round"/>
+    
+    <!-- Sparkle / Star on the smile corner -->
+    <path d="M33 13L34.5 16.5L38 18L34.5 19.5L33 23L31.5 19.5L28 18L31.5 16.5L33 13Z" fill="#F59E0B"/>
+    
+    <!-- Left twinkle -->
+    <circle cx="15" cy="16" r="2" fill="#2563EB"/>
+  </g>
+
+  <!-- Typography matching "Glowing Smiles" -->
+  <text x="52" y="25" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#1E293B" letter-spacing="-0.3">
+    Glowing <tspan fill="#2563EB">Smiles</tspan>
+  </text>
+  <text x="53" y="37" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748B" letter-spacing="1.4">
+    DOCTORS &amp; CLINIC
+  </text>
+</svg>
