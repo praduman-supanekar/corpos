@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+ <title id="title">Folklore: a field guide to interfaces</title>
+ <desc id="desc">Folklore’s folded-page mark, with links to the idea of naming, inspecting, and building interfaces.</desc>
+ <rect width="1200" height="420" fill="#171717"/>
+ <g transform="translate(64 53) scale(1.5)" fill="#c6ceeb"><path d="M3 5 13 2v22L3 27V5Zm12 0 10-3v22l-10 3V5Z"/></g>
+ <g fill="#eeeee5" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+  <text x="121" y="87" font-size="33" font-weight="500" letter-spacing="-1">folklore</text>
+  <text x="64" y="204" font-size="64" font-weight="400" letter-spacing="-2">A field guide to interfaces.</text>
+  <text x="64" y="260" font-size="26" fill="#b0afa8">Name the pattern. Inspect its parts. Build with context.</text>
+  <path d="M64 317h1072" stroke="#41413e"/>
+  <text x="64" y="365" font-size="19" fill="#b0afa8">Working specimens · UI vocabulary · Design reviews · Codex skills</text>
+ </g>
+</svg>

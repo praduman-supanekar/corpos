@@ -1,0 +1,32 @@
+{
+  "slug": "undo-redo-reset",
+  "title": "Undo, redo and reset to pristine",
+  "order": 4,
+  "difficulty": "intermediate",
+  "tags": ["undo", "state", "aria", "performance"],
+  "summary": "A profile form with a bounded history stack. Consecutive keystrokes in one field coalesce into a single undo step, a new edit after undoing drops the redo branch, and reset returns to the pristine baseline as an undoable operation of its own.",
+  "problem": "The naive version pushes a history entry per keystroke, so undo walks back one character at a time and fifty presses later you are still inside the same word. The other two failures are quieter: editing after an undo leaves an orphaned redo branch that reapplies values the user has already abandoned, and reset is implemented as a hard overwrite the user cannot take back.",
+  "approach": [
+    "History is an array of value snapshots plus a cursor. Entry 0 is the pristine baseline, so it is always possible to get back to where the form started.",
+    "Consecutive edits to the same field within `coalesceMs` (default 500) rewrite the top entry instead of pushing a new one - one entry per burst of typing, not per character.",
+    "Any push first truncates everything above the cursor. Once you edit after undoing, the abandoned branch is gone, exactly as in a text editor.",
+    "Reset pushes the baseline values as a new entry rather than rewinding the cursor, which makes it undoable like any other edit.",
+    "Dirty state compares the current values with the pristine baseline, never with the previous history entry - undoing back to the start makes the form pristine again, and a round trip away and back reports clean."
+  ],
+  "a11y": [
+    "The Undo, Redo and Reset buttons use `aria-disabled=\"true\"` rather than the `disabled` attribute, so they stay focusable and keep their accessible name; a `disabled` button loses focus to `<body>` the instant the last undo empties the stack under your cursor.",
+    "Because `aria-disabled` does not block activation, the click handlers return early themselves - the attribute is the announcement, the guard is the behaviour.",
+    "Every history move writes the resulting depth into a `role=\"status\"` region ('Undo. 3 steps left.'), because the visual change is a field value a screen reader user is not looking at.",
+    "The keyboard shortcuts are bound to the form element, not to `document`, so the rest of the page keeps its native undo and no global key trap is installed.",
+    "Field errors keep permanently rendered `aria-describedby` targets, so an undo that reintroduces an invalid value re-announces the same description node instead of creating a new one."
+  ],
+  "relatedPage": {
+    "title": "Dirty and pristine state tracking",
+    "url": "/form-state-fundamentals-architecture/dirty-and-pristine-state-tracking/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests/browser',timeout:30000,retries:0,workers:1,use:{baseURL:process.env.FOLKLORE_TEST_URL||'http://127.0.0.1:4322',viewport:{width:1440,height:1000},colorScheme:'dark',trace:'retain-on-failure'},reporter:[['list'],['json',{outputFile:'artifacts/browser-results.json'}]],outputDir:'artifacts/test-results',webServer:process.env.FOLKLORE_TEST_URL?undefined:{command:'npm run preview -- --port 4322',url:'http://127.0.0.1:4322/folklore-ui/',reuseExistingServer:true}});

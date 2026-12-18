@@ -1,0 +1,617 @@
+/* =========================================================================
+   ESTILOS Y KEYFRAMES: ENTRADA (10 ANIMACIONES)
+   ========================================================================= */
+
+/* 1. Fade In -> Toast Card */
+.toast-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.toast-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(61, 221, 168, 0.15);
+  color: var(--mint);
+  display: grid;
+  place-items: center;
+}
+.toast-info strong { display: block; font-size: 13px; color: var(--ink); }
+.toast-info span { font-size: 11px; color: var(--text-secondary); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. Slide In -> Nav Chip */
+.nav-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  animation: slideIn 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 8px var(--violet);
+}
+.chip-arrow { color: var(--text-muted); }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 3. Scale Up -> Pop Badge */
+.pop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.4);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink);
+  animation: scaleUp 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pop-icon { color: var(--mint); font-weight: 900; }
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.65); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 4. Rotate In -> Reward Badge */
+.reward-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: rgba(123, 110, 246, 0.15);
+  border: 1px solid rgba(123, 110, 246, 0.4);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  animation: rotateIn 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.reward-star { color: #ffbd2e; font-size: 14px; }
+@keyframes rotateIn {
+  from { opacity: 0; transform: rotate(-15deg) scale(0.8); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+/* 5. Flip In X -> KPI Card */
+.kpi-card {
+  perspective: 600px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  text-align: center;
+  animation: flipInX 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.kpi-label { display: block; font-size: 10px; color: var(--text-muted); }
+.kpi-value { display: block; font-size: 18px; font-weight: 800; color: var(--mint); }
+@keyframes flipInX {
+  from { opacity: 0; transform: perspective(600px) rotateX(-70deg); }
+  to { opacity: 1; transform: perspective(600px) rotateX(0deg); }
+}
+
+/* 6. Slide Up -> Action Pill */
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.3);
+  font-size: 12px;
+  color: var(--ink);
+  animation: slideUp 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 7. Blur In -> Glass Quote */
+.glass-quote {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink);
+  animation: blurIn 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes blurIn {
+  from { opacity: 0; filter: blur(14px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+/* 8. Curtain Reveal -> Curtain Panel */
+.curtain-panel {
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  font-size: 12px;
+  animation: curtain 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.curtain-panel strong { display: block; color: var(--ink); }
+.curtain-panel span { font-size: 10px; color: var(--text-muted); }
+@keyframes curtain {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* 9. Bounce In -> Bounce In Box */
+.bounce-in-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 110, 101, 0.4);
+  font-size: 12px;
+  color: var(--ink);
+  animation: bounceIn 700ms cubic-bezier(0.28, 0.84, 0.42, 1) both;
+}
+.badge-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.08); }
+  70% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+
+/* 10. Drop In -> Drop Card */
+.drop-card {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  text-align: center;
+  animation: dropIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.drop-card strong { display: block; font-size: 12px; color: var(--ink); }
+.drop-card small { font-size: 10px; color: var(--mint); }
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-44px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 11. Zoom In Down */
+.zoom-down-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  animation: zoomInDown 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.zoom-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.zoom-down-card strong { font-size: 12px; color: var(--ink); }
+@keyframes zoomInDown {
+  0% { opacity: 0; transform: translateY(-50px) scale(0.45); }
+  60% { opacity: 1; transform: translateY(8px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 12. Slide In Right */
+.slide-right-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.3);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  animation: slideInRight 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.slide-right-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(45px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 13. Expand Horizontally (Iris) */
+.iris-banner {
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--violet-gradient);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 8px 24px rgba(123, 110, 246, 0.35);
+  animation: irisExpand 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes irisExpand {
+  from { clip-path: inset(0 50% 0 50% round 12px); opacity: 0; }
+  to { clip-path: inset(0 0 0 0 round 12px); opacity: 1; }
+}
+
+/* 14. Flip In Y */
+.flip-y-card {
+  perspective: 600px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  font-size: 12px;
+  color: var(--ink);
+  animation: flipInY 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.flip-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--violet);
+  color: #fff;
+}
+@keyframes flipInY {
+  from { opacity: 0; transform: perspective(600px) rotateY(-80deg); }
+  to { opacity: 1; transform: perspective(600px) rotateY(0deg); }
+}
+
+/* 15. Roll In */
+.roll-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.4);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mint);
+  animation: rollIn 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.roll-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #08090f;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+@keyframes rollIn {
+  from { opacity: 0; transform: translateX(-60px) rotate(-120deg); }
+  to { opacity: 1; transform: translateX(0) rotate(0deg); }
+}
+
+/* 16. Spiral In */
+.spiral-box {
+  display: grid;
+  place-items: center;
+  animation: spiralIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.spiral-core {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--violet);
+  color: var(--violet);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  box-shadow: 0 0 20px rgba(123, 110, 246, 0.25);
+}
+@keyframes spiralIn {
+  from { opacity: 0; transform: rotate(-180deg) scale(0.2); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+/* 17. Swirl In */
+.swirl-card {
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: swirlIn 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.swirl-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(123, 110, 246, 0.2);
+  color: var(--violet);
+}
+.swirl-card strong { font-size: 12px; color: var(--ink); }
+@keyframes swirlIn {
+  from { opacity: 0; filter: blur(10px); transform: rotate(35deg) scale(0.7); }
+  to { opacity: 1; filter: blur(0); transform: rotate(0deg) scale(1); }
+}
+
+/* 18. Fold In */
+.fold-panel {
+  transform-origin: top center;
+  perspective: 700px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 189, 46, 0.4);
+  text-align: center;
+  animation: foldIn 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fold-panel strong { display: block; font-size: 12px; color: #ffbd2e; margin-bottom: 2px; }
+.fold-panel p { margin: 0; font-size: 11px; color: var(--text-secondary); }
+@keyframes foldIn {
+  from { opacity: 0; transform: perspective(700px) rotateX(-90deg); }
+  to { opacity: 1; transform: perspective(700px) rotateX(0deg); }
+}
+
+/* 19. Stamp In */
+.stamp-box {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 2px solid var(--mint);
+  border-radius: 8px;
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transform: rotate(-4deg);
+  animation: stampImpact 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes stampImpact {
+  0% { opacity: 0; transform: scale(1.9) rotate(-10deg); }
+  70% { opacity: 1; transform: scale(0.95) rotate(-3deg); }
+  100% { transform: scale(1) rotate(-4deg); }
+}
+
+/* 20. Pop Spring */
+.spring-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(123, 110, 246, 0.35);
+  animation: springPop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.spring-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+@keyframes springPop {
+  0% { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+
+
+/* 21. Skew In Left */
+.skew-in-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--violet);
+  color: #fff;
+  animation: skewInLeft 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes skewInLeft {
+  from { opacity: 0; transform: translateX(-40px) skewX(-20deg); }
+  to { opacity: 1; transform: translateX(0) skewX(0deg); }
+}
+
+/* 22. Zoom In Rotate */
+.zoom-rotate-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  animation: zoomInRotate 550ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.zoom-icon-box { color: var(--violet); font-size: 16px; }
+@keyframes zoomInRotate {
+  from { opacity: 0; transform: scale(0.3) rotate(-45deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* 23. Slide Fade Diag */
+.diag-slide-pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #08090f;
+  font-weight: 700;
+  animation: slideFadeDiag 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes slideFadeDiag {
+  from { opacity: 0; transform: translate(-30px, -30px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+/* 24. Elastic Snap In */
+.elastic-snap-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.4);
+  color: var(--mint);
+  animation: elasticSnapIn 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes elasticSnapIn {
+  0% { opacity: 0; transform: scale(0.2); }
+  70% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 25. Slide Drop Blur */
+.drop-blur-card {
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 700;
+  animation: dropBlurIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes dropBlurIn {
+  from { opacity: 0; transform: translateY(-40px); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* 26. Pivot Down In */
+.pivot-tag-item {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transform-origin: top left;
+  animation: pivotDownIn 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes pivotDownIn {
+  0% { opacity: 0; transform: rotate(-60deg); }
+  60% { opacity: 1; transform: rotate(12deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+/* 27. Expand Vertical Wipe */
+.vertical-wipe-card {
+  padding: 14px 24px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--violet), var(--coral));
+  color: #fff;
+  font-weight: 700;
+  animation: verticalWipe 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes verticalWipe {
+  from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* 28. Card Deck Deal */
+.deck-deal-card {
+  width: 140px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  animation: deckDeal 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.deck-card-top { color: var(--violet); font-size: 18px; margin-bottom: 4px; }
+@keyframes deckDeal {
+  from { opacity: 0; transform: translate(50px, -20px) rotate(12deg); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+}
+
+/* 29. Puff In Smoke */
+.puff-in-badge {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--violet), #a79bfd);
+  color: #fff;
+  font-weight: 700;
+  animation: puffInSmoke 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes puffInSmoke {
+  from { opacity: 0; transform: scale(1.4); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* 30. Swing In Top */
+.swing-in-sign {
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+  transform-origin: top center;
+  animation: swingInTop 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes swingInTop {
+  0% { opacity: 0; transform: perspective(400px) rotateX(-90deg); }
+  50% { transform: perspective(400px) rotateX(20deg); }
+  100% { opacity: 1; transform: perspective(400px) rotateX(0deg); }
+}
+

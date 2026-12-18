@@ -1,0 +1,33 @@
+{
+  "slug": "async-availability-check",
+  "title": "Debounced availability check with stale-response cancellation",
+  "order": 2,
+  "difficulty": "advanced",
+  "tags": ["async", "abortcontroller", "debounce", "cancellation", "live-region"],
+  "summary": "A username field that asks the server whether the name is free. Typing debounces, sync rules run first, and every new request aborts the one before it so a slow early answer can never overwrite a fast later one.",
+  "problem": "Without cancellation the answers race. Type \"ad\", then \"admin\": if the request for \"ad\" resolves last, the field reports \"available\" while the box says \"admin\". The user then submits a name the server will reject, and the only evidence is a status line that was correct four keystrokes ago.",
+  "approach": [
+    "Debounce the input so a burst of keystrokes produces one request, not one per character.",
+    "Run the synchronous rules first. A one-character username is already invalid, so the request never leaves the client.",
+    "Keep exactly one AbortController alive. Starting a check aborts the previous controller before creating the next, so at most one response is ever in flight.",
+    "Ignore any resolution whose signal has since been aborted, and re-check the value the response belongs to before painting - belt and braces against a fetch layer that resolves after abort.",
+    "Model the field as idle | pending | available | taken | error rather than a pair of booleans, so \"checking\" and \"taken\" cannot both be true."
+  ],
+  "a11y": [
+    "Status lives in a `role=\"status\"` region, which is implicitly `aria-live=\"polite\"` - the result is announced without interrupting the keystroke the user is mid-way through.",
+    "The region is present and empty from first paint. Inserting a live region and its text in the same tick is unreliable across screen readers.",
+    "`aria-busy=\"true\"` goes on the field wrapper while a check is in flight, so assistive tech knows the region is about to change rather than reading a stale value as final.",
+    "A taken username sets `aria-invalid=\"true\"` on the input and writes the message into the element the input already references with `aria-describedby`; the description element exists at all times.",
+    "A network failure is announced as a failure, not as availability. Silence would read as success.",
+    "Announcements are debounced with the request, so a fast typist is not read a queue of six intermediate \"Checking...\" strings."
+  ],
+  "relatedPage": {
+    "title": "Cancelling stale async validation with AbortController",
+    "url": "/validation-logic-schema-integration/asynchronous-validation-strategies/cancelling-stale-async-validation-with-abortcontroller/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

@@ -1,0 +1,80 @@
+<form class="rx-form" data-conditional novalidate>
+  <p class="rx-status" role="status" data-announce></p>
+
+  <div class="rx-field">
+    <label for="cond-name">Full name</label>
+    <input id="cond-name" name="name" autocomplete="name" aria-describedby="cond-name-err" />
+    <p class="rx-error" id="cond-name-err" data-error-for="name"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="cond-country">Country</label>
+    <select id="cond-country" name="country" autocomplete="country" aria-describedby="cond-country-err" aria-controls="cond-branch-region">
+      <option value="">Choose a country</option>
+      <option value="US">United States</option>
+      <option value="CA">Canada</option>
+      <option value="GB">United Kingdom</option>
+      <option value="DE">Germany</option>
+    </select>
+    <p class="rx-error" id="cond-country-err" data-error-for="country"></p>
+  </div>
+
+  <div class="rx-panel" id="cond-branch-region" data-branch="region" role="group" aria-labelledby="cond-region-h" hidden>
+    <h4 id="cond-region-h">Region</h4>
+    <div class="rx-field">
+      <label for="cond-region">State or province</label>
+      <select id="cond-region" name="region" aria-describedby="cond-region-err">
+        <option value="">Choose a state or province</option>
+      </select>
+      <p class="rx-error" id="cond-region-err" data-error-for="region"></p>
+    </div>
+  </div>
+
+  <div class="rx-field">
+    <label class="rx-check">
+      <input type="checkbox" name="hasDelivery" id="cond-has-delivery" aria-controls="cond-branch-delivery" aria-expanded="false" />
+      <span>Ship to a different address</span>
+    </label>
+  </div>
+
+  <div class="rx-panel" id="cond-branch-delivery" data-branch="delivery" role="group" aria-labelledby="cond-delivery-h" hidden>
+    <h4 id="cond-delivery-h">Delivery address</h4>
+    <div class="rx-field">
+      <label for="cond-delivery-street">Street</label>
+      <input id="cond-delivery-street" name="deliveryStreet" autocomplete="street-address" aria-describedby="cond-delivery-street-err" />
+      <p class="rx-error" id="cond-delivery-street-err" data-error-for="deliveryStreet"></p>
+    </div>
+    <div class="rx-field">
+      <label for="cond-delivery-city">City</label>
+      <input id="cond-delivery-city" name="deliveryCity" autocomplete="address-level2" aria-describedby="cond-delivery-city-err" />
+      <p class="rx-error" id="cond-delivery-city-err" data-error-for="deliveryCity"></p>
+    </div>
+  </div>
+
+  <div class="rx-field">
+    <label for="cond-hear">How did you hear about us?</label>
+    <select id="cond-hear" name="hearAbout" aria-describedby="cond-hear-err" aria-controls="cond-branch-other">
+      <option value="">Choose one</option>
+      <option value="search">Search engine</option>
+      <option value="friend">A friend</option>
+      <option value="other">Other</option>
+    </select>
+    <p class="rx-error" id="cond-hear-err" data-error-for="hearAbout"></p>
+  </div>
+
+  <div class="rx-panel" id="cond-branch-other" data-branch="other" role="group" aria-labelledby="cond-other-h" hidden>
+    <h4 id="cond-other-h">Tell us more</h4>
+    <div class="rx-field">
+      <label for="cond-hear-other">Where did you hear about us?</label>
+      <input id="cond-hear-other" name="hearAboutOther" aria-describedby="cond-hear-other-err" />
+      <p class="rx-error" id="cond-hear-other-err" data-error-for="hearAboutOther"></p>
+    </div>
+  </div>
+
+  <div class="rx-actions">
+    <button type="submit" data-submit>Save shipping details</button>
+  </div>
+
+  <p class="rx-note">Serialised payload (what <code>new FormData(form)</code> actually contains):</p>
+  <dl class="rx-review" data-payload></dl>
+</form>

@@ -1,0 +1,55 @@
+<form class="rx-form" data-wizard novalidate>
+  <ol class="rx-steps" data-steps>
+    <li data-step-dot="0"><span class="rx-steps__num">1</span> Account</li>
+    <li data-step-dot="1"><span class="rx-steps__num">2</span> Address</li>
+    <li data-step-dot="2"><span class="rx-steps__num">3</span> Review</li>
+  </ol>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <div class="rx-panel" data-step="0" role="group" aria-labelledby="wiz-h0" tabindex="-1">
+    <h4 id="wiz-h0">Account</h4>
+    <div class="rx-field">
+      <label for="wiz-email">Email address</label>
+      <input id="wiz-email" name="email" type="email" autocomplete="email" aria-describedby="wiz-email-err" />
+      <p class="rx-error" id="wiz-email-err" data-error-for="email"></p>
+    </div>
+    <div class="rx-field">
+      <label for="wiz-username">Username</label>
+      <input id="wiz-username" name="username" autocomplete="username" aria-describedby="wiz-username-err" />
+      <p class="rx-error" id="wiz-username-err" data-error-for="username"></p>
+    </div>
+  </div>
+
+  <div class="rx-panel" data-step="1" role="group" aria-labelledby="wiz-h1" tabindex="-1" hidden>
+    <h4 id="wiz-h1">Address</h4>
+    <div class="rx-field">
+      <label for="wiz-street">Street</label>
+      <input id="wiz-street" name="street" autocomplete="street-address" aria-describedby="wiz-street-err" />
+      <p class="rx-error" id="wiz-street-err" data-error-for="street"></p>
+    </div>
+    <div class="rx-field">
+      <label for="wiz-postcode">Postcode</label>
+      <input id="wiz-postcode" name="postcode" autocomplete="postal-code" aria-describedby="wiz-postcode-err" />
+      <p class="rx-error" id="wiz-postcode-err" data-error-for="postcode"></p>
+    </div>
+  </div>
+
+  <div class="rx-panel" data-step="2" role="group" aria-labelledby="wiz-h2" tabindex="-1" hidden>
+    <h4 id="wiz-h2">Review</h4>
+    <dl class="rx-review" data-review></dl>
+    <div class="rx-field">
+      <label class="rx-check">
+        <input type="checkbox" name="confirm" aria-describedby="wiz-confirm-err" />
+        <span>These details are correct</span>
+      </label>
+      <p class="rx-error" id="wiz-confirm-err" data-error-for="confirm"></p>
+    </div>
+  </div>
+
+  <div class="rx-actions">
+    <button type="button" data-back hidden>Back</button>
+    <button type="button" data-next>Next</button>
+    <button type="submit" data-submit hidden>Create account</button>
+  </div>
+</form>

@@ -1,0 +1,29 @@
+<form class="rx-form" data-availability novalidate>
+  <div class="rx-field" data-field="username">
+    <label for="avail-username">Username</label>
+    <input
+      id="avail-username"
+      name="username"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      aria-describedby="avail-username-err"
+    />
+    <p class="rx-error" id="avail-username-err" data-error-for="username"></p>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <p class="rx-note">
+    <code>admin</code>, <code>root</code>, <code>martin</code> and <code>test</code> are taken.
+    Short names answer slowly on purpose: type <code>ad</code>, wait a beat, then finish typing
+    <code>admin</code> and watch the slow answer for <code>ad</code> get thrown away.
+  </p>
+
+  <ul class="rx-list" data-log aria-label="Request log"></ul>
+
+  <div class="rx-actions">
+    <button type="button" data-cancel>Cancel check</button>
+    <button type="submit" data-submit>Claim username</button>
+  </div>
+</form>

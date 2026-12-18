@@ -1,0 +1,20 @@
+{
+  "name": "form-recipes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An interactive, copy-paste gallery of framework-agnostic form patterns, built as a static site.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build/build.js",
+    "start": "node build/serve.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "shiki": "^1.24.0"
+  }
+}

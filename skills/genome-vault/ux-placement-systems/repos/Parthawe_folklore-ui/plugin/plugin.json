@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "folklore",
+  "version": "1.2.1",
+  "description": "Offline UI vocabulary and evidence-based screen design audits.",
+  "author": {
+    "name": "Parth Pawar"
+  },
+  "homepage": "https://parthawe.github.io/folklore-ui/install/",
+  "repository": "https://github.com/Parthawe/folklore-ui",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ui",
+    "vocabulary",
+    "offline"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Folklore",
+        "shortDescription": "UI vocabulary and task-aware design reviews",
+        "brandColor": "#9eabd0"
+      }
+    }
+  }
+}

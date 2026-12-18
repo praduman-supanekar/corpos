@@ -1,0 +1,32 @@
+{
+  "slug": "optimistic-submit",
+  "title": "Optimistic submit with rollback and an idempotency key",
+  "order": 5,
+  "difficulty": "advanced",
+  "tags": ["submission", "idempotency", "async", "undo", "live-region"],
+  "summary": "A comment form that appends the new comment to the list before the request finishes. Success marks it confirmed; failure removes it and puts the text back in the textarea exactly as it was. Each logical submit carries one idempotency key that every retry reuses.",
+  "problem": "Two things go wrong. The rollback is half-done: the failed item is pulled out of the list but the textarea has already been cleared, so the user's paragraph is gone with no way to get it back. And a retry generates a fresh idempotency key, so a request that actually succeeded server-side but failed to return posts the comment twice.",
+  "approach": [
+    "On submit, snapshot the field values, generate one key with uid(), append a pending item holding both the key and the snapshot, then clear the form.",
+    "On success, flip the item to confirmed and drop its stored snapshot. On failure, remove the item and write the snapshot back into the controls.",
+    "A failed item keeps its key and its snapshot, so the retry button re-sends the same key rather than minting a new one.",
+    "Guard double submit with an in-flight boolean checked at the top of the handler, not with the button's disabled attribute alone.",
+    "Latency and the send function are injectable through mount(root, options) so tests run without timers."
+  ],
+  "a11y": [
+    "The comment list is deliberately not a live region: it is long-lived and re-rendered on every state change, and some screen readers would re-announce the whole thing. A separate `role=\"status\"` paragraph announces \"Posting...\", \"Posted.\", or the failure.",
+    "Each pending or failed row carries `aria-busy=\"true\"` while its request is open, so assistive tech does not read a half-written row as final.",
+    "The retry button has an accessible name that includes the comment it retries (`aria-label`), because a list of five buttons all called \"Retry\" is unusable in a button-list rotor.",
+    "On rollback, focus returns to the textarea with the caret at the end of the restored text - the user is put back exactly where they were.",
+    "`aria-describedby` points at an always-present error slot, so the reference is never dangling while the form is valid."
+  ],
+  "relatedPage": {
+    "title": "Handling double submit and idempotency",
+    "url": "/form-state-fundamentals-architecture/submission-state-and-optimistic-updates/handling-double-submit-and-idempotency/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

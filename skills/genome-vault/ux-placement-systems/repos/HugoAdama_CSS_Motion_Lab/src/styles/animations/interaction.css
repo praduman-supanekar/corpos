@@ -1,0 +1,895 @@
+/* =========================================================================
+   ESTILOS Y KEYFRAMES: INTERACCIÓN (10 ANIMACIONES)
+   ========================================================================= */
+
+/* 1. Hover Lift -> Card Interactive */
+.card-interactive {
+  position: relative;
+  width: 175px;
+  height: 100px;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  outline: none;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease;
+}
+.card-interactive:hover,
+.card-interactive:focus-visible {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 35px -8px rgba(123, 110, 246, 0.3);
+  border-color: var(--violet);
+}
+.card-icon { color: var(--violet); display: grid; place-items: center; }
+.card-interactive strong { font-size: 13px; font-weight: 700; color: var(--ink); }
+.card-interactive small { font-size: 10px; color: var(--text-muted); }
+
+/* 2. 3D Flip Card */
+.flip-wrapper {
+  perspective: 1000px;
+  width: 220px;
+  height: 110px;
+  cursor: pointer;
+  outline: none;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+}
+.flip-wrapper:hover .flip-inner,
+.flip-wrapper:focus-visible .flip-inner,
+.flip-wrapper.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+}
+.flip-front {
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+.flip-back {
+  background: linear-gradient(135deg, rgba(61, 221, 168, 0.12), var(--surface-card));
+  border: 1px solid rgba(61, 221, 168, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  transform: rotateY(180deg);
+}
+.flip-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(123, 110, 246, 0.15);
+  color: var(--violet);
+  margin-bottom: 4px;
+}
+.flip-tag--alt { background: rgba(61, 221, 168, 0.15); color: var(--mint); }
+.flip-face strong { font-size: 13px; color: var(--ink); }
+.flip-face small { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.flip-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mint);
+  margin-top: 4px;
+}
+.button--toggle-flip {
+  background: var(--page);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.button--toggle-flip:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-highlight);
+  color: var(--mint);
+}
+
+/* 3. Tactile Button */
+.tactile-btn {
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+.tactile-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(123, 110, 246, 0.4);
+}
+.tactile-btn:active {
+  transform: scale(0.94) translateY(1px);
+  box-shadow: 0 2px 8px rgba(123, 110, 246, 0.3);
+}
+
+/* 4. Magnetic Card */
+.magnetic-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  padding: 12px 18px;
+  cursor: pointer;
+}
+.magnetic-aura {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 110, 246, 0.45) 0%, transparent 70%);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.magnetic-card:hover .magnetic-aura { opacity: 1; }
+.magnetic-inner strong { display: block; font-size: 12px; color: var(--ink); }
+.magnetic-inner p { margin: 2px 0 0; font-size: 10px; color: var(--text-muted); }
+
+/* 5. Click Ripple */
+.ripple-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ripple-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transform: translate(-50%, -50%) scale(0);
+  animation: rippleSpread 1.4s ease-out infinite;
+}
+@keyframes rippleSpread {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+}
+
+/* 6. Tilt Box */
+.tilt-box {
+  perspective: 800px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  text-align: center;
+}
+.tilt-box strong { display: block; font-size: 12px; color: var(--ink); }
+.tilt-box small { font-size: 10px; color: var(--text-muted); }
+.tilt-box:hover {
+  transform: perspective(800px) rotateX(12deg) rotateY(-10deg) scale(1.03);
+}
+
+/* 7. Toggle Switch */
+.switch-shell {
+  display: inline-flex;
+  cursor: pointer;
+}
+.switch-input { display: none; }
+.switch-track {
+  width: 50px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2px;
+  transition: background-color 300ms ease;
+  display: flex;
+  align-items: center;
+}
+.switch-thumb {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.switch-input:checked + .switch-track { background: var(--mint); }
+.switch-input:checked + .switch-track .switch-thumb { transform: translateX(24px); }
+
+/* 8. FAB Cluster */
+.fab-cluster {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+.fab-trigger {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.fab-action-items {
+  position: absolute;
+  bottom: 52px;
+  left: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1), transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fab-cluster:hover .fab-trigger { transform: rotate(45deg); }
+.fab-cluster:hover .fab-action-items {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.fab-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  border: 1px solid var(--violet);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* 9. Like Heart Button */
+.like-heart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 110, 101, 0.12);
+  border: 1px solid rgba(255, 110, 101, 0.4);
+  color: var(--coral);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+}
+.like-heart-glyph {
+  font-size: 16px;
+  animation: heartPop 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes heartPop {
+  0% { transform: scale(0.2); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* 10. Border Trace Card */
+.trace-card {
+  position: relative;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: var(--ink);
+}
+.trace-line {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--violet);
+  border-radius: 12px;
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  transition: clip-path 400ms ease-out;
+}
+.trace-card:hover .trace-line,
+.trace-card:focus-visible .trace-line {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* 11. Interactive Glow Card */
+.glow-interactive-card {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms cubic-bezier(0.16, 1, 0.3, 1), border-color 350ms;
+}
+.glow-card-chip {
+  align-self: flex-start;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(123, 110, 246, 0.2);
+  color: var(--violet);
+}
+.glow-interactive-card strong { font-size: 12px; color: var(--ink); }
+.glow-interactive-card p { margin: 0; font-size: 10px; color: var(--text-secondary); }
+.glow-interactive-card:hover,
+.glow-interactive-card.is-playing {
+  transform: translateY(-6px);
+  border-color: rgba(123, 110, 246, 0.6);
+  box-shadow: 0 12px 30px rgba(123, 110, 246, 0.25), 0 0 15px rgba(61, 221, 168, 0.2);
+}
+
+/* 12. 3D Push Button */
+.press-3d-btn {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #4f3ee0, 0 10px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 150ms;
+}
+.press-3d-btn:active,
+.press-3d-btn.is-playing {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #4f3ee0, 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* 13. Bouncy Checkbox */
+.checkbox-interactive {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.checkbox-interactive input { display: none; }
+.check-box-surface {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--violet);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(123, 110, 246, 0.35);
+  animation: checkBounce 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.check-box-surface svg {
+  width: 12px;
+  height: 10px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 0;
+  animation: checkDraw 350ms ease-out both;
+}
+.check-label { font-size: 12px; font-weight: 600; color: var(--ink); }
+@keyframes checkBounce {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes checkDraw {
+  from { stroke-dashoffset: 16; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 14. Floating Label Input */
+.floating-input-group {
+  position: relative;
+  width: 200px;
+  padding-top: 16px;
+}
+.float-input {
+  width: 100%;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  outline: none;
+}
+.float-label {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  color: var(--violet);
+  font-size: 10px;
+  font-weight: 700;
+  transform-origin: left top;
+  transform: translateY(-18px) scale(0.85);
+  transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.float-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--mint);
+}
+
+/* 15. Day-Night Morph Switch */
+.morph-switch {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.morph-track {
+  display: block;
+  width: 50px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--violet);
+  position: relative;
+  transition: background-color 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.morph-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffbd2e;
+  box-shadow: 0 0 10px #ffbd2e;
+  transform: translateX(24px);
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 16. Swipe Dismiss Card */
+.swipe-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.4);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 700;
+  animation: swipeOut 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.swipe-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(61, 221, 168, 0.2);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+@keyframes swipeOut {
+  0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateX(90px) rotate(8deg); opacity: 0; }
+}
+
+/* 17. Bookmark Ribbon Drop */
+.ribbon-box {
+  position: relative;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+}
+.ribbon-flag {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  width: 14px;
+  height: 22px;
+  background: var(--coral);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+  transform-origin: top center;
+  animation: ribbonDrop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes ribbonDrop {
+  from { transform: translateY(-100%) scaleY(0.5); }
+  to { transform: translateY(0) scaleY(1); }
+}
+
+/* 18. Chrome Sheen Button */
+.sheen-btn {
+  position: relative;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  border: none;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(123, 110, 246, 0.35);
+}
+.sheen-light {
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  width: 28px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: rotate(25deg);
+  animation: sheenSweep 600ms ease-in-out infinite;
+}
+@keyframes sheenSweep {
+  0% { transform: translateX(-120px) rotate(25deg); }
+  100% { transform: translateX(200px) rotate(25deg); }
+}
+
+/* 19. Selectable Pill Chip */
+.chip-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(61, 221, 168, 0.15);
+  border: 1px solid var(--mint);
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  animation: chipBounce 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.chip-check { font-weight: 900; }
+@keyframes chipBounce {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* 20. Copy State Morph */
+.copy-morph-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: rgba(61, 221, 168, 0.15);
+  border: 1px solid var(--mint);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  animation: copyPulse 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes copyPulse {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.08); background: rgba(61, 221, 168, 0.3); }
+  100% { transform: scale(1); }
+}
+
+
+
+/* 21. Segmented Button Press */
+.haptic-press-btn {
+  padding: 10px 22px;
+  border-radius: 10px;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 4px 14px rgba(123, 110, 246, 0.4);
+  animation: hapticPulse 300ms cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes hapticPulse {
+  0% { transform: scale(1) translateY(0); box-shadow: 0 4px 14px rgba(123, 110, 246, 0.4); }
+  100% { transform: scale(0.95) translateY(2px); box-shadow: 0 1px 4px rgba(123, 110, 246, 0.2); }
+}
+
+/* 22. Pill Tab Elastic */
+.elastic-tab-bar {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  width: 170px;
+}
+.elastic-pill-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--violet);
+  animation: elasticTabShift 450ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+.e-tab {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 0;
+  color: var(--text-secondary);
+}
+.e-tab.is-active { color: #fff; }
+@keyframes elasticTabShift {
+  0% { transform: translateX(0) scaleX(1); }
+  40% { transform: translateX(40px) scaleX(1.3); }
+  100% { transform: translateX(100%) scaleX(1); }
+}
+
+/* 23. Radio Ripple Pulse */
+.radio-ripple-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.radio-circle-outer {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--violet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.radio-dot-inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--violet);
+}
+.radio-wave-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: rgba(123, 110, 246, 0.35);
+  animation: radioWave 500ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes radioWave {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* 24. Card Spotlight Border */
+.spotlight-border-card {
+  position: relative;
+  border-radius: 12px;
+  padding: 1px;
+  background: transparent;
+  overflow: hidden;
+}
+.spotlight-border-card::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background: conic-gradient(from 0deg, transparent, var(--violet), transparent 40%);
+  animation: spotlightRotate 2s linear infinite;
+}
+.spotlight-inner-content {
+  position: relative;
+  z-index: 2;
+  padding: 14px 22px;
+  border-radius: 11px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-weight: 700;
+}
+@keyframes spotlightRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 25. Download Progress Btn */
+.download-action-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.download-fill-meter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: var(--mint);
+  transform-origin: left center;
+  animation: downloadFill 1.8s ease-in-out infinite;
+}
+.download-btn-label {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+@keyframes downloadFill {
+  0% { transform: scaleX(0); }
+  70% { transform: scaleX(1); }
+  100% { transform: scaleX(1); }
+}
+
+/* 26. Accordion Chevron Rotate */
+.chevron-spring-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chevron-spring-arrow {
+  color: var(--violet);
+  font-size: 14px;
+  animation: chevronFlip 450ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+@keyframes chevronFlip {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(180deg); }
+}
+
+/* 27. Star Burst Favorite */
+.star-burst-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+.burst-star-icon {
+  font-size: 28px;
+  color: #ffbd2e;
+  display: inline-block;
+  animation: starBurstPop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+@keyframes starBurstPop {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 28. Slider Thumb Swell */
+.slider-mock-track {
+  position: relative;
+  width: 160px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  display: flex;
+  align-items: center;
+}
+.slider-mock-progress {
+  width: 65%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--violet);
+}
+.slider-mock-thumb {
+  position: absolute;
+  left: 65%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 10px rgba(123, 110, 246, 0.5);
+  animation: thumbSwell 400ms cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes thumbSwell {
+  0% { transform: translateX(-50%) scale(1); box-shadow: 0 0 6px rgba(123, 110, 246, 0.3); }
+  100% { transform: translateX(-50%) scale(1.35); box-shadow: 0 0 16px rgba(123, 110, 246, 0.7); }
+}
+
+/* 29. Neumorphic Press Inset */
+.neumorphic-btn-tile {
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1px;
+  animation: neumorphicPress 500ms ease-in-out infinite alternate;
+}
+@keyframes neumorphicPress {
+  0% {
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4), -4px -4px 10px rgba(255, 255, 255, 0.05);
+    transform: translateY(0);
+  }
+  100% {
+    box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.5), inset -3px -3px 6px rgba(255, 255, 255, 0.05);
+    transform: translateY(1px);
+  }
+}
+
+/* 30. Swipe to Reveal Action */
+.swipe-item-wrapper {
+  position: relative;
+  width: 170px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.swipe-bg-actions {
+  position: absolute;
+  inset: 0;
+  background: var(--coral);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  color: #fff;
+}
+.swipe-item-row {
+  position: relative;
+  z-index: 2;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  animation: swipeRevealMove 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes swipeRevealMove {
+  0% { transform: translateX(0); }
+  60%, 100% { transform: translateX(-40px); }
+}
+

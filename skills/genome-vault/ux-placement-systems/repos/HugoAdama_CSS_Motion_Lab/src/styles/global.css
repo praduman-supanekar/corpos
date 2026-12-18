@@ -1,0 +1,29 @@
+/* =========================================================================
+   CSS MOTION LAB — DESIGN SYSTEM & ARCHITECTURE ENTRYPOINT
+   ========================================================================= */
+
+/* 1. Tokens de diseño & variables de tema (dark/light) */
+@import './tokens.css';
+
+/* 2. Reset, tipografía y accesibilidad base */
+@import './base.css';
+
+/* 3. Estructura de diseño: Topbar, Hero, Filtros, Grid, Footer, Toast */
+@import './layout.css';
+
+/* 4. Tarjeta de animación, sintonizador, pestañas y visor de código */
+@import './cards.css';
+
+/* 5. Animaciones y efectos por categoría */
+@import './animations/patterns.css';
+@import './animations/entrances.css';
+@import './animations/emphasis.css';
+@import './animations/loading.css';
+@import './animations/text.css';
+@import './animations/interaction.css';
+
+/* 6. Preferencias de movimiento reducido */
+@import './accessibility.css';
+
+/* 7. Diseño adaptable (Media Queries) */
+@import './responsive.css';

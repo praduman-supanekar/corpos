@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+ <rect width="1280" height="640" fill="#171717"/>
+ <g transform="translate(68 59) scale(1.7)" fill="#c6ceeb"><path d="M3 5 13 2v22L3 27V5Zm12 0 10-3v22l-10 3V5Z"/></g>
+ <g fill="#eeeee5" font-family="Helvetica Neue,Arial,sans-serif">
+  <text x="132" y="101" font-size="37" font-weight="500" letter-spacing="-1">folklore</text>
+  <text x="68" y="262" font-size="80" font-weight="400" letter-spacing="-2">What’s that UI called?</text>
+  <text x="68" y="337" font-size="36" fill="#b0afa8">Describe it. Inspect it. Build it.</text>
+  <path d="M68 440h1144" stroke="#41413e"/>
+  <text x="68" y="493" font-size="23" fill="#b0afa8">30 UI elements · 10 visual styles · Offline Codex skills</text>
+  <text x="68" y="566" font-size="23">github.com/Parthawe/folklore-ui</text>
+ </g>
+</svg>

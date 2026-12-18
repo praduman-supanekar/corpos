@@ -1,0 +1,729 @@
+/* =========================================================================
+   ESTILOS Y KEYFRAMES: ÉNFASIS (10 ANIMACIONES)
+   ========================================================================= */
+
+/* 1. Bounce -> Bell Badge */
+.bell-badge {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  animation: bounce 850ms cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+  transform-origin: center bottom;
+}
+.bell-icon { color: var(--violet); }
+.bell-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+@keyframes bounce {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-22px) scaleY(1.05); }
+  50% { transform: translateY(0) scaleY(0.95); }
+  75% { transform: translateY(-9px) scaleY(1.02); }
+  100% { transform: translateY(0); }
+}
+
+/* 2. Pulse -> Status Beacon */
+.status-beacon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(123, 110, 246, 0.1);
+  border: 1px solid rgba(123, 110, 246, 0.3);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.beacon-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mint);
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 10px var(--mint);
+}
+.beacon-ring {
+  position: absolute;
+  left: 20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mint);
+  opacity: 0.6;
+  z-index: 1;
+  animation: pulseRing 1.6s ease-out infinite;
+}
+.beacon-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mint);
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(123, 110, 246, 0.4); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(123, 110, 246, 0); }
+}
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* 3. Shake -> Input Alert */
+.input-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 11px;
+  background: rgba(255, 110, 101, 0.1);
+  border: 1px solid rgba(255, 110, 101, 0.4);
+  color: var(--coral);
+  box-shadow: 0 4px 16px rgba(255, 110, 101, 0.15);
+  animation: shake 500ms ease-in-out infinite;
+}
+.alert-text { font-size: 13px; font-weight: 700; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* 4. Border Beam -> Radiant Card */
+.radiant-card {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 1.5px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.radiant-beam {
+  position: absolute;
+  inset: -150%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 280deg, #7b6ef6 320deg, #3ddda8 360deg);
+  animation: rotateBeam 3s linear infinite;
+}
+.radiant-body {
+  position: relative;
+  background: var(--surface-card);
+  border-radius: 13px;
+  padding: 12px 16px;
+  z-index: 1;
+  text-align: left;
+}
+.radiant-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(61, 221, 168, 0.15);
+  color: var(--mint);
+  margin-bottom: 4px;
+}
+.radiant-body strong { display: block; font-size: 13px; color: var(--ink); }
+.radiant-body p { margin: 2px 0 0; font-size: 11px; color: var(--text-secondary); }
+@keyframes rotateBeam { to { transform: rotate(360deg); } }
+
+/* 5. Heartbeat */
+.heart-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 110, 101, 0.12);
+  border: 1px solid rgba(255, 110, 101, 0.4);
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 700;
+  animation: heartbeat 1.3s ease-in-out infinite;
+}
+.heart-icon { font-size: 16px; }
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.18); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.14); }
+  70% { transform: scale(1); }
+}
+
+/* 6. Flash */
+.flash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 189, 46, 0.4);
+  color: #ffbd2e;
+  font-size: 12px;
+  font-weight: 700;
+  animation: flash 900ms ease-out infinite;
+}
+.flash-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffbd2e;
+  box-shadow: 0 0 8px #ffbd2e;
+}
+@keyframes flash {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0.2; }
+}
+
+/* 7. Wobble / Jiggle */
+.wobble-item {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(123, 110, 246, 0.15);
+  border: 1px solid rgba(123, 110, 246, 0.4);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  animation: jiggle 800ms ease-in-out infinite;
+}
+@keyframes jiggle {
+  0%, 100% { transform: rotate(0deg) skew(0deg); }
+  20% { transform: rotate(-5deg) skew(-3deg); }
+  40% { transform: rotate(4deg) skew(2deg); }
+  60% { transform: rotate(-3deg) skew(-1deg); }
+  80% { transform: rotate(2deg) skew(1deg); }
+}
+
+/* 8. Glow Pulse */
+.glow-btn {
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--violet);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  animation: glowPulse 2s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(123, 110, 246, 0.4); }
+  50% { box-shadow: 0 0 30px rgba(123, 110, 246, 0.85), 0 0 10px rgba(61, 221, 168, 0.5); }
+}
+
+/* 9. Rubber Band */
+.elastic-tag {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--violet);
+  color: var(--violet);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  animation: rubberBand 900ms ease-out infinite;
+}
+@keyframes rubberBand {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(1.25, 0.75, 1); }
+  40% { transform: scale3d(0.75, 1.25, 1); }
+  50% { transform: scale3d(1.15, 0.85, 1); }
+  65% { transform: scale3d(0.95, 1.05, 1); }
+  75% { transform: scale3d(1.05, 0.95, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+/* 10. Soft Float */
+.floating-orb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  animation: float 3s ease-in-out infinite;
+}
+.orb-icon { color: var(--mint); font-size: 14px; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* 11. Tada Fanfare */
+.tada-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid #ffbd2e;
+  color: #ffbd2e;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(255, 189, 46, 0.25);
+  animation: tada 850ms ease-in-out infinite;
+}
+.tada-icon { font-size: 14px; }
+@keyframes tada {
+  0% { transform: scale(1); }
+  10%, 20% { transform: scale(0.9) rotate(-3deg); }
+  30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+  40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* 12. Swing Pendulum */
+.swing-tag {
+  transform-origin: top center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid var(--line-highlight);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  animation: swing 1.2s ease-in-out infinite;
+}
+.swing-pin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--violet);
+}
+@keyframes swing {
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(5deg); }
+  80% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* 13. Wobble Card */
+.wobble-card {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 110, 101, 0.4);
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 700;
+  animation: wobble 1s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%, 100% { transform: translateX(0%); }
+  15% { transform: translateX(-15%) rotate(-5deg); }
+  30% { transform: translateX(12%) rotate(3deg); }
+  45% { transform: translateX(-8%) rotate(-3deg); }
+  60% { transform: translateX(5%) rotate(2deg); }
+  75% { transform: translateX(-2%) rotate(-1deg); }
+}
+
+/* 14. Haptic Vibrate */
+.vibrate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid rgba(255, 110, 101, 0.5);
+  color: var(--coral);
+  font-size: 11px;
+  font-weight: 800;
+  animation: vibrateBuzz 300ms linear infinite;
+}
+.vibrate-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 6px var(--coral);
+}
+@keyframes vibrateBuzz {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+/* 15. Glitch Shake */
+.glitch-box {
+  display: inline-block;
+  padding: 8px 18px;
+  background: #0b0c16;
+  border: 1px solid var(--mint);
+  color: var(--mint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  animation: glitchShake 800ms steps(2, start) infinite;
+}
+@keyframes glitchShake {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-2px, -2px); }
+  80% { transform: translate(2px, 1px); }
+}
+
+/* 16. Ambient Breathing */
+.breathing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid rgba(61, 221, 168, 0.4);
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 700;
+  animation: breathingGlow 2.8s ease-in-out infinite;
+}
+.breathing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+@keyframes breathingGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(61, 221, 168, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(61, 221, 168, 0.6);
+    transform: scale(1.04);
+  }
+}
+
+/* 17. Sonar Ping */
+.sonar-node {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.sonar-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 10px var(--coral);
+  z-index: 1;
+}
+.sonar-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(255, 110, 101, 0.6);
+  animation: sonarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes sonarPing {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* 18. Jelly Squash */
+.jelly-pill {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  animation: jellySquash 900ms ease-in-out infinite;
+  transform-origin: center center;
+}
+@keyframes jellySquash {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(1.25, 0.75); }
+  50% { transform: scale(0.75, 1.25); }
+  75% { transform: scale(1.1, 0.9); }
+}
+
+/* 19. Sweeping Beacon */
+.beacon-orb {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #0e0f1a;
+  border: 1px solid var(--line-highlight);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.beacon-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, rgba(123, 110, 246, 0.8) 360deg);
+  animation: beaconRotate 2.2s linear infinite;
+}
+.beacon-core-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  z-index: 1;
+}
+@keyframes beaconRotate {
+  to { transform: rotate(360deg); }
+}
+
+/* 20. Spotlight Scan */
+.spotlight-card {
+  position: relative;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+}
+.spotlight-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-25deg);
+  animation: spotSweep 2.4s ease-in-out infinite;
+}
+@keyframes spotSweep {
+  0% { transform: translateX(-150px) skewX(-25deg); }
+  50%, 100% { transform: translateX(250px) skewX(-25deg); }
+}
+
+
+
+/* 21. Radar Ping Triple */
+.radar-ping-cluster {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.radar-core-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 10px var(--violet);
+}
+.radar-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--violet);
+  animation: radarExpand 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.radar-ring.r2 { animation-delay: 0.6s; }
+@keyframes radarExpand {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* 22. Neon Outline Glow */
+.neon-glow-card {
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: #08090f;
+  border: 1px solid var(--mint);
+  box-shadow: 0 0 14px rgba(61, 221, 168, 0.6);
+  animation: neonPulse 1.2s ease-in-out infinite alternate;
+}
+.neon-glow-text { color: var(--mint); font-weight: 800; font-size: 12px; letter-spacing: 1px; }
+@keyframes neonPulse {
+  0% { box-shadow: 0 0 8px rgba(61, 221, 168, 0.3); border-color: rgba(61, 221, 168, 0.4); }
+  100% { box-shadow: 0 0 24px rgba(61, 221, 168, 0.8), inset 0 0 10px rgba(61, 221, 168, 0.3); border-color: var(--mint); }
+}
+
+/* 23. Magnetic Tilt Hover */
+.magnetic-tilt-badge {
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+  animation: magneticWobble 800ms cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes magneticWobble {
+  0% { transform: perspective(400px) rotateX(10deg) rotateY(-12deg); }
+  100% { transform: perspective(400px) rotateX(-10deg) rotateY(12deg); }
+}
+
+/* 24. Energy Spark Pulse */
+.energy-spark-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 800;
+  animation: energySpark 600ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.spark-icon { font-size: 14px; }
+@keyframes energySpark {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  30% { transform: scale(0.9); filter: brightness(0.9); }
+  50% { transform: scale(1.15); filter: brightness(1.3); }
+}
+
+/* 25. Pendulum Sway */
+.pendulum-sway-badge {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 700;
+  transform-origin: top center;
+  animation: pendulumSway 1.4s ease-in-out infinite alternate;
+}
+@keyframes pendulumSway {
+  0% { transform: rotate(14deg); }
+  100% { transform: rotate(-14deg); }
+}
+
+/* 26. Badge Notification Pop */
+.notify-bubble-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.notify-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  animation: badgePopPulse 700ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.notify-label-text { font-size: 11px; font-weight: 600; color: var(--ink); }
+@keyframes badgePopPulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  60% { transform: scale(0.9); }
+}
+
+/* 27. Outline Travel Beam */
+.outline-travel-card {
+  position: relative;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-weight: 700;
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--surface-card), var(--surface-card)), linear-gradient(90deg, var(--violet), var(--mint), var(--violet));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 200% 100%;
+  animation: outlineTravel 2s linear infinite;
+}
+@keyframes outlineTravel {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+/* 28. Heartbeat Double Thump */
+.heartbeat-double-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.heart-glyph {
+  display: inline-block;
+  color: var(--coral);
+  font-size: 32px;
+  animation: doubleHeartbeat 1.1s ease-in-out infinite;
+}
+@keyframes doubleHeartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.28); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.18); }
+  70% { transform: scale(1); }
+}
+
+/* 29. Wobble Horizontal Spring */
+.wobble-spring-pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 700;
+  animation: wobbleSpring 650ms cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+@keyframes wobbleSpring {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(3px); }
+  75% { transform: translateX(-1px); }
+}
+
+/* 30. Aurora Shimmer Glow */
+.aurora-glow-box {
+  padding: 12px 24px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: linear-gradient(120deg, var(--violet), var(--mint), var(--coral), var(--violet));
+  background-size: 300% 100%;
+  animation: auroraShimmer 2.2s linear infinite;
+}
+@keyframes auroraShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+

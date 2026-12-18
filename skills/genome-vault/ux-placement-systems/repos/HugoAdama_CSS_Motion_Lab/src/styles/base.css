@@ -1,0 +1,117 @@
+/* =========================================================================
+   CSS RESET & BASE TYPOGRAPHY
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--page);
+  color: var(--ink);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.6;
+  background-color: var(--page);
+  background-image:
+    radial-gradient(ellipse at 50% -20%, rgba(123, 110, 246, 0.12), transparent 70%),
+    radial-gradient(ellipse at 100% 50%, rgba(61, 221, 168, 0.04), transparent 50%);
+  background-repeat: no-repeat;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--violet);
+  color: #ffffff;
+}
+
+/* Scrollbar personalizada sutil */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-highlight);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--violet);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Enfoque accesible visible */
+:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/* Ocultamiento universal para elementos con atributo hidden */
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================================================
+   TRANSICIÓN FLUIDA DE TEMA (VIEW TRANSITIONS API A 60–120 FPS)
+   ========================================================================= */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 99999;
+}
+
+/* Fallback de transición para navegadores sin View Transitions API */
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition-delay: 0s !important;
+}
+

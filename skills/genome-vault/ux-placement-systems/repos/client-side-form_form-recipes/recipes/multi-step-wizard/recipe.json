@@ -1,0 +1,31 @@
+{
+  "slug": "multi-step-wizard",
+  "title": "Multi-step wizard with per-step validation",
+  "order": 1,
+  "difficulty": "intermediate",
+  "tags": ["focus", "validation", "navigation", "aria"],
+  "summary": "Three steps, each gated by its own validation. Advancing moves focus to the new step heading; a failed advance moves focus to the first invalid field instead. Going back never re-runs validation.",
+  "problem": "Wizards break in two places: people validate the whole form on every Next (so step 3's errors shout at you on step 1), and they swap the DOM without telling assistive tech, so focus falls back to <body> and a screen reader user is silently stranded at the top of the page.",
+  "approach": [
+    "Each step declares the field names it owns. Next validates only those names, so later steps stay quiet.",
+    "The step container is a labelled region with tabindex=\"-1\". On a successful advance we focus the container, so the next thing announced is the new step's heading.",
+    "On a failed advance we focus the first invalid control instead, and announce the count in a polite live region.",
+    "Back never validates. Moving backwards through your own data should not be punished."
+  ],
+  "a11y": [
+    "The step panel is `role=\"group\"` with `aria-labelledby` pointing at its heading, and `tabindex=\"-1\"` so it can receive programmatic focus without entering the tab order.",
+    "Focus is moved explicitly on every step change - never left to the browser, which would drop it on `<body>` when the previous step's button is removed.",
+    "Progress is exposed as an ordered list with `aria-current=\"step\"` on the active item, not as a decorative bar.",
+    "Validation failure is announced through a `role=\"status\"` region *and* focus lands on the offending control, so both screen-reader and sighted-keyboard users are told the same thing.",
+    "`aria-invalid` and `aria-describedby` are wired per field; the description element exists at all times so the reference is never dangling."
+  ],
+  "relatedPage": {
+    "title": "Focus management in multi-step wizards",
+    "url": "/accessibility-and-error-ux/focus-management-after-validation/focus-management-in-multi-step-wizards/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

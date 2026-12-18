@@ -1,0 +1,63 @@
+<form class="rx-form" data-summary-form novalidate>
+  <!-- The summary is built into this slot on each failed submit and removed
+       from it entirely when the form validates. The slot itself is inert. -->
+  <div data-summary-slot></div>
+
+  <div class="rx-field">
+    <label for="esum-name">Full name</label>
+    <input id="esum-name" name="name" autocomplete="name" aria-describedby="esum-name-err" />
+    <p class="rx-error" id="esum-name-err" data-error-for="name"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="esum-email">Email address</label>
+    <input id="esum-email" name="email" type="email" autocomplete="email" aria-describedby="esum-email-err" />
+    <p class="rx-error" id="esum-email-err" data-error-for="email"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="esum-plan">Plan</label>
+    <select id="esum-plan" name="plan" aria-describedby="esum-plan-err">
+      <option value="">Choose a plan</option>
+      <option value="free">Free</option>
+      <option value="team">Team</option>
+      <option value="enterprise">Enterprise</option>
+    </select>
+    <p class="rx-error" id="esum-plan-err" data-error-for="plan"></p>
+  </div>
+
+  <div class="rx-field">
+    <!-- The description belongs on the fieldset, not on each radio: the message
+         is about the group, and repeating it three times is noise. -->
+    <fieldset data-group="contact" aria-describedby="esum-contact-err">
+      <legend id="esum-contact-legend">How should we contact you?</legend>
+      <label class="rx-check">
+        <input type="radio" id="esum-contact-email" name="contact" value="email" />
+        <span>Email</span>
+      </label>
+      <label class="rx-check">
+        <input type="radio" id="esum-contact-phone" name="contact" value="phone" />
+        <span>Phone</span>
+      </label>
+      <label class="rx-check">
+        <input type="radio" id="esum-contact-post" name="contact" value="post" />
+        <span>Post</span>
+      </label>
+    </fieldset>
+    <p class="rx-error" id="esum-contact-err" data-error-for="contact"></p>
+  </div>
+
+  <div class="rx-field">
+    <label class="rx-check">
+      <input type="checkbox" id="esum-terms" name="terms" aria-describedby="esum-terms-err" />
+      <span>I accept the terms of service</span>
+    </label>
+    <p class="rx-error" id="esum-terms-err" data-error-for="terms"></p>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <div class="rx-actions">
+    <button type="submit" data-submit>Create account</button>
+  </div>
+</form>

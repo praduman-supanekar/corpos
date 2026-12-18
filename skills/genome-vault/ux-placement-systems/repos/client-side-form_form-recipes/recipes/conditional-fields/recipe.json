@@ -1,0 +1,32 @@
+{
+  "slug": "conditional-fields",
+  "title": "Conditional fields that clean up after themselves",
+  "order": 7,
+  "difficulty": "intermediate",
+  "tags": ["conditional", "cross-field", "validation", "state", "errors"],
+  "summary": "A shipping form whose branches appear and disappear: a delivery address, a state/province select that only exists for the US and Canada, and a free-text box behind the \"Other\" option. Hiding a branch deletes its values, its errors and its validation rules in one move.",
+  "problem": "Hide a branch by setting `hidden` and its error stays in the error map. Submit now fails on a message nobody can see - the form is dead and nothing is highlighted. The values also keep serialising into FormData, so the server receives a state code for a country that has no states.",
+  "approach": [
+    "Every branch is declared once: the field names it owns, and a predicate over the current values that says whether it is visible.",
+    "One `syncBranches()` runs after any value change. Going visible -> hidden calls `store.removeValues()`, which drops the values, the touched flags and the errors together.",
+    "Hidden controls are also `disabled`, which is what actually keeps them out of `new FormData(form)`. `hidden` alone does not.",
+    "Validation iterates the visible field list, never the whole rule table, so a branch's rules stop applying the moment it is hidden.",
+    "Re-showing a branch starts empty on purpose. Silently restoring what you typed three answers ago produces submissions nobody reviewed."
+  ],
+  "a11y": [
+    "Branch containers are `role=\"group\"` with `aria-labelledby` pointing at their heading, so a screen reader announces what the revealed fields belong to.",
+    "The control that owns a branch carries `aria-controls` pointing at the branch container, and `aria-expanded` for the checkbox-driven one.",
+    "Appearance and disappearance are announced in a single polite `role=\"status\"` region, because a revealed branch below the current focus position is otherwise invisible to a screen reader user.",
+    "Error slots are permanent nodes even inside a hidden branch, so `aria-describedby` is never dangling; they are emptied rather than removed.",
+    "Submit failure moves focus to the first invalid *visible* control, in DOM order - a hidden field can never be the focus target."
+  ],
+  "relatedPage": {
+    "title": "Cross-field dependency logic",
+    "url": "/validation-logic-schema-integration/cross-field-dependency-logic/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

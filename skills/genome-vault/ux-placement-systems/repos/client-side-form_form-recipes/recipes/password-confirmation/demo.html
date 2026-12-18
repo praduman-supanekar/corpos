@@ -1,0 +1,33 @@
+<form class="rx-form" data-pwpair novalidate>
+  <div class="rx-field">
+    <label for="pw-password">Password</label>
+    <input
+      id="pw-password"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      aria-describedby="pw-password-hint pw-password-err"
+    />
+    <p class="rx-note" id="pw-password-hint">At least 8 characters, including a digit.</p>
+    <p class="rx-error" id="pw-password-err" data-error-for="password"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="pw-confirm">Confirm password</label>
+    <input
+      id="pw-confirm"
+      name="confirm"
+      type="password"
+      autocomplete="new-password"
+      aria-describedby="pw-confirm-err"
+    />
+    <p class="rx-error" id="pw-confirm-err" data-error-for="confirm"></p>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <div class="rx-actions">
+    <span class="rx-badge" data-match hidden>Passwords match</span>
+    <button type="submit" data-submit>Set password</button>
+  </div>
+</form>

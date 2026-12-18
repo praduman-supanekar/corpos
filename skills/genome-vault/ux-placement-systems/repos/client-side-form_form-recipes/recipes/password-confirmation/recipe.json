@@ -1,0 +1,32 @@
+{
+  "slug": "password-confirmation",
+  "title": "Password confirmation that revalidates on both fields",
+  "order": 3,
+  "difficulty": "beginner",
+  "tags": ["cross-field", "validation", "errors", "aria"],
+  "summary": "A password and a confirmation field. Editing either one re-runs the pair check, and the per-field strength rule and the cross-field match rule occupy separate slots so neither overwrites the other.",
+  "problem": "Almost every implementation validates the confirmation only when the confirmation changes. Type a matching pair, then edit the password: the form still says the passwords match, and submit succeeds against a value the user never confirmed. The mirror-image bug is a mismatch error that stays on screen after the user fixes the password field.",
+  "approach": [
+    "Split the rules in two: `validateField` owns single-field rules (length, digit), `validatePair` owns the comparison. They write to different error keys and are never called as a replacement for one another.",
+    "Bind both fields to the same handler. Any input on either field runs `validateField` for that field and then `validatePair` unconditionally - the pair result depends on both values, so it cannot be keyed to one of them.",
+    "Gate the mismatch message on `touched.confirm`. Until the confirmation has been blurred once, a mismatch is just an unfinished form, not an error.",
+    "Once the message has been shown, drop the gate: from then on it updates on every keystroke in either field, including clearing itself the moment the two values agree.",
+    "Render the confirmation slot as `fieldError || pairError`, so a blank confirmation reports 'confirm your password' rather than the less useful 'passwords do not match'."
+  ],
+  "a11y": [
+    "Each control keeps a permanent `aria-describedby` target; the `<p class=\"rx-error\">` elements exist even when empty, so the reference never dangles and the description is re-read when its text changes.",
+    "`aria-invalid=\"true\"` is set on the confirmation for a mismatch, and on the password for a strength failure - the mismatch does not mark the password invalid, because the password may be perfectly valid on its own terms.",
+    "The match state is mirrored into a `role=\"status\"` region so a screen reader user learns the pair now matches without having to navigate back to the field.",
+    "Errors are never announced mid-typing on a field the user has not left yet; `assertive` is deliberately not used anywhere, so nothing interrupts composition.",
+    "Both inputs carry `autocomplete=\"new-password\"`, which is what tells a password manager to offer generation rather than fill the two fields with different saved values."
+  ],
+  "relatedPage": {
+    "title": "Password confirmation validation pattern",
+    "url": "/validation-logic-schema-integration/cross-field-dependency-logic/password-confirmation-validation-pattern/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "slug": "large-form-performance",
+  "title": "200 fields without input jank",
+  "order": 8,
+  "difficulty": "advanced",
+  "tags": ["performance", "uncontrolled", "state", "validation"],
+  "summary": "Two hundred inputs, one delegated listener, and a keystroke-to-paint readout you can watch. A toggle switches to a deliberately naive re-render-everything mode so the difference is something you feel rather than something you are told.",
+  "problem": "The usual 200-field form keeps every value in one state object and re-renders the whole list on every keystroke. Each character costs 200 error recomputations and 200 DOM writes, so typing lags a frame or three behind the keyboard and the caret visibly stutters.",
+  "approach": [
+    "The DOM is the source of truth for values: the inputs are uncontrolled and nothing writes their `value` back on every keystroke.",
+    "The store holds only derived state - the dirty set, the error map, the counts - so a snapshot is small and cheap to diff.",
+    "One delegated `input` listener on the form, not 200 listeners. The handler touches exactly one field's error node.",
+    "The summary UI subscribes to the store instead of re-reading all 200 controls; the store batches notifications into one microtask.",
+    "Fields are built into a `DocumentFragment` and inserted once, so 200 fields cost one layout, not 200."
+  ],
+  "a11y": [
+    "Each input keeps its own `<label for>` and permanent `aria-describedby` error node; the error slot is never created or destroyed, only emptied, so the reference cannot dangle.",
+    "Only the edited field's `aria-invalid` is touched, which avoids a burst of accessibility-tree mutations on every keystroke.",
+    "The counts summary is a `role=\"status\"` polite region - it must never be assertive, or 200 fields become 200 interruptions.",
+    "The mode toggle is a real checkbox with a label, so the naive/subscription comparison is reachable by keyboard.",
+    "Timing numbers live in the same status region rather than in a `title` tooltip, which screen readers and touch users cannot reach."
+  ],
+  "relatedPage": {
+    "title": "Rendering 100+ field forms without jank",
+    "url": "/form-state-fundamentals-architecture/performance-and-scale-for-large-forms/rendering-100-plus-field-forms-without-jank/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

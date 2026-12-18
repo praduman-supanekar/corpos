@@ -55,7 +55,7 @@ export function buildMultiFusionGenomePrompt(
   const chosen: GenomeEntry[] = [
     ...pickMultiple(byVault('motion-graphics'), 2, `${clientSeed}:motion`),
     ...pickMultiple(byVault('micro-animations'), 2, `${clientSeed}:micro`),
-    ...pickMultiple(byVault('layouts-architecture'), 2, `${clientSeed}:layout`),
+    ...pickMultiple(byVault('layouts-architecture', 'ux-placement-systems'), 2, `${clientSeed}:layout`),
     ...pickMultiple(byVault('typography-fonts'), 2, `${clientSeed}:font`),
     ...pickMultiple(byVault('color-grading'), 2, `${clientSeed}:color`),
     ...pickMultiple(byVault(nicheVault), 2, `${clientSeed}:niche`),
@@ -159,7 +159,7 @@ export function buildDynamicLayerSkillPack(
   const relatedVaults = RELATED_NICHE_VAULTS[primaryVault] || [];
   const folders =
     layer === 'layer1-ui'
-      ? [primaryVault, 'layouts-architecture', 'color-grading', 'typography-fonts', ...relatedVaults]
+      ? [primaryVault, 'layouts-architecture', 'ux-placement-systems', 'color-grading', 'typography-fonts', ...relatedVaults]
       : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
   const chunks: string[] = [

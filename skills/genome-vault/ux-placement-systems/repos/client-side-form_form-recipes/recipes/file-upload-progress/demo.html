@@ -1,0 +1,20 @@
+<form class="rx-form" data-upload novalidate>
+  <div class="rx-field">
+    <label for="up-input">Attachments</label>
+    <input id="up-input" name="files" type="file" multiple aria-describedby="up-input-err up-hint" />
+    <p class="rx-note" id="up-hint">PNG, JPEG, PDF or plain text. 2 MB per file.</p>
+    <p class="rx-error" id="up-input-err" data-error-for="files"></p>
+  </div>
+
+  <div class="rx-actions">
+    <button type="button" data-sample>Add sample files</button>
+    <button type="button" data-upload-all>Upload queued</button>
+    <button type="button" data-cancel-all>Cancel all</button>
+  </div>
+
+  <!-- One polite region for the entire list. Per-row regions would announce
+       every percentage change of every file, all at once. -->
+  <p class="rx-status" role="status" data-announce></p>
+
+  <ul class="rx-list" data-rows></ul>
+</form>

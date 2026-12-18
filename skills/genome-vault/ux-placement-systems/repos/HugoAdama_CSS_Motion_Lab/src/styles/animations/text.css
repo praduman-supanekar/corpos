@@ -1,0 +1,580 @@
+/* =========================================================================
+   ESTILOS Y KEYFRAMES: TEXTO (10 ANIMACIONES)
+   ========================================================================= */
+
+/* 1. Typing -> Terminal Box */
+.terminal-box {
+  width: 250px;
+  border-radius: 12px;
+  background: #090a12;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.terminal-bar {
+  display: flex;
+  gap: 5px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--line);
+}
+.terminal-bar span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.terminal-bar span:nth-child(1) { background: #ff5f56; }
+.terminal-bar span:nth-child(2) { background: #ffbd2e; }
+.terminal-bar span:nth-child(3) { background: #27c93f; }
+.terminal-body {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.terminal-prompt { color: var(--mint); font-weight: 700; }
+.typing-text {
+  display: inline-block;
+  color: #f1f2fa;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--violet);
+  animation: typing 2.4s steps(22, end) both, blinkCaret 750ms step-end infinite;
+}
+@keyframes typing { from { width: 0; } to { width: 100%; } }
+@keyframes blinkCaret { 50% { border-color: transparent; } }
+
+/* 2. Text Shimmer */
+.shimmer-headline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #7b6ef6 0%, #ffffff 50%, #7b6ef6 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-align: center;
+  animation: textShine 2.2s linear infinite;
+}
+@keyframes textShine { to { background-position: -200% center; } }
+
+/* 3. Word Rotator */
+.word-rotator-frame {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.word-roller-mask {
+  height: 22px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+.word-roller {
+  display: flex;
+  flex-direction: column;
+  animation: rollWords 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.word-roller strong { height: 22px; line-height: 22px; color: var(--mint); }
+@keyframes rollWords {
+  0%, 25% { transform: translateY(0); }
+  33%, 58% { transform: translateY(-22px); }
+  66%, 92% { transform: translateY(-44px); }
+  100% { transform: translateY(0); }
+}
+
+/* 4. Cyber Glitch */
+.glitch-title {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 2px;
+}
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch-title::before {
+  color: #ff5f56;
+  clip-path: inset(0 0 50% 0);
+  animation: glitchTop 1.5s ease-in-out infinite;
+}
+.glitch-title::after {
+  color: var(--mint);
+  clip-path: inset(50% 0 0 0);
+  animation: glitchBottom 1.5s ease-in-out infinite;
+}
+@keyframes glitchTop {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-3px, -2px); }
+  40% { transform: translate(3px, 1px); }
+}
+@keyframes glitchBottom {
+  0%, 100% { transform: translate(0); }
+  25% { transform: translate(2px, 2px); }
+  45% { transform: translate(-2px, -1px); }
+}
+
+/* 5. Neon Text */
+.neon-text {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 2px;
+  animation: neonFlicker 1.8s ease-in-out infinite;
+}
+@keyframes neonFlicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% {
+    text-shadow: 0 0 6px #7b6ef6, 0 0 16px #7b6ef6, 0 0 26px #7b6ef6;
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.4;
+  }
+}
+
+/* 6. Gradient Flow */
+.gradient-flow-text {
+  font-size: 16px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #a79bfd 0%, #3ddda8 33%, #ff6e65 66%, #a79bfd 100%);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: flowGradient 4s linear infinite;
+}
+@keyframes flowGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 7. Wavy Letters */
+.wave-text-wrap {
+  display: inline-flex;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--violet);
+}
+.wave-text-wrap span {
+  display: inline-block;
+  animation: letterWave 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.1s);
+}
+@keyframes letterWave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* 8. Split Reveal */
+.mask-line-container {
+  overflow: hidden;
+  display: inline-block;
+}
+.mask-line-inner {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  animation: revealLine 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes revealLine {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+/* 9. Focus Blur In */
+.focus-in-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mint);
+  animation: focusIn 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes focusIn {
+  from { filter: blur(12px); opacity: 0; letter-spacing: 6px; }
+  to { filter: blur(0); opacity: 1; letter-spacing: 1px; }
+}
+
+/* 10. Odometer Ticker */
+.odometer-ticker {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+.ticker-column-mask { height: 24px; overflow: hidden; }
+.ticker-digits {
+  display: flex;
+  flex-direction: column;
+  animation: rollDigits 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ticker-digits span { height: 24px; line-height: 24px; text-align: center; }
+@keyframes rollDigits {
+  from { transform: translateY(0); }
+  to { transform: translateY(-192px); }
+}
+
+/* 11. Kinetic Stagger */
+.kinetic-text {
+  display: inline-flex;
+  gap: 3px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+}
+.kinetic-text span {
+  display: inline-block;
+  animation: kineticDrop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--l, 0) * 0.08s);
+}
+@keyframes kineticDrop {
+  from { opacity: 0; transform: translateY(-30px) rotate(-15deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+/* 12. Neon Flicker */
+.neon-sign {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #fff;
+  text-shadow: 0 0 7px var(--violet), 0 0 10px var(--violet), 0 0 21px var(--violet), 0 0 42px var(--mint);
+  animation: neonFlicker 1.8s ease-in-out infinite;
+}
+@keyframes neonFlicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 0 0 7px var(--violet), 0 0 10px var(--violet), 0 0 21px var(--violet), 0 0 42px var(--mint);
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.3;
+  }
+}
+
+/* 13. Text Mask Slide */
+.mask-slide-box {
+  overflow: hidden;
+  display: inline-block;
+  padding: 4px 0;
+}
+.mask-slide-text {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mint);
+  animation: maskSlideUp 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes maskSlideUp {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+/* 14. Blur to Sharp */
+.blur-focus-text {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--violet);
+  letter-spacing: 2px;
+  animation: blurToSharp 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes blurToSharp {
+  from { filter: blur(14px); opacity: 0; letter-spacing: 10px; }
+  to { filter: blur(0); opacity: 1; letter-spacing: 2px; }
+}
+
+/* 15. Arcade Pop */
+.arcade-text {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffbd2e;
+  text-shadow: 2px 2px 0px var(--coral), 4px 4px 0px var(--violet);
+  animation: arcadeBounce 1.2s ease-in-out infinite;
+}
+@keyframes arcadeBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); text-shadow: 2px 6px 0px var(--coral), 4px 10px 0px var(--violet); }
+}
+
+/* 16. Tracking Spread */
+.tracking-text {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  animation: trackSpread 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes trackSpread {
+  from { letter-spacing: -2px; opacity: 0; }
+  to { letter-spacing: 7px; opacity: 1; }
+}
+
+/* 17. Cipher Matrix */
+.cipher-text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mint);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.cipher-prefix { color: var(--text-muted); }
+.cipher-code {
+  animation: cipherReveal 1.5s steps(6, end) both;
+}
+@keyframes cipherReveal {
+  0% { opacity: 0.2; filter: blur(4px); }
+  50% { opacity: 0.7; filter: blur(2px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+
+/* 18. Marker Highlight */
+.marker-paragraph {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.marker-highlight {
+  color: var(--ink);
+  font-weight: 800;
+  background-image: linear-gradient(120deg, rgba(123, 110, 246, 0.45) 0%, rgba(61, 221, 168, 0.45) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 40%;
+  background-position: 0 88%;
+  animation: sweepMarker 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sweepMarker {
+  from { background-size: 0% 40%; }
+  to { background-size: 100% 40%; }
+}
+
+/* 19. Stamp Press Text */
+.stamp-text {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: var(--coral);
+  animation: stampPress 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes stampPress {
+  from { transform: scale(1.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 20. Floating Zen Text */
+.floating-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  animation: floatZen 3s ease-in-out infinite;
+}
+@keyframes floatZen {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); color: var(--mint); }
+}
+
+
+
+/* 21. Typewriter Blink Caret */
+.typewriter-frame {
+  display: inline-block;
+  padding: 8px 12px;
+  background: var(--surface-card);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.typewriter-line {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 2px solid var(--mint);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  animation: typingWidth 2.2s steps(18, end) infinite, caretBlink 0.75s step-end infinite;
+}
+@keyframes typingWidth {
+  0% { width: 0; }
+  60%, 100% { width: 100%; }
+}
+@keyframes caretBlink {
+  50% { border-color: transparent; }
+}
+
+/* 22. Letter Bounce Drop */
+.bounce-word {
+  display: inline-flex;
+  gap: 2px;
+}
+.b-char {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--violet);
+  animation: letterDropBounce 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--c-idx, 0) * 0.08s);
+}
+@keyframes letterDropBounce {
+  0% { opacity: 0; transform: translateY(-30px); }
+  60% { transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 23. Text Scramble Decrypt */
+.decrypt-string code {
+  color: var(--mint);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  animation: cipherGlow 1.5s ease-in-out infinite alternate;
+}
+@keyframes cipherGlow {
+  0% { filter: blur(3px); opacity: 0.5; text-shadow: 0 0 10px rgba(61, 221, 168, 0.6); }
+  50% { filter: blur(1px); opacity: 0.8; }
+  100% { filter: blur(0); opacity: 1; text-shadow: 0 0 2px rgba(61, 221, 168, 0.8); }
+}
+
+/* 24. Aurora Text Gradient */
+.aurora-text-span {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, var(--violet), var(--mint), var(--coral), var(--violet));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: auroraFlow 3s linear infinite;
+}
+@keyframes auroraFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* 25. 3D Text Popout */
+.popout-text-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 2px;
+  animation: textPop3D 1.2s ease-in-out infinite alternate;
+}
+@keyframes textPop3D {
+  0% {
+    transform: translateY(0);
+    text-shadow: 1px 1px 0 var(--violet), 2px 2px 0 var(--violet);
+  }
+  100% {
+    transform: translateY(-6px);
+    text-shadow: 1px 1px 0 var(--violet), 2px 2px 0 var(--violet), 3px 3px 0 var(--violet), 4px 4px 0 var(--violet), 5px 5px 12px rgba(123, 110, 246, 0.6);
+  }
+}
+
+/* 26. Split Flip Text */
+.flip-plate {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  color: var(--coral);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  animation: splitFlipX 700ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes splitFlipX {
+  0% { transform: perspective(300px) rotateX(0deg); }
+  50% { transform: perspective(300px) rotateX(-90deg); opacity: 0.5; }
+  100% { transform: perspective(300px) rotateX(0deg); opacity: 1; }
+}
+
+/* 27. Text Hologram Flicker */
+.hologram-word span {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--mint);
+  text-shadow: 0 0 8px rgba(61, 221, 168, 0.7);
+  animation: holoFlicker 1.8s linear infinite;
+}
+@keyframes holoFlicker {
+  0%, 100% { opacity: 0.95; transform: skewX(0); }
+  23% { opacity: 0.75; transform: skewX(-2deg); }
+  24% { opacity: 0.95; transform: skewX(0); }
+  68% { opacity: 0.6; transform: skewX(3deg); }
+  70% { opacity: 0.95; transform: skewX(0); }
+}
+
+/* 28. Underline Draw Brush */
+.brush-underline-wrap {
+  display: inline-flex;
+  flex-direction: column;
+}
+.brush-underline-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.brush-line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--violet);
+  transform-origin: left center;
+  animation: lineDraw 800ms cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes lineDraw {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* 29. Letter Spread Hover */
+.letter-spread-box span {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  animation: spreadLetters 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+@keyframes spreadLetters {
+  0% { letter-spacing: 1px; }
+  100% { letter-spacing: 7px; }
+}
+
+/* 30. Smoke Blur Dissolve */
+.smoke-dissolve-text span {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #a79bfd;
+  animation: smokeDissolve 1.5s ease-in-out infinite alternate;
+}
+@keyframes smokeDissolve {
+  0% { filter: blur(0); opacity: 1; transform: scale(1); }
+  100% { filter: blur(10px); opacity: 0.15; transform: scale(1.2); }
+}
+

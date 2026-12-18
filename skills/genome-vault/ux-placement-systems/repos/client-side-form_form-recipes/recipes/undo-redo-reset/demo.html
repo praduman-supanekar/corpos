@@ -1,0 +1,38 @@
+<form class="rx-form" data-undo-form novalidate>
+  <div class="rx-field">
+    <label for="undo-name">Display name</label>
+    <input id="undo-name" name="displayName" autocomplete="nickname" aria-describedby="undo-name-err" />
+    <p class="rx-error" id="undo-name-err" data-error-for="displayName"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="undo-headline">Headline</label>
+    <input id="undo-headline" name="headline" aria-describedby="undo-headline-err" />
+    <p class="rx-error" id="undo-headline-err" data-error-for="headline"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="undo-bio">Bio</label>
+    <textarea id="undo-bio" name="bio" rows="3" aria-describedby="undo-bio-err"></textarea>
+    <p class="rx-error" id="undo-bio-err" data-error-for="bio"></p>
+  </div>
+
+  <div class="rx-field">
+    <label class="rx-check">
+      <input type="checkbox" name="publicProfile" />
+      <span>Show this profile publicly</span>
+    </label>
+  </div>
+
+  <p class="rx-note">Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z to redo, while focus is inside this form.</p>
+
+  <div class="rx-actions">
+    <button type="button" data-undo aria-disabled="true">Undo</button>
+    <button type="button" data-redo aria-disabled="true">Redo</button>
+    <button type="button" data-reset aria-disabled="true">Reset</button>
+    <button type="submit" data-save>Save profile</button>
+    <span class="rx-badge" data-depth></span>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+</form>

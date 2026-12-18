@@ -1,0 +1,71 @@
+{
+  "name": "@webawesome/monorepo",
+  "private": true,
+  "description": "A forward-thinking library of web components.",
+  "version": "3.16.0",
+  "homepage": "https://webawesome.com/",
+  "author": "Web Awesome",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check-updates": "npx npm-check-updates --interactive --format group",
+    "start": "cd packages/webawesome && npm run start",
+    "build": "cd packages/webawesome && npm run build",
+    "start:pro": "cd packages/webawesome-pro && npm run start",
+    "build:pro": "cd packages/webawesome-pro && npm run build"
+  },
+  "engines": {
+    "node": ">=14.17.0"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "@lit-labs/testing": "^0.2.5",
+    "@lit/react": "^1.0.8",
+    "@open-wc/testing": "^3.2.0",
+    "@types/mocha": "^10.0.10",
+    "@types/react": "^18.2.28",
+    "@web/dev-server-esbuild": "^0.3.6",
+    "@web/test-runner": "^0.19.0",
+    "@web/test-runner-commands": "^0.9.0",
+    "@web/test-runner-playwright": "^0.11.0",
+    "change-case": "^4.1.2",
+    "chokidar": "^3.5.3",
+    "colorjs.io": "^0.6.0-alpha.1",
+    "cspell": "^6.18.1",
+    "download": "^8.0.0",
+    "esbuild": "0.25.12",
+    "front-matter": "^4.0.2",
+    "globby": "^13.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^14.0.1",
+    "marked": "^11.1.0",
+    "npm-check-updates": "^17.1.11",
+    "playwright": "^1.64.1",
+    "plop": "^4.0.1",
+    "prettier": "^3.4.2",
+    "prettier-plugin-organize-imports": "^4.1.0",
+    "react": "^18.2.0",
+    "sinon": "^16.1.0",
+    "source-map": "^0.7.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3",
+    "user-agent-data-types": "^0.4.2"
+  },
+  "overrides": {
+    "playwright": "^1.64.1",
+    "axe-core": "^4.11.4",
+    "esbuild": "$esbuild"
+  },
+  "lint-staged": {
+    "*.{ts,js}": [
+      "prettier --write"
+    ]
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "rs-module-lexer": true
+  }
+}

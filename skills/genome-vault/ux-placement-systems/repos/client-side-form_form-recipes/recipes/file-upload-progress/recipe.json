@@ -1,0 +1,32 @@
+{
+  "slug": "file-upload-progress",
+  "title": "File upload with progress, validation and per-file cancel",
+  "order": 9,
+  "difficulty": "advanced",
+  "tags": ["upload", "async", "cancellation", "abortcontroller", "live-region"],
+  "summary": "A queue of files, each with its own row, progress bar and cancel button. Size and type are checked before a byte moves; cancelling aborts that file's request and only that one, leaving the row visible in a cancelled state.",
+  "problem": "Uploads are usually wired with one shared AbortController, so cancelling one file kills the other five. Rows that fail validation are silently dropped, so a 40MB file just never appears and the user retries it three times. And the progress bar is a styled div with no role, which means a screen reader user gets no signal that anything is happening at all.",
+  "approach": [
+    "Validation runs at enqueue time, not at upload time. An oversized or wrong-typed file still gets a row, marked rejected with the reason - it is never dropped in silence.",
+    "One `AbortController` per file, stored on that file's record. Cancel aborts exactly one; cancel-all iterates and aborts each.",
+    "A cancelled upload lands in a terminal `cancelled` state with its row and its last percentage intact, so it is obvious what happened and what to retry.",
+    "Progress is reported through an `onProgress` callback, which makes the transport swappable: the demo simulates chunks, production passes an XHR upload progress handler.",
+    "`uploadImpl` and `chunkMs` are injectable through `mount(root, options)`, so tests drive real state transitions without waiting on timers."
+  ],
+  "a11y": [
+    "Each bar is `role=\"progressbar\"` with `aria-valuemin=\"0\"`, `aria-valuemax=\"100\"` and a live `aria-valuenow`, plus `aria-label` naming the file - an unnamed progressbar announces as \"50 percent\" with no indication of what is at 50 percent.",
+    "There is exactly ONE polite `role=\"status\"` region for the whole list. A live region per row turns a six-file upload into a stream of overlapping announcements that queue up behind each other.",
+    "Cancel buttons carry `aria-label=\"Cancel upload of report.pdf\"`. Six buttons all named \"Cancel\" are indistinguishable in a screen reader's button list.",
+    "The cancel button is disabled once a row reaches a terminal state, rather than removed, so focus is never destroyed underneath the user mid-interaction.",
+    "Rejection reasons are rendered as visible text in the row as well as announced, because an announcement that has already passed cannot be re-read."
+  ],
+  "relatedPage": {
+    "title": "Submission state and optimistic updates",
+    "url": "/form-state-fundamentals-architecture/submission-state-and-optimistic-updates/"
+  },
+  "snippets": [
+    { "file": "vanilla.js", "label": "Vanilla", "lang": "js" },
+    { "file": "react.jsx", "label": "React", "lang": "jsx" },
+    { "file": "vue.vue", "label": "Vue", "lang": "vue" }
+  ]
+}

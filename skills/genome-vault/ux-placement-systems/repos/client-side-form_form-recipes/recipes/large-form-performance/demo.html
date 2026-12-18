@@ -1,0 +1,34 @@
+<form class="rx-form" data-perf novalidate>
+  <div class="rx-panel">
+    <div class="rx-field">
+      <label class="rx-check">
+        <input type="checkbox" name="naive" data-mode-toggle />
+        <span>Naive mode: re-render every field on every keystroke</span>
+      </label>
+    </div>
+    <p class="rx-note">
+      Type in any field below. The readout is <code>performance.now()</code> around the input
+      handler, closed by a <code>requestAnimationFrame</code> so the paint is included.
+    </p>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <dl class="rx-review" data-readout>
+    <dt>Fields</dt><dd data-stat="fieldCount">0</dd>
+    <dt>Dirty</dt><dd data-stat="dirtyCount">0</dd>
+    <dt>Errors</dt><dd data-stat="errorCount">0</dd>
+    <dt>Mode</dt><dd data-stat="mode">subscription</dd>
+    <dt>Last keystroke</dt><dd data-stat="lastMs">—</dd>
+    <dt>Rolling average</dt><dd data-stat="avgMs">—</dd>
+  </dl>
+
+  <div class="rx-scroll">
+    <div class="rx-grid" data-fields></div>
+  </div>
+
+  <div class="rx-actions">
+    <button type="button" data-fill>Dirty 25 fields</button>
+    <button type="button" data-reset>Reset</button>
+  </div>
+</form>

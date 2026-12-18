@@ -1,0 +1,29 @@
+<form class="rx-form" data-optimistic novalidate>
+  <p class="rx-note">
+    Any comment containing the word <code>fail</code> is rejected by the simulated
+    server, so you can drive the rollback path on demand.
+  </p>
+
+  <div class="rx-field">
+    <label for="opt-author">Name</label>
+    <input id="opt-author" name="author" autocomplete="name" aria-describedby="opt-author-err" />
+    <p class="rx-error" id="opt-author-err" data-error-for="author"></p>
+  </div>
+
+  <div class="rx-field">
+    <label for="opt-body">Comment</label>
+    <textarea id="opt-body" name="body" rows="3" aria-describedby="opt-body-err"></textarea>
+    <p class="rx-error" id="opt-body-err" data-error-for="body"></p>
+  </div>
+
+  <p class="rx-status" role="status" data-announce></p>
+
+  <div class="rx-actions">
+    <button type="submit" data-submit>Post comment</button>
+  </div>
+</form>
+
+<div class="rx-panel">
+  <h4 id="opt-list-heading">Comments</h4>
+  <ul class="rx-list" data-comments aria-labelledby="opt-list-heading"></ul>
+</div>
