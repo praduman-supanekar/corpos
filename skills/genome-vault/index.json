@@ -1,154 +1,13 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-18T10:17:52.091Z",
-  "totalSkills": 12,
+  "updatedAt": "2026-12-18T10:22:46.034Z",
+  "totalSkills": 2,
   "harvestedRepos": [
-    "cujojs/curl",
-    "codrops/PageTransitions",
-    "priceline/design-system",
-    "johannesjo/angular-material-css-vars",
-    "EddieHubCommunity/BioDrop",
-    "shoelace-style/shoelace",
-    "HFIProgramming/mikutap",
-    "ColorlibHQ/gentelella",
-    "The-Cool-Coders/Project-Ideas-And-Resources",
-    "DioxusLabs/dioxus",
     "lordicondev/ui-components",
     "ahmedabbas52233-a11y/Forwardsols"
   ],
   "entries": [
-    {
-      "vault": "motion-graphics",
-      "file": "motion-graphics/2026-12-18-cujojs-curl.md",
-      "repo": "cujojs/curl",
-      "stars": 1872,
-      "topics": [],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "micro-animations",
-      "file": "micro-animations/2026-12-18-codrops-pagetransitions.md",
-      "repo": "codrops/PageTransitions",
-      "stars": 2321,
-      "topics": [],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "typography-fonts",
-      "file": "typography-fonts/2026-12-18-priceline-design-system.md",
-      "repo": "priceline/design-system",
-      "stars": 726,
-      "topics": [
-        "components",
-        "css",
-        "css-in-js",
-        "design-system",
-        "design-systems",
-        "javascript"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "color-grading",
-      "file": "color-grading/2026-12-18-johannesjo-angular-material-css-vars.md",
-      "repo": "johannesjo/angular-material-css-vars",
-      "stars": 200,
-      "topics": [
-        "angular",
-        "hacktoberfest"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "layouts-architecture",
-      "file": "layouts-architecture/2026-12-18-eddiehubcommunity-biodrop.md",
-      "repo": "EddieHubCommunity/BioDrop",
-      "stars": 5670,
-      "topics": [
-        "css",
-        "docker",
-        "hacktoberfest",
-        "html",
-        "javascript",
-        "mongodb"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "niche-wedding",
-      "file": "niche-wedding/2026-12-18-shoelace-style-shoelace.md",
-      "repo": "shoelace-style/shoelace",
-      "stars": 13809,
-      "topics": [
-        "css",
-        "designsystem",
-        "html",
-        "javascript",
-        "ui",
-        "ux"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "niche-hotel",
-      "file": "niche-hotel/2026-12-18-hfiprogramming-mikutap.md",
-      "repo": "HFIProgramming/mikutap",
-      "stars": 1791,
-      "topics": [
-        "css",
-        "html",
-        "js",
-        "mikutap",
-        "music"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "niche-clinic",
-      "file": "niche-clinic/2026-12-18-colorlibhq-gentelella.md",
-      "repo": "ColorlibHQ/gentelella",
-      "stars": 21599,
-      "topics": [
-        "admin",
-        "admin-dashboard",
-        "admin-dashboard-template",
-        "admin-dashboard-ui",
-        "admin-panel",
-        "admin-template"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "niche-salon-gym",
-      "file": "niche-salon-gym/2026-12-18-the-cool-coders-project-ideas-and-resources.md",
-      "repo": "The-Cool-Coders/Project-Ideas-And-Resources",
-      "stars": 17449,
-      "topics": [
-        "beginner",
-        "contribution",
-        "contributions-welcome",
-        "css",
-        "frontend",
-        "hacktoberfest"
-      ],
-      "harvested": "2026-12-18"
-    },
-    {
-      "vault": "niche-coaching",
-      "file": "niche-coaching/2026-12-18-dioxuslabs-dioxus.md",
-      "repo": "DioxusLabs/dioxus",
-      "stars": 40188,
-      "topics": [
-        "android",
-        "css",
-        "desktop",
-        "html",
-        "ios",
-        "native"
-      ],
-      "harvested": "2026-12-18"
-    },
     {
       "vault": "micro-animations",
       "file": "micro-animations/2026-12-18-lordicondev-ui-components.md",
@@ -166,7 +25,7 @@
       "harvested": "2026-12-18"
     }
   ],
-  "sizeMb": 0.2,
+  "sizeMb": 0.04,
   "usedQueries": {
     "motion-graphics": [
       "gsap scrolltrigger website animation"
