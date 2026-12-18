@@ -1990,7 +1990,7 @@ export async function handleTelegramUpdate(
           ? buildVedConfirmationKeyboard(vedRes.approvalId)
           : undefined;
       const safeText = redactVedSecrets(
-        `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
+        vedRes.replyText,
         resolvedEnv,
       );
 
@@ -2507,10 +2507,10 @@ export async function handleTelegramUpdate(
     } else {
       replyText = `🟢 Available Mode ON (${saved.dateIst}, mode=FORCE_FREE). No queued quiet-hours alerts pending.`;
     }
-  } else if (cmd === '/ved') {
+  } else if (cmd === '/ved' || (rawText.trim().length > 0 && !cmd.startsWith('/'))) {
     const resolvedEnv =
       options.env ?? (typeof process !== 'undefined' ? process.env : {});
-    const vedQuery = parts.slice(1).join(' ').trim() || 'status';
+    const vedQuery = (cmd === '/ved' ? parts.slice(1).join(' ').trim() : rawText.trim()) || 'status';
     const vedRes = await handleVedCommand({
       orchestrator,
       transcript: vedQuery,
@@ -2521,6 +2521,7 @@ export async function handleTelegramUpdate(
       now: options.now,
       leadDiscoveryImpl: options.vedOptions?.leadDiscoveryImpl,
       websiteBuilderImpl: options.vedOptions?.websiteBuilderImpl,
+      llmGateway: orchestrator.gateway?.isLiveMode?.() ? orchestrator.gateway : undefined,
     });
     const ttsRes = await synthesizeVedSpeech({
       text: vedRes.replyText,
