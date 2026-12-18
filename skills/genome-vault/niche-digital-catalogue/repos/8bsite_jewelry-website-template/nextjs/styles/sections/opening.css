@@ -1,0 +1,88 @@
+/* section:opening: from the HTML version's <style data-8b-part="section:opening"> block */
+@layer template.sections {
+#opening { position: relative; overflow-x: clip; }
+#opening .op__one { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr 2.12fr; grid-template-rows: minmax(0, 1fr) auto; column-gap: var(--space-2); row-gap: var(--space-2); min-height: 100svh; padding: clamp(84px, 11vh, 100px) var(--space-1) var(--space-1); }
+#opening .op__copy { grid-column: 1 / 3; align-self: center; display: grid; gap: clamp(18px, 2.6vh, 28px); padding: 8px clamp(4px, 2vw, 28px) 8px 4px; }
+#opening .op__title { font-size: clamp(2.5rem, 4.3vw, 4.1rem); }
+#opening .op__l { display: block; }
+#opening .op__lead { max-width: 46ch; }
+#opening .op__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#opening .op__photo-wrap { grid-column: 3; min-height: 300px; }
+#opening .op__photo { width: 100%; height: 100%; }
+#opening .op__drift { position: absolute; inset: 0; }
+#opening .op__drift img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+#opening .op__row-a, #opening .op__row-b { height: clamp(220px, 30svh, 300px); }
+#opening .op__card { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: clamp(16px, 1.6vw, 22px); }
+#opening .op__card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+#opening .op__card .m-btn-2 { height: 38px; padding: 0 16px; font-size: 13px; }
+#opening .op__card .m-btn-2::after { width: 24px; height: 24px; margin-top: -12px; right: 6px; }
+#opening .op__card .m-icon { width: 38px; height: 38px; }
+#opening .op__card h3 { margin-bottom: 8px; }
+#opening .op__card p { max-width: 34ch; }
+#opening .op__card--b .m-text-5 { color: var(--color-8); }
+#opening .op__card--b :focus-visible { outline-color: var(--color-6); }
+#opening .op__avatars { display: flex; }
+#opening .op__avatars li { width: 42px; height: 42px; margin-right: -12px; border: 2px solid var(--color-2); border-radius: 50%; overflow: hidden; background: var(--color-3); }
+#opening .op__avatars img { width: 100%; height: 100%; object-fit: cover; }
+#opening .op__facts { grid-column: 3; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: clamp(10px, 2vh, 24px) clamp(8px, 2vw, 36px) 4px; }
+#opening .op__words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+#opening .op__words dd { margin-top: 10px; color: var(--color-7); }
+#opening .op__index { display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 6px 18px; min-height: 64px; padding: 10px 26px; border: 1px solid var(--color-2); border-radius: var(--radius-1); }
+#opening .op__two { position: relative; z-index: 1; padding: var(--space-1); }
+#opening .op__panel { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(24px, 4vw, 64px); min-height: calc(100svh - 2 * var(--space-1)); padding: clamp(28px, 5vw, 72px); }
+#opening .op__panel-copy { display: grid; gap: 22px; align-content: center; }
+#opening .op__panel-copy h2 { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+#opening .op__panel-copy h2 span { display: block; }
+#opening .op__panel-copy p { max-width: 44ch; }
+#opening .op__bring { display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; }
+#opening .op__drawer { position: relative; justify-self: center; width: min(100%, 64svh, 560px); }
+#opening .op__circle { width: 100%; }
+#opening .op__caption { position: absolute; left: -6%; bottom: 4%; --m-fuse-h: 58px; }
+@media (prefers-reduced-motion: no-preference) {
+  #opening .op__in { animation: op-rise .9s cubic-bezier(.2,.75,.2,1) backwards; }
+  #opening .op__in--2 { animation-delay: .07s; }
+  #opening .op__in--3 { animation-delay: .14s; }
+  #opening .op__photo-wrap { animation-name: op-grow; animation-duration: 1s; }
+  #opening .op__row-a { animation-delay: .2s; }
+  #opening .op__row-b { animation-delay: .28s; }
+  #opening .op__facts { animation-delay: .34s; }
+  #opening .op__drift { animation: op-drift 6.5s ease-in-out infinite alternate; }
+  #opening .op__drift[data-paused] { animation-play-state: paused; }
+}
+@keyframes op-rise { from { transform: translateY(26px); } }
+@keyframes op-grow { from { transform: scale(.94); } }
+@keyframes op-drift {
+  from { transform: translate(-6%, 2%) scale(1.18); }
+  to { transform: translate(6%, -2%) scale(1.18); }
+}
+@media (max-width: 1023px) {
+  #opening .op__one { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  #opening .op__copy { grid-column: 1 / -1; padding-top: 20px; }
+  #opening .op__photo-wrap { grid-column: 1 / -1; aspect-ratio: 16 / 10; min-height: 0; }
+  #opening .op__facts { grid-column: 1 / -1; }
+  #opening .op__panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  #opening .op__one { grid-template-columns: 1fr; padding-top: 84px; }
+  #opening .op__title { font-size: clamp(2.3rem, 10.6vw, 3rem); }
+  #opening .op__photo-wrap { aspect-ratio: 4 / 3.2; }
+  #opening .op__row-a, #opening .op__row-b { height: auto; min-height: 220px; }
+  #opening .op__card h3 { margin-top: 36px; }
+  #opening .op__words { gap: 8px; }
+  #opening .op__words .m-text-7 { font-size: 1.55rem; }
+  #opening .op__facts { padding: 18px 0 0; }
+  #opening .op__index { justify-content: center; gap: 6px 14px; border-radius: 30px; padding: 14px 12px; }
+  #opening .op__panel { padding: 30px 20px 40px; gap: 34px; }
+  #opening .op__panel-copy h2 { font-size: clamp(2.2rem, 10vw, 2.9rem); }
+  #opening .op__drawer { width: 100%; }
+  #opening .op__caption { left: 0; bottom: -4%; --m-fuse-h: 50px; }
+}
+#opening .op__two { --top: clamp(84px, 11vh, 100px); padding-top: var(--top); }
+#opening .op__panel { min-height: calc(100svh - var(--top) - var(--space-1)); }
+#opening .op__panel-copy h1 { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+#opening .op__panel-copy h1 span { display: block; text-wrap: balance; }
+@media (max-width: 640px) {
+  #opening .op__two { --top: 76px; }
+  #opening .op__panel-copy h1 { font-size: clamp(2.2rem, 10vw, 2.9rem); }
+}
+}

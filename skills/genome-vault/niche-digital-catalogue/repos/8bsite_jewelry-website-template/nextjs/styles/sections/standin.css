@@ -1,0 +1,16 @@
+/* section:standin: from the HTML version's <style data-8b-part="section:standin"> block */
+@layer template.sections {
+#standin { overflow-x: clip; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(28px, 6vw, 96px); padding: clamp(80px, 13vh, 140px) var(--space-1); background: var(--color-5); color: var(--color-2); }
+#standin .si__photo { justify-self: center; width: min(100%, 460px); aspect-ratio: 3 / 4.3; }
+#standin .si__copy { display: grid; justify-items: start; gap: 24px; max-width: 640px; }
+#standin h2 span { display: block; }
+#standin .si__copy > p { max-width: 46ch; }
+#standin .si__points { display: grid; gap: 10px; width: 100%; }
+#standin .si__point { --m-fuse-2-h: 74px; }
+#standin .si__point .m-text-6 { font-size: clamp(1.05rem, 1.3vw, 1.25rem); }
+@media (max-width: 860px) {
+  #standin { grid-template-columns: 1fr; }
+  #standin .si__photo { width: min(78%, 360px); }
+  #standin .si__point { --m-fuse-2-h: 62px; }
+}
+}

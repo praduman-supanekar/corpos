@@ -1,0 +1,17 @@
+/* scene:stories: from the HTML version's <style data-8b-part="scene:stories"> block */
+@layer template.scenes {
+[data-8b-live] #stories { timeline-scope: --stories-t1, --stories-t2; }
+[data-8b-live] #stories .m-surface-2, [data-8b-live] #stories .m-surface { animation-name: stories-li-m-surface-scale; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+[data-8b-live] #stories .m-surface-2 { view-timeline: --stories-t1 block; view-timeline-inset: 0; animation-timeline: --stories-t2; }
+[data-8b-live] #stories .m-surface-4 { view-timeline: --stories-t2 block; view-timeline-inset: 0; }
+[data-8b-live] #stories .m-surface { animation-timeline: --stories-t1; }
+@keyframes stories-li-m-surface-scale { 0% { scale: 1; } 100% { scale: 0.92; } }
+@media (min-width: 861px) {
+  [data-8b-live] #stories .m-surface-2 { animation-range: cover 0% cover calc(100vh - 124px); }
+  [data-8b-live] #stories .m-surface { animation-range: cover 0% cover calc(100vh - 110px); }
+}
+@media (max-width: 860px) {
+  [data-8b-live] #stories .m-surface-2 { animation-range: cover 0% cover calc(100vh - 98px); }
+  [data-8b-live] #stories .m-surface { animation-range: cover 0% cover calc(100vh - 88px); }
+}
+}

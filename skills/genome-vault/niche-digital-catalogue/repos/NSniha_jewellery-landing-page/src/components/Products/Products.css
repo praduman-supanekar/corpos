@@ -1,0 +1,102 @@
+.vel-container {
+  width: min(calc(100% - 90px), 1360px);
+  margin-inline: auto;
+}
+
+.vel-section-padding {
+  padding-block: 50px;
+}
+
+.product-reveal {
+  opacity: 0;
+  transform: translateY(44px) scale(0.985);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-reveal.product-show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.product-modal-fade {
+  animation: productFade 0.25s ease both;
+}
+
+.product-modal-pop {
+  animation: productPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.product-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 700;
+  transform: translateX(-50%);
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: #17120d;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  animation: productToast 0.35s ease both;
+}
+
+.product-reveal ion-icon {
+  font-size: 21px;
+}
+
+.product-modal-pop ion-icon {
+  font-size: 22px;
+}
+
+@keyframes productFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes productPop {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes productToast {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 1199px) {
+  .vel-container {
+    width: min(calc(100% - 60px), 1180px);
+  }
+}
+
+@media (max-width: 991px) {
+  .vel-container {
+    width: min(calc(100% - 48px), 100%);
+  }
+}
+
+@media (max-width: 575px) {
+  .vel-container {
+    width: min(calc(100% - 30px), 100%);
+  }
+}

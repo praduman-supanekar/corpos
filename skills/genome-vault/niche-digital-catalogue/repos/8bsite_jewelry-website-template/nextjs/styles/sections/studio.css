@@ -1,0 +1,19 @@
+/* section:studio: from the HTML version's <style data-8b-part="section:studio"> block */
+@layer template.sections {
+#studio { background: var(--color-2); color: var(--color-6); }
+#studio .st__stage { display: flex; flex-direction: column; justify-content: center; gap: clamp(32px, 6vh, 64px); padding: clamp(80px, 13vh, 140px) var(--space-1); }
+#studio .st__head { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 48px; }
+#studio .st__head h2 span { display: block; }
+#studio .st__head p { max-width: 42ch; color: var(--color-8); }
+#studio .st__people { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+#studio .st__person { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
+#studio .st__circle { width: min(100%, 200px); aspect-ratio: 1; margin-bottom: 12px; border-radius: 50%; }
+#studio .st__circle--you { display: grid; place-items: center; background: var(--color-3); color: var(--color-2); }
+#studio .st__role { max-width: 22ch; color: var(--color-8); }
+@media (max-width: 860px) {
+  #studio .st__head { grid-template-columns: 1fr; }
+  #studio .st__people { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 24px; }
+  #studio .st__name { font-size: 1.05rem; }
+  #studio .st__role { font-size: 12.5px; }
+}
+}

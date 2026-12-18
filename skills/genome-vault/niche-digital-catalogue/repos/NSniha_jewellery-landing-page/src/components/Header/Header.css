@@ -1,0 +1,158 @@
+.vel-container {
+  width: min(calc(100% - 90px), 1360px);
+  margin-inline: auto;
+}
+
+.vel-search-panel-shell {
+  margin-left: auto;
+  margin-right: calc((100vw - min(calc(100% - 90px), 1360px)) / 2);
+}
+
+.vel-header ion-icon {
+  display: block;
+  color: currentColor;
+  font-size: 23px;
+  --ionicon-stroke-width: 36px;
+}
+
+.vel-header-action ion-icon {
+  color: #fff;
+  font-size: 24px;
+  opacity: 1;
+}
+
+.vel-header-action:hover ion-icon {
+  color: #fff;
+}
+
+.vel-anim-drop {
+  animation: velDrop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vel-anim-layer {
+  animation: velLayerFade 0.22s ease both;
+}
+
+.vel-anim-search {
+  animation: velSearchDrop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vel-anim-drawer {
+  position: relative;
+  animation: velDrawerIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vel-anim-item {
+  animation: velSearchItem 0.35s ease both;
+}
+
+.vel-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #ad8440 #f3e7d7;
+  overscroll-behavior: contain;
+}
+
+.vel-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.vel-scrollbar::-webkit-scrollbar-track {
+  background: #f3e7d7;
+}
+
+.vel-scrollbar::-webkit-scrollbar-thumb {
+  background: #ad8440;
+}
+
+@keyframes velDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes velSearchDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scaleY(0.96);
+    transform-origin: top;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    transform-origin: top;
+  }
+}
+
+@keyframes velSearchItem {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes velLayerFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes velDrawerIn {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 1199px) {
+  .vel-container {
+    width: min(calc(100% - 60px), 1180px);
+  }
+
+  .vel-search-panel-shell {
+    margin-right: 30px;
+  }
+}
+
+@media (max-width: 991px) {
+  .vel-container {
+    width: min(calc(100% - 48px), 100%);
+  }
+
+  .vel-search-panel-shell {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 575px) {
+  .vel-container {
+    width: min(calc(100% - 30px), 100%);
+  }
+
+  .vel-header ion-icon {
+    font-size: 22px;
+  }
+
+  .vel-header-action ion-icon {
+    font-size: 22px;
+  }
+}

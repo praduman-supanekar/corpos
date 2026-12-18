@@ -1,0 +1,25 @@
+/* section:bench: from the HTML version's <style data-8b-part="section:bench"> block */
+@layer template.sections {
+#bench { overflow-x: clip; padding: clamp(80px, 13vh, 140px) var(--space-1); background: var(--color-4); color: var(--color-2); }
+#bench .bn__head { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 48px; margin-bottom: clamp(30px, 6vh, 60px); }
+#bench .bn__head h2 span { display: block; }
+#bench .bn__head p { max-width: 44ch; }
+#bench .bn__list { border-top: 1px solid var(--color-2); }
+#bench .bn__step { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 290px) clamp(96px, 10vw, 140px); align-items: center; gap: clamp(14px, 2.2vw, 32px); padding: clamp(14px, 2.2vh, 24px) 0; border-bottom: 1px solid var(--color-2); }
+#bench .bn__num { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid currentColor; border-radius: 50%; }
+#bench .bn__name { font-size: min(7.2vw, 6.6rem, calc((100vw - 2 * var(--space-1) - 560px) / (var(--len) * .5))); white-space: nowrap; }
+#bench .bn__photo { width: 100%; background: var(--color-2); }
+@media (max-width: 1023px) {
+  #bench .bn__head { grid-template-columns: 1fr; }
+  #bench .bn__step { grid-template-columns: 40px minmax(0, 1fr) clamp(84px, 22vw, 120px); grid-template-areas: "num name photo" ". desc photo"; row-gap: 8px; }
+  #bench .bn__num { grid-area: num; }
+  #bench .bn__name { grid-area: name; font-size: min(9vw, calc((100vw - 2 * var(--space-1) - 22vw - 100px) / (var(--len) * .5))); }
+  #bench .bn__desc { grid-area: desc; }
+  #bench .bn__photo { grid-area: photo; }
+}
+@media (max-width: 640px) {
+  #bench .bn__step { grid-template-columns: 32px minmax(0, 1fr) 76px; grid-template-areas: "num name name" "desc desc photo"; column-gap: 12px; }
+  #bench .bn__num { width: 32px; height: 32px; }
+  #bench .bn__name { font-size: min(12vw, calc((100vw - 2 * var(--space-1) - 48px) / (var(--len) * .5))); }
+}
+}

@@ -1,0 +1,26 @@
+/* section:stories: from the HTML version's <style data-8b-part="section:stories"> block */
+@layer template.sections {
+#stories { overflow-x: clip; padding: clamp(80px, 13vh, 140px) var(--space-1) clamp(60px, 10vh, 120px); }
+#stories .sr__head { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 48px; margin-bottom: clamp(30px, 5vh, 50px); }
+#stories .sr__head h2 span { display: block; }
+#stories .sr__list { display: grid; gap: clamp(20px, 4vh, 40px); }
+#stories .sr__card { --sr-i: 0; position: sticky; top: calc(96px + var(--sr-i) * 14px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .5fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 2.6vw, 40px); min-height: min(66svh, 580px); padding: clamp(22px, 3vw, 44px); transform-origin: 50% 0; }
+#stories .sr__card:nth-child(2) { --sr-i: 1; }
+#stories .sr__card:nth-child(3) { --sr-i: 2; }
+#stories .sr__text { display: grid; align-content: center; gap: 16px; }
+#stories .sr__text .m-text-5 { max-width: 44ch; }
+#stories .sr__quote { max-width: 36ch; }
+#stories .m-surface-2 .sr__text .m-text-5, #stories .m-surface-2 .sr__in p { color: var(--color-8); }
+#stories .m-surface-2 :focus-visible { outline-color: var(--color-6); }
+#stories .sr__in { display: grid; justify-items: center; gap: 10px; }
+#stories .sr__in .m-photo-2 { width: min(100%, 190px); }
+#stories .sr__out { align-self: stretch; min-height: 300px; max-height: 520px; }
+@media (max-width: 860px) {
+  #stories .sr__head { grid-template-columns: 1fr; }
+  #stories .sr__card { top: calc(78px + var(--sr-i) * 10px); grid-template-columns: minmax(0, 1fr) 92px; grid-template-areas: "out out" "text in"; align-items: start; min-height: 0; padding: 14px 14px 22px; gap: 16px 12px; }
+  #stories .sr__out { grid-area: out; min-height: 0; height: 30svh; }
+  #stories .sr__text { grid-area: text; gap: 10px; padding-left: 6px; }
+  #stories .sr__in { grid-area: in; }
+  #stories .sr__quote { font-size: 14.5px; }
+}
+}

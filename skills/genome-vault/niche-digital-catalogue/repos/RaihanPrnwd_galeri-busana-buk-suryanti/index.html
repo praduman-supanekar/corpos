@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Galeri Busana Buk Suryanti — Butik Busana Muslim & Fashion Wanita</title>
+  <meta name="description" content="Katalog busana muslim & fashion wanita elegan dari Galeri Busana Buk Suryanti: Melina Abaya Dress, Mukena Lisa Princes, Atasan, Celana Mocci, dan Kulot Barel.">
+  <meta name="theme-color" content="#FAF8F5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Announcement Strip -->
+  <div class="announcement-bar">
+    <span>Koleksi Terbaru 2026</span> · 100% Foto Produk Asli · Pengiriman ke Seluruh Indonesia · Konsultasi Ukuran via WhatsApp
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="#beranda" class="brand">
+          <span class="brand-mark" aria-hidden="true">BS</span>
+          <span class="brand-text">
+            <span class="brand-title" data-brand-name>Galeri Busana Buk Suryanti</span>
+            <span class="brand-sub">Editorial Modest Boutique</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#beranda">Beranda</a>
+        <a href="#koleksi-kategori">Kategori</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#ulasan">Ulasan</a>
+        <a href="#cara-pesan">Cara Pesan</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-quick-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="navSearchInput" placeholder="Cari abaya, kulot..." aria-label="Pencarian cepat">
+        </div>
+        <button type="button" class="icon-btn" id="cartOpenBtn" aria-label="Buka keranjang belanja">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="cartBadge" data-count="0">0</span>
+        </button>
+        <button type="button" class="icon-btn menu-toggle" id="menuToggle" aria-label="Buka menu navigasi">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Navigasi seluler">
+      <a href="#beranda">Beranda</a>
+      <a href="#koleksi-kategori">Kategori Pilihan</a>
+      <a href="#katalog">Semua Katalog</a>
+      <a href="#keunggulan">Keunggulan</a>
+      <a href="#ulasan">Ulasan Pelanggan</a>
+      <a href="#cara-pesan">Cara Pesan</a>
+      <a href="#kontak">Kontak & Lokasi</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="beranda">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">Busana Muslim & Fashion Wanita</span>
+          <h1>Keanggunan <em>Harian</em> yang Nyaman di Setiap Momen</h1>
+          <p class="hero-lead">Kurasi busana wanita pilihan dari <strong data-brand-name>Galeri Busana Buk Suryanti</strong> — mulai dari abaya dress jatuh elegan, atasan kasual adem, celana mocci &amp; kulot barel, hingga mukena premium.</p>
+          <div class="hero-cta-group">
+            <a href="#katalog" class="btn btn-primary">Jelajahi Koleksi</a>
+            <a id="heroWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline">Konsultasi WhatsApp</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong>100% Asli</strong>
+              <span>Foto produk langsung</span>
+            </div>
+            <div class="metric-item">
+              <strong>Bahan Adem</strong>
+              <span>Pilihan nyaman seharian</span>
+            </div>
+            <div class="metric-item">
+              <strong>4.9 / 5.0</strong>
+              <span>Kepuasan pelanggan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-main-frame">
+            <img id="heroImage" src="Assets/Melina Abaya Dress.jpg" alt="Koleksi unggulan Galeri Busana Buk Suryanti">
+            <div class="hero-floating-card">
+              <div>
+                <div class="fc-label">Pilihan Terlaris</div>
+                <div class="fc-title">Melina Abaya Dress</div>
+              </div>
+              <button type="button" class="fc-btn" id="heroQuickOpen">Lihat Detail</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Category Lookbook -->
+    <section class="section" id="koleksi-kategori" style="padding-top:12px">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Jelajahi Kategori</span>
+          <h2>Pilihan Busana Sesuai Kebutuhan Anda</h2>
+        </div>
+        <div class="cat-lookbook" id="catLookbook"></div>
+      </div>
+    </section>
+
+    <!-- Katalog Produk -->
+    <section class="section section-alt" id="katalog">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Katalog Resmi</span>
+          <h2>Koleksi Pilihan Buk Suryanti</h2>
+          <p>Klik kartu produk untuk melihat galeri lengkap, detail bahan, panduan ukuran (Size Chart), dan pesan langsung.</p>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="search-sort-row">
+            <div class="search-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="searchInput" class="input" placeholder="Cari abaya, mukena, celana mocci, kulot..." aria-label="Cari produk">
+            </div>
+            <select id="sortSelect" class="select" aria-label="Urutkan produk">
+              <option value="newest">Urutkan: Terbaru</option>
+              <option value="price-asc">Harga Terendah</option>
+              <option value="price-desc">Harga Tertinggi</option>
+            </select>
+          </div>
+          <div class="category-pills" id="categoryPills" role="tablist" aria-label="Filter kategori"></div>
+        </div>
+
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- Keunggulan Butik -->
+    <section class="section" id="keunggulan">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Standar Kualitas Kami</span>
+          <h2>Mengapa Pelanggan Memilih Kami</h2>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Bahan Adem &amp; Jatuh</h3>
+            <p>Menggunakan Crinkle Airflow, Katun Rayon, dan Linen pilihan yang nyaman dipakai seharian di iklim tropis.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3>Quality Control Ketat</h3>
+            <p>Setiap potongan diperiksa jahitan, resleting, dan kelengkapan sebelum dikemas rapi untuk dikirim.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <h3>Pengiriman Cepat</h3>
+            <p>Mendukung JNE, J&amp;T, SiCepat, dan kurir instan. Pesanan terkonfirmasi diproses secepat mungkin.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Admin Ramah &amp; Responsif</h3>
+            <p>Bingung pilih ukuran atau warna? Konsultasikan langsung lewat Live Chat maupun WhatsApp admin.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ulasan Pelanggan -->
+    <section class="section section-alt" id="ulasan">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Testimoni Nyata</span>
+          <h2>Kata Mereka yang Sudah Berbelanja</h2>
+        </div>
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="review-quote">"Melina Abaya Dress-nya jatuh banget di badan, kainnya adem tidak menerawang, dan busui friendly. Langsung jadi favorit untuk pengajian."</p>
+            <div class="review-meta"><strong>Umi Khalsum</strong><span>Bekasi · Melina Abaya Dress</span></div>
+          </article>
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="review-quote">"Celana Mocci dan Kulot Barel-nya nyaman sekali dipakai seharian. Pinggang karetnya lentur tidak bikin sesak, jahitannya rapi."</p>
+            <div class="review-meta"><strong>Rina Maharani</strong><span>Depok · Celana Mocci</span></div>
+          </article>
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 bintang">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="review-quote">"Mukena Lisa Princes bahannya halus lembut, renda rapi, dan sudah dapat pouch serasi. Pengiriman cepat dan packing aman."</p>
+            <div class="review-meta"><strong>Dewi Anggraini</strong><span>Bogor · Mukena Lisa Princes</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cara Pesan -->
+    <section class="section" id="cara-pesan">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Belanja Praktis</span>
+          <h2>3 Langkah Mudah Pemesanan</h2>
+          <p>Tanpa perlu registrasi akun—langsung pilih di katalog dan selesaikan lewat WhatsApp.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3>Pilih Produk &amp; Varian</h3>
+            <p>Buka detail produk untuk melihat galeri foto asli, cek panduan ukuran, lalu pilih varian warna dan ukuran.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3>Masukkan ke Keranjang</h3>
+            <p>Atur jumlah belanja di keranjang, lalu isi Nama Pemesan, Nomor HP, dan Alamat Pengiriman lengkap.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3>Konfirmasi via WhatsApp</h3>
+            <p>Klik "Kirim Pesanan ke WhatsApp". Daftar pesanan otomatis tersusun rapi agar admin segera cek ongkir &amp; stok.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="kontak">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 data-brand-name>Galeri Busana Buk Suryanti</h3>
+          <p>Menghadirkan koleksi busana muslim dan fashion wanita modern dengan bahan pilihan, potongan anggun, dan pelayanan ramah untuk seluruh Indonesia.</p>
+          <div class="footer-socials">
+            <a id="footerWaLink" class="social-chip" href="#" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp Admin
+            </a>
+            <a id="footerIgLink" class="social-chip" href="#" target="_blank" rel="noopener">Instagram</a>
+            <a id="footerTiktokLink" class="social-chip" href="#" target="_blank" rel="noopener">TikTok</a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Jam Operasional</h3>
+          <p id="footerHours"></p>
+          <h3 style="margin-top:18px">Pengiriman</h3>
+          <p id="footerShipping"></p>
+        </div>
+
+        <div>
+          <h3>Lokasi Toko</h3>
+          <p id="footerLocation"></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; <span id="footerYear"></span> <span data-brand-name>Galeri Busana Buk Suryanti</span>. Semua hak dilindungi.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar (< 768px) -->
+  <nav class="mobile-bottom-bar" aria-label="Navigasi cepat seluler">
+    <a href="#beranda" class="mbar-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Beranda</span>
+    </a>
+    <a href="#katalog" class="mbar-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+      <span>Katalog</span>
+    </a>
+    <button type="button" class="mbar-item" id="mobileCartBtn" aria-label="Keranjang">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="mbar-badge" id="mobileCartBadge" data-count="0">0</span>
+      <span>Keranjang</span>
+    </button>
+    <button type="button" class="mbar-item" id="mobileCsBtn" aria-label="Chat Admin">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Tanya Admin</span>
+    </button>
+  </nav>
+
+  <!-- Modal Detail Produk -->
+  <div class="backdrop" id="productModalBackdrop" role="dialog" aria-modal="true" aria-label="Detail produk">
+    <div class="modal">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup detail produk">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Drawer Keranjang Belanja -->
+  <div class="drawer-backdrop" id="cartDrawerBackdrop" role="dialog" aria-modal="true" aria-label="Keranjang belanja">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <h2>Keranjang Belanja</h2>
+        <button type="button" class="icon-btn" id="cartCloseBtn" aria-label="Tutup keranjang">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div id="cartItems"></div>
+
+        <form class="checkout-form" id="checkoutForm" novalidate>
+          <label>
+            Nama Pemesan *
+            <input type="text" id="custName" class="input" placeholder="Contoh: Ibu Ani" required>
+          </label>
+          <label>
+            Nomor HP / WhatsApp *
+            <input type="tel" id="custPhone" class="input" placeholder="Contoh: 081234567890" required>
+          </label>
+          <label>
+            Alamat Pengiriman Lengkap *
+            <textarea id="custAddress" class="textarea" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota, Kode Pos" required></textarea>
+          </label>
+          <label>
+            Catatan (Opsional)
+            <input type="text" id="custNote" class="input" placeholder="Misal: warna cadangan atau kirim sore">
+          </label>
+          <div class="form-error" id="checkoutError" role="alert"></div>
+        </form>
+      </div>
+
+      <div class="drawer-foot">
+        <div class="total-row">
+          <span>Total Belanja</span>
+          <span id="cartTotal">Rp 0</span>
+        </div>
+        <button type="submit" form="checkoutForm" class="btn btn-wa btn-full">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Kirim Pesanan ke WhatsApp
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Live Activity Feed -->
+  <div class="activity-feed-container" id="activityFeedContainer" aria-live="polite"></div>
+
+  <!-- Smart CS Chat Assistant -->
+  <div class="cs-widget" id="csWidget">
+    <div class="cs-chat-window" id="csChatWindow" role="dialog" aria-label="Chat Customer Service">
+      <div class="cs-header">
+        <div class="cs-profile">
+          <div class="cs-avatar" aria-hidden="true">
+            NA
+            <span class="cs-status-dot"></span>
+          </div>
+          <div style="min-width:0">
+            <div class="cs-name">Mbak Nadia — Admin Buk Suryanti</div>
+            <div class="cs-status-text">Online · Siap Membantu</div>
+          </div>
+        </div>
+        <button type="button" class="cs-close-btn" id="csCloseBtn" aria-label="Tutup chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="cs-messages" id="csMessages">
+        <div class="cs-typing" id="csTyping" aria-label="Sedang mengetik">
+          <span class="cs-dot"></span><span class="cs-dot"></span><span class="cs-dot"></span>
+        </div>
+      </div>
+
+      <div class="cs-quick-replies" id="csQuickReplies">
+        <button type="button" class="quick-chip" data-q="Cek Harga Produk">Cek Harga Produk</button>
+        <button type="button" class="quick-chip" data-q="Panduan Ukuran">Panduan Ukuran</button>
+        <button type="button" class="quick-chip" data-q="Cara Pesan">Cara Pesan</button>
+        <button type="button" class="quick-chip" data-q="Lokasi & Pengiriman">Lokasi &amp; Pengiriman</button>
+      </div>
+
+      <form class="cs-input-bar" id="csForm">
+        <input type="text" id="csInput" placeholder="Tanya harga, ukuran, atau bahan..." autocomplete="off" aria-label="Tulis pesan">
+        <button type="submit" class="cs-send-btn" aria-label="Kirim pesan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <button type="button" class="cs-toggle-btn" id="csToggleBtn" aria-label="Buka chat admin">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Tanya Admin</span>
+      <span class="cs-online-pulse" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data/products.js"></script>
+  <script src="data/activity-feed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

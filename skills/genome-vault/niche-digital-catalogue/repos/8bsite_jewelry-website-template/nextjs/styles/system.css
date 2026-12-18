@@ -1,0 +1,163 @@
+/* system: from the HTML version's <style data-8b-part="system"> block */
+@layer template.atoms {
+.m-text { font-family: var(--font-1); font-size: clamp(15px, 1.05vw, 16.5px); font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; }
+
+.m-text-2 { font-family: var(--font-1); font-size: clamp(2.35rem, 4.4vw, 4.1rem); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; text-transform: none; font-style: normal; }
+
+.m-text-3 { font-family: var(--font-2); font-size: 1.04em; font-weight: 400; line-height: 1.04; letter-spacing: -0.01em; text-transform: none; font-style: italic; }
+
+.m-text-4 { font-family: var(--font-2); font-size: 1.03em; font-weight: 400; line-height: 1.04; letter-spacing: -0.015em; text-transform: none; font-style: normal; }
+
+.m-text-5 { font-family: var(--font-1); font-size: 13.5px; font-weight: 400; line-height: 1.42; letter-spacing: 0.005em; text-transform: none; font-style: normal; }
+
+.m-text-6 { font-family: var(--font-1); font-size: clamp(1.3rem, 1.75vw, 1.6rem); font-weight: 400; line-height: 1.12; letter-spacing: -0.015em; text-transform: none; font-style: normal; }
+
+.m-text-7 { font-family: var(--font-1); font-size: clamp(1.8rem, 2.7vw, 2.5rem); font-weight: 400; line-height: 1; letter-spacing: -0.03em; text-transform: none; font-style: normal; }
+
+.m-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 58px; padding: 0 34px; border: 0; border-radius: var(--radius-1); background: var(--color-3); color: var(--color-2); font-family: var(--font-1); font-size: 15.5px; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; isolation: isolate; }
+.m-btn__label { display: block; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+.m-btn::after { content: ""; position: absolute; right: 9px; top: 9px; width: 40px; height: 40px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+@media (hover: hover) {
+  .m-btn:hover .m-btn__label { transform: translateX(-20px); }
+  .m-btn:hover::after { transform: scale(1); }
+}
+
+.m-btn-2 { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border: 1px solid currentColor; border-radius: var(--radius-1); background: transparent; color: inherit; font-family: var(--font-1); font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.m-btn-2__label { display: block; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+.m-btn-2::after { content: ""; position: absolute; right: 7px; top: 50%; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+@media (hover: hover) {
+  .m-btn-2:hover .m-btn-2__label { transform: translateX(-18px); }
+  .m-btn-2:hover::after { transform: scale(1); }
+}
+
+.m-btn-3 { --m-btn-3-h: 60px; position: relative; isolation: isolate; display: inline-flex; align-items: center; height: var(--m-btn-3-h); color: var(--color-6); font-family: var(--font-2); font-size: 17px; font-weight: 400; line-height: 1; letter-spacing: 0; font-style: italic; text-decoration: none; white-space: nowrap; transition: --m-fuse-g .45s cubic-bezier(.3,.7,.2,1); }
+.m-btn-3__label { display: flex; align-items: center; height: 100%; padding: 0 calc(var(--m-btn-3-h) * .45); border-radius: var(--radius-1); background: var(--color-2); }
+.m-btn-3__neck { flex: none; width: calc(var(--m-btn-3-h) * .44); height: 100%; margin: 0 calc(var(--m-btn-3-h) * -.15); background: var(--color-2); -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-btn-3-h) * .25), var(--color-2) calc(var(--m-btn-3-h) * .25 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-btn-3-h) * .25), var(--color-2) calc(var(--m-btn-3-h) * .25 + .5px)) bottom / 100% 51% no-repeat; mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-btn-3-h) * .25), var(--color-2) calc(var(--m-btn-3-h) * .25 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-btn-3-h) * .25), var(--color-2) calc(var(--m-btn-3-h) * .25 + .5px)) bottom / 100% 51% no-repeat; }
+.m-btn-3__orb { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--m-btn-3-h); height: var(--m-btn-3-h); border-radius: 50%; background: var(--color-2); color: var(--color-3); overflow: hidden; translate: calc(var(--m-fuse-g) * var(--m-btn-3-h) * -1) 0; }
+.m-btn-3__orb svg { width: 40%; height: 40%; }
+.m-btn-3__orb img { width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; }
+@media (hover: hover) {
+  .m-btn-3:hover { --m-fuse-g: -.16; }
+}
+
+.m-link { position: relative; display: inline-block; color: inherit; font-family: var(--font-1); font-size: 14px; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-decoration: none; transition: transform .4s cubic-bezier(.3,.7,.2,1); }
+.m-link::before { content: ""; position: absolute; left: -12px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--color-3); transform: scale(0); transition: transform .4s cubic-bezier(.3,.7,.2,1); }
+@media (hover: hover) {
+  .m-link:hover { transform: translateX(6px); }
+  .m-link:hover::before { transform: scale(1); }
+}
+
+.m-icon { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; isolation: isolate; }
+.m-icon::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: 50%; background: var(--color-3); transform: scale(0); transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+.m-icon svg { width: 16px; height: 16px; transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+@media (hover: hover) {
+  .m-icon:hover { color: var(--color-2); border-color: var(--color-3); }
+  .m-icon:hover::before { transform: scale(1); }
+  .m-icon:hover svg { transform: rotate(45deg); }
+}
+
+.m-badge { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid currentColor; border-radius: var(--radius-1); font-family: var(--font-1); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+
+.m-surface { border-radius: var(--radius-2); background: var(--color-4); color: var(--color-2); }
+
+.m-surface-2 { border-radius: var(--radius-2); background: var(--color-2); color: var(--color-6); }
+
+.m-surface-3 { border-radius: var(--radius-2); background: var(--color-3); color: var(--color-2); }
+
+.m-surface-4 { border-radius: var(--radius-2); background: var(--color-5); color: var(--color-2); }
+
+.m-photo { position: relative; overflow: hidden; border-radius: var(--radius-2); background: var(--color-4); }
+.m-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.m-photo-2 { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 50%; background: var(--color-4); }
+.m-photo-2 img { width: 100%; height: 100%; object-fit: cover; }
+
+.m-photo-3 { position: relative; overflow: hidden; border-radius: var(--radius-1); background: var(--color-4); }
+.m-photo-3 img { width: 100%; height: 100%; object-fit: cover; }
+
+.m-fuse { --m-fuse-h: 56px; position: relative; isolation: isolate; display: inline-flex; align-items: center; max-width: 100%; height: var(--m-fuse-h); color: var(--color-6); font-family: var(--font-1); font-size: 14px; font-weight: 400; line-height: 1.25; letter-spacing: 0; }
+.m-fuse__orb { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--m-fuse-h); height: var(--m-fuse-h); border-radius: 50%; overflow: hidden; background: var(--color-2); color: var(--color-3); translate: calc(var(--m-fuse-g) * var(--m-fuse-h)) 0; scale: var(--m-fuse-sc); }
+.m-fuse__orb img { width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; object-fit: cover; }
+.m-fuse__orb svg { width: 42%; height: 42%; }
+.m-fuse__neck { flex: none; width: calc(var(--m-fuse-h) * .44); height: 100%; margin: 0 calc(var(--m-fuse-h) * -.15); background: var(--color-2); -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-fuse-h) * .25), var(--color-2) calc(var(--m-fuse-h) * .25 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-fuse-h) * .25), var(--color-2) calc(var(--m-fuse-h) * .25 + .5px)) bottom / 100% 51% no-repeat; mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-fuse-h) * .25), var(--color-2) calc(var(--m-fuse-h) * .25 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-fuse-h) * .25), var(--color-2) calc(var(--m-fuse-h) * .25 + .5px)) bottom / 100% 51% no-repeat; }
+.m-fuse__pill { display: flex; align-items: center; min-width: 0; height: 100%; padding: 0 calc(var(--m-fuse-h) * .42); border-radius: var(--radius-1); background: var(--color-2); }
+
+.m-field { display: grid; gap: 8px; font-family: var(--font-1); font-size: 13.5px; font-weight: 400; line-height: 1.3; letter-spacing: 0; }
+.m-field__input { width: 100%; height: 52px; padding: 0 22px; border: 1px solid currentColor; border-radius: var(--radius-1); background: transparent; color: inherit; font-family: var(--font-1); font-size: 16px; }
+textarea.m-field__input { height: 120px; padding: 16px 22px; border-radius: 26px; resize: vertical; }
+select.m-field__input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+select.m-field__input option { color: var(--color-2); background: var(--color-6); }
+
+.m-text-8 { font-family: var(--font-1); font-size: clamp(2.6rem, 7vw, 6.6rem); font-weight: 650; line-height: .95; letter-spacing: -0.035em; text-transform: none; font-style: normal; }
+
+.m-fuse-2 { --m-fuse-2-h: 120px; position: relative; isolation: isolate; display: flex; align-items: center; color: var(--color-2); }
+.m-fuse-2__orb { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--m-fuse-2-h); height: var(--m-fuse-2-h); border-radius: 50%; overflow: hidden; background: var(--color-6); color: var(--color-2); translate: calc(var(--m-fuse-g) * var(--m-fuse-2-h)) 0; scale: var(--m-fuse-sc); }
+.m-fuse-2__orb img { width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; object-fit: cover; }
+.m-fuse-2__orb svg { width: 36%; height: 36%; }
+.m-fuse-2__neck { flex: none; align-self: center; width: calc(var(--m-fuse-2-h) * .3); height: calc(var(--m-fuse-2-h) * .86); margin: 0 calc(var(--m-fuse-2-h) * -.08); background: var(--color-6); -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-fuse-2-h) * .22), var(--color-2) calc(var(--m-fuse-2-h) * .22 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-fuse-2-h) * .22), var(--color-2) calc(var(--m-fuse-2-h) * .22 + .5px)) bottom / 100% 51% no-repeat; mask: radial-gradient(circle at 50% 0, transparent calc(var(--m-fuse-2-h) * .22), var(--color-2) calc(var(--m-fuse-2-h) * .22 + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, transparent calc(var(--m-fuse-2-h) * .22), var(--color-2) calc(var(--m-fuse-2-h) * .22 + .5px)) bottom / 100% 51% no-repeat; }
+.m-fuse-2__pill { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--m-fuse-2-h) * .86); padding: 14px calc(var(--m-fuse-2-h) * .3) 14px calc(var(--m-fuse-2-h) * .26); border-radius: calc(var(--m-fuse-2-h) * .43); background: var(--color-6); }
+/* The fused join of .m-btn-3, .m-fuse and .m-fuse-2: the neck is one shape whose two concave arcs (fillets of radius r) are tangent
+   to the circle and to the pill's end, computed from the circle's offset toward the pill (g), its scale (sc) and the pill's height (p),
+   all in units of the circle size; its other edges lie inside the circle and the pill, so the outline has no seam or spike.
+   g and sc are what hover and the bud effect move; p is measured by atom-script:m-fuse-2. Older browsers keep the masked neck. */
+@property --m-fuse-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-sc { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-p { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-rp { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --m-fuse-r { syntax: "<number>"; inherits: true; initial-value: .275; }
+@property --m-fuse-ro { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --m-fuse-cx { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --m-fuse-e { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-a { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-b { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-dx { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-d { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-ax { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-s { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-ux { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --m-fuse-uy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-sl { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-t { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-fx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-fy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-ox { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-oy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-px { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --m-fuse-py { syntax: "<number>"; inherits: true; initial-value: 0; }
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+  .m-btn-3, .m-fuse, .m-fuse-2 {
+    --m-fuse-ro: calc(.5 * var(--m-fuse-sc));
+    --m-fuse-cx: calc(.5 + var(--m-fuse-g));
+    --m-fuse-e: max(0, var(--m-fuse-p) / 2 - var(--m-fuse-rp));
+    --m-fuse-a: calc(var(--m-fuse-ro) + var(--m-fuse-r));
+    --m-fuse-b: calc(var(--m-fuse-rp) + var(--m-fuse-r));
+    --m-fuse-dx: calc(1.14 + var(--m-fuse-rp) - var(--m-fuse-cx));
+    --m-fuse-d: max(.001, hypot(var(--m-fuse-dx), var(--m-fuse-e)));
+    --m-fuse-ax: calc((var(--m-fuse-a) * var(--m-fuse-a) - var(--m-fuse-b) * var(--m-fuse-b) + var(--m-fuse-d) * var(--m-fuse-d)) / (2 * var(--m-fuse-d)));
+    --m-fuse-s: sqrt(max(0, var(--m-fuse-a) * var(--m-fuse-a) - var(--m-fuse-ax) * var(--m-fuse-ax)));
+    --m-fuse-ux: calc(var(--m-fuse-dx) / var(--m-fuse-d));
+    --m-fuse-uy: calc(-1 * var(--m-fuse-e) / var(--m-fuse-d));
+    --m-fuse-sl: sqrt(max(0, var(--m-fuse-a) * var(--m-fuse-a) - pow(1.14 - var(--m-fuse-r) - var(--m-fuse-cx), 2)));
+    --m-fuse-t: clamp(0, (var(--m-fuse-e) - var(--m-fuse-sl)) * 1000, 1);
+    --m-fuse-fx: calc((var(--m-fuse-cx) + var(--m-fuse-ux) * var(--m-fuse-ax) + var(--m-fuse-uy) * var(--m-fuse-s)) * (1 - var(--m-fuse-t)) + (1.14 - var(--m-fuse-r)) * var(--m-fuse-t));
+    --m-fuse-fy: calc((var(--m-fuse-uy) * var(--m-fuse-ax) - var(--m-fuse-ux) * var(--m-fuse-s)) * (1 - var(--m-fuse-t)) - var(--m-fuse-sl) * var(--m-fuse-t));
+    --m-fuse-ox: calc(var(--m-fuse-cx) + (var(--m-fuse-fx) - var(--m-fuse-cx)) * var(--m-fuse-ro) / var(--m-fuse-a));
+    --m-fuse-oy: calc(var(--m-fuse-fy) * var(--m-fuse-ro) / var(--m-fuse-a));
+    --m-fuse-px: calc((1.14 + var(--m-fuse-rp) + (var(--m-fuse-fx) - 1.14 - var(--m-fuse-rp)) * var(--m-fuse-rp) / var(--m-fuse-b)) * (1 - var(--m-fuse-t)) + 1.14 * var(--m-fuse-t));
+    --m-fuse-py: calc((-1 * var(--m-fuse-e) + (var(--m-fuse-fy) + var(--m-fuse-e)) * var(--m-fuse-rp) / var(--m-fuse-b)) * (1 - var(--m-fuse-t)) + var(--m-fuse-fy) * var(--m-fuse-t));
+  }
+  .m-btn-3 { --m-fuse-p: 1; --m-fuse-rp: .5; --m-fuse-r: .275; column-gap: calc(var(--m-btn-3-h) * .14); }
+  .m-fuse { --m-fuse-p: 1; --m-fuse-rp: .5; --m-fuse-r: .275; column-gap: calc(var(--m-fuse-h) * .14); }
+  .m-fuse-2 { --m-fuse-p: .86; --m-fuse-rp: .43; --m-fuse-r: .225; column-gap: calc(var(--m-fuse-2-h) * .14); }
+  .m-btn-3__neck, .m-fuse__neck, .m-fuse-2__neck { position: absolute; z-index: -1; top: 0; bottom: 0; align-self: stretch; height: auto; margin: 0; -webkit-mask: none; mask: none; pointer-events: none; }
+  .m-btn-3__neck { right: 0; width: calc(var(--m-btn-3-h) * 1.85); transform: scaleX(-1); background: var(--color-2); clip-path: shape(from calc(var(--m-btn-3-h) * var(--m-fuse-ox)) calc(50% + var(--m-btn-3-h) * var(--m-fuse-oy)), arc to calc(var(--m-btn-3-h) * var(--m-fuse-px)) calc(50% + var(--m-btn-3-h) * var(--m-fuse-py)) of calc(var(--m-btn-3-h) * var(--m-fuse-r)) ccw, line to calc(var(--m-btn-3-h) * (var(--m-fuse-px) + .15)) calc(50% + var(--m-btn-3-h) * var(--m-fuse-py)), line to calc(var(--m-btn-3-h) * (var(--m-fuse-px) + .15)) calc(50% - var(--m-btn-3-h) * var(--m-fuse-py)), line to calc(var(--m-btn-3-h) * var(--m-fuse-px)) calc(50% - var(--m-btn-3-h) * var(--m-fuse-py)), arc to calc(var(--m-btn-3-h) * var(--m-fuse-ox)) calc(50% - var(--m-btn-3-h) * var(--m-fuse-oy)) of calc(var(--m-btn-3-h) * var(--m-fuse-r)) ccw, close); }
+  .m-fuse__neck { left: 0; width: calc(var(--m-fuse-h) * 1.85); background: var(--color-2); clip-path: shape(from calc(var(--m-fuse-h) * var(--m-fuse-ox)) calc(50% + var(--m-fuse-h) * var(--m-fuse-oy)), arc to calc(var(--m-fuse-h) * var(--m-fuse-px)) calc(50% + var(--m-fuse-h) * var(--m-fuse-py)) of calc(var(--m-fuse-h) * var(--m-fuse-r)) ccw, line to calc(var(--m-fuse-h) * (var(--m-fuse-px) + .15)) calc(50% + var(--m-fuse-h) * var(--m-fuse-py)), line to calc(var(--m-fuse-h) * (var(--m-fuse-px) + .15)) calc(50% - var(--m-fuse-h) * var(--m-fuse-py)), line to calc(var(--m-fuse-h) * var(--m-fuse-px)) calc(50% - var(--m-fuse-h) * var(--m-fuse-py)), arc to calc(var(--m-fuse-h) * var(--m-fuse-ox)) calc(50% - var(--m-fuse-h) * var(--m-fuse-oy)) of calc(var(--m-fuse-h) * var(--m-fuse-r)) ccw, close); }
+  .m-fuse-2__neck { left: 0; width: calc(var(--m-fuse-2-h) * 1.85); background: var(--color-6); clip-path: shape(from calc(var(--m-fuse-2-h) * var(--m-fuse-ox)) calc(50% + var(--m-fuse-2-h) * var(--m-fuse-oy)), arc to calc(var(--m-fuse-2-h) * var(--m-fuse-px)) calc(50% + var(--m-fuse-2-h) * var(--m-fuse-py)) of calc(var(--m-fuse-2-h) * var(--m-fuse-r)) ccw, line to calc(var(--m-fuse-2-h) * (var(--m-fuse-px) + .15)) calc(50% + var(--m-fuse-2-h) * var(--m-fuse-py)), line to calc(var(--m-fuse-2-h) * (var(--m-fuse-px) + .15)) calc(50% - var(--m-fuse-2-h) * var(--m-fuse-py)), line to calc(var(--m-fuse-2-h) * var(--m-fuse-px)) calc(50% - var(--m-fuse-2-h) * var(--m-fuse-py)), arc to calc(var(--m-fuse-2-h) * var(--m-fuse-ox)) calc(50% - var(--m-fuse-2-h) * var(--m-fuse-oy)) of calc(var(--m-fuse-2-h) * var(--m-fuse-r)) ccw, close); }
+}
+@supports not (clip-path: shape(from 0 0, line to 1px 1px)) {
+  @media (hover: hover) {
+    .m-btn-3__neck { transition: transform .45s cubic-bezier(.3,.7,.2,1); }
+    .m-btn-3:hover .m-btn-3__neck { transform: translateX(calc(var(--m-btn-3-h) * .05)) scaleX(1.45); }
+  }
+}
+}

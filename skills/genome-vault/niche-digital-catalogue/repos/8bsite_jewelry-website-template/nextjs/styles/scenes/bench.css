@@ -1,0 +1,6 @@
+/* scene:bench: from the HTML version's <style data-8b-part="scene:bench"> block */
+@layer template.scenes {
+[data-8b-live] #bench .bn__name { position: relative; }
+[data-8b-live] #bench .bn__heat { position: relative; display: inline-block; transform-origin: 0 50%; will-change: scale, opacity; }
+[data-8b-live] #bench .bn__heat--copy { position: absolute; left: 0; top: 0; pointer-events: none; }
+}

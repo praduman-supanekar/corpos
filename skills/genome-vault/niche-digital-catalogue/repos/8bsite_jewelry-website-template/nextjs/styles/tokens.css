@@ -1,0 +1,20 @@
+/* tokens: from the HTML version's <style data-8b-part="tokens"> block */
+@layer template.tokens {
+:root {
+  --color-1: #eeeef1;
+  --color-2: #121014;
+  --color-3: #e9736a;
+  --color-4: #8e8a75;
+  --color-5: #cdcae8;
+  --color-6: #ffffff;
+  --color-7: #5b5a63;
+  --color-8: #aeacb6;
+  --font-1: "Instrument Sans", "Instrument Sans Fallback", Arial, sans-serif;
+  --font-2: "Source Serif 4", "Source Serif 4 Fallback", Georgia, serif;
+  --radius-1: 999px;
+  --radius-2: clamp(22px, 2.9vw, 40px);
+  --shadow-1: 0 14px 34px -16px color-mix(in srgb, var(--color-2) 45%, transparent);
+  --space-1: clamp(14px, 2.2vw, 30px);
+  --space-2: clamp(10px, 1.1vw, 16px);
+}
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto — Pricing</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+  }
+
+  header {
+    padding: 64px 24px 32px;
+    text-align: center;
+    border-bottom: 4px solid #000;
+  }
+
+  header h1 {
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: -2px;
+  }
+
+  header p {
+    font-size: 18px;
+    font-weight: 600;
+    color: #444;
+    margin-top: 8px;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 720px) {
+    main { grid-template-columns: 1fr; }
+    header h1 { font-size: 44px; }
+  }
+
+  .card {
+    border: 3px solid #000;
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card.enterprise {
+    background: #000;
+    color: #fff;
+  }
+
+  .plan-name {
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .price {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+
+  .price span {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .features {
+    list-style: none;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .features li::before {
+    content: "— ";
+    font-weight: 900;
+  }
+
+  .pay-btn {
+    display: block;
+    text-align: center;
+    padding: 18px;
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    border: 3px solid #000;
+    background: #000;
+    color: #fff;
+    cursor: pointer;
+    margin-top: auto;
+  }
+
+  .card.enterprise .pay-btn {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+
+  .confirm-link {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    color: inherit;
+    margin-top: 4px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px 24px 64px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+  }
+
+  /* ── Product preview: a faithful mock of the real overlay/reply-panel UI ── */
+
+  .preview-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 64px 24px 0;
+    text-align: center;
+  }
+
+  .preview-section h2 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+
+  .preview-section .sub {
+    font-size: 15px;
+    font-weight: 600;
+    color: #555;
+    margin-top: 8px;
+    margin-bottom: 40px;
+  }
+
+  .preview-frame {
+    border: 3px solid #000;
+    background: #0c0c0d;
+    padding: 48px 32px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* the floating push-to-talk bubble, as it sits over any app */
+  .mock-bubble {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a3f52, #17181c);
+    border: 2px solid #4c5266;
+    box-shadow: 0 0 0 6px rgba(124,138,255,0.12);
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  /* the reply panel, same markup/colors as ReplyWindow.xaml */
+  .mock-panel {
+    width: 340px;
+    text-align: left;
+    background: #EE101211;
+    border: 1px solid #332B63FF;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .mock-panel .mode-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7C8AFF;
+    margin-bottom: 8px;
+  }
+
+  .mock-panel.system-audio .mode-label { color: #FFB347; }
+
+  .mock-panel .transcript {
+    font-size: 13px;
+    font-style: italic;
+    color: #8A8F98;
+    margin-bottom: 8px;
+  }
+
+  .mock-panel .reply {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ECEEED;
+    line-height: 1.5;
+  }
+
+  .mock-panel .reply .you {
+    color: #8A8F98;
+    font-weight: 600;
+  }
+
+  .preview-caption {
+    font-size: 13px;
+    font-weight: 600;
+    color: #888;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AUTO</h1>
+  <p>Live scripts for your practice interview — read, don't improvise. Simple pricing, no nonsense.</p>
+</header>
+
+<section class="preview-section">
+  <h2>How a practice session feels</h2>
+  <p class="sub">A floating hotkey bubble sits over your practice call or coding round — hold it, ask what you're stuck on, get the exact words to say back, ready to repeat.</p>
+
+  <div class="preview-frame">
+    <div class="mock-bubble" title="Press-and-hold hotkey bubble"></div>
+
+    <div class="mock-panel">
+      <div class="mode-label">Auto — Action</div>
+      <div class="transcript">“How would you answer this behavioral question?”</div>
+      <div class="reply">Say this: "In my last role, I led a three-person team rebuilding our onboarding flow. When we hit a scope disagreement with design, I set up a quick call to align before it slowed us down. We shipped two weeks early, and onboarding drop-off fell twenty percent."</div>
+    </div>
+
+    <div class="mock-panel system-audio">
+      <div class="mode-label">Auto — System Audio</div>
+      <div class="reply">
+        <span class="you">You: Tell me about a time you dealt with conflict on a team.</span><br>
+        Auto: Say this: "A teammate and I disagreed on an API design. I asked for ten minutes to walk through both approaches together, we picked the one that scaled better, and shipped on time."
+        <br><br>
+        <span class="you">You: Why do you want to work here?</span><br>
+        Auto: Say this: "I've followed your team's engineering blog for a while, and how you approach [X] lines up with how I like to work."
+      </div>
+    </div>
+  </div>
+
+  <p class="preview-caption">Left: one question at a time, screen + mic. Right: continuous mode — press once, run through a whole mock interview, every script stacks up like a chat.</p>
+</section>
+
+<main>
+
+  <div class="card">
+    <div class="plan-name">Individual</div>
+    <div class="price">₹499<span>/24 sessions</span></div>
+    <ul class="features">
+      <li>24 mock interview sessions</li>
+      <li>All four practice modes</li>
+      <li>Continuous mock-interview mode</li>
+      <li>Email support</li>
+    </ul>
+    <a class="pay-btn" id="pay-individual" href="#">Pay ₹499</a>
+    <a class="confirm-link" id="confirm-individual" href="#">Already paid? Confirm on WhatsApp →</a>
+  </div>
+
+  <div class="card enterprise">
+    <div class="plan-name">Enterprise</div>
+    <div class="price">₹4999<span>/24 sessions</span></div>
+    <ul class="features">
+      <li>Everything in Individual</li>
+      <li>Up to 10 seats — teams/cohorts</li>
+      <li>Priority setup + support</li>
+      <li>Custom practice-question tuning</li>
+    </ul>
+    <a class="pay-btn" id="contact-enterprise" href="#">Contact Us</a>
+  </div>
+
+</main>
+
+<footer>
+  Pay via any UPI app (PhonePe, GPay, Paytm) to <strong>9309555464@ybl</strong>.
+  After paying, tap "Confirm on WhatsApp" and send the message so we can activate your access.
+</footer>
+
+<script>
+  const UPI_ID = "9309555464@ybl";
+  const PAYEE_NAME = "Auto";
+  const WHATSAPP_NUMBER = "919309555464"; // +91 country code + number
+  const CONFIRM_MESSAGE = "hi";
+
+  function upiLink(amount, note) {
+    const params = new URLSearchParams({
+      pa: UPI_ID,
+      pn: PAYEE_NAME,
+      am: amount,
+      cu: "INR",
+      tn: note
+    });
+    return "upi://pay?" + params.toString();
+  }
+
+  function whatsappLink() {
+    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(CONFIRM_MESSAGE);
+  }
+
+  document.getElementById("pay-individual").href = upiLink(499, "Auto Individual Plan");
+  document.getElementById("confirm-individual").href = whatsappLink();
+  document.getElementById("contact-enterprise").href = whatsappLink();
+</script>
+
+</body>
+</html>

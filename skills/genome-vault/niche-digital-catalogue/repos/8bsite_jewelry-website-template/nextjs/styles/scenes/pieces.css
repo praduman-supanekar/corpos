@@ -1,0 +1,14 @@
+/* scene:pieces: from the HTML version's <style data-8b-part="scene:pieces"> block */
+@layer template.scenes {
+[data-8b-live] #pieces { height: calc(100svh + var(--pc-run, 0px)); }
+[data-8b-live] #pieces .pc__stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100svh; padding-top: clamp(76px, 11vh, 110px); padding-bottom: 3vh; overflow: hidden; }
+[data-8b-live] #pieces .pc__head { margin-bottom: clamp(18px, 4vh, 40px); }
+[data-8b-live] #pieces .pc__track { display: flex; width: max-content; gap: clamp(18px, 2.4vw, 36px); padding: 0 calc(50vw - var(--space-1) - var(--pc-w) / 2); }
+[data-8b-live] #pieces .pc__item { flex: none; width: var(--pc-w); }
+[data-8b-live] #pieces .pc__frame { aspect-ratio: auto; height: min(44svh, calc(var(--pc-w) * 1.55)); }
+[data-8b-live] #pieces .pc__frame img { width: 124%; max-width: none; margin-left: -12%; }
+@media (max-width: 640px) {
+  [data-8b-live] #pieces .pc__head p { display: none; }
+  [data-8b-live] #pieces .pc__frame { height: 40svh; }
+}
+}

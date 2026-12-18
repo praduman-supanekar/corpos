@@ -1,0 +1,24 @@
+/* section:contact: from the HTML version's <style data-8b-part="section:contact"> block */
+@layer template.sections {
+#contact { overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 64px); padding: clamp(80px, 13vh, 140px) var(--space-1); }
+#contact .ct__info { display: grid; justify-items: start; gap: 22px; }
+#contact .ct__info h2 span { display: block; }
+#contact .ct__info > p { max-width: 44ch; }
+#contact .ct__facts { display: grid; gap: 8px; }
+#contact .ct__fact { --m-fuse-h: 52px; }
+#contact .ct__fact :focus-visible { outline-color: var(--color-6); }
+#contact .ct__photo { width: 100%; aspect-ratio: 16 / 10; margin-top: 8px; }
+#contact .ct__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: clamp(24px, 3.4vw, 48px); }
+#contact .ct__form :focus-visible { outline-color: var(--color-6); }
+#contact .ct__form h3, #contact .ct__wide, #contact .ct__send { grid-column: 1 / -1; }
+#contact .ct__form .m-field:nth-of-type(4) { grid-column: 1 / -1; }
+#contact .ct__send { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+#contact .ct__status { max-width: 42ch; color: var(--color-8); }
+@media (max-width: 860px) {
+  #contact { grid-template-columns: 1fr; }
+  #contact .ct__form { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  #contact .ct__fact { --m-fuse-h: 46px; font-size: 13px; }
+}
+}

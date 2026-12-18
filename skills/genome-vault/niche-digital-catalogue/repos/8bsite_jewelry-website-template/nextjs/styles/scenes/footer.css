@@ -1,0 +1,7 @@
+/* scene:footer: from the HTML version's <style data-8b-part="scene:footer"> block */
+@layer template.scenes {
+[data-8b-live] #footer .ft__mark { view-timeline: --footer-t1 block; view-timeline-inset: 0; animation-name: footer-mark-scale; animation-timeline: --footer-t1; animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #footer .ft__dot { transform-origin: 0 50%; animation-name: footer-dot-scale; animation-timeline: --footer-t1; animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes footer-dot-scale { 0% { scale: var(--footer-d0, 1) 1; } 25% { scale: var(--footer-d1, 1) 1; } 50% { scale: var(--footer-d2, 1) 1; } 75% { scale: var(--footer-d3, 1) 1; } 100% { scale: 1 1; } }
+@keyframes footer-mark-scale { 0% { scale: var(--footer-s0, 0.8) 1; } 25% { scale: var(--footer-s1, 0.85) 1; } 50% { scale: var(--footer-s2, 0.9) 1; } 75% { scale: var(--footer-s3, 0.95) 1; } 100% { scale: 1 1; } }
+}

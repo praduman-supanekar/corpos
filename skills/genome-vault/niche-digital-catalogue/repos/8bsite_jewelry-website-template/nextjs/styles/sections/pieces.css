@@ -1,0 +1,22 @@
+/* section:pieces: from the HTML version's <style data-8b-part="section:pieces"> block */
+@layer template.sections {
+#pieces { --pc-w: clamp(230px, 22vw, 320px); background: var(--color-2); color: var(--color-6); }
+#pieces :focus-visible { outline-color: var(--color-6); }
+#pieces .pc__stage { padding: clamp(80px, 12vh, 140px) var(--space-1); }
+#pieces .pc__head { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 48px; margin-bottom: clamp(32px, 6vh, 64px); }
+#pieces .pc__head h2 span { display: block; }
+#pieces .pc__head p { max-width: 44ch; color: var(--color-8); }
+#pieces .pc__track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+#pieces .pc__frame { aspect-ratio: 5 / 8; background: var(--color-7); }
+#pieces .pc__text { display: grid; gap: 6px; padding: 18px 8px 0; background: var(--color-2); }
+#pieces .pc__text .m-text-5 { color: var(--color-8); }
+#pieces .pc__text .pc__price { color: var(--color-3); }
+@media (max-width: 1023px) {
+  #pieces .pc__track { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 32px; }
+}
+@media (max-width: 640px) {
+  #pieces { --pc-w: 62vw; }
+  #pieces .pc__head { grid-template-columns: 1fr; }
+  #pieces .pc__track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+}

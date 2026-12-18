@@ -1,0 +1,10 @@
+/* scene:opening: from the HTML version's <style data-8b-part="scene:opening"> block */
+@layer template.scenes {
+[data-8b-live] #opening .op__panel { animation: opening-grow 1s cubic-bezier(.2, .75, .2, 1) backwards; }
+[data-8b-live] #opening .op__panel-copy > * { animation: opening-rise .9s cubic-bezier(.2, .75, .2, 1) backwards; }
+[data-8b-live] #opening .op__panel-copy > :nth-child(2) { animation-delay: .07s; }
+[data-8b-live] #opening .op__panel-copy > :nth-child(3) { animation-delay: .14s; }
+[data-8b-live] #opening .op__panel-copy > :nth-child(4) { animation-delay: .2s; }
+@keyframes opening-grow { from { transform: scale(.94); } }
+@keyframes opening-rise { from { transform: translateY(26px); } }
+}

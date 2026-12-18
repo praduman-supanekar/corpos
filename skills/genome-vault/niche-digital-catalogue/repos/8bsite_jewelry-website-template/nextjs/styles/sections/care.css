@@ -1,0 +1,17 @@
+/* section:care: from the HTML version's <style data-8b-part="section:care"> block */
+@layer template.sections {
+#care { padding: clamp(80px, 13vh, 140px) var(--space-1); background: var(--color-5); color: var(--color-2); overflow: clip; }
+#care .cr__head { display: grid; justify-items: center; gap: 20px; max-width: 760px; margin: 0 auto clamp(36px, 6vh, 64px); text-align: center; }
+#care .cr__head h2 span { display: block; }
+#care .cr__head p { max-width: 50ch; }
+#care .cr__pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1080px; margin: 0 auto; }
+#care .cr__pill { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 10px 32px; border-radius: var(--radius-1); background: var(--color-6); }
+#care .cr__pill .m-text-6 { font-size: clamp(1.1rem, 1.6vw, 1.45rem); }
+#care .cr__price { color: var(--color-7); white-space: nowrap; }
+#care .cr__pill--free { background: var(--color-3); }
+#care .cr__pill--free .cr__price { color: var(--color-2); }
+@media (max-width: 640px) {
+  #care .cr__pills { gap: 8px; }
+  #care .cr__pill { gap: 10px; min-height: 58px; padding: 8px 20px; }
+}
+}

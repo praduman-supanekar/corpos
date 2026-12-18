@@ -1,0 +1,19 @@
+/* section:footer: from the HTML version's <style data-8b-part="section:footer"> block */
+@layer template.sections {
+#footer { padding: clamp(60px, 10vh, 110px) var(--space-1) 24px; background: var(--color-2); color: var(--color-6); overflow: clip; }
+#footer :focus-visible { outline-color: var(--color-6); }
+#footer .ft__top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+#footer .ft__label { margin-bottom: 8px; color: var(--color-8); }
+#footer .ft__col a { color: inherit; }
+#footer .ft__talk .m-link { margin-left: 12px; font-size: 15px; font-weight: 400; }
+#footer .ft__talk { margin-left: -12px; }
+#footer .ft__links { display: grid; justify-items: start; align-content: start; gap: 8px; padding-left: 12px; }
+#footer .ft__mark { margin: clamp(30px, 7vh, 80px) 0 14px; font-family: var(--font-1); font-size: calc((100vw - 2 * var(--space-1)) / (var(--len) * .47)); font-weight: 650; line-height: .82; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
+#footer .ft__dot { display: inline-block; width: .09em; height: .09em; margin-left: .03em; border-radius: 50%; background: var(--color-3); vertical-align: .62em; }
+#footer .ft__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--color-6) 22%, transparent); color: var(--color-8); }
+#footer .ft__legal .m-link { color: var(--color-6); }
+@media (max-width: 860px) {
+  #footer .ft__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #footer .ft__col:nth-child(3) { grid-column: 1 / -1; }
+}
+}

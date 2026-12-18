@@ -1,0 +1,17 @@
+/* motion: from the HTML version's <style data-8b-part="motion"> block */
+@layer template.scenes {
+[data-8b-live] [data-8b-motion~="bud"], [data-8b-live] [data-8b-motion~="voices"] .v-a, [data-8b-live] [data-8b-motion~="voices"] .v-b, [data-8b-live] [data-8b-motion~="round"], [data-8b-live] [data-8b-motion~="round"] img { animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; }
+[data-8b-live] [data-8b-motion~="bud"] { view-timeline: --motion-bud block; view-timeline-inset: 0; animation-name: motion-bud---m-fuse-g, motion-bud---m-fuse-sc; animation-timeline: --motion-bud; animation-range: cover 6vh cover 36vh; }
+[data-8b-live] [data-8b-motion~="voices"] { view-timeline: --motion-voices block; view-timeline-inset: 0; }
+[data-8b-live] [data-8b-motion~="voices"] .v-a, [data-8b-live] [data-8b-motion~="voices"] .v-b { animation-timeline: --motion-voices; animation-range: cover 6vh cover 42vh; transform: none; display: block; }
+[data-8b-live] [data-8b-motion~="round"] { view-timeline: --motion-round block; view-timeline-inset: 0; animation-name: motion-round-clippath; animation-timeline: --motion-round; animation-range: cover 4vh cover 58vh; }
+[data-8b-live] [data-8b-motion~="round"] img { animation-name: motion-round-img-scale; animation-timeline: --motion-round; animation-range: cover 4vh cover 58vh; transform: none; }
+@keyframes motion-bud---m-fuse-g { 0% { --m-fuse-g: 0.55; } 100% { --m-fuse-g: 0; } }
+@keyframes motion-bud---m-fuse-sc { 0% { --m-fuse-sc: 0.72; } 100% { --m-fuse-sc: 1; } }
+@keyframes motion-voices-v-a-translate { 0% { translate: calc(-1 * min(8vw, 110px)) 0px; } 100% { translate: 0px 0px; } }
+@keyframes motion-voices-v-b-translate { 0% { translate: min(8vw, 110px) 0px; } 100% { translate: 0px 0px; } }
+@keyframes motion-round-clippath { 0% { clip-path: inset(7% round 999px); } 100% { clip-path: inset(0%); } }
+@keyframes motion-round-img-scale { 0% { scale: 1.16; } 100% { scale: 1; } }
+[data-8b-live] [data-8b-motion~="voices"] .v-a { animation-name: motion-voices-v-a-translate; }
+[data-8b-live] [data-8b-motion~="voices"] .v-b { animation-name: motion-voices-v-b-translate; }
+}

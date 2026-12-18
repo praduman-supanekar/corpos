@@ -1,0 +1,60 @@
+.vel-container {
+  width: min(calc(100% - 90px), 1360px);
+  margin-inline: auto;
+}
+
+.vel-section-padding {
+  padding-block: 50px;
+}
+
+.vel-copy-small {
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.category-reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.category-reveal.category-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1199px) {
+  .vel-container {
+    width: min(calc(100% - 60px), 1180px);
+  }
+
+  .vel-section-padding {
+    padding-block: 64px;
+  }
+}
+
+@media (max-width: 991px) {
+  .vel-container {
+    width: min(calc(100% - 48px), 100%);
+  }
+
+  .vel-section-padding {
+    padding-block: 56px;
+  }
+}
+
+@media (max-width: 767px) {
+  .vel-container {
+    width: min(calc(100% - 30px), 100%);
+  }
+
+  .vel-section-padding {
+    padding-block: 48px;
+  }
+
+  .vel-copy-small {
+    font-size: 14px;
+  }
+}
