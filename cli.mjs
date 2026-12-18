@@ -3907,7 +3907,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           if (!report.ok) process.exitCode = 1;
           return;
         }
-        console.log('=== CorpOS Google Stitch 6-Demo Builder ===');
+        console.log('=== CorpOS Google Stitch 10-Demo Builder ===');
         console.log(`Endpoint:    ${report.mcpUrl}`);
         console.log(`Mode:        ${report.force ? 'FORCE REBUILD' : 'CHECKPOINT RESUME'}`);
         console.log(

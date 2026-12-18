@@ -57,7 +57,7 @@ export const VERIFIED_STITCH_TOOLS = Object.freeze([
 
 export interface StitchDemoSpec {
   slug: string;
-  appId: 'hotel' | 'clinic' | 'salon' | 'coaching' | 'midc' | 'realestate';
+  appId: 'hotel' | 'clinic' | 'salon' | 'coaching' | 'midc' | 'realestate' | 'wedding' | 'catalogue' | 'catering' | 'plotmap';
   fileName: string;
   title: string;
   niche: string;
@@ -71,7 +71,7 @@ const SHARED_STITCH_POLICY_GUARD = [
   `Strictly email-only public contact: ${STITCH_PUBLIC_CONTACT_EMAIL} (ZERO phone numbers, ZERO +91 numbers, ZERO tel: links, ZERO wa.me links, ZERO personal emails).`,
   'Showcase Demo Visual Policy (CorpOS Portfolio Demo ONLY): Include rich, high-resolution, photorealistic AI-generated showcase photography (hero background banners, dish/doctor/salon/gym/classroom/CNC-part/building visuals) so prospective SMB clients see how a finished photo-rich site looks. Display one subtle pill badge: "Illustrative Demo — Replaced with your real business photos".',
   'Mobile-first responsive layout optimized for 360px-412px touch screens and desktop viewports with high contrast (WCAG AA+), smooth GPU-only motion effects (Blur-Fade reveals, Border-Beam glow, Shimmer CTA, tactile card hover, prefers-reduced-motion safe), zero page-level horizontal overflow, zero inline onclick= handlers (use clean addEventListener JS), and real working client-side interactivity.',
-  'Include a subtle back-link to ../agency.html and a Get This For Your Business email CTA linking to ../agency.html?niche=<niche>#inquiry.',
+  'Include a working Marathi + English language switcher (EN / मराठी) in the header that translates headings and CTAs cleanly. Include a subtle back-link to ../agency.html and a Get This For Your Business email CTA linking to ../agency.html?niche=<niche>#inquiry.',
 ].join(' ');
 
 export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
@@ -176,6 +176,74 @@ export const STITCH_DEMO_SPECS: readonly StitchDemoSpec[] = Object.freeze([
     deviceType: 'MOBILE',
     prompt:
       `Design a complete standalone mobile-first interactive Real Estate Property Showcase web app ("Skyline Greens Residences", Wakad Pune). Palette: Luxury Warm Sand (#F6F1E7), Deep Architectural Navy (#112236), Emerald Accent (#0F766E), Warm Brass (#B68D40). Visuals: Striking architectural golden-hour luxury high-rise residential tower elevation hero photo, plus photorealistic modern living room, landscaped rooftop garden, and balcony sunset interior cards with subtle parallax depth. Interactive widgets: Interactive 2 BHK vs 3 BHK floor-plan switcher with carpet area specs, curated amenities grid, real-time INR (₹) Home Loan EMI calculator using range sliders (loan amount, interest rate, tenure), and an email-only site-visit slot request form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'realestate')}`,
+  },
+  {
+    slug: 'wedding-microsite',
+    appId: 'wedding',
+    fileName: 'wedding-microsite.html',
+    title: 'Royal Wedding Microsite — Aarav & Saee Lagna Sohala',
+    niche: 'wedding',
+    themeSummary: 'Royal Maharashtrian Kumkum Crimson, Antique Gold & Silk Ivory Editorial',
+    interactiveFeatures: [
+      'Live wedding day countdown timer (Days, Hours, Mins, Secs)',
+      'Interactive Muhurat & Rituals timeline (Haldi, Sangeet, Saptapadi, Reception)',
+      'Working RSVP form with guest count & meal preference confirmation card',
+      'Marathi + English bilingual switcher & venue map card',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first Royal Maharashtrian Wedding Microsite ("Aarav & Saee — शुभमंगल सोहळा", Pune, Maharashtra). Palette: Kumkum Crimson (#8B1E2D), Antique Gold (#D4AF37), Silk Ivory (#FDF8F0), Deep Velvet Maroon (#3B0D14). Typography: Editorial Serif display headings paired with crisp Devanagari Marathi accents. Visuals: Rich photorealistic royal marigold floral mandap & traditional Maharashtrian festive ambiance hero banner. Interactive widgets: Live JS countdown clock, clickable Events Timeline tabs (Haldi, Sangeet, Muhurat, Reception), venue details card, and working RSVP form (Name, Guests count, Events attending) generating an instant digital invitation pass. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'wedding')}`,
+  },
+  {
+    slug: 'digital-catalogue',
+    appId: 'catalogue',
+    fileName: 'digital-catalogue.html',
+    title: 'Heritage Digital Catalogue — Suvarna Paithani & Jewels',
+    niche: 'catalogue',
+    themeSummary: 'Deep Emerald, Burnished Gold & Warm Pearl Luxury Retail Showcase',
+    interactiveFeatures: [
+      'Category filter chips (Paithani Sarees, Bridal Jewellery, Kundan, Festive)',
+      'Live search bar & price sort (Low-to-High / High-to-Low)',
+      'Product detail modal drawer & live INR wishlist/order bag with total',
+      'Marathi + English bilingual switcher',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first Luxury Heritage Digital Catalogue web app ("Suvarna Paithani & Jewels", Nashik & Pune, Maharashtra). Palette: Deep Emerald (#0B3D2E), Burnished Gold (#C89B3C), Warm Pearl (#FAF7F2), Charcoal Ink (#141817). Visuals: Editorial luxury silk saree & handcrafted gold jewellery showcase photography in a clean 2-column mobile product grid with refined gold borders. Interactive widgets: Category filter chips (All, Paithani Sarees, Temple Jewellery, Bridal Sets, Festive), live search, quick-view product modal, and working INR (₹) shopping bag drawer with quantity controls & email inquiry checkout summary. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'catalogue')}`,
+  },
+  {
+    slug: 'catering-menu-builder',
+    appId: 'catering',
+    fileName: 'catering-menu-builder.html',
+    title: 'Catering Menu Builder — Annapurna Royal Caterers',
+    niche: 'catering',
+    themeSummary: 'Royal Saffron, Deep Maroon & Warm Cream Interactive Thali & Plate Estimator',
+    interactiveFeatures: [
+      'Guest count slider (50 to 2,000 guests) with live per-plate & total INR calculator',
+      'Package tier selector (Classic Veg, Shahi Maharashtrian, Grand Wedding Buffet)',
+      'Interactive dish checkboxes (Starters, Mains, Sweets, Live Counters)',
+      'Instant itemized quote summary card & Marathi/English switcher',
+    ],
+    deviceType: 'MOBILE',
+    prompt:
+      `Design a complete standalone mobile-first Interactive Catering Per-Plate Menu Builder ("Annapurna Royal Caterers", Kolhapur & Pune, Maharashtra). Palette: Royal Saffron (#D97706), Deep Banquet Maroon (#5C162E), Warm Cream (#FFFBF2), Espresso Ink (#231217). Visuals: Grand royal Maharashtrian thali & festive banquet spread photorealistic hero banner. Interactive widgets: Live Guest Count range slider (50-2000), Package Tier cards (Classic ₹450/plate, Shahi ₹750/plate, Royal Buffet ₹1,150/plate), interactive menu item checkboxes (Welcome Drinks, Starters, Main Course, Puran Poli & Sweets, Live Chaat Counters), and sticky live Total INR Estimate bar with instant quote summary. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'catering')}`,
+  },
+  {
+    slug: 'plot-availability-map',
+    appId: 'plotmap',
+    fileName: 'plot-availability-map.html',
+    title: 'Interactive NA Plot Map — Sahyadri Greens NA Layout',
+    niche: 'plotmap',
+    themeSummary: 'Deep Forest Slate, Architectural Blueprint White & Live Emerald/Amber/Red Plot Grid',
+    interactiveFeatures: [
+      'Interactive clickable 24-plot SVG NA layout master plan with color-coded statuses',
+      'Status filter pills (All, Available, On Hold, Sold) & facing filter (East/North/Corner)',
+      'Instant plot inspector drawer showing Plot No, Sq.Ft area, Rate/Sq.Ft & Total INR',
+      'Built-in Stamp Duty + EMI estimator & Marathi/English switcher',
+    ],
+    deviceType: 'DESKTOP',
+    prompt:
+      `Design a complete standalone responsive Interactive NA Plot Availability Map web app ("Sahyadri Greens NA Bungalow Plots", Pune-Satara Highway, Maharashtra). Palette: Deep Forest Slate (#102A24), Architectural Blueprint White (#F8FAFC), Emerald Available (#16A34A), Amber Hold (#D97706), Crimson Sold (#DC2626), Slate Ink (#0F172A). Visuals: Clean architectural township master-plan layout with lush Sahyadri hillside hero banner + interactive clickable 24-plot SVG/Grid Master Map with internal 9m/12m roads, clubhouse, and garden. Interactive widgets: Click any plot to inspect Plot Number, Area (1,500-3,200 Sq.Ft), Facing (East/North/Corner), Rate per Sq.Ft, Total Price in INR, status filter chips (All/Available/Hold/Sold), and instant booking inquiry form. ${SHARED_STITCH_POLICY_GUARD.replace('<niche>', 'plotmap')}`,
   },
 ]);
 
