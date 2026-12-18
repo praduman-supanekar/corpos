@@ -143,7 +143,7 @@ function buildMasterVaultIndex(vaultRoot: string): string {
       .filter((f) => /\.(md|txt|html|css)$/i.test(f));
     return `- ${name} (${files.length} files)`;
   });
-  return `[ALL 15 SKILL VAULTS AVAILABLE]\n${lines.join('\n')}`;
+  return `[ALL 16 SKILL VAULTS AVAILABLE]\n${lines.join('\n')}`;
 }
 
 export function buildDynamicLayerSkillPack(
@@ -164,6 +164,7 @@ export function buildDynamicLayerSkillPack(
 
   const chunks: string[] = [
     COMMON_SENSE_TASTE_RULES,
+    (fs.existsSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md')) ? fs.readFileSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md'), 'utf8') : ''),
     buildMasterVaultIndex(vaultRoot),
     `[ACTIVE VAULT TARGET: ${primaryVault} | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,
   ];
