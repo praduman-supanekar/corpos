@@ -2608,6 +2608,74 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         return;
       }
 
+      if (sub === 'build-multilayer') {
+        let rest = positionalArgs.slice(1);
+        const jsonMode = rest.includes('--json');
+        const noMotion = rest.includes('--no-motion');
+        rest = rest.filter((token) => token !== '--json' && token !== '--no-motion');
+        const takeFlag = (flag) => {
+          const parsed = extractFlagValue(rest, flag);
+          rest = parsed.remaining;
+          return parsed.value;
+        };
+        const company = (takeFlag('--company') || '').trim();
+        const niche = (takeFlag('--niche') || '').trim();
+        const city = (takeFlag('--city') || '').trim() || undefined;
+        const owner = (takeFlag('--owner') || '').trim() || undefined;
+        const whatsapp = (takeFlag('--whatsapp') || '').trim() || undefined;
+        const servicesRaw = (takeFlag('--services') || '').trim();
+        const modeRaw = (takeFlag('--mode') || 'pro').trim().toLowerCase();
+        const mode = modeRaw === 'fast' ? 'fast' : 'pro';
+        const outPath = (takeFlag('--out') || '').trim() || undefined;
+        const stitchBasePath = (takeFlag('--stitch-base') || '').trim() || undefined;
+        if (!company || !niche) {
+          console.error(
+            'Usage: node cli.mjs studio build-multilayer --company "<name>" --niche "<niche>" [--city "<city>"] [--services "<s1,s2>"] [--mode pro|fast] [--stitch-base "<file.html>"] [--out "<file.html>"] [--no-motion] [--json]',
+          );
+          process.exitCode = 1;
+          return;
+        }
+        const services = servicesRaw
+          ? servicesRaw.split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+        const stitchBaseHtml =
+          stitchBasePath && fs.existsSync(stitchBasePath)
+            ? fs.readFileSync(stitchBasePath, 'utf8')
+            : undefined;
+        const { buildMultiLayerWebsite } = await import('./src/agency/multiLayerStudioEngine.ts');
+        const result = await buildMultiLayerWebsite({
+          company,
+          niche,
+          city,
+          owner,
+          whatsapp,
+          services,
+          mode,
+          stitchBaseHtml,
+          outPath,
+          disableMotion: noMotion,
+          workspaceRoot: process.cwd(),
+        });
+        if (jsonMode) {
+          console.log(JSON.stringify(result, null, 2));
+        } else {
+          console.log('=== CorpOS 5-Layer Multi-Model Studio Build ===');
+          console.log(`Business:         ${company} (${niche} -> ${result.serviceCategory})`);
+          console.log(`Mode:             ${result.mode.toUpperCase()}`);
+          console.log(`Unique Recipe:    ${result.recipe.recipeId} | Base System: ${result.recipe.baseDesignSystem}`);
+          console.log(`Final Gate Score: ${result.finalGate.score}/100 | JS Errors: ${result.finalGate.jsSyntaxErrors.length} | Missing IDs: ${result.finalGate.missingDomIds.length}`);
+          console.log(`L4 Rollback:      ${result.rolledBackFromLayer4 ? 'YES (Protected by Layer 2 Checkpoint)' : 'NO (Accepted)'}`);
+          for (const tr of result.traces) {
+            console.log(`  [L${tr.layer}] ${tr.name} (${tr.model}) -> ${tr.status.toUpperCase()} (${(tr.durationMs / 1000).toFixed(1)}s) | ${tr.notes}`);
+          }
+          if (outPath) console.log(`Output File:      ${outPath}`);
+        }
+        if (!result.ok) {
+          process.exitCode = 1;
+        }
+        return;
+      }
+
       if (sub === 'build-ai') {
         let rest = positionalArgs.slice(1);
         const jsonMode = rest.includes('--json');
