@@ -9839,45 +9839,5 @@
     }
   })();
   </script>
-<!-- CORPOS_ALL_10_DEMO_LINKS -->
-<script>
-(function () {
-  var FULL_DEMOS = {
-    wedding: '/demos/wedding-microsite.html',
-    catalogue: '/demos/digital-catalogue.html',
-    builder: '/demos/plot-availability-map.html',
-    caterer: '/demos/catering-menu-builder.html',
-    hotel: '/demos/hotel-qr-menu.html',
-    clinic: '/demos/clinic-token-pass.html',
-    salon: '/demos/salon-gym-booking.html',
-    coaching: '/demos/coaching-admission.html',
-    midc: '/demos/midc-digital-catalog.html',
-    realestate: '/demos/real-estate-showcase.html'
-  };
-  function ensureFullDemoBtn(key) {
-    var href = FULL_DEMOS[key];
-    if (!href) return;
-    setTimeout(function () {
-      var body = document.getElementById('preview-body');
-      if (!body || body.querySelector('a[href="' + href + '"]')) return;
-      var a = document.createElement('a');
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.className = 'px-btn px-btn-secondary';
-      a.style.cssText = 'width:100%;margin-top:10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;';
-      a.innerHTML = 'Open Full Live Demo &#8599;';
-      body.appendChild(a);
-    }, 30);
-  }
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-india-preview], [data-app]') : null;
-    if (!btn) return;
-    var key = btn.getAttribute('data-india-preview') || btn.getAttribute('data-app');
-    if (key) ensureFullDemoBtn(key);
-  }, true);
-})();
-</script>
-
 </body>
 </html>
