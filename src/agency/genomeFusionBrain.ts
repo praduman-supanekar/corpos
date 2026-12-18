@@ -117,6 +117,22 @@ function resolveNicheVaultName(nicheHint: string): string {
   return 'niche-digital-catalogue';
 }
 
+
+function listVaultFilesRecursive(dir: string, baseDir = dir, limit = 40): string[] {
+  const out: string[] = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (out.length >= limit) break;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listVaultFilesRecursive(full, baseDir, limit - out.length));
+    } else if (/\.(md|txt|html|css|scss|tsx|jsx|astro)$/i.test(entry.name)) {
+      out.push(path.relative(baseDir, full));
+    }
+  }
+  return out;
+}
+
 function buildMasterVaultIndex(vaultRoot: string): string {
   const dirs = fs.readdirSync(vaultRoot, { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -157,7 +173,7 @@ export function buildDynamicLayerSkillPack(
     const dir = path.join(vaultRoot, folder);
     if (!fs.existsSync(dir)) continue;
     const isRelated = relatedVaults.includes(folder);
-    const entries = fs.readdirSync(dir).filter((f) => /\.(md|txt|html|css)$/i.test(f)).sort();
+    const entries = listVaultFilesRecursive(dir, dir, 25);
     for (const file of entries) {
       if (used >= maxChars) break;
       const raw = fs.readFileSync(path.join(dir, file), 'utf8').trim();
