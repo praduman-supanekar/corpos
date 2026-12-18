@@ -462,6 +462,111 @@ async function notifyTelegramAutoReplied(env: NodeJS.ProcessEnv, draft: PendingE
   }).catch(() => {});
 }
 
+const AUTO_BUILD_STATE_FILE = path.resolve(process.cwd(), '.corpos/auto_built_threads.json');
+
+function loadAutoBuiltThreads(): Record<string, { builtAt: string; outPath: string; photoCount: number }> {
+  try {
+    if (fs.existsSync(AUTO_BUILD_STATE_FILE)) {
+      return JSON.parse(fs.readFileSync(AUTO_BUILD_STATE_FILE, 'utf8')) || {};
+    }
+  } catch { /* ignore */ }
+  return {};
+}
+
+function saveAutoBuiltThreads(map: Record<string, { builtAt: string; outPath: string; photoCount: number }>): void {
+  try {
+    fs.mkdirSync(path.dirname(AUTO_BUILD_STATE_FILE), { recursive: true });
+    fs.writeFileSync(AUTO_BUILD_STATE_FILE, JSON.stringify(map, null, 2));
+  } catch { /* ignore */ }
+}
+
+function inferClientNicheFromEmail(text: string): string {
+  const t = text.toLowerCase();
+  if (/wedding|marriage|लग्न|नवरा|नवरी|micro.?site/.test(t)) return 'wedding';
+  if (/clinic|dental|doctor|hospital|opd|token/.test(t)) return 'clinic';
+  if (/hotel|restaurant|cafe|menu|dhaba/.test(t)) return 'hotel';
+  if (/salon|gym|fitness|spa|booking/.test(t)) return 'salon';
+  if (/plot|builder|real.?estate|villa|flat/.test(t)) return 'builder_plot';
+  if (/cater|thali|plate/.test(t)) return 'catering';
+  if (/coach|academy|class|jee|neet/.test(t)) return 'coaching';
+  if (/midc|manufactur|industrial|cnc/.test(t)) return 'midc';
+  return 'catalog';
+}
+
+async function sendSimpleTelegramNotice(env: Record<string, string | undefined>, text: string): Promise<void> {
+  const token = String(env.CORPOS_TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = String(env.CORPOS_TELEGRAM_CHAT_ID || '').trim();
+  if (!token || !chatId) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 3900), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch { /* ignore */ }
+}
+
+async function triggerAutoPreviewBuild(args: {
+  env: Record<string, string | undefined>;
+  threadId: string;
+  senderName: string;
+  fromEmail: string;
+  subject: string;
+  clientInstructions: string;
+  draftPlain: string;
+  photoPaths: string[];
+}): Promise<void> {
+  const combined = `${args.subject}\n${args.clientInstructions}\n${args.draftPlain}`;
+  const wantsPreview = /preview|प्रिव्ह्यू|website|micro.?site|तयार करत आहोत|build a free/i.test(combined);
+  if (!wantsPreview) return;
+
+  const builtMap = loadAutoBuiltThreads();
+  const prev = builtMap[args.threadId];
+  // Skip duplicate build unless client sent NEW photos
+  if (prev && args.photoPaths.length <= prev.photoCount) return;
+
+  const niche = inferClientNicheFromEmail(combined);
+  const company = (args.subject.replace(/^(re:|fwd:)s*/gi, '').replace(/free live preview requests*[—:-]?s*/i, '').trim() || args.senderName || 'Client Preview').slice(0, 60);
+  const slug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'client-preview';
+  const outPath = path.resolve(process.cwd(), 'public', 'previews', `${slug}.html`);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+
+  builtMap[args.threadId] = { builtAt: new Date().toISOString(), outPath, photoCount: args.photoPaths.length };
+  saveAutoBuiltThreads(builtMap);
+
+  await sendSimpleTelegramNotice(
+    args.env,
+    `🔨 AUTO-BUILD STARTED\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nPhotos Attached: ${args.photoPaths.length}\nInstructions Passed: YES (full email + thread context)\nOutput: public/previews/${slug}.html`
+  );
+
+  try {
+    const { buildMultiLayerWebsite } = await import('./multiLayerStudioEngine.ts');
+    const res = await buildMultiLayerWebsite({
+      company,
+      niche,
+      city: 'Maharashtra, India',
+      owner: args.senderName,
+      clientEmail: args.fromEmail,
+      trackClientJob: true,
+      clientInstructions: args.clientInstructions.slice(0, 3500),
+      clientPhotoPaths: args.photoPaths,
+      outPath,
+      env: args.env as NodeJS.ProcessEnv,
+    });
+    const relOut = `public/previews/${slug}.html`;
+    await sendSimpleTelegramNotice(
+      args.env,
+      `✅ AUTO-PREVIEW BUILT & READY!\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nFile: ${relOut}\nQA Passed: ${res?.passed ? 'YES' : 'CHECK'}\nPhotos Used: ${args.photoPaths.length}\nReview locally or push public/previews/ to share live URL: https://corpos-studio.pages.dev/previews/${slug}.html`
+    );
+  } catch (err) {
+    await sendSimpleTelegramNotice(
+      args.env,
+      `⚠️ AUTO-BUILD NEEDS ATTENTION (${company}): ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
 export async function processNewInboundInquiries(args?: {
   env?: NodeJS.ProcessEnv;
   maxMessages?: number;
@@ -601,6 +706,7 @@ export async function processNewInboundInquiries(args?: {
           saveRepliedIds(repliedIds);
           await notifyTelegramAutoReplied(env, draft, body.trim() || msg?.snippet || '');
           console.log(`[inbound] ⚡ Auto-replied 24x7 to ${fromEmail} (${subject})`);
+          void triggerAutoPreviewBuild({ env, threadId: item.threadId || item.id, senderName, fromEmail, subject, clientInstructions: body.trim() || msg?.snippet || '', draftPlain, photoPaths: threadSavedFiles });
           result.replied++;
           continue;
         }

@@ -52,6 +52,8 @@ export interface MultiLayerBuildOptions {
   owner?: string;
   whatsapp?: string;
   clientEmail?: string;
+  clientInstructions?: string;
+  clientPhotoPaths?: string[];
   trackClientJob?: boolean;
   services?: string[];
   mode?: MultiLayerMode;
@@ -349,6 +351,8 @@ export async function buildMultiLayerWebsite(
     `Business: ${options.company}`,
     `Niche: ${options.niche} (${layer1Bundle.serviceCategory})`,
     `City: ${options.city || 'Maharashtra, India'}`,
+    ...(options.clientInstructions ? [`--- MANDATORY CLIENT CUSTOM INSTRUCTIONS (FOLLOW EVERY DETAIL: CROPPING, COLORS, DATES, NAMES, SECTIONS, LANGUAGE) ---\n${options.clientInstructions.slice(0, 3500)}`] : []),
+    ...(options.clientPhotoPaths && options.clientPhotoPaths.length > 0 ? [`--- CLIENT UPLOADED REAL PHOTOS (${options.clientPhotoPaths.length} files saved locally; honor all client photo & framing instructions strictly) ---\n${options.clientPhotoPaths.join('\n')}`] : []),
     `Services/Prices (MUST preserve verbatim): ${services.join(' | ') || 'Custom consultation'}`,
     layer1Bundle.promptDirective,
   ].join('\n\n');
