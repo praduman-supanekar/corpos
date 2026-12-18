@@ -4,14 +4,14 @@
  * - Layer 1: Strict Frontend Web/UI/Motion Code Filter (zero Python/Java/junk)
  * - Layer 2: AI Quality Judge (Gemini Free / Groq Free) — only 8/10+ passes
  * - Layer 3: Daily Rotating Multi-Query Pool + AI-invented fresh queries + Stars/Updated rotation
- * - Hard Cap: MAX_VAULT_MB (100 MB) with automatic pause & Telegram alert
+ * - Hard Cap: MAX_VAULT_MB (600 MB) with automatic pause & Telegram alert
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const VAULT_ROOT = path.resolve('skills/genome-vault');
 const INDEX_PATH = path.join(VAULT_ROOT, 'index.json');
-const MAX_VAULT_MB = Number(process.env.CORPOS_MAX_VAULT_MB || 100);
+const MAX_VAULT_MB = Number(process.env.CORPOS_MAX_VAULT_MB || 600);
 const MAX_VAULT_BYTES = MAX_VAULT_MB * 1024 * 1024;
 const MAX_FILE_CHARS = 35000;
 const PER_VAULT_DAILY = Number(process.env.CORPOS_FOCUS_DAILY_TARGET || process.env.CORPOS_PER_VAULT_DAILY || 15);

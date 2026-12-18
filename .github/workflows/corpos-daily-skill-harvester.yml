@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   harvest-skills:
-    name: Daily Skill Genome Harvest (3-Layer AI Gatekeeper, 100MB Cap)
+    name: Daily Skill Genome Harvest (3-Layer AI Gatekeeper, 600MB Cap)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,7 +30,7 @@ jobs:
           CORPOS_GROQ_API_KEY: ${{ secrets.CORPOS_GROQ_API_KEY }}
           CORPOS_TELEGRAM_BOT_TOKEN: ${{ secrets.CORPOS_TELEGRAM_BOT_TOKEN }}
           CORPOS_TELEGRAM_CHAT_ID: ${{ secrets.CORPOS_TELEGRAM_CHAT_ID }}
-          CORPOS_MAX_VAULT_MB: "100"
+          CORPOS_MAX_VAULT_MB: "600"
           CORPOS_HARVEST_MODE: "focus"
           CORPOS_FOCUS_DAILY_TARGET: "15"
           CORPOS_MIN_AI_SCORE: "8"
