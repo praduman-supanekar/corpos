@@ -1,0 +1,214 @@
+.input {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--mantine-spacing-sm);
+	min-height: 40px;
+	padding: 0 var(--mantine-spacing-sm);
+	border-radius: var(--mantine-radius-sm);
+	color: inherit;
+	background-color: light-dark(transparent, var(--mantine-color-background-4));
+	border: light-dark(1px solid var(--mantine-color-border-0), 1px solid var(--mantine-color-border-1));
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 400;
+	text-align: start;
+	transition:
+		background-color var(--fs-control-motion) ease,
+		border-color var(--fs-control-motion) ease;
+
+	&[data-no-border="true"] {
+		border: none;
+	}
+
+	&:hover:not(:disabled) {
+		background-color: light-dark(var(--mantine-color-purple-hover), var(--mantine-color-background-6));
+	}
+
+	&[aria-expanded="true"],
+	&[data-expanded="true"] {
+		border-color: var(--mantine-color-purple-0);
+
+		.caret {
+			transform: rotate(180deg);
+		}
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.55;
+	}
+}
+
+.label {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.caret {
+	width: 10px;
+	height: 6px;
+	flex-shrink: 0;
+	transition: transform var(--fs-control-motion) ease;
+}
+
+.dropdown {
+	background-color: light-dark(var(--mantine-color-background-0), var(--mantine-color-background-4));
+	border-color: light-dark(var(--mantine-color-border-0), var(--mantine-color-border-1));
+}
+
+.item {
+	min-height: var(--fs-target-size);
+	padding: 6px 10px;
+	display: flex;
+	align-items: center;
+
+	&:where(:hover, :focus-visible, [data-menu-active], [data-combobox-selected]):not(:disabled, [data-disabled], [data-combobox-disabled]) {
+		background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-4));
+		color: inherit;
+	}
+}
+
+.names {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	column-gap: 10px;
+	line-height: 1.35;
+}
+
+.name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.name svg {
+	flex-shrink: 0;
+}
+
+.name span,
+.names bdi {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.item[data-chosen] .name {
+	color: var(--fs-action);
+	font-weight: 500;
+}
+
+.names bdi {
+	color: var(--fs-muted);
+	font-size: var(--fs-type-control);
+	max-width: 100%;
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	height: 100%;
+	gap: 4px;
+	color: var(--fs-muted);
+	font-size: var(--mantine-font-size-sm);
+}
+
+.empty strong {
+	color: var(--fs-ink);
+	font-weight: 500;
+}
+
+.search {
+	min-height: var(--fs-target-size);
+	font-size: var(--mantine-font-size-sm);
+
+	@media (pointer: coarse) {
+		font-size: 1rem;
+	}
+}
+
+.browse {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: 10px;
+	border-top: 1px solid var(--fs-line);
+	width: 100%;
+	min-height: var(--fs-target-size);
+	color: var(--fs-action);
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 500;
+
+	&[data-back] {
+		justify-content: flex-start;
+	}
+
+	&:hover {
+		background: var(--fs-selection);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: -2px;
+	}
+}
+
+.options {
+	max-height: 40dvh;
+	display: flex;
+	flex-direction: column;
+}
+
+.selectedOptions {
+	flex-shrink: 0;
+	max-height: min(132px, 20dvh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	box-shadow: inset 0 -1px var(--fs-line);
+}
+
+/* Fit whole rows in the two scrolling regions on short screens. */
+@supports (height: round(down, 50dvh, 44px)) {
+	.options {
+		max-height: round(down, 50dvh, 44px);
+	}
+
+	.selectedOptions {
+		max-height: min(132px, round(down, 25dvh, 44px));
+	}
+}
+
+.viewport {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+@media (pointer: coarse) {
+	.input {
+		min-height: 48px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.input,
+	.caret {
+		transition: none;
+	}
+}

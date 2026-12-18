@@ -1,0 +1,166 @@
+{
+	"classifications": [
+		"serif"
+	],
+	"dateAdded": "2020-11-19",
+	"designer": "Google",
+	"family": "Noto Naskh Arabic",
+	"languages": [
+		"aeb_Arab",
+		"ar_Arab",
+		"arb_Arab",
+		"arq_Arab",
+		"ars_Arab",
+		"ary_Arab",
+		"arz_Arab",
+		"az_Arab",
+		"azb_Arab",
+		"bal_Arab",
+		"bej_Arab",
+		"ber_Arab",
+		"bft_Arab",
+		"bgn_Arab",
+		"bqi_Arab",
+		"brh_Arab",
+		"cja_Arab",
+		"cjm_Arab",
+		"ckb_Arab",
+		"cop_Arab",
+		"dcc_Arab",
+		"doi_Arab",
+		"dyo_Arab",
+		"fa_Arab",
+		"fia_Arab",
+		"gbz_Arab",
+		"gjk_Arab",
+		"gju_Arab",
+		"glk_Arab",
+		"ha_Arab",
+		"haz_Arab",
+		"hnd_Arab",
+		"hno_Arab",
+		"id_Arab",
+		"inh_Arab",
+		"khw_Arab",
+		"kk_Arab",
+		"kr_Arab",
+		"ks_Arab",
+		"ku_Arab",
+		"kvx_Arab",
+		"kxp_Arab",
+		"ky_Arab",
+		"lah_Arab",
+		"lki_Arab",
+		"lrc_Arab",
+		"luz_Arab",
+		"mfa_Arab",
+		"min_Arab",
+		"mis_Arab",
+		"mrw_Arab",
+		"mvy_Arab",
+		"mzn_Arab",
+		"ota_Arab",
+		"pa_Arab",
+		"prd_Arab",
+		"prs_Arab",
+		"ps_Arab",
+		"rmt_Arab",
+		"sd_Arab",
+		"sdh_Arab",
+		"shi_Arab",
+		"skr_Arab",
+		"so_Arab",
+		"sus_Arab",
+		"swb_Arab",
+		"tg_Arab",
+		"tk_Arab",
+		"tly_Arab",
+		"tr_Arab",
+		"trw_Arab",
+		"tt_Arab",
+		"ttt_Arab",
+		"ug_Arab",
+		"ur_Arab",
+		"uz_Arab",
+		"wni_Arab",
+		"wo_Arab",
+		"zdj_Arab",
+		"zlm_Arab"
+	],
+	"license": {
+		"attribution": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+		"id": "OFL-1.1",
+		"url": "https://openfontlicense.org/open-font-license-official-text/"
+	},
+	"primaryScript": "Arab",
+	"project": {
+		"repository": "https://github.com/notofonts/arabic",
+		"revision": "59f5a3fd985bf24858915c3dddfc51a537640965"
+	},
+	"provenance": {
+		"directory": "ofl/notonaskharabic",
+		"repository": "google/fonts",
+		"revision": "ad2e6647e3d97ad5a8b6b5f95042f99161af5915",
+		"type": "github"
+	},
+	"sourceModified": "2026-04-27",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [
+					{
+						"default": 400,
+						"max": 700,
+						"min": 400,
+						"tag": "wght"
+					}
+				],
+				"codepoints": 1551,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"kern",
+						"mark",
+						"mkmk"
+					],
+					"gsub": [
+						"aalt",
+						"ccmp",
+						"dlig",
+						"fina",
+						"init",
+						"liga",
+						"locl",
+						"medi",
+						"ordn",
+						"pnum",
+						"rlig",
+						"rtlm",
+						"tnum"
+					]
+				},
+				"fontVersion": "Version 2.021",
+				"glyphs": 1719,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-0107, U+010A-0113, U+0116-011B, U+011E-0123, U+0126-0127, U+012A-012B, U+012E-0131, U+0136-0137, U+0139-013E, U+0141-0148, U+0150-0155, U+0158-015B, U+015E-0161, U+0164-0165, U+016A-016B, U+016E-017E, U+0218-021B, U+0237, U+02C6-02C7, U+02C9, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0326-0328, U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08FF, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2009, U+200B-2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2039-203A, U+204F, U+20AC, U+20C1, U+2122, U+2212, U+221A, U+25CC, U+2E41, U+FB50-FBC2, U+FBD3-FD8F, U+FD92-FDC7, U+FDCF, U+FDF0-FDFF, U+FE70-FE74, U+FE76-FEFC, U+FEFF, U+10EFD-10EFF",
+				"weight": {
+					"default": 400,
+					"max": 700,
+					"min": 400
+				}
+			},
+			"path": "ofl/notonaskharabic/NotoNaskhArabic[wght].ttf",
+			"sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+			"size": 307592,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": [
+		"serif/transitional"
+	]
+}

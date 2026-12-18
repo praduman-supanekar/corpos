@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/thaana_unique-glyphs.nam",
+		"revision": "326c4ef46c83db3b7d0bcbc9934af4c8e440c1b2",
+		"sha256": "081f029b4158b7aeb05b1671ee592fe2c3c5b02e691b5fe4934ead0b86325393",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020-0021, U+0028-0029, U+002C, U+002E, U+003A-003B, U+00A0, U+060C, U+061B-061C, U+061F, U+0660-066C, U+0780-07B1, U+200B-200F, U+2018-2019, U+201C-201D, U+20C2, U+25CC, U+FDF2, U+FDFD"
+}

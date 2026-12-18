@@ -1,0 +1,148 @@
+/* Header */
+.header {
+	border-bottom: light-dark(1px solid #edf0f3, 1px solid #151e34);
+	background-color: light-dark(
+		var(--mantine-color-background-1),
+		var(--mantine-color-background-5)
+	);
+}
+
+.inner {
+	max-width: 1440px;
+	margin-left: auto;
+	margin-right: auto;
+	height: 72px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 64px;
+
+	@media (--lt-md) {
+		padding: 0 32px;
+	}
+
+	@media (--lt-sm) {
+		padding: 0 24px;
+	}
+}
+
+.links {
+	padding-top: var(--mantine-spacing-lg);
+	height: 72px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.link {
+	font-size: var(--mantine-font-size-sm);
+
+	border-bottom: 2px solid transparent;
+	transition:
+		border-color 100ms ease,
+		color 100ms ease;
+	text-decoration: none;
+
+	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
+
+	@media (--gt-sm) {
+		padding: 27px var(--mantine-spacing-sm);
+
+		&:hover {
+			text-decoration: none;
+			color: var(--fs-action);
+		}
+
+		&:focus-visible {
+			outline: var(--fs-focus-ring);
+			outline-offset: 4px;
+			color: var(--fs-action);
+		}
+	}
+}
+
+.link[aria-current="page"] {
+	font-weight: 700;
+
+	color: var(--fs-action);
+
+	@media (--gt-sm) {
+		color: var(--fs-action);
+		border-bottom-color: var(--mantine-color-purple-0);
+	}
+}
+
+.burger {
+	width: var(--fs-target-size);
+	height: var(--fs-target-size);
+}
+
+.selectedFonts {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	display: inline-grid;
+	place-items: center;
+	border-radius: 4px;
+	color: light-dark(var(--mantine-color-text-1), var(--mantine-color-text-0));
+	text-decoration: none;
+	transition:
+		background-color var(--fs-control-motion) ease,
+		color var(--fs-control-motion) ease;
+
+	&:hover,
+	&:focus-visible,
+	&[aria-current="page"] {
+		color: var(--fs-action);
+		background: light-dark(#efeeff, #172138);
+	}
+
+	&:focus-visible {
+		outline: var(--fs-focus-ring);
+		outline-offset: 2px;
+	}
+}
+
+.selectedCount {
+	position: absolute;
+	top: 2px;
+	right: 1px;
+	min-width: 17px;
+	height: 17px;
+	display: inline-grid;
+	place-items: center;
+	padding: 0 4px;
+	border: 2px solid light-dark(#fff, #0f1626);
+	border-radius: 999px;
+	background: var(--fs-action-fill);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.mobile-links {
+	height: 100vh;
+	padding: 24px 16px;
+	align-content: center;
+
+	background-color: light-dark(var(--mantine-color-background-1), var(--mantine-color-background-5));
+}
+
+.mobile-link {
+	display: flex;
+	align-items: center;
+	min-height: var(--fs-target-size);
+
+	&:hover {
+		color: var(--fs-action);
+	}
+}
+
+@media (--lt-sm) {
+	.link {
+		display: flex;
+		align-items: center;
+		min-height: var(--fs-target-size);
+	}
+}

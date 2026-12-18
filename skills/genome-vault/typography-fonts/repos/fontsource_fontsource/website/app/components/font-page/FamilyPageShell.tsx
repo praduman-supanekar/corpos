@@ -1,0 +1,285 @@
+import { Box, Group, Title } from '@mantine/core';
+import { Link, NavLink, useLocation } from 'react-router';
+
+import { IconDownload } from '@/components/icons';
+import { AddToCollectionMenu } from '@/features/collections/AddToCollectionMenu';
+import { FavoriteButton } from '@/features/collections/FavoriteButton';
+import { ProjectAddButton } from '@/features/projects/ProjectAddButton';
+import { formatFontLabel } from '@/utils/font-labels';
+import type { FontPageMetadata } from '@/utils/font-package';
+import {
+	getDefaultRegistryPreviewSource,
+	getFamilyWeightLabel,
+	getFontFamilyStack,
+	getRegistrySourcePreviewCSS,
+	getRegistrySourcePreviewFamily,
+} from '@/utils/font-preview';
+import {
+	getRegistryFamilyKind,
+	getRegistrySourcePreviewStyle,
+	type RegistryFamily,
+} from '@/utils/registry';
+import classes from './FamilyPageShell.module.css';
+import { FontSkeleton } from './FontSkeleton';
+
+type FamilyTab = 'preview' | 'glyphs' | 'about' | 'use';
+interface FontPageLocationState {
+	fontResults?: string;
+}
+
+function familyNavigation(
+	{ state, key }: ReturnType<typeof useLocation>,
+	fromPreview: boolean,
+) {
+	return {
+		fontResults: state?.fontResults,
+		previewLanguageId: state?.previewLanguageId,
+		searchKey: state?.searchKey,
+		previewKey: fromPreview ? key : state?.previewKey,
+	};
+}
+
+interface FamilyPageShellProps {
+	metadata: FontPageMetadata;
+	registry?: RegistryFamily;
+	tabsValue: FamilyTab;
+	children: React.ReactNode;
+}
+
+const tabs: Array<{ label: string; value: FamilyTab; suffix: string }> = [
+	{ label: 'Preview', value: 'preview', suffix: '' },
+	{ label: 'Glyphs', value: 'glyphs', suffix: '/glyphs' },
+	{ label: 'About', value: 'about', suffix: '/about' },
+	{ label: 'Get font', value: 'use', suffix: '/use' },
+];
+
+export const FamilyIdentity = ({
+	metadata,
+	registry,
+}: {
+	metadata: FontPageMetadata;
+	registry?: RegistryFamily;
+}) => {
+	const source = registry && getDefaultRegistryPreviewSource(registry);
+	const category = formatFontLabel(metadata.category);
+	const classification = registry?.classifications[0]
+		? formatFontLabel(registry.classifications[0])
+		: category;
+
+	const previewFamily =
+		source &&
+		!registry.classifications.includes('symbols') &&
+		getRegistryFamilyKind(registry) === 'text' &&
+		registry.languages.length > 0 &&
+		(!registry.primaryScript || registry.primaryScript === 'Latn')
+			? getRegistrySourcePreviewFamily(source)
+			: undefined;
+	const fontFamily =
+		previewFamily &&
+		getFontFamilyStack({ ...metadata, family: previewFamily }, false, {
+			previewContext: registry?.previewContext ?? {
+				fallbackFamilies: ['system-ui'],
+			},
+		});
+
+	const titleText = registry?.displayName ?? metadata.family;
+	const { fontStyle, fontWeight } = getRegistrySourcePreviewStyle(source);
+
+	const title = (
+		<Title
+			order={1}
+			className={classes.title}
+			id="family-title"
+			style={fontFamily ? { fontFamily } : undefined}
+		>
+			{titleText}
+		</Title>
+	);
+
+	return (
+		<div className={classes.identity}>
+			<div className={classes.titleFrame}>
+				{source && previewFamily ? (
+					<>
+						{source.previewUrl?.startsWith('/v1/registry/sources/') && (
+							<link
+								rel="preload"
+								as="font"
+								type="font/woff2"
+								crossOrigin="anonymous"
+								href={`https://api.fontsource.org${source.previewUrl}`}
+							/>
+						)}
+						<style>{getRegistrySourcePreviewCSS(source, previewFamily)}</style>
+						<FontSkeleton
+							name="font-detail-compact-title"
+							family={previewFamily}
+							weight={fontWeight}
+							style={fontStyle}
+							text={titleText}
+						>
+							{title}
+						</FontSkeleton>
+					</>
+				) : (
+					title
+				)}
+			</div>
+			<div className={classes.compactMetadata}>
+				<span>{classification}</span>
+				<span>{metadata.variable ? 'Variable' : 'Static'}</span>
+				<span>{getFamilyWeightLabel(metadata, source?.weight)}</span>
+			</div>
+		</div>
+	);
+};
+
+export const FamilyActions = ({
+	metadata,
+	registry,
+	showGetFont = true,
+}: {
+	metadata: FontPageMetadata;
+	registry?: RegistryFamily;
+	showGetFont?: boolean;
+}) => {
+	const location = useLocation();
+	const fontSummary = {
+		id: metadata.id,
+		family: metadata.family,
+		defSubset: metadata.defSubset,
+		category: metadata.category,
+		variable: metadata.variable,
+	};
+
+	return (
+		<Group className={classes.actions} gap="sm" wrap="wrap">
+			<div className={classes.utilityActions}>
+				<FavoriteButton font={fontSummary} />
+				<AddToCollectionMenu font={fontSummary} />
+			</div>
+			{registry && (
+				<ProjectAddButton
+					displayName={registry.displayName ?? metadata.family}
+					familyId={metadata.id}
+				/>
+			)}
+			{showGetFont && (
+				<Link
+					className={classes.getFont}
+					to={`/fonts/${metadata.id}/use`}
+					state={familyNavigation(
+						location,
+						location.pathname === `/fonts/${metadata.id}`,
+					)}
+				>
+					<IconDownload aria-hidden height={18} stroke="currentColor" />
+					Get font
+				</Link>
+			)}
+		</Group>
+	);
+};
+
+export const FamilyTabs = ({
+	metadata,
+	registry,
+	contained = false,
+}: {
+	metadata: FontPageMetadata;
+	registry: RegistryFamily;
+	contained?: boolean;
+}) => {
+	const location = useLocation();
+	const glyphsLabel =
+		getRegistryFamilyKind(registry) === 'symbols' ? 'Symbols' : 'Glyphs';
+
+	return (
+		<nav
+			className={classes.tabBar}
+			aria-label={`${metadata.family} pages`}
+			data-contained={contained || undefined}
+		>
+			<div className={classes.tabList}>
+				{tabs.map((tab) => (
+					<NavLink
+						key={tab.value}
+						to={`/fonts/${metadata.id}${tab.suffix}`}
+						state={familyNavigation(location, contained)}
+						className={classes.tab}
+						end={tab.value === 'preview'}
+						prefetch="intent"
+					>
+						{tab.value === 'glyphs' ? glyphsLabel : tab.label}
+					</NavLink>
+				))}
+			</div>
+		</nav>
+	);
+};
+
+export const FamilyPageShell = ({
+	metadata,
+	registry,
+	tabsValue,
+	children,
+}: FamilyPageShellProps) => {
+	const isPreview = tabsValue === 'preview';
+	const location = useLocation();
+	const locationState = location.state as FontPageLocationState | null;
+	const resultsUrl =
+		typeof locationState?.fontResults === 'string'
+			? locationState.fontResults
+			: '/';
+	return (
+		<Box
+			className={classes.shell}
+			data-preview={isPreview || undefined}
+			data-m:load={`view-tab=${tabsValue}`}
+		>
+			<div className={classes.backBar}>
+				<Link to={resultsUrl}>← Back to results</Link>
+			</div>
+
+			{!isPreview && (
+				<section
+					className={classes.compactHeader}
+					aria-labelledby="family-title"
+				>
+					<FamilyIdentity metadata={metadata} registry={registry} />
+					<FamilyActions
+						metadata={metadata}
+						registry={registry}
+						showGetFont={tabsValue !== 'use'}
+					/>
+				</section>
+			)}
+
+			{!isPreview && registry && (
+				<FamilyTabs metadata={metadata} registry={registry} />
+			)}
+
+			{registry?.status === 'deprecated' && (
+				<div className={classes.statusNotice} role="status">
+					<strong>This family is no longer actively maintained.</strong>
+					<span>
+						You can still inspect and download the published files.
+						{registry.replacedBy ? (
+							<>
+								{' '}
+								<Link to={`/fonts/${registry.replacedBy}`}>
+									Open the recommended replacement
+								</Link>
+								.
+							</>
+						) : (
+							' Check the source project before starting new work.'
+						)}
+					</span>
+				</div>
+			)}
+
+			{children}
+		</Box>
+	);
+};

@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/thai_unique-glyphs.nam",
+		"revision": "4e66b61575c44f45d065fc5b2cf7c3a85b259472",
+		"sha256": "3aff20cd333b2e7f1cf19457a1e90a078ab66d8de9e6f7d5f473ee84a7e1be83",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+02BC, U+02D7, U+0303, U+0331, U+0E01-0E3A, U+0E3F-0E5B, U+200B-200D, U+25CC"
+}

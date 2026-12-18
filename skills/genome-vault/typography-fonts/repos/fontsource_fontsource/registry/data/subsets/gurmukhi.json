@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/gurmukhi_unique-glyphs.nam",
+		"revision": "893b401e8912bf3ffa7409528213f317a3dc6d75",
+		"sha256": "2ba46e35bca74d51737971347d4191d5b6b5a64de17428c4c235d36f316190be",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+0951-0952, U+0964-0965, U+0A01-0A03, U+0A05-0A0A, U+0A0F-0A10, U+0A13-0A28, U+0A2A-0A30, U+0A32-0A33, U+0A35-0A36, U+0A38-0A39, U+0A3C, U+0A3E-0A42, U+0A47-0A48, U+0A4B-0A4D, U+0A51, U+0A59-0A5C, U+0A5E, U+0A66-0A76, U+200B-200D, U+20B9, U+25CC, U+262C, U+A830-A839"
+}

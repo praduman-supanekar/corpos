@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/lydian_unique-glyphs.nam",
+		"revision": "4e66b61575c44f45d065fc5b2cf7c3a85b259472",
+		"sha256": "ac7ee42ed848461bcd55e76135532723e21d86592b4d87d91522d5874d00bd9e",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+00B7, U+2E31, U+10920-10939, U+1093F"
+}

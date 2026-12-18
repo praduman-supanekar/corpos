@@ -1,0 +1,23 @@
+{
+	"name": "@fontsource-utils/publish",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"typecheck": "pnpm --filter '@fontsource-utils/core' build && tsc --noEmit"
+	},
+	"dependencies": {
+		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"modern-tar": "0.8.7",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:node26",
+		"@vitest/coverage-v8": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

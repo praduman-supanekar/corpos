@@ -1,0 +1,79 @@
+import * as css from '@ayuhito/unicode-set/css';
+
+import type { FontInspection } from '../inspection';
+
+export {
+	type FontInspection,
+	type FontInspectionAxis,
+	inspectFont,
+} from '../inspection';
+
+const COLOR_TABLES = new Set([
+	'CBDT',
+	'CBLC',
+	'COLR',
+	'CPAL',
+	'EBDT',
+	'EBLC',
+	'SVG ',
+	'sbix',
+]);
+const BITMAP_TABLES = new Set(['CBDT', 'EBDT', 'sbix']);
+
+const outlineKind = (
+	tables: readonly string[],
+): 'glyf' | 'cff2' | 'cff' | 'bitmap' => {
+	if (tables.includes('glyf')) {
+		return 'glyf';
+	}
+	if (tables.includes('CFF2')) {
+		return 'cff2';
+	}
+	if (tables.includes('CFF ')) {
+		return 'cff';
+	}
+	if (tables.some((table) => BITMAP_TABLES.has(table))) {
+		return 'bitmap';
+	}
+	throw new Error(`Unsupported font outline: ${tables.join(', ')}`);
+};
+
+export const summarizeFont = (font: FontInspection) => {
+	const { coverage } = font;
+	return {
+		fontVersion: font.fontVersion,
+		glyphs: font.glyphs,
+		weight: font.weight,
+		style: font.style,
+		axes: font.axes,
+		codepoints: coverage.size,
+		unicodeRange: css.format(coverage),
+		features: font.features,
+		outline: outlineKind(font.tables),
+		colorTables: font.tables.filter((table) => COLOR_TABLES.has(table)).sort(),
+	};
+};
+
+export const fontSupportsStyle = (
+	font: Pick<FontInspection, 'style' | 'axes'>,
+	style: 'normal' | 'italic',
+): boolean => {
+	const italicAxis = font.axes.find(
+		(axis) => axis.tag.toLowerCase() === 'ital',
+	);
+	if (style === 'italic') {
+		return font.style === 'italic' || (italicAxis?.max ?? 0) >= 1;
+	}
+	return (
+		font.style === 'normal' ||
+		Boolean(italicAxis && italicAxis.min <= 0 && italicAxis.max >= 0)
+	);
+};
+
+export const fontSupportsWeight = (
+	font: Pick<FontInspection, 'weight'>,
+	weight: number,
+): boolean =>
+	typeof font.weight === 'number'
+		? font.weight === weight
+		: font.weight.min <= weight && font.weight.max >= weight;

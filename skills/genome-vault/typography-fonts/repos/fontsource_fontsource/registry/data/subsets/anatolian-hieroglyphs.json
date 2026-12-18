@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/anatolian-hieroglyphs_unique-glyphs.nam",
+		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
+		"sha256": "98f201c6b7b8abf61722ca9cc303fb509b97a62174f1e189e2bffc6089210919",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+200B, U+14400-14646"
+}

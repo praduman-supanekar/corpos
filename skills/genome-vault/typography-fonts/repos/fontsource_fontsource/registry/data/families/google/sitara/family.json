@@ -1,0 +1,226 @@
+{
+	"classifications": [
+		"serif"
+	],
+	"dateAdded": "2015-06-10",
+	"designer": "Neelakash Kshetrimayum",
+	"family": "Sitara",
+	"languages": [
+		"bap_Deva",
+		"bjj_Deva",
+		"brx_Deva",
+		"byh_Deva",
+		"chx_Deva",
+		"dhi_Deva",
+		"dhw_Deva",
+		"doi_Deva",
+		"gju_Deva",
+		"hi_Deva",
+		"hne_Deva",
+		"hoc_Deva",
+		"kgj_Deva",
+		"khr_Deva",
+		"kok_Deva",
+		"kru_Deva",
+		"lhm_Deva",
+		"mai_Deva",
+		"mr_Deva",
+		"ne_Deva",
+		"new_Deva",
+		"nnp_Deva",
+		"rab_Deva",
+		"sa_Deva",
+		"sat_Deva",
+		"sd_Deva",
+		"thf_Deva",
+		"ths_Deva",
+		"unr_Deva",
+		"unx_Deva",
+		"xsr_Deva",
+		"ybh_Deva"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2014, Neelakash Kshetrimayum (github.com/Neelakash/sitara). Copyright 2013, Google Corporation.",
+		"id": "OFL-1.1",
+		"url": "https://openfontlicense.org/open-font-license-official-text/"
+	},
+	"provenance": {
+		"directory": "ofl/sitara",
+		"repository": "google/fonts",
+		"revision": "ad7d582ad3b5346354ac8c9fae083621fd17ed6f",
+		"type": "github"
+	},
+	"sourceModified": "2026-11-18",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 215,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"locl",
+						"nukt",
+						"pres",
+						"psts",
+						"rkrf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.000;PS Version 1.000;PS 1.0;hotconv 1.;hotconv 1.0.78;makeotf.lib2.5.61930",
+				"glyphs": 747,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-002E, U+0030-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A2, U+00D7, U+00F7, U+0142, U+0900-094D, U+094F-0977, U+0979-097F, U+200C, U+2013-2014, U+2019, U+201B-201D, U+2026, U+20B9, U+2212, U+25CC, U+A8E0-A8FB, U+FEFF",
+				"weight": 700
+			},
+			"path": "ofl/sitara/Sitara-Bold.ttf",
+			"sha256": "6c1062617bde8a8b9156c5c19ec1645b02e15f7ad35680da8ff8b68b71864419",
+			"size": 203196,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"locl",
+						"nukt",
+						"pres",
+						"psts",
+						"rkrf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.000;PS Version 1.000;PS 1.0;hotconv 1.;hotconv 1.0.78;makeotf.lib2.5.61930",
+				"glyphs": 746,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0000, U+000D, U+0020-002E, U+0030-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A2, U+00D7, U+00F7, U+0142, U+0900-094D, U+094F-0954, U+0956-0977, U+0979-097F, U+200C, U+2013-2014, U+2019, U+201B-201D, U+2026, U+20B9, U+2212, U+25CC, U+A8E0-A8FB, U+FEFF",
+				"weight": 700
+			},
+			"path": "ofl/sitara/Sitara-BoldItalic.ttf",
+			"sha256": "72c75e8437992707246bd3b5340f651ab7335a9c8c3f38d93730e1270f7522c3",
+			"size": 205744,
+			"variant": {
+				"style": "italic",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 214,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"locl",
+						"nukt",
+						"pres",
+						"psts",
+						"rkrf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.000;PS Version 1.000;PS 1.0;hotconv 1.;hotconv 1.0.78;makeotf.lib2.5.61930",
+				"glyphs": 746,
+				"outline": "glyf",
+				"style": "italic",
+				"unicodeRange": "U+0000, U+000D, U+0020-002E, U+0030-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A2, U+00D7, U+00F7, U+0142, U+0900-094D, U+094F-0954, U+0956-0977, U+0979-097F, U+200C, U+2013-2014, U+2019, U+201B-201D, U+2026, U+20B9, U+2212, U+25CC, U+A8E0-A8FB, U+FEFF",
+				"weight": 400
+			},
+			"path": "ofl/sitara/Sitara-Italic.ttf",
+			"sha256": "fb27328a202750adeb1705e1ebbc10c2633da3334c49933b67fcf053088eef1e",
+			"size": 206340,
+			"variant": {
+				"style": "italic",
+				"weight": 400
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 215,
+				"colorTables": [],
+				"features": {
+					"gpos": [
+						"abvm",
+						"blwm"
+					],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"blwf",
+						"blws",
+						"cjct",
+						"half",
+						"haln",
+						"locl",
+						"nukt",
+						"pres",
+						"psts",
+						"rkrf",
+						"rphf",
+						"vatu"
+					]
+				},
+				"fontVersion": "Version 1.000;PS Version 1.000;PS 1.0;hotconv 1.;hotconv 1.0.78;makeotf.lib2.5.61930",
+				"glyphs": 747,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0000, U+000D, U+0020-002E, U+0030-0040, U+005B-0060, U+007B-007E, U+00A0, U+00A2, U+00D7, U+00F7, U+0142, U+0900-094D, U+094F-0977, U+0979-097F, U+200C, U+2013-2014, U+2019, U+201B-201D, U+2026, U+20B9, U+2212, U+25CC, U+A8E0-A8FB, U+FEFF",
+				"weight": 400
+			},
+			"path": "ofl/sitara/Sitara-Regular.ttf",
+			"sha256": "db012b93bc95bb06c3d223165ac852a70a08153891f02dc6d8bbdd2f046245e0",
+			"size": 202652,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": []
+}

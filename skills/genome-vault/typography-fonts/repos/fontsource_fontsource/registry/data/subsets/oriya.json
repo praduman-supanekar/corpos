@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/oriya_unique-glyphs.nam",
+		"revision": "2a68014b16056e965c18fd47de1f3fde9a5b0095",
+		"sha256": "f58fee544177d16e7d7aafe92e394a1c4adba7e551b5286f3453f0d8c0326bba",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+0951-0952, U+0964-0965, U+0B01-0B03, U+0B05-0B0C, U+0B0F-0B10, U+0B13-0B28, U+0B2A-0B30, U+0B32-0B33, U+0B35-0B39, U+0B3C-0B44, U+0B47-0B48, U+0B4B-0B4D, U+0B53-0B57, U+0B5C-0B5D, U+0B5F-0B63, U+0B66-0B77, U+1CDA, U+1CF2, U+200B-200D, U+20B9, U+25CC"
+}

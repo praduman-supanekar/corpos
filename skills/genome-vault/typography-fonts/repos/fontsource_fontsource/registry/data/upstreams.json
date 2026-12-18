@@ -1,0 +1,18 @@
+{
+	"fontFiles": {
+		"repository": "fontsource/font-files",
+		"revision": "2e4a05df36085fb55d39aabccc67f61f35181054"
+	},
+	"googleFonts": {
+		"repository": "google/fonts",
+		"revision": "99c71a05dd6b9e1224bd42d3ecef52ad91f72f65"
+	},
+	"googleIcons": {
+		"repository": "google/material-design-icons",
+		"revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
+	},
+	"namFiles": {
+		"repository": "googlefonts/nam-files",
+		"revision": "533d55837754572ad40588fc1821c21adbf65b3e"
+	}
+}

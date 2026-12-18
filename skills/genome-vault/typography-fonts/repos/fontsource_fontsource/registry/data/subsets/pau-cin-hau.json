@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/pau-cin-hau_unique-glyphs.nam",
+		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
+		"sha256": "10b0bfb5bf124597f0a518ecb0bbd8749b9fbebc93b3f95553d136cac6f71db5",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+11AC0-11AF8"
+}

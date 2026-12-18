@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/nko_unique-glyphs.nam",
+		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
+		"sha256": "9fe04c620535bab90875b2210faad62d7998e971aa32bc609787b5bbbecef14e",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+060C, U+061B, U+061F, U+066A, U+07C0-07FA, U+07FD-07FF, U+200C-200F, U+25CC, U+2E1C-2E1D, U+FD3E-FD3F"
+}

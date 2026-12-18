@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/mahajani_unique-glyphs.nam",
+		"revision": "4e66b61575c44f45d065fc5b2cf7c3a85b259472",
+		"sha256": "437f0cb9b61d52c8079456cfe7d06480cca1ae9bfffe503ccdc6ed955f3a74b9",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+00B7, U+0964-096F, U+200B-200D, U+25CC, U+A830-A839, U+11150-11176"
+}

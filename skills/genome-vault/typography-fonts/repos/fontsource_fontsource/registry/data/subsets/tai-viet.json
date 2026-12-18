@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/tai-viet_unique-glyphs.nam",
+		"revision": "ba4c153a3be2d197aa1929977d1be9da68944559",
+		"sha256": "f7e65c8bf4794f7b88cf2bdbd9f50a6e798c88e9779e2054eb0cc38ef64a836c",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+00A0, U+200B-200D, U+25CC, U+A78B-A78C, U+AA80-AAC2, U+AADB-AADF"
+}

@@ -1,0 +1,94 @@
+{
+	"classifications": [
+		"sans-serif"
+	],
+	"dateAdded": "2012-09-29",
+	"designer": "Jonathan Pinhorn",
+	"family": "Karla Tamil Upright",
+	"languages": [
+		"ta_Taml"
+	],
+	"license": {
+		"attribution": "Copyright (c) 2011-2012, Jonathan Pinhorn (jonpinhorn.typedesign@gmail.com), with Reserved Font Names 'Karla'",
+		"id": "OFL-1.1",
+		"url": "https://openfontlicense.org/open-font-license-official-text/"
+	},
+	"primaryScript": "Taml",
+	"project": {
+		"repository": "https://github.com/googlefonts/googlefontdirectory-hg",
+		"revision": "52f780bc9d197280a9f430574e179a5f233c56b6"
+	},
+	"provenance": {
+		"directory": "ofl/karlatamilupright",
+		"repository": "google/fonts",
+		"revision": "0ff11e4b1ebb0a0674057300880917fd8ea24276",
+		"type": "github"
+	},
+	"sourceModified": "2026-12-02",
+	"sources": [
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 114,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"haln",
+						"psts"
+					]
+				},
+				"fontVersion": "Version 1.001",
+				"glyphs": 273,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0040, U+005B-005F, U+007B-007E, U+00A0, U+00A3, U+02BC, U+0B82-0B83, U+0B85-0B8A, U+0B8E-0B90, U+0B92-0B95, U+0B99-0B9A, U+0B9C, U+0B9E-0B9F, U+0BA3-0BA4, U+0BA8-0BAA, U+0BAE-0BB9, U+0BBE-0BC2, U+0BC6-0BC8, U+0BCA-0BCD, U+0BD7, U+0BE6-0BF2, U+2013-2014, U+2018-2019, U+20A8, U+2212",
+				"weight": 700
+			},
+			"path": "ofl/karlatamilupright/KarlaTamilUpright-Bold.ttf",
+			"sha256": "0121d30ef4d7b3b8f8bdd62f3ed2108d37135da8021a737d5fc4976c33f11396",
+			"size": 143224,
+			"variant": {
+				"style": "normal",
+				"weight": 700
+			}
+		},
+		{
+			"inspection": {
+				"axes": [],
+				"codepoints": 114,
+				"colorTables": [],
+				"features": {
+					"gpos": [],
+					"gsub": [
+						"abvs",
+						"akhn",
+						"haln",
+						"psts"
+					]
+				},
+				"fontVersion": "Version 1.001",
+				"glyphs": 273,
+				"outline": "glyf",
+				"style": "normal",
+				"unicodeRange": "U+0020-0040, U+005B-005F, U+007B-007E, U+00A0, U+00A3, U+02BC, U+0B82-0B83, U+0B85-0B8A, U+0B8E-0B90, U+0B92-0B95, U+0B99-0B9A, U+0B9C, U+0B9E-0B9F, U+0BA3-0BA4, U+0BA8-0BAA, U+0BAE-0BB9, U+0BBE-0BC2, U+0BC6-0BC8, U+0BCA-0BCD, U+0BD7, U+0BE6-0BF2, U+2013-2014, U+2018-2019, U+20A8, U+2212",
+				"weight": 400
+			},
+			"path": "ofl/karlatamilupright/KarlaTamilUpright-Regular.ttf",
+			"sha256": "7d79ee26d351ecf03cbeb129ef0a1c29779b58dec45a153291f1a3c6c926e50f",
+			"size": 144440,
+			"variant": {
+				"style": "normal",
+				"weight": 400
+			}
+		}
+	],
+	"status": "active",
+	"tags": [
+		"expressive/business",
+		"expressive/calm",
+		"sans/grotesque"
+	]
+}

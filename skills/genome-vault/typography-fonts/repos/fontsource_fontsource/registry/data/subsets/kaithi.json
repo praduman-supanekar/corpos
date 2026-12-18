@@ -1,0 +1,9 @@
+{
+	"source": {
+		"path": "Lib/gfsubsets/data/kaithi_unique-glyphs.nam",
+		"revision": "4e66b61575c44f45d065fc5b2cf7c3a85b259472",
+		"sha256": "63f2452011df64b0eb31594e3c156a34b1306940100774325493dbd428ce83cc",
+		"upstream": "namFiles"
+	},
+	"unicodeRange": "U+0000, U+000D, U+0020, U+002D, U+00A0, U+0966-096F, U+200B-200D, U+2010, U+25CC, U+2E31, U+A830-A839, U+11080-110C2, U+110CD"
+}

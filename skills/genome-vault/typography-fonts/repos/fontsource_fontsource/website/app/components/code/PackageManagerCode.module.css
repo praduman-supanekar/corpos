@@ -1,0 +1,24 @@
+/* PackageManagerCode */
+
+.wrapper {
+	margin: 16px 0 20px;
+	container-type: inline-size;
+
+	.tab {
+		&[data-active] {
+			border-bottom: 2px solid var(--mantine-color-purple);
+		}
+	}
+}
+
+@container (max-width: 19rem) {
+	.wrapper .tab {
+		flex: 1;
+		padding-inline: 4px;
+		min-height: var(--fs-target-size);
+	}
+}
+
+.panels {
+	margin-top: -1px;
+}

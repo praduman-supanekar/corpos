@@ -1,0 +1,57 @@
+{
+	"name": "@fontsource-utils/cli",
+	"version": "0.10.0",
+	"description": "Fontsource CLI",
+	"bin": {
+		"fontsource": "dist/cli.mjs"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"cli": "node ./src/cli.ts",
+		"prepack": "pnpm run build",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit"
+	},
+	"keywords": [
+		"fontsource",
+		"fonts",
+		"google fonts"
+	],
+	"author": "Ayuhito <hello@ayuhito.com>",
+	"license": "MIT",
+	"dependencies": {
+		"@fontsource-utils/core": "workspace:*",
+		"@ayuhito/unicode-set": "catalog:",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@fontsource-utils/packager": "workspace:*",
+		"@fontsource-utils/registry": "workspace:*",
+		"@types/node": "catalog:node24",
+		"@vitest/coverage-v8": "catalog:",
+		"commander": "^15.1.0",
+		"sass": "^1.109.0",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	},
+	"files": [
+		"dist/*"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=24.24.0"
+	},
+	"homepage": "https://github.com/fontsource/fontsource/tree/main/packages/cli",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/fontsource/fontsource",
+		"directory": "packages/cli"
+	},
+	"type": "module"
+}
