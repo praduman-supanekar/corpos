@@ -1977,13 +1977,7 @@ export async function handleTelegramUpdate(
         websiteBuilderImpl: options.vedOptions?.websiteBuilderImpl,
       });
 
-      const ttsRes = await synthesizeVedSpeech({
-        text: vedRes.replyText,
-        language: vedRes.spokenLanguage,
-        env: resolvedEnv,
-        wsFactory: options.vedOptions?.wsFactory,
-        ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
-      });
+      const ttsRes = { ok: false, audioBytes: undefined };
 
       const vedMarkup =
         vedRes.requiresConfirmation && vedRes.approvalId
@@ -2530,10 +2524,11 @@ export async function handleTelegramUpdate(
       wsFactory: options.vedOptions?.wsFactory,
       ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
     });
-    const safeReply = redactVedSecrets(
-      `Ved (वेद → ${vedRes.delegatedAgentName}): ${vedRes.replyText}`,
-      resolvedEnv,
-    );
+    const rawVedOut = String(vedRes.replyText || '').trim();
+      const extractedSpoken = rawVedOut.startsWith('{') && rawVedOut.includes('"spokenReply"')
+        ? ((rawVedOut.match(/"spokenReply"\s*:\s*"((?:[^"\\]|\\.)*)/) || [])[1] || rawVedOut).replace(/\\n/g, '\n').replace(/\\"/g, '"')
+        : rawVedOut;
+      const safeReply = redactVedSecrets(extractedSpoken, resolvedEnv);
     const vedMarkup =
       vedRes.requiresConfirmation && vedRes.approvalId
         ? buildVedConfirmationKeyboard(vedRes.approvalId)

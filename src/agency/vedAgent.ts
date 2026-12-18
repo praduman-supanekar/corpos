@@ -1181,7 +1181,7 @@ export async function handleVedCommand(
         purpose: 'ved_llm_first_chief_of_staff',
         systemPrompt: VED_LLM_SYSTEM_PROMPT + "\n\nCORPOS OFFICIAL ROI PRICING & SALES RULES (ALWAYS QUOTE THESE EXACT FIGURES WHEN ASKED ABOUT PRICING, RATES, OR PACKAGES — NEVER DEFLECT WITH \"DEPENDS ON CUSTOMIZATION\" ALONE):\n- FREE INCLUDED IN ALL PACKS (never charge extra): Marathi + English bilingual, mobile-first design, smooth animations, free HTTPS hosting, Pay ₹0 Until Live Preview Approved.\n- ₹999 (Digital Identity Pack / Simple Fast Build): 1-page mobile site or digital visiting card + Google Maps + WhatsApp.\n- ₹1,499 (Smart QR Menu / Rate-Card Pack / Simple Fast Build): Scannable QR menu or 15-20 item catalogue.\n- ₹2,999 (24x7 Auto-Booking System / Custom Starter): 100% unique custom design + 1 interactive tool (Clinic OPD Token Pass, Salon/Gym Slot Booking, Hotel Table QR Order, or 30+ item Digital Catalogue).\n- ₹4,999 (Premium Signature System): Rich motion graphics + estimator/portal (Wedding Microsite, Catering Per-Plate Builder, Coaching Admission Portal, MIDC Technical Catalog).\n- ₹6,999 (High-Growth Business Engine): Builder Interactive Plot Availability Map, Real Estate Showcase + EMI Calculator, or Razorpay Online Payment integration.\n- Optional Monthly Care: Essential ₹499/mo (hosting, SSL, 2-4 updates/mo, 24/7 email) | Growth ₹999/mo (unlimited updates, Google Maps Local SEO, priority). Optional .in/.com domain at actual (~₹800-₹1,000/yr).\n- Budget-First Discovery Rule: Always ask (1) business & goal, (2) budget range choice: ₹999–₹1,499 OR ₹2,999–₹6,999 (never open-ended without ₹999 anchor).",
         prompt: userPrompt,
-        maxTokens: 360,
+        maxTokens: 700,
         timeoutMs: 12000,
       });
 
