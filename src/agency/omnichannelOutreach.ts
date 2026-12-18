@@ -458,6 +458,42 @@ function inferSalesNicheProfile(clientName: string, rawNiche: string): {
   };
 }
 
+export function resolveBestWhatsAppTiming(niche: string, clientName = ''): {
+  windowIst: string;
+  batchLabel: string;
+  reason: string;
+} {
+  const hay = (niche + ' ' + clientName).toLowerCase();
+  if (/clinic|dental|dentist|doctor|dr\.|hospital|physio|ayurved|medical/.test(hay)) {
+    return { windowIst: 'दुपारी 3:00 – 4:45 PM IST (किंवा रात्री 8:30 – 9:30 PM)', batchLabel: 'Afternoon / Evening Batch', reason: 'OPD Break' };
+  }
+  if (/gym|fitness|yoga|crossfit|pilates|zumba/.test(hay)) {
+    return { windowIst: 'दुपारी 12:30 – 3:30 PM IST', batchLabel: 'Afternoon Batch', reason: 'Between Workout Batches' };
+  }
+  if (/coach|academy|class|tuition|institute|school|college|jee|neet/.test(hay)) {
+    return { windowIst: 'दुपारी 1:00 – 3:30 PM IST', batchLabel: 'Afternoon Batch', reason: 'Between Student Batches' };
+  }
+  if (/salon|spa|parlour|parlor|beauty|makeup|hair|barber/.test(hay)) {
+    return { windowIst: 'दुपारी 1:30 – 4:00 PM IST', batchLabel: 'Afternoon Batch', reason: 'Quiet Post-Lunch Slot' };
+  }
+  if (/hotel|restaurant|cafe|dhaba|bakery|sweet|food|kitchen|biryani|misal/.test(hay)) {
+    return { windowIst: 'दुपारी 3:00 – 5:00 PM IST', batchLabel: 'Afternoon Batch', reason: 'Between Lunch & Dinner Rush' };
+  }
+  if (/real.?estate|plot|builder|developer|infra|property|housing|villa|flat/.test(hay)) {
+    return { windowIst: 'सकाळी 10:00 – 11:30 AM IST', batchLabel: 'Morning Batch', reason: 'Before Site Visits' };
+  }
+  if (/midc|manufactur|industrial|factory|engineering|cnc|metal|hardware|b2b/.test(hay)) {
+    return { windowIst: 'सकाळी 10:00 – 11:30 AM IST', batchLabel: 'Morning Batch', reason: 'Morning Desk Check' };
+  }
+  if (/wedding|marriage|mandap|lawn|banquet|photo|studio|event|decor/.test(hay)) {
+    return { windowIst: 'सकाळी 10:30 AM – 12:00 PM IST', batchLabel: 'Morning Batch', reason: 'Before Event Meetings' };
+  }
+  if (/cater|tiffin|mess|thali/.test(hay)) {
+    return { windowIst: 'सकाळी 10:30 AM – 12:00 PM IST', batchLabel: 'Morning Batch', reason: 'Before Lunch Prep Rush' };
+  }
+  return { windowIst: 'दुपारी 2:00 – 4:30 PM IST', batchLabel: 'Afternoon Batch', reason: 'Quiet Shop Hours' };
+}
+
 async function generateUniqueSalesWhatsAppPitch(args: {
   clientName: string;
   nicheLabel: string;
@@ -473,30 +509,22 @@ async function generateUniqueSalesWhatsAppPitch(args: {
   const fetcher = args.fetchImpl ?? fetch;
 
   const langRule =
-    args.language === 'marathi'
-      ? 'Write in warm, natural, respectful Marathi (Devanagari script) mixed with common business terms (Website, Demo, WhatsApp).'
-      : args.language === 'english'
-        ? 'Write in crisp, friendly Indian business English.'
-        : 'Write in warm, professional, natural Hinglish (Roman Hindi + English) that Pune/Maharashtra business owners love.';
+    args.language === 'english'
+      ? 'Write in warm, natural Indian English.'
+      : 'Write in natural, polite everyday Marathi (Devanagari script) keeping common English words like Google, mobile, demo, booking in English or simple Marathi.';
 
   const prompt = [
-    'You are the Head of Sales at CorpOS Digital Studio (Pune, India).',
-    'Write ONE unique, high-converting, friendly WhatsApp outreach message for this specific business.',
+    'Write a super-short, 100% natural, human-sounding STEP-1 WhatsApp opener (ONLY 1 to 2 short sentences, max 24 words) for a local Maharashtra business owner.',
     `Business Name: ${args.clientName}`,
     `Industry: ${args.nicheLabel}`,
-    `Core Pain Point: ${args.painPoint}`,
-    `Live Industry Demo URL (MUST include verbatim): ${args.demoUrl}`,
-    `Offer (MUST include verbatim): Founding Client rate ${args.quoteStr}, ₹0 monthly hosting, FREE custom live preview first — pay only if you love it.`,
     '',
-    'Strict Rules:',
+    'CRITICAL ANTI-SPAM RULES:',
     `- ${langRule}`,
-    '- Use clean WhatsApp formatting: short paragraphs, *bold* for key highlights, 3 concise ✅ bullet points tailored specifically to this industry, and 4-5 tasteful emojis (👋, 🎯, ✅, 💡, 🙏).',
-    '- Sound genuinely human, consultative, and non-spammy — ask about their specific need, never use robotic "(local business)" labels, never invent fake metrics or fake client counts.',
-    '- SCRIPT & TONE RULE: For Marathi leads, write warm everyday Marathi in Devanagari script, keeping common English words strictly in English letters (e.g. Website, Live Demo, QR Menu, Online Booking, Design, Preview — NEVER transliterate English words into Devanagari). For Hindi leads, write warm everyday Hinglish with common English words in English letters. For English/B2B leads, write crisp friendly English.',
-    '- CLEAN LINK & EMOJI RULE: Put the direct niche demo link FIRST near the top WITHOUT "https://" (e.g. corpos-studio.pages.dev/demos/...) and put our main studio website cleanly at the bottom as "corpos-studio.pages.dev" (NO "https://"). Use only 1-2 tasteful emojis so the message looks clean, friendly, and lands in Primary inbox.',
-    '- STRICT PERSONA & CTA RULE: NEVER mention "AI agent" or "bot", and NEVER ask them to reply on WhatsApp or call. Always close by inviting them to email our Client Manager, Meera, directly at praduman.studio@gmail.com anytime for details or their FREE custom website preview.',
-    '- Keep total length under 115 words so it fits cleanly on one phone screen without "Read more".',
-    '- Return ONLY the final WhatsApp message text (no quotes, no explanation).',
+    '- The first 6-8 words (WhatsApp notification preview) MUST sound like a genuine local person reaching out — NEVER start with "Founder", "CorpOS", "Digital Studio", "Team", or a sales pitch.',
+    '- ZERO links/URLs, ZERO prices (no ₹), ZERO emojis, ZERO bullet points, ZERO "AI" or "bot" mentions.',
+    '- Honestly ask permission to share a quick free mobile demo made for their type of business (e.g. "नमस्कार सर, Google वर [Business] बघितलं — तुमच्या बिझनेससाठी एक छोटा फ्री मोबाईल डेमो बनवलाय, पाठवू का बघायला?").',
+    '- Vary the phrasing slightly so it never feels copy-pasted or robotic.',
+    '- Return ONLY the 1-2 line WhatsApp text (no quotes, no explanation).',
   ].join('\n');
 
   const envModel = String(args.env.CORPOS_GEMINI_MODEL || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
@@ -520,7 +548,7 @@ async function generateUniqueSalesWhatsAppPitch(args: {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.75, maxOutputTokens: 350 },
+            generationConfig: { temperature: 0.85, maxOutputTokens: 120 },
           }),
           signal: AbortSignal.timeout(12000),
         },
@@ -528,13 +556,14 @@ async function generateUniqueSalesWhatsAppPitch(args: {
       if (res.ok) {
         const data = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
         const text = data?.candidates?.[0]?.content?.parts?.map((pt) => pt?.text || '').join('').trim() || '';
-        if (text.length >= 60 && text.includes(args.demoUrl)) {
+        const hasForbidden = /https?:\/\/|corpos|founder|₹|team\b/i.test(text);
+        if (text.length >= 25 && text.length <= 240 && !hasForbidden) {
           return text;
         }
       }
       if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
     } catch {
-      // fall down to next weaker model
+      // fall down to next model
     }
   }
   return null;
@@ -633,31 +662,34 @@ function buildWhatsAppPitch(input: {
   language: OmnichannelLanguage;
   senderName: string;
 }): string {
-  const quoteStr = `₹${formatInr(input.standardQuoteInr)}`;
-  const previewLine = input.previewUrl
-    ? ` Live preview: ${input.previewUrl} | More ${input.niche} demos: ${input.targetedShowcaseUrl}`
-    : ` Live ${input.niche} demo & rates: ${input.targetedShowcaseUrl} — we build your custom live preview first, pay only if you love it.`;
-
-  if (input.language === 'marathi') {
-    return (
-      `Namaskar ${input.contactName}! Me ${input.senderName} boltoy. ` +
-      `${input.clientName} (${input.niche}) sathi amhi 100% AI-powered mobile website + 1-click WhatsApp booking banavto — Founding Client rate fakta ${quoteStr} (free hosting ₹0).` +
-      `${previewLine} Ek quick free preview pathvu ka?`
-    );
+  const hay = (input.niche + ' ' + input.clientName).toLowerCase();
+  const greeting = /clinic|dental|dentist|doctor|dr\./.test(hay) ? 'नमस्कार डॉक्टर' : 'नमस्कार सर';
+  if (input.language === 'english') {
+    return `Hi, I saw ${input.clientName} on Google — made a quick free mobile demo for your business. Can I share the link to check?`;
   }
+  return `${greeting}, Google वर ${input.clientName} बघितलं — तुमच्या बिझनेससाठी एक छोटा फ्री मोबाईल डेमो बनवलाय, पाठवू का बघायला?`;
+}
 
+function buildWhatsAppStep2Reply(input: {
+  clientName: string;
+  niche: string;
+  previewUrl: string | null;
+  targetedShowcaseUrl: string;
+  language: OmnichannelLanguage;
+  senderName: string;
+}): string {
+  const demoLink = input.previewUrl || input.targetedShowcaseUrl;
   if (input.language === 'english') {
     return (
-      `Hi ${input.contactName}, this is ${input.senderName}. ` +
-      `We help local ${input.niche} businesses like ${input.clientName} get a fast mobile website with 1-click WhatsApp booking at Founding Client AI-automated agency pricing (${quoteStr}, ${FREE_HOSTING_DOMAIN_NOTE}).` +
-      `${previewLine} Would you like me to send a quick free preview for ${input.clientName}?`
+      `Thank you! Here is the quick sample demo (opens cleanly on phone):\n` +
+      `${demoLink}\n\n` +
+      `I am ${input.senderName} from CorpOS Digital Studio (Maharashtra). I can create a 100% custom FREE preview with ${input.clientName}'s real photos & details — pay only if you love it (₹0 otherwise). Shall I prepare it?`
     );
   }
-
-  // Default: crisp Hinglish (highest response rate for Pune/Maharashtra SMBs)
   return (
-    `Namaskar ${input.contactName}! ${input.clientName} (${input.niche}) ke liye hum AI-powered mobile website + 1-click WhatsApp booking bana rahe hain — Founding Client rate sirf ${quoteStr} (zero office overhead, free hosting ₹0).` +
-    `${previewLine} Kya main ${input.clientName} ka free live preview bheju?`
+    `धन्यवाद सर! हा छोटा सॅम्पल डेमो आहे (फोनवर १ मिनिटात उघडतो):\n` +
+    `${demoLink}\n\n` +
+    `मी ${input.senderName} (CorpOS Digital Studio, Maharashtra). ${input.clientName} च्या नावाने, खऱ्या फोटोंनी आणि वेळेनुसार असाच 100% custom FREE preview बनवून देतो — आवडला तरच पुढे जाऊया, नाहीतर ₹0 खर्च. बनवू का?`
   );
 }
 
@@ -893,7 +925,17 @@ export function prepareOmnichannelOutreach(
       language,
       senderName,
     });
+    const timing = resolveBestWhatsAppTiming(niche, clientName);
+    const whatsappStep2 = buildWhatsAppStep2Reply({
+      clientName,
+      niche,
+      previewUrl,
+      targetedShowcaseUrl,
+      language,
+      senderName,
+    });
     const waMeUrl = `https://wa.me/${resolvedPhone.digits}?text=${encodeURIComponent(whatsappMessage)}`;
+    const waStep2Url = `https://wa.me/${resolvedPhone.digits}?text=${encodeURIComponent(whatsappStep2)}`;
     const callScript = buildDualCallScript({
       clientName,
       contactName,
@@ -907,8 +949,14 @@ export function prepareOmnichannelOutreach(
     const buttons = [
       [
         {
-          text: '💬 Send on WhatsApp',
+          text: '💬 Step 1: Natural Opener',
           url: waMeUrl,
+        },
+      ],
+      [
+        {
+          text: '🚀 Step 2: Send Demo (After Reply)',
+          url: waStep2Url,
         },
       ],
     ];
@@ -925,18 +973,18 @@ export function prepareOmnichannelOutreach(
     };
 
     const telegramCardText = [
-      `📲 Omnichannel Outreach Ready — PHONE + WHATSAPP DUAL${upgradedFromSocialBio ? ' (Upgraded from Bio Phone)' : ''}`,
-      `Business: ${clientName} (${niche})`,
-      `Contact: ${contactName}`,
-      `Phone (Click to Call): ${resolvedPhone.e164} (${resolvedPhone.display})`,
-      `Quote: ₹${formatInr(service.standardQuoteInr)} (${service.serviceName} — ${FREE_HOSTING_DOMAIN_NOTE})`,
-      `Targeted Demo: ${targetedShowcaseUrl}`,
+      `⏰ Best WhatsApp Time: ${timing.windowIst} (${timing.reason})`,
+      `📲 Lead: ${clientName} (${niche})${upgradedFromSocialBio ? ' [Bio Phone]' : ''}`,
+      `Phone: ${resolvedPhone.e164} (${resolvedPhone.display})`,
       social.handle ? `Social: ${social.handle}` : '',
       ``,
-      `💬 WhatsApp Pitch (pre-filled in button below):`,
+      `1️⃣ STEP 1 (आधी हा नॅचरल मेसेज पाठव — झिरो लिंक, झिरो "Founder"):`,
       whatsappMessage,
       ``,
-      `📞 If not on WhatsApp, call ${resolvedPhone.e164} immediately:`,
+      `2️⃣ STEP 2 (त्यांनी "हो / पाठवा" म्हटल्यावरच हा पाठव):`,
+      whatsappStep2,
+      ``,
+      `📞 Call Backup (${resolvedPhone.e164}):`,
       callScript,
     ]
       .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
@@ -1197,7 +1245,7 @@ export async function prepareOutreachForLeadOrDeal(
               ...plan.replyMarkup,
               inline_keyboard: plan.replyMarkup.inline_keyboard.map((row) =>
                 row.map((btn) =>
-                  typeof btn.url === 'string' && btn.url.startsWith('https://wa.me/')
+                  typeof btn.url === 'string' && btn.url.startsWith('https://wa.me/') && String(btn.text || '').includes('Step 1')
                     ? { ...btn, url: newWaUrl }
                     : btn,
                 ),
