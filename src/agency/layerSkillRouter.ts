@@ -387,6 +387,11 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
 
   if (options.layer === 1) {
     sections.push(recipe.promptBlock);
+    const dynamicUiVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 3200);
+    if (dynamicUiVault) {
+      loadedSkills.push('genome-vault/layer1-ui');
+      sections.push(`--- DYNAMIC VAULT (LAYER 1 UI & NICHE) ---\n${dynamicUiVault}`);
+    }
     appendSkill(`service/${recipe.serviceCategory}`, serviceSkill, 1600);
     appendSkill(
       'stitch/enhance-prompt',
@@ -395,6 +400,11 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
     );
   } else if (options.layer === 2) {
     sections.push(recipe.promptBlock);
+    const dynamicBuildVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 2600);
+    if (dynamicBuildVault) {
+      loadedSkills.push('genome-vault/layer2-ui-niche');
+      sections.push(`--- DYNAMIC VAULT (LAYER 2 NICHE & DESIGN) ---\n${dynamicBuildVault}`);
+    }
     appendSkill(`service/${recipe.serviceCategory}`, serviceSkill, 1600);
     appendSkill('corpos-premium-web-studio', path.join(root, 'skills/corpos-premium-web-studio/SKILL.md'), 1200);
     appendSkill(
@@ -410,6 +420,11 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
     );
   } else if (options.layer === 4) {
     sections.push(buyerRubric.promptBlock);
+    const dynamicTasteVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 2200);
+    if (dynamicTasteVault) {
+      loadedSkills.push('genome-vault/layer4-taste-qa');
+      sections.push(`--- DYNAMIC VAULT (COMMON-SENSE TASTE QA) ---\n${dynamicTasteVault}`);
+    }
     sections.push(recipe.promptBlock);
     appendSkill(
       'impeccable',
@@ -427,6 +442,11 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
       1000,
     );
   } else if (options.layer === 5) {
+    const dynamicMotionVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 4200);
+    if (dynamicMotionVault) {
+      loadedSkills.push('genome-vault/layer5-motion-3d');
+      sections.push(`--- DYNAMIC VAULT (LAYER 5 3D & MOTION) ---\n${dynamicMotionVault}`);
+    }
     appendSkill('web-motion-master', path.join(root, 'skills/web-motion-master/SKILL.md'), 1200);
     appendSkill('gsap-performance', path.join(root, 'skills/gsap-performance/SKILL.md'), 900);
     appendSkill('gsap-scrolltrigger', path.join(root, 'skills/gsap-scrolltrigger/SKILL.md'), 900);
