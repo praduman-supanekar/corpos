@@ -1011,7 +1011,7 @@ export function generateManagedHostingSecurityHeaders(
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     `img-src ${imgSrc}`,
     "media-src 'self' https: https://cdn.pixabay.com https://pixabay.com blob: data:",
