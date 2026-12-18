@@ -1,0 +1,28 @@
+{
+  "name": "caterhub",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dataconnect/generated": "file:src/dataconnect-generated",
+    "@supabase/supabase-js": "^2.45.4",
+    "firebase": "^13.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.5",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^7.0.0"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node",
+    "esbuild": "npm:esbuild-wasm"
+  }
+}

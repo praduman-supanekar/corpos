@@ -1,0 +1,43 @@
+{
+  "projectName": "Catering Management Solution",
+  "shortName": "CMS",
+  "companyName": "Acme Catering",
+  "logo": "/assets/logo.svg",
+  "theme": {
+    "primary": "#2563eb",
+    "secondary": "#7c3aed",
+    "accent": "#059669",
+    "warning": "#d97706",
+    "danger": "#dc2626",
+    "background": "#f8fafc",
+    "surface": "#ffffff",
+    "text": "#1e293b"
+  },
+  "timezone": "America/New_York",
+  "supportedLanguages": ["en", "es", "fr", "ar"],
+  "defaultLanguage": "en",
+  "defaultSettings": {
+    "mealCountPollingInterval": 10000,
+    "deliveryTrackingPollingInterval": 5000,
+    "loungeScreenPollingInterval": 30000,
+    "stationQueuePollingInterval": 5000,
+    "notificationPollingInterval": 15000,
+    "dateFormat": "MM/DD/YYYY",
+    "timeFormat": "12h",
+    "currency": "USD",
+    "paginationDefaultLimit": 20
+  },
+  "modules": {
+    "mealCount": { "enabled": true, "name": "Meal Count Dashboard" },
+    "winnow": { "enabled": true, "name": "WINNOW Smart Food Waste" },
+    "nutritics": { "enabled": true, "name": "Nutritics System" },
+    "delivery": { "enabled": true, "name": "Smart Food Delivery" },
+    "menu": { "enabled": true, "name": "Digital Menu Management" },
+    "survey": { "enabled": true, "name": "Survey Management" },
+    "station": { "enabled": true, "name": "Live Station Ordering" },
+    "qrPickup": { "enabled": true, "name": "QR Pickup Ordering" },
+    "qrMenu": { "enabled": true, "name": "QR Daily Menu Display" },
+    "allergy": { "enabled": true, "name": "Food Allergy & Nutrition Display" },
+    "lounge": { "enabled": true, "name": "Lounge Screen Management" }
+  }
+}

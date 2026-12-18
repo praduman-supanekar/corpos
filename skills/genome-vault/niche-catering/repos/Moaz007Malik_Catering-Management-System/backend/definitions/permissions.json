@@ -1,0 +1,103 @@
+{
+  "permissions": [
+    { "id": "users.read", "name": "View Users", "module": "auth" },
+    { "id": "users.create", "name": "Create Users", "module": "auth" },
+    { "id": "users.update", "name": "Update Users", "module": "auth" },
+    { "id": "users.delete", "name": "Delete Users", "module": "auth" },
+    { "id": "roles.read", "name": "View Roles", "module": "auth" },
+    { "id": "roles.manage", "name": "Manage Roles", "module": "auth" },
+    { "id": "permissions.read", "name": "View Permissions", "module": "auth" },
+    { "id": "permissions.manage", "name": "Manage Permissions", "module": "auth" },
+    { "id": "meal_count.read", "name": "View Meal Counts", "module": "mealCount" },
+    { "id": "meal_count.manage", "name": "Manage Meal Counts", "module": "mealCount" },
+    { "id": "meal_count.export", "name": "Export Meal Reports", "module": "mealCount" },
+    { "id": "cards.read", "name": "View Employee Cards", "module": "mealCount" },
+    { "id": "cards.manage", "name": "Manage Employee Cards", "module": "mealCount" },
+    { "id": "waste.read", "name": "View Waste Records", "module": "winnow" },
+    { "id": "waste.manage", "name": "Manage Waste Records", "module": "winnow" },
+    { "id": "waste.export", "name": "Export Waste Reports", "module": "winnow" },
+    { "id": "nutrition.read", "name": "View Nutrition Data", "module": "nutritics" },
+    { "id": "nutrition.manage", "name": "Manage Nutrition Data", "module": "nutritics" },
+    { "id": "ingredients.read", "name": "View Ingredients", "module": "nutritics" },
+    { "id": "ingredients.manage", "name": "Manage Ingredients", "module": "nutritics" },
+    { "id": "recipes.read", "name": "View Recipes", "module": "nutritics" },
+    { "id": "recipes.manage", "name": "Manage Recipes", "module": "nutritics" },
+    { "id": "orders.read", "name": "View Orders", "module": "delivery" },
+    { "id": "orders.create", "name": "Place Orders", "module": "delivery" },
+    { "id": "orders.manage", "name": "Manage Orders", "module": "delivery" },
+    { "id": "delivery.read", "name": "View Deliveries", "module": "delivery" },
+    { "id": "delivery.manage", "name": "Manage Deliveries", "module": "delivery" },
+    { "id": "drivers.read", "name": "View Drivers", "module": "delivery" },
+    { "id": "drivers.manage", "name": "Manage Drivers", "module": "delivery" },
+    { "id": "menu.read", "name": "View Menus", "module": "menu" },
+    { "id": "menu.manage", "name": "Manage Menus", "module": "menu" },
+    { "id": "survey.read", "name": "View Surveys", "module": "survey" },
+    { "id": "survey.manage", "name": "Manage Surveys", "module": "survey" },
+    { "id": "survey.respond", "name": "Respond to Surveys", "module": "survey" },
+    { "id": "station.read", "name": "View Stations", "module": "station" },
+    { "id": "station.manage", "name": "Manage Stations", "module": "station" },
+    { "id": "qr_pickup.read", "name": "View QR Pickup", "module": "qrPickup" },
+    { "id": "qr_pickup.manage", "name": "Manage QR Pickup", "module": "qrPickup" },
+    { "id": "qr_menu.read", "name": "View QR Menus", "module": "qrMenu" },
+    { "id": "qr_menu.manage", "name": "Manage QR Menus", "module": "qrMenu" },
+    { "id": "allergy.read", "name": "View Allergy Info", "module": "allergy" },
+    { "id": "allergy.manage", "name": "Manage Allergy Info", "module": "allergy" },
+    { "id": "lounge.read", "name": "View Lounge Screens", "module": "lounge" },
+    { "id": "lounge.manage", "name": "Manage Lounge Screens", "module": "lounge" },
+    { "id": "analytics.read", "name": "View Analytics", "module": "analytics" },
+    { "id": "analytics.export", "name": "Export Analytics", "module": "analytics" },
+    { "id": "notifications.read", "name": "View Notifications", "module": "notifications" },
+    { "id": "notifications.manage", "name": "Manage Notifications", "module": "notifications" },
+    { "id": "audit.read", "name": "View Audit Logs", "module": "system" },
+    { "id": "settings.read", "name": "View Settings", "module": "system" },
+    { "id": "settings.manage", "name": "Manage Settings", "module": "system" }
+  ],
+  "rolePermissions": {
+    "super_admin": ["*"],
+    "admin": [
+      "users.read", "users.create", "users.update", "users.delete",
+      "roles.read", "roles.manage", "permissions.read",
+      "meal_count.read", "meal_count.manage", "meal_count.export", "cards.read", "cards.manage",
+      "waste.read", "waste.manage", "waste.export",
+      "nutrition.read", "nutrition.manage", "ingredients.read", "ingredients.manage", "recipes.read", "recipes.manage",
+      "orders.read", "orders.manage", "delivery.read", "delivery.manage", "drivers.read", "drivers.manage",
+      "menu.read", "menu.manage",
+      "survey.read", "survey.manage",
+      "station.read", "station.manage",
+      "qr_pickup.read", "qr_pickup.manage", "qr_menu.read", "qr_menu.manage",
+      "allergy.read", "allergy.manage",
+      "lounge.read", "lounge.manage",
+      "analytics.read", "analytics.export",
+      "notifications.read", "notifications.manage",
+      "audit.read", "settings.read", "settings.manage"
+    ],
+    "catering_manager": [
+      "meal_count.read", "meal_count.manage", "meal_count.export", "cards.read", "cards.manage",
+      "menu.read", "menu.manage", "orders.read", "orders.manage",
+      "analytics.read", "notifications.read"
+    ],
+    "kitchen_manager": [
+      "waste.read", "waste.manage", "waste.export",
+      "station.read", "station.manage", "menu.read",
+      "orders.read", "orders.manage", "analytics.read", "notifications.read"
+    ],
+    "nutritionist": [
+      "nutrition.read", "nutrition.manage", "ingredients.read", "ingredients.manage",
+      "recipes.read", "recipes.manage", "menu.read", "allergy.read", "allergy.manage",
+      "analytics.read", "notifications.read"
+    ],
+    "employee": [
+      "orders.create", "orders.read", "survey.respond", "survey.read",
+      "menu.read", "allergy.read", "qr_pickup.read", "notifications.read"
+    ],
+    "survey_manager": [
+      "survey.read", "survey.manage", "analytics.read", "notifications.read"
+    ],
+    "delivery_staff": [
+      "orders.read", "delivery.read", "delivery.manage", "drivers.read", "notifications.read"
+    ],
+    "lounge_operator": [
+      "lounge.read", "lounge.manage", "menu.read", "qr_menu.read", "notifications.read"
+    ]
+  }
+}

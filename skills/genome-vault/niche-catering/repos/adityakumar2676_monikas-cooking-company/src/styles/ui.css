@@ -1,0 +1,1221 @@
+/* ==========================================================================
+   UI.CSS — Reusable UI Components
+   Monika's Kitchen
+   Scope: buttons, cards, badges, chips, inputs, reusable visual treatment —
+   background, color, border-radius, shadow, hover/focus states, transitions.
+   No section-specific placement or context — see section.css for where
+   these components sit on the page.
+   ========================================================================== */
+
+/* ===========================================================================
+   FAQ CARD — accordion item
+   Ref: images 3 & 10, FAQ section. Closed state = outlined index badge on a
+   flat white card. Expanded state = filled orange index badge, warm tinted
+   card background, filled icon circle with a minus glyph.
+   =========================================================================== */
+.faq-card {
+    position: relative;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    transition:
+        background-color var(--transition-normal),
+        box-shadow var(--transition-normal);
+}
+
+.faq-card:hover:not(.faq-card--expanded) {
+    box-shadow: var(--shadow-md);
+}
+
+.faq-card--expanded {
+    background-color: var(--color-accent-secondary-subtle);
+    box-shadow: var(--shadow-md);
+}
+
+/* Decorative accent layer, only meaningful in the expanded state. A soft
+   directional wash behind the content — kept at low opacity so it reads as
+   texture, not a competing color block. */
+.faq-card__background-accent {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: var(--gradient-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+}
+
+.faq-card--expanded .faq-card__background-accent {
+    opacity: 0.06;
+}
+
+/* ---------------------------------------------------------------------------
+   Trigger button — full-width clickable header row
+   ------------------------------------------------------------------------- */
+.faq-card__trigger-button {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: block;
+    width: 100%;
+    text-align: start;
+    padding: var(--space-card-padding);
+}
+
+.faq-card__interactive-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+}
+
+.faq-card__identity-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0; /* allow question text to truncate/wrap instead of overflowing */
+}
+
+/* ---------------------------------------------------------------------------
+   Index badge — "01", "02"…
+   ------------------------------------------------------------------------- */
+.faq-card__index-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-accent-primary);
+    color: var(--color-accent-primary);
+    background-color: transparent;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.faq-card--expanded .faq-card__index-tag {
+    background-color: var(--color-accent-secondary);
+    border-color: transparent;
+    color: var(--color-text-inverse);
+}
+
+.faq-card__question-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-heading-s);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-primary);
+}
+
+.faq-card--expanded .faq-card__question-text {
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ---------------------------------------------------------------------------
+   Icon toggle — plus / minus
+   ------------------------------------------------------------------------- */
+.faq-card__icon-outer-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-accent-primary);
+    color: var(--color-accent-primary);
+    background-color: transparent;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.faq-card--expanded .faq-card__icon-outer-wrapper {
+    background-color: var(--color-accent-secondary);
+    border-color: transparent;
+    color: var(--color-text-inverse);
+}
+
+.faq-card__icon-inner-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.faq-card__action-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Answer panel
+   ------------------------------------------------------------------------- */
+.faq-card__panel-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+    overflow: hidden;
+}
+
+.faq-card__content-container {
+    padding: 0 var(--space-card-padding) var(--space-card-padding);
+}
+
+.faq-card__answer-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-secondary);
+    /* Indented to align under the question text, past the index badge + gap */
+    padding-inline-start: calc(var(--space-8) + var(--space-4));
+}
+
+/* ===========================================================================
+   FEATURED MEAL CARD
+   Ref: image 7, Featured Meals section. White card, rounded photo top,
+   green "100% Veg" pill badge, circular favorite button, price in brand
+   green, filled pill "Order Now" CTA. Category/delivery/nutrition/rating
+   are conditionally rendered in the JSX — styled here so they're ready
+   whenever that data is present, even though the 8-image reference set
+   only shows title, description, price, and the order button.
+   =========================================================================== */
+.featured-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition:
+        box-shadow var(--transition-normal),
+        transform var(--transition-normal);
+}
+
+.featured-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+
+/* ---------------------------------------------------------------------------
+   Image area
+   ------------------------------------------------------------------------- */
+.featured-card__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    flex-shrink: 0;
+}
+
+.featured-card__image-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.featured-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Subtle bottom-up darkening on hover — depth cue only, image zoom itself
+   is handled by the `imageZoom` framer variant on the <img>, not CSS. */
+.featured-card__image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 60%,
+        rgba(0, 0, 0, 0.15) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+}
+
+.featured-card:hover .featured-card__image-overlay {
+    opacity: 1;
+}
+
+.featured-card__badge-wrapper {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: var(--z-index-section);
+}
+
+.featured-card__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-soft);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+}
+
+.featured-card__badge-icon {
+    display: flex;
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.featured-card__favorite-wrapper {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: var(--z-index-section);
+}
+
+.featured-card__favorite-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-soft);
+    transition:
+        color var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+.featured-card__favorite-btn:hover {
+    color: var(--color-accent-secondary);
+    background-color: var(--color-accent-secondary-subtle);
+}
+
+.featured-card__favorite-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Content
+   ------------------------------------------------------------------------- */
+.featured-card__content-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-card-gap);
+    flex: 1;
+    padding: var(--space-card-padding);
+}
+
+.featured-card__meta-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.featured-card__category {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.featured-card__delivery-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+    flex-shrink: 0;
+}
+
+.featured-card__delivery-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.featured-card__title {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-m);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-primary);
+}
+
+.featured-card__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-secondary);
+    /* Clamp to 2 lines so card heights stay consistent across a grid row
+       regardless of description length. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.featured-card__nutrition-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.featured-card__nutrition-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+}
+
+.featured-card__rating-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.featured-card__star-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-accent-secondary);
+}
+
+.featured-card__rating-value {
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Footer row — price + order button, pinned to the card bottom
+   ------------------------------------------------------------------------- */
+.featured-card__footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: auto;
+}
+
+.featured-card__price-wrapper {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.125rem;
+}
+
+.featured-card__currency {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-primary);
+}
+
+.featured-card__amount {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-heading-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-primary);
+}
+
+.featured-card__button-wrapper {
+    flex-shrink: 0;
+}
+
+.featured-card__order-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-button);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    transition: background-color var(--transition-fast);
+}
+
+.featured-card__order-btn:hover {
+    background-color: var(--color-accent-primary-hover);
+}
+
+.featured-card__order-icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--transition-fast);
+}
+
+.featured-card__order-btn:hover .featured-card__order-icon {
+    transform: translateX(2px);
+}
+
+/* ===========================================================================
+   PLAN CARD
+   Ref: image 6, Meal Plans section. Three-column pricing card. Default
+   plans use the brand green as their accent (icon fill, checkmarks, CTA
+   border); the "Most Popular" plan swaps that accent to orange, gets a
+   floating star badge overlapping its top edge, a heavier border, and a
+   filled CTA instead of an outline.
+   =========================================================================== */
+.plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding-lg);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    transition:
+        box-shadow var(--transition-normal),
+        border-color var(--transition-normal);
+}
+
+.plan-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.plan-card--popular {
+    border: 2px solid var(--color-border-accent);
+    box-shadow: var(--shadow-glow);
+    background-color: var(--color-surface-elevated);
+}
+
+.plan-card--popular:hover {
+    box-shadow: var(--shadow-glow), var(--shadow-md);
+}
+
+/* Faint corner wash for polish — present on every card at a near-invisible
+   level, slightly stronger on the popular variant. */
+.plan-card__background-accent {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: var(--gradient-accent);
+    opacity: 0.03;
+    pointer-events: none;
+}
+
+.plan-card--popular .plan-card__background-accent {
+    opacity: 0.07;
+}
+
+/* ---------------------------------------------------------------------------
+   Floating "Most Popular" badge — overlaps the card's top edge
+   ------------------------------------------------------------------------- */
+.plan-card__popular-badge-wrapper {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: var(--z-index-overlay);
+}
+
+.plan-card__popular-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.plan-card__popular-badge-icon {
+    display: flex;
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Header — icon, title, subtitle
+   ------------------------------------------------------------------------- */
+.plan-card__header {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+    padding-block-end: var(--space-5);
+}
+
+.plan-card__icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    margin-block-end: var(--space-2);
+    transition: background-color var(--transition-normal);
+}
+
+.plan-card--popular .plan-card__icon-wrapper {
+    background-color: var(--color-accent-secondary);
+}
+
+.plan-card__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.plan-card__title {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-l);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.plan-card__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-normal);
+}
+
+/* ---------------------------------------------------------------------------
+   Pricing — divider simulated with border-top, no extra DOM node needed
+   ------------------------------------------------------------------------- */
+.plan-card__pricing-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--color-border-default);
+    text-align: center;
+}
+
+.plan-card__price-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-1);
+}
+
+.plan-card__currency {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-heading-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-secondary);
+}
+
+.plan-card__amount {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-secondary);
+    line-height: var(--line-height-tight);
+}
+
+.plan-card__billing-period {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Feature list
+   ------------------------------------------------------------------------- */
+.plan-card__features-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+    flex: 1;
+    padding-block: var(--space-5);
+}
+
+.plan-card__features-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.plan-card__feature-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.plan-card__feature-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-6);
+    height: var(--space-6);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    transition: background-color var(--transition-normal);
+}
+
+.plan-card--popular .plan-card__feature-icon-box {
+    background-color: var(--color-accent-secondary);
+}
+
+.plan-card__feature-icon-box svg {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.plan-card__feature-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-snug);
+}
+
+/* ---------------------------------------------------------------------------
+   CTA — outlined for default plans, filled for the popular plan
+   ------------------------------------------------------------------------- */
+.plan-card__cta-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+    margin-block-start: auto;
+}
+
+.plan-card__cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-accent-primary);
+    background-color: transparent;
+    color: var(--color-accent-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.plan-card__cta-btn:hover {
+    background-color: var(--color-accent-subtle);
+}
+
+.plan-card--popular .plan-card__cta-btn {
+    border-color: transparent;
+    background-color: var(--color-accent-secondary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-button);
+}
+
+.plan-card--popular .plan-card__cta-btn:hover {
+    background-color: var(--color-accent-secondary-hover);
+}
+
+.plan-card__cta-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ===========================================================================
+   STEP CARD
+   Ref: image 5, How It Works section. Numbered circle overlaps the top
+   edge of a rounded photo; an icon medallion overlaps the bottom edge of
+   that same photo, sitting on the boundary between image and text. A
+   dashed connector with a small icon node bridges to the next step card
+   (only rendered when `isLast` is false).
+   =========================================================================== */
+.step-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition:
+        box-shadow var(--transition-normal),
+        transform var(--transition-normal);
+}
+
+.step-card:hover .step-card__image-wrapper {
+    box-shadow: var(--shadow-lg);
+}
+
+/* ---------------------------------------------------------------------------
+   Media — image + floating number + floating badge
+   ------------------------------------------------------------------------- */
+.step-card__media-container {
+    position: relative;
+    width: 100%;
+}
+
+.step-card__step-number-root-wrapper {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: var(--z-index-overlay);
+}
+
+.step-card__step-number-bubble {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-accent-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.step-card__step-number-digit {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-primary);
+}
+
+.step-card__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: box-shadow var(--transition-normal);
+}
+
+.step-card__image-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.step-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.step-card__image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 65%,
+        rgba(0, 0, 0, 0.12) 100%
+    );
+    pointer-events: none;
+}
+
+.step-card__floating-badge-wrapper {
+    position: absolute;
+    top: var(--space-8);
+    right: 0;
+    transform: translateX(50%);
+    z-index: var(--z-index-overlay);
+}
+
+.step-card__floating-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+    color: var(--color-accent-primary);
+}
+
+.step-card__floating-badge-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Content — icon medallion (overlaps image bottom edge) + text
+   ------------------------------------------------------------------------- */
+.step-card__content-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+}
+
+.step-card__icon-outer-wrapper {
+    display: flex;
+    margin-block-start: calc(var(--space-8) * -1);
+    z-index: var(--z-index-overlay);
+}
+
+.step-card__icon-inner-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    border: 4px solid var(--color-bg-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.step-card__icon {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.step-card__text-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 32ch; /* prose measure exception, see base.css */
+}
+
+.step-card__title {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-m);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.step-card__title-prefix {
+    color: var(--color-accent-secondary);
+}
+
+.step-card__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+/* ---------------------------------------------------------------------------
+   Connector to next step — approximate placement. This bridges the gap
+   between grid siblings without knowing the exact grid-gap value set in
+   section.css; revisit `top`/width once that layout is finalized.
+   ------------------------------------------------------------------------- */
+.step-card__connector-wrapper {
+    position: absolute;
+    top: 35%;
+    right: 0;
+    transform: translate(50%, -50%);
+    display: flex;
+    align-items: center;
+    width: clamp(3rem, 6vw, 5rem);
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.step-card__connector-line {
+    flex: 1;
+    height: 0;
+    border-top: 2px dashed var(--color-border-strong);
+}
+
+.step-card__connector-icon-node {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-accent-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.step-card__connector-icon-node svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* ===========================================================================
+   TESTIMONIAL CARD
+   Ref: image 4, What Our Customers Say. Circular avatar beside a plain
+   rounded speech card (no tail) with a small quote-mark medallion
+   overlapping its top-left corner, review text, a star row, and a
+   metadata row (name / duration / location) separated by dot dividers.
+   `isActive` implies carousel usage (image 10) — treated as a dimmed vs.
+   full-opacity state since 1–8 shows all testimonials at equal emphasis.
+   =========================================================================== */
+.testimonial-card {
+    opacity: 0.55;
+    transform: scale(0.97);
+    transition:
+        opacity var(--transition-normal),
+        transform var(--transition-normal);
+}
+
+.testimonial-card--active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.testimonial-card__layout-container {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-5);
+}
+
+/* ---------------------------------------------------------------------------
+   Avatar
+   ------------------------------------------------------------------------- */
+.testimonial-card__avatar-outer-frame {
+    flex-shrink: 0;
+    display: flex;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-accent-subtle);
+}
+
+.testimonial-card__avatar-inner-frame {
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.testimonial-card__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------------------------------------------------------------------------
+   Speech bubble
+   ------------------------------------------------------------------------- */
+.testimonial-card__speech-bubble-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.testimonial-card__speech-bubble {
+    position: relative;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding-lg);
+    box-shadow: var(--shadow-soft);
+}
+
+.testimonial-card__quote-icon-root {
+    position: absolute;
+    top: var(--space-4);
+    left: calc(var(--space-6) * -1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.testimonial-card__body-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.testimonial-card__review-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-relaxed);
+}
+
+.testimonial-card__stars-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-secondary);
+}
+
+.testimonial-card__star-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.testimonial-card__metadata-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.testimonial-card__meta-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-s);
+}
+
+.testimonial-card__meta-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--color-accent-primary);
+}
+
+/* ===========================================================================
+   WHY CHOOSE CARD
+   Ref: image 8, Why Choose Us section. Wide horizontal row card — icon
+   medallion on the left, title + description centered, a small
+   illustration thumbnail on the right. Some icons use the orange accent
+   instead of green in the reference ("Affordable Plans"), but iconType
+   only reaches the illustration modifier class, not the icon medallion —
+   see note below `.why-choose-card__icon-inner-wrapper`.
+   =========================================================================== */
+.why-choose-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-6);
+    box-shadow: var(--shadow-soft);
+    transition:
+        box-shadow var(--transition-normal),
+        transform var(--transition-normal);
+}
+
+.why-choose-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.why-choose-card__left-wrapper {
+    flex-shrink: 0;
+    display: flex;
+}
+
+.why-choose-card__icon-outer-wrapper {
+    display: flex;
+    padding: 3px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-border-default);
+}
+
+/* NOTE: the reference shows one item ("Affordable Plans" / tag icon) using
+   the orange accent while the other five use green. `iconType` only
+   reaches `.why-choose-card__illustration--{iconType}` in the JSX — it
+   never lands on this wrapper, so this can't branch by icon in pure CSS
+   (the icon column comes before the illustration column in the DOM, and
+   CSS can't style backward from a later sibling). Defaults to green for
+   every item until either a modifier class is added here in JSX, or a
+   single-instance override is set in section.css for that one entry. */
+.why-choose-card__icon-inner-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    color: var(--color-accent-primary);
+}
+
+.why-choose-card__icon {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.why-choose-card__center-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.why-choose-card__content-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.why-choose-card__title {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-heading-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.why-choose-card__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    max-width: 40ch; /* prose measure exception, see base.css */
+}
+
+.why-choose-card__right-wrapper {
+    flex-shrink: 0;
+}
+
+.why-choose-card__graphic-frame {
+    width: var(--space-20);
+    height: var(--space-20);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-surface-muted);
+    box-shadow: var(--shadow-soft);
+}
+
+/* Placeholder rendering only — no illustration asset paths were provided.
+   Once real assets exist, set `background-image: url(...)` per modifier
+   (`.why-choose-card__illustration--pot`, `--shield`, etc.) rather than
+   here, so each icon type can point at its own file. */
+.why-choose-card__illustration {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-bg-tertiary);
+    background-size: cover;
+    background-position: center;
+}

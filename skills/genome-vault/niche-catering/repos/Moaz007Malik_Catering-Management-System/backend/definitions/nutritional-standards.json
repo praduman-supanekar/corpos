@@ -1,0 +1,53 @@
+{
+  "dailyValues": {
+    "calories": { "value": 2000, "unit": "kcal" },
+    "protein": { "value": 50, "unit": "g" },
+    "carbohydrates": { "value": 275, "unit": "g" },
+    "fat": { "value": 78, "unit": "g" },
+    "fiber": { "value": 28, "unit": "g" },
+    "sodium": { "value": 2300, "unit": "mg" },
+    "sugar": { "value": 50, "unit": "g" }
+  },
+  "mealThresholds": {
+    "breakfast": {
+      "calories": { "min": 300, "max": 600, "recommended": 450 },
+      "protein": { "min": 10, "max": 25, "recommended": 15 },
+      "sodium": { "max": 600 }
+    },
+    "lunch": {
+      "calories": { "min": 500, "max": 800, "recommended": 650 },
+      "protein": { "min": 20, "max": 40, "recommended": 30 },
+      "sodium": { "max": 800 }
+    },
+    "dinner": {
+      "calories": { "min": 500, "max": 800, "recommended": 650 },
+      "protein": { "min": 20, "max": 40, "recommended": 30 },
+      "sodium": { "max": 800 }
+    },
+    "snacks": {
+      "calories": { "min": 100, "max": 250, "recommended": 150 },
+      "sodium": { "max": 200 }
+    }
+  },
+  "vitamins": [
+    { "id": "vitamin_a", "name": "Vitamin A", "unit": "mcg", "dailyValue": 900 },
+    { "id": "vitamin_c", "name": "Vitamin C", "unit": "mg", "dailyValue": 90 },
+    { "id": "vitamin_d", "name": "Vitamin D", "unit": "mcg", "dailyValue": 20 },
+    { "id": "vitamin_e", "name": "Vitamin E", "unit": "mg", "dailyValue": 15 },
+    { "id": "vitamin_k", "name": "Vitamin K", "unit": "mcg", "dailyValue": 120 },
+    { "id": "vitamin_b12", "name": "Vitamin B12", "unit": "mcg", "dailyValue": 2.4 }
+  ],
+  "minerals": [
+    { "id": "calcium", "name": "Calcium", "unit": "mg", "dailyValue": 1300 },
+    { "id": "iron", "name": "Iron", "unit": "mg", "dailyValue": 18 },
+    { "id": "potassium", "name": "Potassium", "unit": "mg", "dailyValue": 4700 },
+    { "id": "magnesium", "name": "Magnesium", "unit": "mg", "dailyValue": 420 },
+    { "id": "zinc", "name": "Zinc", "unit": "mg", "dailyValue": 11 }
+  ],
+  "warningThresholds": {
+    "highSodium": 800,
+    "highSugar": 25,
+    "highFat": 30,
+    "highCalories": 900
+  }
+}

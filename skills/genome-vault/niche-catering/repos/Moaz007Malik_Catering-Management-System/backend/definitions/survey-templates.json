@@ -1,0 +1,103 @@
+{
+  "templates": [
+    {
+      "id": "meal_satisfaction",
+      "name": "Meal Satisfaction Survey",
+      "description": "Rate your dining experience",
+      "category": "dining",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "rating",
+          "text": "How would you rate the overall meal quality?",
+          "required": true,
+          "scale": { "min": 1, "max": 5 }
+        },
+        {
+          "id": "q2",
+          "type": "single_choice",
+          "text": "Which meal did you have?",
+          "required": true,
+          "options": ["Breakfast", "Lunch", "Dinner", "Snack"]
+        },
+        {
+          "id": "q3",
+          "type": "nps",
+          "text": "How likely are you to recommend our cafeteria?",
+          "required": true
+        },
+        {
+          "id": "q4",
+          "type": "text",
+          "text": "Any additional comments?",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "nps_quarterly",
+      "name": "Quarterly NPS Survey",
+      "description": "Net Promoter Score quarterly assessment",
+      "category": "feedback",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "nps",
+          "text": "On a scale of 0-10, how likely are you to recommend our food services?",
+          "required": true
+        },
+        {
+          "id": "q2",
+          "type": "text",
+          "text": "What is the primary reason for your score?",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "emoji_feedback",
+      "name": "Quick Emoji Feedback",
+      "description": "Fast emoji-based feedback collection",
+      "category": "quick",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "emoji_feedback",
+          "text": "How was your meal today?",
+          "required": true,
+          "options": ["😍", "😊", "😐", "😕", "😞"]
+        }
+      ]
+    },
+    {
+      "id": "menu_preference",
+      "name": "Menu Preference Poll",
+      "description": "Help us plan future menus",
+      "category": "planning",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multiple_choice",
+          "text": "Which cuisines would you like to see more of?",
+          "required": true,
+          "options": ["Italian", "Mexican", "Asian", "Mediterranean", "American", "Indian"]
+        },
+        {
+          "id": "q2",
+          "type": "single_choice",
+          "text": "Do you prefer hot or cold meals for lunch?",
+          "required": true,
+          "options": ["Hot meals", "Cold/Salad options", "Mix of both"]
+        }
+      ]
+    }
+  ],
+  "questionTypes": [
+    { "id": "text", "name": "Text", "description": "Free text response" },
+    { "id": "single_choice", "name": "Single Choice", "description": "Select one option" },
+    { "id": "multiple_choice", "name": "Multiple Choice", "description": "Select multiple options" },
+    { "id": "rating", "name": "Rating", "description": "Numeric rating scale" },
+    { "id": "nps", "name": "NPS", "description": "Net Promoter Score 0-10" },
+    { "id": "emoji_feedback", "name": "Emoji Feedback", "description": "Emoji-based quick feedback" }
+  ]
+}

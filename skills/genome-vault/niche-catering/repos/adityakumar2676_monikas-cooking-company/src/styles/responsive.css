@@ -1,0 +1,420 @@
+/* ==========================================================================
+   RESPONSIVE.CSS — Responsive Overrides
+   Monika's Kitchen
+   Desktop-first: base styles in every other file target desktop/large
+   screens. This file only contains max-width overrides against the
+   breakpoints declared in variables.css:
+     Laptop:       1200px
+     Tablet:       960px
+     Mobile:       640px
+     Small Mobile: 400px
+   No desktop styles, no duplicated base rules — only what changes.
+   ========================================================================== */
+
+/* ===========================================================================
+   LAPTOP — 1200px
+   =========================================================================== */
+@media (max-width: 1200px) {
+    .hero__heading {
+        font-size: var(--font-size-display-l);
+    }
+
+    .featured-meals__meta-row,
+    .plans__header,
+    .faq-section__header,
+    .how-it-works__header,
+    .testimonials__header {
+        max-width: 44ch;
+    }
+}
+
+/* ===========================================================================
+   TABLET — 960px
+   Structural collapse point: every multi-column grid becomes 2 columns
+   or stacks, Navbar switches to the mobile drawer.
+   =========================================================================== */
+@media (max-width: 960px) {
+    /* --- Navbar --- */
+    .navbar__links,
+    .navbar__actions {
+        display: none;
+    }
+
+    .navbar__toggle {
+        display: flex;
+    }
+
+    /* --- Footer --- */
+    .site-footer__top-section {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: var(--space-grid-gap-lg);
+    }
+
+    .site-footer__pre-banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .site-footer__pre-banner-left {
+        max-width: 100%;
+        align-items: center;
+    }
+
+    .site-footer__pre-banner-right {
+        width: 100%;
+    }
+
+    .site-footer__pre-banner-food-showcase {
+        width: 100%;
+    }
+
+    /* --- Hero --- */
+    .hero__container {
+        min-height: auto;
+        padding-block: var(--space-24) var(--space-16);
+    }
+
+    .hero__heading {
+        font-size: var(--font-size-display-l);
+    }
+
+    .hero__floating-cards-grid {
+        max-width: 60%;
+    }
+
+    /* --- FAQ --- */
+    .faq-section__composition-layout {
+        grid-template-columns: 1fr;
+        gap: var(--space-grid-gap-lg);
+    }
+
+    .faq-section__sticky-group-wrapper {
+        position: static;
+    }
+
+    .faq-section__thali-showcase-frame {
+        max-width: 480px;
+        margin-inline: auto;
+    }
+
+    /* --- Featured Meals --- */
+    .featured-meals__meta-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* --- How It Works --- */
+    .how-it-works__steps-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: var(--space-16);
+    }
+
+    /* Horizontal connector assumes a left-to-right row; with 2 columns
+       the "next" card is usually below, not beside, so the bridge no
+       longer points at anything meaningful. Hidden rather than guessing
+       a vertical replacement. */
+    .step-card__connector-wrapper {
+        display: none;
+    }
+
+    .how-it-works__strip-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: var(--space-6);
+    }
+
+    /* --- Plans --- */
+    .plans__grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin-inline: auto;
+        row-gap: var(--space-10);
+    }
+
+    .plans__footer-highlights-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: var(--space-6);
+    }
+
+    /* --- Why Choose --- */
+    .why-choose__layout-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-10);
+    }
+
+    .why-choose__timeline-spine {
+        display: none;
+    }
+
+    .why-choose__floating-widget {
+        max-width: 70%;
+    }
+
+    /* --- CTA --- */
+    .cta-section__content-wrapper {
+        grid-template-columns: 1fr;
+        gap: var(--space-10);
+    }
+
+    .cta-section__left-content {
+        align-items: center;
+        text-align: center;
+    }
+
+    .cta-section__accent-underline-wrapper {
+        margin-inline: auto;
+    }
+
+    .cta-section__feature-list,
+    .cta-section__buttons-wrapper,
+    .cta-section__social-proof-wrapper {
+        justify-content: center;
+    }
+
+    .cta-section__right-visual {
+        max-width: 480px;
+        margin-inline: auto;
+    }
+
+    /* --- Testimonials --- */
+    .testimonials__composition-grid {
+        gap: var(--space-10);
+    }
+
+    .testimonials__rating-score-widget {
+        position: static;
+        margin-block-start: var(--space-4);
+    }
+}
+
+/* ===========================================================================
+   MOBILE — 640px
+   Single-column everything, reduced type scale, tighter section padding.
+   =========================================================================== */
+@media (max-width: 640px) {
+    .navbar__container {
+        padding-inline: var(--space-4);
+    }
+
+    .navbar__brand-title,
+    .navbar__brand-subtitle {
+        font-size: var(--font-size-body-s);
+    }
+
+    /* --- Footer --- */
+    .site-footer__top-section {
+        grid-template-columns: 1fr;
+        row-gap: var(--space-8);
+    }
+
+    .site-footer__bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+
+    .site-footer__features-bar {
+        gap: var(--space-3);
+    }
+
+    .site-footer__feature-badge-item:not(:last-child)::after {
+        margin-inline-start: var(--space-3);
+    }
+
+    /* --- Hero --- */
+    .hero {
+        padding-block-start: 0;
+    }
+
+    .hero__container {
+        min-height: 100vh;
+        padding-block: var(--space-20) var(--space-12);
+        padding-inline: var(--space-4);
+    }
+
+    .hero__heading {
+        font-size: var(--font-size-display-l, var(--font-size-heading-xl));
+    }
+
+    .hero__content-wrapper {
+        align-items: center;
+        text-align: center;
+    }
+
+    .hero__badge-wrapper,
+    .hero__trust-wrapper {
+        justify-content: center;
+    }
+
+    .hero__paragraph-wrapper {
+        margin-inline: auto;
+    }
+
+    .hero__actions-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .hero__btn {
+        justify-content: center;
+    }
+
+    .hero__floating-cards-grid {
+        position: static;
+        max-width: 100%;
+        justify-content: flex-start;
+        margin-block-start: var(--space-6);
+    }
+
+    .hero__visual-decor-leaf {
+        display: none;
+    }
+
+    /* --- Section headers (shared pattern across FAQ / HowItWorks / Plans
+       / Testimonials — all use the same header block structure) --- */
+    .faq-section__header,
+    .how-it-works__header,
+    .plans__header,
+    .testimonials__header {
+        max-width: 100%;
+    }
+
+    .faq-section__heading,
+    .how-it-works__heading,
+    .plans__heading,
+    .testimonials__heading,
+    .featured-meals__heading {
+        font-size: var(--font-size-heading-xl);
+    }
+
+    /* --- FAQ --- */
+    .faq-section__cta-widget-layout {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .faq-section__strip-grid-layout {
+        grid-template-columns: 1fr;
+        row-gap: var(--space-4);
+    }
+
+    /* --- Featured Meals --- */
+    .featured-meals__tabs-list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-block-end: var(--space-2);
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .featured-meals__bottom-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .featured-meals__bottom-card-arrow {
+        display: none;
+    }
+
+    /* --- How It Works --- */
+    .how-it-works__steps-wrapper {
+        grid-template-columns: 1fr;
+        row-gap: var(--space-16);
+        max-width: 360px;
+        margin-inline: auto;
+    }
+
+    .how-it-works__strip-grid {
+        grid-template-columns: 1fr;
+        row-gap: var(--space-4);
+    }
+
+    /* --- Plans --- */
+    .plans__footer-highlights-grid {
+        grid-template-columns: 1fr;
+        row-gap: var(--space-4);
+    }
+
+    /* --- Why Choose --- */
+    .why-choose-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .why-choose-card__right-wrapper {
+        display: none;
+    }
+
+    .why-choose__floating-widget {
+        position: static;
+        max-width: 100%;
+        margin-block-start: var(--space-4);
+    }
+
+    /* --- CTA --- */
+    .cta-section__feature-list {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .cta-section__buttons-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .cta-section__whatsapp-button,
+    .cta-section__call-button {
+        justify-content: center;
+    }
+
+    .cta-section__floating-circular-badge-wrapper,
+    .cta-section__floating-bottom-card-wrapper {
+        display: none;
+    }
+
+    /* --- Testimonials --- */
+    .testimonial-card__layout-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .testimonial-card__quote-icon-root {
+        position: static;
+        margin-block-end: var(--space-2);
+    }
+
+    .testimonials__metadata-row,
+    .testimonial-card__metadata-row {
+        justify-content: center;
+    }
+
+    .testimonials__controls-row {
+        justify-content: center;
+    }
+}
+
+/* ===========================================================================
+   SMALL MOBILE — 400px
+   =========================================================================== */
+@media (max-width: 400px) {
+    .hero__heading {
+        font-size: var(--font-size-heading-xl);
+    }
+
+    .hero__btn {
+        padding: var(--space-3) var(--space-5);
+        font-size: var(--font-size-body-s);
+    }
+
+    .featured-card__content-wrapper,
+    .plan-card,
+    .faq-section__cta-widget-box {
+        padding: var(--space-4);
+    }
+
+    .plan-card__amount {
+        font-size: var(--font-size-heading-xl);
+    }
+}

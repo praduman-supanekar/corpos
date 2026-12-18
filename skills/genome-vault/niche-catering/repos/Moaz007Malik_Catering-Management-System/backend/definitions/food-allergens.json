@@ -1,0 +1,53 @@
+{
+  "allergens": [
+    {
+      "id": "gluten",
+      "name": "Gluten",
+      "description": "Found in wheat, barley, rye, and related grains",
+      "icon": "wheat",
+      "severity": "high"
+    },
+    {
+      "id": "milk",
+      "name": "Milk",
+      "description": "Dairy products including lactose",
+      "icon": "milk",
+      "severity": "high"
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs",
+      "description": "Eggs and egg-derived ingredients",
+      "icon": "egg",
+      "severity": "high"
+    },
+    {
+      "id": "soy",
+      "name": "Soy",
+      "description": "Soybeans and soy-derived products",
+      "icon": "soy",
+      "severity": "medium"
+    },
+    {
+      "id": "nuts",
+      "name": "Nuts",
+      "description": "Tree nuts including almonds, walnuts, cashews",
+      "icon": "nut",
+      "severity": "high"
+    },
+    {
+      "id": "fish",
+      "name": "Fish",
+      "description": "Fish and fish-derived ingredients",
+      "icon": "fish",
+      "severity": "high"
+    },
+    {
+      "id": "shellfish",
+      "name": "Shellfish",
+      "description": "Crustaceans and mollusks",
+      "icon": "shellfish",
+      "severity": "high"
+    }
+  ]
+}

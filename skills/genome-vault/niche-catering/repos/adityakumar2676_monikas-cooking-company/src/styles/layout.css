@@ -1,0 +1,604 @@
+/* ==========================================================================
+   LAYOUT.CSS — Structural Layout Only
+   Monika's Kitchen
+   Scope: positioning, flex/grid arrangement, dimensions, spacing, alignment.
+   No color, typography, background, shadow, border-radius, or blur — those
+   live in ui.css (component skin) and section.css (section-specific visual
+   identity). Built desktop-first; mobile overrides live in responsive.css.
+   ========================================================================== */
+
+/* ===========================================================================
+   NAVBAR — structural shell
+   =========================================================================== */
+.navbar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--z-index-navbar);
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-block: var(--space-5);
+    transition: padding-block var(--transition-normal);
+}
+
+/* Compact state on scroll — height reduction only. Backdrop blur and
+   background shift for this state are defined in section.css. */
+.navbar--scrolled {
+    padding-block: var(--space-3);
+}
+
+.navbar__container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+    gap: var(--space-inline-loose);
+}
+
+/* ---------------------------------------------------------------------------
+   Brand lockup
+   ------------------------------------------------------------------------- */
+.navbar__logo-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+    flex-shrink: 0;
+}
+
+.navbar__logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    flex-shrink: 0;
+}
+
+.navbar__logo-icon {
+    width: 100%;
+    height: 100%;
+}
+
+.navbar__brand {
+    display: flex;
+    flex-direction: column;
+    line-height: var(--line-height-tight);
+}
+
+/* ---------------------------------------------------------------------------
+   Desktop link list — hidden on mobile via responsive.css
+   ------------------------------------------------------------------------- */
+.navbar__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+}
+
+.navbar__link-item {
+    display: flex;
+}
+
+.navbar__link {
+    display: inline-block;
+    padding-block: var(--space-2);
+    /* horizontal padding intentionally omitted — gap on .navbar__links
+       already spaces items; adding inline padding here would double it */
+}
+
+/* ---------------------------------------------------------------------------
+   Desktop actions (CTA)
+   ------------------------------------------------------------------------- */
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.navbar__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+    padding: var(--space-3) var(--space-6);
+    flex-shrink: 0;
+}
+
+.navbar__cta-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile toggle — hidden on desktop by default, shown in responsive.css
+   ------------------------------------------------------------------------- */
+.navbar__toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+}
+
+.navbar__toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* ===========================================================================
+   MOBILE DRAWER SYSTEM
+   Structurally present at all breakpoints (JSX mounts conditionally via
+   AnimatePresence), but only reachable through .navbar__toggle, which is
+   mobile-only. Positioning defined here regardless of breakpoint.
+   =========================================================================== */
+.navbar__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-index-overlay);
+}
+
+.navbar__drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--z-index-modal);
+    display: flex;
+    flex-direction: column;
+    width: clamp(280px, 80vw, 360px);
+    height: 100dvh;
+}
+
+.navbar__drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--space-5);
+    flex-shrink: 0;
+}
+
+.navbar__drawer-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+}
+
+.navbar__drawer-close svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.navbar__drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex: 1;
+    padding-inline: var(--space-6);
+    overflow-y: auto;
+}
+
+.navbar__drawer-link {
+    display: block;
+    padding-block: var(--space-3);
+}
+
+.navbar__drawer-footer {
+    flex-shrink: 0;
+    margin-block-start: auto;
+    padding: var(--space-6);
+}
+
+.navbar__drawer-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-icon-gap);
+    width: 100%;
+    padding: var(--space-4) var(--space-6);
+}
+
+/* ==========================================================================
+   FOOTER — structural shell
+   Structure only: position, flex/grid, spacing, sizing. No color, no
+   typography weight/family, no background, no border-radius, no shadow —
+   those live in section.css (footer identity) and ui.css (chip/button skin).
+   ========================================================================== */
+
+.site-footer {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+    font-size: var(--font-size-body-m);
+}
+
+/* ---------------------------------------------------------------------------
+   Background / decoration layers
+   NOTE: this component does not apply the shared `.__background-layer` /
+   `.__decorations` utility classes from base.css alongside its own BEM
+   classes — it only carries the BEM name. Rather than leave these unstyled,
+   the same structural pattern (absolute, full-bleed, non-interactive) is
+   duplicated here under the BEM selectors. If this is unintentional, adding
+   the shared class to the JSX would let this block be deleted.
+   ------------------------------------------------------------------------- */
+.site-footer__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+}
+
+.site-footer__background-decoration-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.site-footer__decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.site-footer__bg-illustration,
+.site-footer__corner-decorations,
+.site-footer__leaf-decorations,
+.site-footer__kitchen-illustrations {
+    /* Shared positioning only — each instance's actual top/left/right/bottom
+       offset is a per-illustration decision, set via modifier or inline
+       style once the actual asset/placement is known. */
+    position: absolute;
+    pointer-events: none;
+}
+
+.site-footer__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+/* ---------------------------------------------------------------------------
+   Pre-banner — "Made with love. Delivered with care." rounded showcase
+   ------------------------------------------------------------------------- */
+.site-footer__pre-banner {
+    position: relative;
+    overflow: clip;
+    width: 100%;
+}
+
+.site-footer__pre-banner-decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+}
+
+.site-footer__pre-banner-leaves,
+.site-footer__pre-banner-sketch {
+    position: absolute;
+    pointer-events: none;
+}
+
+.site-footer__pre-banner-content {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-grid-gap-lg);
+    width: 100%;
+    padding: var(--space-card-padding-lg);
+}
+
+.site-footer__pre-banner-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap-tight);
+    max-width: 36ch; /* prose measure exception, see base.css */
+}
+
+.site-footer__pre-banner-divider {
+    width: 2.5rem;
+    height: 2px;
+}
+
+.site-footer__pre-banner-right {
+    flex-shrink: 0;
+}
+
+.site-footer__pre-banner-food-showcase {
+    width: clamp(320px, 32vw, 460px);
+    aspect-ratio: 16 / 10;
+    /* radius/shadow/image treatment deferred to section.css */
+}
+
+/* ---------------------------------------------------------------------------
+   Top section — 5-column grid (brand, quick links, contact, delivery, hours)
+   ------------------------------------------------------------------------- */
+.site-footer__top-section {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr 1fr 1fr;
+    gap: var(--space-grid-gap-lg);
+    width: 100%;
+}
+
+.site-footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap-tight);
+    min-width: 0; /* grid item text-wrap safety */
+}
+
+.site-footer__column-heading {
+    margin-block-end: var(--space-2);
+}
+
+/* --- Logo / brand column --- */
+.site-footer__logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__logo-icon-box {
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+}
+
+.site-footer__brand-identity {
+    display: flex;
+    flex-direction: column;
+    line-height: var(--line-height-tight);
+}
+
+.site-footer__description-wrapper {
+    max-width: 30ch; /* prose measure exception, see base.css */
+}
+
+.site-footer__social-icons-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+}
+
+/* .site-footer__newsletter-wrapper is currently empty in the JSX — no
+   children rendered, so no structural rule needed until content exists. */
+
+/* --- Quick links column --- */
+.site-footer__links-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.site-footer__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+    padding-block: var(--space-1);
+}
+
+.site-footer__link-bullet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+/* --- Contact column --- */
+.site-footer__contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.site-footer__contact-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+/* Address wraps to two lines — align icon to the first line, not centered
+   across the full wrapped block. */
+.site-footer__contact-item--address .site-footer__contact-link {
+    align-items: flex-start;
+}
+
+.site-footer__contact-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    flex-shrink: 0;
+}
+
+.site-footer__cta-action-wrapper {
+    margin-block-start: var(--space-2);
+}
+
+.site-footer__whatsapp-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-icon-gap);
+    padding: var(--space-3) var(--space-5);
+}
+
+/* --- Delivery areas column --- */
+.site-footer__delivery-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.site-footer__delivery-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__delivery-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+.site-footer__delivery-badge-wrapper {
+    margin-block-start: var(--space-3);
+}
+
+.site-footer__delivery-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+    padding: var(--space-3) var(--space-4);
+}
+
+/* --- Business hours column --- */
+.site-footer__hours-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap-tight);
+}
+
+.site-footer__hours-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.site-footer__hours-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.site-footer__hours-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__hours-time {
+    /* Indented to align under the label text, past the icon + gap above */
+    margin-inline-start: calc(1em + var(--space-icon-gap));
+}
+
+.site-footer__schedule-info-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+}
+
+.site-footer__schedule-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__status-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom divider — thin rule with a centered dot, same construction
+   pattern as `.__accent-underline-wrapper` in base.css
+   ------------------------------------------------------------------------- */
+.site-footer__bottom-divider {
+    position: relative;
+    width: 100%;
+    height: 1px;
+}
+
+.site-footer__bottom-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+}
+
+/* ---------------------------------------------------------------------------
+   Features bar — "100% Vegetarian • Hygienic Kitchen • ..."
+   ------------------------------------------------------------------------- */
+.site-footer__features-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.site-footer__feature-badge-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+}
+
+.site-footer__feature-badge-item:not(:last-child)::after {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin-inline-start: var(--space-6);
+    border-radius: var(--radius-full);
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom bar — copyright / made-with-love / legal links
+   ------------------------------------------------------------------------- */
+.site-footer__bottom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+}
+
+.site-footer__legal-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.site-footer__legal-link {
+    display: inline-block;
+    padding-block: var(--space-1);
+}

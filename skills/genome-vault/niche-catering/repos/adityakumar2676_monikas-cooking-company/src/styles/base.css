@@ -1,0 +1,517 @@
+/* ==========================================================================
+   BASE.CSS — Global Reusable Styles
+   Monika's Kitchen
+   Scope: semantic spacing aliases, typography helpers, a11y helpers,
+   animation helpers, and the shared `.__*` utility classes reused across
+   hero, featured-meals, meal-plans, testimonials, FAQ, and footer sections.
+   No section-specific styling — see section.css.
+   ========================================================================== */
+
+/* ===========================================================================
+   SEMANTIC SPACING ALIASES
+   variables.css defines a numeric scale (--space-1 … --space-40) with no
+   intent baked in, which is how spacing drift happens across components —
+   two developers reach for --space-6 vs --space-8 in the same context with
+   no rule telling them which is "correct." These aliases sit on top of the
+   numeric scale, unchanged, and give every recurring spacing role a name.
+   Components should reference these, not the raw numeric scale directly.
+   =========================================================================== */
+:root {
+    /* Card internals — meal cards, plan cards, FAQ items, testimonial cards */
+    --space-card-padding: var(--space-6); /* 24px — standard card padding */
+    --space-card-padding-lg: var(
+        --space-8
+    ); /* 32px — "Most Popular" plan card, elevated cards */
+    --space-card-gap: var(
+        --space-4
+    ); /* 16px — gap between elements inside a card */
+
+    /* Section rhythm */
+    --space-section-block: var(
+        --section-padding-block
+    ); /* section top/bottom padding, aliases existing container token */
+    --space-container-inline: var(
+        --section-padding-inline
+    ); /* section left/right padding, aliases existing container token */
+    --space-section-header-gap: var(
+        --space-12
+    ); /* 48px — gap between section eyebrow/title block and its content below */
+
+    /* Content stacks — hero text column, card text column */
+    --space-content-gap: var(
+        --space-6
+    ); /* 24px — vertical rhythm between stacked text blocks */
+    --space-content-gap-tight: var(
+        --space-3
+    ); /* 12px — tighter stacks, e.g. title + immediate subtext */
+
+    /* Grids / flex collections */
+    --space-grid-gap: var(
+        --space-6
+    ); /* 24px — meal card grid, plan card row, FAQ list */
+    --space-grid-gap-lg: var(
+        --space-8
+    ); /* 32px — looser grids, feature list rows */
+
+    /* Inline groups — buttons, icon+label pairs, nav items */
+    --space-btn-group-gap: var(
+        --space-4
+    ); /* 16px — gap between adjacent CTA buttons */
+    --space-icon-gap: var(
+        --space-2
+    ); /* 8px — gap between an icon and its adjacent label */
+    --space-inline-tight: var(
+        --space-3
+    ); /* 12px — tight horizontal gaps (badge rows, meta rows) */
+    --space-inline-loose: var(
+        --space-6
+    ); /* 24px — looser horizontal gaps (nav items) */
+
+    /* Avatar stack overlap — negative space, still tied to the scale */
+    --space-avatar-overlap: calc(
+        var(--space-3) * -1
+    ); /* -12px — overlapping avatar circles */
+
+    /* Eyebrow / heading */
+    --space-eyebrow-gap: var(
+        --space-2
+    ); /* 8px — gap between eyebrow icon/flourish and its label */
+}
+
+/* ===========================================================================
+   TYPOGRAPHY HELPERS
+   =========================================================================== */
+.text-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-eyebrow-gap);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-secondary);
+}
+
+.text-balance {
+    text-wrap: balance;
+}
+
+.text-pretty {
+    text-wrap: pretty;
+}
+
+.text-muted {
+    color: var(--color-text-muted);
+}
+
+.text-secondary {
+    color: var(--color-text-secondary);
+}
+
+/* ===========================================================================
+   ACCESSIBILITY HELPERS
+   =========================================================================== */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: var(--space-4);
+    z-index: var(--z-index-tooltip);
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    border-radius: var(--radius-sm);
+    transition: top var(--transition-fast);
+}
+
+.skip-link:focus-visible {
+    top: var(--space-4);
+}
+
+/* ===========================================================================
+   ANIMATION HELPERS
+   Applied via a `data-visible` attribute toggled by an IntersectionObserver
+   in JS. Element starts offset + transparent, resolves on reveal.
+   =========================================================================== */
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition:
+        opacity var(--duration-slow) var(--easing-emphasized),
+        transform var(--duration-slow) var(--easing-emphasized);
+}
+
+.fade-in-up[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.fade-in {
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--easing-standard);
+}
+
+.fade-in[data-visible="true"] {
+    opacity: 1;
+}
+
+/* Staggered children — pair with .fade-in-up on each child, apply delay via nth-child */
+.stagger-children > *:nth-child(1) {
+    transition-delay: var(--delay-1);
+}
+.stagger-children > *:nth-child(2) {
+    transition-delay: var(--delay-2);
+}
+.stagger-children > *:nth-child(3) {
+    transition-delay: var(--delay-3);
+}
+.stagger-children > *:nth-child(4) {
+    transition-delay: var(--delay-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fade-in-up,
+    .fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ===========================================================================
+   LAYOUT SHELL
+   =========================================================================== */
+.app-container {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: clip;
+    background-color: var(--color-bg-primary);
+}
+
+/* Generic centered content container. Section-specific variants
+   (`.hero-section__container`, `.footer__container`, etc.) extend this
+   in section.css via composition, not duplication. */
+.container {
+    position: relative;
+    z-index: var(--z-index-section);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.container--wide {
+    max-width: var(--container-width);
+}
+
+/* ===========================================================================
+   BACKGROUND / DECORATION LAYERS
+   Full-bleed layers for illustration and texture, stacked behind content.
+   Always non-interactive.
+   =========================================================================== */
+.__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.__background-decoration-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.__decorations,
+.__decorations-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+/* Individual line-art illustration (kitchen shelf, jars, plants). Placement
+   (top/left/right/bottom offsets) is section-specific — set in section.css
+   as a modifier or inline style. This class governs shared rendering only. */
+.__bg-illustration {
+    position: absolute;
+    opacity: 0.35;
+    color: var(--color-border-strong);
+    pointer-events: none;
+    user-select: none;
+}
+
+.__corner-decorations {
+    position: absolute;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+.__leaf-decorations {
+    position: absolute;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+    opacity: 0.4;
+    color: var(--color-accent-primary);
+}
+
+.__kitchen-illustrations {
+    position: absolute;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+    opacity: 0.3;
+    color: var(--color-text-muted);
+}
+
+/* ===========================================================================
+   CONTENT WRAPPERS
+   =========================================================================== */
+.__content-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap);
+}
+
+.__description-wrapper {
+    max-width: 42ch; /* prose measure exception — ch units are the correct
+                         unit for readable line length, not a spacing value */
+}
+
+.__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-secondary);
+}
+
+/* ===========================================================================
+   BUTTON GROUP PARTS
+   Structural/typographic parts shared by button variants. Button skin
+   (background, border, radius, hover state) lives in ui.css.
+   =========================================================================== */
+.__buttons-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-btn-group-gap);
+    flex-wrap: wrap;
+}
+
+.__btn-icon-left,
+.__btn-icon-right {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+}
+
+.__btn-text-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+}
+
+.__btn-label-main {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+}
+
+.__btn-label-sub {
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    opacity: 0.85;
+}
+
+/* ===========================================================================
+   SOCIAL PROOF (hero avatar stack + rating)
+   =========================================================================== */
+.__social-proof-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-tight);
+    flex-wrap: wrap;
+}
+
+.__avatar-group {
+    display: flex;
+    align-items: center;
+}
+
+.__avatar-item {
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    overflow: hidden;
+    margin-inline-start: var(--space-avatar-overlap);
+    flex-shrink: 0;
+}
+
+.__avatar-item:first-child {
+    margin-inline-start: 0;
+}
+
+.__avatar-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.__customer-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    margin-inline-start: var(--space-avatar-overlap);
+}
+
+.__social-meta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.__rating-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-secondary);
+}
+
+.__rating-stars svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.__supporting-text {
+    font-size: var(--font-size-body-s);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-secondary);
+}
+
+/* ===========================================================================
+   IMAGE FRAME + OVERLAYS
+   =========================================================================== */
+.__image-frame {
+    position: relative;
+    z-index: var(--z-index-section);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Floating badge/card on top of a hero or feature image (e.g. "Fresh Meals
+   Happy You" circle, "Real food. Real ingredients." card). Placement
+   (top/right/bottom/left) is section-specific — set as a modifier class. */
+.__image-overlay {
+    position: absolute;
+    z-index: var(--z-index-overlay);
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-card-padding);
+}
+
+.__image-accent {
+    position: absolute;
+    z-index: var(--z-index-overlay);
+    color: var(--color-accent-secondary);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ===========================================================================
+   SECTION DIVIDERS
+   =========================================================================== */
+.__bottom-divider {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    line-height: 0;
+    pointer-events: none;
+    z-index: var(--z-index-section);
+}
+
+.__bottom-divider svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ===========================================================================
+   HEADING FLOURISHES
+   Script-font eyebrow line ("Made with love, delivered with care") and the
+   short line-dot-line accent under section titles ("Featured Meals").
+   =========================================================================== */
+.__heading-line {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-icon-gap);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-accent-secondary);
+}
+
+.__accent-underline-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 0.375rem;
+}
+
+.__accent-underline-wrapper::before {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.__accent-underline {
+    display: inline-block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}

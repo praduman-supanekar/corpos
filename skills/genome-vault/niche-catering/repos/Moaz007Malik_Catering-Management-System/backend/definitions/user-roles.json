@@ -1,0 +1,67 @@
+{
+  "roles": [
+    {
+      "id": "super_admin",
+      "name": "Super Admin",
+      "description": "Full system access with all permissions",
+      "level": 100,
+      "isSystem": true
+    },
+    {
+      "id": "admin",
+      "name": "Admin",
+      "description": "Administrative access to most modules",
+      "level": 90,
+      "isSystem": true
+    },
+    {
+      "id": "catering_manager",
+      "name": "Catering Manager",
+      "description": "Manages catering operations, menus, and meal counts",
+      "level": 70,
+      "isSystem": true
+    },
+    {
+      "id": "kitchen_manager",
+      "name": "Kitchen Manager",
+      "description": "Manages kitchen operations, waste, and station ordering",
+      "level": 65,
+      "isSystem": true
+    },
+    {
+      "id": "nutritionist",
+      "name": "Nutritionist",
+      "description": "Manages nutritional data, recipes, and allergen information",
+      "level": 60,
+      "isSystem": true
+    },
+    {
+      "id": "employee",
+      "name": "Employee",
+      "description": "Standard employee access for ordering and surveys",
+      "level": 10,
+      "isSystem": true
+    },
+    {
+      "id": "survey_manager",
+      "name": "Survey Manager",
+      "description": "Creates and manages surveys and feedback",
+      "level": 55,
+      "isSystem": true
+    },
+    {
+      "id": "delivery_staff",
+      "name": "Delivery Staff",
+      "description": "Handles food delivery assignments and tracking",
+      "level": 40,
+      "isSystem": true
+    },
+    {
+      "id": "lounge_operator",
+      "name": "Lounge Screen Operator",
+      "description": "Manages lounge screen content and playlists",
+      "level": 45,
+      "isSystem": true
+    }
+  ]
+}

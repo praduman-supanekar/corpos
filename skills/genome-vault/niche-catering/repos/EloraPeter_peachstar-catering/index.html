@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peachstar – Your Budget, Our Creativity</title>
+    <meta name="description"
+        content="Peachstar is a premium culinary and event planning brand based in Nigeria. No matter your budget, we create something beautiful." />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍑</text></svg>" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ─── SCROLL PROGRESS BAR ─── -->
+    <div id="scroll-progress" class="scroll-progress">
+        <div class="scroll-progress-bar"></div>
+    </div>
+
+    <!-- ─── TOAST ─── -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ─── WHATSAPP FLOAT ─── -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/2348039268436?text=Hello%20Peachstar!%20I%27d%20like%20to%20make%20an%20enquiry."
+            class="wa-btn" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <span class="wa-label">Chat</span>
+    </div>
+
+    <!-- ─── NAV ─── -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">Peach<span>star</span><span class="logo-tag">culinary</span></a>
+            <nav id="desktop-nav">
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#showcase" class="nav-link">Showcase</a>
+                <a href="#order" class="nav-link">Order</a>
+                <a href="#book" class="nav-cta">Book Now</a>
+            </nav>
+            <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ─── MOBILE NAV ─── -->
+    <div id="mobile-nav">
+        <button id="menu-close" class="menu-close" aria-label="Close menu">✕</button>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#order">Order</a>
+        <a href="#book" class="mobile-cta">Book Now</a>
+    </div>
+
+    <!-- ─── CINEMATIC HERO ─── -->
+    <section id="hero" class="snap-section">
+        <div class="hero-reveal-overlay"></div>
+        <div class="hero-vignette"></div>
+        <div id="three-canvas"></div>
+        <div class="hero-content" data-speed="0.5">
+            <div class="hero-badge">
+                <i class="fas fa-star" style="margin-right: 6px; font-size: 10px;"></i>
+                Premium Culinary &amp; Event Planning
+            </div>
+            <h1>
+                Your Budget,<br />
+                <span>Our Creativity.</span>
+            </h1>
+            <p class="subtitle">
+                From intimate gatherings to grand weddings, we craft unforgettable culinary experiences across Nigeria,
+                tailored to your budget.
+            </p>
+            <div class="hero-actions">
+                <a href="#order" class="btn-primary">
+                    <i class="fas fa-utensils"></i>
+                    Order Food
+                </a>
+                <a href="#book" class="btn-secondary">
+                    <i class="fas fa-calendar-check"></i>
+                    Book Now
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+            <div class="mouse"></div>
+            <span>Scroll</span>
+        </div>
+    </section>
+
+    <!-- ─── ABOUT ─── -->
+    <section id="about" class="section-padding snap-section" data-speed="0.7">
+        <div class="about-glow"></div>
+        <div class="container">
+            <div class="about-content" data-reveal="fade-up">
+                <span class="section-badge">About Peachstar</span>
+                <h2 class="section-title">Cooking with <span style="color:#d4a373;">Heart</span>, Everywhere</h2>
+                <p>Peachstar was born from a simple belief: <strong>great food and beautiful events should never be out
+                        of reach.</strong> We're a premium culinary and event planning brand based in Nigeria, dedicated
+                    to creating magic, whether it's a wedding for 500 guests or an intimate dinner for two.</p>
+                <p>We travel <strong>anywhere across Nigeria</strong> to bring our craft to your doorstep. From Abuja to
+                    Lagos, Port Harcourt to Kano, no distance is too far when it comes to making your event
+                    unforgettable.</p>
+                <p><span class="testimonial-quote">“An event planner with your budget at heart.”</span></p>
+                <div class="about-icons">
+                    <div><i class="fas fa-location-dot"></i> Nationwide Service</div>
+                    <div><i class="fas fa-utensils"></i> Culinary + Event Planning</div>
+                    <div><i class="fas fa-user-chef"></i> Private Chef Services</div>
+                </div>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── SERVICES ─── -->
+    <section id="services" class="section-padding services-bg snap-section" data-speed="0.6">
+        <div class="container">
+            <div class="section-header" data-reveal="fade-up">
+                <span class="section-badge">What We Offer</span>
+                <h2 class="section-title">Every Event,<br /><span style="color:#d4a373;">Every Taste</span></h2>
+                <p class="section-subtitle">From local delicacies to intercontinental feasts, we bring your vision to
+                    life.</p>
+            </div>
+            <div class="services-grid">
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-cake"></i>
+                    <div>Wedding Cuisine</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-building"></i>
+                    <div>Corporate Events</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-balloon"></i>
+                    <div>Birthday Parties</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-tree"></i>
+                    <div>Outdoor Culinary</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-utensils"></i>
+                    <div>Private Chef</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-lantern"></i>
+                    <div>Traditional Events</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-globe"></i>
+                    <div>Intercontinental Cuisine</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-bowl-food"></i>
+                    <div>Local Dishes</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-clipboard-list"></i>
+                    <div>Event Planning</div>
+                </div>
+                <div class="card-hover" data-reveal="scale"><i class="fas fa-handshake"></i>
+                    <div>Event Coordination</div>
+                </div>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── WHY CHOOSE ─── -->
+    <section id="why" class="section-padding snap-section" data-speed="0.7">
+        <div class="container">
+            <div class="section-header" data-reveal="fade-up">
+                <span class="section-badge">Why Peachstar</span>
+                <h2 class="section-title">We Make It <span style="color:#d4a373;">Beautiful</span></h2>
+            </div>
+            <div class="why-grid">
+                <div data-reveal="fade-up"><i class="fas fa-flag"></i>
+                    <div>Nationwide Service</div>
+                    <div>We travel anywhere in Nigeria.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-money-bill-wave"></i>
+                    <div>Affordable</div>
+                    <div>Your budget, our creativity.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-palette"></i>
+                    <div>Creative</div>
+                    <div>Every event is uniquely designed.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-leaf"></i>
+                    <div>Fresh Meals</div>
+                    <div>Locally sourced, always fresh.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-users"></i>
+                    <div>Professional Team</div>
+                    <div>Experienced, passionate, dedicated.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-pen"></i>
+                    <div>Custom Menus</div>
+                    <div>Tailored to your taste.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-chart-bar"></i>
+                    <div>Budget Planning</div>
+                    <div>We maximise your budget.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-clock"></i>
+                    <div>Timely Delivery</div>
+                    <div>Punctual, always.</div>
+                </div>
+                <div data-reveal="fade-up"><i class="fas fa-star"></i>
+                    <div>Excellent Presentation</div>
+                    <div>Plated like art.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── HOW IT WORKS ─── -->
+    <section id="how-it-works" class="section-padding how-bg snap-section" data-speed="0.5">
+        <div class="container">
+            <div class="section-header" data-reveal="fade-up">
+                <span class="section-badge">Simple Process</span>
+                <h2 class="section-title">From <span style="color:#d4a373;">Idea</span> to Plate</h2>
+            </div>
+            <div class="how-grid">
+                <div data-reveal="scale"><i class="fas fa-phone"></i>
+                    <div>Book</div>
+                    <div>Tell us your vision.</div><span class="hiw-arrow">→</span>
+                </div>
+                <div data-reveal="scale"><i class="fas fa-handshake"></i>
+                    <div>Consultation</div>
+                    <div>We craft the perfect plan.</div><span class="hiw-arrow">→</span>
+                </div>
+                <div data-reveal="scale"><i class="fas fa-clipboard-list"></i>
+                    <div>Planning</div>
+                    <div>Every detail is designed.</div><span class="hiw-arrow">→</span>
+                </div>
+                <div data-reveal="scale"><i class="fas fa-utensils"></i>
+                    <div>Cooking</div>
+                    <div>Our chefs work their magic.</div><span class="hiw-arrow">→</span>
+                </div>
+                <div data-reveal="scale"><i class="fas fa-truck"></i>
+                    <div>Delivery</div>
+                    <div>On time, beautifully presented.</div><span class="hiw-arrow">→</span>
+                </div>
+                <div data-reveal="scale"><i class="fas fa-gift"></i>
+                    <div>Enjoy</div>
+                    <div>Savour the experience.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── TESTIMONIALS ─── -->
+    <section id="testimonials" class="section-padding snap-section" data-speed="0.6">
+        <div class="container">
+            <div class="section-header" data-reveal="fade-up">
+                <span class="section-badge">Testimonials</span>
+                <h2 class="section-title">What Our <span style="color:#d4a373;">Clients Say</span></h2>
+            </div>
+            <div class="testimonial-grid">
+                <div class="testimonial-card" data-reveal="fade-up">
+                    <div class="quote-mark">“</div>
+                    <p>Peachstar made our wedding unforgettable. The food was exquisite, and the presentation was
+                        breathtaking.</p>
+                    <div class="testimonial-author">
+                        <div>— Aisha &amp; Tunde</div>
+                        <div>Wedding, Lagos</div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-reveal="fade-up">
+                    <div class="quote-mark">“</div>
+                    <p>They planned my corporate event from start to finish. Professional, creative, and everything was
+                        perfect.</p>
+                    <div class="testimonial-author">
+                        <div>— Mr. Okonkwo</div>
+                        <div>Corporate Event, Abuja</div>
+                    </div>
+                </div>
+                <div class="testimonial-card" data-reveal="fade-up">
+                    <div class="quote-mark">“</div>
+                    <p>The private chef experience was incredible. Fresh, delicious, and tailored to our preferences.
+                        Highly recommend!</p>
+                    <div class="testimonial-author">
+                        <div>— The Johnson Family</div>
+                        <div>Private Dinner, Port Harcourt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── FOOD SHOWCASE ─── -->
+    <section id="showcase" class="snap-section">
+
+        <div id="showcase-canvas"></div>
+
+
+        <div class="showcase-spacer">
+            <div class="showcase-label">
+                <span class="label-asterisk"><i class="fas fa-asterisk"></i></span>
+                <span class="label-main">Watch the <strong>ingredients</strong> come alive</span>
+                <span class="label-sub">scroll to cook</span>
+            </div>
+        </div>
+
+        <!-- ── Spacer 2: "Sear" ── -->
+        <div class="showcase-spacer">
+            <div class="showcase-label">
+                <span class="label-asterisk"><i class="fas fa-asterisk"></i></span>
+                <span class="label-main">the wok comes <strong>alive</strong></span>
+                <span class="label-sub">seared low, seared slow</span>
+            </div>
+        </div>
+
+        <!-- ── Spacer 3: "From garden to plate" ── -->
+        <div class="showcase-spacer">
+            <div class="showcase-label">
+                <span class="label-asterisk"><i class="fas fa-asterisk"></i></span>
+                <span class="label-main">From garden <strong>to plate</strong></span>
+                <span class="label-sub">· fresh · seasonal · honest ·</span>
+            </div>
+        </div>
+
+        <!-- ── Spacer 4: "Plated · Garnished · Ready" ── -->
+        <div class="showcase-spacer">
+            <div class="showcase-label">
+                <span class="label-asterisk"><i class="fas fa-asterisk"></i></span>
+                <span class="label-main"><strong>plated</strong> · <strong>garnished</strong> ·
+                    <strong>ready</strong></span>
+                <span class="label-sub">the final flourish</span>
+            </div>
+        </div>
+
+        <!-- ── Spacer 5: final callout ── -->
+        <div class="showcase-spacer">
+            <div class="showcase-label" style="border-color:rgba(212,163,115,0.15);">
+                <span class="label-asterisk"><i class="fas fa-star" style="color:#d4a373;"></i></span>
+                <span class="label-main" style="font-size:clamp(24px,4vw,52px);">
+                    Your Budget, <strong>Our Creativity</strong>
+                </span>
+                <span class="label-sub">every event · every plate · every story</span>
+            </div>
+        </div>
+        <div class="showcase-progress" id="showcase-progress">0%</div>
+    </section>
+
+    <!-- ─── ORDER SECTION ─── -->
+    <section id="order" class="section-padding snap-section" data-speed="0.6">
+        <div class="container">
+            <div class="form-wrapper" data-reveal="fade-up">
+                <div class="section-header">
+                    <span class="section-badge">Order Food</span>
+                    <h2 class="section-title">Let's <span style="color:#d4a373;">Cook</span> for You</h2>
+                    <p class="section-subtitle">Place your order and we'll deliver a memorable meal.</p>
+                </div>
+                <form id="order-form" class="order-form">
+                    <div class="form-group full"><label class="form-label">Full Name</label><input type="text"
+                            name="name" class="form-input" placeholder="Your full name" required /></div>
+                    <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" name="phone"
+                            class="form-input" placeholder="080xxxxxxx" required /></div>
+                    <div class="form-group"><label class="form-label">Email</label><input type="email" name="email"
+                            class="form-input" placeholder="you@example.com" required /></div>
+                    <div class="form-group full"><label class="form-label">Delivery Address</label><input type="text"
+                            name="address" class="form-input" placeholder="Street, city, state" required /></div>
+                    <div class="form-group"><label class="form-label">State</label><input type="text" name="state"
+                            class="form-input" placeholder="Lagos, Abuja, etc" required /></div>
+                    <div class="form-group"><label class="form-label">Date Needed</label><input type="date" name="date"
+                            class="form-input" required /></div>
+                    <div class="form-group"><label class="form-label">Time Needed</label><input type="time" name="time"
+                            class="form-input" required /></div>
+                    <div class="form-group"><label class="form-label">Occasion</label><input type="text" name="occasion"
+                            class="form-input" placeholder="Birthday, Wedding, etc" required /></div>
+                    <div class="form-group full"><label class="form-label">Meal Category</label>
+                        <select name="mealCategory" class="form-input" required>
+                            <option value="">Select a category</option>
+                            <option>Local Nigerian Dishes</option>
+                            <option>Continental Meals</option>
+                            <option>Intercontinental Cuisine</option>
+                            <option>Buffet Services</option>
+                            <option>Cocktail Events</option>
+                            <option>Private Chef</option>
+                        </select>
+                    </div>
+                    <div class="form-group full"><label class="form-label">Specific Dishes</label><textarea
+                            name="dishes" class="form-input" rows="2" placeholder="List the dishes you want"
+                            required></textarea></div>
+                    <div class="form-group"><label class="form-label">Quantity (people)</label><input type="number"
+                            name="quantity" class="form-input" placeholder="Number of guests" required /></div>
+                    <div class="form-group"><label class="form-label">Budget (₦)</label><input type="text" name="budget"
+                            class="form-input" placeholder="e.g. 500,000" required /></div>
+                    <div class="form-group full"><label class="form-label">Extra Instructions</label><textarea
+                            name="notes" class="form-input" rows="2" placeholder="Any special requests..."></textarea>
+                    </div>
+                    <div class="form-submit"><button type="submit" class="btn-primary" id="order-submit"><span
+                                id="order-submit-text">Place Order</span><span id="order-submit-spinner"
+                                style="display:none;">⏳</span></button></div>
+                </form>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── BOOK CULINARY ─── -->
+    <section id="book" class="section-padding book-bg snap-section" data-speed="0.6">
+        <div class="container">
+            <div class="form-wrapper" data-reveal="fade-up">
+                <div class="section-header">
+                    <span class="section-badge">Book Culinary</span>
+                    <h2 class="section-title">Let's Plan <span style="color:#d4a373;">Your Event</span></h2>
+                    <p class="section-subtitle">Tell us about your event and we'll create something unforgettable.</p>
+                </div>
+                <form id="book-form" class="order-form">
+                    <div class="form-group full"><label class="form-label">Full Name</label><input type="text"
+                            name="name" class="form-input" placeholder="Your full name" required /></div>
+                    <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" name="phone"
+                            class="form-input" placeholder="080xxxxxxx" required /></div>
+                    <div class="form-group"><label class="form-label">Email</label><input type="email" name="email"
+                            class="form-input" placeholder="you@example.com" required /></div>
+                    <div class="form-group full"><label class="form-label">Event Type</label>
+                        <select name="eventType" class="form-input" required>
+                            <option value="">Select event type</option>
+                            <option>Wedding</option>
+                            <option>Birthday Party</option>
+                            <option>Corporate Event</option>
+                            <option>Burial Ceremony</option>
+                            <option>Naming Ceremony</option>
+                            <option>Outdoor Culinary Service</option>
+                            <option>Indoor Culinary Service</option>
+                            <option>Buffet Service</option>
+                            <option>Cocktail Event</option>
+                            <option>Private Chef</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Location</label><input type="text" name="location"
+                            class="form-input" placeholder="Address or venue" required /></div>
+                    <div class="form-group"><label class="form-label">State</label><input type="text" name="state"
+                            class="form-input" placeholder="Lagos, Abuja, etc" required /></div>
+                    <div class="form-group"><label class="form-label">Expected Guests</label><input type="number"
+                            name="guests" class="form-input" placeholder="Number of guests" required /></div>
+                    <div class="form-group"><label class="form-label">Budget (₦)</label><input type="text" name="budget"
+                            class="form-input" placeholder="e.g. 1,000,000" required /></div>
+                    <div class="form-group"><label class="form-label">Event Date</label><input type="date"
+                            name="eventDate" class="form-input" required /></div>
+                    <div class="form-group full"><label class="form-label">Additional Notes</label><textarea
+                            name="notes" class="form-input" rows="2"
+                            placeholder="Any special requests or details..."></textarea></div>
+                    <div class="form-submit"><button type="submit" class="btn-primary" id="book-submit"><span
+                                id="book-submit-text">Send Enquiry</span><span id="book-submit-spinner"
+                                style="display:none;">⏳</span></button></div>
+                </form>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── FAQ ─── -->
+    <section id="faq" class="section-padding snap-section" data-speed="0.7">
+        <div class="container">
+            <div class="section-header" data-reveal="fade-up">
+                <span class="section-badge">FAQ</span>
+                <h2 class="section-title">Questions? <span style="color:#d4a373;">We've Got Answers</span></h2>
+            </div>
+            <div class="faq-grid">
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>Do you travel outside Lagos? <span>▾</span></summary>
+                    <p>Yes! We travel anywhere across Nigeria. No event is too far.</p>
+                </details>
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>What's your minimum budget? <span>▾</span></summary>
+                    <p>We work with every budget. Tell us what you have, and we'll create something beautiful.</p>
+                </details>
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>Do you offer both culinary and event planning services? <span>▾</span></summary>
+                    <p>Absolutely. We handle everything from food to coordination.</p>
+                </details>
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>How far in advance should I book? <span>▾</span></summary>
+                    <p>We recommend at least 2-4 weeks in advance for large events, but we can accommodate last-minute
+                        requests too.</p>
+                </details>
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>Can I order for a small gathering? <span>▾</span></summary>
+                    <p>Yes, we cater to small gatherings, birthday parties, and intimate events.</p>
+                </details>
+                <details class="faq-item" data-reveal="fade-up">
+                    <summary>Do you provide private chef services? <span>▾</span></summary>
+                    <p>Yes, our private chefs can cook at your location for a truly personalised experience.</p>
+                </details>
+            </div>
+        </div>
+        <div class="section-divider"></div>
+    </section>
+
+    <!-- ─── FINAL CTA ─── -->
+    <section class="section-padding final-cta snap-section" data-speed="0.4">
+        <div class="container" data-reveal="scale">
+            <h2>Ready for <span style="color:#d4a373;">Unforgettable</span>?</h2>
+            <p>Let's create something beautiful together. No matter your budget, we've got you.</p>
+            <div class="cta-actions">
+                <a href="#order" class="btn-primary">Order Now</a>
+                <a href="#book" class="btn-secondary">Book Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── FOOTER ─── -->
+    <footer>
+        <div class="container footer-grid">
+            <div>
+                <div class="footer-logo">Peach<span>star</span></div>
+                <p>Your Budget, Our Creativity. Premium culinary &amp; event planning across Nigeria.</p>
+            </div>
+            <div>
+                <div class="footer-heading">Contact</div>
+                <a href="mailto:stlldumebi@gmail.com" class="footer-link">stlldumebi@gmail.com</a>
+                <a href="tel:+2348039268436" class="footer-link">0803 926 8436</a>
+                <a href="tel:+2348055361025" class="footer-link">0805 536 1025</a>
+            </div>
+            <div>
+                <div class="footer-heading">Quick Links</div>
+                <a href="#about" class="footer-link">About</a>
+                <a href="#services" class="footer-link">Services</a>
+                <a href="#showcase" class="footer-link">Showcase</a>
+                <a href="#order" class="footer-link">Order</a>
+            </div>
+            <div>
+                <div class="footer-heading">Connect</div>
+                <div class="footer-social">
+                    <a href="#" class="footer-social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="footer-social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="footer-social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="footer-social-link" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+                </div>
+                <div class="footer-copy">© 2026 Peachstar. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>

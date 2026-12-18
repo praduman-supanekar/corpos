@@ -1,0 +1,22 @@
+{
+  "categories": [
+    { "id": "breakfast", "name": "Breakfast", "icon": "sunrise", "sortOrder": 1 },
+    { "id": "lunch", "name": "Lunch", "icon": "utensils", "sortOrder": 2 },
+    { "id": "dinner", "name": "Dinner", "icon": "moon", "sortOrder": 3 },
+    { "id": "snacks", "name": "Snacks", "icon": "cookie", "sortOrder": 4 },
+    { "id": "beverages", "name": "Beverages", "icon": "coffee", "sortOrder": 5 }
+  ],
+  "dietaryLabels": [
+    { "id": "vegan", "name": "Vegan", "color": "#059669" },
+    { "id": "vegetarian", "name": "Vegetarian", "color": "#16a34a" },
+    { "id": "halal", "name": "Halal", "color": "#2563eb" },
+    { "id": "gluten_free", "name": "Gluten Free", "color": "#d97706" },
+    { "id": "dairy_free", "name": "Dairy Free", "color": "#7c3aed" },
+    { "id": "keto", "name": "Keto", "color": "#dc2626" }
+  ],
+  "mealTypes": [
+    { "id": "breakfast", "name": "Breakfast", "startTime": "06:00", "endTime": "10:00" },
+    { "id": "lunch", "name": "Lunch", "startTime": "11:00", "endTime": "14:00" },
+    { "id": "dinner", "name": "Dinner", "startTime": "17:00", "endTime": "20:00" }
+  ]
+}

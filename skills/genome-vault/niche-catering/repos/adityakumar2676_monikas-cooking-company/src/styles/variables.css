@@ -1,0 +1,254 @@
+/* ==========================================================================
+   VARIABLES.CSS — Design Token System
+   Reference: Monika's Kitchen — vegetarian tiffin service, single-page site.
+   Light warm-cream palette, forest-green + terracotta-orange brand colors,
+   serif display headings, rounded pill buttons, soft food-photography cards.
+   Derived from 10 reference screens. No component/layout rules included.
+   ========================================================================== */
+
+:root {
+    /* ===================================================================
+       COLORS — Background
+       =================================================================== */
+    --color-bg-primary: #fdf8f0; /* main page background, warm ivory */
+    --color-bg-secondary: #f7ede0; /* alternate section bg (hero panel, FAQ) */
+    --color-bg-tertiary: #f2e8d8; /* deepest cream tone, footer/testimonial bg */
+
+    /* ===================================================================
+       COLORS — Surface
+       =================================================================== */
+    --color-surface: #ffffff; /* meal cards, plan cards, FAQ items */
+    --color-surface-elevated: #fffdf9; /* "most popular" plan card, raised */
+    --color-surface-muted: #f3ede0; /* icon circle backgrounds, badge chips */
+
+    /* ===================================================================
+       COLORS — Border
+       =================================================================== */
+    --color-border-default: rgba(61, 46, 20, 0.1);
+    --color-border-strong: rgba(61, 46, 20, 0.18);
+    --color-border-accent: #e8722c; /* "most popular" plan card outline */
+
+    /* ===================================================================
+       COLORS — Text
+       =================================================================== */
+    --color-text-primary: #241f14; /* headings, high-contrast copy */
+    --color-text-secondary: #5c5346; /* paragraph/body copy */
+    --color-text-muted: #8a8171; /* captions, meta labels */
+    --color-text-inverse: #fdf8f0; /* text on green/orange filled buttons */
+
+    /* ===================================================================
+       COLORS — Accent
+       =================================================================== */
+    --color-accent-primary: #3d6b1f; /* forest green — CTAs, "Customers", nav active */
+    --color-accent-primary-hover: #305618;
+    --color-accent-secondary: #e8722c; /* terracotta orange — "Delivered", ratings, links */
+    --color-accent-secondary-hover: #d1631f;
+    --color-accent-subtle: rgba(
+        61,
+        107,
+        31,
+        0.08
+    ); /* badge/chip fills like "100% Vegetarian" */
+    --color-accent-secondary-subtle: rgba(232, 114, 44, 0.1);
+
+    /* ===================================================================
+       COLORS — Status
+       =================================================================== */
+    --color-success: #3d6b1f; /* reuses brand green, no distinct success color observed */
+    --color-success-bg: #eaf2e1;
+    --color-warning: #d19a3d;
+    --color-warning-bg: #faf1de;
+    --color-error: #c1503f;
+    --color-error-bg: #fbeae7;
+
+    /* ===================================================================
+       COLORS — Overlay / Gradient
+       =================================================================== */
+    --color-overlay-scrim: rgba(36, 31, 20, 0.5);
+    --gradient-hero-fade: linear-gradient(180deg, #fdf8f0 0%, #f7ede0 100%);
+    --gradient-accent: linear-gradient(135deg, #e8722c 0%, #f4924f 100%);
+
+    /* ===================================================================
+       TYPOGRAPHY — Families
+       =================================================================== */
+    --font-family-display:
+        "Lora", "Playfair Display", serif; /* "Fresh Homemade...", card titles */
+    --font-family-body: "Poppins", -apple-system, sans-serif;
+    --font-family-script:
+        "Caveat", cursive; /* "Made with love, delivered with care" handwritten tag */
+
+    /* ===================================================================
+       TYPOGRAPHY — Sizes (clamp: mobile → desktop)
+       =================================================================== */
+    --font-size-display-xl: clamp(
+        2.25rem,
+        1.7rem + 2.5vw,
+        3.5rem
+    ); /* ~36px → 56px, hero heading */
+    --font-size-display-l: clamp(
+        2rem,
+        1.6rem + 1.8vw,
+        3rem
+    ); /* ~32px → 48px, section titles */
+    --font-size-heading-xl: clamp(
+        1.5rem,
+        1.3rem + 1vw,
+        2.25rem
+    ); /* ~24px → 36px */
+    --font-size-heading-l: clamp(
+        1.25rem,
+        1.1rem + 0.7vw,
+        1.625rem
+    ); /* ~20px → 26px */
+    --font-size-heading-m: clamp(
+        1.125rem,
+        1.05rem + 0.4vw,
+        1.375rem
+    ); /* ~18px → 22px, card titles */
+    --font-size-heading-s: clamp(
+        1rem,
+        0.95rem + 0.25vw,
+        1.125rem
+    ); /* ~16px → 18px */
+    --font-size-body-l: clamp(
+        1rem,
+        0.96rem + 0.2vw,
+        1.125rem
+    ); /* ~16px → 18px */
+    --font-size-body-m: clamp(
+        0.9rem,
+        0.87rem + 0.15vw,
+        1rem
+    ); /* ~14.5px → 16px */
+    --font-size-body-s: clamp(
+        0.8125rem,
+        0.8rem + 0.1vw,
+        0.875rem
+    ); /* ~13px → 14px */
+    --font-size-caption: clamp(
+        0.6875rem,
+        0.66rem + 0.1vw,
+        0.75rem
+    ); /* ~11px → 12px, eyebrow labels */
+
+    /* ===================================================================
+       TYPOGRAPHY — Weights
+       =================================================================== */
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* ===================================================================
+       TYPOGRAPHY — Letter Spacing
+       =================================================================== */
+    --letter-spacing-tight: -0.01em;
+    --letter-spacing-normal: 0;
+    --letter-spacing-eyebrow: 0.12em; /* "WHY CHOOSE US", "QUICK LINKS" labels */
+
+    /* ===================================================================
+       TYPOGRAPHY — Line Heights
+       =================================================================== */
+    --line-height-tight: 1.15; /* display headings */
+    --line-height-snug: 1.3;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.65; /* body paragraphs */
+
+    /* ===================================================================
+       SPACING SCALE
+       =================================================================== */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-10: 2.5rem; /* 40px */
+    --space-12: 3rem; /* 48px */
+    --space-16: 4rem; /* 64px */
+    --space-20: 5rem; /* 80px */
+    --space-24: 6rem; /* 96px */
+    --space-30: 7.5rem; /* 120px */
+    --space-40: 10rem; /* 160px */
+
+    /* ===================================================================
+       BORDER RADIUS
+       =================================================================== */
+    --radius-sm: 0.5rem; /* 8px  — FAQ items, small badges */
+    --radius-md: 0.875rem; /* 14px — meal/plan cards */
+    --radius-lg: 1.25rem; /* 20px — hero image panel, testimonial cards */
+    --radius-xl: 1.75rem; /* 28px — large hero container */
+    --radius-full: 999px; /* pill buttons, avatar circles, badge chips */
+
+    /* ===================================================================
+       SHADOWS
+       =================================================================== */
+    --shadow-soft: 0 2px 8px rgba(61, 46, 20, 0.06);
+    --shadow-md: 0 8px 20px rgba(61, 46, 20, 0.08);
+    --shadow-lg: 0 16px 40px rgba(61, 46, 20, 0.12);
+    --shadow-glow: 0 0 24px rgba(232, 114, 44, 0.2); /* "Most Popular" plan highlight */
+    --shadow-button: 0 4px 12px rgba(61, 107, 31, 0.18);
+    --shadow-card: 0 6px 18px rgba(61, 46, 20, 0.08);
+
+    /* ===================================================================
+       TRANSITIONS
+       =================================================================== */
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 450ms cubic-bezier(0.16, 1, 0.3, 1);
+    --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --easing-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* ===================================================================
+       Z-INDEX SCALE
+       =================================================================== */
+    --z-index-background: -1;
+    --z-index-section: 1;
+    --z-index-navbar: 100;
+    --z-index-overlay: 500;
+    --z-index-modal: 1000;
+    --z-index-tooltip: 1100;
+
+    /* ===================================================================
+       CONTAINER
+       =================================================================== */
+    --container-width: 1440px;
+    --container-content-width: 1180px;
+    --section-padding-block: clamp(3rem, 6vw, 6rem); /* ~48px → 96px */
+    --section-padding-inline: clamp(1.25rem, 5vw, 5rem); /* ~20px → 80px */
+    --section-gap: clamp(3rem, 8vw, 8rem);
+
+    /* ===================================================================
+       GLASSMORPHISM
+       =================================================================== */
+    /* Not present in this design — flat, opaque cards throughout.
+       Tokens kept for system consistency but expect near-zero usage. */
+    --blur-sm: 4px;
+    --blur-md: 8px;
+    --blur-lg: 16px;
+    --glass-opacity: 0.9;
+    --glass-border-opacity: 0.08;
+
+    /* ===================================================================
+       ANIMATIONS
+       =================================================================== */
+    --duration-instant: 100ms;
+    --duration-fast: 200ms;
+    --duration-normal: 350ms;
+    --duration-slow: 600ms;
+
+    --delay-1: 60ms;
+    --delay-2: 120ms;
+    --delay-3: 180ms;
+    --delay-4: 240ms;
+
+    /* ===================================================================
+       BREAKPOINTS (reference only — enforce via media queries, not vars)
+       Desktop:      1440px
+       Laptop:       1200px
+       Tablet:       960px
+       Mobile:       640px
+       Small Mobile: 400px
+       =================================================================== */
+}

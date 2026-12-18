@@ -1,0 +1,3400 @@
+/* ==========================================================================
+   SECTION.CSS — Section-Specific Styling
+   Monika's Kitchen
+   Scope: full styling (structure + visual identity) for individually named
+   sections — Navbar and Footer are an exception, already split into
+   layout.css (structure) earlier; every other section lives entirely here.
+   ========================================================================== */
+
+/* ===========================================================================
+   HERO
+   Ref: image 9 — exact text match ("Fresh Homemade Vegetarian Meals
+   Delivered Daily.", "Explore Meals" / "View Meal Plans"). Image 2 shares
+   the same design language but different copy — not this component.
+   =========================================================================== */
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+}
+
+.hero__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: var(--gradient-hero-fade);
+    pointer-events: none;
+}
+
+.hero__overlay-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: radial-gradient(
+        circle at 85% 15%,
+        rgba(232, 114, 44, 0.06),
+        transparent 55%
+    );
+    pointer-events: none;
+}
+
+.hero__decorations-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.hero__decor-leaf-left,
+.hero__decor-leaf-top,
+.hero__decor-sketch-pot {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.hero__decor-leaf-left {
+    bottom: var(--space-12);
+    left: var(--space-8);
+    width: clamp(120px, 12vw, 200px);
+}
+
+.hero__decor-leaf-top {
+    top: var(--space-8);
+    right: 38%;
+    width: clamp(60px, 6vw, 100px);
+}
+
+.hero__decor-sketch-pot {
+    top: var(--space-16);
+    left: var(--space-6);
+    width: clamp(80px, 8vw, 140px);
+}
+
+/* ---------------------------------------------------------------------------
+   Container — two-column grid, content left / visual right
+   ------------------------------------------------------------------------- */
+.hero__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+    padding-block: var(--space-30) var(--space-16);
+}
+
+/* ---------------------------------------------------------------------------
+   Left column — copy, actions, trust signals
+   ------------------------------------------------------------------------- */
+.hero__content-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-content-gap);
+}
+
+.hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+}
+
+.hero__badge-icon {
+    display: inline-flex;
+    font-size: 0.875rem;
+}
+
+.hero__heading {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.hero__heading-row {
+    display: block;
+}
+
+/* Row 2 ("Vegetarian Meals") is the only row without a semantic hook of
+   its own — the JSX gives every row the same class except the last, so
+   this targets it positionally. Fragile if row order ever changes. */
+.hero__heading-row:nth-of-type(2) {
+    color: var(--color-accent-primary);
+}
+
+.hero__text-accent {
+    color: var(--color-accent-secondary);
+}
+
+.hero__paragraph-wrapper {
+    max-width: 46ch; /* prose measure exception, see base.css */
+}
+
+.hero__paragraph {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+   Actions
+   ------------------------------------------------------------------------- */
+.hero__actions-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-btn-group-gap);
+    flex-wrap: wrap;
+}
+
+.hero__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-full);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+    /* No CSS transform here — hover/tap scale is already driven by the
+       `buttonInteraction` framer variant on these elements. */
+}
+
+.hero__btn--primary {
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-button);
+}
+
+.hero__btn--primary:hover {
+    background-color: var(--color-accent-primary-hover);
+}
+
+.hero__btn--secondary {
+    background-color: transparent;
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-primary);
+}
+
+.hero__btn--secondary:hover {
+    background-color: var(--color-surface-muted);
+}
+
+.hero__btn-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Trust row — avatar stack + rating
+   ------------------------------------------------------------------------- */
+.hero__trust-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-tight);
+    flex-wrap: wrap;
+}
+
+.hero__avatars-group {
+    display: flex;
+    align-items: center;
+}
+
+.hero__avatar-img {
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    object-fit: cover;
+    box-shadow: var(--shadow-soft);
+    margin-inline-start: var(--space-avatar-overlap);
+    flex-shrink: 0;
+}
+
+.hero__avatar-img:first-child {
+    margin-inline-start: 0;
+}
+
+.hero__avatar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    margin-inline-start: var(--space-avatar-overlap);
+}
+
+.hero__rating-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.hero__stars-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--color-accent-secondary);
+}
+
+.hero__star-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.hero__rating-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+}
+
+.hero__rating-text strong {
+    color: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Right column — platter image + floating value cards
+   ------------------------------------------------------------------------- */
+.hero__visual-wrapper {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: 100%;
+    transform: translateX(-50%);
+    z-index: var(--z-index-background);
+}
+
+.hero__visual-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 250, 244, 0.75) 0%,
+        rgba(255, 250, 244, 0.5) 45%,
+        rgba(255, 250, 244, 0.08) 75%,
+        rgba(255, 250, 244, 0) 100%
+    );
+    pointer-events: none;
+}
+
+.hero__visual-decor-leaf {
+    display: none;
+}
+
+.hero__image-frame {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.hero__main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Floating value cards sit in normal flow above the image rather than
+   absolutely overlapping it — the reference shows them tucked into the
+   whitespace above-right of the photo, close enough to this simpler,
+   less fragile approach. Revisit if the exact overlap is wanted. */
+.hero__floating-cards-grid {
+    position: absolute;
+    bottom: var(--space-8);
+    right: var(--space-container-inline);
+    z-index: var(--z-index-overlay);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    max-width: 50%;
+}
+
+.hero__value-card {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+}
+
+.hero__value-card-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-sm);
+}
+
+.hero__value-card-icon-box--green {
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.hero__value-card-icon-box--gold {
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.hero__value-card-icon-box--orange {
+    background-color: var(--color-accent-secondary-subtle);
+    color: var(--color-accent-secondary);
+}
+
+.hero__value-svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.hero__value-card-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+}
+
+/* ===========================================================================
+   SHARED SECTION PATTERNS
+   These motifs repeat near-identically across sections whose JSX defines
+   separate BEM classes rather than a shared one. Grouped here once instead
+   of duplicated per section, since the rule itself is genuinely identical.
+   =========================================================================== */
+
+/* Script-font eyebrow with flanking glyphs (arrows/leaves/sparkle emoji) —
+   FAQ, Featured Meals, How It Works, Plans. WhyChoose is the one exception
+   using a plain uppercase caption label instead — styled in its own block. */
+.faq-section__eyebrow,
+.featured-meals__subtitle,
+.how-it-works__eyebrow,
+.plans__tagline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-accent-secondary);
+}
+
+/* Section heading — shared type scale across every section header */
+.faq-section__heading,
+.featured-meals__heading,
+.how-it-works__heading,
+.plans__heading,
+.why-choose__heading {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.faq-section__heading-line,
+.featured-meals__heading-line,
+.how-it-works__heading-line,
+.plans__heading-line,
+.why-choose__heading-line {
+    display: block;
+}
+
+/* "── • ──" divider — line with a centered dot, no extra DOM node */
+.faq-section__divider,
+.featured-meals__divider,
+.how-it-works__divider,
+.plans__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.faq-section__divider::before,
+.featured-meals__divider::before,
+.how-it-works__divider::before,
+.plans__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+/* Section subtitle paragraph */
+.faq-section__subtitle,
+.featured-meals__description,
+.how-it-works__subtitle,
+.plans__subtitle,
+.why-choose__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-secondary);
+}
+
+/* Bottom highlight strip — FAQ's footerStrip, How It Works' featuresStrip,
+   Plans' footerHighlights. Same card, same 4-icon-item grid. */
+.faq-section__bottom-highlights-strip,
+.how-it-works__strip-wrapper,
+.plans__footer-bar {
+    margin-block-start: var(--space-section-header-gap);
+}
+
+.faq-section__strip-grid-layout,
+.how-it-works__strip-grid,
+.plans__footer-highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-grid-gap);
+    background-color: var(--color-surface-muted);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding-lg);
+}
+
+.faq-section__strip-item-wrapper,
+.how-it-works__strip-item,
+.plans__footer-highlight-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.faq-section__strip-item-icon-box,
+.how-it-works__strip-icon-wrapper,
+.plans__footer-highlight-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    color: var(--color-accent-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.faq-section__strip-item-text-group,
+.how-it-works__strip-text-group,
+.plans__footer-highlight-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.faq-section__strip-item-title,
+.how-it-works__strip-title,
+.plans__footer-highlight-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.faq-section__strip-item-subtitle,
+.how-it-works__strip-subtitle,
+.plans__footer-highlight-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+}
+
+/* Decorative illustration layers — every section has one, always the same
+   non-interactive absolute treatment, only the per-illustration offsets
+   differ (set individually below, per section). */
+.faq-section__background-layer,
+.featured-meals__background-layer,
+.how-it-works__background-layer,
+.plans__background-layer,
+.why-choose__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+}
+
+.faq-section__decorations,
+.how-it-works__decorations,
+.plans__decorations,
+.why-choose__decorations-container {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.faq-section__decor-hanger-left,
+.faq-section__decor-botanical-right,
+.faq-section__decor-sketch-pots-right,
+.how-it-works__decor-shelf-left,
+.how-it-works__decor-foliage-right,
+.how-it-works__decor-cucumber-bottom,
+.plans__decor-leaf-left,
+.plans__decor-thali-right,
+.plans__decor-widget-left,
+.why-choose__decor-branch-left,
+.why-choose__decor-sparkle-top {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+/* ===========================================================================
+   FAQ SECTION
+   Ref: image 3. Left-aligned header. Two-column body — sticky image +
+   phone widget on the left, accordion list on the right.
+   =========================================================================== */
+.faq-section {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+    background-color: var(--color-bg-secondary);
+}
+
+.faq-section__background-layer {
+    background: var(--gradient-hero-fade);
+}
+
+.faq-section__decor-hanger-left {
+    top: var(--space-8);
+    left: var(--space-6);
+    width: clamp(80px, 8vw, 140px);
+}
+
+.faq-section__decor-botanical-right {
+    bottom: var(--space-16);
+    right: var(--space-8);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.faq-section__decor-sketch-pots-right {
+    top: 40%;
+    right: var(--space-4);
+    width: clamp(80px, 8vw, 130px);
+}
+
+.faq-section__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.faq-section__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 42ch;
+}
+
+/* Class name matches the JSX exactly, including its inconsistent casing —
+   see note above the file. */
+.FAQ-section__heading-reveal--accent {
+    color: var(--color-accent-primary);
+}
+
+.faq-section__composition-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: var(--space-grid-gap-lg);
+    align-items: start;
+}
+
+.faq-section__sticky-group-wrapper {
+    /* Sticky while the accordion scrolls past — a reasonable assumption
+       for this layout shape, not confirmed by the static reference. */
+    position: sticky;
+    top: calc(var(--space-24) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.faq-section__thali-showcase-frame {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.faq-section__thali-image-wrapper {
+    width: 100%;
+    height: 100%;
+}
+
+.faq-section__thali-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.faq-section__cta-widget-box {
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.faq-section__cta-widget-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.faq-section__cta-icon-inner-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+    flex-shrink: 0;
+}
+
+.faq-section__cta-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.faq-section__cta-widget-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.faq-section__cta-widget-desc {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+}
+
+.faq-section__cta-phone-link {
+    display: inline-block;
+    margin-block-start: var(--space-1);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-primary);
+    transition: color var(--transition-fast);
+}
+
+.faq-section__cta-phone-link:hover {
+    color: var(--color-accent-primary-hover);
+}
+
+.faq-section__accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* ===========================================================================
+   FEATURED MEALS
+   Ref: image 7. Left-aligned header, description + "View Full Menu" on one
+   row, category tabs below. Carousel infrastructure styled functionally
+   even though the static reference only shows a 4-card grid.
+   =========================================================================== */
+.featured-meals {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+}
+
+.featured-meals__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.featured-meals__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.featured-meals__meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    flex-wrap: wrap;
+    margin-block-start: var(--space-2);
+}
+
+.featured-meals__description-wrapper {
+    max-width: 46ch;
+}
+
+.featured-meals__view-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    flex-shrink: 0;
+    transition: background-color var(--transition-fast);
+}
+
+.featured-meals__view-all-link:hover {
+    background-color: var(--color-surface-muted);
+}
+
+.featured-meals__tabs {
+    margin-block-start: var(--space-4);
+}
+
+.featured-meals__tabs-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.featured-meals__tab-btn {
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-medium);
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.featured-meals__tab-btn:hover {
+    background-color: var(--color-accent-subtle);
+}
+
+.featured-meals__tab-btn--active {
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.featured-meals__carousel {
+    position: relative;
+    margin-block-start: var(--space-section-header-gap);
+}
+
+.featured-meals__viewport {
+    overflow: hidden;
+    width: 100%;
+}
+
+.featured-meals__track {
+    display: flex;
+    will-change: transform;
+}
+
+.featured-meals__card-slide {
+    flex-shrink: 0;
+    padding-inline: var(--space-3);
+    box-sizing: border-box;
+}
+
+.featured-meals__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: var(--space-6);
+}
+
+.featured-meals__navigation {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.featured-meals__nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-soft);
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.featured-meals__nav-btn:hover {
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    border-color: transparent;
+}
+
+.featured-meals__pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.featured-meals__pagination-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+    transition:
+        width var(--transition-fast),
+        background-color var(--transition-fast);
+}
+
+.featured-meals__pagination-dot--active {
+    width: var(--space-6);
+    background-color: var(--color-accent-primary);
+}
+
+.featured-meals__footer-cta-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--space-section-header-gap);
+}
+
+.featured-meals__bottom-card {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    padding: var(--space-card-padding-lg);
+    background-color: var(--color-surface-muted);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    transition: background-color var(--transition-fast);
+}
+
+.featured-meals__bottom-card:hover {
+    background-color: var(--color-surface);
+}
+
+.featured-meals__bottom-card-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    color: var(--color-accent-primary);
+    box-shadow: var(--shadow-soft);
+}
+
+.featured-meals__bottom-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+}
+
+.featured-meals__bottom-card-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.featured-meals__bottom-card-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-muted);
+}
+
+.featured-meals__bottom-card-arrow {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-accent-primary);
+}
+
+/* ===========================================================================
+   HOW IT WORKS
+   Ref: image 5. Centered header, 3-column step grid with connectors,
+   bottom highlight strip.
+   =========================================================================== */
+.how-it-works {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+    background-color: var(--color-bg-secondary);
+}
+
+.how-it-works__decor-shelf-left {
+    top: var(--space-8);
+    left: var(--space-6);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.how-it-works__decor-foliage-right {
+    top: var(--space-10);
+    right: var(--space-6);
+    width: clamp(90px, 9vw, 150px);
+}
+
+.how-it-works__decor-cucumber-bottom {
+    bottom: var(--space-8);
+    right: var(--space-16);
+    width: clamp(70px, 7vw, 110px);
+}
+
+.how-it-works__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.how-it-works__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    max-width: 56ch;
+    margin-inline: auto;
+}
+
+.how-it-works__divider-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.how-it-works__steps-wrapper {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-grid-gap-lg);
+    margin-block-start: var(--space-section-header-gap);
+}
+
+/* ===========================================================================
+   PLANS
+   Ref: image 6. Centered header, 3-column pricing grid, bottom bar.
+   =========================================================================== */
+.plans {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+}
+
+.plans__decor-leaf-left {
+    top: var(--space-10);
+    left: var(--space-6);
+    width: clamp(90px, 9vw, 150px);
+}
+
+.plans__decor-thali-right {
+    top: var(--space-6);
+    right: var(--space-6);
+    width: clamp(120px, 12vw, 200px);
+}
+
+.plans__decor-widget-left {
+    top: var(--space-16);
+    left: var(--space-4);
+    width: clamp(100px, 10vw, 170px);
+}
+
+.plans__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.plans__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    max-width: 56ch;
+    margin-inline: auto;
+}
+
+.plans__divider-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.plans__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-grid-gap-lg);
+    margin-block-start: var(--space-section-header-gap);
+    /* Popular card gets its extra height from its own padding, not from
+       overriding grid stretch — every card fills the row height equally. */
+}
+
+/* ===========================================================================
+   WHY CHOOSE
+   Ref: image 8. Two-column layout — sticky narrative + image on the left,
+   a vertical card stack with a dashed connecting spine on the right.
+   =========================================================================== */
+.why-choose {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    padding-block: var(--space-section-block);
+}
+
+.why-choose__decor-branch-left {
+    top: var(--space-10);
+    left: var(--space-4);
+    width: clamp(90px, 9vw, 150px);
+}
+
+.why-choose__decor-sparkle-top {
+    top: var(--space-6);
+    left: 40%;
+    width: clamp(40px, 4vw, 70px);
+}
+
+.why-choose__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.why-choose__layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-grid-gap-lg);
+    align-items: start;
+}
+
+.why-choose__narrative-column {
+    position: sticky;
+    top: calc(var(--space-24) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.why-choose__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.why-choose__tagline {
+    display: inline-block;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-secondary);
+}
+
+.why-choose__text-accent {
+    color: var(--color-accent-secondary);
+}
+
+.why-choose__subtitle {
+    max-width: 42ch;
+}
+
+.why-choose__visual-composition {
+    position: relative;
+}
+
+.why-choose__main-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.why-choose__thali-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.why-choose__floating-widget {
+    position: absolute;
+    bottom: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-index-overlay);
+    max-width: 80%;
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding);
+    box-shadow: var(--shadow-lg);
+}
+
+.why-choose__widget-header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.why-choose__widget-icon-box {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.why-choose__widget-message {
+    flex: 1;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.why-choose__widget-heart-icon {
+    flex-shrink: 0;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.why-choose__widget-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.why-choose__widget-avatars {
+    display: flex;
+    align-items: center;
+}
+
+.why-choose__widget-avatar-img {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    object-fit: cover;
+    margin-inline-start: var(--space-avatar-overlap);
+    flex-shrink: 0;
+}
+
+.why-choose__widget-avatar-img:first-child {
+    margin-inline-start: 0;
+}
+
+.why-choose__widget-avatar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    margin-inline-start: var(--space-avatar-overlap);
+}
+
+.why-choose__widget-label {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.why-choose__features-column {
+    position: relative;
+}
+
+/* Estimated horizontal position — meant to align with each WhyChooseCard's
+   icon-column center (card padding + half the icon diameter). Confirm
+   once real padding/icon values render; the spine should only be visible
+   in the gaps between opaque cards, not through them. */
+.why-choose__timeline-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--space-6) + var(--space-8));
+    width: var(--space-10);
+    z-index: var(--z-index-background);
+    color: var(--color-border-strong);
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.why-choose__spine-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.why-choose__cards-stack {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-grid-gap-lg);
+}
+
+/* ===========================================================================
+   FAQ SECTION
+   Ref: image 3. Sticky thali image + phone CTA widget on the left, an
+   accordion of FAQCard components on the right, a divider-strip footer.
+   =========================================================================== */
+.faq-section {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+    background-color: var(--color-bg-secondary);
+}
+
+.faq-section__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-secondary);
+}
+
+.faq-section__decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.faq-section__decor-hanger-left,
+.faq-section__decor-botanical-right,
+.faq-section__decor-sketch-pots-right {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.faq-section__decor-hanger-left {
+    top: var(--space-8);
+    left: var(--space-6);
+    width: clamp(80px, 8vw, 140px);
+}
+
+.faq-section__decor-botanical-right {
+    top: var(--space-16);
+    right: var(--space-6);
+    width: clamp(60px, 6vw, 100px);
+}
+
+.faq-section__decor-sketch-pots-right {
+    bottom: var(--space-8);
+    right: var(--space-8);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.faq-section__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+/* ---------------------------------------------------------------------------
+   Header
+   ------------------------------------------------------------------------- */
+.faq-section__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 52ch; /* prose measure exception, see base.css */
+    margin-inline: auto;
+    text-align: center;
+}
+
+.faq-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.faq-section__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.faq-section__heading-line {
+    display: block;
+}
+
+/* BUG: this class is `.FAQ-section__heading-reveal--accent` in the JSX —
+   capitalized differently from every other class in this component
+   (`faq-section__...`). CSS class selectors are case-sensitive, so this
+   rule has to match that exact casing to work at all. Worth a find/replace
+   in the JSX to bring it in line with the rest of the component; until
+   then, don't rename this selector to lowercase or it silently stops
+   matching. */
+.FAQ-section__heading-reveal--accent {
+    color: var(--color-accent-primary);
+}
+
+.faq-section__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.faq-section__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.faq-section__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+/* ---------------------------------------------------------------------------
+   Composition — sticky narrative left, accordion right
+   ------------------------------------------------------------------------- */
+.faq-section__composition-layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: var(--space-grid-gap-lg);
+    align-items: start;
+}
+
+.faq-section__sticky-group-wrapper {
+    position: sticky;
+    top: var(
+        --space-24
+    ); /* clears the fixed navbar, see hero for the same estimate */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap);
+}
+
+.faq-section__thali-showcase-frame {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.faq-section__thali-image-wrapper {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+}
+
+.faq-section__thali-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.faq-section__cta-widget-box {
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.faq-section__cta-widget-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.faq-section__cta-icon-inner-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.faq-section__cta-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.faq-section__cta-widget-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.faq-section__cta-widget-desc {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-snug);
+}
+
+.faq-section__cta-phone-link {
+    display: inline-block;
+    margin-block-start: var(--space-1);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-primary);
+}
+
+.faq-section__accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom strip
+   ------------------------------------------------------------------------- */
+.faq-section__bottom-highlights-strip {
+    padding-block: var(--space-card-padding-lg);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.faq-section__strip-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-grid-gap);
+}
+
+.faq-section__strip-item-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+.faq-section__strip-item-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.faq-section__strip-item-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.faq-section__strip-item-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.faq-section__strip-item-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+}
+
+/* ===========================================================================
+   FEATURED MEALS
+   Ref: image 7. Left-aligned header (unlike the centered headers elsewhere)
+   with a "View Full Menu" link on the same row, filter tabs, a carousel
+   track that framer animates via `x` transform (no CSS transition needed
+   on `.featured-meals__track` — the JS owns that), and a footer CTA card.
+   =========================================================================== */
+.featured-meals {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+}
+
+.featured-meals__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-primary);
+}
+
+.featured-meals__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+/* ---------------------------------------------------------------------------
+   Header — left aligned, description + CTA share a row
+   ------------------------------------------------------------------------- */
+.featured-meals__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    text-align: start;
+}
+
+.featured-meals__subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.featured-meals__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.featured-meals__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.featured-meals__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.featured-meals__meta-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-grid-gap);
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.featured-meals__description-wrapper {
+    max-width: 46ch; /* prose measure exception, see base.css */
+}
+
+.featured-meals__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.featured-meals__view-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-border-strong);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    transition: background-color var(--transition-fast);
+}
+
+.featured-meals__view-all-link:hover {
+    background-color: var(--color-surface-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Category tabs
+   ------------------------------------------------------------------------- */
+.featured-meals__tabs {
+    margin-block-start: var(--space-2);
+    width: 100%;
+}
+
+.featured-meals__tabs-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.featured-meals__tab-btn {
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-medium);
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.featured-meals__tab-btn--active {
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ---------------------------------------------------------------------------
+   Carousel
+   ------------------------------------------------------------------------- */
+.featured-meals__carousel {
+    position: relative;
+}
+
+.featured-meals__viewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* No transition here — framer drives `x` on this element directly via the
+   `animate` prop with its own tween config. A CSS transition on the same
+   property would double-animate or fight the JS-driven value. */
+.featured-meals__track {
+    display: flex;
+}
+
+.featured-meals__card-slide {
+    flex-shrink: 0;
+    padding-inline: var(--space-3);
+    box-sizing: border-box;
+}
+
+.featured-meals__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: var(--space-grid-gap);
+}
+
+.featured-meals__navigation {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.featured-meals__nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-border-default);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.featured-meals__nav-btn:hover {
+    background-color: var(--color-surface-muted);
+}
+
+.featured-meals__pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.featured-meals__pagination-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+    transition:
+        background-color var(--transition-fast),
+        width var(--transition-fast);
+}
+
+.featured-meals__pagination-dot--active {
+    width: var(--space-6);
+    background-color: var(--color-accent-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Bottom CTA card
+   ------------------------------------------------------------------------- */
+.featured-meals__bottom-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-card-padding-lg);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-muted);
+    box-shadow: var(--shadow-soft);
+    transition: box-shadow var(--transition-normal);
+}
+
+.featured-meals__bottom-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.featured-meals__bottom-card-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.featured-meals__bottom-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+}
+
+.featured-meals__bottom-card-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.featured-meals__bottom-card-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+}
+
+.featured-meals__bottom-card-arrow {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-accent-primary);
+}
+
+/* ===========================================================================
+   HOW IT WORKS
+   Ref: image 5. Centered header, three-up StepCard grid, bottom strip
+   matching the same divider-strip pattern used in FAQ / Plans.
+   =========================================================================== */
+.how-it-works {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+    background-color: var(--color-bg-secondary);
+}
+
+.how-it-works__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-secondary);
+}
+
+.how-it-works__decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.how-it-works__decor-shelf-left,
+.how-it-works__decor-foliage-right,
+.how-it-works__decor-cucumber-bottom {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.how-it-works__decor-shelf-left {
+    top: var(--space-8);
+    left: var(--space-6);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.how-it-works__decor-foliage-right {
+    top: var(--space-8);
+    right: var(--space-6);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.how-it-works__decor-cucumber-bottom {
+    bottom: var(--space-8);
+    right: var(--space-12);
+    width: clamp(80px, 8vw, 120px);
+}
+
+.how-it-works__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.how-it-works__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 52ch; /* prose measure exception, see base.css */
+    margin-inline: auto;
+    text-align: center;
+}
+
+.how-it-works__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.how-it-works__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.how-it-works__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.how-it-works__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.how-it-works__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.how-it-works__steps-wrapper {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-grid-gap-lg);
+}
+
+.how-it-works__strip-wrapper {
+    padding-block: var(--space-card-padding-lg);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.how-it-works__strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-grid-gap);
+}
+
+.how-it-works__strip-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+.how-it-works__strip-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.how-it-works__strip-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.how-it-works__strip-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.how-it-works__strip-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+}
+
+/* ===========================================================================
+   PLANS
+   Ref: image 6. Centered header, three-up PlanCard grid — the popular
+   card's floating badge overlaps the row above it, so the grid gets extra
+   top padding to avoid clipping against the header.
+   =========================================================================== */
+.plans {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+}
+
+.plans__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-primary);
+}
+
+.plans__decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.plans__decor-leaf-left,
+.plans__decor-thali-right,
+.plans__decor-widget-left {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.plans__decor-leaf-left {
+    top: var(--space-16);
+    left: var(--space-6);
+    width: clamp(80px, 8vw, 120px);
+}
+
+.plans__decor-thali-right {
+    top: var(--space-4);
+    right: var(--space-6);
+    width: clamp(140px, 14vw, 220px);
+}
+
+.plans__decor-widget-left {
+    bottom: var(--space-12);
+    left: var(--space-8);
+    width: clamp(80px, 8vw, 120px);
+}
+
+.plans__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.plans__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 52ch; /* prose measure exception, see base.css */
+    margin-inline: auto;
+    text-align: center;
+}
+
+.plans__tagline {
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.plans__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.plans__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.plans__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.plans__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.plans__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-grid-gap-lg);
+    /* Clears the popular card's floating badge, which overlaps upward
+       past this grid's own top edge. */
+    padding-block-start: var(--space-4);
+}
+
+.plans__footer-bar {
+    padding-block: var(--space-card-padding-lg);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.plans__footer-highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-grid-gap);
+}
+
+.plans__footer-highlight-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+.plans__footer-highlight-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.plans__footer-highlight-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.plans__footer-highlight-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.plans__footer-highlight-subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
+}
+
+/* ===========================================================================
+   WHY CHOOSE
+   Ref: image 8. Left column: left-aligned header, square photo with a
+   floating social-proof widget bottom-right. Right column: a vertical
+   stack of WhyChooseCard rows with a dashed SVG "spine" running behind
+   the icon column, drawn by the component's own inline SVG path.
+   =========================================================================== */
+.why-choose {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+}
+
+.why-choose__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-primary);
+}
+
+.why-choose__decorations-container {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.why-choose__decor-branch-left {
+    position: absolute;
+    top: var(--space-12);
+    left: var(--space-6);
+    width: clamp(80px, 8vw, 130px);
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.why-choose__decor-sparkle-top {
+    position: absolute;
+    top: var(--space-6);
+    left: 40%;
+    width: clamp(24px, 3vw, 40px);
+    opacity: 0.4;
+    color: var(--color-accent-secondary);
+    pointer-events: none;
+}
+
+.why-choose__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.why-choose__layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-grid-gap-lg);
+    align-items: start;
+}
+
+/* ---------------------------------------------------------------------------
+   Left column — narrative + image + floating widget
+   ------------------------------------------------------------------------- */
+.why-choose__narrative-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap);
+}
+
+.why-choose__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    text-align: start;
+}
+
+.why-choose__tagline {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-accent-secondary);
+}
+
+.why-choose__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.why-choose__heading-line {
+    display: block;
+}
+
+.why-choose__text-accent {
+    color: var(--color-accent-secondary);
+}
+
+.why-choose__subtitle {
+    max-width: 40ch; /* prose measure exception, see base.css */
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.why-choose__visual-composition {
+    position: relative;
+}
+
+.why-choose__main-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.why-choose__thali-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.why-choose__floating-widget {
+    position: absolute;
+    bottom: var(--space-4);
+    right: var(--space-4);
+    z-index: var(--z-index-overlay);
+    max-width: 85%;
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    padding: var(--space-card-padding);
+    box-shadow: var(--shadow-lg);
+}
+
+.why-choose__widget-header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.why-choose__widget-icon-box,
+.why-choose__widget-heart-icon {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.why-choose__widget-message {
+    flex: 1;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.why-choose__widget-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--color-border-default);
+}
+
+.why-choose__widget-avatars {
+    display: flex;
+    align-items: center;
+}
+
+.why-choose__widget-avatar-img {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    object-fit: cover;
+    margin-inline-start: var(--space-avatar-overlap);
+    flex-shrink: 0;
+}
+
+.why-choose__widget-avatar-img:first-child {
+    margin-inline-start: 0;
+}
+
+.why-choose__widget-avatar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-semibold);
+    border: 2px solid var(--color-surface);
+    margin-inline-start: var(--space-avatar-overlap);
+}
+
+.why-choose__widget-label {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Right column — dashed spine + card stack
+   ------------------------------------------------------------------------- */
+.why-choose__features-column {
+    position: relative;
+}
+
+.why-choose__timeline-spine {
+    position: absolute;
+    inset-block: 0;
+    left: var(--space-8);
+    width: 2rem;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.why-choose__spine-svg {
+    width: 100%;
+    height: 100%;
+    color: var(--color-border-strong);
+}
+
+.why-choose__cards-stack {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-grid-gap);
+}
+
+/* ===========================================================================
+   CTA SECTION
+   Ref: image 2 — exact match ("Your Next Homemade Meal is Just a Click
+   Away", "Order on WhatsApp" / "Call to Order", the four-icon feature row,
+   "Fresh Meals Happy You" circular badge, "Real food. Real ingredients.
+   Real happiness." floating card).
+   =========================================================================== */
+.cta-section {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+}
+
+.cta-section__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: linear-gradient(
+        180deg,
+        var(--color-bg-secondary),
+        var(--color-bg-tertiary)
+    );
+}
+
+/* Lightweight CSS-only texture — no grain/noise asset was provided, so
+   this approximates it with layered low-opacity radial gradients rather
+   than fabricating an image path that doesn't exist. */
+.cta-section__background-texture-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-image:
+        radial-gradient(
+            circle at 20% 30%,
+            rgba(61, 46, 20, 0.02) 0%,
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 80% 70%,
+            rgba(61, 46, 20, 0.02) 0%,
+            transparent 40%
+        );
+    pointer-events: none;
+}
+
+.cta-section__gradient-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background: var(--gradient-accent);
+    opacity: 0.04;
+    pointer-events: none;
+}
+
+.cta-section__decorations-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.cta-section__bg-illustration,
+.cta-section__leaf-decorations,
+.cta-section__kitchen-illustrations,
+.cta-section__corner-decorations {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.cta-section__bg-illustration {
+    bottom: var(--space-8);
+    left: var(--space-6);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.cta-section__corner-decorations {
+    top: var(--space-6);
+    left: var(--space-6);
+    width: clamp(60px, 6vw, 100px);
+}
+
+/* Shallow curved shape approximating the reference's bottom wave — no SVG
+   asset given, so this is a CSS border-radius trick rather than a real
+   wave path. Swap for an SVG if the curve needs to be precise. */
+.cta-section__bottom-wave-shape {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: var(--space-16);
+    background-color: var(--color-bg-primary);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    pointer-events: none;
+}
+
+.cta-section__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.cta-section__content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--space-grid-gap-lg);
+}
+
+/* ---------------------------------------------------------------------------
+   Left content
+   ------------------------------------------------------------------------- */
+.cta-section__left-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-content-gap);
+    text-align: start;
+}
+
+.cta-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.cta-section__main-heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.cta-section__heading-line {
+    display: block;
+}
+
+.cta-section__highlighted-text-wrapper {
+    color: var(--color-accent-primary);
+}
+
+.cta-section__accent-underline-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 2.5rem;
+    height: 0.375rem;
+    margin-block-start: var(--space-3);
+}
+
+.cta-section__accent-underline-wrapper::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.cta-section__accent-underline {
+    display: inline-block;
+    width: 100%;
+    height: 2px;
+    margin-inline-start: var(--space-3);
+    background-color: var(--color-accent-secondary);
+}
+
+.cta-section__description-wrapper {
+    max-width: 46ch; /* prose measure exception, see base.css */
+}
+
+.cta-section__description {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+/* ---------------------------------------------------------------------------
+   Feature row
+   ------------------------------------------------------------------------- */
+.cta-section__feature-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-grid-gap);
+}
+
+.cta-section__feature-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.cta-section__feature-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-12);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.cta-section__feature-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.cta-section__feature-title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.cta-section__feature-sub {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-snug);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons — WhatsApp filled, Call outlined. Note the outline/icon color
+   split: WhatsApp uses green (accent-primary), Call uses orange
+   (accent-secondary) — matches the reference, not a copy-paste of one
+   accent across both.
+   ------------------------------------------------------------------------- */
+.cta-section__buttons-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-btn-group-gap);
+    flex-wrap: wrap;
+}
+
+.cta-section__whatsapp-button,
+.cta-section__call-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-full);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+    /* No CSS transform — buttonInteraction (framer) owns hover/tap scale. */
+}
+
+.cta-section__whatsapp-button {
+    background-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-button);
+}
+
+.cta-section__whatsapp-button:hover {
+    background-color: var(--color-accent-primary-hover);
+}
+
+.cta-section__call-button {
+    background-color: transparent;
+    border: 1.5px solid var(--color-border-accent);
+    color: var(--color-text-primary);
+}
+
+.cta-section__call-button:hover {
+    background-color: var(--color-accent-secondary-subtle);
+}
+
+.cta-section__btn-icon-left {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.cta-section__btn-icon-left--call {
+    color: var(--color-accent-secondary);
+}
+
+.cta-section__btn-icon-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.cta-section__btn-text-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+}
+
+.cta-section__btn-label-main {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+}
+
+.cta-section__btn-label-sub {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    line-height: var(--line-height-tight);
+    opacity: 0.85;
+}
+
+/* Call button sits on a light background, not a solid fill — its sub
+   label needs a real color, not the white-on-dark opacity trick used on
+   the WhatsApp button. */
+.cta-section__call-button .cta-section__btn-label-sub {
+    color: var(--color-text-secondary);
+    opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Social proof — note `.cta-section__customer-count` here is inline text
+   emphasis inside a sentence ("Loved by 500+ happy customers"), not the
+   circular avatar-capping badge that pattern usually means elsewhere in
+   this codebase (base.css, Hero). Don't copy that badge treatment in here.
+   ------------------------------------------------------------------------- */
+.cta-section__social-proof-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-tight);
+    flex-wrap: wrap;
+    margin-block-start: var(--space-2);
+}
+
+.cta-section__avatar-group {
+    display: flex;
+    align-items: center;
+}
+
+.cta-section__avatar-item {
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    overflow: hidden;
+    margin-inline-start: var(--space-avatar-overlap);
+    flex-shrink: 0;
+}
+
+.cta-section__avatar-item:first-child {
+    margin-inline-start: 0;
+}
+
+.cta-section__avatar-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cta-section__social-meta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.cta-section__rating-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-secondary);
+}
+
+.cta-section__rating-stars svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.cta-section__supporting-text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+}
+
+.cta-section__customer-count {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Right visual
+   ------------------------------------------------------------------------- */
+.cta-section__right-visual {
+    position: relative;
+}
+
+.cta-section__right-decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    pointer-events: none;
+}
+
+.cta-section__decorative-leaves,
+.cta-section__corner-decorations-right,
+.cta-section__floating-decorative-icons {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-accent-primary);
+    pointer-events: none;
+}
+
+.cta-section__decorative-leaves {
+    top: calc(var(--space-8) * -1);
+    right: var(--space-6);
+    width: clamp(60px, 6vw, 100px);
+}
+
+.cta-section__main-food-image-wrapper {
+    position: relative;
+    z-index: var(--z-index-section);
+}
+
+.cta-section__image-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.cta-section__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cta-section__image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0) 65%,
+        rgba(0, 0, 0, 0.12) 100%
+    );
+    pointer-events: none;
+}
+
+.cta-section__image-accent {
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+/* Floating badge — approximate placement, see the same caveat used on
+   every other floating overlay in this file (Hero, WhyChoose, etc.) */
+.cta-section__floating-circular-badge-wrapper {
+    position: absolute;
+    top: calc(var(--space-6) * -1);
+    right: 12%;
+    z-index: var(--z-index-overlay);
+}
+
+.cta-section__floating-circular-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    width: clamp(120px, 12vw, 150px);
+    aspect-ratio: 1;
+    padding: var(--space-4);
+    text-align: center;
+    background-color: var(--color-surface-elevated);
+    border: 1px dashed var(--color-border-accent);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-lg);
+}
+
+.cta-section__badge-deco-top,
+.cta-section__badge-deco-bottom {
+    font-size: 0.875rem;
+    line-height: 1;
+    color: var(--color-accent-secondary);
+}
+
+.cta-section__badge-text-line {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.cta-section__badge-text-line--accent {
+    color: var(--color-accent-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.cta-section__floating-bottom-card-wrapper {
+    position: absolute;
+    bottom: var(--space-6);
+    right: var(--space-6);
+    z-index: var(--z-index-overlay);
+}
+
+.cta-section__floating-bottom-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-card-padding);
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.cta-section__floating-card-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent-primary);
+}
+
+.cta-section__floating-card-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.cta-section__floating-card-line {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+}
+
+.cta-section__floating-card-heart-marker {
+    position: absolute;
+    top: calc(var(--space-2) * -1);
+    right: calc(var(--space-2) * -1);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+/* ===========================================================================
+   TESTIMONIALS
+   Ref: image 4. Centered header, then a two-column composition — trust
+   badge + narrative + image + rating widget on the left, a testimonial
+   carousel on the right. Confirms the `isActive` assumption made earlier
+   in TestimonialCard (ui.css): this genuinely is carousel state, driven
+   by index match against `currentIndex`.
+   =========================================================================== */
+.testimonials {
+    position: relative;
+    overflow: clip;
+    padding-block: var(--space-section-block);
+}
+
+.testimonials__background-layer {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-background);
+    background-color: var(--color-bg-primary);
+}
+
+.testimonials__decorations {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-index-section);
+    pointer-events: none;
+}
+
+.testimonials__decor-foliage-right,
+.testimonials__decor-lineart-bottom {
+    position: absolute;
+    opacity: 0.3;
+    color: var(--color-border-strong);
+    pointer-events: none;
+}
+
+.testimonials__decor-foliage-right {
+    top: var(--space-8);
+    right: var(--space-6);
+    width: clamp(100px, 10vw, 160px);
+}
+
+.testimonials__decor-lineart-bottom {
+    bottom: var(--space-6);
+    left: var(--space-8);
+    width: clamp(80px, 8vw, 130px);
+}
+
+.testimonials__container {
+    position: relative;
+    z-index: var(--z-index-section);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+    width: 100%;
+    max-width: var(--container-content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-container-inline);
+}
+
+.testimonials__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 52ch; /* prose measure exception, see base.css */
+    margin-inline: auto;
+    text-align: center;
+}
+
+.testimonials__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-family-script);
+    font-size: var(--font-size-heading-s);
+    color: var(--color-accent-secondary);
+}
+
+.testimonials__heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.testimonials__divider {
+    position: relative;
+    width: 2.5rem;
+    height: 2px;
+    background-color: var(--color-accent-secondary);
+}
+
+.testimonials__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary);
+}
+
+.testimonials__subtitle {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.testimonials__composition-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section-header-gap);
+}
+
+/* ---------------------------------------------------------------------------
+   Left narrative block
+   ------------------------------------------------------------------------- */
+.testimonials__left-narrative-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-content-gap);
+}
+
+.testimonials__trust-badge-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.testimonials__trust-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    background-color: var(--color-accent-secondary-subtle);
+    color: var(--color-accent-secondary);
+}
+
+.testimonials__trust-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.testimonials__trust-label {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-s);
+    color: var(--color-text-secondary);
+}
+
+.testimonials__trust-count {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-m);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-secondary);
+}
+
+.testimonials__narrative-heading {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.testimonials__narrative-line {
+    display: block;
+}
+
+.testimonials__narrative-line--accent {
+    color: var(--color-accent-secondary);
+}
+
+.testimonials__narrative-description {
+    max-width: 40ch; /* prose measure exception, see base.css */
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.testimonials__visual-stack-frame {
+    position: relative;
+    margin-block-start: var(--space-2);
+}
+
+.testimonials__thali-image-crop-box {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.testimonials__thali-embedded-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.testimonials__rating-score-widget {
+    position: absolute;
+    bottom: var(--space-4);
+    right: calc(var(--space-6) * -1);
+    z-index: var(--z-index-overlay);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-card-padding);
+    text-align: center;
+    background-color: var(--color-surface-elevated);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.testimonials__widget-score-num {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-display-l);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-accent-primary);
+    line-height: 1;
+}
+
+.testimonials__widget-stars-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-accent-secondary);
+}
+
+.testimonials__widget-star-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.testimonials__widget-label {
+    max-width: 12ch;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-caption);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-snug);
+}
+
+/* ---------------------------------------------------------------------------
+   Right carousel block
+   ------------------------------------------------------------------------- */
+.testimonials__carousel {
+    position: relative;
+}
+
+.testimonials__viewport {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* No CSS transition — framer drives `x` directly, same reasoning as
+   `.featured-meals__track`. */
+.testimonials__track {
+    display: flex;
+}
+
+.testimonials__card-slide {
+    flex-shrink: 0;
+    padding-inline: var(--space-3);
+    box-sizing: border-box;
+}
+
+.testimonials__controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-grid-gap);
+    margin-block-start: var(--space-grid-gap);
+}
+
+.testimonials__navigation {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.testimonials__nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-border-default);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.testimonials__nav-btn:hover {
+    background-color: var(--color-surface-muted);
+}
+
+.testimonials__pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.testimonials__pagination-dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+    transition:
+        background-color var(--transition-fast),
+        width var(--transition-fast);
+}
+
+.testimonials__pagination-dot--active {
+    width: var(--space-6);
+    background-color: var(--color-accent-primary);
+}
+
+.testimonials__progress-bar-track {
+    flex-basis: 100%;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-default);
+    overflow: hidden;
+    margin-block-start: var(--space-2);
+}
+
+/* No CSS width transition — framer animates `width` directly via the
+   `animate` prop, same reasoning as `.featured-meals__track`. */
+.testimonials__progress-bar-fill {
+    height: 100%;
+    background-color: var(--color-accent-primary);
+    border-radius: var(--radius-full);
+}

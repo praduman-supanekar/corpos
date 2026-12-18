@@ -1,0 +1,50 @@
+{
+  "wasteCategories": [
+    { "id": "preparation", "name": "Preparation Waste", "color": "#f59e0b" },
+    { "id": "overproduction", "name": "Overproduction", "color": "#ef4444" },
+    { "id": "spoilage", "name": "Spoilage", "color": "#8b5cf6" },
+    { "id": "plate_waste", "name": "Plate Waste", "color": "#ec4899" },
+    { "id": "expired_inventory", "name": "Expired Inventory", "color": "#6b7280" }
+  ],
+  "orderStatuses": [
+    { "id": "pending", "name": "Pending", "color": "#9ca3af", "sortOrder": 1 },
+    { "id": "confirmed", "name": "Confirmed", "color": "#3b82f6", "sortOrder": 2 },
+    { "id": "preparing", "name": "Preparing", "color": "#f59e0b", "sortOrder": 3 },
+    { "id": "ready", "name": "Ready", "color": "#10b981", "sortOrder": 4 },
+    { "id": "picked_up", "name": "Picked Up", "color": "#6366f1", "sortOrder": 5 },
+    { "id": "in_transit", "name": "In Transit", "color": "#8b5cf6", "sortOrder": 6 },
+    { "id": "delivered", "name": "Delivered", "color": "#059669", "sortOrder": 7 },
+    { "id": "cancelled", "name": "Cancelled", "color": "#ef4444", "sortOrder": 8 }
+  ],
+  "loungeContentTypes": [
+    { "id": "daily_menu", "name": "Daily Menu", "duration": 60 },
+    { "id": "announcement", "name": "Announcement", "duration": 30 },
+    { "id": "etiquette", "name": "Etiquette Message", "duration": 20 },
+    { "id": "survey", "name": "Survey", "duration": 45 },
+    { "id": "promotion", "name": "Promotion", "duration": 30 },
+    { "id": "emergency", "name": "Emergency Alert", "duration": 0 }
+  ],
+  "departments": [
+    "Engineering", "Marketing", "Sales", "HR", "Finance", "Operations", "IT", "Legal"
+  ],
+  "locations": [
+    { "id": "main_cafeteria", "name": "Main Cafeteria", "building": "Building A" },
+    { "id": "north_kitchen", "name": "North Kitchen", "building": "Building B" },
+    { "id": "south_lounge", "name": "South Lounge", "building": "Building C" },
+    { "id": "executive_dining", "name": "Executive Dining", "building": "Building A" }
+  ],
+  "notificationChannels": [
+    { "id": "email", "name": "Email", "enabled": true },
+    { "id": "sms", "name": "SMS", "enabled": false, "placeholder": true },
+    { "id": "push", "name": "Push (FCM)", "enabled": true },
+    { "id": "in_app", "name": "In-App", "enabled": true }
+  ],
+  "exportFormats": ["pdf", "excel", "csv"],
+  "pollingIntervals": {
+    "deliveryTracking": 5000,
+    "stationQueue": 5000,
+    "loungeScreen": 30000,
+    "notifications": 15000,
+    "mealCount": 10000
+  }
+}
