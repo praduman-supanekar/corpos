@@ -1,0 +1,266 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["collaborators", "ports", "archived", "showcases"],
+  "properties": {
+    "collaborators": {
+      "$id": "#all-collaborators",
+      "title": "All Collaborators",
+      "description": "Represents all maintainers and contributors to all ports.",
+      "type": "array",
+      "minItems": 1,
+      "$ref": "#/$defs/collaborators"
+    },
+    "ports": {
+      "$id": "#ports",
+      "title": "Ports",
+      "type": "object",
+      "description": "All ports in the Catppuccin organisation.",
+      "patternProperties": {
+        "[A-Za-z0-9_\\-]": {
+          "$id": "#ports/port",
+          "title": "Port",
+          "type": "object",
+          "description": "The GitHub repository name of the port.",
+          "examples": ["nvim"],
+          "required": [
+            "categories",
+            "name",
+            "platform",
+            "color",
+            "current-maintainers"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/port-display-name"
+            },
+            "categories": {
+              "$ref": "#/$defs/port-categories"
+            },
+            "platform": {
+              "$ref": "#/$defs/port-platform"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "icon": {
+              "$ref": "#/$defs/icon"
+            },
+            "alias": {
+              "$id": "#ports/port/alias",
+              "title": "Alias",
+              "description": "If another port provides the theme for this port, provide the name of the other port here (e.g. `vscode` for `azuredatastudio`, where Azure Data Studio uses the VS Code theme).",
+              "type": "string"
+            },
+            "url": {
+              "$id": "#ports/port/url",
+              "title": "URL",
+              "description": "If the port is hosted on a specific URL, provide it here.",
+              "examples": [
+                "https://github.com/catppuccin/vscode/tree/compiled"
+              ],
+              "type": "string"
+            },
+            "links": {
+              "$id": "#ports/port/links",
+              "title": "Links",
+              "description": "Links to the port on marketplaces, app stores; documentation, preview pages, etc.",
+              "type": "array",
+              "items": {
+                "$id": "#links/item",
+                "title": "Link",
+                "type": "object",
+                "required": ["name", "url"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "$id": "#ports/port/links/link/name",
+                    "title": "Link Name",
+                    "type": "string"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/color"
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/icon"
+                  },
+                  "url": {
+                    "$id": "#ports/port/links/link/url",
+                    "title": "Link Url",
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "upstreamed": {
+              "$id": "#ports/port/upstreamed",
+              "title": "Upstreamed",
+              "description": "Boolean indicating whether the port has been upstreamed.",
+              "type": "boolean"
+            },
+            "current-maintainers": {
+              "$id": "#ports/port/current-maintainers",
+              "title": "Current Maintainers",
+              "description": "List of all active maintainers for this port.",
+              "type": "array",
+              "$ref": "#/$defs/collaborators"
+            },
+            "past-maintainers": {
+              "$id": "#ports/port/past-maintainers",
+              "title": "Past Maintainers",
+              "description": "List of all maintainers that have previously maintained this port.",
+              "type": "array",
+              "minItems": 1,
+              "$ref": "#/$defs/collaborators"
+            }
+          }
+        }
+      }
+    },
+    "archived": {
+      "$id": "#archived",
+      "title": "Archived Ports",
+      "description": "All archived ports in the Catppuccin organisation.",
+      "type": "object",
+      "patternProperties": {
+        "[A-Za-z0-9_\\-]": {
+          "$id": "#archived/port/name",
+          "title": "Archived Port",
+          "type": "object",
+          "description": "The GitHub repository name of the archived port.",
+          "examples": ["steam"],
+          "required": ["name", "reason", "categories", "platform", "color"],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/port-display-name"
+            },
+            "reason": {
+              "$id": "#/archived/port/reason",
+              "title": "Archive Reason",
+              "description": "A short summary of why the port was archived.",
+              "type": "string"
+            },
+            "categories": {
+              "$ref": "#/$defs/port-categories"
+            },
+            "platform": {
+              "$ref": "#/$defs/port-platform"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "icon": {
+              "$ref": "#/$defs/icon"
+            }
+          }
+        }
+      }
+    },
+    "showcases": {
+      "$id": "#showcases",
+      "type": "array",
+      "description": "Each showcase listed in the README",
+      "items": {
+        "$id": "#showcase/item",
+        "type": "object",
+        "required": ["title", "link", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "$id": "#showcase/showcase/title",
+            "title": "Showcase Title",
+            "type": "string"
+          },
+          "link": {
+            "$id": "#showcase/showcase/link",
+            "title": "Showcase Link",
+            "type": "string"
+          },
+          "description": {
+            "$id": "#showcase/showcase/description",
+            "title": "Showcase Description",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "collaborators": {
+      "$id": "#collaborators",
+      "description": "The GitHub username of the collaborator.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "port-display-name": {
+      "$id": "#port-display-name",
+      "title": "Name",
+      "description": "The name of the software the port is for.",
+      "type": "string",
+      "examples": ["Neovim"]
+    },
+    "port-categories": {
+      "$id": "#port-categories",
+      "title": "Categories",
+      "description": "The categories that fit the port the most, the first category is the primary category which the port will be listed under on the README.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "https://raw.githubusercontent.com/catppuccin/catppuccin/refs/heads/main/resources/categories.schema.json#/$defs/category"
+      }
+    },
+    "port-platform": {
+      "$id": "#port-platform",
+      "title": "Platform",
+      "description": "The platforms of the port where Catppuccin can be applied. Set to empty if defining platforms does not make sense for the port. For example, Tailwind CSS isn't restricted by platform. If empty, it will be excluded from the website's platform filters.",
+      "type": "array",
+      "items": {
+        "$id": "#ports/port/platform",
+        "title": "PlatformKey",
+        "type": "string",
+        "enum": ["android", "ios", "linux", "macos", "windows", "web"],
+        "examples": [
+          ["linux", "macos", "windows"],
+          ["android", "ios"]
+        ]
+      }
+    },
+    "icon": {
+      "$id": "#icon",
+      "title": "Icon",
+      "description": "The icon to use on the Catppuccin website. This should be the same name as the SVG file on https://simpleicons.org/. If a `.svg` suffix is present, it's taken from the local website repository resources.",
+      "type": "string",
+      "examples": ["neovim", "neovim.svg"]
+    },
+    "color": {
+      "$id": "#color",
+      "title": "Color",
+      "description": "The fill color for the icon on the Catppuccin website, which should match the color used by Simple Icons. If the icon does not exist in Simple Icons, choose the most suitable color from the branding.",
+      "type": "string",
+      "enum": [
+        "rosewater",
+        "flamingo",
+        "pink",
+        "mauve",
+        "red",
+        "maroon",
+        "peach",
+        "yellow",
+        "green",
+        "teal",
+        "sky",
+        "sapphire",
+        "blue",
+        "lavender",
+        "text"
+      ],
+      "examples": ["pink"]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/catppuccin/catppuccin/refs/heads/main/resources/categories.schema.json",
+  "title": "Category Definitions",
+  "description": "The categories listed in the README.",
+  "type": "array",
+  "items": {
+    "$id": "#category-definitions/item",
+    "title": "Category Item",
+    "type": "object",
+    "required": [
+      "key",
+      "name",
+      "description",
+      "emoji"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "key": {
+        "$id": "#category-definitions/category/key",
+        "title": "key",
+        "description": "Unique identifier for the category.",
+        "type": "string",
+        "$ref": "#/$defs/category"
+      },
+      "name": {
+        "$id": "#category-definitions/category/name",
+        "title": "Name",
+        "description": "Display name of the category.",
+        "type": "string"
+      },
+      "description": {
+        "$id": "#category-definitions/category/description",
+        "title": "Description",
+        "description": "Detailed description of what the category is.",
+        "type": "string"
+      },
+      "emoji": {
+        "$id": "#category-definitions/category/emoji",
+        "title": "Emoji",
+        "description": "Emoji representing the category.",
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "category": {
+      "$id": "#category",
+      "type": "string",
+      "enum": [
+        "3d_modelling",
+        "analytics",
+        "application_launcher",
+        "artificial_intelligence",
+        "boot_loader",
+        "browser",
+        "browser_extension",
+        "cli",
+        "code_editor",
+        "desktop_environment",
+        "development",
+        "discussion_forum",
+        "document_viewer",
+        "documentation_generator",
+        "education",
+        "email_client",
+        "entertainment",
+        "file_manager",
+        "game",
+        "game_development",
+        "health_and_fitness",
+        "library",
+        "music",
+        "news_and_journalism",
+        "note_taking",
+        "notification_daemon",
+        "package_registry",
+        "photo_and_video",
+        "productivity",
+        "search_engine",
+        "social_networking",
+        "syntax_highlighting",
+        "system",
+        "terminal",
+        "translation_tool",
+        "userstyle",
+        "wiki",
+        "window_manager"
+      ]
+    }
+  }
+}

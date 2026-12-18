@@ -1,0 +1,88 @@
+.benchmark {
+  display: none;
+
+  &.is-enabled {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: block;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 200;
+    color: var(--popup-text);
+    background: var(--benchmark-color);
+  }
+}
+
+.benchmark_row + .benchmark_row {
+  padding-top: 4px;
+}
+
+.benchmark_value {
+  display: inline-block;
+  min-width: 52px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.benchmark_batch {
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--popup-button);
+}
+
+.benchmark_run {
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--popup-button);
+  border: none;
+  border-radius: 8px;
+
+  &:hover {
+    color: var(--benchmark-color);
+    background: var(--popup-text);
+  }
+}
+
+.benchmark_status {
+  margin-left: 8px;
+}
+
+.benchmark_table {
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.benchmark_table th {
+  font-weight: 200;
+}
+
+.benchmark_table th,
+.benchmark_table td {
+  padding: 2px 0 2px 10px;
+  text-align: right;
+}
+
+.benchmark_table tbody th {
+  text-align: left;
+}
+
+.benchmark_table tbody td {
+  font-weight: 400;
+}
+
+.benchmark_table th:first-child,
+.benchmark_table td:first-child {
+  padding-left: 0;
+}
+
+.benchmark_table th:nth-child(1) {
+  width: 110px;
+}
+
+.benchmark_table th:nth-child(n + 2) {
+  width: 56px;
+}
