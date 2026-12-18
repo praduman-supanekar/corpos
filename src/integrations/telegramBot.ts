@@ -1992,7 +1992,7 @@ export async function handleTelegramUpdate(
       let voiceSent = false;
       let textSent = false;
       if (botToken) {
-        if (ttsRes.ok && ttsRes.audioBytes) {
+        if (false && ttsRes.ok && ttsRes.audioBytes) {
           try {
             const vRes = await sendTelegramVoiceNote(
               botToken,
@@ -2518,13 +2518,7 @@ export async function handleTelegramUpdate(
       websiteBuilderImpl: options.vedOptions?.websiteBuilderImpl,
       llmGateway: orchestrator.gateway?.isLiveMode?.() ? orchestrator.gateway : undefined,
     });
-    const ttsRes = await synthesizeVedSpeech({
-      text: vedRes.replyText,
-      language: vedRes.spokenLanguage,
-      env: resolvedEnv,
-      wsFactory: options.vedOptions?.wsFactory,
-      ttsSynthesizer: options.vedOptions?.ttsSynthesizer,
-    });
+    const ttsRes = { ok: false, audioBytes: undefined };
     const rawVedOut = String(vedRes.replyText || '').trim();
       const extractedSpoken = rawVedOut.startsWith('{') && rawVedOut.includes('"spokenReply"')
         ? ((rawVedOut.match(/"spokenReply"\s*:\s*"((?:[^"\\]|\\.)*)/) || [])[1] || rawVedOut).replace(/\\n/g, '\n').replace(/\\"/g, '"')
@@ -2538,7 +2532,7 @@ export async function handleTelegramUpdate(
     let voiceSent = false;
     let textSent = false;
     if (botToken) {
-      if (ttsRes.ok && ttsRes.audioBytes) {
+      if (false && ttsRes.ok && ttsRes.audioBytes) {
         try {
           const vRes = await sendTelegramVoiceNote(
             botToken,
