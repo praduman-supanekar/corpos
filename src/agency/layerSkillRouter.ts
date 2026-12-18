@@ -1,3 +1,4 @@
+import { buildDynamicLayerSkillPack } from './genomeFusionBrain.ts';
 import { buildMultiFusionGenomePrompt } from './genomeFusionBrain.ts';
 /**
  * CorpOS Multi-Layer Skill Router, Unique Design Synthesizer & Zoya Viewer/Buyer Brain
@@ -215,7 +216,6 @@ export function synthesizeUniqueDesignRecipe(options: {
     : (_genomeNicheMap[serviceCategory] || 'layouts-architecture');
   const _genomeDna = buildMultiFusionGenomePrompt(root, _gVault, `${options.company || 'client'}:${options.niche || 'web'}`, 1800);
   if (_genomeDna.selectedFiles.length) {
-    loadedSkills.push(..._genomeDna.selectedFiles.map((f) => 'genome-vault/' + f));
   }
   const _gsapCore = readCompactSkill(path.join(root, 'skills/gsap-core/SKILL.md'), 700);
   const _gsapScroll = readCompactSkill(path.join(root, 'skills/gsap-scrolltrigger/SKILL.md'), 700);
