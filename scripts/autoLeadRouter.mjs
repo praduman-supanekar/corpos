@@ -132,7 +132,7 @@ async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
   const apiKey = process.env.CORPOS_GEMINI_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return nicheInfo.fallbackHook;
 
-  const model = process.env.CORPOS_GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.CORPOS_GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const prompt = [
     `Write a unique, crisp 2-line WhatsApp opening hook (MAX 140 characters total, Romanized Marathi + English Pune style, plain text only, NO links, NO prices, NO email, NO greeting) for this local Pune business:`,
     `Business: ${fullName}`,
@@ -142,7 +142,7 @@ async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
 
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const timer = setTimeout(() => ctrl.abort(), 12000);
     const res = await fetch(
       `${GEMINI_BASE}${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
@@ -176,14 +176,22 @@ async function buildCustomWhatsAppMessage(cleanName, fullName) {
   return [
     `Namaskar *${cleanName}* Team,`,
     ``,
-    `Me Praduman — CorpOS Digital Studio (Pune & Satara) madhun.`,
+    `Me Praduman — Founder, *CorpOS Digital Studio* (Pune & Satara).`,
     customHook,
     ``,
-    `Sample Demo (fakat example ahe — tumchya real photos & pasantinusar 100% custom banavun deu):`,
+    `*Aamchi Services (100% Custom-Made):*`,
+    `• Tumche real photos, brand colors & modern mobile design`,
+    `• Simple Fast Build (₹999–₹1,499) | Custom Website & System (₹2,999–₹6,999)`,
+    `• Live preview phone var pahilyanantarach payment`,
+    ``,
+    `*Live Sample Demo (Example):*`,
     nicheInfo.demoUrl,
     ``,
-    `Aavdla tar fakt *"YES"* reply kara — tumchya sathi free custom preview & quote pathavto.`,
-    `— Praduman | CorpOS Digital Studio`,
+    `*CorpOS Studio Main Website:*`,
+    SITE_URL,
+    ``,
+    `Aavdla tar ithech *"YES"* reply kara — tumchya sathi free custom preview pathavto.`,
+    `— *Praduman* | CorpOS Digital Studio`,
   ].join('\n');
 }
 
