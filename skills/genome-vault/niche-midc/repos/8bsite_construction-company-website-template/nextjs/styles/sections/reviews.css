@@ -1,0 +1,17 @@
+/* section:reviews: from the HTML version's <style data-8b-part="section:reviews"> block */
+@layer template.sections {
+  #reviews { padding: var(--space-2) var(--space-1); }
+  #reviews .reviews__head { row-gap: 24px; margin-bottom: 64px; }
+  #reviews .reviews__head h2 { grid-column: 1 / 8; }
+  #reviews .reviews__intro { grid-column: 8 / 13; align-self: end; }
+  #reviews .reviews__stack { display: grid; gap: 24px; }
+  #reviews .review { min-height: 62vh; display: flex; padding: clamp(24px, 4vw, 56px); transform-origin: 50% 0; }
+  #reviews .review__body { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; width: 100%; }
+  #reviews .review__quote { max-width: 21em; font-size: clamp(26px, 3.5vw, 50px); line-height: 1.06; }
+  #reviews .review__who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-top: 16px; border-top: 1px solid currentColor; }
+  @media (max-width: 800px) {
+    #reviews .reviews__head h2, #reviews .reviews__intro { grid-column: 1 / -1; }
+    #reviews .reviews__head { margin-bottom: 40px; }
+    #reviews .review { min-height: 58vh; }
+  }
+}

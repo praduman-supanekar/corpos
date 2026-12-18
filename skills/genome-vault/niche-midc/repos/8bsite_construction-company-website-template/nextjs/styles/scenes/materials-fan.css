@@ -1,0 +1,25 @@
+/* scene:materials-fan: from the HTML version's <style data-8b-part="scene:materials-fan"> block */
+@layer template.scenes {
+[data-8b-live] #materials .mat__tone { display: block; position: absolute; inset: 0; pointer-events: none; }
+[data-8b-live] #materials .mat:nth-child(5n + 1) .mat__tone { background: var(--color-3); }
+[data-8b-live] #materials .mat:nth-child(5n + 2) .mat__tone { background: var(--color-4); }
+[data-8b-live] #materials .mat:nth-child(5n + 3) .mat__tone { background: var(--color-5); }
+[data-8b-live] #materials .mat:nth-child(5n + 4) .mat__tone { background: var(--color-6); }
+[data-8b-live] #materials .mat:nth-child(5n + 5) .mat__tone { background: var(--color-2); }
+[data-8b-live] #materials { timeline-scope: --materials-strips; --materials-end: 84vh; }
+[data-8b-live] #materials .materials__strips { view-timeline: --materials-strips block; }
+[data-8b-live] #materials .materials__strips > .mat {
+  animation-name: materials-unfold; animation-timeline: --materials-strips; animation-fill-mode: both;
+  animation-timing-function: linear(0, 0, 0.0001, 0.0003, 0.0008, 0.0019, 0.004, 0.0075, 0.0128, 0.0205, 0.0313, 0.0457, 0.0648, 0.0892, 0.1201, 0.1582, 0.2048, 0.261, 0.3281, 0.4073, 0.5, 0.5927, 0.672, 0.739, 0.7952, 0.8418, 0.88, 0.9107, 0.9352, 0.9543, 0.9688, 0.9795, 0.9872, 0.9925, 0.996, 0.998, 0.9992, 0.9998, 1, 1, 1);
+  animation-range: cover calc(18vh + var(--materials-a, 0) * (var(--materials-end) - 18vh)) cover calc(18vh + var(--materials-b, 1) * (var(--materials-end) - 18vh));
+}
+[data-8b-live] #materials .materials__strips > .mat > .mat__tone {
+  animation-name: materials-tone; animation-timeline: --materials-strips; animation-fill-mode: both; animation-timing-function: linear;
+  animation-range: cover calc(18vh + var(--materials-ta, 0) * (var(--materials-end) - 18vh)) cover calc(18vh + var(--materials-tb, 1) * (var(--materials-end) - 18vh));
+}
+@keyframes materials-unfold { from { translate: var(--materials-x, 0px) var(--materials-y, 0px); clip-path: inset(0px var(--materials-cr, 0px) var(--materials-cb, 0px) 0px); } to { translate: 0 0; clip-path: inset(0px); } }
+@keyframes materials-tone { from { opacity: 1; } to { opacity: 0; } }
+@media (width < 800px) {
+  [data-8b-live] #materials { --materials-end: 92vh; }
+}
+}

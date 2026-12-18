@@ -1,0 +1,254 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #9E7FFF;
+  --color-secondary: #38bdf8;
+  --color-accent: #f472b6;
+  --color-background: #171717;
+  --color-surface: #262626;
+  --color-text: #FFFFFF;
+  --color-text-secondary: #A3A3A3;
+  --color-border: #2F2F2F;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+}
+
+html.light {
+  --tw-bg-opacity: 1;
+  background-color: #fff;
+  color: #171717;
+}
+html.dark {
+  --tw-bg-opacity: 1;
+  background-color: #171717;
+  color: #fff;
+}
+
+.bg-primary { background-color: var(--color-primary) !important; }
+.bg-secondary { background-color: var(--color-secondary) !important; }
+.bg-accent { background-color: var(--color-accent) !important; }
+.text-primary { color: var(--color-primary) !important; }
+.text-secondary { color: var(--color-secondary) !important; }
+.text-accent { color: var(--color-accent) !important; }
+.border-primary { border-color: var(--color-primary) !important; }
+.border-secondary { border-color: var(--color-secondary) !important; }
+.border-accent { border-color: var(--color-accent) !important; }
+
+/* Responsive typography and spacing improvements */
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: 'Inter', 'sans-serif';
+  background: var(--color-background);
+  color: var(--color-text);
+  transition: background 0.3s, color 0.3s;
+}
+
+@media (max-width: 1024px) {
+  html { font-size: 15px; }
+}
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+}
+@media (max-width: 640px) {
+  html { font-size: 13px; }
+}
+
+/* Consistent border radius and shadow for all cards/components */
+.rounded-2xl, .rounded-xl, .rounded-lg, .rounded-full {
+  border-radius: 1rem !important;
+}
+.shadow-lg, .shadow-xl, .shadow-inner {
+  box-shadow: 0 4px 32px 0 rgba(158,127,255,0.08), 0 1.5px 6px 0 rgba(0,0,0,0.04);
+}
+
+/* Button and input focus states for accessibility */
+button:focus, a:focus, input:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary);
+}
+
+/* Fix for overflow on mobile */
+body, html {
+  overflow-x: hidden;
+}
+
+/* Ensure images never overflow their containers */
+img, video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Consistent spacing for sections */
+section {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  section {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  section {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Fix for dark mode input backgrounds */
+input, textarea {
+  background-color: #f3f4f6;
+  color: #171717;
+  transition: background 0.2s, color 0.2s;
+}
+html.dark input, html.dark textarea {
+  background-color: #23272f;
+  color: #fff;
+}
+
+/* Consistent link styles */
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+a:hover, a:focus {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* Fix for button contrast in both themes */
+button, .btn {
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+/* Button base styles for theme consistency */
+.btn,
+button,
+input[type="submit"] {
+  font-family: inherit;
+  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.75rem 2rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px 0 rgba(158,127,255,0.08);
+  outline: none;
+}
+
+.btn-primary,
+button.btn-primary,
+input[type="submit"].btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+.btn-primary:hover,
+button.btn-primary:hover,
+input[type="submit"].btn-primary:hover {
+  background: #7c5fd6;
+}
+
+.btn-secondary,
+button.btn-secondary {
+  background: var(--color-secondary);
+  color: #fff;
+}
+.btn-secondary:hover,
+button.btn-secondary:hover {
+  background: #0ea5e9;
+}
+
+.btn-accent,
+button.btn-accent {
+  background: var(--color-accent);
+  color: #fff;
+}
+.btn-accent:hover,
+button.btn-accent:hover {
+  background: #ec4899;
+}
+
+.btn-outline,
+button.btn-outline {
+  background: transparent;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+}
+.btn-outline:hover,
+button.btn-outline:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-ghost,
+button.btn-ghost {
+  background: transparent;
+  color: var(--color-primary);
+}
+.btn-ghost:hover,
+button.btn-ghost:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* Dark theme button overrides */
+html.dark .btn-primary,
+html.dark button.btn-primary,
+html.dark input[type="submit"].btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+html.dark .btn-primary:hover,
+html.dark button.btn-primary:hover,
+html.dark input[type="submit"].btn-primary:hover {
+  background: #7c5fd6;
+}
+html.dark .btn-secondary,
+html.dark button.btn-secondary {
+  background: var(--color-secondary);
+  color: #fff;
+}
+html.dark .btn-secondary:hover,
+html.dark button.btn-secondary:hover {
+  background: #0ea5e9;
+}
+html.dark .btn-accent,
+html.dark button.btn-accent {
+  background: var(--color-accent);
+  color: #fff;
+}
+html.dark .btn-accent:hover,
+html.dark button.btn-accent:hover {
+  background: #ec4899;
+}
+html.dark .btn-outline,
+html.dark button.btn-outline {
+  background: transparent;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+}
+html.dark .btn-outline:hover,
+html.dark button.btn-outline:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+html.dark .btn-ghost,
+html.dark button.btn-ghost {
+  background: transparent;
+  color: var(--color-primary);
+}
+html.dark .btn-ghost:hover,
+html.dark button.btn-ghost:hover {
+  background: var(--color-primary);
+  color: #fff;
+}

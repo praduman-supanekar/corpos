@@ -1,0 +1,28 @@
+/* section:process: from the HTML version's <style data-8b-part="section:process"> block */
+@layer template.sections {
+  #process { padding: var(--space-2) var(--space-1); overflow: clip; }
+  #process .process__stage { display: grid; grid-template-rows: auto 1fr; gap: 44px; }
+  #process .process__head { row-gap: 24px; }
+  #process .process__head h2 { grid-column: 1 / 8; }
+  #process .process__intro { grid-column: 8 / 13; align-self: end; }
+  #process .process__wall { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(176px, auto)); gap: 8px; }
+  #process .step { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 22px; row-gap: 8px; padding: 22px 24px; }
+  #process .step__num { grid-row: 1 / 4; padding-top: 8px; }
+  #process .step p { max-width: 28em; }
+  #process .step__when { align-self: end; }
+  #process .step-blank { background: var(--color-4); }
+  #process .process__wall > :nth-child(1) { grid-area: 3 / 1 / 4 / 5; }
+  #process .process__wall > :nth-child(2) { grid-area: 3 / 5 / 4 / 9; }
+  #process .process__wall > :nth-child(3) { grid-area: 2 / 1 / 3 / 3; }
+  #process .process__wall > :nth-child(4) { grid-area: 2 / 3 / 3 / 7; }
+  #process .process__wall > :nth-child(5) { grid-area: 2 / 7 / 3 / 9; background: var(--color-6); }
+  #process .process__wall > :nth-child(6) { grid-area: 1 / 1 / 2 / 5; }
+  #process .process__wall > :nth-child(7) { grid-area: 1 / 5 / 2 / 9; }
+  @media (max-width: 899.98px) {
+    #process .process__head h2, #process .process__intro { grid-column: 1 / -1; }
+    #process .process__wall { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    #process .process__wall > :nth-child(n) { grid-area: auto; }
+    #process .process__wall > .step-blank { display: none; }
+    #process .step { min-height: 150px; }
+  }
+}

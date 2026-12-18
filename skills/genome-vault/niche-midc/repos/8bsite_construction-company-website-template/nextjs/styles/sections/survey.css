@@ -1,0 +1,38 @@
+/* section:survey: from the HTML version's <style data-8b-part="section:survey"> block */
+@layer template.sections {
+  #survey { --survey-pad-x: clamp(44px, 9vw, 132px); --survey-pad-y: clamp(52px, 8vw, 104px); padding: var(--space-2) var(--space-1); row-gap: 56px; }
+  #survey .survey__head { grid-column: 2 / 12; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--space-3); row-gap: 28px; }
+  #survey .survey__head h2 { grid-column: 1 / 9; }
+  #survey .survey__intro { grid-column: 5 / 11; }
+  #survey .survey__drawing { grid-column: 2 / 12; display: grid; gap: 14px; }
+  #survey .survey__zone { position: relative; padding: var(--survey-pad-y) var(--survey-pad-x); background: var(--color-3); }
+  #survey .survey__photo { position: relative; aspect-ratio: 16 / 9; overflow: hidden; clip-path: inset(0% 0% 0% 0% round 0px); background: var(--color-4); }
+  #survey .survey__photo img { width: 100%; height: 100%; object-fit: cover; }
+  #survey .survey__x { position: absolute; width: 16px; height: 16px; }
+  #survey .survey__x::before, #survey .survey__x::after { content: ""; position: absolute; left: 50%; top: -2px; width: 1.5px; height: 20px; background: var(--color-7); }
+  #survey .survey__x::before { transform: rotate(45deg); }
+  #survey .survey__x::after { transform: rotate(-45deg); }
+  #survey .survey__x--tl { left: 18px; top: 18px; }
+  #survey .survey__x--tr { right: 18px; top: 18px; }
+  #survey .survey__x--bl { left: 18px; bottom: 18px; }
+  #survey .survey__x--br { right: 18px; bottom: 18px; }
+  #survey .survey__width { position: absolute; left: var(--survey-pad-x); right: var(--survey-pad-x); top: calc(var(--survey-pad-y) / 2 - 10px); background: var(--color-3); }
+  #survey .survey__height { position: absolute; top: var(--survey-pad-y); bottom: var(--survey-pad-y); right: calc(var(--survey-pad-x) / 2 - 10px); background: var(--color-3); }
+  #survey .survey__notes { grid-column: 2 / 12; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--space-3); }
+  #survey .survey__notes li { display: grid; align-content: start; gap: 10px; padding-top: 16px; border-top: 1px solid var(--color-2); }
+  #survey .survey__notes .note__label { display: flex; gap: 14px; }
+  @media (max-width: 900px) {
+    #survey .survey__head, #survey .survey__drawing, #survey .survey__notes { grid-column: 1 / -1; }
+    #survey .survey__head h2, #survey .survey__intro { grid-column: 1 / -1; }
+    #survey .survey__notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    #survey { --survey-pad-x: 40px; --survey-pad-y: 48px; }
+    #survey .survey__photo { aspect-ratio: 4 / 5; }
+    #survey .survey__notes { grid-template-columns: minmax(0, 1fr); }
+    #survey .survey__x--tl, #survey .survey__x--tr { top: 12px; }
+    #survey .survey__x--bl, #survey .survey__x--br { bottom: 12px; }
+    #survey .survey__x--tl, #survey .survey__x--bl { left: 10px; }
+    #survey .survey__x--tr, #survey .survey__x--br { right: 10px; }
+  }
+}

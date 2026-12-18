@@ -1,0 +1,20 @@
+/* motion: from the HTML version's <style data-8b-part="motion"> block */
+@layer template.scenes {
+[data-8b-live] [data-8b-motion~="rise"] { animation-name: motion-rise-translate, motion-rise-opacity; animation-duration: 0.9s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-live] [data-8b-motion~="rise"].is-in { animation-play-state: running; }
+[data-8b-live] [data-8b-motion~="frame"] { animation-name: motion-frame-clippath; animation-duration: 1.2s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-live] [data-8b-motion~="frame"].is-in { animation-play-state: running; }
+[data-8b-live] [data-8b-motion~="frame"] img { animation-name: motion-frame-img-scale; animation-duration: 1.4s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-live] [data-8b-motion~="frame"].is-in img { animation-play-state: running; }
+[data-8b-live] [data-8b-motion~="measure"] :is(.m-dim__line, .m-dim-2__line) { animation-name: motion-measure-line; animation-duration: 1s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-live] [data-8b-motion~="measure"] .m-dim-2__line { animation-name: motion-measure-line-2; }
+[data-8b-live] [data-8b-motion~="measure"] :is(.m-dim__label, .m-dim-2__label) { animation-name: motion-measure-label; animation-duration: 0.4s; animation-delay: 0.55s; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-live] [data-8b-motion~="measure"].is-in :is(.m-dim__line, .m-dim-2__line, .m-dim__label, .m-dim-2__label) { animation-play-state: running; }
+@keyframes motion-measure-line { 0% { scale: 0 1; } 100% { scale: 1; } }
+@keyframes motion-measure-line-2 { 0% { scale: 1 0; } 100% { scale: 1; } }
+@keyframes motion-measure-label { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes motion-rise-translate { 0% { translate: 0px 36px; } 100% { translate: 0px 0px; } }
+@keyframes motion-rise-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes motion-frame-clippath { 0% { clip-path: inset(14% 18% round 44px); } 100% { clip-path: inset(0%); } }
+@keyframes motion-frame-img-scale { 0% { scale: 1.22; } 100% { scale: 1; } }
+}

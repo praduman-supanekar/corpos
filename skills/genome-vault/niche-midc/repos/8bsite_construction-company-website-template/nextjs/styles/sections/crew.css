@@ -1,0 +1,22 @@
+/* section:crew: from the HTML version's <style data-8b-part="section:crew"> block */
+@layer template.sections {
+  #crew { padding: var(--space-2) var(--space-1); }
+  #crew .crew__head { row-gap: 24px; align-items: end; }
+  #crew .crew__head h2 { grid-column: 1 / 8; }
+  #crew .crew__intro { grid-column: 1 / 7; }
+  #crew .crew__tools { grid-column: 10 / 13; justify-self: end; display: flex; align-items: center; gap: 14px; }
+  #crew .crew__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 40px var(--space-3); margin-top: 64px; }
+  #crew .person__photo { aspect-ratio: 3 / 4; overflow: hidden; clip-path: inset(0% 0% 0% 0% round 0px); background: var(--color-4); }
+  #crew .person:nth-child(5n + 2) .person__photo { aspect-ratio: 4 / 5; }
+  #crew .person:nth-child(5n + 3) .person__photo { aspect-ratio: 2 / 3; }
+  #crew .person:nth-child(5n + 4) .person__photo { aspect-ratio: 1 / 1; }
+  #crew .person:nth-child(5n + 5) .person__photo { aspect-ratio: 5 / 7; }
+  #crew .person__photo img { width: 100%; height: 100%; object-fit: cover; }
+  #crew figcaption { display: grid; gap: 4px; margin-top: 12px; }
+  #crew figcaption .m-text-7 { font-size: clamp(18px, 1.6vw, 22px); }
+  @media (max-width: 800px) {
+    #crew .crew__head h2, #crew .crew__intro { grid-column: 1 / -1; }
+    #crew .crew__tools { grid-column: 1 / -1; justify-self: start; }
+    #crew .crew__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; margin-top: 40px; }
+  }
+}

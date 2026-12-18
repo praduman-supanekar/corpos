@@ -1,0 +1,12 @@
+/* section:footer: from the HTML version's <style data-8b-part="section:footer"> block */
+@layer template.sections {
+  #footer { padding: clamp(72px, 12vh, 132px) var(--space-1) 28px; background: var(--color-2); color: var(--color-1); }
+  #footer .footer__top { font-size: clamp(46px, 9.4vw, 150px); padding-bottom: 8px; background-size: 100% 2px; }
+  #footer .footer__cols { row-gap: 32px; margin-top: 88px; padding-top: 24px; border-top: 1px solid var(--color-5); }
+  #footer .footer__col { grid-column: span 3; display: grid; align-content: start; gap: 8px; }
+  #footer .footer__col ul { display: grid; gap: 6px; justify-items: start; }
+  #footer .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 64px; }
+  #footer :focus-visible { outline-color: var(--color-1); }
+  @media (max-width: 800px) { #footer .footer__col { grid-column: span 6; } }
+  @media (max-width: 480px) { #footer .footer__col { grid-column: 1 / -1; } }
+}

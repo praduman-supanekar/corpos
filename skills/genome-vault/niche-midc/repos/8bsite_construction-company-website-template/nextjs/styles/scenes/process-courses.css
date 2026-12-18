@@ -1,0 +1,21 @@
+/* scene:process-courses: from the HTML version's <style data-8b-part="scene:process-courses"> block */
+@layer template.scenes {
+[data-8b-live] #process .process__wall > * { animation-fill-mode: both; animation-timing-function: linear(0, 0.0963, 0.1855, 0.2679, 0.3439, 0.4138, 0.478, 0.5367, 0.5904, 0.6392, 0.6836, 0.7237, 0.7599, 0.7924, 0.8215, 0.8474, 0.8704, 0.8907, 0.9085, 0.924, 0.9375, 0.9491, 0.959, 0.9674, 0.9744, 0.9802, 0.985, 0.9888, 0.9919, 0.9943, 0.9961, 0.9974, 0.9984, 0.9991, 0.9995, 0.9998, 0.9999, 1, 1, 1, 1); }
+@keyframes process-lay { from { translate: calc(var(--process-side) * var(--process-from)) var(--process-drop); rotate: calc(var(--process-side) * var(--process-turn)); opacity: 0; } to { translate: 0 0; rotate: 0deg; opacity: 1; } }
+@media (width >= 900px) {
+  [data-8b-live] #process { min-height: 290vh; padding-bottom: 0; view-timeline: --process-section block; }
+  [data-8b-live] #process .process__stage { position: sticky; top: 0; height: 100vh; padding: 92px 0 var(--space-1); }
+  [data-8b-live] #process .process__wall { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  [data-8b-live] #process .process__wall > * {
+    --process-side: var(--process-side-w, 1); --process-from: 75vw; --process-drop: -48px; --process-turn: 5deg;
+    animation-name: process-lay; animation-timeline: --process-section;
+    animation-range: contain calc(var(--process-a, 0) * 100%) contain calc(var(--process-b, 1) * 100%);
+  }
+}
+@media (width < 900px) {
+  [data-8b-live] #process .process__wall > .step {
+    --process-side: var(--process-side-n, 1); --process-from: 60vw; --process-drop: 0px; --process-turn: 4deg;
+    animation-name: process-lay; animation-timeline: view(); animation-range: cover 2vh cover 38vh;
+  }
+}
+}

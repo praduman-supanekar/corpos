@@ -1,0 +1,18 @@
+/* section:services: from the HTML version's <style data-8b-part="section:services"> block */
+@layer template.sections {
+  #services { padding: var(--space-2) var(--space-1); }
+  #services .services__head { grid-column: 1 / 8; display: grid; gap: 24px; margin-bottom: 56px; }
+  #services .services__list { grid-column: 1 / 7; grid-row: 2; border-bottom: 1px solid var(--color-4); }
+  #services .svc { min-height: 54vh; display: grid; align-content: center; gap: 14px; padding: 40px 0; border-top: 1px solid var(--color-4); }
+  #services .svc p { max-width: 30em; }
+  #services .svc__meta { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  #services .services__frame { grid-column: 8 / 13; grid-row: 2; position: sticky; top: 15vh; height: 70vh; align-self: start; overflow: hidden; clip-path: inset(0% 0% 0% 0% round 0px 0px 0px 0px); background: var(--color-3); }
+  #services .services__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0% 0% 0% 0%); }
+  #services .services__frame img:first-child { z-index: 1; }
+  @media (max-width: 800px) {
+    #services .services__head { grid-column: 1 / -1; margin-bottom: 32px; }
+    #services .services__frame { grid-column: 1 / -1; grid-row: 2; top: 64px; z-index: 2; height: 34vh; margin-bottom: 8px; }
+    #services .services__list { grid-column: 1 / -1; grid-row: 3; }
+    #services .svc { min-height: 42vh; padding: 28px 0; }
+  }
+}

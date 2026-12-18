@@ -1,0 +1,22 @@
+/* scene:promise-stack: from the HTML version's <style data-8b-part="scene:promise-stack"> block */
+@layer template.scenes {
+[data-8b-live] #promise .promise__type { view-timeline: --promise-type block; }
+[data-8b-live] #promise .promise__list { view-timeline: --promise-list block; }
+[data-8b-live] #promise :is(.promise__word, .promise__copy) { font-stretch: 150%; transition: font-stretch 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+[data-8b-live] #promise.is-narrow :is(.promise__word, .promise__copy) { font-stretch: 75%; }
+[data-8b-live] #promise .promise__copy {
+  --promise-k: 1;
+  animation-name: promise-copy-drop, promise-copy-fade;
+  animation-timeline: --promise-type;
+  animation-range: cover 5vh cover 72vh;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), linear;
+  animation-fill-mode: both;
+}
+[data-8b-live] #promise .promise__copy + .promise__copy { --promise-k: 2; }
+[data-8b-live] #promise .promise__copy + .promise__copy + .promise__copy { --promise-k: 3; }
+[data-8b-live] #promise .promise__copy + .promise__copy + .promise__copy + .promise__copy { --promise-k: 4; }
+[data-8b-live] #promise .promise__list > li > .promise__rule { animation-name: promise-rule; animation-timeline: --promise-list; animation-range: cover calc(12vh + 5.5vh * var(--i)) cover calc(34vh + 5.5vh * var(--i)); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes promise-copy-drop { from { translate: 0 calc(var(--promise-k) * -62%); } to { translate: 0 0; } }
+@keyframes promise-copy-fade { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes promise-rule { 0% { scale: 0 1; } 100% { scale: 1; } }
+}

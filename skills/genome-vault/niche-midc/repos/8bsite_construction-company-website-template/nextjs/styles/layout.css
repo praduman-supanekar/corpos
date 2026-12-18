@@ -1,0 +1,6 @@
+/* layout: from the HTML version's <style data-8b-part="layout"> block */
+@layer template.layout {
+  .l-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-3); }
+  .chapter { display: inline-block; min-width: 10em; padding-right: 1em; vertical-align: baseline; }
+  .chapter__num { margin-right: .6em; }
+}

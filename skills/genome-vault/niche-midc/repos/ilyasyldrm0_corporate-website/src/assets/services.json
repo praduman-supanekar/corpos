@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Brand Identity",
+    "description": "Crafting unique, memorable brand identities that resonate.",
+    "icon": "Palette"
+  },
+  {
+    "title": "Web Development",
+    "description": "Building fast, accessible, and beautiful web experiences.",
+    "icon": "Code"
+  },
+  {
+    "title": "UI/UX Design",
+    "description": "Designing intuitive interfaces and delightful user journeys.",
+    "icon": "LayoutDashboard"
+  },
+  {
+    "title": "Digital Marketing",
+    "description": "Strategic campaigns to grow your audience and impact.",
+    "icon": "TrendingUp"
+  }
+]

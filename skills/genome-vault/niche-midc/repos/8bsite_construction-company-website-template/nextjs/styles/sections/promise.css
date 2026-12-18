@@ -1,0 +1,21 @@
+/* section:promise: from the HTML version's <style data-8b-part="section:promise"> block */
+@layer template.sections {
+  #promise { padding: var(--space-2) var(--space-1); overflow: clip; }
+  #promise .promise__type { position: relative; margin-top: clamp(80px, 18vh, 200px); }
+  #promise .promise__word, #promise .promise__copy { font-size: min(52vw, calc((100vw - 2 * var(--space-1)) / (var(--len) * 0.365))); }
+  #promise .promise__word { position: relative; z-index: 5; background: var(--color-1); }
+  #promise .promise__copy { position: absolute; left: 0; top: 0; display: block; background: var(--color-1); opacity: 0; pointer-events: none; }
+  #promise .promise__copy:nth-child(1) { z-index: 4; }
+  #promise .promise__copy:nth-child(2) { z-index: 3; }
+  #promise .promise__copy:nth-child(3) { z-index: 2; }
+  #promise .promise__copy:nth-child(4) { z-index: 1; }
+  #promise .promise__body { row-gap: 48px; margin-top: 48px; }
+  #promise .promise__intro { grid-column: 1 / 7; }
+  #promise .promise__list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px var(--space-3); }
+  #promise .promise__list li { display: grid; align-content: start; gap: 12px; }
+  #promise .promise__rule { display: block; height: 2px; margin-bottom: 8px; background: var(--color-2); transform-origin: 0 50%; }
+  @media (max-width: 800px) {
+    #promise .promise__intro { grid-column: 1 / -1; }
+    #promise .promise__list { grid-template-columns: minmax(0, 1fr); }
+  }
+}

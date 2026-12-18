@@ -1,0 +1,35 @@
+/* scene:services-index: from the HTML version's <style data-8b-part="scene:services-index"> block */
+@layer template.scenes {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-8b-live] #services .services__frame img { transform-origin: 50% 100%; }
+  }
+}
+@layer template.scenes {
+[data-8b-live] #services .services__frame > img { z-index: calc(1 + var(--i) * 1); }
+[data-8b-live] #services { timeline-scope: --services-t1; --services-at: calc(45vh + var(--services-start, 0px)); }
+[data-8b-live] #services .services__list { view-timeline: --services-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #services .services__frame > img:not(:first-of-type) {
+  animation-name: services-div-services-frame-img-clippath, services-div-services-frame-img-scale;
+  animation-timeline: --services-t1;
+  animation-range: cover calc(var(--services-at) + (var(--i) - 0.8) * var(--services-unit, 54vh)) cover calc(var(--services-at) + (var(--i) - 0.2) * var(--services-unit, 54vh));
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1), cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: both, forwards; transform: none;
+}
+[data-8b-live] #services .services__frame { animation-timeline: --services-t1; animation-fill-mode: both; animation-range: cover calc(var(--services-at) + 0.2 * var(--services-unit, 54vh)) cover calc(var(--services-at) + 3.8 * var(--services-unit, 54vh)); }
+[data-8b-live] #services .services__list > li { animation-name: services-li-svc-opacity-2; animation-timeline: --services-t1; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); animation-fill-mode: both; animation-range: cover calc(var(--services-at) + (var(--i) - 0.8) * var(--services-unit, 54vh)) cover calc(var(--services-at) + (var(--i) + 0.5) * var(--services-unit, 54vh)); }
+[data-8b-live] #services .services__list > li:first-of-type { animation-name: services-li-svc-opacity; animation-range: cover calc(var(--services-at) + 0.2 * var(--services-unit, 54vh)) cover calc(var(--services-at) + 0.5 * var(--services-unit, 54vh)); }
+[data-8b-live] #services .services__list > li:last-of-type { animation-name: services-li-svc-opacity-5; animation-range: cover calc(var(--services-at) + (var(--i) - 0.8) * var(--services-unit, 54vh)) cover calc(var(--services-at) + (var(--i) - 0.5) * var(--services-unit, 54vh)); }
+@keyframes services-div-services-frame-img-clippath { 0% { clip-path: inset(100% 0% 0%); } 100% { clip-path: inset(0%); } }
+@keyframes services-div-services-frame-clippath-d { 0% { clip-path: inset(0%); } 16.6667% { clip-path: inset(3% 17%); } 27.7778% { clip-path: inset(3% 17%); } 27.7798% { clip-path: inset(3% 17% 0% 0%); } 44.4444% { clip-path: inset(0% 0% 16%); } 55.5556% { clip-path: inset(0% 0% 16%); } 72.2222% { clip-path: inset(15% 0%); } 83.3333% { clip-path: inset(15% 0%); } 83.3353% { clip-path: inset(15% 0% 0%); } 100% { clip-path: inset(0% 9% round 400px 400px 0px 0px); } }
+@keyframes services-div-services-frame-clippath-m { 0% { clip-path: inset(0%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 16.6667% { clip-path: inset(0%); } 27.7778% { clip-path: inset(0%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 44.4444% { clip-path: inset(0%); } 55.5556% { clip-path: inset(0%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 72.2222% { clip-path: inset(0%); } 83.3333% { clip-path: inset(0%); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 100% { clip-path: inset(0%); } }
+@keyframes services-li-svc-opacity { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+@keyframes services-li-svc-opacity-2 { 0% { opacity: 0.25; } 23.0769% { opacity: 1; } 76.9231% { opacity: 1; } 100% { opacity: 0.25; } }
+@keyframes services-li-svc-opacity-5 { 0% { opacity: 0.25; } 100% { opacity: 1; } }
+@keyframes services-div-services-frame-img-scale { 0% { scale: 1.18; } 100% { scale: 1; } }
+@media (width > 800px) {
+  [data-8b-live] #services .services__frame { animation-name: services-div-services-frame-clippath-d; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+}
+@media (width <= 800px) {
+  [data-8b-live] #services .services__frame { animation-name: services-div-services-frame-clippath-m; animation-timing-function: linear; }
+}
+}

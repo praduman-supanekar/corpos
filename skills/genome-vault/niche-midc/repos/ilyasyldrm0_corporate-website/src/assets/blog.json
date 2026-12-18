@@ -1,0 +1,29 @@
+[
+  {
+    "id": "1",
+    "title": "Design Trends 2025",
+    "category": "Design",
+    "tags": ["UI", "Trends", "2025"],
+    "image": "https://images.unsplash.com/photo-1600493504591-aa1849716b36?q=80&w=1335&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    "excerpt": "Explore the latest in design for 2025, from immersive layouts to micro-interactions.",
+    "date": "2025-06-01"
+  },
+  {
+    "id": "2",
+    "title": "Building Fast Websites",
+    "category": "Development",
+    "tags": ["Performance", "Web", "React"],
+    "image": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80",
+    "excerpt": "Tips and tools for creating lightning-fast, accessible web experiences.",
+    "date": "2025-05-20"
+  },
+  {
+    "id": "3",
+    "title": "Branding for Startups",
+    "category": "Branding",
+    "tags": ["Brand", "Startup"],
+    "image": "https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=600&q=80",
+    "excerpt": "How to craft a brand identity that stands out in a crowded market.",
+    "date": "2025-05-10"
+  }
+]

@@ -1,0 +1,35 @@
+/* scene:reviews-stack: from the HTML version's <style data-8b-part="scene:reviews-stack"> block */
+@layer template.scenes {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-8b-live] #reviews .review { position: sticky; }
+  }
+}
+@layer template.scenes {
+[data-8b-live] #reviews .reviews__stack > li { top: calc(calc(0px + var(--i) * 16px) + 12vh); }
+[data-8b-live] #reviews { timeline-scope: --reviews-t1, --reviews-t2, --reviews-t3; }
+[data-8b-live] #reviews .m-surface-2, [data-8b-live] #reviews .m-surface-3, [data-8b-live] #reviews .m-surface { animation-name: reviews-li-review-scale; transform: none; }
+[data-8b-live] #reviews .m-surface-2, [data-8b-live] #reviews .m-surface-3, [data-8b-live] #reviews .m-surface, [data-8b-live] #reviews .m-surface > .review__body, [data-8b-live] #reviews .m-surface-2 > .review__body, [data-8b-live] #reviews .m-surface-3 > .review__body { animation-timing-function: linear; animation-fill-mode: both; }
+[data-8b-live] #reviews .m-surface-2 { view-timeline: --reviews-t1 block; view-timeline-inset: 0; animation-timeline: --reviews-t2; }
+[data-8b-live] #reviews .m-surface-3 { view-timeline: --reviews-t2 block; view-timeline-inset: 0; animation-timeline: --reviews-t3; }
+[data-8b-live] #reviews .m-surface-4 { view-timeline: --reviews-t3 block; view-timeline-inset: 0; }
+[data-8b-live] #reviews .m-surface { animation-timeline: --reviews-t1; }
+[data-8b-live] #reviews .m-surface > .review__body { animation-name: reviews-blockquote-review-body-opacity; animation-timeline: --reviews-t1; }
+[data-8b-live] #reviews .m-surface-2 > .review__body { animation-name: reviews-blockquote-review-body-opacity; animation-timeline: --reviews-t2; }
+[data-8b-live] #reviews .m-surface-3 > .review__body { animation-name: reviews-blockquote-review-body-opacity; animation-timeline: --reviews-t3; }
+@keyframes reviews-li-review-scale { 0% { scale: 1; } 100% { scale: 0.92; } }
+@keyframes reviews-blockquote-review-body-opacity { 0% { opacity: 1; } 100% { opacity: 0.3; } }
+@media (min-width: 801px) {
+  [data-8b-live] #reviews .m-surface-2 { animation-range: cover 28vh cover calc(100vh - 128px); }
+  [data-8b-live] #reviews .m-surface-3 { animation-range: cover 28vh cover calc(100vh - 144px); }
+  [data-8b-live] #reviews .m-surface, [data-8b-live] #reviews .m-surface > .review__body { animation-range: cover 28vh cover calc(100vh - 112px); }
+  [data-8b-live] #reviews .m-surface-2 > .review__body { animation-range: cover 28vh cover calc(100vh - 128px); }
+  [data-8b-live] #reviews .m-surface-3 > .review__body { animation-range: cover 28vh cover calc(100vh - 144px); }
+}
+@media (max-width: 800px) {
+  [data-8b-live] #reviews .m-surface-2 { animation-range: cover 28vh cover calc(100vh - 129.4px); }
+  [data-8b-live] #reviews .m-surface-3 { animation-range: cover 28vh cover calc(100vh - 145.4px); }
+  [data-8b-live] #reviews .m-surface, [data-8b-live] #reviews .m-surface > .review__body { animation-range: cover 28vh cover calc(100vh - 113.4px); }
+  [data-8b-live] #reviews .m-surface-2 > .review__body { animation-range: cover 28vh cover calc(100vh - 129.4px); }
+  [data-8b-live] #reviews .m-surface-3 > .review__body { animation-range: cover 28vh cover calc(100vh - 145.4px); }
+}
+}

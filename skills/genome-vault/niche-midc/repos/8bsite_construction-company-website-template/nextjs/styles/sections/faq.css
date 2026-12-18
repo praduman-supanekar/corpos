@@ -1,0 +1,24 @@
+/* section:faq: from the HTML version's <style data-8b-part="section:faq"> block */
+@layer template.sections {
+  #faq { padding: var(--space-2) var(--space-1); }
+  #faq .faq__head { row-gap: 24px; margin-bottom: 56px; }
+  #faq .faq__head h2 { grid-column: 1 / 8; }
+  #faq .faq__intro { grid-column: 8 / 13; align-self: end; }
+  #faq .faq__list { border-bottom: 1px solid var(--color-2); }
+  #faq .faq__item { border-top: 1px solid var(--color-2); }
+  #faq .faq__q { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 7fr) 28px; align-items: baseline; gap: var(--space-3); padding: 26px 0; list-style: none; cursor: pointer; }
+  #faq .faq__q::-webkit-details-marker { display: none; }
+  #faq .faq__sign { position: relative; width: 20px; height: 20px; align-self: center; }
+  #faq .faq__sign::before, #faq .faq__sign::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: currentColor; transition: transform .4s cubic-bezier(.7, 0, .2, 1); }
+  #faq .faq__sign::after { transform: rotate(90deg); }
+  #faq .faq__item[open] .faq__sign::after { transform: rotate(0deg); }
+  #faq .faq__a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 7fr) 28px; gap: var(--space-3); padding-bottom: 30px; }
+  #faq .faq__a p { grid-column: 2; max-width: 38em; }
+  @media (max-width: 700px) {
+    #faq .faq__head h2, #faq .faq__intro { grid-column: 1 / -1; }
+    #faq .faq__q { grid-template-columns: minmax(0, 1fr) 24px; row-gap: 6px; }
+    #faq .faq__label { grid-column: 1 / -1; }
+    #faq .faq__a { grid-template-columns: minmax(0, 1fr); }
+    #faq .faq__a p { grid-column: 1; }
+  }
+}

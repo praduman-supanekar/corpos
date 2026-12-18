@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Ava Carter",
+    "role": "Creative Director",
+    "photo": "https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=facearea&w=400&q=80",
+    "social": {
+      "twitter": "https://twitter.com/",
+      "linkedin": "https://linkedin.com/"
+    }
+  },
+  {
+    "name": "Liam Smith",
+    "role": "Lead Developer",
+    "photo": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=facearea&w=400&q=80",
+    "social": {
+      "github": "https://github.com/",
+      "linkedin": "https://linkedin.com/"
+    }
+  },
+  {
+    "name": "Sophia Lee",
+    "role": "UI/UX Designer",
+    "photo": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=facearea&w=400&q=80",
+    "social": {
+      "dribbble": "https://dribbble.com/",
+      "linkedin": "https://linkedin.com/"
+    }
+  },
+  {
+    "name": "Noah Kim",
+    "role": "Marketing Strategist",
+    "photo": "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=facearea&w=400&q=80",
+    "social": {
+      "twitter": "https://twitter.com/",
+      "linkedin": "https://linkedin.com/"
+    }
+  }
+]

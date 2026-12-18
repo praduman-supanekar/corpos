@@ -1,0 +1,20 @@
+/* scene:work-gather: from the HTML version's <style data-8b-part="scene:work-gather"> block */
+@layer template.scenes {
+[data-8b-live] #work { --work-ease: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); }
+[data-8b-live] #work .work__sheet > li { animation-name: work-gather; animation-timing-function: var(--work-ease); animation-fill-mode: both; }
+[data-8b-live] #work .work__sheet > li figcaption { animation-name: work-caption; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes work-gather { from { translate: var(--work-x, 0px) var(--work-y, 0px); scale: var(--work-s, 1); rotate: var(--work-r, 0deg); } to { translate: 0 0; scale: 1; rotate: 0deg; } }
+@keyframes work-caption { from { opacity: 0; } to { opacity: 1; } }
+@media (width > 800px) {
+  [data-8b-live] #work { min-height: 250vh; padding-top: 0; padding-bottom: 0; view-timeline: --work-section block; }
+  [data-8b-live] #work .work__stage { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 72px 0 32px; }
+  [data-8b-live] #work .work__sheet > li { animation-timeline: --work-section; animation-range: contain calc(var(--work-a, 0) * 100%) contain calc(var(--work-b, 1) * 100%); }
+  [data-8b-live] #work .work__sheet > li figcaption { animation-timeline: --work-section; animation-range: contain calc(var(--work-ca, 0) * 100%) contain calc(var(--work-cb, 1) * 100%); }
+}
+@media (width <= 800px) {
+  [data-8b-live] #work { timeline-scope: --work-sheet; }
+  [data-8b-live] #work .work__sheet { view-timeline: --work-sheet block; }
+  [data-8b-live] #work .work__sheet > li { animation-timeline: --work-sheet; animation-range: cover calc(8vh + var(--work-a, 0) * 87vh) cover calc(8vh + var(--work-b, 1) * 87vh); }
+  [data-8b-live] #work .work__sheet > li figcaption { animation-timeline: --work-sheet; animation-range: cover calc(8vh + var(--work-ca, 0) * 87vh) cover calc(8vh + var(--work-cb, 1) * 87vh); }
+}
+}
