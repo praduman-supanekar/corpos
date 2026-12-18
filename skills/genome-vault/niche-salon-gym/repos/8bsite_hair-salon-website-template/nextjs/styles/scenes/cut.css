@@ -1,0 +1,22 @@
+/* scene:cut: from the HTML version's <style data-8b-part="scene:cut"> block */
+@layer template.scenes {
+[data-8b-live] { --ease-power3-out: linear(0, 0.0963, 0.1855, 0.2679, 0.3439, 0.4138, 0.478, 0.5367, 0.5904, 0.6392, 0.6836, 0.7237, 0.7599, 0.7924, 0.8215, 0.8474, 0.8704, 0.8907, 0.9085, 0.924, 0.9375, 0.9491, 0.959, 0.9674, 0.9744, 0.9802, 0.985, 0.9888, 0.9919, 0.9943, 0.9961, 0.9974, 0.9984, 0.9991, 0.9995, 0.9998, 0.9999, 1, 1, 1, 1); }
+[data-8b-live] #cut .cut__stage { view-timeline: --cut-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #cut .cut__rule { animation-name: cut-span-cut-rule-scale; animation-timeline: --cut-t1; animation-range: cover 12vh cover calc(17.5% + 7.1vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; transform-origin: 0% 50%; }
+[data-8b-live] #cut .cut__line--1, [data-8b-live] #cut .cut__half--top, [data-8b-live] #cut .cut__half--bottom, [data-8b-live] #cut .cut__line--2 { animation-timeline: --cut-t1; animation-range: cover 12vh cover calc(50% - 2vh); animation-timing-function: var(--ease-power3-out), cubic-bezier(0.25, 1, 0.5, 1); animation-fill-mode: both; transform: none; }
+@keyframes cut-span-cut-rule-scale { 0% { scale: 0 1; } 100% { scale: 1; } }
+@keyframes cut-span-cut-line-translate-d { 0% { translate: -20vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes cut-span-cut-line-translate-m { 0% { translate: -32vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes cut-span-cut-line-rotate { 0% { rotate: -1.8deg; } 100% { rotate: 0deg; } }
+@keyframes cut-div-cut-half-translate-2-d { 0% { translate: 20vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes cut-div-cut-half-translate-2-m { 0% { translate: 32vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes cut-div-cut-half-rotate-2 { 0% { rotate: 1.8deg; } 100% { rotate: 0deg; } }
+@media (min-width: 900px) {
+  [data-8b-live] #cut .cut__line--1, [data-8b-live] #cut .cut__half--top { animation-name: cut-span-cut-line-translate-d, cut-span-cut-line-rotate; }
+  [data-8b-live] #cut .cut__half--bottom, [data-8b-live] #cut .cut__line--2 { animation-name: cut-div-cut-half-translate-2-d, cut-div-cut-half-rotate-2; }
+}
+@media (max-width: 899px) {
+  [data-8b-live] #cut .cut__line--1, [data-8b-live] #cut .cut__half--top { animation-name: cut-span-cut-line-translate-m, cut-span-cut-line-rotate; }
+  [data-8b-live] #cut .cut__half--bottom, [data-8b-live] #cut .cut__line--2 { animation-name: cut-div-cut-half-translate-2-m, cut-div-cut-half-rotate-2; }
+}
+}

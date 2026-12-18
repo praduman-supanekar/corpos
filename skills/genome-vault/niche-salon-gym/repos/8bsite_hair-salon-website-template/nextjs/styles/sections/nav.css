@@ -1,0 +1,28 @@
+/* section:nav: from the HTML version's <style data-8b-part="section:nav"> block */
+@layer template.sections {
+#nav { position: fixed; inset: 0 0 auto 0; z-index: 50; }
+#nav .nav__skip { position: absolute; left: var(--space-1); top: 8px; z-index: 2; padding: 10px 14px; background: var(--color-6); transform: translateY(-160%); }
+#nav .nav__skip:focus-visible { transform: none; }
+#nav .nav__bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 10px var(--space-1); color: var(--color-2); transition: transform .45s cubic-bezier(.65, 0, .25, 1), background-color .3s; }
+#nav[data-solid] .nav__bar { background: var(--color-1); }
+#nav[data-hidden] .nav__bar { transform: translateY(-110%); }
+#nav .nav__links { display: flex; gap: clamp(14px, 2vw, 28px); }
+#nav .nav__logo { justify-self: center; font-size: 30px; line-height: 1; letter-spacing: .02em; text-decoration: none; padding: 6px 4px; }
+#nav .nav__end { justify-self: end; display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); }
+#nav .nav__book { min-height: 42px; font-size: 15px; padding: .75em 1.2em .7em; }
+#nav .nav__toggle { display: none; width: 44px; height: 44px; }
+#nav .nav__menu { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; padding: 14px var(--space-1) 28px; background: var(--color-1); color: var(--color-2); overflow-y: auto; }
+#nav .nav__menu[hidden] { display: none; }
+#nav .nav__menu-head { display: flex; justify-content: space-between; align-items: center; }
+#nav .nav__menu-links { display: grid; align-content: center; gap: 4px; }
+#nav .nav__menu-links a { font-size: clamp(52px, 15vw, 96px); text-decoration: none; padding: 2px 0; }
+#nav .nav__menu-foot { display: grid; gap: 6px; }
+@media (max-width: 900px) {
+  #nav .nav__bar { grid-template-columns: 1fr auto; padding-block: 8px; }
+  #nav .nav__links, #nav .nav__tel { display: none; }
+  #nav .nav__logo { justify-self: start; font-size: 26px; }
+  #nav .nav__toggle { display: inline-grid; }
+  #nav .nav__end { gap: 10px; }
+  #nav .nav__book { min-height: 40px; font-size: 14px; padding: .7em 1em .65em; }
+}
+}

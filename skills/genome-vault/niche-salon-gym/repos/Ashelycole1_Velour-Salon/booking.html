@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Book a hair or beauty appointment at Velour Salon Kampala. Choose your service, stylist, and preferred date and time." />
+  <title>Book Appointment | Velour Salon</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Font Awesome for Icons -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
+  <!-- Theme Switcher Script (Head inclusion prevents flash) -->
+    <script>!function(){var e=localStorage.getItem("velour-theme")||"light";document.documentElement.setAttribute("data-theme",e)}();</script>
+  <script src="theme.js" defer></script>
+  <style>
+    /* Extra booking-page styles */
+    .policy-box {
+      background: var(--cta-bg);
+      border: 1px solid var(--border-clr);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .policy-box h4 {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-title);
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .policy-box ul {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .policy-box ul li {
+      font-size: 0.82rem;
+      color: var(--text-color);
+      opacity: 0.95;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .policy-box ul li::before {
+      content: '•';
+      color: var(--accent-color);
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-color);
+      opacity: 0.8;
+    }
+
+    /* Distinct styling for closed calendar days */
+    .calendar-day:disabled, .calendar-day.closed {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background-color: var(--stone);
+      border-color: rgba(28, 20, 16, 0.1);
+    }
+    [data-theme="dark"] .calendar-day:disabled, [data-theme="dark"] .calendar-day.closed {
+      background-color: var(--umber);
+      border-color: rgba(250, 246, 240, 0.1);
+      opacity: 0.4;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45"
+          loading="lazy">
+        VELOUR<span>SALON</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" id="nav-home">Home</a></li>
+        <li><a href="services.html" id="nav-services">Services</a></li>
+        <li><a href="stylists.html" id="nav-stylists">Stylists</a></li>
+        <li><a href="gallery.html" id="nav-gallery">Gallery</a></li>
+        <li><a href="contact.html" id="nav-contact">Contact</a></li>
+
+        <li><a href="booking.html" class="btn btn-primary nav-cta" id="nav-cta-btn">Book Appointment</a></li>
+
+        <li>
+          <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode">
+            <i class="fas fa-moon"></i>
+          </button>
+        </li>
+      </ul>
+      <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+    <a href="index.html">Home</a>
+    <a href="services.html">Services</a>
+    <a href="stylists.html">Stylists</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <button class="theme-toggle" id="mobile-theme-toggle"
+      style="margin: 0.5rem auto 0; display: flex; gap: 0.5rem; justify-content: center; align-items: center; width: 100%; border: 1px solid var(--border-clr); padding: 0.75rem; border-radius: var(--radius-sm); background: transparent; color: var(--text-color); font-family: var(--font-body); font-size: 1rem; cursor: pointer;">
+      <i class="fas fa-moon"></i> Theme
+    </button>
+    <a href="booking.html" class="btn btn-primary" style="text-align:center;margin-top:0.5rem;">Book Appointment</a>
+  </div>
+
+  <main id="main-content">
+  <!-- PAGE HEADER -->
+  <header class="page-header" id="page-header">
+    <div class="container">
+      <p class="eyebrow">Reserve Your Slot</p>
+      <h1>Book an Appointment</h1>
+      <p>Follow our simple wizard flow to request your appointment and receive confirmation.</p>
+
+      <!-- Steps Wizard Indicator -->
+      <div class="booking-steps" id="booking-steps-bar" aria-label="Booking steps progress">
+        <div class="step-indicator active" data-step="1" id="indicator-step-1">
+          <span class="step-number">1</span>
+          <span class="step-text">Service</span>
+        </div>
+        <div class="step-connector" id="connector-step-1"></div>
+        <div class="step-indicator" data-step="2" id="indicator-step-2">
+          <span class="step-number">2</span>
+          <span class="step-text">Time</span>
+        </div>
+        <div class="step-connector" id="connector-step-2"></div>
+        <div class="step-indicator" data-step="3" id="indicator-step-3">
+          <span class="step-number">3</span>
+          <span class="step-text">Details</span>
+        </div>
+        <div class="step-connector" id="connector-step-3"></div>
+        <div class="step-indicator" data-step="4" id="indicator-step-4">
+          <span class="step-number">4</span>
+          <span class="step-text">Confirm</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOOKING SECTION -->
+  <section class="section booking-section" id="booking-section" aria-labelledby="booking-form-title">
+    <div class="container">
+      <div class="booking-wrapper">
+
+        <!-- LEFT: Info Panel -->
+        <aside aria-label="Booking information">
+          <h2 id="booking-form-title">Appointment Details</h2>
+          <p>All bookings are finalized via phone or email. Please arrive 5 minutes before your scheduled appointment.
+          </p>
+
+          <div class="info-items" id="info-items">
+            <div class="info-item">
+              <span>Address:</span>
+              <span>Plot 14 Kampala Road, Kampala, Uganda</span>
+            </div>
+            <div class="info-item">
+              <span>Tel:</span>
+              <span>+256 700 123 456</span>
+            </div>
+            <div class="info-item">
+              <span>Email:</span>
+              <span>hello@veloursalon.ug</span>
+            </div>
+            <div class="info-item">
+              <span>Hours:</span>
+              <span>Mon – Sat &nbsp;|&nbsp; 8:00 AM – 8:00 PM</span>
+            </div>
+            <div class="info-item">
+              <span>Duration:</span>
+              <span>Sessions from 30 min to 6+ hrs</span>
+            </div>
+          </div>
+
+          <div class="policy-box" id="booking-policies">
+            <h4>Booking Policies</h4>
+            <ul>
+              <li>Cancel or reschedule at least 2 hours in advance.</li>
+              <li>A 50% deposit may be requested for services above UGX 100k.</li>
+              <li>Walk-ins are subject to availability.</li>
+              <li>Children under 10 must be accompanied by a guardian.</li>
+              <li>We reserve the right to decline late arrivals (15+ min).</li>
+            </ul>
+          </div>
+
+          <div class="rating-row" id="salon-rating">
+            <span>Rating: 4.9 / 5.0</span>
+            <span>Rated by 200+ clients on Google</span>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Booking Form -->
+        <div class="booking-form-card" id="booking-form-card">
+          <form id="booking-form" novalidate aria-labelledby="booking-form-title">
+
+            <!-- STEP 1: SERVICE & STYLIST -->
+            <div class="step-panel active" id="step-panel-1">
+              <div class="form-grid">
+
+                <!-- Service Category -->
+                <div class="form-group form-col-2" id="group-category">
+                  <label for="service-category">Select Service <span style="color:var(--accent-hover)">*</span></label>
+                  <select id="service-category" name="service-category" required>
+                    <option value="" disabled selected>Select a service</option>
+                    <optgroup label="Hair &amp; Styling">
+                      <option value="wash-blowout">Wash &amp; Blowout — UGX 45,000</option>
+                      <option value="weave-install">Weave Installation — UGX 90,000</option>
+                      <option value="classic-cut">Classic Haircut — UGX 30,000</option>
+                      <option value="fade-cut">Fade &amp; Taper — UGX 35,000</option>
+                    </optgroup>
+                    <optgroup label="Color">
+                      <option value="colour-highlights">Colour &amp; Highlights — UGX 120,000</option>
+                      <option value="balayage">Balayage &amp; Ombré — UGX 160,000</option>
+                      <option value="global-colour">Global Colour (Full Tint) — UGX 100,000</option>
+                      <option value="root-touchup">Root Touch-Up — UGX 70,000</option>
+                    </optgroup>
+                    <optgroup label="Braids &amp; Locs">
+                      <option value="box-braids">Box Braids — UGX 80,000</option>
+                      <option value="knotless-braids">Knotless Braids — UGX 100,000</option>
+                      <option value="cornrows">Cornrows / Tribal Braids — UGX 75,000</option>
+                      <option value="dreadlock-install">Dreadlock Install — UGX 150,000</option>
+                      <option value="loc-retwist">Loc Retwist — UGX 60,000</option>
+                      <option value="sisterlocks">Sisterlocks — UGX 250,000</option>
+                    </optgroup>
+                    <optgroup label="Grooming">
+                      <option value="beard-trim">Beard Trim &amp; Shape — UGX 20,000</option>
+                      <option value="cut-beard-combo">Cut &amp; Beard Combo — UGX 45,000</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <!-- Preferred Stylist -->
+                <div class="form-group form-col-2" id="group-stylist">
+                  <label for="stylist">Preferred Stylist <span style="color:var(--accent-hover)">*</span></label>
+                  <select id="stylist" name="stylist" required>
+                    <option value="" disabled selected>Select a stylist</option>
+                    <option value="amara-nakato">Amara Nakato — Senior Stylist (Both)</option>
+                    <option value="david-ssemakula">David Ssemakula — Master Barber (Men's)</option>
+                    <option value="grace-atim">Grace Atim — Colour Specialist (Women's)</option>
+                    <option value="brian-kato">Brian Kato — Barber &amp; Loctician (Both)</option>
+                    <option value="sarah-nambi">Sarah Nambi — Braids &amp; Weaves Specialist</option>
+                    <option value="james-okello">James Okello — Men's Stylist &amp; Barber</option>
+                    <option value="patience-akello">Patience Akello — Head Stylist &amp; Salon Director</option>
+                    <option value="moses-mugisha">Moses Mugisha — Senior Barber &amp; Loctician</option>
+                    <option value="no-preference">No Preference (Next Available)</option>
+                  </select>
+                </div>
+
+              </div>
+              <div class="step-actions">
+                <button type="button" id="step1-next" class="btn btn-primary next-step-btn" data-next="2">Next Step</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: DATE & TIME -->
+            <div class="step-panel" id="step-panel-2">
+              <section class="calendar-section" id="booking-calendar">
+                <h3 class="calendar-header">Select Date &amp; Time</h3>
+                <div class="calendar-container" id="calendar-grid">
+                  <!-- JS will populate date buttons -->
+                </div>
+
+                <div id="slots-wrapper" style="display:none;">
+                  <h4 style="font-size:0.9rem; color:var(--text-color); margin-bottom:0.5rem; font-weight:600;">
+                    Available Slots</h4>
+                  <div class="slots-container" id="time-slots">
+                    <!-- JS will populate slot buttons -->
+                  </div>
+                </div>
+
+                <!-- Hidden inputs to store date/time selection -->
+                <input type="hidden" id="appt-date" name="appt-date" required>
+                <input type="hidden" id="appt-time" name="appt-time" required>
+              </section>
+
+              <div class="step-actions">
+                <button type="button" class="btn btn-ghost prev-step-btn" data-prev="1">Back</button>
+                <button type="button" class="btn btn-primary next-step-btn" data-next="3" id="step2-next" disabled>Next
+                  Step</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: DETAILS -->
+            <div class="step-panel" id="step-panel-3">
+              <div class="form-grid">
+
+                <!-- Full Name -->
+                <div class="form-group" id="group-fullname">
+                  <label for="fullname">Full Name <span style="color:var(--accent-hover)">*</span></label>
+                  <input type="text" id="fullname" name="fullname" placeholder="e.g. Aisha Namukasa" required
+                    autocomplete="name">
+                </div>
+
+                <!-- Phone -->
+                <div class="form-group" id="group-phone">
+                  <label for="phone">Phone Number <span style="color:var(--accent-hover)">*</span></label>
+                  <input type="tel" id="phone" name="phone" placeholder="+256 7XX XXX XXX" required autocomplete="tel">
+                </div>
+
+                <!-- Email -->
+                <div class="form-group form-col-2" id="group-email">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+                </div>
+
+                <!-- Gender -->
+                <div class="form-group" id="group-gender">
+                  <label for="gender">Gender <span style="color:var(--accent-hover)">*</span></label>
+                  <select id="gender" name="gender" required>
+                    <option value="" disabled selected>Select gender</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="prefer-not">Prefer not to say</option>
+                  </select>
+                </div>
+
+                <!-- Referral -->
+                <div class="form-group" id="group-referral">
+                  <label for="referral">How did you hear about us?</label>
+                  <select id="referral" name="referral">
+                    <option value="" disabled selected>Select an option</option>
+                    <option value="google">Google Search</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="friend">Friend / Family Referral</option>
+                    <option value="walk-in">Walk-in / Signage</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <!-- Special Requests -->
+                <div class="form-group form-col-2" id="group-notes">
+                  <label for="notes">Special Requests / Notes</label>
+                  <textarea id="notes" name="notes"
+                    placeholder="Any allergies, preferences, or additional details..."></textarea>
+                </div>
+
+              </div>
+              <div class="step-actions">
+                <button type="button" id="step3-prev" class="btn btn-ghost prev-step-btn" data-prev="2">Back</button>
+                <button type="button" class="btn btn-primary next-step-btn" data-next="4" id="step3-next">Next
+                  Step</button>
+              </div>
+            </div>
+
+            <!-- STEP 4: REVIEW & CONFIRM -->
+            <div class="step-panel" id="step-panel-4">
+              <div class="booking-summary-card">
+                <h4 class="summary-title">Booking Details Summary</h4>
+                <div class="summary-details">
+                  <div class="summary-row">
+                    <span>Service:</span>
+                    <strong id="summary-service">-</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Stylist:</span>
+                    <strong id="summary-stylist">-</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Date:</span>
+                    <strong id="summary-date">-</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Time:</span>
+                    <strong id="summary-time">-</strong>
+                  </div>
+                  <div class="summary-row border-top">
+                    <span>Client Name:</span>
+                    <strong id="summary-name">-</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Phone Number:</span>
+                    <strong id="summary-phone">-</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Terms -->
+              <div class="form-group form-col-2" id="group-terms"
+                style="flex-direction:row;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+                <input type="checkbox" id="terms" name="terms" required
+                  style="width:18px;height:18px;accent-color:var(--amber);flex-shrink:0;">
+                <label for="terms" style="font-size:0.83rem;color:var(--text-color);opacity:0.9;cursor:pointer;">
+                  I agree to the salon's booking policies and understand that cancellations must be made at least 2
+                  hours in advance.
+                </label>
+              </div>
+
+              <div class="step-actions" style="flex-direction:column; gap:1rem;">
+                <div style="display:flex; gap:1rem; width:100%;">
+                  <button type="button" class="btn btn-ghost prev-step-btn" style="flex:1;" data-prev="3">Back</button>
+                  <button type="submit" class="btn btn-primary" style="flex:2;" id="submit-btn">Confirm Online</button>
+                </div>
+                <button type="button" class="btn btn-whatsapp" id="whatsapp-btn"
+                  style="width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.489-1.761-1.663-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                  </svg>
+                  Confirm &amp; Send via WhatsApp
+                </button>
+              </div>
+            </div>
+
+            <!-- Success Message -->
+            <div class="success-msg" id="success-msg" role="alert" aria-live="polite">
+              Booking received! We'll contact you shortly on the number provided to confirm your slot.
+            </div>
+
+          </form>
+        </div>
+
+      </div><!-- /booking-wrapper -->
+    </div>
+  </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45"
+              loading="lazy">
+            VELOUR<span>SALON</span>
+          </a>
+          <p>Kampala's premier destination for hair and beauty services, proudly serving men and women since 2021.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="stylists.html">Our Stylists</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="booking.html">Book Appointment</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="services.html">Women's Packages</a></li>
+            <li><a href="services.html">Men's Packages</a></li>
+            <li><a href="services.html">Braids &amp; Locs</a></li>
+            <li><a href="services.html">Colour Treatments</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="footer-contact-item"><span>Address:</span><span>Plot 14 Kampala Road, Uganda</span></div>
+          <div class="footer-contact-item"><span>Tel:</span><span>+256 700 123 456</span></div>
+          <div class="footer-contact-item"><span>Email:</span><span>hello@veloursalon.ug</span></div>
+          <div class="footer-contact-item"><span>Hours:</span><span>Mon–Sat: 8:00 AM – 8:00 PM</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Velour Salon. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Select Elements ---
+    const hamburger = document.getElementById('hamburger-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    const calendarGrid = document.getElementById('calendar-grid');
+    const slotsWrapper = document.getElementById('slots-wrapper');
+    const timeSlots = document.getElementById('time-slots');
+    const apptDateInput = document.getElementById('appt-date');
+    const apptTimeInput = document.getElementById('appt-time');
+    const stylistSelect = document.getElementById('stylist');
+    const step2NextBtn = document.getElementById('step2-next');
+    const submitBtn = document.getElementById('submit-btn');
+    const form = document.getElementById('booking-form');
+    const successMsg = document.getElementById('success-msg');
+
+    // --- Wizard step switcher ---
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    const stepPanels = document.querySelectorAll('.step-panel');
+    const stepIndicators = document.querySelectorAll('.step-indicator');
+    const stepConnectors = document.querySelectorAll('.step-connector');
+
+    function goToStep(step) {
+      if (step < 1 || step > totalSteps) return;
+
+      // Update panels visibility
+      stepPanels.forEach(panel => {
+        panel.classList.remove('active');
+        if (parseInt(panel.getAttribute('id').replace('step-panel-', '')) === step) {
+          panel.classList.add('active');
+        }
+      });
+
+      // Update indicators status
+      stepIndicators.forEach(ind => {
+        const indStep = parseInt(ind.getAttribute('data-step'));
+        ind.classList.remove('active', 'completed');
+        if (indStep === step) {
+          ind.classList.add('active');
+        } else if (indStep < step) {
+          ind.classList.add('completed');
+        }
+      });
+
+      // Update connectors status
+      stepConnectors.forEach((conn, index) => {
+        conn.classList.remove('completed');
+        if (index < step - 1) {
+          conn.classList.add('completed');
+        }
+      });
+
+      currentStep = step;
+    }
+
+    // Next step validation and switching
+    document.querySelectorAll('.next-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetStep = parseInt(btn.getAttribute('data-next'));
+
+        // Step validation before advancing
+        if (currentStep === 1) {
+          const service = document.getElementById('service-category').value;
+          const stylist = document.getElementById('stylist').value;
+          if (!service || !stylist) {
+            alert('Please select a service and preferred stylist to continue.');
+            return;
+          }
+        } else if (currentStep === 2) {
+          const date = apptDateInput.value;
+          const time = apptTimeInput.value;
+          if (!date || !time) {
+            alert('Please select a date and time slot to continue.');
+            return;
+          }
+        } else if (currentStep === 3) {
+          const name = document.getElementById('fullname').value.trim();
+          const phone = document.getElementById('phone').value.trim();
+          const gender = document.getElementById('gender').value;
+          if (!name || !phone || !gender) {
+            alert('Please fill out all required fields (Name, Phone, and Gender).');
+            return;
+          }
+
+          // Generate summary for Step 4
+          updateSummary();
+        }
+
+        goToStep(targetStep);
+      });
+    });
+
+    document.querySelectorAll('.prev-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetStep = parseInt(btn.getAttribute('data-prev'));
+        goToStep(targetStep);
+      });
+    });
+
+    function updateSummary() {
+      const serviceSelect = document.getElementById('service-category');
+      const serviceText = serviceSelect.options[serviceSelect.selectedIndex].text;
+
+      const stylistSelect = document.getElementById('stylist');
+      const stylistText = stylistSelect.options[stylistSelect.selectedIndex].text;
+
+      const dateVal = apptDateInput.value;
+      const timeVal = apptTimeInput.value;
+      const nameVal = document.getElementById('fullname').value;
+      const phoneVal = document.getElementById('phone').value;
+
+      document.getElementById('summary-service').textContent = serviceText;
+      document.getElementById('summary-stylist').textContent = stylistText;
+      document.getElementById('summary-date').textContent = dateVal;
+      document.getElementById('summary-time').textContent = timeVal;
+      document.getElementById('summary-name').textContent = nameVal;
+      document.getElementById('summary-phone').textContent = phoneVal;
+    }
+
+    // --- Mobile menu ---
+    if (hamburger && mobileNav) {
+      hamburger.addEventListener('click', () => {
+        const isOpen = mobileNav.classList.toggle('open');
+        hamburger.setAttribute('aria-expanded', isOpen);
+        mobileNav.setAttribute('aria-hidden', !isOpen);
+      });
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          hamburger.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // --- Interactive Calendar Logic ---
+    const bookedAppointments = [
+      { date: new Date().toISOString().split('T')[0], time: '10:00', stylist: 'amara-nakato' },
+      { date: new Date().toISOString().split('T')[0], time: '14:00', stylist: 'amara-nakato' }
+    ];
+
+    function initCalendar() {
+      if (!calendarGrid) return;
+      calendarGrid.innerHTML = ''; // Clear fallback
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const today = new Date();
+
+      for (let i = 0; i < 7; i++) {
+        const date = new Date();
+        date.setDate(today.getDate() + i);
+
+        const dateString = date.toISOString().split('T')[0];
+        const isSunday = date.getDay() === 0;
+
+        // Create accessible buttons instead of divs
+        const dayCard = document.createElement('button');
+        dayCard.type = 'button';
+        dayCard.id = `calendar-day-${dateString}`;
+        dayCard.role = 'radio';
+        dayCard.setAttribute('aria-checked', 'false');
+        
+        if (isSunday) {
+          dayCard.className = 'calendar-day closed';
+          dayCard.disabled = true;
+          dayCard.setAttribute('aria-disabled', 'true');
+          dayCard.innerHTML = `<span class="day-name">${days[date.getDay()]}</span><span class="day-date">${date.getDate()}</span><span class="closed-badge" style="font-size:0.7rem;color:#96572F;font-weight:600;display:block;margin-top:4px;">Closed</span>`;
+        } else {
+          dayCard.className = 'calendar-day';
+          dayCard.innerHTML = `<span class="day-name">${days[date.getDay()]}</span><span class="day-date">${date.getDate()}</span>`;
+          dayCard.addEventListener('click', () => {
+            document.querySelectorAll('.calendar-day').forEach(d => {
+              if(!d.disabled) {
+                d.classList.remove('active');
+                d.setAttribute('aria-checked', 'false');
+              }
+            });
+            dayCard.classList.add('active');
+            dayCard.setAttribute('aria-checked', 'true');
+            apptDateInput.value = dateString;
+            showTimeSlots(dateString);
+            checkStep2NextState();
+          });
+        }
+        calendarGrid.appendChild(dayCard);
+      }
+    }
+
+    function showTimeSlots(date) {
+      if (!slotsWrapper || !timeSlots) return;
+      slotsWrapper.style.display = 'block';
+      timeSlots.innerHTML = '';
+      const stylist = stylistSelect.value;
+      const hours = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+
+      hours.forEach(time => {
+        const isBooked = bookedAppointments.some(app => app.date === date && app.time === time && app.stylist === stylist);
+
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.id = `time-slot-${time.replace(':', '')}`;
+        slot.role = 'radio';
+        slot.setAttribute('aria-checked', 'false');
+        slot.className = `time-slot ${isBooked ? 'booked' : 'available'}`;
+        slot.textContent = time;
+
+        if (isBooked) {
+          slot.disabled = true;
+          slot.setAttribute('aria-disabled', 'true');
+        } else {
+          slot.addEventListener('click', () => {
+            document.querySelectorAll('.time-slot').forEach(s => {
+              s.classList.remove('selected');
+              s.setAttribute('aria-checked', 'false');
+            });
+            slot.classList.add('selected');
+            slot.setAttribute('aria-checked', 'true');
+            apptTimeInput.value = time;
+            checkStep2NextState();
+          });
+        }
+        timeSlots.appendChild(slot);
+      });
+      apptTimeInput.value = '';
+      checkStep2NextState();
+    }
+
+    function checkStep2NextState() {
+      if (!step2NextBtn) return;
+      if (apptDateInput.value && apptTimeInput.value) {
+        step2NextBtn.disabled = false;
+      } else {
+        step2NextBtn.disabled = true;
+      }
+    }
+
+    if (stylistSelect) {
+      stylistSelect.addEventListener('change', () => {
+        if (apptDateInput.value) showTimeSlots(apptDateInput.value);
+      });
+    }
+
+    initCalendar();
+
+    // --- Pre-fill service & stylist from URL ---
+    const params = new URLSearchParams(window.location.search);
+    const serviceParam = params.get('service');
+    if (serviceParam) {
+      const select = document.getElementById('service-category');
+      if (select) {
+        const option = select.querySelector(`option[value="${serviceParam}"]`);
+        if (option) { option.selected = true; }
+      }
+    }
+
+    const stylistParam = params.get('stylist');
+    if (stylistParam) {
+      const select = document.getElementById('stylist');
+      if (select) {
+        const option = select.querySelector(`option[value="${stylistParam}"]`);
+        if (option) { option.selected = true; }
+      }
+    }
+
+    // --- Form submission ---
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const termsChecked = document.getElementById('terms').checked;
+        if (!termsChecked) {
+          alert('You must agree to the booking policies to confirm.');
+          return;
+        }
+
+        submitBtn.textContent = 'Submitting...';
+        submitBtn.disabled = true;
+
+        setTimeout(() => {
+          bookedAppointments.push({
+            date: apptDateInput.value,
+            time: apptTimeInput.value,
+            stylist: stylistSelect.value
+          });
+
+          successMsg.style.display = 'block';
+          form.reset();
+
+          document.querySelectorAll('.calendar-day').forEach(d => {
+            d.classList.remove('active');
+            d.setAttribute('aria-checked', 'false');
+          });
+          slotsWrapper.style.display = 'none';
+          submitBtn.textContent = 'Confirm Online';
+          submitBtn.disabled = false;
+          successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          // Reset to step 1 after 3 seconds
+          setTimeout(() => {
+            goToStep(1);
+            successMsg.style.display = 'none';
+          }, 4000);
+
+        }, 1200);
+      });
+    }
+
+    // --- WhatsApp Action ---
+    const whatsappBtn = document.getElementById('whatsapp-btn');
+    if (whatsappBtn) {
+      whatsappBtn.addEventListener('click', () => {
+        const termsChecked = document.getElementById('terms').checked;
+        if (!termsChecked) {
+          alert('You must agree to the booking policies to confirm.');
+          return;
+        }
+
+        const name = document.getElementById('fullname').value;
+        const phone = document.getElementById('phone').value;
+        const serviceSelect = document.getElementById('service-category');
+        const service = serviceSelect.options[serviceSelect.selectedIndex].text;
+        const stylistSelect = document.getElementById('stylist');
+        const stylist = stylistSelect.options[stylistSelect.selectedIndex].text;
+        const date = apptDateInput.value;
+        const time = apptTimeInput.value;
+        const notes = document.getElementById('notes').value;
+
+        let message = `Hello Velour Salon,\n\nI would like to confirm my booking:\n`;
+        message += `• Service: ${service}\n`;
+        message += `• Stylist: ${stylist}\n`;
+        message += `• Date: ${date}\n`;
+        message += `• Time: ${time}\n`;
+        message += `• Client Name: ${name}\n`;
+        message += `• Client Phone: ${phone}\n`;
+        if (notes.trim()) {
+          message += `• Special Notes: ${notes}\n`;
+        }
+
+        const url = `https://wa.me/256767024153?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>

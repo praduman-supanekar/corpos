@@ -1,0 +1,285 @@
+5<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Explore the Velour Salon hair gallery — showcasing the best cuts, custom colours, braids, and grooming in Kampala." />
+  <title>Gallery | Velour Salon</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Font Awesome for Icons -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
+    <script>!function(){var e=localStorage.getItem("velour-theme")||"light";document.documentElement.setAttribute("data-theme",e)}();</script>
+  <script src="theme.js" defer></script>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45" loading="lazy">
+        VELOUR<span>SALON</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" id="nav-home">Home</a></li>
+        <li><a href="services.html" id="nav-services">Services</a></li>
+        <li><a href="stylists.html" id="nav-stylists">Stylists</a></li>
+        <li><a href="gallery.html" class="active" id="nav-gallery">Gallery</a></li>
+        <li><a href="contact.html" id="nav-contact">Contact</a></li>
+        <li><a href="booking.html" class="btn btn-primary nav-cta" id="nav-cta-btn">Book Appointment</a></li>
+
+        <li>
+          <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode">
+            <i class="fa-regular fa-sun" id="sun-icon"></i>
+            <i class="fa-regular fa-moon" id="moon-icon" style="display:none;"></i>
+          </button>
+        </li>
+      </ul>
+
+      <button class="hamburger" id="hamburger-btn" aria-label="Open mobile menu" aria-expanded="false" aria-controls="mobile-nav">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+    <a href="index.html">Home</a>
+    <a href="services.html">Services</a>
+    <a href="stylists.html">Stylists</a>
+    <a href="gallery.html" class="active">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <button class="theme-toggle" id="mobile-theme-toggle" style="margin: 0.5rem auto 0; display: flex; gap: 0.5rem; justify-content: center; align-items: center; width: 100%; border: 1px solid var(--border-clr); padding: 0.75rem; border-radius: var(--radius-sm); background: transparent; color: var(--text-color); font-family: var(--font-body); font-size: 1rem; cursor: pointer;">
+      <i class="fas fa-moon"></i> Theme
+    </button>
+    <a href="booking.html" class="btn btn-primary" style="text-align:center;margin-top:0.5rem;">Book Appointment</a>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header" id="page-header">
+    <div class="container">
+      <p class="eyebrow">Our Work Portfolio</p>
+      <h1>Visual Gallery</h1>
+      <p>A curated showcase of our latest work, custom colors, and signature styles created at our Kampala atelier.</p>
+    </div>
+  </header>
+
+  <!-- GALLERY SECTION -->
+  <section class="section-sm" id="gallery-section" aria-labelledby="gallery-heading">
+    <div class="container">
+      <div class="filter-row" role="group" aria-label="Filter gallery">
+        <button class="filter-btn active" id="filter-all"   data-filter="all">All Styles</button>
+        <button class="filter-btn"        id="filter-women" data-filter="women">Women</button>
+        <button class="filter-btn"        id="filter-men"   data-filter="men">Men</button>
+        <button class="filter-btn"        id="filter-color" data-filter="color">Colour</button>
+        <button class="filter-btn"        id="filter-braid" data-filter="braid">Braids &amp; Locs</button>
+      </div>
+
+      <div class="gallery-grid" id="portfolio-gallery" style="margin-top: 2rem;">
+        
+        <!-- Item 1: Braided Updo (Women) -->
+        <figure class="gallery-card" data-category="women braid">
+          <img src="assets/images/women/women's style 1.jpg" alt="Braided Updo" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Braided Updo</h4>
+            <p>Elegant formal styling.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 2: Vivid Colour (Women, Color - Tall) -->
+        <figure class="gallery-card gallery-item-tall" data-category="women color">
+          <img src="assets/images/women/women's style 2.jpg" alt="Vivid Colour" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Vivid Colour</h4>
+            <p>Bold transformations.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 3: Classic Fade (Men - Tall) -->
+        <figure class="gallery-card gallery-item-tall" data-category="men">
+          <img src="assets/images/men/men's style 1.jpg" alt="Classic Fade" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Classic Fade</h4>
+            <p>Precision taper finish.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 4: Knotless Braids (Women, Braid) -->
+        <figure class="gallery-card" data-category="women braid">
+          <img src="assets/images/women/women's style 3.jpg" alt="Knotless Braids" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Knotless Braids</h4>
+            <p>Low-tension protective style.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 5: Silk Press (Women) -->
+        <figure class="gallery-card" data-category="women">
+          <img src="assets/images/women/women's style 4.jpg" alt="Silk Press" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Silk Press</h4>
+            <p>Smooth, high-shine styling.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 6: Modern Pompadour (Men) -->
+        <figure class="gallery-card" data-category="men">
+          <img src="assets/images/men/men's style 2.jpg" alt="Modern Pompadour" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Modern Pompadour</h4>
+            <p>Classic volume, modern twist.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 7: Soft Curls (Women - Tall) -->
+        <figure class="gallery-card gallery-item-tall" data-category="women">
+          <img src="assets/images/women/women's style 5.jpg" alt="Soft Curls" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Soft Curls</h4>
+            <p>Glamorous waves and curls.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 8: Beard Sculpting (Men) -->
+        <figure class="gallery-card" data-category="men">
+          <img src="assets/images/men/men's style 3.jpg" alt="Beard Sculpting" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Beard Sculpting</h4>
+            <p>Expert shaping and grooming.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 9: Buzz Cut (Men - Tall) -->
+        <figure class="gallery-card gallery-item-tall" data-category="men">
+          <img src="assets/images/men/men's style 4.jpg" alt="Buzz Cut" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Buzz Cut</h4>
+            <p>Clean, low-maintenance cut.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 10: Short Pixie (Women) -->
+        <figure class="gallery-card" data-category="women">
+          <img src="assets/images/women/women's style 6.jpg" alt="Short Pixie" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Short Pixie</h4>
+            <p>Modern and edgy short cut.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 11: Top Knot Fade (Men) -->
+        <figure class="gallery-card" data-category="men">
+          <img src="assets/images/men/men's style 5.jpg" alt="Top Knot Fade" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Top Knot Fade</h4>
+            <p>Versatile long top with sharp sides.</p>
+          </figcaption>
+        </figure>
+
+        <!-- Item 12: Clean Shave (Men) -->
+        <figure class="gallery-card" data-category="men">
+          <img src="assets/images/men/men's style 6.jpg" alt="Clean Shave" width="400" height="400" loading="lazy">
+          <figcaption>
+            <h4>Clean Shave</h4>
+            <p>Smooth, professional finish.</p>
+          </figcaption>
+        </figure>
+
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-strip text-center" style="margin-top:4rem;border-radius:var(--radius-md);">
+        <p class="eyebrow">Inspired by a Style?</p>
+        <h3 style="font-family:var(--font-display);font-size:2rem;color:var(--text-title);font-weight:500;margin-bottom:0.75rem;">Get Your Custom Look</h3>
+        <p style="color:var(--text-color);margin-bottom:1.5rem;opacity:0.85;">Show any of these styles to your stylist during your next visit. We'll tailor it perfectly to you.</p>
+        <a href="booking.html" class="btn btn-primary">Book Your Stylist</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45" loading="lazy">
+            VELOUR<span>SALON</span>
+          </a>
+          <p>Kampala's premier destination for hair and beauty services, proudly serving men and women since 2021.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="stylists.html">Our Stylists</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="booking.html">Book Appointment</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="services.html">Women's Packages</a></li>
+            <li><a href="services.html">Men's Packages</a></li>
+            <li><a href="services.html">Braids &amp; Locs</a></li>
+            <li><a href="services.html">Colour Treatments</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="footer-contact-item"><span>Address:</span><span>Plot 14 Kampala Road, Uganda</span></div>
+          <div class="footer-contact-item"><span>Tel:</span><span>+256 700 123 456</span></div>
+          <div class="footer-contact-item"><span>Email:</span><span>hello@veloursalon.ug</span></div>
+          <div class="footer-contact-item"><span>Hours:</span><span>Mon–Sat: 8:00 AM – 8:00 PM</span></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Velour Salon. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const hamburger = document.getElementById('hamburger-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileNav.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', isOpen);
+      mobileNav.setAttribute('aria-hidden', !isOpen);
+    });
+
+    // Gallery Filter Logic
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards      = document.querySelectorAll('.gallery-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.getAttribute('data-filter');
+
+        cards.forEach(card => {
+          const cats = (card.getAttribute('data-category') || '').split(' ');
+          if (filter === 'all' || cats.includes(filter)) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

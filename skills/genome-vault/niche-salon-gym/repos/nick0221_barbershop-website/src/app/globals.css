@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn default variables (dark by default) */
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: 36 39% 94%;
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --radius: 0.625rem;
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+
+    /* Demo banner height (must match h-9 = 36px) */
+    --banner-height: 36px;
+
+    /* Custom barbershop theme - dark mode values (default) */
+    --dark-50: #1a1a1a;
+    --dark-100: #161616;
+    --dark-200: #121212;
+    --dark-300: #0f0f0f;
+    --dark-400: #0d0d0d;
+    --dark-500: #0b0b0b;
+    --dark-600: #0a0a0a;
+    --dark-700: #080808;
+    --dark-800: #050505;
+    --dark-900: #030303;
+    --dark-950: #080808;
+    --dark-975: #000000;
+    --cream: #F5F0E8;
+
+    /* Dark mode hero gradient (default) */
+    --hero-gradient: linear-gradient(135deg, rgba(0,0,0,0.98) 0%, rgba(8,8,8,0.95) 40%, rgba(200,168,124,0.12) 100%);
+  }
+
+  /* Warm light mode overrides - applied when <html> does NOT have class="dark" */
+  :root:not(.dark) {
+    /* Warm light backgrounds and text */
+    --dark-50: #4A3F35;
+    --dark-100: #3D342B;
+    --dark-200: #332B23;
+    --dark-300: #2A231C;
+    --dark-400: #221C16;
+    --dark-500: #1B1611;
+    --dark-600: #15100D;
+    --dark-700: #100C09;
+    --dark-800: #C8BEB0;
+    --dark-900: #EDE7DD;
+    --dark-950: #F5F0E8;
+    --dark-975: #FAF6F0;
+    --cream: #2C2418;
+
+    /* shadcn light mode with warm undertones */
+    --background: oklch(0.97 0.008 85);
+    --foreground: oklch(0.18 0.02 65);
+    --card: oklch(0.96 0.006 85);
+    --card-foreground: oklch(0.18 0.02 65);
+    --popover: oklch(0.96 0.006 85);
+    --popover-foreground: oklch(0.18 0.02 65);
+    --primary: oklch(0.65 0.12 75);
+    --primary-foreground: oklch(0.98 0 0);
+    --secondary: oklch(0.92 0.01 80);
+    --secondary-foreground: oklch(0.25 0.02 65);
+    --muted: oklch(0.93 0.01 82);
+    --muted-foreground: oklch(0.45 0.02 65);
+    --accent: oklch(0.92 0.01 80);
+    --accent-foreground: oklch(0.25 0.02 65);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: 0 0% 98%;
+    --border: oklch(0.85 0.01 80);
+    --input: oklch(0.85 0.01 80);
+    --ring: oklch(0.65 0.12 75);
+    --sidebar: oklch(0.96 0.006 85);
+    --sidebar-foreground: oklch(0.18 0.02 65);
+    --sidebar-primary: oklch(0.65 0.12 75);
+    --sidebar-primary-foreground: oklch(0.98 0 0);
+    --sidebar-accent: oklch(0.92 0.01 80);
+    --sidebar-accent-foreground: oklch(0.25 0.02 65);
+    --sidebar-border: oklch(0.85 0.01 80);
+    --sidebar-ring: oklch(0.65 0.12 75);
+
+    /* Demo banner height (must match h-9 = 36px) */
+    --banner-height: 36px;
+
+    /* Warm light hero gradient */
+    --hero-gradient: linear-gradient(135deg, rgba(245,240,232,0.95) 0%, rgba(230,220,200,0.9) 50%, rgba(200,168,124,0.15) 100%);
+  }
+
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .noise-overlay {
+    @apply pointer-events-none fixed inset-0 z-[100] opacity-[0.03];
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+    mix-blend-mode: overlay;
+    animation: grain 8s steps(10) infinite;
+  }
+  .text-glow {
+    text-shadow: 0 0 40px rgba(200, 168, 124, 0.3), 0 0 80px rgba(200, 168, 124, 0.1);
+  }
+  .shimmer-overlay {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(200, 168, 124, 0.08) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s infinite;
+  }
+  .section-divider {
+    @apply absolute bottom-0 left-0 right-0 h-px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(200, 168, 124, 0.3) 50%,
+      transparent 100%
+    );
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dark-950, #080808);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #C8A87C, #8B6914);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4892f;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus ring refinement */
+*:focus-visible {
+  outline: 2px solid #C8A87C;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Refined link underlines */
+a:not(.no-underline) {
+  @apply decoration-gold/30 decoration-1 underline-offset-2;
+}
+
+/* Smooth image loading with fade-in on load */
+img {
+  @apply transition-all duration-500;
+}
+img[data-loaded="false"] {
+  @apply opacity-0 blur-sm scale-[1.02];
+}
+img[data-loaded="true"] {
+  @apply opacity-100 blur-0 scale-100;
+}

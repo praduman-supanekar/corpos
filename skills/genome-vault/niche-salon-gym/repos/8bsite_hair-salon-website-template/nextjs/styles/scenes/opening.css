@@ -1,0 +1,6 @@
+/* scene:opening: from the HTML version's <style data-8b-part="scene:opening"> block */
+@layer template.scenes {
+[data-8b-live] #opening .opening__drift { animation: opening-drift 5.5s ease-in-out 1.2s infinite alternate; }
+[data-8b-live] #opening[data-paused] .opening__drift { animation-play-state: paused; }
+@keyframes opening-drift { from { transform: translateX(0); } to { transform: translateX(-4.5vw); } }
+}

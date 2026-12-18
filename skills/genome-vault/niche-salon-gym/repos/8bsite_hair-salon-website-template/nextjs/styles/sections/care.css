@@ -1,0 +1,26 @@
+/* section:care: from the HTML version's <style data-8b-part="section:care"> block */
+@layer template.sections {
+#care { position: relative; background: var(--color-1); }
+#care .care__stage { display: grid; align-content: center; gap: 5svh; min-height: 100svh; padding: 13svh var(--space-1) 8svh; }
+#care .care__head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 2vw, 28px); row-gap: 14px; align-items: end; }
+#care .care__title { grid-column: 1 / 8; font-size: clamp(52px, 7.4vw, 128px); }
+#care .care__lede { grid-column: 9 / 13; }
+#care .care__strip { position: relative; height: 24svh; min-height: 140px; }
+#care .care__photo { position: absolute; inset: 0; overflow: hidden; background: var(--color-3); }
+#care .care__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+#care .care__marker { position: absolute; z-index: 1; top: -14px; bottom: -14px; left: calc(90% - 1.5px); width: 3px; background: var(--color-2); }
+#care .care__rules { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(14px, 2vw, 28px); }
+#care .care__rule { display: grid; gap: 8px; align-content: start; justify-items: start; padding-top: 12px; border-top: 1.5px solid var(--color-2); }
+#care .care__week { transition: color .3s; }
+@media (max-width: 900px) {
+  #care .care__stage { gap: 20px; padding: 10svh var(--space-1) 6svh; }
+  #care .care__head { grid-template-columns: 1fr; }
+  #care .care__title, #care .care__lede { grid-column: 1; }
+  #care .care__title { font-size: clamp(44px, 13vw, 64px); }
+  #care .care__strip { height: 15svh; min-height: 96px; }
+  #care .care__rules { grid-template-columns: 1fr; gap: 0; }
+  #care .care__rule { grid-template-columns: 64px 1fr; gap: 10px; padding: 8px 0; border-top-width: 1px; }
+  #care .care__rule .m-text { font-size: 14px; line-height: 1.4; }
+  #care .care__rule .m-badge-3 { grid-column: 2; justify-self: start; }
+}
+}

@@ -1,0 +1,74 @@
+/* system: from the HTML version's <style data-8b-part="system"> block */
+@layer template.atoms {
+.m-text { font-family: var(--font-2); font-size: 1rem; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+
+.m-text-2 { font-family: var(--font-1); font-size: clamp(48px, 8vw, 132px); font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: .86; letter-spacing: -.005em; text-transform: uppercase; font-style: normal; text-wrap: balance; }
+
+.m-text-3 { font-family: var(--font-2); font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; font-style: normal; }
+
+.m-text-4 { font-family: var(--font-2); font-size: clamp(14px, 1.1vw, 16px); font-weight: 700; line-height: 1.22; letter-spacing: .005em; text-transform: uppercase; font-style: normal; }
+
+.m-text-5 { font-family: var(--font-1); font-size: clamp(22px, 2.3vw, 34px); font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .005em; text-transform: uppercase; font-style: normal; }
+
+.m-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .9em 1.5em .85em; border: 0; background: none; color: var(--color-6); font-family: var(--font-1); font-size: 17px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.m-btn::before, .m-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+.m-btn::after { background: var(--color-3); z-index: -2; }
+.m-btn::before { background: var(--color-2); transition: clip-path .5s cubic-bezier(.65, 0, .25, 1); }
+.m-btn__label { position: relative; }
+.m-btn:focus-visible { outline: 2px solid var(--color-3); outline-offset: 4px; }
+@media (hover: hover) {
+  .m-btn:hover::before { clip-path: polygon(100% 2.62%, 100.5% 2.12%, 101% 5.94%, 101.5% 3.86%, 102% 0.68%, 102.5% 6.96%, 103% 7.41%, 103.5% 8.24%, 104% 8.19%, 104.5% 6.13%, 105% 8.63%, 105.5% 0.23%, 106% 6.86%, 106.5% 5.41%, 107% 6.52%, 107.5% 8.08%, 108% 0.33%, 107.97% 15%, 107.98% 32.5%, 107.97% 50%, 107.98% 67.5%, 108% 85%, 108% 94.55%, 107.5% 91.49%, 107% 98.27%, 106.5% 98.8%, 106% 98.18%, 105.5% 93.93%, 105% 97.81%, 104.5% 95.89%, 104% 91.05%, 103.5% 96.2%, 103% 93.94%, 102.5% 93.03%, 102% 96.43%, 101.5% 96.25%, 101% 99.45%, 100.5% 97.93%, 100% 92.73%, 100.23% 85%, 100.04% 67.5%, 100.22% 50%, 100.12% 32.5%, 100.03% 15%); }
+}
+
+.m-btn-2 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .9em 1.1em .85em; border: 0; background: none; color: var(--color-2); font-family: var(--font-1); font-size: 17px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: color .3s .1s; }
+.m-btn-2__label::before { content: "[\00a0"; color: var(--color-7); }
+.m-btn-2__label::after { content: "\00a0]"; color: var(--color-7); }
+.m-btn-2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-2); transition: clip-path .5s cubic-bezier(.65, 0, .25, 1); clip-path: polygon(-8% 2.62%, -7.5% 2.12%, -7% 5.94%, -6.5% 3.86%, -6% 0.68%, -5.5% 6.96%, -5% 7.41%, -4.5% 8.24%, -4% 8.19%, -3.5% 6.13%, -3% 8.63%, -2.5% 0.23%, -2% 6.86%, -1.5% 5.41%, -1% 6.52%, -0.5% 8.08%, 0% 0.33%, -0.03% 15%, -0.02% 32.5%, -0.03% 50%, -0.02% 67.5%, 0% 85%, 0% 94.55%, -0.5% 91.49%, -1% 98.27%, -1.5% 98.8%, -2% 98.18%, -2.5% 93.93%, -3% 97.81%, -3.5% 95.89%, -4% 91.05%, -4.5% 96.2%, -5% 93.94%, -5.5% 93.03%, -6% 96.43%, -6.5% 96.25%, -7% 99.45%, -7.5% 97.93%, -8% 92.73%, -7.77% 85%, -7.96% 67.5%, -7.78% 50%, -7.88% 32.5%, -7.97% 15%); }
+.m-btn-2:focus-visible { outline: 2px solid var(--color-2); outline-offset: 4px; }
+@media (hover: hover) {
+  .m-btn-2:hover { color: var(--color-6); transition-delay: 0s; }
+  .m-btn-2:hover .m-btn-2__label::before, .m-btn-2:hover .m-btn-2__label::after { color: var(--color-8); }
+  .m-btn-2:hover::before { clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+}
+
+.m-btn-3 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: .95em 1.7em .9em; border: 0; background: none; color: var(--color-2); font-family: var(--font-1); font-size: 18px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.m-btn-3::before, .m-btn-3::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+.m-btn-3::after { background: var(--color-5); z-index: -2; }
+.m-btn-3::before { background: var(--color-6); transition: clip-path .5s cubic-bezier(.65, 0, .25, 1); }
+.m-btn-3__label { position: relative; }
+.m-btn-3:focus-visible { outline: 2px solid var(--color-6); outline-offset: 4px; }
+@media (hover: hover) {
+  .m-btn-3:hover::before { clip-path: polygon(100% 2.62%, 100.5% 2.12%, 101% 5.94%, 101.5% 3.86%, 102% 0.68%, 102.5% 6.96%, 103% 7.41%, 103.5% 8.24%, 104% 8.19%, 104.5% 6.13%, 105% 8.63%, 105.5% 0.23%, 106% 6.86%, 106.5% 5.41%, 107% 6.52%, 107.5% 8.08%, 108% 0.33%, 107.97% 15%, 107.98% 32.5%, 107.97% 50%, 107.98% 67.5%, 108% 85%, 108% 94.55%, 107.5% 91.49%, 107% 98.27%, 106.5% 98.8%, 106% 98.18%, 105.5% 93.93%, 105% 97.81%, 104.5% 95.89%, 104% 91.05%, 103.5% 96.2%, 103% 93.94%, 102.5% 93.03%, 102% 96.43%, 101.5% 96.25%, 101% 99.45%, 100.5% 97.93%, 100% 92.73%, 100.23% 85%, 100.04% 67.5%, 100.22% 50%, 100.12% 32.5%, 100.03% 15%); }
+}
+
+.m-link { position: relative; color: inherit; text-decoration: none; }
+.m-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.1em; height: 1px; background: currentColor; transform-origin: 0 50%; }
+.m-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) { .m-link:hover::after { animation: m-link-cut .6s cubic-bezier(.7, 0, .2, 1); } }
+@keyframes m-link-cut { 0% { transform: scaleX(1); transform-origin: 100% 50%; } 45% { transform: scaleX(0); transform-origin: 100% 50%; } 46% { transform: scaleX(0); transform-origin: 0 50%; } 100% { transform: scaleX(1); transform-origin: 0 50%; } }
+
+.m-link-2 { position: relative; display: inline-block; padding: .35em 0; color: inherit; font-family: var(--font-2); font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; font-style: normal; text-decoration: none; }
+.m-link-2::after { content: ""; position: absolute; left: 0; right: 0; bottom: .15em; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s cubic-bezier(.7, 0, .2, 1); }
+.m-link-2:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) { .m-link-2:hover::after { transform: scaleX(1); } }
+
+.m-iconbtn { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--color-2); cursor: pointer; transition: color .3s, border-color .3s; }
+.m-iconbtn::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: 50%; background: var(--color-3); transform: scale(0); transition: transform .4s cubic-bezier(.65, 0, .25, 1); }
+.m-iconbtn__icon { position: relative; width: 18px; height: 10px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; }
+.m-iconbtn:focus-visible { outline: 2px solid var(--color-2); outline-offset: 3px; }
+@media (hover: hover) { .m-iconbtn:hover { color: var(--color-6); border-color: var(--color-3); } .m-iconbtn:hover::before { transform: scale(1); } }
+
+.m-badge { position: relative; display: inline-block; padding: .5em .95em .45em; background: var(--color-2); color: var(--color-6); font-family: var(--font-1); font-size: 14px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .04em; text-transform: uppercase; clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+
+.m-badge-2 { position: relative; display: inline-block; padding: .5em .95em .45em; background: var(--color-5); color: var(--color-2); font-family: var(--font-1); font-size: 14px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .04em; text-transform: uppercase; clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+
+.m-badge-3 { position: relative; display: inline-block; padding: .5em .95em .45em; background: var(--color-3); color: var(--color-6); font-family: var(--font-1); font-size: 14px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: .04em; text-transform: uppercase; clip-path: polygon(0% 2.62%, 6.25% 2.12%, 12.5% 5.94%, 18.75% 3.86%, 25% 0.68%, 31.25% 6.96%, 37.5% 7.41%, 43.75% 8.24%, 50% 8.19%, 56.25% 6.13%, 62.5% 8.63%, 68.75% 0.23%, 75% 6.86%, 81.25% 5.41%, 87.5% 6.52%, 93.75% 8.08%, 100% 0.33%, 99.59% 15%, 99.76% 32.5%, 99.68% 50%, 99.75% 67.5%, 99.97% 85%, 100% 94.55%, 93.75% 91.49%, 87.5% 98.27%, 81.25% 98.8%, 75% 98.18%, 68.75% 93.93%, 62.5% 97.81%, 56.25% 95.89%, 50% 91.05%, 43.75% 96.2%, 37.5% 93.94%, 31.25% 93.03%, 25% 96.43%, 18.75% 96.25%, 12.5% 99.45%, 6.25% 97.93%, 0% 92.73%, 2.92% 85%, 0.46% 67.5%, 2.78% 50%, 1.53% 32.5%, 0.37% 15%); }
+
+.m-surface { position: relative; padding: 30px 26px 30px; background: var(--color-6); color: var(--color-2); clip-path: polygon(0% 1.8%, 5% 0.6%, 11% 2.1%, 17% 0.4%, 24% 1.9%, 31% 0.7%, 38% 2.2%, 45% 0.5%, 52% 1.6%, 59% 0.3%, 66% 2%, 73% 0.8%, 80% 2.3%, 87% 0.6%, 94% 1.7%, 100% 0.5%, 100% 99.2%, 94% 98.1%, 87% 99.7%, 80% 98.3%, 73% 99.5%, 66% 97.9%, 59% 99.4%, 52% 98.2%, 45% 99.8%, 38% 98.4%, 31% 99.3%, 24% 97.8%, 17% 99.6%, 11% 98.5%, 5% 99.7%, 0% 98.3%); }
+
+.m-field { display: grid; gap: 8px; }
+.m-field__label { font-family: var(--font-2); font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; font-style: normal; color: var(--color-6); }
+.m-field__input { width: 100%; min-height: 50px; padding: 12px 14px; border: 0; border-radius: 0; background: var(--color-6); color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 500; line-height: 1.3; appearance: none; }
+.m-field__input:focus-visible { outline: 3px solid var(--color-2); outline-offset: 0; }
+select.m-field__input { background-image: linear-gradient(45deg, transparent 50%, var(--color-2) 50%), linear-gradient(135deg, var(--color-2) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+}

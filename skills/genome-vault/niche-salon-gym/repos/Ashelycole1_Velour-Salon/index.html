@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Velour Salon — Premium hair and beauty atelier in Kampala. Book your appointment online today." />
+  <title>Velour Salon</title>
+
+  <!-- Preconnect to font origins FIRST -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- CRITICAL: Inline above-the-fold CSS to prevent render-blocking -->
+  <style>
+    /* Minimal critical CSS for above-the-fold paint */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#FAF6F0;color:#3D2F26;line-height:1.6;font-size:16px}
+    [data-theme="dark"] body,[data-theme="dark"]{background:#1C1410;color:#E8DFD2}
+    img{max-width:100%;display:block}
+    a{text-decoration:none;color:inherit}
+    .container{width:90%;max-width:1180px;margin:0 auto}
+    .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(250,246,240,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(28,20,16,.12);transition:.3s cubic-bezier(.22,1,.36,1)}
+    [data-theme="dark"] .navbar{background:rgba(28,20,16,.95)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',Georgia,serif;font-size:1.5rem;font-weight:500;letter-spacing:2px;color:#96572F}
+    .nav-logo img{height:45px;width:45px;object-fit:cover;border-radius:50%;border:2px solid #96572F}
+    .nav-logo span{color:#1C1410;font-weight:400}
+    [data-theme="dark"] .nav-logo span{color:#FAF6F0}
+    .hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+    .hamburger span{display:block;width:24px;height:2px;background:#B8754A;transition:.3s cubic-bezier(.22,1,.36,1)}
+    .nav-links{display:none}
+    .mobile-nav{display:none;position:fixed;top:68px;left:0;right:0;background:#FAF6F0;border-top:1px solid rgba(28,20,16,.12);padding:1.5rem 2rem;z-index:999;flex-direction:column;gap:1rem}
+    [data-theme="dark"] .mobile-nav{background:#1C1410}
+    .mobile-nav.open{display:flex}
+    .hero{min-height:90vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 0 60px;background:#FAF6F0}
+    [data-theme="dark"] .hero{background:#1C1410}
+    .hero-grid{display:grid;grid-template-columns:1fr;gap:3rem;align-items:center}
+    .hero h1{font-family:'Fraunces',Georgia,serif;font-size:clamp(2.8rem,5vw,4.5rem);font-weight:500;line-height:1.1;color:#1C1410;margin-bottom:1.25rem;font-size-adjust:0.5}
+    [data-theme="dark"] .hero h1{color:#FAF6F0}
+    .hero h1 em{font-style:italic;font-family:'Fraunces',Georgia,serif;color:#96572F;font-size-adjust:0.5}
+    [data-theme="dark"] .hero h1 em{color:#E3A886}
+    .hero p{font-size:1.05rem;color:#3D2F26;opacity:.85;max-width:48ch;margin-bottom:2.5rem;line-height:1.8}
+    [data-theme="dark"] .hero p{color:#E8DFD2}
+    .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#96572F;margin-bottom:.5rem}
+    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap}
+    .btn{display:inline-block;padding:.75rem 2rem;border-radius:6px;font-family:'Inter',-apple-system,sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);border:none;text-align:center}
+    .btn-primary{background:#1C1410;color:#FAF6F0;border:1px solid #1C1410}
+    .btn-ghost{background:transparent;border:1px solid rgba(28,20,16,.12);color:#3D2F26}
+    [data-theme="dark"] .btn-ghost{color:#E8DFD2;border-color:rgba(250,246,240,.12)}
+    .hero-stats{margin-top:3rem;display:flex;gap:2.5rem;flex-wrap:wrap;border-top:1px solid rgba(28,20,16,.12);padding-top:1.5rem}
+    [data-theme="dark"] .hero-stats{border-top-color:rgba(250,246,240,.12)}
+    .stat-num{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;font-weight:500;color:#1C1410;display:block}
+    [data-theme="dark"] .stat-num{color:#FAF6F0}
+    .stat-label{font-size:.75rem;color:#3D2F26;opacity:.7;letter-spacing:1px;text-transform:uppercase}
+    .hero-image-panel{position:relative;display:flex;justify-content:center;align-items:center;width:100%}
+    .hero-image-bg-offset{position:absolute;top:15px;left:15px;width:100%;height:100%;background:#E8DFD2;border-radius:4px 140px 4px 140px;z-index:1}
+    .hero-img{width:100%;max-width:450px;height:480px;object-fit:cover;border-radius:4px 140px 4px 140px;z-index:2;box-shadow:0 12px 32px rgba(28,20,16,.10)}
+    @media(max-width:920px){.hero-img{height:380px}}
+    .theme-toggle{background:none;border:1px solid rgba(28,20,16,.12);color:#B8754A;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);font-size:1.1rem}
+    [data-theme="dark"] .theme-toggle{border-color:rgba(250,246,240,.12);color:#D18E66}
+    /* Desktop overrides — must EXACTLY match style.css breakpoints to prevent CLS when style.css loads async */
+    @media(min-width:920px){.hero-grid{grid-template-columns:1.05fr 0.95fr}}
+    @media(min-width:1024px){.nav-links{display:flex;list-style:none}.hamburger{display:none}.hero-content{max-width:720px}}
+  </style>
+
+  <!-- Load full stylesheet async (non-blocking) -->
+  <link rel="preload" href="style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="style.css"></noscript>
+
+  <!-- Load Google Fonts async with display=optional to prevent font CLS -->
+  <link rel="preload"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=optional"
+    as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600;700&display=optional"
+      rel="stylesheet">
+  </noscript>
+
+  <!-- Theme Switcher — inline to prevent FOUC, no external dependency -->
+  <script>!function(){var e=localStorage.getItem("velour-theme")||"light";document.documentElement.setAttribute("data-theme",e)}();</script>
+  <script src="theme.js" defer></script>
+</head>
+
+
+<body>
+
+  <!-- NAVIGATION-->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a href="index.html" class="nav-logo" id="nav-logo">
+        <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45"
+          loading="eager" fetchpriority="low">
+        VELOUR<span>SALON</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html" class="active" id="nav-home">Home</a></li>
+        <li><a href="services.html" id="nav-services">Services</a></li>
+        <li><a href="stylists.html" id="nav-stylists">Stylists</a></li>
+        <li><a href="gallery.html" id="nav-gallery">Gallery</a></li>
+        <li><a href="contact.html" id="nav-contact">Contact</a></li>
+        <li><a href="booking.html" class="btn btn-primary nav-cta" id="nav-cta-btn">Book Appointment</a></li>
+
+        <li>
+          <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode">
+            <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </li>
+      </ul>
+
+      <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+    <a href="index.html" id="mob-home">Home</a>
+    <a href="services.html" id="mob-services">Services</a>
+    <a href="stylists.html" id="mob-stylists">Stylists</a>
+    <a href="gallery.html" id="mob-gallery">Gallery</a>
+    <a href="contact.html" id="mob-contact">Contact</a>
+    <button class="theme-toggle" id="mobile-theme-toggle"
+      style="margin: 0.5rem auto 0; display: flex; gap: 0.5rem; justify-content: center; align-items: center; width: 100%; border: 1px solid var(--border-clr); padding: 0.75rem; border-radius: var(--radius-sm); background: transparent; color: var(--text-color); font-family: var(--font-body); font-size: 1rem; cursor: pointer;">
+      <svg id="mobile-theme-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg> Theme
+    </button>
+    <a href="booking.html" class="btn btn-primary" id="mob-cta" style="text-align:center;margin-top:0.5rem;">Book
+      Appointment</a>
+  </div>
+
+  <!-- HERO SECTION -->
+  <header class="hero" id="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <p class="eyebrow">Kampala's Hair Atelier</p>
+
+        <h1 id="hero-headline">
+          Your hair,<br>held with <em>intention</em>.
+        </h1>
+
+        <p id="hero-description">
+          We combine detailed consultations with unhurried appointments to give your hair the individual consideration
+          it requires.
+        </p>
+
+        <div class="hero-actions">
+          <a href="booking.html" class="btn btn-primary" id="hero-book-btn">Book an appointment</a>
+          <a href="services.html" class="btn btn-ghost" id="hero-services-btn">View services</a>
+        </div>
+
+        <div class="hero-stats" id="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num">2021</span>
+            <span class="stat-label">Founded</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">8</span>
+            <span class="stat-label">Stylists</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">4.9/5</span>
+            <span class="stat-label">Rating</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image-panel">
+        <div class="hero-image-bg-offset"></div>
+        <img src="assets/images/women/women's style 5.jpg" alt="" aria-hidden="true" class="hero-img" width="450"
+          height="480" fetchpriority="high">
+      </div>
+    </div>
+  </header>
+
+  <!-- VALUE PROPOSITIONS -->
+  <section class="section reveal" id="features-section" aria-labelledby="features-title">
+    <div class="container text-center">
+      <p class="eyebrow">Why Choose Us</p>
+      <h2 class="section-title" id="features-title">The Velour Difference</h2>
+      <p class="section-lede">
+        We combine skilled craftsmanship, premium products, and a seamless digital booking experience — all in one
+        place.
+      </p>
+
+      <div class="features-grid" id="features-grid">
+        <article class="feature-card" id="feature-booking">
+          <span class="feature-icon">01</span>
+          <h3>Online Booking</h3>
+          <p>Reserve your slot anytime, anywhere. No phone calls, no waiting — just pick your service, stylist, and
+            time.</p>
+        </article>
+        <article class="feature-card" id="feature-stylists">
+          <span class="feature-icon">02</span>
+          <h3>Expert Stylists</h3>
+          <p>Our certified team specialises in cuts, colour treatments, braids, locs, and advanced styling for all hair
+            types.</p>
+        </article>
+        <article class="feature-card" id="feature-gender">
+          <span class="feature-icon">03</span>
+          <h3>For Men &amp; Women</h3>
+          <p>Dedicated service packages tailored for both men's and women's hair care, grooming, and beauty needs.</p>
+        </article>
+        <article class="feature-card" id="feature-products">
+          <span class="feature-icon">04</span>
+          <h3>Premium Products</h3>
+          <p>We use only top-tier, cruelty-free products — because your hair deserves the very best treatment.</p>
+        </article>
+        <article class="feature-card" id="feature-hygiene">
+          <span class="feature-icon">05</span>
+          <h3>Clean &amp; Safe</h3>
+          <p>Fully sanitised stations, fresh towels per client, and strict hygiene protocols maintained at all times.
+          </p>
+        </article>
+        <article class="feature-card" id="feature-hours">
+          <span class="feature-icon">06</span>
+          <h3>Flexible Hours</h3>
+          <p>Open Monday to Saturday, 8 AM – 8 PM. Early bird and evening appointments available for busy schedules.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES PREVIEW -->
+  <section class="section services-preview reveal" id="services-preview" aria-labelledby="services-preview-title">
+    <div class="container">
+      <div class="text-center">
+        <p class="eyebrow">Our Services</p>
+        <h2 class="section-title" id="services-preview-title">Popular Packages</h2>
+        <p class="section-lede">A glimpse of what we offer. View the full catalog for all packages and pricing.</p>
+      </div>
+
+      <div class="services-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-women" role="tab" aria-selected="true" aria-controls="panel-women">
+          Women's Services
+        </button>
+        <button class="tab-btn" id="tab-men" role="tab" aria-selected="false" aria-controls="panel-men">
+          Men's Services
+        </button>
+      </div>
+
+      <!-- Women's Panel -->
+      <div class="tab-panel active" id="panel-women" role="tabpanel" aria-labelledby="tab-women">
+        <div class="service-list">
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Wash &amp; Blowout</h4>
+              <p class="service-desc">Deep cleanse, condition &amp; professional blow-dry</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">45 min</span>
+              <span class="service-price">UGX 45,000</span>
+              <a href="booking.html?service=wash-blowout" class="service-book-link">Book</a>
+            </div>
+          </div>
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Colour &amp; Highlights</h4>
+              <p class="service-desc">Full colour, balayage, or streak highlights</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">2.5 hr</span>
+              <span class="service-price">UGX 120,000</span>
+              <a href="booking.html?service=colour-highlights" class="service-book-link">Book</a>
+            </div>
+          </div>
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Box Braids</h4>
+              <p class="service-desc">Classic protective braiding, all lengths</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">3 hr</span>
+              <span class="service-price">UGX 80,000</span>
+              <a href="booking.html?service=box-braids" class="service-book-link">Book</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Men's Panel -->
+      <div class="tab-panel" id="panel-men" role="tabpanel" aria-labelledby="tab-men">
+        <div class="service-list">
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Classic Haircut</h4>
+              <p class="service-desc">Precision cut with wash &amp; style finish</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">30 min</span>
+              <span class="service-price">UGX 30,000</span>
+              <a href="booking.html?service=classic-cut" class="service-book-link">Book</a>
+            </div>
+          </div>
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Beard Trim &amp; Shape</h4>
+              <p class="service-desc">Clean line-up, shaping &amp; moisturise</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">30 min</span>
+              <span class="service-price">UGX 20,000</span>
+              <a href="booking.html?service=beard-trim" class="service-book-link">Book</a>
+            </div>
+          </div>
+          <div class="service-row">
+            <div class="service-details">
+              <h4 class="service-name">Cut &amp; Beard Combo</h4>
+              <p class="service-desc">Full haircut + beard groom package</p>
+            </div>
+            <div class="service-meta">
+              <span class="service-time">1 hr</span>
+              <span class="service-price">UGX 45,000</span>
+              <a href="booking.html?service=cut-beard-combo" class="service-book-link">Book</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="services.html" class="btn btn-ghost" id="view-all-services-btn">View All Services &amp; Pricing</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STYLISTS TEASER -->
+  <section class="section reveal" id="stylists-teaser" aria-labelledby="stylists-teaser-title">
+    <div class="container text-center">
+      <p class="eyebrow">Meet the Team</p>
+      <h2 class="section-title" id="stylists-teaser-title">Our Expert Stylists</h2>
+      <p class="section-lede">Each member of our team brings passion, precision, and years of experience to every
+        appointment.</p>
+
+      <div class="stylist-grid mt-4">
+        <div class="stylist-card" id="stylist-amara">
+          <div class="stylist-avatar f">
+            <img src="assets/images/women/female stylist 1.jpg" alt="Amara Nakato" width="400" height="400"
+              loading="lazy">
+          </div>
+          <div class="stylist-info">
+            <h3>Amara Nakato</h3>
+            <p class="stylist-role">Senior Stylist · Both</p>
+            <p class="stylist-bio">7 years crafting precision cuts, vivid colour, and bespoke protective styles.</p>
+            <div class="stylist-tags">
+              <span class="stylist-tag">Colour</span>
+              <span class="stylist-tag">Braids</span>
+              <span class="stylist-tag">Cuts</span>
+            </div>
+          </div>
+        </div>
+        <div class="stylist-card" id="stylist-david">
+          <div class="stylist-avatar m">
+            <img src="assets/images/men/male stylist 1.jpg" alt="David Ssemakula" width="400" height="400"
+              loading="lazy">
+          </div>
+          <div class="stylist-info">
+            <h3>David Ssemakula</h3>
+            <p class="stylist-role">Master Barber · Men's</p>
+            <p class="stylist-bio">5 years specialising in fades, tapers, and clean beard sculpting.</p>
+            <div class="stylist-tags">
+              <span class="stylist-tag">Fades</span>
+              <span class="stylist-tag">Beard</span>
+              <span class="stylist-tag">Tapers</span>
+            </div>
+          </div>
+        </div>
+        <div class="stylist-card" id="stylist-grace">
+          <div class="stylist-avatar f">
+            <img src="assets/images/women/female stylist 2.jpg" alt="Grace Atim" width="400" height="400"
+              loading="lazy">
+          </div>
+          <div class="stylist-info">
+            <h3>Grace Atim</h3>
+            <p class="stylist-role">Colour Specialist · Women's</p>
+            <p class="stylist-bio">Expert in balayage, ombre, and complex colour treatments for all textures.</p>
+            <div class="stylist-tags">
+              <span class="stylist-tag">Balayage</span>
+              <span class="stylist-tag">Ombre</span>
+              <span class="stylist-tag">Weaves</span>
+            </div>
+          </div>
+        </div>
+        <div class="stylist-card" id="stylist-brian">
+          <div class="stylist-avatar m">
+            <img src="assets/images/men/male stylist 2.jpg" alt="Brian Kato" width="400" height="400" loading="lazy">
+          </div>
+          <div class="stylist-info">
+            <h3>Brian Kato</h3>
+            <p class="stylist-role">Barber &amp; Loctician · Both</p>
+            <p class="stylist-bio">Specialises in dreadlock installation, retwisting, and men's styling.</p>
+            <div class="stylist-tags">
+              <span class="stylist-tag">Locs</span>
+              <span class="stylist-tag">Twist</span>
+              <span class="stylist-tag">Cuts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="stylists.html" class="btn btn-ghost" id="view-stylists-btn">View Full Team</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING CTA SECTION -->
+  <section id="cta-strip" class="cta-strip text-center">
+    <div class="container">
+      <p class="eyebrow">Ready to Transform?</p>
+      <h2 class="section-title">Book Your Appointment Today</h2>
+      <p class="section-lede">
+        Skip the queue. Reserve your preferred time slot in under 2 minutes — online, anytime.
+      </p>
+      <a href="booking.html" class="btn btn-primary" id="cta-book-btn" style="font-size:1rem;padding:1rem 2.5rem;">
+        Reserve My Slot
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER SECTION -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <img src="assets/logo-small.jpeg" alt="Velour Salon Logo" width="45" height="45"
+              loading="lazy">
+            VELOUR<span>SALON</span>
+          </a>
+          <p>Kampala's premier destination for hair and beauty services, proudly serving men and women with excellence
+            since 2021.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html" id="footer-home">Home</a></li>
+            <li><a href="services.html" id="footer-services">Services</a></li>
+            <li><a href="stylists.html" id="footer-stylists">Our Stylists</a></li>
+            <li><a href="gallery.html" id="footer-gallery">Gallery</a></li>
+            <li><a href="contact.html" id="footer-contact">Contact</a></li>
+            <li><a href="booking.html" id="footer-booking">Book Appointment</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="services.html#women">Women's Packages</a></li>
+            <li><a href="services.html#men">Men's Packages</a></li>
+            <li><a href="services.html#braids">Braids &amp; Locs</a></li>
+            <li><a href="services.html#colour">Colour Treatments</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="footer-contact-item">
+            <span>Address:</span>
+            <span>Plot 14 Kampala Road,<br>Kampala, Uganda</span>
+          </div>
+          <div class="footer-contact-item">
+            <span>Tel:</span>
+            <span>+256 700 123 456</span>
+          </div>
+          <div class="footer-contact-item">
+            <span>Email:</span>
+            <span>hello@veloursalon.ug</span>
+          </div>
+          <div class="footer-contact-item">
+            <span>Hours:</span>
+            <span>Mon–Sat: 8:00 AM – 8:00 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Velour Salon. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // --- Mobile Menu Toggle ---
+    const hamburger = document.getElementById('hamburger-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileNav.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', isOpen);
+      mobileNav.setAttribute('aria-hidden', !isOpen);
+    });
+
+    // Close mobile nav on link click
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // --- Tab Switcher (Services Preview) ---
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+        tabPanels.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const target = btn.getAttribute('aria-controls');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+
+    // --- Scroll Reveal Observer ---
+    const revealCallback = (entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target);
+        }
+      });
+    };
+
+    const revealObserver = new IntersectionObserver(revealCallback, {
+      threshold: 0.15
+    });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  </script>
+
+</body>
+
+</html>
