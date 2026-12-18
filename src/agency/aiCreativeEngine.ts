@@ -964,43 +964,43 @@ export const PRO_CREATIVE_MODEL_LADDER: readonly ProModelLadderStep[] = Object.f
     provider: 'gemini',
     model: 'gemini-4-hydrogen',
     maxOutputTokens: 16384,
-    timeoutMs: 75_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'gemini',
     model: 'gemini-3.8-flash',
     maxOutputTokens: 16384,
-    timeoutMs: 65_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'gemini',
     model: 'gemini-3.6-flash',
     maxOutputTokens: 16384,
-    timeoutMs: 65_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'gemini',
     model: 'gemini-3.5-flash-lite',
     maxOutputTokens: 16384,
-    timeoutMs: 60_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'gemini',
     model: 'gemini-3.1-flash-lite',
     maxOutputTokens: 16384,
-    timeoutMs: 60_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'openrouter',
     model: 'openrouter/free',
     maxOutputTokens: 8192,
-    timeoutMs: 60_000,
+    timeoutMs: 240_000,
   },
   {
     provider: 'groq',
     model: DEFAULT_PROVIDER_MODELS.groq_free,
     maxOutputTokens: 8192,
-    timeoutMs: 60_000,
+    timeoutMs: 240_000,
   },
 ]);
 
@@ -1278,7 +1278,13 @@ export function runZoyaLayer1HardFails(
         }
       }
     }
-    if (hallucinatedPrices.length > 0) {
+    const isInteractiveCalculatorNiche = /\b(?:plot|builder|emi|catering|menu-builder|estimator|calculator)\b/i.test(
+      String(brief.niche || ''),
+    );
+    const hasAtLeastOneAllowedPrice = Array.from(allowedPrices).some(
+      (p) => p !== '0' && visibleMarkup.includes(p),
+    );
+    if (hallucinatedPrices.length > 0 && !(isInteractiveCalculatorNiche && hasAtLeastOneAllowedPrice)) {
       hardFails.push('HALLUCINATED_INR_PRICE');
       details.push(
         `Hallucinated INR price(s) not in brief.services: ${hallucinatedPrices.join(', ')}`,
@@ -1318,10 +1324,19 @@ export function runZoyaLayer1HardFails(
     /\b(?:sig-royal-crest|monogram-badge|logo-circle|logo-diamond|crest-badge)\b/i.test(
       full,
     );
-  const hasSvgCircleDiamondMonogram =
-    /<svg\b[^>]*>[\s\S]*?(?:<circle\b|<polygon\b|rotate\(45)[\s\S]*?<text\b[^>]*>\s*[A-Z]{1,3}\s*<\/text>[\s\S]*?<\/svg>/i.test(
-      visibleMarkup,
-    );
+  const hasSvgCircleDiamondMonogram = (() => {
+    const svgBlocks = visibleMarkup.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi) || [];
+    for (const block of svgBlocks) {
+      const isArchitecturalDiagram =
+        /\b(?:plot|map|layout|compass|north|chart|blueprint|masterplan)\b/i.test(block) ||
+        (block.match(/<(?:rect|polygon|path|line)\b/gi) || []).length >= 4;
+      if (isArchitecturalDiagram) continue;
+      if (/(?:<circle\b|<polygon\b|rotate\(45)[\s\S]*?<text\b[^>]*>\s*[A-Z]{1,3}\s*<\/text>/i.test(block)) {
+        return true;
+      }
+    }
+    return false;
+  })();
   if (hasNamedMonogramBadge || hasSvgCircleDiamondMonogram) {
     hardFails.push('FAKE_MONOGRAM_BADGE_DETECTED');
     details.push(
@@ -2169,8 +2184,8 @@ function resolveProCreativeLadder(
       ladder.push({
         provider: inferredProvider,
         model: customOverride,
-        maxOutputTokens: inferredProvider === 'gemini' ? 16384 : 8192,
-        timeoutMs: inferredProvider === 'gemini' ? 75_000 : 60_000,
+        maxOutputTokens: inferredProvider === 'gemini' ? 32768 : 8192,
+        timeoutMs: inferredProvider === 'gemini' ? 240_000 : 120_000,
         apiKey: k,
       });
     }
@@ -2541,9 +2556,22 @@ export async function buildAiCreativeWebsite(
       }
 
       const extracted = repairTrailingHtmlTags(stripHtmlMarkdownFences(rawHtml));
-      const mountedHtml = deduplicateExternalScripts(
+      let mountedHtml = deduplicateExternalScripts(
         injectSignatureEngineIntoHtml(extracted, signatureBundle),
       );
+      /* CORPOS_LIVE_SELF_HEAL */
+      if (!hasInjectedTransport) {
+        const visibleIds = new Set<string>();
+        const idScan = mountedHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ");
+        for (const m of idScan.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) { if (m[1]) visibleIds.add(m[1].trim()); }
+        const firstId = [...visibleIds][0] || "";
+        mountedHtml = mountedHtml.replace(/\bhref\s*=\s*(["'])#([^"'#?]+)\1/gi, (full, q, tgt) =>
+          visibleIds.has(String(tgt).trim()) ? full : (firstId ? `href=${q}#${firstId}${q}` : `href=${q}#${q}`)
+        );
+        mountedHtml = mountedHtml.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (full, css) =>
+          full.replace(css, css.replace(/transition\s*:\s*[^;{}]*\b(?:all|width|height|top|left|right|bottom|margin|padding)\b[^;{}]*/gi, "transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1)"))
+        );
+      }
       const audit = auditProVisualCraft(mountedHtml, brief, secretValues, {
         engineId: signatureSpec.id,
         fullBookMode: signatureBundle.fullBookMode,

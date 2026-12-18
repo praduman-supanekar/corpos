@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shree Mahalaxmi Silk &amp; Saree Emporium | Satara</title>
+  <meta name="description" content="Direct lineage Paithani, Kanjivaram and Peshwai Nauvari silks from Mahalaxmi Heritage Looms, Satara. Interactive digital showroom and concierge order ledger.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --corpos-bg: #FFFBF5;
+      --corpos-surface: #F4EEE4;
+      --corpos-surface-card: #FAF5ED;
+      --corpos-accent: #9A3412;
+      --corpos-accent-dark: #7C2D12;
+      --corpos-text: #1C1917;
+      --corpos-muted: #3F3A36;
+      --corpos-hairline: rgba(28, 25, 23, 0.12);
+      --corpos-hairline-strong: rgba(28, 25, 23, 0.28);
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --ease-editorial: cubic-bezier(0.23, 1, 0.32, 1);
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 24px;
+      --space-lg: 32px;
+      --space-xl: 48px;
+      --space-2xl: 72px;
+      --space-3xl: 104px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--corpos-bg);
+      color: var(--corpos-text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--corpos-bg);
+      color: var(--corpos-text);
+      overflow-x: clip;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* TYPOGRAPHIC RHYTHM */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--corpos-text);
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5.5vw, 4.75rem);
+      font-weight: 400;
+      line-height: 1.05;
+    }
+
+    h2 {
+      font-size: clamp(1.85rem, 3.5vw, 3rem);
+      line-height: 1.15;
+    }
+
+    h3 {
+      font-size: clamp(1.35rem, 2vw, 1.85rem);
+      line-height: 1.25;
+    }
+
+    h4 {
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+    }
+
+    p {
+      color: var(--corpos-muted);
+      font-size: 0.975rem;
+      font-weight: 350;
+      line-height: 1.65;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      margin-bottom: var(--space-xs);
+      display: inline-block;
+    }
+
+    .tabular-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SECTION CONTRACT */
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    .site-container {
+      width: 100%;
+      max-width: 1320px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: clamp(16px, 4vw, 48px);
+      padding-right: clamp(16px, 4vw, 48px);
+    }
+
+    /* ARCHITECTURAL BUTTONS: NO PILLS, SHARP 0-2PX ONLY */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--corpos-text);
+      color: var(--corpos-bg);
+      border: 1px solid var(--corpos-text);
+      border-radius: 2px;
+      padding: 14px 28px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 200ms var(--ease-editorial), color 200ms var(--ease-editorial), transform 150ms var(--ease-editorial);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--corpos-accent);
+      border-color: var(--corpos-accent);
+      color: #FFFBF5;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: transparent;
+      color: var(--corpos-text);
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 2px;
+      padding: 14px 26px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 200ms var(--ease-editorial), border-color 200ms var(--ease-editorial), color 200ms var(--ease-editorial), transform 150ms var(--ease-editorial);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--corpos-surface);
+      border-color: var(--corpos-text);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* HEADER & COMPACT NAV BAR */
+    .site-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 64px;
+      background-color: rgba(255, 251, 245, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: nowrap;
+    }
+
+    .brand-mark {
+      text-decoration: none;
+      color: var(--corpos-text);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-body);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: var(--space-lg);
+      list-style: none;
+    }
+
+    @media (min-width: 860px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--corpos-text);
+      text-decoration: none;
+      padding: 6px 0;
+      position: relative;
+      transition: color 150ms ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--corpos-accent);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover {
+      color: var(--corpos-accent);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .cart-trigger-btn {
+      background: transparent;
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 2px;
+      padding: 8px 14px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--corpos-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-trigger-btn:hover {
+      border-color: var(--corpos-text);
+      background-color: var(--corpos-surface);
+    }
+
+    .cart-counter {
+      color: var(--corpos-accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      padding-top: clamp(40px, 8vw, 88px);
+      padding-bottom: clamp(48px, 8vw, 84px);
+      border-bottom: 1px solid var(--corpos-hairline);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: end;
+      }
+    }
+
+    .hero-content {
+      max-width: 680px;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .hero-tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--corpos-accent);
+      border-left: 2px solid var(--corpos-accent);
+      padding-left: 8px;
+    }
+
+    .hero-title {
+      margin-bottom: var(--space-md);
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 300;
+      color: var(--corpos-accent-dark);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: var(--space-lg);
+      color: var(--corpos-muted);
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .hero-aside {
+      background-color: var(--corpos-surface);
+      border: 1px solid var(--corpos-hairline);
+      padding: clamp(24px, 4vw, 36px);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .aside-spec-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--corpos-text);
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--corpos-hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    .aside-spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .aside-spec-list li {
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--corpos-muted);
+      border-bottom: 1px dashed var(--corpos-hairline);
+      padding-bottom: 6px;
+    }
+
+    .aside-spec-list span:last-child {
+      color: var(--corpos-text);
+      font-weight: 500;
+    }
+
+    /* MANDATORY MOUNT POINT */
+    #corpos-signature-mount {
+      width: 100%;
+      background-color: var(--corpos-surface);
+      border-bottom: 1px solid var(--corpos-hairline);
+      position: relative;
+    }
+
+    /* SIGNATURE STAGE: PROCEDURAL WEAVE ENGINE + HORIZONTAL LOOKBOOK RAIL */
+    .stage-header-strip {
+      padding-top: var(--space-2xl);
+      padding-bottom: var(--space-lg);
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 800px;
+    }
+
+    /* LIVE FILTER & SEARCH BAR */
+    .filter-rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .category-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--corpos-hairline);
+      border-radius: 2px;
+      padding: 6px 14px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--corpos-text);
+      color: var(--corpos-text);
+    }
+
+    .filter-btn.active {
+      background-color: var(--corpos-text);
+      border-color: var(--corpos-text);
+      color: var(--corpos-bg);
+      font-weight: 600;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      min-width: 240px;
+      flex-grow: 1;
+      max-width: 360px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--corpos-bg);
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 2px;
+      padding: 8px 12px 8px 32px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      color: var(--corpos-text);
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--corpos-accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* HORIZONTAL LOOKBOOK RAIL (CSS SCROLL-SNAP) */
+    .horizontal-reel-container {
+      width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-top: var(--space-sm);
+      padding-bottom: var(--space-2xl);
+      scrollbar-width: thin;
+      scrollbar-color: var(--corpos-accent) var(--corpos-surface);
+    }
+
+    .horizontal-reel-container::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .horizontal-reel-container::-webkit-scrollbar-track {
+      background: var(--corpos-surface);
+    }
+
+    .horizontal-reel-container::-webkit-scrollbar-thumb {
+      background-color: var(--corpos-hairline-strong);
+      border-radius: 0;
+    }
+
+    .lookbook-track {
+      display: inline-flex;
+      gap: 24px;
+      padding-left: clamp(16px, 4vw, 48px);
+      padding-right: clamp(16px, 4vw, 48px);
+      min-width: 100%;
+    }
+
+    /* EDITORIAL PRODUCT CARDS */
+    .catalogue-card {
+      scroll-snap-align: start;
+      flex: 0 0 320px;
+      width: 320px;
+      background-color: var(--corpos-bg);
+      border: 1px solid var(--corpos-hairline);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 220ms var(--ease-editorial), box-shadow 220ms var(--ease-editorial);
+    }
+
+    @media (min-width: 640px) {
+      .catalogue-card {
+        flex: 0 0 360px;
+        width: 360px;
+      }
+    }
+
+    .catalogue-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(28, 25, 23, 0.06);
+    }
+
+    .card-loom-canvas {
+      width: 100%;
+      height: 240px;
+      background-color: #EDE4D8;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    /* PROCEDURAL SVG TEXTILE ARTIFACT - REAL SILK WEAVE ILLUSION */
+    .loom-svg-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 600ms var(--ease-editorial);
+    }
+
+    .catalogue-card:hover .loom-svg-art {
+      transform: scale(1.04);
+    }
+
+    .card-stamp {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 251, 245, 0.94);
+      padding: 4px 8px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--corpos-text);
+      border: 1px solid var(--corpos-hairline);
+    }
+
+    .card-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: var(--space-xs);
+    }
+
+    .card-category {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      font-weight: 600;
+    }
+
+    .card-price {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--corpos-text);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--corpos-muted);
+      margin-bottom: var(--space-md);
+      flex-grow: 1;
+    }
+
+    .card-action-bar {
+      border-top: 1px solid var(--corpos-hairline);
+      padding-top: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .action-slot {
+      width: 100%;
+    }
+
+    .add-to-slip-btn {
+      width: 100%;
+      background-color: transparent;
+      border: 1px solid var(--corpos-text);
+      color: var(--corpos-text);
+      border-radius: 2px;
+      padding: 10px 16px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .add-to-slip-btn:hover {
+      background-color: var(--corpos-text);
+      color: var(--corpos-bg);
+    }
+
+    .add-to-slip-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* INLINE STEPPER COMPONENT */
+    .inline-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--corpos-text);
+      background-color: var(--corpos-surface);
+      border-radius: 2px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .step-btn {
+      background: transparent;
+      border: none;
+      color: var(--corpos-text);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease;
+    }
+
+    .step-btn:hover {
+      background-color: rgba(28, 25, 23, 0.08);
+    }
+
+    .step-btn:active {
+      background-color: rgba(28, 25, 23, 0.16);
+    }
+
+    .step-count {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--corpos-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SIGNATURE HIGHLIGHTS BAR */
+    .highlights-strip {
+      padding: var(--space-xl) 0;
+      border-top: 1px solid var(--corpos-hairline);
+      background-color: var(--corpos-surface-card);
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+    }
+
+    @media (min-width: 768px) {
+      .highlights-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .highlight-card {
+      border-left: 2px solid var(--corpos-accent);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .highlight-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .highlight-desc {
+      font-size: 0.82rem;
+      color: var(--corpos-muted);
+    }
+
+    /* ARTISANAL PARALLAX / LINEAGE SPOTLIGHT SECTION */
+    .heritage-section {
+      padding: clamp(64px, 9vw, 112px) 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+      background-color: var(--corpos-bg);
+    }
+
+    .heritage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .heritage-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .loom-stage-box {
+      background: var(--corpos-surface);
+      border: 1px solid var(--corpos-hairline);
+      padding: clamp(24px, 4vw, 48px);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .loom-stage-box::before {
+      content: "MAHALAXMI HERITAGE";
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      color: rgba(28, 25, 23, 0.2);
+      font-weight: 700;
+    }
+
+    .loom-diagram-art {
+      width: 100%;
+      height: auto;
+      max-height: 380px;
+      display: block;
+    }
+
+    /* APPOINTMENT & CONCIERGE BOOKING FORM */
+    .appointment-section {
+      padding: clamp(64px, 8vw, 104px) 0;
+      background-color: var(--corpos-surface);
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .appointment-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+    }
+
+    @media (min-width: 960px) {
+      .appointment-layout {
+        grid-template-columns: 0.9fr 1.1fr;
+      }
+    }
+
+    .booking-card {
+      background-color: var(--corpos-bg);
+      border: 1px solid var(--corpos-hairline);
+      padding: clamp(24px, 4vw, 40px);
+      border-radius: 2px;
+    }
+
+    .form-group-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    @media (min-width: 600px) {
+      .form-group-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--corpos-text);
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background-color: var(--corpos-surface);
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 2px;
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--corpos-text);
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--corpos-accent);
+      background-color: #FFFFFF;
+    }
+
+    .field-textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-status-msg {
+      display: none;
+      margin-top: var(--space-md);
+      padding: 12px 16px;
+      background-color: #EDE8DE;
+      border: 1px solid var(--corpos-accent);
+      font-size: 0.82rem;
+      color: var(--corpos-text);
+      line-height: 1.5;
+    }
+
+    /* SLIM BOTTOM SUMMARY BAR (FLOATS WHEN ITEMS IN CART) */
+    .summary-bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(28, 25, 23, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #FFFBF5;
+      padding: 12px 0;
+      z-index: 90;
+      transform: translateY(100%);
+      transition: transform 300ms var(--ease-editorial);
+      border-top: 1px solid rgba(255, 251, 245, 0.12);
+    }
+
+    .summary-bottom-dock.active {
+      transform: translateY(0);
+    }
+
+    .dock-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .dock-info {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+
+    .dock-count {
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: #E2D9CC;
+    }
+
+    .dock-price {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: #FFFFFF;
+    }
+
+    .dock-view-btn {
+      background-color: var(--corpos-accent);
+      color: #FFFBF5;
+      border: 1px solid var(--corpos-accent);
+      border-radius: 2px;
+      padding: 8px 18px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 180ms ease;
+    }
+
+    .dock-view-btn:hover {
+      background-color: #B43E17;
+    }
+
+    /* SLIDE-OVER ENQUIRY & ORDER DRAWER */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 280ms var(--ease-editorial), visibility 280ms var(--ease-editorial);
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--corpos-bg);
+      z-index: 210;
+      transform: translateX(100%);
+      transition: transform 320ms var(--ease-editorial);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 32px rgba(28, 25, 23, 0.12);
+    }
+
+    .drawer-overlay.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--corpos-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-close-btn {
+      background: transparent;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--corpos-muted);
+      padding: 6px 8px;
+    }
+
+    .drawer-close-btn:hover {
+      color: var(--corpos-text);
+    }
+
+    .drawer-content {
+      padding: var(--space-md);
+      flex-grow: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .cart-empty-state {
+      padding: var(--space-2xl) 0;
+      text-align: center;
+      color: var(--corpos-muted);
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--corpos-hairline);
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .cart-item-rate {
+      font-size: 0.8rem;
+      color: var(--corpos-muted);
+    }
+
+    .cart-item-stepper-wrap {
+      width: 90px;
+    }
+
+    .drawer-footer {
+      padding: var(--space-md);
+      background-color: var(--corpos-surface);
+      border-top: 1px solid var(--corpos-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .summary-math-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--corpos-muted);
+    }
+
+    .summary-math-row.total {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--corpos-text);
+      padding-top: 8px;
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      background-color: #161413;
+      color: #E2D9CC;
+      padding-top: var(--space-3xl);
+      padding-bottom: var(--space-xl);
+      border-top: 1px solid rgba(255, 251, 245, 0.08);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+      margin-bottom: var(--space-2xl);
+    }
+
+    @media (min-width: 840px) {
+      .footer-grid {
+        grid-template-columns: 1.5fr 1fr 1fr;
+      }
+    }
+
+    .footer-brand-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      color: #FFFBF5;
+      margin-bottom: 8px;
+    }
+
+    .footer-desc {
+      color: #9E9488;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-width: 380px;
+      margin-bottom: var(--space-md);
+    }
+
+    .footer-heading {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #FFFBF5;
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      border-bottom: 1px solid rgba(255, 251, 245, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-list a {
+      color: #9E9488;
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: color 150ms ease;
+    }
+
+    .footer-list a:hover {
+      color: #FFFBF5;
+    }
+
+    .footer-meta-text {
+      color: #9E9488;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .footer-bottom-bar {
+      border-top: 1px solid rgba(255, 251, 245, 0.08);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #7A7268;
+    }
+
+    @media (min-width: 640px) {
+      .footer-bottom-bar {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    /* REDUCED MOTION SAFEGUARD */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+<style data-signature-engine-css="HORIZONTAL_LOOKBOOK_RAIL">
+
+    :root {
+      --corpos-bg: #F7F4EE;
+      --corpos-surface: #EFEAE0;
+      --corpos-text: #171513;
+      --corpos-muted: #3F3A36;
+      --corpos-accent: #B08D57;
+      --corpos-hairline: rgba(23, 21, 19, 0.14);
+      --corpos-hairline-strong: rgba(23, 21, 19, 0.36);
+      --corpos-cta-bg: #171513;
+      --corpos-cta-ink: #F7F4EE;
+      --corpos-ghost-border: rgba(23, 21, 19, 0.42);
+      --corpos-font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      --corpos-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      overflow-x: clip;
+    }
+
+    section[id],
+    div[id],
+    [id] {
+      scroll-margin-top: 84px;
+    }
+
+    .sig-arch-root,
+    .sig-arch-root * {
+      box-sizing: border-box;
+    }
+
+    .sig-arch-root {
+      background: var(--corpos-bg);
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .sig-scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 90;
+      background: var(--corpos-accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    /* Compact Single-Row Architectural Sticky Header */
+    .sig-arch-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 20px;
+      padding: 14px clamp(16px, 4vw, 56px);
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-wordmark {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--corpos-text);
+    }
+
+    .sig-wordmark-name {
+      font-family: var(--corpos-font-serif);
+      font-weight: 500;
+      font-size: clamp(16px, 2vw, 23px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sig-wordmark-sub {
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .sig-hairline-svg {
+      display: block;
+      color: var(--corpos-accent);
+      opacity: 0.72;
+    }
+
+    .sig-header-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 32px);
+      flex-shrink: 0;
+    }
+
+    .sig-arch-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.4vw, 34px);
+    }
+
+    .sig-nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 0;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sig-nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--corpos-text);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-nav-link:hover::after,
+    .sig-nav-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .sig-mobile-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .sig-mobile-nav-drawer {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      z-index: 59;
+      background: var(--corpos-bg);
+      border-bottom: 1px solid var(--corpos-hairline-strong);
+      padding: 18px 20px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sig-mobile-nav-drawer.is-open {
+      display: flex;
+    }
+
+    /* Sharp Architectural Buttons — border-radius: 0px, ZERO gradients */
+    .sig-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-cta-bg);
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-btn-primary:hover,
+    .sig-btn-primary:focus-visible {
+      background: transparent;
+      color: var(--corpos-text);
+      border-color: var(--corpos-ghost-border);
+    }
+
+    .sig-btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .sig-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-ghost-border);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .sig-btn-ghost:hover,
+    .sig-btn-ghost:focus-visible {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-color: var(--corpos-cta-bg);
+    }
+
+    .sig-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+
+    .sig-display-serif {
+      font-family: var(--corpos-font-serif);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.06;
+      margin: 0;
+    }
+
+    /* Full-Bleed Uncropped Editorial Plates (rendered ONLY when real media exists) */
+    .sig-editorial-plate {
+      margin: 0;
+      width: 100%;
+    }
+
+    .sig-plate-frame {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: var(--corpos-surface);
+    }
+
+    .sig-plate-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-editorial-plate:hover .sig-plate-media {
+      transform: scale(1.03);
+    }
+
+    .sig-plate-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+
+    /* Hairline Ledger Rows (Priced Orderable Items Only) */
+    .sig-ledger-list {
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-ledger-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: start;
+      gap: 18px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-ledger-row:hover {
+      transform: translateX(6px);
+      border-bottom-color: var(--corpos-hairline-strong);
+    }
+
+    .sig-ledger-idx {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.14em;
+      color: var(--corpos-muted);
+      padding-top: 5px;
+    }
+
+    .sig-ledger-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 6px;
+      color: var(--corpos-text);
+    }
+
+    .sig-ledger-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin: 0;
+      max-width: 54ch;
+    }
+
+    .sig-ledger-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      text-align: right;
+    }
+
+    .sig-ledger-price {
+      font-family: var(--corpos-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      color: var(--corpos-text);
+    }
+
+    .sig-item-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 34px;
+    }
+
+    .sig-add-btn {
+      padding: 8px 14px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-ghost-border);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-add-btn:hover,
+    .sig-add-btn:focus-visible {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-color: var(--corpos-cta-bg);
+    }
+
+    .sig-add-btn:active,
+    .sig-inline-dec:active,
+    .sig-inline-inc:active {
+      transform: scale(0.97);
+    }
+
+    /* Inline Non-Hijacking Quantity Stepper (− 1 +) */
+    .sig-inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-cta-bg);
+      border-radius: 0px;
+      background: var(--corpos-surface);
+    }
+
+    .sig-inline-dec,
+    .sig-inline-inc {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-inline-dec:hover,
+    .sig-inline-inc:hover {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+    }
+
+    .sig-inline-qty {
+      min-width: 30px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-text);
+    }
+
+    /* Non-Priced Experience Highlights & Quick Actions Band */
+    .sig-highlights-band {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(44px, 6vw, 76px) clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 28px;
+      border-top: 1px solid var(--corpos-hairline);
+      padding-top: 28px;
+    }
+
+    .sig-highlight-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding-right: 16px;
+      border-right: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlight-item:last-child {
+      border-right: 0;
+    }
+
+    .sig-highlight-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(20px, 2.1vw, 24px);
+      font-weight: 400;
+      margin: 0 0 6px;
+      color: var(--corpos-text);
+    }
+
+    .sig-highlight-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin: 0;
+    }
+
+    /* Slim Unobtrusive Bottom Order Summary Bar (visible ONLY when totalItems > 0) */
+    .sig-order-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 56px);
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-top: 1px solid var(--corpos-hairline-strong);
+      transform: translateY(110%);
+      transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-order-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .sig-order-bar-summary {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sig-order-bar-cta {
+      padding: 8px 18px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-cta-ink);
+      background: transparent;
+      color: var(--corpos-cta-ink);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Slide-Over Order & Reservation Drawer (opens ONLY on explicit click) */
+    .sig-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(10, 9, 8, 0.56);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sig-order-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      width: min(440px, 100vw);
+      background: var(--corpos-bg);
+      color: var(--corpos-text);
+      border-left: 1px solid var(--corpos-hairline-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 340ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-order-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .sig-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-title {
+      font-family: var(--corpos-font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+
+    .sig-drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sig-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+    }
+
+    .sig-drawer-empty {
+      margin: 0;
+      font-size: 13px;
+      color: var(--corpos-muted);
+      padding: 20px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-item-title {
+      font-family: var(--corpos-font-serif);
+      font-size: 18px;
+      margin: 0 0 2px;
+    }
+
+    .sig-drawer-item-meta {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-muted);
+    }
+
+    .sig-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 0px;
+    }
+
+    .sig-qty-dec,
+    .sig-qty-inc {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sig-qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sig-drawer-foot {
+      padding: 22px 26px;
+      border-top: 1px solid var(--corpos-hairline);
+      display: grid;
+      gap: 12px;
+    }
+
+    .sig-drawer-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .sig-drawer-total-val {
+      font-family: var(--corpos-font-serif);
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .sig-drawer-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 13px;
+    }
+
+    .sig-drawer-status {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--corpos-accent);
+      min-height: 16px;
+    }
+
+    /* GPU-only subtle reveal */
+    .sig-reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile-First Compact Single-Row Sticky Header (<= 64px) */
+    @media (max-width: 768px) {
+      .sig-arch-header {
+        height: 60px;
+        max-height: 64px;
+        min-height: 60px;
+        padding: 0 16px;
+        flex-wrap: nowrap;
+        gap: 12px;
+      }
+      .sig-wordmark-sub {
+        display: none;
+      }
+      .sig-arch-nav {
+        display: none;
+      }
+      .sig-mobile-nav-toggle {
+        display: inline-flex;
+      }
+      .sig-ledger-row {
+        grid-template-columns: 28px 1fr;
+      }
+      .sig-ledger-right {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .sig-highlight-item {
+        border-right: 0;
+        border-bottom: 1px solid var(--corpos-hairline);
+        padding-right: 0;
+        padding-bottom: 18px;
+      }
+    }
+
+    /* === Agency Craft Skills Pack (Emil Motion + Impeccable Polish + Taste) === */
+    :root {
+      --craft-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --craft-motion-micro: 180ms;
+      --craft-motion-enter: 340ms;
+      --craft-space-1: 8px;
+      --craft-space-2: 16px;
+      --craft-space-3: 24px;
+      --craft-space-4: 32px;
+      --craft-space-6: 48px;
+      --craft-space-9: 72px;
+      --craft-space-13: 104px;
+      --craft-radius-lock: 2px;
+      --craft-shadow-lock: 0 12px 32px -18px rgba(0, 0, 0, 0.28);
+      --craft-icon-stroke: 1.5px;
+      --type-h1: clamp(2.2rem, 5vw, 4.4rem);
+      --type-h2: clamp(1.6rem, 3vw, 2.75rem);
+      --type-h3: clamp(1.25rem, 2vw, 1.65rem);
+      --type-h4: 1.0625rem;
+      --type-body1: 1rem;
+      --type-body2: 0.875rem;
+      --type-button: 0.875rem;
+      --type-link: 0.9375rem;
+      --craft-photo-filter: contrast(1.06) saturate(0.94) brightness(0.99) sepia(0.08) hue-rotate(-2deg);
+      --craft-photo-grain-opacity: 0.045;
+      --craft-photo-overlay-tint: rgba(212, 168, 83, 0.05);
+    }
+
+    .craft-graded-photo,
+    .craft-client-media img {
+      filter: var(--craft-photo-filter);
+    }
+
+    .craft-client-media {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .craft-client-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--craft-photo-overlay-tint);
+      opacity: calc(var(--craft-photo-grain-opacity) * 8);
+      mix-blend-mode: soft-light;
+    }
+
+    h1, .hero-title, .sig-display-serif {
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      max-width: 62ch;
+      line-height: 1.6;
+    }
+
+    .sig-ledger-price,
+    .sig-ledger-index,
+    .sig-order-bar-summary,
+    .sig-drawer-total,
+    .sig-drawer-line-price,
+    .sig-stepper-qty,
+    .price-pill,
+    .service-price,
+    [data-price-inr] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    .btn,
+    .sig-btn-primary,
+    .sig-btn-ghost,
+    .sig-add-btn,
+    .sig-stepper-btn,
+    .sig-order-bar-cta,
+    .sig-mobile-nav-toggle,
+    .filter-pill,
+    .faq-trigger {
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    button:active,
+    .btn:active,
+    .sig-btn-primary:active,
+    .sig-btn-ghost:active,
+    .sig-add-btn:active,
+    .sig-stepper-btn:active,
+    .sig-order-bar-cta:active,
+    .sig-mobile-nav-toggle:active,
+    .filter-pill:active,
+    .faq-trigger:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: none), (pointer: coarse), (max-width: 768px) {
+      [data-hover-reveal],
+      .hover-reveal-media,
+      .card-hover-media,
+      .hover-media-overlay {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        max-height: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      button:active,
+      .btn:active,
+      .sig-btn-primary:active,
+      .sig-btn-ghost:active,
+      .sig-add-btn:active,
+      .sig-stepper-btn:active {
+        transform: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sig-reveal,
+      .sig-reveal.is-visible {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .sig-arch-root *,
+      .sig-order-drawer,
+      .sig-drawer-backdrop,
+      .sig-order-bar {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  
+
+    .sig-lookbook-wrap {
+      padding: clamp(40px, 6vw, 80px) 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+    .sig-lookbook-head {
+      max-width: 1360px;
+      margin: 0 auto 36px;
+      padding: 0 clamp(20px, 4vw, 56px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .sig-lookbook-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sig-rail-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 240ms ease, color 240ms ease, border-color 240ms ease;
+    }
+    .sig-rail-arrow:hover,
+    .sig-rail-arrow:focus-visible {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-color: var(--corpos-cta-bg);
+    }
+    .sig-lookbook-track {
+      display: flex;
+      gap: 28px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 0 clamp(20px, 4vw, 56px) 24px;
+      scrollbar-width: none;
+    }
+    .sig-lookbook-track::-webkit-scrollbar {
+      display: none;
+    }
+    .sig-lookbook-slide {
+      flex: 0 0 min(78vw, 480px);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      border-top: 1px solid var(--corpos-hairline-strong);
+      border-bottom: 1px solid var(--corpos-hairline);
+      padding: 22px 0;
+    }
+    .sig-lookbook-slide .sig-plate-frame {
+      aspect-ratio: 4 / 3;
+    }
+    .sig-slide-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sig-slide-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 400;
+      margin: 0;
+    }
+    .sig-slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--corpos-hairline);
+    }
+  
+</style>
+</head>
+<body>
+
+  <!-- STICKY SINGLE ROW HEADER -->
+  <header class="site-header">
+    <div class="site-container header-inner">
+      <a href="#hero" class="brand-mark" aria-label="Shree Mahalaxmi Silk &amp; Saree Emporium Home">
+        <span class="brand-title">Shree Mahalaxmi Silk</span>
+        <span class="brand-sub">Satara &middot; Heritage Looms</span>
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#sig-ledger" class="nav-link">Silk Catalogue</a></li>
+          <li><a href="#sig-highlights" class="nav-link">Loom Lineage</a></li>
+          <li><a href="#bespoke-lineage" class="nav-link">Zari Heritage</a></li>
+          <li><a href="#open-drawer-btn" class="nav-link">Private Viewing</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="cart-trigger-btn" id="open-drawer-btn" aria-label="Open Silk Order Ledger">
+          <span>Order</span>
+          <span class="cart-counter" id="header-cart-count">(0)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAISON GALLERY HERO -->
+  <section class="hero-section" id="hero">
+    <div class="site-container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-meta-row">
+            <span class="hero-tag">Satara Sovereign Atelier</span>
+            <span class="hero-tag">Direct Master Weavers</span>
+          </div>
+          <h1 class="hero-title">Heirloom Silk Paithani &amp; Kanjivaram for <em>Generations</em>.</h1>
+          <p class="hero-lead">
+            Curated by Mahalaxmi Heritage Looms in Satara. Pure Yeola mulberry silks, authentic interlocking temple Kanjivarams, and traditional Peshwai Nauvari drapes preserved with uncompromised certified zari.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#sig-ledger" class="btn-primary">Explore Silk Ledger</a>
+            <a href="#open-drawer-btn" class="btn-secondary">Book Private Salon</a>
+          </div>
+        </div>
+
+        <aside class="hero-aside" aria-label="Showroom Provenance">
+          <div class="aside-spec-title">
+            <span>Atelier Ledger</span>
+            <span class="tabular-num">2025</span>
+          </div>
+          <ul class="aside-spec-list">
+            <li>
+              <span>Regional Hub</span>
+              <span>Satara, Maharashtra</span>
+            </li>
+            <li>
+              <span>Master Weaver Unit</span>
+              <span>Mahalaxmi Heritage Looms</span>
+            </li>
+            <li>
+              <span>Silk Mark Assurance</span>
+              <span>Certified Pure Mulberry &amp; Zari</span>
+            </li>
+            <li>
+              <span>Private Appointments</span>
+              <span>1-on-1 In-Store &amp; Video Walkthrough</span>
+            </li>
+            <li>
+              <span>Direct Invoicing</span>
+              <span>Transparent Mill-Gate Billing</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANDATORY 3D / PROCEDURAL WEAVE SIGNATURE STAGE MOUNT -->
+  
+<section id="corpos-signature-stage" data-signature-engine="HORIZONTAL_LOOKBOOK_RAIL" aria-label="Horizontal Lookbook Rail (Pure CSS Scroll-Snap Editorial Strip)">
+
+    <div class="sig-arch-root" data-arch-style="HORIZONTAL_LOOKBOOK_RAIL">
+      <div class="sig-lookbook-wrap" id="sig-ledger">
+        <div class="sig-lookbook-head sig-reveal">
+          <div>
+            <span class="sig-eyebrow">SATARA, MAHARASHTRA · INTERACTIVE-DIGITAL-CATALOGUE</span>
+            <svg class="sig-hairline-svg" width="56" height="2" viewBox="0 0 56 2" fill="none" aria-hidden="true"><line x1="0" y1="1" x2="56" y2="1" stroke="currentColor" stroke-width="1" /></svg>
+            <h1 class="sig-display-serif" style="font-size:clamp(34px,4.8vw,64px);margin-top:12px;">Shree Mahalaxmi Silk &amp; Saree Emporium</h1>
+          </div>
+          <div class="sig-lookbook-controls" aria-label="Lookbook navigation">
+            <button type="button" class="sig-rail-arrow" id="sig-rail-prev" aria-label="Previous plate">&larr;</button>
+                   <button type="button" class="sig-rail-arrow" id="sig-rail-next" aria-label="Next plate">&rarr;</button>
+            <a class="sig-btn-primary" href="#open-drawer-btn">Private Viewing</a>
+          </div>
+        </div>
+        <div class="sig-lookbook-track" id="sig-lookbook-track" data-canonical-menu="true" tabindex="0" aria-label="Horizontal editorial lookbook">
+              <article class="sig-lookbook-slide sig-reveal">
+                
+                <div>
+                  <span class="sig-eyebrow" style="margin-bottom:10px;">PLATE 01 / 04</span>
+                  <div class="sig-slide-meta">
+                    <h3 class="sig-slide-title">Yeola Pure Silk Paithani</h3>
+                    <span class="sig-ledger-price">₹12</span>
+                  </div>
+                  <p class="sig-ledger-desc" style="margin-top:8px;">Handwoven mulberry silk heirloom finished with pure zari pallu motifs and authentic loom craftsmanship.</p>
+                </div>
+                <div class="sig-slide-foot">
+                  <span class="sig-eyebrow">AVAILABLE</span>
+                  <div
+                    class="sig-item-action"
+                    data-item-action-title="Yeola Pure Silk Paithani"
+                    data-item-action-price="₹12"
+                    data-item-action-num="12"
+                  >
+                    <button
+                      type="button"
+                      class="sig-add-btn"
+                      data-add-title="Yeola Pure Silk Paithani"
+                      data-add-price="₹12"
+                      data-add-num="12"
+                    >+ ADD</button>
+                  </div>
+                </div>
+              </article>
+            
+              <article class="sig-lookbook-slide sig-reveal">
+                
+                <div>
+                  <span class="sig-eyebrow" style="margin-bottom:10px;">PLATE 02 / 04</span>
+                  <div class="sig-slide-meta">
+                    <h3 class="sig-slide-title">Bridal Kanjivaram Zari</h3>
+                    <span class="sig-ledger-price">₹8</span>
+                  </div>
+                  <p class="sig-ledger-desc" style="margin-top:8px;">Long-wear waterproof HD finish tailored to natural skin undertones, lighting conditions, and ceremonial draping.</p>
+                </div>
+                <div class="sig-slide-foot">
+                  <span class="sig-eyebrow">AVAILABLE</span>
+                  <div
+                    class="sig-item-action"
+                    data-item-action-title="Bridal Kanjivaram Zari"
+                    data-item-action-price="₹8"
+                    data-item-action-num="8"
+                  >
+                    <button
+                      type="button"
+                      class="sig-add-btn"
+                      data-add-title="Bridal Kanjivaram Zari"
+                      data-add-price="₹8"
+                      data-add-num="8"
+                    >+ ADD</button>
+                  </div>
+                </div>
+              </article>
+            
+              <article class="sig-lookbook-slide sig-reveal">
+                
+                <div>
+                  <span class="sig-eyebrow" style="margin-bottom:10px;">PLATE 03 / 04</span>
+                  <div class="sig-slide-meta">
+                    <h3 class="sig-slide-title">Peshwai Nauvari Saree</h3>
+                    <span class="sig-ledger-price">₹4</span>
+                  </div>
+                  <p class="sig-ledger-desc" style="margin-top:8px;">Specifically curated for Peshwai Nauvari Saree with attentive finishing and clear scheduling.</p>
+                </div>
+                <div class="sig-slide-foot">
+                  <span class="sig-eyebrow">AVAILABLE</span>
+                  <div
+                    class="sig-item-action"
+                    data-item-action-title="Peshwai Nauvari Saree"
+                    data-item-action-price="₹4"
+                    data-item-action-num="4"
+                  >
+                    <button
+                      type="button"
+                      class="sig-add-btn"
+                      data-add-title="Peshwai Nauvari Saree"
+                      data-add-price="₹4"
+                      data-add-num="4"
+                    >+ ADD</button>
+                  </div>
+                </div>
+              </article>
+            
+              <article class="sig-lookbook-slide sig-reveal">
+                
+                <div>
+                  <span class="sig-eyebrow" style="margin-bottom:10px;">PLATE 04 / 04</span>
+                  <div class="sig-slide-meta">
+                    <h3 class="sig-slide-title">Festive Organza Silk</h3>
+                    <span class="sig-ledger-price">₹2</span>
+                  </div>
+                  <p class="sig-ledger-desc" style="margin-top:8px;">Specifically curated for Festive Organza Silk with attentive finishing and clear scheduling.</p>
+                </div>
+                <div class="sig-slide-foot">
+                  <span class="sig-eyebrow">AVAILABLE</span>
+                  <div
+                    class="sig-item-action"
+                    data-item-action-title="Festive Organza Silk"
+                    data-item-action-price="₹2"
+                    data-item-action-num="2"
+                  >
+                    <button
+                      type="button"
+                      class="sig-add-btn"
+                      data-add-title="Festive Organza Silk"
+                      data-add-price="₹2"
+                      data-add-num="2"
+                    >+ ADD</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+      </div>
+      
+    <div class="sig-highlights-band" id="sig-highlights">
+      <span class="sig-eyebrow">CAPABILITIES & CLIENT SERVICES</span>
+      <h3 class="sig-display-serif" style="font-size:clamp(28px,3.4vw,42px);margin-top:12px;">
+        Signature Highlights & Concierge
+      </h3>
+      <div class="sig-highlights-grid">
+        
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">500</h4>
+                  <p class="sig-highlight-desc">Tailored 500 structured for measurable outcomes, attentive oversight, and punctual completion.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">900</h4>
+                  <p class="sig-highlight-desc">Direct 900 handled by senior practitioners with responsive scheduling and consistent finish.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">500</h4>
+                  <p class="sig-highlight-desc">Specifically curated for 500 with attentive finishing and clear scheduling.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">400</h4>
+                  <p class="sig-highlight-desc">Direct 400 handled by senior practitioners with responsive scheduling and consistent finish.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Live Search &amp; Category Filter</h4>
+                  <p class="sig-highlight-desc">Dedicated Live Search &amp; Category Filter executed end-to-end with documented milestones and transparent upfront scope.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Interactive Cart Drawer with WhatsApp Checkout</h4>
+                  <p class="sig-highlight-desc">Send your curated selection directly to our front desk for rapid confirmation without third-party commissions.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#open-drawer-btn">Order on WhatsApp &rarr;</a>
+                </div>
+              </article>
+            
+      </div>
+    </div>
+  
+      
+    
+    <div class="sig-order-bar" id="sig-order-bar" role="region" aria-label="Order summary" aria-hidden="true">
+      <span class="sig-order-bar-summary" id="sig-order-bar-summary">0 items &middot; ₹0</span>
+      <button type="button" class="sig-order-bar-cta" data-sig-open-drawer="true">View Order &rarr;</button>
+    </div>
+    <div class="sig-drawer-backdrop" id="sig-drawer-backdrop" aria-hidden="true"></div>
+    <aside class="sig-order-drawer" id="sig-order-drawer" aria-label="Selection &amp; Enquiry" aria-hidden="true">
+      <div class="sig-drawer-head">
+        <div>
+          <span class="sig-eyebrow">Shree Mahalaxmi Silk &amp; Saree Emporium</span>
+          <h2 class="sig-drawer-title">Selection &amp; Enquiry</h2>
+        </div>
+        <button type="button" class="sig-drawer-close" id="sig-drawer-close" aria-label="Close drawer">&times;</button>
+      </div>
+      <div class="sig-drawer-body" id="sig-drawer-items">
+        <p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>
+      </div>
+      <div class="sig-drawer-foot">
+        <div class="sig-drawer-total-row">
+          <span>Estimated Total</span>
+          <span class="sig-drawer-total-val" id="sig-drawer-total">₹0</span>
+        </div>
+        <input type="text" class="sig-drawer-input" id="sig-drawer-guest" placeholder="Your Name" aria-label="Your Name" />
+        <input type="text" class="sig-drawer-input" id="sig-drawer-note" placeholder="Preferred date or project note" aria-label="Note" />
+        <button type="button" class="sig-btn-primary" id="sig-drawer-confirm">Confirm Selection Slip</button>
+        <p class="sig-drawer-status" id="sig-drawer-status" aria-live="polite"></p>
+      </div>
+    </aside>
+  
+    </div>
+  
+</section>
+
+
+  <!-- BESPOKE MOTION MOMENT: ATELIER CRAFTSMANSHIP LINEAGE -->
+  <section class="heritage-section" id="bespoke-lineage">
+    <div class="site-container">
+      <div class="heritage-grid">
+        <div>
+          <span class="kicker">Satara Master Loom Archive</span>
+          <h2>The Craftsmanship Lineage Behind Every Yard</h2>
+          <p style="margin-bottom: 18px;">
+            At Mahalaxmi Heritage Looms, weaving is not an automated assembly; it is a slow architectural balance of warp tension and pure zari weft. From the Yeola cluster pit-looms to the master Kanjivaram draw-boys, our artisans weave heirloom textiles designed to be passed down through mother-to-daughter wedding trousseaus.
+          </p>
+          <p style="margin-bottom: 24px;">
+            We
+
+<script data-signature-engine-js="HORIZONTAL_LOOKBOOK_RAIL">
+
+    (function initArchitecturalLuxuryRuntime() {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Hairline scroll progress (GPU scaleX only)
+      var progressBar = document.querySelector('.sig-scroll-progress');
+      if (!progressBar) {
+        progressBar = document.createElement('div');
+        progressBar.className = 'sig-scroll-progress';
+        progressBar.setAttribute('aria-hidden', 'true');
+        document.body.prepend(progressBar);
+      }
+      function updateScrollProgress() {
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var ratio = Math.min(1, Math.max(0, window.scrollY / docH));
+        progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      // 2. Subtle IntersectionObserver fade-up reveals
+      var reveals = Array.prototype.slice.call(document.querySelectorAll('.sig-reveal'));
+      if (reduceMotion || typeof window.IntersectionObserver !== 'function') {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      } else {
+        var io = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
+
+      // 3. Mobile Single-Row Header Navigation Drawer Toggle
+      var navToggle = document.getElementById('sig-mobile-nav-toggle');
+      var mobileDrawer = document.getElementById('sig-mobile-nav-drawer');
+      if (navToggle && mobileDrawer) {
+        navToggle.addEventListener('click', function () {
+          var isOpen = mobileDrawer.classList.toggle('is-open');
+          navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        Array.prototype.slice.call(mobileDrawer.querySelectorAll('a')).forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileDrawer.classList.remove('is-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 4. Single Canonical Cart State Machine + Non-Hijacking Inline Steppers + Explicit Slide-Over Order Drawer
+      var drawer = document.getElementById('sig-order-drawer');
+      var backdrop = document.getElementById('sig-drawer-backdrop');
+      var closeBtn = document.getElementById('sig-drawer-close');
+      var itemsWrap = document.getElementById('sig-drawer-items');
+      var totalEl = document.getElementById('sig-drawer-total');
+      var guestInput = document.getElementById('sig-drawer-guest');
+      var noteInput = document.getElementById('sig-drawer-note');
+      var waLink = document.getElementById('sig-drawer-whatsapp');
+      var confirmBtn = document.getElementById('sig-drawer-confirm');
+      var statusEl = document.getElementById('sig-drawer-status');
+      var bottomBar = document.getElementById('sig-order-bar');
+      var bottomBarSummary = document.getElementById('sig-order-bar-summary');
+      var navCounts = Array.prototype.slice.call(document.querySelectorAll('[data-sig-order-count]'));
+      var openTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-sig-open-drawer]'));
+
+      var companyName = "Shree Mahalaxmi Silk & Saree Emporium";
+      var cityName = "Satara, Maharashtra";
+      var waNumber = "";
+      var cart = [];
+
+      function openDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      openTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          openDrawer();
+        });
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeDrawer();
+      });
+
+      function escapeInline(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function setItemQty(title, priceText, numericPrice, delta) {
+        var idx = cart.findIndex(function (it) { return it.title === title; });
+        if (idx === -1) {
+          if (delta > 0) {
+            cart.push({ title: title, priceText: priceText, numericPrice: numericPrice, qty: delta });
+          }
+        } else {
+          cart[idx].qty += delta;
+          if (cart[idx].qty <= 0) {
+            cart.splice(idx, 1);
+          }
+        }
+        renderCart();
+      }
+
+      function buildOrderMessage() {
+        var lines = cart.map(function (it) {
+          var unit = it.priceText ? ' (' + it.priceText + ')' : '';
+          return '- ' + it.title + ' x ' + it.qty + unit;
+        });
+        var numericTotal = cart.reduce(function (sum, it) {
+          return sum + (it.numericPrice ? it.numericPrice * it.qty : 0);
+        }, 0);
+        var guest = guestInput && guestInput.value ? guestInput.value.trim() : '';
+        var note = noteInput && noteInput.value ? noteInput.value.trim() : '';
+        var msg = 'Hello ' + companyName + (cityName ? ' (' + cityName + ')' : '') + ',\n';
+        if (lines.length > 0) {
+          msg += 'Order Selection:\n' + lines.join('\n');
+          if (numericTotal > 0) msg += '\nTotal: ₹' + numericTotal.toLocaleString('en-IN');
+        } else {
+          msg += 'I would like to make a private reservation / enquiry.';
+        }
+        if (guest) msg += '\nGuest: ' + guest;
+        if (note) msg += '\nNote: ' + note;
+        return msg;
+      }
+
+      function updateWhatsappHref() {
+        if (!waLink) return;
+        var msg = buildOrderMessage();
+        if (waNumber) {
+          waLink.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg));
+        }
+      }
+
+      function syncInlineActionSlots() {
+        var slots = Array.prototype.slice.call(document.querySelectorAll('[data-item-action-title]'));
+        slots.forEach(function (slot) {
+          var title = slot.getAttribute('data-item-action-title') || '';
+          var priceText = slot.getAttribute('data-item-action-price') || '';
+          var rawNum = Number(slot.getAttribute('data-item-action-num') || '0');
+          var numericPrice = isFinite(rawNum) && rawNum > 0 ? rawNum : 0;
+          var found = cart.find(function (it) { return it.title === title; });
+          var qty = found ? found.qty : 0;
+
+          if (qty <= 0) {
+            slot.innerHTML =
+              '<button type="button" class="sig-add-btn" data-add-title="' + escapeInline(title) + '" data-add-price="' + escapeInline(priceText) + '" data-add-num="' + numericPrice + '">+ ADD</button>';
+          } else {
+            slot.innerHTML =
+              '<div class="sig-inline-stepper" data-stepper-for="' + escapeInline(title) + '">'
+              + '<button type="button" class="sig-inline-dec" data-inline-dec="' + escapeInline(title) + '" aria-label="Decrease quantity">&minus;</button>'
+              + '<span class="sig-inline-qty">' + qty + '</span>'
+              + '<button type="button" class="sig-inline-inc" data-inline-inc="' + escapeInline(title) + '" aria-label="Increase quantity">+</button>'
+              + '</div>';
+          }
+        });
+      }
+
+      function renderCart() {
+        var totalQty = cart.reduce(function (sum, it) { return sum + it.qty; }, 0);
+        var numericTotal = cart.reduce(function (sum, it) {
+          return sum + (it.numericPrice ? it.numericPrice * it.qty : 0);
+        }, 0);
+
+        navCounts.forEach(function (el) {
+          el.textContent = String(totalQty);
+        });
+
+        if (totalEl) {
+          totalEl.textContent = '₹' + numericTotal.toLocaleString('en-IN');
+        }
+
+        if (bottomBar && bottomBarSummary) {
+          var itemWord = totalQty === 1 ? 'item' : 'items';
+          var summaryText = numericTotal > 0
+            ? totalQty + ' ' + itemWord + ' · ₹' + numericTotal.toLocaleString('en-IN')
+            : totalQty + ' ' + itemWord + ' selected';
+          bottomBarSummary.textContent = summaryText;
+          if (totalQty > 0) {
+            bottomBar.classList.add('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'false');
+          } else {
+            bottomBar.classList.remove('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        syncInlineActionSlots();
+
+        if (itemsWrap) {
+          if (cart.length === 0) {
+            itemsWrap.innerHTML = '<p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>';
+          } else {
+            itemsWrap.innerHTML = cart.map(function (it, idx) {
+              var lineTotal = it.numericPrice ? ' · ₹' + (it.numericPrice * it.qty).toLocaleString('en-IN') : '';
+              return '<div class="sig-drawer-item">'
+                + '<div>'
+                + '<p class="sig-drawer-item-title">' + escapeInline(it.title) + '</p>'
+                + '<span class="sig-drawer-item-meta">' + escapeInline(it.priceText) + lineTotal + '</span>'
+                + '</div>'
+                + '<div class="sig-qty-stepper">'
+                + '<button type="button" class="sig-qty-dec" data-cart-dec="' + idx + '" aria-label="Decrease quantity">&minus;</button>'
+                + '<span class="sig-qty-val">' + it.qty + '</span>'
+                + '<button type="button" class="sig-qty-inc" data-cart-inc="' + idx + '" aria-label="Increase quantity">+</button>'
+                + '</div>'
+                + '</div>';
+            }).join('');
+          }
+        }
+        updateWhatsappHref();
+      }
+
+      // Single delegated click listener handles + ADD, inline − / +, and drawer − / + cleanly
+      document.addEventListener('click', function (ev) {
+        var target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        var addBtn = target.closest('[data-add-title]');
+        if (addBtn) {
+          var t = addBtn.getAttribute('data-add-title') || '';
+          var p = addBtn.getAttribute('data-add-price') || '';
+          var n = Number(addBtn.getAttribute('data-add-num') || '0');
+          // Non-hijacking: update inline stepper & ORDER (N) WITHOUT opening Order Drawer!
+          if (t) setItemQty(t, p, isFinite(n) && n > 0 ? n : 0, 1);
+          return;
+        }
+
+        var incBtn = target.closest('[data-inline-inc]');
+        if (incBtn) {
+          var tInc = incBtn.getAttribute('data-inline-inc') || '';
+          var slotInc = incBtn.closest('[data-item-action-title]');
+          var pInc = slotInc ? slotInc.getAttribute('data-item-action-price') || '' : '';
+          var nInc = slotInc ? Number(slotInc.getAttribute('data-item-action-num') || '0') : 0;
+          if (tInc) setItemQty(tInc, pInc, isFinite(nInc) && nInc > 0 ? nInc : 0, 1);
+          return;
+        }
+
+        var decBtn = target.closest('[data-inline-dec]');
+        if (decBtn) {
+          var tDec = decBtn.getAttribute('data-inline-dec') || '';
+          if (tDec) setItemQty(tDec, '', 0, -1);
+          return;
+        }
+
+        var drawerDec = target.closest('[data-cart-dec]');
+        if (drawerDec) {
+          var iDec = Number(drawerDec.getAttribute('data-cart-dec'));
+          if (cart[iDec]) setItemQty(cart[iDec].title, cart[iDec].priceText, cart[iDec].numericPrice, -1);
+          return;
+        }
+
+        var drawerInc = target.closest('[data-cart-inc]');
+        if (drawerInc) {
+          var iInc = Number(drawerInc.getAttribute('data-cart-inc'));
+          if (cart[iInc]) setItemQty(cart[iInc].title, cart[iInc].priceText, cart[iInc].numericPrice, 1);
+        }
+      });
+
+      if (confirmBtn && statusEl) {
+        confirmBtn.addEventListener('click', function () {
+          var summary = buildOrderMessage();
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(summary).catch(function () {});
+          }
+          statusEl.textContent = cart.length > 0
+            ? 'ORDER SLIP CONFIRMED & COPIED — PRESENT AT FRONT DESK OR SUBMIT BELOW.'
+            : 'PLEASE ADD ITEMS OR USE THE RESERVATION FORM BELOW.';
+        });
+      }
+
+      if (guestInput) guestInput.addEventListener('input', updateWhatsappHref);
+      if (noteInput) noteInput.addEventListener('input', updateWhatsappHref);
+      renderCart();
+    })();
+  
+
+    (function initLookbookRail() {
+      var track = document.getElementById('sig-lookbook-track');
+      var prev = document.getElementById('sig-rail-prev');
+      var next = document.getElementById('sig-rail-next');
+      if (!track) return;
+      function stepBy(dir) {
+        var delta = Math.max(320, Math.round(track.clientWidth * 0.65));
+        track.scrollBy({ left: dir * delta, behavior: 'smooth' });
+      }
+      if (prev) prev.addEventListener('click', function () { stepBy(-1); });
+      if (next) next.addEventListener('click', function () { stepBy(1); });
+    })();
+  
+
+</script>
+</body>
+</html>

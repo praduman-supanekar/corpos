@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aarav &amp; Meera Royal Wedding · Pune | Deshmukh &amp; Kulkarni Family</title>
+  <meta name="description" content="Royal Marathi Destination Wedding microsite for Aarav Deshmukh &amp; Meera Kulkarni. December 2026, Pune, Maharashtra. Wax-seal reveal, bilingual timeline, live countdown, directions, and RSVP.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --corpos-bg: #09080A;
+      --corpos-surface: #151217;
+      --corpos-surface-elevated: #1D1820;
+      --corpos-accent: #D4A853;
+      --corpos-accent-dim: rgba(212, 168, 83, 0.22);
+      --corpos-text: #FAF8F5;
+      --corpos-muted: #D6CFC7;
+      --corpos-border: rgba(214, 207, 199, 0.14);
+      --font-heading: 'Cinzel', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --ease-luxury: cubic-bezier(0.23, 1, 0.32, 1);
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 48px;
+      --space-6: 72px;
+      --space-7: 104px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--corpos-bg);
+      color: var(--corpos-text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--corpos-bg);
+      color: var(--corpos-text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    section[id], header[id], footer[id] {
+      scroll-margin-top: 84px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* TYPOGRAPHY SCALE */
+    .h1-hero {
+      font-family: var(--font-heading);
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .h2-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+    .h3-sub {
+      font-family: var(--font-heading);
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .subhead-label {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      display: block;
+      margin-bottom: var(--space-2);
+    }
+    .body-p {
+      color: var(--corpos-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 64ch;
+    }
+
+    /* ARCHITECTURAL BUTTONS (NO PILL RADIUS) */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 28px;
+      background: #F4EFE6;
+      color: #09080A;
+      font-family: var(--font-heading);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      border: 1px solid #F4EFE6;
+      transition: background-color 220ms var(--ease-luxury), color 220ms var(--ease-luxury), transform 150ms var(--ease-luxury);
+    }
+    .btn-primary:hover {
+      background: var(--corpos-accent);
+      border-color: var(--corpos-accent);
+      color: #09080A;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 26px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--font-heading);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      border: 1px solid var(--corpos-border);
+      transition: border-color 220ms var(--ease-luxury), background 220ms var(--ease-luxury), transform 150ms var(--ease-luxury);
+    }
+    .btn-ghost:hover {
+      border-color: var(--corpos-accent);
+      background: rgba(212, 168, 83, 0.08);
+      color: #FAF8F5;
+    }
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    /* STICKY LUXURY HEADER */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 64px;
+      background: rgba(9, 8, 10, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--corpos-border);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-4);
+    }
+    .brand-mark {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand-wordmark {
+      font-family: var(--font-heading);
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      font-weight: 500;
+      color: var(--corpos-text);
+    }
+    .brand-locale {
+      font-size: 9px;
+      letter-spacing: 0.26em;
+      color: var(--corpos-accent);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    @media (min-width: 860px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+    .nav-link {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+      position: relative;
+      padding: 6px 0;
+      transition: color 200ms var(--ease-luxury);
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--corpos-accent);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover {
+      color: var(--corpos-text);
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .lang-toggle-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--corpos-border);
+      border-radius: 2px;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+      transition: border-color 200ms ease, color 200ms ease;
+    }
+    .lang-toggle-btn:hover {
+      border-color: var(--corpos-accent);
+      color: var(--corpos-text);
+    }
+    .order-counter-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--corpos-accent-dim);
+      background: rgba(212, 168, 83, 0.05);
+      border-radius: 2px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      font-variant-numeric: tabular-nums;
+      transition: background 200ms ease, border-color 200ms ease;
+    }
+    .order-counter-btn:hover {
+      background: rgba(212, 168, 83, 0.15);
+      border-color: var(--corpos-accent);
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      position: relative;
+      padding: var(--space-7) var(--space-4) var(--space-6);
+      min-height: calc(90vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-bottom: 1px solid var(--corpos-border);
+      background: radial-gradient(circle at 50% 20%, rgba(212, 168, 83, 0.08) 0%, rgba(9, 8, 10, 0.98) 72%);
+    }
+    .hero-pretitle {
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      margin-bottom: var(--space-3);
+    }
+    .hero-title {
+      margin-bottom: var(--space-3);
+      max-width: 900px;
+    }
+    .hero-names-break {
+      display: block;
+      color: var(--corpos-accent);
+      font-style: italic;
+      font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+      margin: var(--space-1) 0;
+    }
+    .hero-details-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+      margin-bottom: var(--space-5);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+    .hero-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--corpos-accent);
+      display: inline-block;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-3);
+    }
+
+    /* WAX SEAL REVEAL OVERLAY */
+    .wax-seal-wrapper {
+      position: fixed;
+      inset: 0;
+      background: #09080A;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 500ms var(--ease-luxury), visibility 500ms var(--ease-luxury);
+      padding: var(--space-4);
+      text-align: center;
+    }
+    .wax-seal-wrapper.is-broken {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .seal-emblem-btn {
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(212, 168, 83, 0.4);
+      background: radial-gradient(circle, #2A1F13 0%, #15110E 80%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 300ms var(--ease-luxury), border-color 300ms ease;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+    }
+    .seal-emblem-btn:hover {
+      transform: scale(1.04);
+      border-color: var(--corpos-accent);
+    }
+    .seal-monogram {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      color: var(--corpos-accent);
+      letter-spacing: 0.1em;
+    }
+    .seal-prompt {
+      margin-top: var(--space-3);
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+
+    /* MANDATORY SIGNATURE MOUNT & LEDGER */
+    #corpos-signature-mount {
+      position: relative;
+      background: var(--corpos-surface);
+      border-bottom: 1px solid var(--corpos-border);
+      padding: var(--space-6) var(--space-4);
+    }
+    .mount-container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .stage-header-lockup {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: var(--space-5);
+    }
+    .stage-header-lockup .subhead-label {
+      margin-bottom: var(--space-1);
+    }
+
+    /* 3D / 2.5D PROCEDURAL CANVAS STAGE */
+    .iris-spatial-stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--corpos-border);
+      background: radial-gradient(circle at 50% 50%, #1c1722 0%, #0c0a0e 100%);
+      overflow: hidden;
+      margin-bottom: var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #spatial-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .spatial-overlay-intel {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 var(--space-3);
+    }
+    .spatial-overlay-intel h3 {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #FAF8F5;
+      margin-bottom: var(--space-1);
+    }
+    .spatial-overlay-intel p {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--corpos-accent);
+      text-transform: uppercase;
+    }
+
+    /* SERVICES & CEREMONY LEDGER */
+    #sig-ledger {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      background: var(--corpos-border);
+      border: 1px solid var(--corpos-border);
+      margin-bottom: var(--space-6);
+    }
+    @media (min-width: 768px) {
+      #sig-ledger {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      #sig-ledger {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .service-card {
+      background: var(--corpos-surface);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+      transition: background 250ms var(--ease-luxury);
+    }
+    .service-card:hover {
+      background: var(--corpos-surface-elevated);
+    }
+    .card-num {
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      color: var(--corpos-accent);
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .card-title {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      color: var(--corpos-text);
+      margin-bottom: var(--space-2);
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      line-height: 1.6;
+      margin-bottom: var(--space-4);
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-3);
+      border-top: 1px solid rgba(214, 207, 199, 0.08);
+    }
+    .card-tier-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--corpos-muted);
+      text-transform: uppercase;
+    }
+
+    /* QUANTITY STEPPER IN-PLACE */
+    .stepper-unit {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--corpos-text);
+      font-size: 14px;
+      transition: background 150ms ease;
+    }
+    .stepper-btn:hover {
+      background: rgba(212, 168, 83, 0.2);
+    }
+    .stepper-count {
+      min-width: 36px;
+      text-align: center;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-text);
+    }
+
+    /* EXPERIENCE HIGHLIGHTS */
+    #sig-highlights {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: rgba(212, 168, 83, 0.03);
+      border: 1px solid rgba(212, 168, 83, 0.18);
+    }
+    @media (min-width: 768px) {
+      #sig-highlights {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .highlight-cell {
+      padding: var(--space-2);
+    }
+    .highlight-head {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--corpos-accent);
+      margin-bottom: var(--space-1);
+      text-transform: uppercase;
+    }
+    .highlight-text {
+      font-size: 12px;
+      color: var(--corpos-muted);
+      line-height: 1.5;
+    }
+
+    /* COUNTDOWN & TIMELINE SECTION */
+    .timeline-section {
+      padding: var(--space-6) var(--space-4);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .countdown-monolith {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--corpos-border);
+      border: 1px solid var(--corpos-border);
+      margin-bottom: var(--space-6);
+    }
+    @media (min-width: 768px) {
+      .countdown-monolith {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .count-cell {
+      background: var(--corpos-surface);
+      padding: var(--space-4) var(--space-3);
+      text-align: center;
+    }
+    .count-number {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-text);
+      line-height: 1;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .count-label {
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+    }
+
+    /* CHRONOLOGICAL CEREMONY ROWS */
+    .timeline-track {
+      position: relative;
+      border-left: 1px solid var(--corpos-border);
+      padding-left: var(--space-4);
+      margin-left: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+    .timeline-node {
+      position: relative;
+    }
+    .timeline-node::before {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--space-4) - 5px);
+      top: 6px;
+      width: 9px;
+      height: 9px;
+      background: var(--corpos-accent);
+    }
+    .event-timestamp {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--corpos-accent);
+      margin-bottom: 4px;
+    }
+    .event-name {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--corpos-text);
+      margin-bottom: 6px;
+    }
+    .event-venue {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin-bottom: 6px;
+    }
+    .event-ritual {
+      font-size: 12px;
+      color: var(--corpos-muted);
+      opacity: 0.8;
+      max-width: 60ch;
+    }
+
+    /* VENUE & LOCATION */
+    .venue-section {
+      background: var(--corpos-surface);
+      border-top: 1px solid var(--corpos-border);
+      border-bottom: 1px solid var(--corpos-border);
+      padding: var(--space-6) var(--space-4);
+    }
+    .venue-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+    @media (min-width: 860px) {
+      .venue-inner {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .map-frame-box {
+      border: 1px solid var(--corpos-border);
+      height: 380px;
+      width: 100%;
+      background: #0E0C10;
+      position: relative;
+    }
+    .map-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: grayscale(100%) invert(92%) contrast(85%);
+    }
+
+    /* FAMILY RSVP / ENQUIRY SECTION */
+    .rsvp-section {
+      padding: var(--space-6) var(--space-4);
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .booking-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      background: var(--corpos-surface);
+      padding: var(--space-5);
+      border: 1px solid var(--corpos-border);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+    @media (min-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+    .form-input, .form-select, .form-textarea {
+      background: #09080A;
+      border: 1px solid var(--corpos-border);
+      color: var(--corpos-text);
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 200ms ease;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--corpos-accent);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .confirmation-banner {
+      display: none;
+      padding: var(--space-3);
+      border: 1px solid var(--corpos-accent);
+      background: rgba(212, 168, 83, 0.08);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: #FAF8F5;
+      text-align: center;
+      margin-top: var(--space-2);
+    }
+    .confirmation-banner.is-visible {
+      display: block;
+    }
+
+    /* BOTTOM PERSISTENT SUMMARY STRIP */
+    .bottom-order-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(15, 13, 17, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--corpos-border);
+      padding: 12px var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 900;
+      transform: translateY(100%);
+      transition: transform 300ms var(--ease-luxury);
+    }
+    .bottom-order-strip.is-active {
+      transform: translateY(0);
+    }
+    .strip-summary {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+    .strip-summary strong {
+      color: var(--corpos-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SLIDE-OVER SELECTION DRAWER */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1500;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 300ms var(--ease-luxury), visibility 300ms var(--ease-luxury);
+    }
+    .drawer-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .order-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background: #0E0C10;
+      border-left: 1px solid var(--corpos-border);
+      z-index: 1600;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(100%);
+      transition: transform 340ms var(--ease-luxury);
+      padding: var(--space-4);
+    }
+    .order-drawer.is-open {
+      transform: translateX(0);
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--corpos-border);
+    }
+    .drawer-head h3 {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .drawer-close-btn {
+      font-size: 20px;
+      color: var(--corpos-muted);
+      line-height: 1;
+      padding: 4px;
+    }
+    .drawer-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-3) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid rgba(214, 207, 199, 0.08);
+      font-size: 13px;
+    }
+    .drawer-footer {
+      border-top: 1px solid var(--corpos-border);
+      padding-top: var(--space-3);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      border-top: 1px solid var(--corpos-border);
+      background: #070608;
+      padding: var(--space-6) var(--space-4) calc(var(--space-6) + 40px);
+      text-align: center;
+    }
+    .footer-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-3);
+      margin-top: var(--space-2);
+    }
+    .footer-link {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+    .footer-link:hover {
+      color: var(--corpos-accent);
+    }
+    .footer-legal {
+      font-size: 11px;
+      color: rgba(214, 207, 199, 0.4);
+      letter-spacing: 0.08em;
+      margin-top: var(--space-3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+<style data-signature-engine-css="WARM_IVORY_GALLERY">
+
+    :root {
+      --corpos-bg: #F7F4EE;
+      --corpos-surface: #EFEAE0;
+      --corpos-text: #171513;
+      --corpos-muted: #3F3A36;
+      --corpos-accent: #B08D57;
+      --corpos-hairline: rgba(23, 21, 19, 0.14);
+      --corpos-hairline-strong: rgba(23, 21, 19, 0.34);
+      --corpos-cta-bg: #171513;
+      --corpos-cta-ink: #F7F4EE;
+      --corpos-ghost-border: rgba(23, 21, 19, 0.42);
+      --corpos-font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      --corpos-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      overflow-x: clip;
+    }
+
+    section[id],
+    div[id],
+    [id] {
+      scroll-margin-top: 84px;
+    }
+
+    .sig-arch-root,
+    .sig-arch-root * {
+      box-sizing: border-box;
+    }
+
+    .sig-arch-root {
+      background: var(--corpos-bg);
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .sig-scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 90;
+      background: var(--corpos-accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    /* Compact Single-Row Architectural Sticky Header */
+    .sig-arch-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 20px;
+      padding: 14px clamp(16px, 4vw, 56px);
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-wordmark {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--corpos-text);
+    }
+
+    .sig-wordmark-name {
+      font-family: var(--corpos-font-serif);
+      font-weight: 500;
+      font-size: clamp(16px, 2vw, 23px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sig-wordmark-sub {
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .sig-hairline-svg {
+      display: block;
+      color: var(--corpos-accent);
+      opacity: 0.72;
+    }
+
+    .sig-header-actions {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2.4vw, 32px);
+      flex-shrink: 0;
+    }
+
+    .sig-arch-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.4vw, 34px);
+    }
+
+    .sig-nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 0;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sig-nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--corpos-text);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-nav-link:hover::after,
+    .sig-nav-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .sig-mobile-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .sig-mobile-nav-drawer {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      z-index: 59;
+      background: var(--corpos-bg);
+      border-bottom: 1px solid var(--corpos-hairline-strong);
+      padding: 18px 20px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sig-mobile-nav-drawer.is-open {
+      display: flex;
+    }
+
+    /* Sharp Architectural Buttons — border-radius: 0px, ZERO gradients */
+    .sig-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-cta-bg);
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-btn-primary:hover,
+    .sig-btn-primary:focus-visible {
+      background: transparent;
+      color: var(--corpos-text);
+      border-color: var(--corpos-ghost-border);
+    }
+
+    .sig-btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .sig-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-ghost-border);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .sig-btn-ghost:hover,
+    .sig-btn-ghost:focus-visible {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-color: var(--corpos-cta-bg);
+    }
+
+    .sig-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+
+    .sig-display-serif {
+      font-family: var(--corpos-font-serif);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.06;
+      margin: 0;
+    }
+
+    /* Full-Bleed Uncropped Editorial Plates (rendered ONLY when real media exists) */
+    .sig-editorial-plate {
+      margin: 0;
+      width: 100%;
+    }
+
+    .sig-plate-frame {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: var(--corpos-surface);
+    }
+
+    .sig-plate-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-editorial-plate:hover .sig-plate-media {
+      transform: scale(1.03);
+    }
+
+    .sig-plate-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--corpos-muted);
+    }
+
+    /* Hairline Ledger Rows (Priced Orderable Items Only) */
+    .sig-ledger-list {
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-ledger-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: start;
+      gap: 18px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-ledger-row:hover {
+      transform: translateX(6px);
+      border-bottom-color: var(--corpos-hairline-strong);
+    }
+
+    .sig-ledger-idx {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.14em;
+      color: var(--corpos-muted);
+      padding-top: 5px;
+    }
+
+    .sig-ledger-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(20px, 2.2vw, 26px);
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 6px;
+      color: var(--corpos-text);
+    }
+
+    .sig-ledger-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin: 0;
+      max-width: 54ch;
+    }
+
+    .sig-ledger-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      text-align: right;
+    }
+
+    .sig-ledger-price {
+      font-family: var(--corpos-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      color: var(--corpos-text);
+    }
+
+    .sig-item-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 34px;
+    }
+
+    .sig-add-btn {
+      padding: 8px 14px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-ghost-border);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-add-btn:hover,
+    .sig-add-btn:focus-visible {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-color: var(--corpos-cta-bg);
+    }
+
+    .sig-add-btn:active,
+    .sig-inline-dec:active,
+    .sig-inline-inc:active {
+      transform: scale(0.97);
+    }
+
+    /* Inline Non-Hijacking Quantity Stepper (− 1 +) */
+    .sig-inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-cta-bg);
+      border-radius: 0px;
+      background: var(--corpos-surface);
+    }
+
+    .sig-inline-dec,
+    .sig-inline-inc {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-inline-dec:hover,
+    .sig-inline-inc:hover {
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+    }
+
+    .sig-inline-qty {
+      min-width: 30px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-text);
+    }
+
+    /* Non-Priced Experience Highlights & Quick Actions Band */
+    .sig-highlights-band {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(44px, 6vw, 76px) clamp(20px, 4vw, 56px);
+      border-top: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 28px;
+      border-top: 1px solid var(--corpos-hairline);
+      padding-top: 28px;
+    }
+
+    .sig-highlight-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding-right: 16px;
+      border-right: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-highlight-item:last-child {
+      border-right: 0;
+    }
+
+    .sig-highlight-title {
+      font-family: var(--corpos-font-serif);
+      font-size: clamp(20px, 2.1vw, 24px);
+      font-weight: 400;
+      margin: 0 0 6px;
+      color: var(--corpos-text);
+    }
+
+    .sig-highlight-desc {
+      font-size: 13px;
+      color: var(--corpos-muted);
+      margin: 0;
+    }
+
+    /* Slim Unobtrusive Bottom Order Summary Bar (visible ONLY when totalItems > 0) */
+    .sig-order-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 56px);
+      background: var(--corpos-cta-bg);
+      color: var(--corpos-cta-ink);
+      border-top: 1px solid var(--corpos-hairline-strong);
+      transform: translateY(110%);
+      transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-order-bar.is-visible {
+      transform: translateY(0);
+    }
+
+    .sig-order-bar-summary {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sig-order-bar-cta {
+      padding: 8px 18px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-cta-ink);
+      background: transparent;
+      color: var(--corpos-cta-ink);
+      font-family: var(--corpos-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Slide-Over Order & Reservation Drawer (opens ONLY on explicit click) */
+    .sig-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(10, 9, 8, 0.56);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sig-order-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      width: min(440px, 100vw);
+      background: var(--corpos-bg);
+      color: var(--corpos-text);
+      border-left: 1px solid var(--corpos-hairline-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 340ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-order-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .sig-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-title {
+      font-family: var(--corpos-font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+
+    .sig-drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sig-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+    }
+
+    .sig-drawer-empty {
+      margin: 0;
+      font-size: 13px;
+      color: var(--corpos-muted);
+      padding: 20px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+
+    .sig-drawer-item-title {
+      font-family: var(--corpos-font-serif);
+      font-size: 18px;
+      margin: 0 0 2px;
+    }
+
+    .sig-drawer-item-meta {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--corpos-muted);
+    }
+
+    .sig-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--corpos-hairline-strong);
+      border-radius: 0px;
+    }
+
+    .sig-qty-dec,
+    .sig-qty-inc {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 0px;
+      background: transparent;
+      color: var(--corpos-text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sig-qty-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sig-drawer-foot {
+      padding: 22px 26px;
+      border-top: 1px solid var(--corpos-hairline);
+      display: grid;
+      gap: 12px;
+    }
+
+    .sig-drawer-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .sig-drawer-total-val {
+      font-family: var(--corpos-font-serif);
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .sig-drawer-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 0px;
+      border: 1px solid var(--corpos-hairline-strong);
+      background: transparent;
+      color: var(--corpos-text);
+      font-family: var(--corpos-font-sans);
+      font-size: 13px;
+    }
+
+    .sig-drawer-status {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--corpos-accent);
+      min-height: 16px;
+    }
+
+    /* GPU-only subtle reveal */
+    .sig-reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 380ms cubic-bezier(0.23, 1, 0.32, 1), transform 380ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .sig-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile-First Compact Single-Row Sticky Header (<= 64px) */
+    @media (max-width: 768px) {
+      .sig-arch-header {
+        height: 60px;
+        max-height: 64px;
+        min-height: 60px;
+        padding: 0 16px;
+        flex-wrap: nowrap;
+        gap: 12px;
+      }
+      .sig-wordmark-sub {
+        display: none;
+      }
+      .sig-arch-nav {
+        display: none;
+      }
+      .sig-mobile-nav-toggle {
+        display: inline-flex;
+      }
+      .sig-ledger-row {
+        grid-template-columns: 28px 1fr;
+      }
+      .sig-ledger-right {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .sig-highlight-item {
+        border-right: 0;
+        border-bottom: 1px solid var(--corpos-hairline);
+        padding-right: 0;
+        padding-bottom: 18px;
+      }
+    }
+
+    /* === Agency Craft Skills Pack (Emil Motion + Impeccable Polish + Taste) === */
+    :root {
+      --craft-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --craft-motion-micro: 180ms;
+      --craft-motion-enter: 340ms;
+      --craft-space-1: 8px;
+      --craft-space-2: 16px;
+      --craft-space-3: 24px;
+      --craft-space-4: 32px;
+      --craft-space-6: 48px;
+      --craft-space-9: 72px;
+      --craft-space-13: 104px;
+      --craft-radius-lock: 2px;
+      --craft-shadow-lock: 0 12px 32px -18px rgba(0, 0, 0, 0.28);
+      --craft-icon-stroke: 1.5px;
+      --type-h1: clamp(2.2rem, 5vw, 4.4rem);
+      --type-h2: clamp(1.6rem, 3vw, 2.75rem);
+      --type-h3: clamp(1.25rem, 2vw, 1.65rem);
+      --type-h4: 1.0625rem;
+      --type-body1: 1rem;
+      --type-body2: 0.875rem;
+      --type-button: 0.875rem;
+      --type-link: 0.9375rem;
+      --craft-photo-filter: contrast(1.06) saturate(0.94) brightness(0.99) sepia(0.08) hue-rotate(-2deg);
+      --craft-photo-grain-opacity: 0.045;
+      --craft-photo-overlay-tint: rgba(212, 168, 83, 0.05);
+    }
+
+    .craft-graded-photo,
+    .craft-client-media img {
+      filter: var(--craft-photo-filter);
+    }
+
+    .craft-client-media {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .craft-client-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--craft-photo-overlay-tint);
+      opacity: calc(var(--craft-photo-grain-opacity) * 8);
+      mix-blend-mode: soft-light;
+    }
+
+    h1, .hero-title, .sig-display-serif {
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      max-width: 62ch;
+      line-height: 1.6;
+    }
+
+    .sig-ledger-price,
+    .sig-ledger-index,
+    .sig-order-bar-summary,
+    .sig-drawer-total,
+    .sig-drawer-line-price,
+    .sig-stepper-qty,
+    .price-pill,
+    .service-price,
+    [data-price-inr] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    .btn,
+    .sig-btn-primary,
+    .sig-btn-ghost,
+    .sig-add-btn,
+    .sig-stepper-btn,
+    .sig-order-bar-cta,
+    .sig-mobile-nav-toggle,
+    .filter-pill,
+    .faq-trigger {
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    button:active,
+    .btn:active,
+    .sig-btn-primary:active,
+    .sig-btn-ghost:active,
+    .sig-add-btn:active,
+    .sig-stepper-btn:active,
+    .sig-order-bar-cta:active,
+    .sig-mobile-nav-toggle:active,
+    .filter-pill:active,
+    .faq-trigger:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: none), (pointer: coarse), (max-width: 768px) {
+      [data-hover-reveal],
+      .hover-reveal-media,
+      .card-hover-media,
+      .hover-media-overlay {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        max-height: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      button:active,
+      .btn:active,
+      .sig-btn-primary:active,
+      .sig-btn-ghost:active,
+      .sig-add-btn:active,
+      .sig-stepper-btn:active {
+        transform: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sig-reveal,
+      .sig-reveal.is-visible {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .sig-arch-root *,
+      .sig-order-drawer,
+      .sig-drawer-backdrop,
+      .sig-order-bar {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  
+
+    .sig-ivory-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(44px, 7vw, 88px) clamp(20px, 4vw, 56px);
+    }
+    .sig-ivory-masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: clamp(28px, 5vw, 72px);
+      align-items: end;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+    .sig-ivory-headline {
+      font-size: clamp(36px, 5.2vw, 74px);
+      margin-top: 16px;
+    }
+    .sig-ivory-gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 44px 0;
+      border-bottom: 1px solid var(--corpos-hairline);
+    }
+    .sig-ivory-gallery-grid .sig-plate-frame {
+      aspect-ratio: 16 / 10;
+    }
+    .sig-ivory-tall .sig-plate-frame {
+      aspect-ratio: 4 / 5;
+      height: 100%;
+    }
+    .sig-ivory-ledger-section {
+      padding-top: 52px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+      gap: clamp(28px, 5vw, 72px);
+    }
+    .sig-ivory-aside {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .sig-ivory-masthead,
+      .sig-ivory-gallery-grid,
+      .sig-ivory-ledger-section {
+        grid-template-columns: 1fr;
+      }
+      .sig-ivory-aside {
+        position: static;
+      }
+    }
+  
+</style>
+</head>
+<body>
+
+  <!-- WAX SEAL OPENING REVEAL MODAL -->
+  <aside class="wax-seal-wrapper" id="wax-seal-modal" aria-label="Royal Invitation Wax Seal">
+    <button class="seal-emblem-btn" id="break-seal-btn" aria-label="Break Royal Wax Seal to Enter">
+      <span class="seal-monogram">A &amp; M</span>
+    </button>
+    <p class="seal-prompt">Tap Seal to Unfold Royal Invitation · Deshmukh &amp; Kulkarni</p>
+  </aside>
+
+  <!-- STICKY SITE HEADER -->
+  <header class="site-nav" id="top-nav">
+    <div class="brand-mark">
+      <span class="brand-wordmark">AARAV &amp; MEERA</span>
+      <span class="brand-locale">PUNE · ROYAL WEDDING 2026</span>
+    </div>
+
+    <nav class="nav-links" aria-label="Primary Site Navigation">
+      <a href="#wax-seal-modal" class="nav-link" data-i18n-en="Services" data-i18n-mr="सेवा सूची">Services</a>
+      <a href="#wedding-timeline" class="nav-link" data-i18n-en="Timeline" data-i18n-mr="मुहूर्त व कार्यक्रम">Timeline</a>
+      <a href="#destination-venue" class="nav-link" data-i18n-en="Venue" data-i18n-mr="स्थळ">Venue</a>
+      <a href="#family-rsvp" class="nav-link" data-i18n-en="Family RSVP" data-i18n-mr="निमंत्रण स्वीकृती">Family RSVP</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="lang-toggle-btn" id="lang-toggle-btn" aria-label="Switch Language between English and Marathi">
+        EN / MR
+      </button>
+      <button class="order-counter-btn" id="drawer-toggle-btn" aria-label="Open Selected Services Drawer">
+        ORDER (<span id="nav-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section" id="hero">
+    <span class="hero-pretitle" data-i18n-en="Under The Blessings of Deshmukh &amp; Kulkarni Families" data-i18n-mr="देशमुख आणि कुलकर्णी परिवाराच्या आशीर्वादाने">Under The Blessings of Deshmukh &amp; Kulkarni Families</span>
+    <h1 class="h1-hero hero-title">
+      <span data-i18n-en="Royal Marathi Destination Wedding" data-i18n-mr="शाही महाराष्ट्रीयन विवाह सोहळा">Royal Marathi Destination Wedding</span>
+      <span class="hero-names-break">Aarav &amp; Meera</span>
+    </h1>
+    <div class="hero-details-row">
+      <span>DECEMBER 11–13, 2026</span>
+      <span class="hero-dot"></span>
+      <span>THE HERITAGE CONCLAVE · PUNE</span>
+      <span class="hero-dot"></span>
+      <span data-i18n-en="MAHARASHTRA" data-i18n-mr="महाराष्ट्र">MAHARASHTRA</span>
+    </div>
+    <p class="body-p" data-i18n-en="A three-day royal congregation uniting lineage, Peshwai heritage, and contemporary Marathi elegance amidst the Sahyadri foothills of Pune." data-i18n-mr="सह्याद्रीच्या कुशीत, पुण्याच्या ऐतिहासिक भूमीत पेशवेकालीन संस्कृती आणि आधुनिक अभिरुचीचा शाही संगम.">
+      A three-day royal congregation uniting lineage, Peshwai heritage, and contemporary Marathi elegance amidst the Sahyadri foothills of Pune.
+    </p>
+    <div class="hero-actions" style="margin-top: var(--space-4);">
+      <a href="#family-rsvp" class="btn-primary" data-i18n-en="Confirm Family RSVP" data-i18n-mr="उपस्थिती नोंदवा">Confirm Family RSVP</a>
+      <a href="#wedding-timeline" class="btn-ghost" data-i18n-en="View Sacred Muhurta" data-i18n-mr="शुभ मुहूर्त पहा">View Sacred Muhurta</a>
+    </div>
+  </section>
+
+  <!-- MANDATORY SIGNATURE MOUNT (SINGLE CANONICAL SERVICES LEDGER & HIGHLIGHTS) -->
+  
+<section id="corpos-signature-stage" data-signature-engine="WARM_IVORY_GALLERY" aria-label="Warm Ivory Gallery (Sunlit #F7F4EE + Muted Brass Hairlines)">
+
+    <div class="sig-arch-root" data-arch-style="WARM_IVORY_GALLERY">
+      <div class="sig-ivory-wrap" id="sig-ledger">
+        <div class="sig-ivory-masthead sig-reveal">
+          <div>
+            <span class="sig-eyebrow">PUNE, MAHARASHTRA · LUXURY-ANIMATED-WEDDING-MICROSITE</span>
+            <h1 class="sig-display-serif sig-ivory-headline">Aarav &amp; Meera Royal Wedding</h1>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start;">
+            <svg class="sig-hairline-svg" width="64" height="2" viewBox="0 0 64 2" fill="none" aria-hidden="true"><line x1="0" y1="1" x2="64" y2="1" stroke="currentColor" stroke-width="1" /></svg>
+            <p style="margin:0;font-size:15px;color:var(--corpos-muted);">
+              Sunlit calm and deliberate luxury-animated-wedding-microsite craft curated by Deshmukh &amp; Kulkarni Family in Pune, Maharashtra.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a class="sig-btn-primary" href="#wax-seal-modal">View Tariffs</a>
+              <a class="sig-btn-ghost" href="#wax-seal-modal">Book Appointment</a>
+            </div>
+          </div>
+        </div>
+
+        
+        
+      </div>
+      
+    <div class="sig-highlights-band" id="sig-highlights">
+      <span class="sig-eyebrow">CAPABILITIES & CLIENT SERVICES</span>
+      <h3 class="sig-display-serif" style="font-size:clamp(28px,3.4vw,42px);margin-top:12px;">
+        Signature Highlights & Concierge
+      </h3>
+      <div class="sig-highlights-grid">
+        
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Wax-Seal Opening Reveal</h4>
+                  <p class="sig-highlight-desc">Dedicated Wax-Seal Opening Reveal executed end-to-end with documented milestones and transparent upfront scope.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Marathi &amp; English Bilingual Toggle</h4>
+                  <p class="sig-highlight-desc">Tailored Marathi &amp; English Bilingual Toggle structured for measurable outcomes, attentive oversight, and punctual completion.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Haldi Mehendi Sangeet &amp; Muhurta Timeline</h4>
+                  <p class="sig-highlight-desc">Specialized Haldi Mehendi Sangeet &amp; Muhurta Timeline combining seasoned craft with clear deliverables for Pune clients.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Live Wedding Countdown Timer</h4>
+                  <p class="sig-highlight-desc">Direct Live Wedding Countdown Timer handled by senior practitioners with responsive scheduling and consistent finish.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Google Maps Venue Directions</h4>
+                  <p class="sig-highlight-desc">Dedicated Google Maps Venue Directions executed end-to-end with documented milestones and transparent upfront scope.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+              <article class="sig-highlight-item sig-reveal">
+                <div>
+                  <h4 class="sig-highlight-title">Family RSVP Card</h4>
+                  <p class="sig-highlight-desc">Tailored Family RSVP Card structured for measurable outcomes, attentive oversight, and punctual completion.</p>
+                </div>
+                <div>
+                  <a class="sig-nav-link" href="#wax-seal-modal">Enquire Directly &rarr;</a>
+                </div>
+              </article>
+            
+      </div>
+    </div>
+  
+      
+    
+    <div class="sig-drawer-backdrop" id="sig-drawer-backdrop" aria-hidden="true"></div>
+    <aside class="sig-order-drawer" id="sig-order-drawer" aria-label="Selection &amp; Enquiry" aria-hidden="true">
+      <div class="sig-drawer-head">
+        <div>
+          <span class="sig-eyebrow">Aarav &amp; Meera Royal Wedding</span>
+          <h2 class="sig-drawer-title">Selection &amp; Enquiry</h2>
+        </div>
+        <button type="button" class="sig-drawer-close" id="sig-drawer-close" aria-label="Close drawer">&times;</button>
+      </div>
+      <div class="sig-drawer-body" id="sig-drawer-items">
+        <p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>
+      </div>
+      <div class="sig-drawer-foot">
+        <div class="sig-drawer-total-row">
+          <span>Estimated Total</span>
+          <span class="sig-drawer-total-val" id="sig-drawer-total">₹0</span>
+        </div>
+        <input type="text" class="sig-drawer-input" id="sig-drawer-guest" placeholder="Your Name" aria-label="Your Name" />
+        <input type="text" class="sig-drawer-input" id="sig-drawer-note" placeholder="Preferred date or project note" aria-label="Note" />
+        <button type="button" class="sig-btn-primary" id="sig-drawer-confirm">Confirm Selection Slip</button>
+        <p class="sig-drawer-status" id="sig-drawer-status" aria-live="polite"></p>
+      </div>
+    </aside>
+  
+    </div>
+  
+</section>
+
+
+  <!-- WEDDING COUNTDOWN & SACRED TIMELINE -->
+  <section class="timeline-section" id="wedding-timeline">
+    <div style="text-align: center; margin-bottom: var(--space-5);">
+      <span class="subhead-label" data-i18n-en="Auspicious Chronology" data-i18n-mr="शुभ मुहूर्त व कालक्रम">Auspicious Chronology</span>
+      <h2 class="h2-title" data-i18n-en="Countdown To The Sacred Muhurta" data-i18n-mr="शुभ मुहूर्ताची घटका">Countdown To The Sacred Muhurta</h2>
+      <p class="body-p" style="margin: 0 auto;" data-i18n-en="Lagna Muhurta: Sunday, December 13, 2026 at 11:24 AM IST (Vruschika Lagna)." data-i18n-mr="शुभ विवाह मुहूर्त: रविवार, १३ डिसेंबर २०२६, सकाळी ११:२४ वा. (वृश्चिक लग्न).">
+        Lagna Muhurta: Sunday, December 13, 2026 at 11:24 AM IST (Vruschika Lagna).
+      </p>
+    </div>
+
+    <!-- LIVE COUNTDOWN MONOLITH -->
+    <div class="countdown-monolith" aria-live="polite">
+      <div class="count-cell">
+        <span class="count-number" id="clock-days">000</span>
+        <span class="count-label" data-i18n-en="Days" data-i18n-mr="दिवस">Days</span>
+      </div>
+      <div class="count-cell">
+        <span class="count-number" id="clock-hours">00</span>
+        <span class="count-label" data-i18n-en="Hours" data-i18n-mr="तास">Hours</span>
+      </div>
+      <div class="count-cell">
+        <span class="count-number" id="clock-minutes">00</span>
+        <span class="count-label" data-i18n-en="Minutes" data-i18n-mr="मिनिटे">Minutes</span>
+      </div>
+      <div class="count-cell">
+        <span class="count-number" id="clock-seconds">00</span>
+        <span class="count-label" data-i18n-en="Seconds" data-i18n-mr="सेकंद">Seconds</span>
+      </div>
+    </div>
+
+    <!-- CHRONOLOGICAL CEREMONY TIMELINE -->
+    <div class="timeline-track">
+      <div class="timeline-node">
+        <div class="event-timestamp">DECEMBER 11, 2026 · 04:00 PM</div>
+        <h3 class="event-name" data-i18n-en="Haldi &amp; Mehendi Sohle" data-i18n-mr="हळद आणि मेहंदी सोहळा">Haldi &amp; Mehendi Sohle</h3>
+        <div class="event-venue" data-i18n-en="The Mango Grove Courtyard · Heritage Conclave" data-i18n-mr="आंबराई प्रांगण · द हेरिटेज कॉनक्लेव्ह">The Mango Grove Courtyard · Heritage Conclave</div>
+        <p class="event-ritual" data-i18n-en="Fragrant turmeric smearing ritual accompanied by traditional Marathi Sanai and dhol folk melodies. Attire: Basanti yellow &amp; florals." data-i18n-mr="पारंपरिक सनई-चौघड्यांच्या सुरांमध्ये हळदीचा शुभ विधी. पोशाख: पिवळा व पारंपरिक.">Fragrant turmeric smearing ritual accompanied by traditional Marathi Sanai and dhol folk melodies. Attire: Basanti yellow &amp; florals.</p>
+      </div>
+
+      <div class="timeline-node">
+        <div class="event-timestamp">DECEMBER 12, 2026 · 06:30 PM</div>
+        <h3 class="event-name" data-i18n-en="Royal Sangeet &amp; Lavani Jugalbandi" data-i18n-mr="शाही संगीत आणि लावणी जुगलबंदी">Royal Sangeet &amp; Lavani Jugalbandi</h3>
+        <div class="event-venue" data-i18n-en="Durbar Ballroom · Heritage Conclave" data-i18n-mr="दरबार हॉल · द हेरिटेज कॉनक्लेव्ह">Durbar Ballroom · Heritage Conclave</div>
+        <p class="event-ritual" data-i18n-en="An evening of classical ragas, contemporary celebration, and family musical performances honoring ancestral bonds. Attire: Royal Indowestern &amp; Velvet." data-i18n-mr="कुटुंबातील कलाकारांची सांगीतिक मैफल आणि शाही मेजवानी. पोशाख: इंडो-वेस्टर्न.">An evening of classical ragas, contemporary celebration, and family musical performances honoring ancestral bonds. Attire: Royal Indowestern &amp; Velvet.</p>
+      </div>
+
+      <div class="timeline-node">
+        <div class="event-timestamp">DECEMBER 13, 2026 · 09:30 AM</div>
+        <h3 class="event-name" data-i18n-en="Seemant Pujan &amp; Barat Swagat" data-i18n-mr="सीमांत पूजन आणि वरात स्वागत">Seemant Pujan &amp; Barat Swagat</h3>
+        <div class="event-venue" data-i18n-en="The Royal Toran Gateway" data-i18n-mr="शाही तोरण महाद्वार">The Royal Toran Gateway</div>
+        <p class="event-ritual" data-i18n-en="Solemn reception of the groom's procession with Puneri Dhol-Tasha, Aarti, and exchange of fragrant attar." data-i18n-mr="पुणेरी ढोल-ताशांच्या गजरात वराचे स्वागत, आरती व अत्तर अर्पण.">Solemn reception of the groom's procession with Puneri Dhol-Tasha, Aarti, and exchange of fragrant attar.</p>
+      </div>
+
+      <div class="timeline-node">
+        <div class="event-timestamp">DECEMBER 13, 2026 · 11:24 AM SHARP</div>
+        <h3 class="event-name" data-i18n-en="Shubh Vivah · Lagna Muhurta" data-i18n-mr="शुभ विवाह · लग्न मुहूर्त">Shubh Vivah · Lagna Muhurta</h3>
+        <div class="event-venue" data-i18n-en="Main Mandap · The Heritage Conclave" data-i18n-mr="मुख्य मंडप · द हेरिटेज कॉनक्लेव्ह">Main Mandap · The Heritage Conclave</div>
+        <p class="event-ritual" data-i18n-en="Antarpat sacred cloth lowering, Mangalashtaka chanting, Kanyadaan, and Saptapadi around the Vedic Agni." data-i18n-mr="मंगलाष्टकांचे सूर, अंतरपाट विधी, कन्यादान आणि पवित्र अग्नीभोवती सप्तपदी. पोशाख: पारंपरिक नऊवारी व धोतर-कुर्ता.">Antarpat sacred cloth lowering, Mangalashtaka chanting, Kanyadaan, and Saptapadi around the Vedic Agni.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENUE & GOOGLE MAPS SECTION -->
+  <section class="venue-section" id="destination-venue">
+    <div class="venue-inner">
+      <div>
+        <span class="subhead-label" data-i18n-en="Royal Destination" data-i18n-mr="सोहळा स्थळ">Royal Destination</span>
+        <h2 class="h2-title" data-i18n-en="The Heritage Conclave Pune" data-i18n-mr="द हेरिटेज कॉनक्लेव्ह, पुणे">The Heritage Conclave Pune</h2>
+        <p class="body-p" style="margin-top: var(--space-2);" data-i18n-en="Nestled along the old Pune-Bengaluru heritage ridge, surrounded by historic flora and fortified basalt architecture." data-i18n-mr="सह्याद्रीच्या कुशीत, पुणे-बंगळुरू महामार्गालगत वसलेले निसर्गरम्य आणि ऐतिहासिक वास्तूचे प्रतीक.">
+          Nestled along the old Pune-Bengaluru heritage ridge, surrounded by historic flora and fortified basalt architecture.
+        </p>
+
+        <div style="margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2);">
+          <div style="font-size: 13px; color: var(--corpos-text);">
+            <strong style="color: var(--corpos-accent);">Address:</strong> The Heritage Conclave, Senapati Bapat Hill View, Pune, Maharashtra 411016
+          </div>
+          <div style="font-size: 13px; color: var(--corpos-text);">
+            <strong style="color: var(--corpos-accent);">Valet &amp; Chauffeur:</strong> 24-Hour dedicated guest concierge at North Porch
+          </div>
+          <div style="font-size: 13px; color: var(--corpos-text);">
+            <strong style="color: var(--corpos-accent);">Airport Transit:</strong> 42 minutes from Pune International Airport (PNQ)
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-4);">
+          <a href="https://maps.google.com/?q=Pune+Maharashtra" target="_blank" rel="noopener noreferrer" class="btn-primary" data-i18n-en="Open Live GPS Map" data-i18n-mr="गुगल मॅप्सवर पहा">Open Live GPS Map</a>
+        </div>
+      </div>
+
+      <div class="map-frame-box" aria-label="Embedded Google Map of Venue in Pune">
+        <iframe title="Venue Location Map Pune" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d121059.04362846939!2d73.79292688081692!3d18.52461645214732!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bf2e67461101%3A0x828d43bf9d3e3f32!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMILY RSVP CARD (ON-PAGE CONVERSION FORM) -->
+  <section class="rsvp-section" id="family-rsvp">
+    <div style="text-align: center; margin-bottom: var(--space-4);">
+      <span class="subhead-label" data-i18n-en="Vedic Welcome &amp; Reception" data-i18n-mr="स्नेहपूर्वक निमंत्रण">Vedic Welcome &amp; Reception</span>
+      <h2 class="h2-title" data-i18n-en="Family RSVP Card" data-i18n-mr="कुटुंब उपस्थिती नोंद">Family RSVP Card</h2>
+      <p class="body-p" style="margin: 0 auto;" data-i18n-en="Please confirm your arrival to assist the Deshmukh &amp; Kulkarni family in crafting flawless hospitality." data-i18n-mr="आपल्या येण्याची नोंद कृपया वेळेवर करावी, जेणेकरून देशमुख व कुलकर्णी परिवारास आपल्या आतिथ्याचे उत्तम नियोजन करता येईल.">
+        Please confirm your arrival to assist the Deshmukh &amp; Kulkarni family in crafting flawless hospitality.
+      </p>
+    </div>
+
+    <form class="booking-form" id="rsvp-form" aria-label="Wedding RSVP Registration Form">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="guest-name" data-i18n-en="Primary Guest Full Name *" data-i18n-mr="पाहुण्याचे पूर्ण नाव *">Primary Guest Full Name *</label>
+          <input type="text" id="guest-name" class="form-input" required placeholder="Shri / Smt." autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="guest-city" data-i18n-en="City / Residence *" data-i18n-mr="गाव / शहर *">City / Residence *</label>
+          <input type="text" id="guest-city" class="form-input" required placeholder="e.g. Pune, Mumbai, Nashik" autocomplete="address-level2">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="guest-email" data-i18n-en="Contact Email / Mobile *" data-i18n-mr="ईमेल किंवा फोन नंबर *">Contact Email / Mobile *</label>
+          <input type="text" id="guest-email" class="form-input" required placeholder="contact@domain.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="guest-attendees" data-i18n-en="Number of Attendees *" data-i18n-mr="उपस्थित सदस्य संख्या *">Number of Attendees *</label>
+          <select id="guest-attendees" class="form-select" required>
+            <option value="1">1 Person (Solo)</option>
+            <option value="2">2 Persons (Couple)</option>
+            <option value="3">3 Persons (Family)</option>
+            <option value="4+">4+ Persons (Extended Family)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="guest-events" data-i18n-en="Attending Ceremonies *" data-i18n-mr="कोणत्या कार्यक्रमांना उपस्थित राहणार? *">Attending Ceremonies *</label>
+        <select id="guest-events" class="form-select" required>
+          <option value="all">All Three Days (Haldi + Sangeet + Shubh Vivah)</option>
+          <option value="vivah-only">Shubh Vivah &amp; Traditional Maharashtrian Banquet Only</option>
+          <option value="sangeet-vivah">Royal Sangeet &amp; Shubh Vivah</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="guest-notes" data-i18n-en="Dietary Preferences &amp; Arrival Notes" data-i18n-mr="भोजन प्राधान्य व विशेष सूचना">Dietary Preferences &amp; Arrival Notes</label>
+        <textarea id
+
+<script data-signature-engine-js="WARM_IVORY_GALLERY">
+
+    (function initArchitecturalLuxuryRuntime() {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Hairline scroll progress (GPU scaleX only)
+      var progressBar = document.querySelector('.sig-scroll-progress');
+      if (!progressBar) {
+        progressBar = document.createElement('div');
+        progressBar.className = 'sig-scroll-progress';
+        progressBar.setAttribute('aria-hidden', 'true');
+        document.body.prepend(progressBar);
+      }
+      function updateScrollProgress() {
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var ratio = Math.min(1, Math.max(0, window.scrollY / docH));
+        progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      // 2. Subtle IntersectionObserver fade-up reveals
+      var reveals = Array.prototype.slice.call(document.querySelectorAll('.sig-reveal'));
+      if (reduceMotion || typeof window.IntersectionObserver !== 'function') {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      } else {
+        var io = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+        reveals.forEach(function (el) { io.observe(el); });
+      }
+
+      // 3. Mobile Single-Row Header Navigation Drawer Toggle
+      var navToggle = document.getElementById('sig-mobile-nav-toggle');
+      var mobileDrawer = document.getElementById('sig-mobile-nav-drawer');
+      if (navToggle && mobileDrawer) {
+        navToggle.addEventListener('click', function () {
+          var isOpen = mobileDrawer.classList.toggle('is-open');
+          navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        Array.prototype.slice.call(mobileDrawer.querySelectorAll('a')).forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileDrawer.classList.remove('is-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // 4. Single Canonical Cart State Machine + Non-Hijacking Inline Steppers + Explicit Slide-Over Order Drawer
+      var drawer = document.getElementById('sig-order-drawer');
+      var backdrop = document.getElementById('sig-drawer-backdrop');
+      var closeBtn = document.getElementById('sig-drawer-close');
+      var itemsWrap = document.getElementById('sig-drawer-items');
+      var totalEl = document.getElementById('sig-drawer-total');
+      var guestInput = document.getElementById('sig-drawer-guest');
+      var noteInput = document.getElementById('sig-drawer-note');
+      var waLink = document.getElementById('sig-drawer-whatsapp');
+      var confirmBtn = document.getElementById('sig-drawer-confirm');
+      var statusEl = document.getElementById('sig-drawer-status');
+      var bottomBar = document.getElementById('sig-order-bar');
+      var bottomBarSummary = document.getElementById('sig-order-bar-summary');
+      var navCounts = Array.prototype.slice.call(document.querySelectorAll('[data-sig-order-count]'));
+      var openTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-sig-open-drawer]'));
+
+      var companyName = "Aarav & Meera Royal Wedding";
+      var cityName = "Pune, Maharashtra";
+      var waNumber = "";
+      var cart = [];
+
+      function openDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      openTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          openDrawer();
+        });
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') closeDrawer();
+      });
+
+      function escapeInline(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function setItemQty(title, priceText, numericPrice, delta) {
+        var idx = cart.findIndex(function (it) { return it.title === title; });
+        if (idx === -1) {
+          if (delta > 0) {
+            cart.push({ title: title, priceText: priceText, numericPrice: numericPrice, qty: delta });
+          }
+        } else {
+          cart[idx].qty += delta;
+          if (cart[idx].qty <= 0) {
+            cart.splice(idx, 1);
+          }
+        }
+        renderCart();
+      }
+
+      function buildOrderMessage() {
+        var lines = cart.map(function (it) {
+          var unit = it.priceText ? ' (' + it.priceText + ')' : '';
+          return '- ' + it.title + ' x ' + it.qty + unit;
+        });
+        var numericTotal = cart.reduce(function (sum, it) {
+          return sum + (it.numericPrice ? it.numericPrice * it.qty : 0);
+        }, 0);
+        var guest = guestInput && guestInput.value ? guestInput.value.trim() : '';
+        var note = noteInput && noteInput.value ? noteInput.value.trim() : '';
+        var msg = 'Hello ' + companyName + (cityName ? ' (' + cityName + ')' : '') + ',\n';
+        if (lines.length > 0) {
+          msg += 'Order Selection:\n' + lines.join('\n');
+          if (numericTotal > 0) msg += '\nTotal: ₹' + numericTotal.toLocaleString('en-IN');
+        } else {
+          msg += 'I would like to make a private reservation / enquiry.';
+        }
+        if (guest) msg += '\nGuest: ' + guest;
+        if (note) msg += '\nNote: ' + note;
+        return msg;
+      }
+
+      function updateWhatsappHref() {
+        if (!waLink) return;
+        var msg = buildOrderMessage();
+        if (waNumber) {
+          waLink.setAttribute('href', 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg));
+        }
+      }
+
+      function syncInlineActionSlots() {
+        var slots = Array.prototype.slice.call(document.querySelectorAll('[data-item-action-title]'));
+        slots.forEach(function (slot) {
+          var title = slot.getAttribute('data-item-action-title') || '';
+          var priceText = slot.getAttribute('data-item-action-price') || '';
+          var rawNum = Number(slot.getAttribute('data-item-action-num') || '0');
+          var numericPrice = isFinite(rawNum) && rawNum > 0 ? rawNum : 0;
+          var found = cart.find(function (it) { return it.title === title; });
+          var qty = found ? found.qty : 0;
+
+          if (qty <= 0) {
+            slot.innerHTML =
+              '<button type="button" class="sig-add-btn" data-add-title="' + escapeInline(title) + '" data-add-price="' + escapeInline(priceText) + '" data-add-num="' + numericPrice + '">+ ADD</button>';
+          } else {
+            slot.innerHTML =
+              '<div class="sig-inline-stepper" data-stepper-for="' + escapeInline(title) + '">'
+              + '<button type="button" class="sig-inline-dec" data-inline-dec="' + escapeInline(title) + '" aria-label="Decrease quantity">&minus;</button>'
+              + '<span class="sig-inline-qty">' + qty + '</span>'
+              + '<button type="button" class="sig-inline-inc" data-inline-inc="' + escapeInline(title) + '" aria-label="Increase quantity">+</button>'
+              + '</div>';
+          }
+        });
+      }
+
+      function renderCart() {
+        var totalQty = cart.reduce(function (sum, it) { return sum + it.qty; }, 0);
+        var numericTotal = cart.reduce(function (sum, it) {
+          return sum + (it.numericPrice ? it.numericPrice * it.qty : 0);
+        }, 0);
+
+        navCounts.forEach(function (el) {
+          el.textContent = String(totalQty);
+        });
+
+        if (totalEl) {
+          totalEl.textContent = '₹' + numericTotal.toLocaleString('en-IN');
+        }
+
+        if (bottomBar && bottomBarSummary) {
+          var itemWord = totalQty === 1 ? 'item' : 'items';
+          var summaryText = numericTotal > 0
+            ? totalQty + ' ' + itemWord + ' · ₹' + numericTotal.toLocaleString('en-IN')
+            : totalQty + ' ' + itemWord + ' selected';
+          bottomBarSummary.textContent = summaryText;
+          if (totalQty > 0) {
+            bottomBar.classList.add('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'false');
+          } else {
+            bottomBar.classList.remove('is-visible');
+            bottomBar.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        syncInlineActionSlots();
+
+        if (itemsWrap) {
+          if (cart.length === 0) {
+            itemsWrap.innerHTML = '<p class="sig-drawer-empty">Add items from the ledger to build your slip.</p>';
+          } else {
+            itemsWrap.innerHTML = cart.map(function (it, idx) {
+              var lineTotal = it.numericPrice ? ' · ₹' + (it.numericPrice * it.qty).toLocaleString('en-IN') : '';
+              return '<div class="sig-drawer-item">'
+                + '<div>'
+                + '<p class="sig-drawer-item-title">' + escapeInline(it.title) + '</p>'
+                + '<span class="sig-drawer-item-meta">' + escapeInline(it.priceText) + lineTotal + '</span>'
+                + '</div>'
+                + '<div class="sig-qty-stepper">'
+                + '<button type="button" class="sig-qty-dec" data-cart-dec="' + idx + '" aria-label="Decrease quantity">&minus;</button>'
+                + '<span class="sig-qty-val">' + it.qty + '</span>'
+                + '<button type="button" class="sig-qty-inc" data-cart-inc="' + idx + '" aria-label="Increase quantity">+</button>'
+                + '</div>'
+                + '</div>';
+            }).join('');
+          }
+        }
+        updateWhatsappHref();
+      }
+
+      // Single delegated click listener handles + ADD, inline − / +, and drawer − / + cleanly
+      document.addEventListener('click', function (ev) {
+        var target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        var addBtn = target.closest('[data-add-title]');
+        if (addBtn) {
+          var t = addBtn.getAttribute('data-add-title') || '';
+          var p = addBtn.getAttribute('data-add-price') || '';
+          var n = Number(addBtn.getAttribute('data-add-num') || '0');
+          // Non-hijacking: update inline stepper & ORDER (N) WITHOUT opening Order Drawer!
+          if (t) setItemQty(t, p, isFinite(n) && n > 0 ? n : 0, 1);
+          return;
+        }
+
+        var incBtn = target.closest('[data-inline-inc]');
+        if (incBtn) {
+          var tInc = incBtn.getAttribute('data-inline-inc') || '';
+          var slotInc = incBtn.closest('[data-item-action-title]');
+          var pInc = slotInc ? slotInc.getAttribute('data-item-action-price') || '' : '';
+          var nInc = slotInc ? Number(slotInc.getAttribute('data-item-action-num') || '0') : 0;
+          if (tInc) setItemQty(tInc, pInc, isFinite(nInc) && nInc > 0 ? nInc : 0, 1);
+          return;
+        }
+
+        var decBtn = target.closest('[data-inline-dec]');
+        if (decBtn) {
+          var tDec = decBtn.getAttribute('data-inline-dec') || '';
+          if (tDec) setItemQty(tDec, '', 0, -1);
+          return;
+        }
+
+        var drawerDec = target.closest('[data-cart-dec]');
+        if (drawerDec) {
+          var iDec = Number(drawerDec.getAttribute('data-cart-dec'));
+          if (cart[iDec]) setItemQty(cart[iDec].title, cart[iDec].priceText, cart[iDec].numericPrice, -1);
+          return;
+        }
+
+        var drawerInc = target.closest('[data-cart-inc]');
+        if (drawerInc) {
+          var iInc = Number(drawerInc.getAttribute('data-cart-inc'));
+          if (cart[iInc]) setItemQty(cart[iInc].title, cart[iInc].priceText, cart[iInc].numericPrice, 1);
+        }
+      });
+
+      if (confirmBtn && statusEl) {
+        confirmBtn.addEventListener('click', function () {
+          var summary = buildOrderMessage();
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(summary).catch(function () {});
+          }
+          statusEl.textContent = cart.length > 0
+            ? 'ORDER SLIP CONFIRMED & COPIED — PRESENT AT FRONT DESK OR SUBMIT BELOW.'
+            : 'PLEASE ADD ITEMS OR USE THE RESERVATION FORM BELOW.';
+        });
+      }
+
+      if (guestInput) guestInput.addEventListener('input', updateWhatsappHref);
+      if (noteInput) noteInput.addEventListener('input', updateWhatsappHref);
+      renderCart();
+    })();
+  
+
+</script>
+</body>
+</html>
