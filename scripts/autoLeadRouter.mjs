@@ -316,31 +316,28 @@ async function main() {
     }
   }
 
+  let waSentOkCount = 0;
   if (waBatch.length > 0) {
-    const buttons = [];
     for (let i = 0; i < waBatch.length; i++) {
       const l = waBatch[i];
-      const msg = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
-      buttons.push([
-        {
-          text: `💬 ${i + 1}. ${l.cleanName}`,
-          url: `${WA_BASE}${l.digits}?text=${encodeURIComponent(msg)}`,
-        },
+      const rawMsg = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
+      const safeMsg = String(rawMsg || '').trim().slice(0, 650);
+      const waUrl = `${WA_BASE}${l.digits}?text=${encodeURIComponent(safeMsg)}`;
+      const cardText =
+        `📱 WhatsApp Lead ${i + 1}/${waBatch.length} (${istDate})\n` +
+        `🏢 ${l.cleanName} (+${l.digits})\n\n` +
+        `${safeMsg}\n\n` +
+        `👇 खालील बटण दाबा → WhatsApp मध्ये थेट Send करा!`;
+      const sent = await sendTelegram(cardText, [
+        [{ text: `💬 Send WhatsApp to ${l.cleanName.slice(0, 28)}`, url: waUrl }],
       ]);
-    }
-
-    const waText =
-      `📱 CorpOS Gemini-Custom WhatsApp Batch (${istDate} · ${waBatch.length}/${waReady.length})\n` +
-      `प्रत्येक क्लायंटसाठी Gemini ने वेगळा कस्टम मेसेज + त्याचा Live Demo + Direct WhatsApp Reply CTA तयार केलाय.\n` +
-      `टॅप करा → Send दाबा! (उर्वरित ${Math.max(0, waReady.length - waBatch.length)} लीड्स पुढच्या बॅचमध्ये येतील.)`;
-
-    const sent = await sendTelegram(waText, buttons);
-    if (sent?.ok) {
-      for (const l of waBatch) {
+      if (sent?.ok) {
+        waSentOkCount++;
         updateNotes.run(`${l.notes || ''} [WA_DIGEST_SENT_${istDate}]`.trim(), nowIso, l.lead_id);
+      } else {
+        console.error(`[autoLeadRouter] Telegram card error (${l.cleanName}):`, JSON.stringify(sent));
       }
-    } else {
-      console.error('[autoLeadRouter] Telegram WA batch error:', JSON.stringify(sent));
+      await new Promise((r) => setTimeout(r, 400));
     }
   }
 
@@ -352,7 +349,7 @@ async function main() {
       autoFilteredDeadOrBigCorp: filteredCount,
       autoEnrichedEmails: enrichedCount,
       emailSentThisBatch: emailBatch.length,
-      waSentThisBatch: waBatch.length,
+      waSentThisBatch: waSentOkCount,
       waRemaining: Math.max(0, waReady.length - waBatch.length),
     }),
   );

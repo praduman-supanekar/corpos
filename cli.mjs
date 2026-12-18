@@ -576,16 +576,27 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           const istNow2 = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
           const istDate2 = istNow2.toISOString().slice(0, 10);
           const istMins2 = istNow2.getUTCHours() * 60 + istNow2.getUTCMinutes();
-          const lockFile2 = path.join(process.cwd(), '.corpos', 'last_1310_lead_router.txt');
-          const lastRan2 = fs.existsSync(lockFile2) ? fs.readFileSync(lockFile2, 'utf8').trim() : '';
-          if (istMins2 >= 790 && lastRan2 !== istDate2 && fs.existsSync(path.join(process.cwd(), 'scripts', 'autoLeadRouter.mjs'))) {
-            fs.mkdirSync(path.dirname(lockFile2), { recursive: true });
-            fs.writeFileSync(lockFile2, istDate2, 'utf8');
-            const { execFile } = await import('node:child_process');
-            execFile(process.execPath, ['--env-file=.env', path.join(process.cwd(), 'scripts', 'autoLeadRouter.mjs')], { cwd: process.cwd(), timeout: 120000 }, (err, stdout) => {
-              if (err) console.error('[Daily1310LeadRouter] Error:', err.message);
-              else console.log(`[${new Date().toISOString()}] Daily 13:10 IST Auto Lead Router: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
-            });
+          const waSlots = [
+            { label: '09:30', min: 570, lock: 'last_wa_batch_0930.txt' },
+            { label: '13:10', min: 790, lock: 'last_1310_lead_router.txt' },
+            { label: '18:30', min: 1110, lock: 'last_wa_batch_1830.txt' },
+          ];
+          const routerScript = path.join(process.cwd(), 'scripts', 'autoLeadRouter.mjs');
+          if (fs.existsSync(routerScript)) {
+            for (const slot of waSlots) {
+              const lf = path.join(process.cwd(), '.corpos', slot.lock);
+              const prev = fs.existsSync(lf) ? fs.readFileSync(lf, 'utf8').trim() : '';
+              if (istMins2 >= slot.min && prev !== istDate2) {
+                fs.mkdirSync(path.dirname(lf), { recursive: true });
+                fs.writeFileSync(lf, istDate2, 'utf8');
+                const { execFile } = await import('node:child_process');
+                execFile(process.execPath, ['--env-file=.env', routerScript], { cwd: process.cwd(), timeout: 120000 }, (err, stdout) => {
+                  if (err) console.error(`[DailyLeadRouter ${slot.label}] Error:`, err.message);
+                  else console.log(`[${new Date().toISOString()}] Daily ${slot.label} IST Auto Lead Router: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+                });
+                break;
+              }
+            }
           }
         } catch (leadSchedErr) {
           console.error('[Daily1310LeadRouter] Schedule check error:', leadSchedErr?.message || leadSchedErr);
