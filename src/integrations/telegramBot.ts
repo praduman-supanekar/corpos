@@ -1965,6 +1965,7 @@ export async function handleTelegramUpdate(
         };
       }
 
+      if (botToken) { telegramApiCall(botToken, 'sendChatAction', { chat_id: ownerChatId, action: 'typing' }, fetchImpl).catch(() => {}); }
       const vedRes = await handleVedCommand({
         orchestrator,
         transcript: vedTranscript,

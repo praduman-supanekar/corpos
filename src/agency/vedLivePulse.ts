@@ -100,7 +100,7 @@ export function readVedLivePulse(
 
 export function refreshVedLivePulse(
   rootDir = process.cwd(),
-  intervalMinutes = 10,
+  intervalMinutes = 1,
 ): VedLivePulseSnapshot {
   const now = new Date();
   const pulsePath = path.join(rootDir, VED_LIVE_PULSE_REL_PATH);
