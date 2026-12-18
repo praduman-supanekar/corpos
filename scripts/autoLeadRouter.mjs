@@ -174,23 +174,16 @@ async function buildCustomWhatsAppMessage(cleanName, fullName) {
   const customHook = await generateGeminiCustomHook(cleanName, fullName, nicheInfo);
 
   return [
-    `नमस्कार *${cleanName}* Team 👋`,
+    `Namaskar *${cleanName}* Team,`,
     ``,
-    `मी *Praduman* — *CorpOS Digital Studio, Pune* मधून ✨`,
+    `Me Praduman — CorpOS Digital Studio (Pune & Satara) madhun.`,
     customHook,
     ``,
-    `🎨 *100% Custom-Made (Tumchya Aavdinusar):*`,
-    `• Khali dileli fakt demo site aahe — tumche real photos, pasantiche design, modern effects & tumchya approval nusar purna custom banavun deu.`,
-    `• Plans: QR Menu / Rate Card ₹999–₹1,499 (1-day) | Custom Website + QR ₹2,999–₹6,999 | Monthly Care ₹499–₹999/mo (Hosting + Updates + Google Maps SEO)`,
+    `Sample Demo (fakat example ahe — tumchya real photos & pasantinusar 100% custom banavun deu):`,
+    nicheInfo.demoUrl,
     ``,
-    `🎯 *Live Demo (${nicheInfo.niche}):* ${nicheInfo.demoUrl}`,
-    `🌐 *Booking & Itar Brands Review:* ${SITE_URL}`,
-    ``,
-    `💬 *हवं असल्यास इथेच WhatsApp वर "Yes" किंवा "Demo" रिप्लाय करा* — मी स्वतः लगेच बोलतो!`,
-    `🛠️ *(Website नंतर 24/7 Fast Support & Updates साठी Email Desk: ${STUDIO_EMAIL})*`,
-    ``,
-    `तुमच्यासाठी free sample preview पाठवू का?`,
-    `— *Praduman* | CorpOS Digital Studio`,
+    `Aavdla tar fakt *"YES"* reply kara — tumchya sathi free custom preview & quote pathavto.`,
+    `— Praduman | CorpOS Digital Studio`,
   ].join('\n');
 }
 
@@ -321,7 +314,7 @@ async function main() {
     for (let i = 0; i < waBatch.length; i++) {
       const l = waBatch[i];
       const rawMsg = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
-      const safeMsg = String(rawMsg || '').trim().slice(0, 650);
+      const safeMsg = String(rawMsg || '').trim();
       const waUrl = `${WA_BASE}${l.digits}?text=${encodeURIComponent(safeMsg)}`;
       const cardText =
         `📱 WhatsApp Lead ${i + 1}/${waBatch.length} (${istDate})\n` +
