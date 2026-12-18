@@ -131,6 +131,19 @@ function stableHashIndex(seed: string, length: number): number {
   return parseInt(hex, 16) % length;
 }
 
+const _genomeNicheMap: Record<string, string> = {
+  wedding: 'niche-wedding',
+  catalog: 'niche-digital-catalogue',
+  builder_plot: 'niche-plot-map',
+  catering: 'niche-catering',
+  hotel: 'niche-hotel',
+  clinic: 'niche-clinic',
+  salon_gym: 'niche-salon-gym',
+  coaching: 'niche-coaching',
+  midc: 'niche-midc',
+  real_estate: 'niche-real-estate',
+};
+
 export function synthesizeUniqueDesignRecipe(options: {
   company: string;
   niche: string;
@@ -356,9 +369,6 @@ function getServiceSkillPath(root: string, category: StudioServiceCategory): str
 }
 
 export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): LayerSkillBundle {
-  const _genomeNicheMap: Record<string, string> = {
-    wedding: 'niche-wedding', catalog: 'niche-digital-catalogue', builder_plot: 'niche-plot-map', catering: 'niche-catering',
-  };
   const root = options.workspaceRoot || process.cwd();
   const maxPer = options.maxCharsPerSkill ?? 1400;
   const recipe = synthesizeUniqueDesignRecipe({
