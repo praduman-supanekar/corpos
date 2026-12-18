@@ -1,0 +1,694 @@
+/**
+ * CorpOS 5-Layer Multi-Model Web Studio Engine (`src/agency/multiLayerStudioEngine.ts`)
+ *
+ * Pure Node.js ESM built-ins (`node:fs`, `node:path`, `node:vm`), ZERO external npm dependencies.
+ * Role-Matched Gemini Architecture with 6 Safety Pins:
+ *   Layer 1 (`gemini-3.5-flash-lite`) — Fast Structured JSON Blueprint + Grounded Copy (JSON Auto-Repair)
+ *   Layer 2 (`gemini-3.8-flash` / Post-Stitch) — Core UI + Interactive JS + Disk Checkpoint Save
+ *   Layer 3 (0 LLM, `node:vm`) — Deterministic JS Syntax + HTML<->JS ID-Match + Zoya Layer 1 Gate
+ *   Layer 4 (`gemini-4-hydrogen`, high thinking, 300s cap) — Master Inspector + Zoya Buyer Brain
+ *            + Surgical Patch Upgrade + `3.8-flash` 503 Fallback + Auto-Rollback to Layer 2 Checkpoint
+ *   Layer 5 (`stitchMotionEnhancer.ts`, 0 LLM) — Post-Code GPU-Only Motion Graphics (zero scroll clash)
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {
+  auditProVisualCraft,
+  repairTrailingHtmlTags,
+  stripHtmlMarkdownFences,
+  type ProVisualCraftAudit,
+} from './aiCreativeEngine.ts';
+import {
+  loadLayerSkillBundle,
+  type StudioServiceCategory,
+  type UniqueDesignRecipe,
+} from './layerSkillRouter.ts';
+import { enhanceStitchHtmlWithMotion } from './stitchMotionEnhancer.ts';
+
+export type MultiLayerMode = 'pro' | 'fast';
+
+export interface MultiLayerModelRequest {
+  layer: 1 | 2 | 4;
+  model: string;
+  prompt: string;
+  maxOutputTokens: number;
+  timeoutMs: number;
+  thinkingMode: 'minimal' | 'balanced' | 'high';
+}
+
+export type MultiLayerModelCaller = (req: MultiLayerModelRequest) => Promise<string>;
+
+export interface MultiLayerBuildOptions {
+  company: string;
+  niche: string;
+  city?: string;
+  owner?: string;
+  whatsapp?: string;
+  services?: string[];
+  mode?: MultiLayerMode;
+  stitchBaseHtml?: string;
+  outPath?: string;
+  checkpointPath?: string;
+  disableMotion?: boolean;
+  workspaceRoot?: string;
+  avoidRecipeIds?: string[];
+  avoidDesignSystems?: string[];
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+  modelCaller?: MultiLayerModelCaller;
+}
+
+export interface DeterministicGateResult {
+  passed: boolean;
+  score: number;
+  hardFails: string[];
+  jsSyntaxErrors: string[];
+  missingDomIds: string[];
+  defects: string[];
+  audit: ProVisualCraftAudit;
+}
+
+export interface LayerExecutionTrace {
+  layer: 1 | 2 | 3 | 4 | 5;
+  name: string;
+  model: string;
+  status: 'ok' | 'fallback' | 'rolled_back' | 'skipped' | 'failed';
+  durationMs: number;
+  notes: string;
+}
+
+export interface MultiLayerBuildResult {
+  ok: boolean;
+  mode: MultiLayerMode;
+  serviceCategory: StudioServiceCategory;
+  recipe: UniqueDesignRecipe;
+  html: string;
+  checkpointPath: string | null;
+  finalGate: DeterministicGateResult;
+  rolledBackFromLayer4: boolean;
+  traces: LayerExecutionTrace[];
+}
+
+interface Layer1Blueprint {
+  headline: string;
+  subheadline: string;
+  sections: string[];
+  groundedOffers: string[];
+  interactiveSpec: string;
+  primaryCta: string;
+}
+
+function getGeminiApiKey(env: NodeJS.ProcessEnv): string {
+  return String(
+    env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || env.GEMINI_API_KEY || '',
+  ).trim();
+}
+
+async function defaultGeminiModelCaller(
+  req: MultiLayerModelRequest,
+  env: NodeJS.ProcessEnv,
+  fetchImpl: typeof fetch,
+): Promise<string> {
+  const apiKey = getGeminiApiKey(env);
+  if (!apiKey) {
+    throw new Error('MISSING_GEMINI_API_KEY');
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const makePayload = (includeThinking: boolean): string => {
+    const generationConfig: Record<string, unknown> = {
+      maxOutputTokens: req.maxOutputTokens,
+      temperature: req.layer === 1 ? 0.3 : req.layer === 4 ? 0.25 : 0.65,
+    };
+    if (includeThinking) {
+      if (req.thinkingMode === 'minimal') {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      } else if (req.thinkingMode === 'high') {
+        generationConfig.thinkingConfig = { thinkingLevel: 'high' };
+      }
+    }
+    return JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: req.prompt }] }],
+      generationConfig,
+    });
+  };
+
+  const runFetch = async (includeThinking: boolean) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), req.timeoutMs);
+    try {
+      return await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: makePayload(includeThinking),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  let res = await runFetch(true);
+  if (res.status === 400) {
+    res = await runFetch(false);
+  }
+  if (!res.ok) {
+    throw new Error(`HTTP_${res.status}`);
+  }
+  const data = (await res.json()) as any;
+  const parts = data?.candidates?.[0]?.content?.parts;
+  const text = Array.isArray(parts)
+    ? parts.map((p: any) => String(p?.text || '')).join('')
+    : '';
+  if (!text.trim()) throw new Error('EMPTY_RESPONSE');
+  return text;
+}
+
+export function repairAndParseJsonObject<T>(raw: string): T | null {
+  const cleaned = String(raw || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) return null;
+  const slice = cleaned.slice(start, end + 1);
+  try {
+    return JSON.parse(slice) as T;
+  } catch {
+    // Attempt trailing comma repair
+    try {
+      const repaired = slice.replace(/,\s*([}\]])/g, '$1');
+      return JSON.parse(repaired) as T;
+    } catch {
+      return null;
+    }
+  }
+}
+
+/**
+ * Layer 3 — Deterministic JS Syntax + HTML<->JS ID-Match + Zoya Layer 1 Gate (0 LLM calls).
+ */
+export function runDeterministicCodeAndIdGate(
+  html: string,
+  brief: { company?: string; niche?: string; services?: string[] },
+): DeterministicGateResult {
+  const source = String(html || '');
+  const audit = auditProVisualCraft(source, brief, []);
+
+  // 1. Validate every inline <script> with Node's vm.Script (syntax check only, never executes)
+  const jsSyntaxErrors: string[] = [];
+  const inlineScripts: string[] = [];
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let sm: RegExpExecArray | null;
+  let scriptIdx = 0;
+  while ((sm = scriptRe.exec(source)) !== null) {
+    const attrs = String(sm[1] || '');
+    const body = String(sm[2] || '').trim();
+    if (/\bsrc\s*=/i.test(attrs) || /application\/ld\+json/i.test(attrs) || !body) {
+      continue;
+    }
+    scriptIdx += 1;
+    inlineScripts.push(body);
+    try {
+      new vm.Script(body, { filename: `inline-script-${scriptIdx}.js` });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      jsSyntaxErrors.push(`Script #${scriptIdx}: ${msg}`);
+    }
+  }
+
+  // 2. Verify static DOM IDs referenced by JS exist in HTML (catches silent dead buttons)
+  const htmlIds = new Set<string>();
+  const idAttrRe = /\bid\s*=\s*["']([^"']+)["']/gi;
+  let im: RegExpExecArray | null;
+  while ((im = idAttrRe.exec(source)) !== null) {
+    htmlIds.add(im[1].trim());
+  }
+
+  const missingDomIds: string[] = [];
+  const combinedJs = inlineScripts.join('\n');
+  const dynamicIdCreated = (id: string) =>
+    new RegExp(`(?:id\\s*=\\s*["']${id}["']|setAttribute\\(\\s*["']id["']\\s*,\\s*["']${id}["'])`).test(
+      combinedJs,
+    );
+
+  const getByIdRe = /getElementById\(\s*["']([A-Za-z0-9_-]+)["']\s*\)/g;
+  let gm: RegExpExecArray | null;
+  while ((gm = getByIdRe.exec(combinedJs)) !== null) {
+    const refId = gm[1];
+    if (!htmlIds.has(refId) && !dynamicIdCreated(refId) && !missingDomIds.includes(refId)) {
+      missingDomIds.push(refId);
+    }
+  }
+
+  const hardFails = [...audit.hardFails];
+  const defects = [...audit.defects];
+  if (jsSyntaxErrors.length > 0) {
+    hardFails.push('JS_SYNTAX_ERROR');
+    defects.push(...jsSyntaxErrors);
+  }
+  if (missingDomIds.length > 0) {
+    hardFails.push('DEAD_DOM_ID_REFERENCE');
+    defects.push(`JS references missing HTML id(s): ${missingDomIds.join(', ')}`);
+  }
+
+  let score = audit.score;
+  if (jsSyntaxErrors.length > 0) score = Math.min(score, 55);
+  if (missingDomIds.length > 0) score = Math.min(score, 72);
+
+  return {
+    passed: hardFails.length === 0 && score >= 85,
+    score,
+    hardFails,
+    jsSyntaxErrors,
+    missingDomIds,
+    defects,
+    audit,
+  };
+}
+
+function applySurgicalPatches(
+  html: string,
+  patches: Array<{ find: string; replace: string }>,
+): { html: string; applied: number; failed: number } {
+  let current = html;
+  let applied = 0;
+  let failed = 0;
+  for (const p of patches) {
+    const find = String(p?.find || '');
+    const replace = String(p?.replace ?? '');
+    if (!find || !current.includes(find)) {
+      failed += 1;
+      continue;
+    }
+    current = current.replace(find, replace);
+    applied += 1;
+  }
+  return { html: current, applied, failed };
+}
+
+export async function buildMultiLayerWebsite(
+  options: MultiLayerBuildOptions,
+): Promise<MultiLayerBuildResult> {
+  const mode: MultiLayerMode = options.mode || 'pro';
+  const env = options.env || process.env;
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const callModel: MultiLayerModelCaller =
+    options.modelCaller || ((req) => defaultGeminiModelCaller(req, env, fetchImpl));
+  const services = Array.isArray(options.services) ? options.services : [];
+  const brief = { company: options.company, niche: options.niche, services };
+  const traces: LayerExecutionTrace[] = [];
+
+  // Load Layer 1 Skill Bundle + Synthesize Unique Client Design Recipe
+  const layer1Bundle = loadLayerSkillBundle({
+    layer: 1,
+    company: options.company,
+    niche: options.niche,
+    city: options.city,
+    workspaceRoot: options.workspaceRoot,
+    avoidRecipeIds: options.avoidRecipeIds,
+    avoidDesignSystems: options.avoidDesignSystems,
+  });
+
+  // =========================================================================
+  // LAYER 1 — Fast Blueprint & Grounded Client Copy (`gemini-3.5-flash-lite`)
+  // =========================================================================
+  const t1 = Date.now();
+  const fallbackBlueprint: Layer1Blueprint = {
+    headline: `${options.company} — ${options.city || 'Pune & Satara'}`,
+    subheadline: `Bespoke ${options.niche} experience crafted with transparent pricing and instant WhatsApp assistance.`,
+    sections: ['Hero', 'Interactive Studio / Tool', 'Verified Offerings', 'Trust & Process', 'WhatsApp CTA & Footer'],
+    groundedOffers: services.length > 0 ? services : [`Signature ${options.niche} Package`],
+    interactiveSpec: `Build a real, working interactive widget tailored to ${layer1Bundle.serviceCategory} with realistic default values visible on load.`,
+    primaryCta: options.whatsapp ? 'Book on WhatsApp' : 'Request Instant Quote',
+  };
+
+  let blueprint: Layer1Blueprint = fallbackBlueprint;
+  const l1Prompt = [
+    'Return ONLY a valid JSON object (no markdown prose) with keys: headline, subheadline, sections (string[]), groundedOffers (string[]), interactiveSpec (string), primaryCta (string).',
+    `Business: ${options.company}`,
+    `Niche: ${options.niche} (${layer1Bundle.serviceCategory})`,
+    `City: ${options.city || 'Pune & Satara, Maharashtra, India'}`,
+    `Services/Prices (MUST preserve verbatim): ${services.join(' | ') || 'Custom consultation'}`,
+    layer1Bundle.promptDirective,
+  ].join('\n\n');
+
+  let l1Model = 'gemini-3.5-flash-lite';
+  let l1Status: LayerExecutionTrace['status'] = 'ok';
+  let l1Notes = 'Structured JSON blueprint created';
+  try {
+    const rawL1 = await callModel({
+      layer: 1,
+      model: l1Model,
+      prompt: l1Prompt,
+      maxOutputTokens: 2048,
+      timeoutMs: 60_000,
+      thinkingMode: 'minimal',
+    });
+    const parsed = repairAndParseJsonObject<Partial<Layer1Blueprint>>(rawL1);
+    if (parsed && parsed.headline && Array.isArray(parsed.sections)) {
+      blueprint = {
+        headline: String(parsed.headline),
+        subheadline: String(parsed.subheadline || fallbackBlueprint.subheadline),
+        sections: parsed.sections.map(String).slice(0, 8),
+        groundedOffers:
+          Array.isArray(parsed.groundedOffers) && parsed.groundedOffers.length > 0
+            ? parsed.groundedOffers.map(String)
+            : fallbackBlueprint.groundedOffers,
+        interactiveSpec: String(parsed.interactiveSpec || fallbackBlueprint.interactiveSpec),
+        primaryCta: String(parsed.primaryCta || fallbackBlueprint.primaryCta),
+      };
+    } else {
+      l1Status = 'fallback';
+      l1Notes = 'JSON parse fell back to deterministic grounded blueprint';
+    }
+  } catch (err) {
+    l1Status = 'fallback';
+    l1Notes = `Layer 1 error (${err instanceof Error ? err.message : String(err)}); used deterministic blueprint`;
+  }
+  traces.push({
+    layer: 1,
+    name: 'Blueprint & Grounded Copy',
+    model: l1Model,
+    status: l1Status,
+    durationMs: Date.now() - t1,
+    notes: l1Notes,
+  });
+
+  // =========================================================================
+  // LAYER 2 — Core UI + Interactive JS Builder (`gemini-3.8-flash` + fallback)
+  // =========================================================================
+  const t2 = Date.now();
+  const layer2Bundle = loadLayerSkillBundle({
+    layer: 2,
+    company: options.company,
+    niche: options.niche,
+    city: options.city,
+    workspaceRoot: options.workspaceRoot,
+    avoidRecipeIds: options.avoidRecipeIds,
+    avoidDesignSystems: options.avoidDesignSystems,
+  });
+
+  const l2Prompt = [
+    'You are a Principal Frontend Craft Engineer. Output ONE complete, self-contained HTML5 document (`<!DOCTYPE html>...</html>`) with zero markdown fences.',
+    'STRICT RULES:',
+    '1. Follow the Unique Client Design Recipe strictly (1 cohesive Base Design System for Color + Typography; zero Franken-UI).',
+    '2. Build 100% working, bug-free vanilla JavaScript for every interactive feature (EMI calculator, Plot Map grid, Cart, Menu Builder, RSVP) showing realistic default values immediately on page load (never stuck at ₹0 or NaN).',
+    '3. Every `getElementById("...")` in `<script>` MUST match an exact `id="..."` in HTML. Every `href="#..."` MUST match an existing `id="..."`.',
+    '4. NO custom scroll-hijacking, NO Lenis, and NO `opacity: 0` scroll-hide classes (Layer 5 Motion handles scroll choreography safely). Keep CSS transitions GPU-only (`transform`, `opacity`).',
+    '5. Mobile-first responsive down to 390px with zero horizontal overflow (`overflow-x: hidden`), crisp architectural buttons (no 999px pill bubbles, no metallic gold gradients), and pure typographic wordmark (no circular/diamond monogram badge).',
+    options.stitchBaseHtml
+      ? `--- STITCH VISUAL BASE HTML (Preserve its exact palette, typography & visual polish; inject grounded copy + working interactive JS) ---\n${options.stitchBaseHtml.slice(0, 40_000)}`
+      : '',
+    `--- LAYER 1 GROUNDED BLUEPRINT ---\n${JSON.stringify(blueprint, null, 2)}`,
+    layer2Bundle.promptDirective,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const l2Ladder = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  let layer2Html = '';
+  let l2Winner = l2Ladder[0];
+  let l2ErrorSummary = '';
+
+  for (const model of l2Ladder) {
+    try {
+      const raw = await callModel({
+        layer: 2,
+        model,
+        prompt: l2Prompt,
+        maxOutputTokens: 32768,
+        timeoutMs: 240_000,
+        thinkingMode: 'balanced',
+      });
+      const candidate = repairTrailingHtmlTags(stripHtmlMarkdownFences(raw));
+      if (candidate.length > 500 && /<html|<body|<section/i.test(candidate)) {
+        layer2Html = candidate;
+        l2Winner = model;
+        break;
+      }
+      l2ErrorSummary += `${model}:SHORT_HTML; `;
+    } catch (err) {
+      l2ErrorSummary += `${model}:${err instanceof Error ? err.message : String(err)}; `;
+    }
+  }
+
+  if (!layer2Html) {
+    traces.push({
+      layer: 2,
+      name: 'Core UI + Interactive JS Builder',
+      model: l2Ladder.join('->'),
+      status: 'failed',
+      durationMs: Date.now() - t2,
+      notes: l2ErrorSummary || 'All Layer 2 models failed',
+    });
+    const emptyGate = runDeterministicCodeAndIdGate('', brief);
+    return {
+      ok: false,
+      mode,
+      serviceCategory: layer1Bundle.serviceCategory,
+      recipe: layer1Bundle.recipe,
+      html: '',
+      checkpointPath: null,
+      finalGate: emptyGate,
+      rolledBackFromLayer4: false,
+      traces,
+    };
+  }
+
+  // SAFETY PIN #2: Save Layer 2 Checkpoint immediately so work is never lost
+  let checkpointPath: string | null = null;
+  const targetCheckpoint =
+    options.checkpointPath ||
+    (options.outPath ? `${options.outPath}.layer2.checkpoint.html` : null);
+  if (targetCheckpoint) {
+    fs.mkdirSync(path.dirname(targetCheckpoint), { recursive: true });
+    fs.writeFileSync(targetCheckpoint, layer2Html, 'utf8');
+    checkpointPath = targetCheckpoint;
+  }
+
+  traces.push({
+    layer: 2,
+    name: 'Core UI + Interactive JS Builder',
+    model: l2Winner,
+    status: l2Winner === l2Ladder[0] ? 'ok' : 'fallback',
+    durationMs: Date.now() - t2,
+    notes: `Generated ${layer2Html.length} chars${checkpointPath ? ' (checkpoint saved)' : ''}`,
+  });
+
+  // =========================================================================
+  // LAYER 3 — Deterministic Code, JS Syntax & HTML<->JS ID-Match Gate (0 LLM)
+  // =========================================================================
+  const t3 = Date.now();
+  const layer2Gate = runDeterministicCodeAndIdGate(layer2Html, brief);
+  traces.push({
+    layer: 3,
+    name: 'Deterministic Code & ID Gate',
+    model: 'deterministic-vm-gate',
+    status: layer2Gate.passed ? 'ok' : 'fallback',
+    durationMs: Date.now() - t3,
+    notes: `score=${layer2Gate.score}/100 hardFails=${layer2Gate.hardFails.length} jsErr=${layer2Gate.jsSyntaxErrors.length} missingIds=${layer2Gate.missingDomIds.length}`,
+  });
+
+  let workingHtml = layer2Html;
+  let workingGate = layer2Gate;
+  let rolledBackFromLayer4 = false;
+
+  // =========================================================================
+  // LAYER 4 — Master Inspector & Surgical Polish (`gemini-4-hydrogen`, high)
+  // =========================================================================
+  const t4 = Date.now();
+  if (mode === 'fast') {
+    traces.push({
+      layer: 4,
+      name: 'Master Inspector & Surgical Polish',
+      model: 'gemini-4-hydrogen',
+      status: 'skipped',
+      durationMs: 0,
+      notes: 'Skipped in fast mode (2-Layer ₹999 build)',
+    });
+  } else {
+    const layer4Bundle = loadLayerSkillBundle({
+      layer: 4,
+      company: options.company,
+      niche: options.niche,
+      city: options.city,
+      workspaceRoot: options.workspaceRoot,
+      avoidRecipeIds: options.avoidRecipeIds,
+      avoidDesignSystems: options.avoidDesignSystems,
+    });
+
+    const l4Prompt = [
+      'You are the Principal Design & Engineering Inspector (Master Sign-Off).',
+      'Inspect the HTML below through BOTH the Viewer/Buyer Brain AND strict engineering craft.',
+      'Return ONLY a JSON object with keys:',
+      '  "verdict": "PASS" | "PATCH",',
+      '  "summary": "short 1-line assessment",',
+      '  "patches": [ { "find": "exact substring from HTML", "replace": "improved substring" } ]',
+      'RULES:',
+      '- Fix ANY Layer 3 defects listed below first (JS syntax, missing DOM IDs, broken anchors, visual polish).',
+      '- Keep patches surgical, exact, and minimal (max 8 patches). NEVER break existing element IDs or working JS handlers.',
+      '- If the site already passes every buyer & craft check cleanly, return {"verdict":"PASS","summary":"...","patches":[]}.',
+      layer2Gate.defects.length > 0
+        ? `--- LAYER 3 DEFECTS TO FIX ---\n${layer2Gate.defects.map((d) => `- ${d}`).join('\n')}`
+        : '--- LAYER 3 GATE: 0 HARD FAILS ---',
+      layer4Bundle.promptDirective,
+      `--- CURRENT HTML (${workingHtml.length} chars) ---\n${workingHtml.slice(0, 75_000)}`,
+    ].join('\n\n');
+
+    const l4Ladder = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
+    let l4Winner = l4Ladder[0];
+    let l4Raw = '';
+    let l4Err = '';
+
+    for (const model of l4Ladder) {
+      try {
+        l4Raw = await callModel({
+          layer: 4,
+          model,
+          prompt: l4Prompt,
+          maxOutputTokens: 16384,
+          timeoutMs: model === 'gemini-4-hydrogen' ? 300_000 : 240_000,
+          thinkingMode: model === 'gemini-4-hydrogen' ? 'high' : 'balanced',
+        });
+        l4Winner = model;
+        break;
+      } catch (err) {
+        l4Err += `${model}:${err instanceof Error ? err.message : String(err)}; `;
+      }
+    }
+
+    if (!l4Raw) {
+      rolledBackFromLayer4 = true;
+      traces.push({
+        layer: 4,
+        name: 'Master Inspector & Surgical Polish',
+        model: l4Ladder.join('->'),
+        status: 'rolled_back',
+        durationMs: Date.now() - t4,
+        notes: `Kept Layer 2 checkpoint after Layer 4 errors: ${l4Err}`,
+      });
+    } else {
+      const parsed = repairAndParseJsonObject<{
+        verdict?: string;
+        summary?: string;
+        patches?: Array<{ find: string; replace: string }>;
+      }>(l4Raw);
+
+      if (parsed && Array.isArray(parsed.patches) && parsed.patches.length > 0) {
+        const patched = applySurgicalPatches(workingHtml, parsed.patches);
+        const postGate = runDeterministicCodeAndIdGate(patched.html, brief);
+
+        // SAFETY PIN #3: Auto-Rollback if Layer 4 introduced errors or lowered score
+        const regressed =
+          postGate.jsSyntaxErrors.length > layer2Gate.jsSyntaxErrors.length ||
+          postGate.missingDomIds.length > layer2Gate.missingDomIds.length ||
+          postGate.score < layer2Gate.score;
+
+        if (patched.applied > 0 && !regressed) {
+          workingHtml = patched.html;
+          workingGate = postGate;
+          traces.push({
+            layer: 4,
+            name: 'Master Inspector & Surgical Polish',
+            model: l4Winner,
+            status: l4Winner === l4Ladder[0] ? 'ok' : 'fallback',
+            durationMs: Date.now() - t4,
+            notes: `Applied ${patched.applied} surgical patch(es); score ${layer2Gate.score}->${postGate.score} (${parsed.summary || 'upgraded'})`,
+          });
+        } else {
+          rolledBackFromLayer4 = true;
+          traces.push({
+            layer: 4,
+            name: 'Master Inspector & Surgical Polish',
+            model: l4Winner,
+            status: 'rolled_back',
+            durationMs: Date.now() - t4,
+            notes: `Auto-rolled back to Layer 2 checkpoint (applied=${patched.applied}, postScore=${postGate.score} vs l2=${layer2Gate.score})`,
+          });
+        }
+      } else {
+        traces.push({
+          layer: 4,
+          name: 'Master Inspector & Surgical Polish',
+          model: l4Winner,
+          status: l4Winner === l4Ladder[0] ? 'ok' : 'fallback',
+          durationMs: Date.now() - t4,
+          notes: parsed?.summary
+            ? `Inspector verified (${parsed.verdict || 'PASS'}): ${parsed.summary}`
+            : 'Inspector returned no patches; kept Layer 2 verified HTML',
+        });
+      }
+    }
+  }
+
+  // =========================================================================
+  // LAYER 5 — Post-Hydrogen Motion Graphics & Smooth Polish (0 LLM calls)
+  // =========================================================================
+  const t5 = Date.now();
+  if (options.disableMotion) {
+    traces.push({
+      layer: 5,
+      name: 'Post-Code Motion Graphics Layer',
+      model: 'stitchMotionEnhancer',
+      status: 'skipped',
+      durationMs: 0,
+      notes: 'Disabled via options.disableMotion',
+    });
+  } else {
+    try {
+      const enhanced = enhanceStitchHtmlWithMotion(workingHtml, options.niche);
+      const motionGate = runDeterministicCodeAndIdGate(enhanced, brief);
+      if (motionGate.jsSyntaxErrors.length === 0) {
+        workingHtml = enhanced;
+        workingGate = motionGate;
+        traces.push({
+          layer: 5,
+          name: 'Post-Code Motion Graphics Layer',
+          model: 'stitchMotionEnhancer',
+          status: 'ok',
+          durationMs: Date.now() - t5,
+          notes: `Applied GSAP/Lenis GPU-only motion cleanly (final score=${motionGate.score}/100)`,
+        });
+      } else {
+        traces.push({
+          layer: 5,
+          name: 'Post-Code Motion Graphics Layer',
+          model: 'stitchMotionEnhancer',
+          status: 'rolled_back',
+          durationMs: Date.now() - t5,
+          notes: 'Motion layer syntax check failed; kept clean pre-motion HTML',
+        });
+      }
+    } catch (err) {
+      traces.push({
+        layer: 5,
+        name: 'Post-Code Motion Graphics Layer',
+        model: 'stitchMotionEnhancer',
+        status: 'rolled_back',
+        durationMs: Date.now() - t5,
+        notes: `Motion error (${err instanceof Error ? err.message : String(err)}); kept clean pre-motion HTML`,
+      });
+    }
+  }
+
+  if (options.outPath) {
+    fs.mkdirSync(path.dirname(options.outPath), { recursive: true });
+    fs.writeFileSync(options.outPath, workingHtml, 'utf8');
+  }
+
+  return {
+    ok: workingGate.jsSyntaxErrors.length === 0 && workingHtml.length > 500,
+    mode,
+    serviceCategory: layer1Bundle.serviceCategory,
+    recipe: layer1Bundle.recipe,
+    html: workingHtml,
+    checkpointPath,
+    finalGate: workingGate,
+    rolledBackFromLayer4,
+    traces,
+  };
+}
