@@ -77,11 +77,11 @@ export function buildMultiFusionGenomePrompt(
 
 // === DYNAMIC FULL-SKILLS LAYER ROUTER + COMMON-SENSE TASTE BRAIN ===
 export const COMMON_SENSE_TASTE_RULES = `
-[CORPOS COMMON-SENSE DESIGN & MOTION RULES]
-1. TARGET-FIRST SELECTION: Open and follow ONLY the matched niche folder + current layer folders. Never mix incompatible niche styles.
+[CORPOS COMMON-SENSE DESIGN, CROSS-FOLDER FUSION & MOTION RULES]
+1. FULL-SKILLS ACCESS + TARGET-FIRST: You have visibility into all 15 vaults. Lead with the primary niche vault, and creatively borrow useful interactive features (WhatsApp cart, EMI calculator, slot picker, SVG map, menu estimator) from related vaults whenever it improves the user experience.
 2. LAYER-BY-LAYER EXECUTION:
-   - Layer 1 (UI & Structure for Stitch): Use Niche Blueprint + Layouts + Color Grading + Typography to craft a 100% unique custom layout.
-   - Layer 2 (Motion, 3D & Micro-UI): Add ONLY animations that serve the business goal and keep 60fps on budget Android phones.
+   - Layer 1 (UI & Structure for Stitch): Combine Primary Niche + Related Niche Ideas + Layouts + Color Grading + Typography into a 100% unique layout.
+   - Layer 2 (Motion, 3D & Micro-UI): Apply ONLY animations that match the primary niche and stay 60fps on budget Android phones.
 3. NICHE TASTE MATRIX (COMMON SENSE):
    - Wedding: Royal 3D wax-seal envelope, gentle floating petals/gold dust, slow scroll reveal. Never neon/tech glitches.
    - Clinic / MIDC / Coaching: Trustworthy, fast micro-interactions (fade-up, crisp hover, instant forms). Never party particles or heavy 3D.
@@ -89,6 +89,19 @@ export const COMMON_SENSE_TASTE_RULES = `
    - Real Estate / Plot Map: Interactive SVG/EMI precision, subtle architectural parallax. Keep plot numbers 100% crisp and unobstructed.
    - Salon / Gym: Editorial contrast, sleek tab transitions, bold typography.
 `.trim();
+
+const RELATED_NICHE_VAULTS: Record<string, string[]> = {
+  'niche-wedding': ['niche-catering', 'niche-hotel'],
+  'niche-hotel': ['niche-catering', 'niche-digital-catalogue'],
+  'niche-catering': ['niche-hotel', 'niche-wedding'],
+  'niche-clinic': ['niche-salon-gym'],
+  'niche-salon-gym': ['niche-clinic', 'niche-digital-catalogue'],
+  'niche-coaching': ['niche-clinic'],
+  'niche-midc': ['niche-digital-catalogue'],
+  'niche-plot-map': ['niche-real-estate'],
+  'niche-real-estate': ['niche-plot-map'],
+  'niche-digital-catalogue': ['niche-hotel', 'niche-midc'],
+};
 
 function resolveNicheVaultName(nicheHint: string): string {
   const s = (nicheHint || '').toLowerCase();
@@ -104,35 +117,55 @@ function resolveNicheVaultName(nicheHint: string): string {
   return 'niche-digital-catalogue';
 }
 
+function buildMasterVaultIndex(vaultRoot: string): string {
+  const dirs = fs.readdirSync(vaultRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+  const lines = dirs.map((name) => {
+    const files = fs.readdirSync(path.join(vaultRoot, name))
+      .filter((f) => /\.(md|txt|html|css)$/i.test(f));
+    return `- ${name} (${files.length} files)`;
+  });
+  return `[ALL 15 SKILL VAULTS AVAILABLE]\n${lines.join('\n')}`;
+}
+
 export function buildDynamicLayerSkillPack(
   rootDir: string,
   nicheHint: string,
   layer: 'layer1-ui' | 'layer2-motion',
-  maxChars = 4200
+  maxChars = 4600
 ): string {
   const vaultRoot = path.join(rootDir, 'skills/genome-vault');
   if (!fs.existsSync(vaultRoot)) return COMMON_SENSE_TASTE_RULES;
 
-  const nicheVault = resolveNicheVaultName(nicheHint);
+  const primaryVault = resolveNicheVaultName(nicheHint);
+  const relatedVaults = RELATED_NICHE_VAULTS[primaryVault] || [];
   const folders =
     layer === 'layer1-ui'
-      ? [nicheVault, 'layouts-architecture', 'color-grading', 'typography-fonts']
-      : ['motion-graphics', 'micro-animations', nicheVault];
+      ? [primaryVault, 'layouts-architecture', 'color-grading', 'typography-fonts', ...relatedVaults]
+      : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
-  const chunks: string[] = [COMMON_SENSE_TASTE_RULES, `[ACTIVE VAULT TARGET: ${nicheVault} | LAYER: ${layer}]`];
+  const chunks: string[] = [
+    COMMON_SENSE_TASTE_RULES,
+    buildMasterVaultIndex(vaultRoot),
+    `[ACTIVE VAULT TARGET: ${primaryVault} | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,
+  ];
   let used = chunks.join('\n').length;
 
   for (const folder of folders) {
     const dir = path.join(vaultRoot, folder);
     if (!fs.existsSync(dir)) continue;
+    const isRelated = relatedVaults.includes(folder);
     const entries = fs.readdirSync(dir).filter((f) => /\.(md|txt|html|css)$/i.test(f)).sort();
     for (const file of entries) {
       if (used >= maxChars) break;
       const raw = fs.readFileSync(path.join(dir, file), 'utf8').trim();
-      const sliceBudget = Math.min(900, maxChars - used);
+      const cap = isRelated ? 450 : 850;
+      const sliceBudget = Math.min(cap, maxChars - used);
       if (sliceBudget < 120) break;
-      const snippet = raw.slice(0, sliceBudget);
-      const block = `--- ${folder}/${file} ---\n${snippet}`;
+      const tag = isRelated ? `CROSS-FUSION (${folder}/${file})` : `${folder}/${file}`;
+      const block = `--- ${tag} ---\n${raw.slice(0, sliceBudget)}`;
       chunks.push(block);
       used += block.length + 2;
     }
