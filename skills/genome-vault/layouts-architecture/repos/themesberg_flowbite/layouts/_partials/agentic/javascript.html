@@ -1,0 +1,240 @@
+{{- $javascriptCode := .JavaScript -}}
+{{- if and .Component (not $javascriptCode) -}}
+  {{- if or (eq .Component "alerts") (eq .Component "banner") -}}
+    {{- if in .Markup "data-dismiss-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDismisses } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDismisses();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This alert example does not require JavaScript." -}}
+    {{- end -}}
+  {{- else if eq .Component "qr-code" -}}
+    {{- $javascriptCode = "// The QR code is embedded as an SVG. No initialization is required.\n// Generate the SVG using your application's QR code library.\n// Connect links and refresh buttons to your application's handlers." -}}
+  {{- else if eq .Component "video" -}}
+    {{- $javascriptCode = "// This example uses the browser's native video controls.\n// No JavaScript initialization is required.\n// Use the HTMLMediaElement API for custom playback controls." -}}
+  {{- else if eq .Component "typography" -}}
+    {{- $javascriptCode = "// Typography is styled by the flowbite-typography Tailwind plugin.\n// No JavaScript initialization is required.\n// Set link destinations to your application's routes." -}}
+  {{- else if eq .Component "tooltips" -}}
+    {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();" -}}
+  {{- else if eq .Component "toast" -}}
+    {{- if in .Markup "data-dismiss-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDismisses } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDismisses();\n// Connect any other buttons to your application's event handlers." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These toast styles do not require JavaScript initialization.\n// Connect any buttons and upload progress to your application's state." -}}
+    {{- end -}}
+  {{- else if eq .Component "timeline" -}}
+    {{- $javascriptCode = "// These timeline styles use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Connect links and buttons to your application's routes and event handlers." -}}
+  {{- else if eq .Component "tabs" -}}
+    {{- if in .Markup "data-tabs-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTabs } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTabs();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These navigation styles do not require JavaScript.\n// Connect the links and mobile selector to your application's routes.\n// Keep active styles and aria-current in sync with the current page." -}}
+    {{- end -}}
+  {{- else if eq .Component "badge" -}}
+    {{- if in .Markup "data-dismiss-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDismisses } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDismisses();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This badge example does not require JavaScript." -}}
+    {{- end -}}
+  {{- else if eq .Component "bottom-navigation" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips, initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();\ninitDropdowns();" -}}
+    {{- else if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This bottom navigation example does not require JavaScript.\n// Connect the buttons to your application's navigation or actions." -}}
+    {{- end -}}
+  {{- else if eq .Component "chat-bubble" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- if in .Markup "data-tooltip-target" -}}
+        {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns, initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();\ninitTooltips();\n\n// Connect message actions and attachment buttons to your application." -}}
+      {{- else -}}
+        {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();\n\n// Connect message actions and media controls to your application." -}}
+      {{- end -}}
+    {{- else if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();\n\n// Connect attachment buttons to your application." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These chat bubble styles do not require JavaScript.\n// Connect links, media controls, and attachment buttons to your application's handlers." -}}
+    {{- end -}}
+  {{- else if eq .Component "datepicker" -}}
+    {{- if in .Markup "type=\"time\"" -}}
+      {{- $javascriptCode = "// This example uses the browser's native time input.\n// Read its value from your form or listen for its change event." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDatepickers } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDatepickers();" -}}
+    {{- end -}}
+  {{- else if eq .Component "modal" -}}
+    {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initModals } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitModals();\n\n// Connect forms and modal actions to your application." -}}
+  {{- else if eq .Component "sidebar" -}}
+    {{- $initializers := "initDrawers" -}}
+    {{- $calls := "initDrawers();" -}}
+    {{- if in .Markup "data-collapse-toggle" -}}
+      {{- $initializers = printf "%s, initCollapses" $initializers -}}
+      {{- $calls = printf "%s\ninitCollapses();" $calls -}}
+    {{- end -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $initializers = printf "%s, initDropdowns" $initializers -}}
+      {{- $calls = printf "%s\ninitDropdowns();" $calls -}}
+    {{- end -}}
+    {{- if in .Markup "data-dismiss-target" -}}
+      {{- $initializers = printf "%s, initDismisses" $initializers -}}
+      {{- $calls = printf "%s\ninitDismisses();" $calls -}}
+    {{- end -}}
+    {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\n%s" $initializers $calls -}}
+  {{- else if eq .Component "speed-dial" -}}
+    {{- if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDials, initTooltips } from 'flowbite';\n\ninitDials();\ninitTooltips();\n\n// Connect the action buttons and links to your application." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDials } from 'flowbite';\n\ninitDials();\n\n// Connect the action buttons and links to your application." -}}
+    {{- end -}}
+  {{- else if eq .Component "tables" -}}
+    {{- $initializers := slice -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}{{- $initializers = $initializers | append "initDropdowns" -}}{{- end -}}
+    {{- if in .Markup "data-modal-show" -}}{{- $initializers = $initializers | append "initModals" -}}{{- end -}}
+    {{- if in .Markup "data-input-counter" -}}{{- $initializers = $initializers | append "initInputCounters" -}}{{- end -}}
+    {{- $javascriptCode = "// These table styles use HTML and Tailwind CSS.\n// Connect search, sorting, row selection, pagination, and row actions\n// to your application's data and event handlers." -}}
+    {{- if $initializers -}}
+      {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n" (delimit $initializers ", ") -}}
+      {{- range $initializers -}}{{- $javascriptCode = printf "%s%s();\n" $javascriptCode . -}}{{- end -}}
+      {{- $javascriptCode = printf "%s\n// Connect table controls and form submission to your application's data." $javascriptCode -}}
+    {{- end -}}
+  {{- else if eq .Component "stepper" -}}
+    {{- $javascriptCode = "// These steppers use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Update the step labels, styles, and aria-current in your application\n// as the user progresses. Handle the native form's submit event\n// to save its values and move to the next step." -}}
+  {{- else if eq .Component "spinner" -}}
+    {{- $javascriptCode = "// These spinners use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Show the spinner while loading and remove it when your request finishes." -}}
+  {{- else if eq .Component "skeleton" -}}
+    {{- $javascriptCode = "// These skeletons use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Replace the placeholder with your content when loading finishes." -}}
+  {{- else if eq .Component "rating" -}}
+    {{- $javascriptCode = "// These ratings use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Set review link destinations and connect feedback buttons to your application." -}}
+  {{- else if eq .Component "progress" -}}
+    {{- $javascriptCode = "// These progress bars use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Update the fill width and any percentage labels from your task's progress." -}}
+  {{- else if eq .Component "popover" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initPopovers, initDropdowns } from 'flowbite';\n\ninitPopovers();\ninitDropdowns();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initPopovers } from 'flowbite';\n\ninitPopovers();" -}}
+    {{- end -}}
+  {{- else if eq .Component "pagination" -}}
+    {{- if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\ninitTooltips();\n\n// Connect pagination links and fields to your router or data source." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These pagination styles do not require JavaScript.\n// Connect links, page inputs, and selectors to your router or data source." -}}
+    {{- end -}}
+  {{- else if eq .Component "navbar" -}}
+    {{- if in .Markup "data-collapse-toggle" -}}
+      {{- if in .Markup "data-dropdown-toggle" -}}
+        {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initCollapses, initDropdowns } from 'flowbite';\n\ninitCollapses();\ninitDropdowns();" -}}
+      {{- else -}}
+        {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initCollapses } from 'flowbite';\n\ninitCollapses();" -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These navigation links do not require JavaScript.\n// Set their destinations to your application's routes." -}}
+    {{- end -}}
+  {{- else if eq .Component "mega-menu" -}}
+    {{- $initializers := "initCollapses" -}}
+    {{- $calls := "initCollapses();" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $initializers = printf "%s, initDropdowns" $initializers -}}
+      {{- $calls = printf "%s\ninitDropdowns();" $calls -}}
+    {{- end -}}
+    {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\n%s" $initializers $calls -}}
+  {{- else if eq .Component "dropdowns" -}}
+    {{- $initializers := "initDropdowns" -}}
+    {{- $calls := "initDropdowns();" -}}
+    {{- if in .Markup "data-collapse-toggle" -}}
+      {{- $initializers = printf "%s, initCollapses" $initializers -}}
+      {{- $calls = printf "%s\ninitCollapses();" $calls -}}
+    {{- end -}}
+    {{- if in .Markup "date-rangepicker" -}}
+      {{- $initializers = printf "%s, initDatepickers" $initializers -}}
+      {{- $calls = printf "%s\ninitDatepickers();" $calls -}}
+    {{- end -}}
+    {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\n%s" $initializers $calls -}}
+  {{- else if eq .Component "drawer" -}}
+    {{- $initializers := "initDrawers" -}}
+    {{- $calls := "initDrawers();" -}}
+    {{- if in .Markup "data-collapse-toggle" -}}
+      {{- $initializers = printf "%s, initCollapses" $initializers -}}
+      {{- $calls = printf "%s\ninitCollapses();" $calls -}}
+    {{- end -}}
+    {{- if in .Markup "datepicker" -}}
+      {{- $initializers = printf "%s, initDatepickers" $initializers -}}
+      {{- $calls = printf "%s\ninitDatepickers();" $calls -}}
+    {{- end -}}
+    {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\n%s" $initializers $calls -}}
+  {{- else if eq .Component "footer" -}}
+    {{- $javascriptCode = "// These footer styles and native links do not require JavaScript.\n// Set each link's href to your website's pages or social profiles." -}}
+  {{- else if and (eq .Component "input-field") (in .Markup "data-dropdown-toggle") -}}
+    {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();\n\n// Connect category links and the Search button to your application's search.\n// The input uses native browser validation." -}}
+  {{- else if in (slice "file-input" "search-input" "number-input" "phone-input" "select" "textarea" "timepicker" "checkbox" "radio" "toggle" "range" "floating-label") .Component -}}
+    {{- $initializers := slice -}}
+    {{- range $attribute, $initializer := dict "data-dropdown-toggle" "initDropdowns" "data-collapse-toggle" "initCollapses" "data-input-counter" "initInputCounters" "data-modal-target" "initModals" "data-drawer-target" "initDrawers" "data-tooltip-target" "initTooltips" "data-copy-to-clipboard-target" "initCopyClipboards" "datepicker" "initDatepickers" -}}
+      {{- if in $.Markup $attribute -}}{{- $initializers = $initializers | append $initializer -}}{{- end -}}
+    {{- end -}}
+    {{- if $initializers -}}
+      {{- $javascriptCode = printf "// Install Flowbite: npm install flowbite\nimport { %s } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\n%s();\n\n// Connect other buttons and form submissions to your application." (delimit $initializers ", ") (delimit $initializers "();\n") -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These controls use native HTML behavior and Tailwind CSS.\n// No Flowbite JavaScript initialization is required.\n// Handle input/change events and form submissions in your application." -}}
+    {{- end -}}
+  {{- else if in (slice "forms" "input-field") .Component -}}
+    {{- $javascriptCode = "// These forms use native HTML controls and browser validation.\n// No Flowbite JavaScript initialization is required.\n// Give controls a name for FormData and handle the form's submit event\n// to connect it to your application." -}}
+  {{- else if eq .Component "indicators" -}}
+    {{- $javascriptCode = "// These indicators use HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Update counts and status from your application state." -}}
+    {{- if in .Markup "<button" -}}
+      {{- $javascriptCode = printf "%s\n// Connect the Messages button's click event to your application." $javascriptCode -}}
+    {{- end -}}
+  {{- else if eq .Component "jumbotron" -}}
+    {{- $javascriptCode = "// This jumbotron uses HTML and Tailwind CSS.\n// No Flowbite JavaScript initialization is required.\n// Connect links, buttons, and forms to your application's routes and handlers." -}}
+  {{- else if eq .Component "kbd" -}}
+    {{- $javascriptCode = "// KBD labels use semantic HTML and Tailwind CSS.\n// No JavaScript initialization is required.\n// Implement actual keyboard shortcuts in your application's event handlers." -}}
+  {{- else if eq .Component "list-group" -}}
+    {{- if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();\n\n// Connect the Follow and Remove buttons to your application's handlers." -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These list group styles do not require JavaScript.\n// Connect links and buttons to your application's routes and handlers.\n// Keep aria-current and active styles in sync with the current item." -}}
+    {{- end -}}
+  {{- else if eq .Component "device-mockups" -}}
+    {{- $javascriptCode = "// These device mockups use HTML and Tailwind CSS.\n// The frames and screenshots do not require JavaScript." -}}
+  {{- else if and (eq .Component "gallery") (not (in .Markup "data-carousel")) -}}
+    {{- $javascriptCode = "// These gallery images use HTML and Tailwind CSS.\n// No JavaScript initialization is required." -}}
+    {{- if in .Markup "<button" -}}
+      {{- $javascriptCode = printf "%s\n// The category buttons are a static layout; connect them to your\n// application's filtering logic to show matching images." $javascriptCode -}}
+    {{- end -}}
+  {{- else if in (slice "carousel" "gallery") .Component -}}
+    {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initCarousels } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitCarousels();" -}}
+  {{- else if eq .Component "card" -}}
+    {{- if in .Markup "data-accordion=" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTabs, initAccordions } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTabs();\ninitAccordions();" -}}
+    {{- else if in .Markup "data-tabs-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTabs } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTabs();" -}}
+    {{- else if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This card's styles do not require JavaScript.\n// Connect links, buttons, and forms to your application's routes and handlers." -}}
+    {{- end -}}
+  {{- else if eq .Component "buttons" -}}
+    {{- $javascriptCode = "// These button styles do not require JavaScript.\n// Connect the native buttons to your application's click or form handlers." -}}
+  {{- else if eq .Component "button-group" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();" -}}
+    {{- else if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// These button group styles do not require JavaScript.\n// Connect native buttons and links to your application's actions or routes." -}}
+    {{- end -}}
+  {{- else if eq .Component "breadcrumb" -}}
+    {{- if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This breadcrumb example does not require JavaScript.\n// Set the links to your application's routes. Connect any back and forward buttons to your router." -}}
+    {{- end -}}
+  {{- else if eq .Component "avatar" -}}
+    {{- if in .Markup "data-tooltip-target" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initTooltips } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitTooltips();" -}}
+    {{- else if in .Markup "data-dropdown-toggle" -}}
+      {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initDropdowns } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitDropdowns();" -}}
+    {{- else -}}
+      {{- $javascriptCode = "// This avatar example does not require JavaScript." -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $javascriptCode = "// Install Flowbite: npm install flowbite\nimport { initAccordions } from 'flowbite';\n\n// Initialize after the HTML has been added to the page.\ninitAccordions();" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $javascriptCode -}}

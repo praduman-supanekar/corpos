@@ -1,0 +1,1387 @@
+{{- $script := printf `<script type="module">
+  import '@ui-sdk/web/accordion';
+  import { createAgent } from '@ui-sdk/web/agent';
+
+  const agent = createAgent();
+
+  // Connect these handlers to your agent's tools.
+  const tools = {
+    snapshot: () => agent.snapshot(),
+    query: (options) => agent.query(options),
+    act: (request) => agent.act(request),
+  };
+
+  // Example tool call to open an answer:
+  // await tools.act({
+  //   steps: [{ ref: %s, action: 'open', args: [%s] }],
+  // });
+</script>` (.Label | jsonify) (.Value | jsonify) -}}
+{{- if eq .Component "alerts" -}}
+  {{- $adapter := resources.Get "agentic/alerts/alert.ts" | js.Build (dict "target" "es2020" "format" "esm" "externals" (slice "@ui-sdk/core" "@ui-sdk/web")) -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read an alert's message and available actions:
+// const alerts = await tools.snapshot();
+// const alert = alerts.find((item) => item.label === %s);
+// console.log(alert.text);
+// if (alert.actions.includes('dismiss')) {
+//   await tools.act({ steps: [{ ref: alert.ref, action: 'dismiss' }] });
+// }
+</script>` (trim $adapter.Content "\n") (.Label | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "avatar" -}}
+  {{- $imports := "import '@ui-sdk/web/avatar';" -}}
+  {{- $action := "" -}}
+  {{- if in .Markup "<ui-tooltip" -}}
+    {{- $imports = printf "%s\nimport '@ui-sdk/web/tooltip';" $imports -}}
+    {{- $action = printf "\n// Show an avatar's tooltip:\n// await tools.act({\n//   steps: [{ ref: %s, action: 'setOpen', args: [true] }],\n// });" (.Label | jsonify) -}}
+  {{- else if in .Markup "<ui-menu" -}}
+    {{- $imports = printf "%s\nimport '@ui-sdk/web/menu';" $imports -}}
+    {{- $action = printf "\n// Open the user menu and select Settings:\n// await tools.act({\n//   steps: [\n//     { ref: %s, action: 'setOpen', args: [true] },\n//     { ref: %s, action: 'press', args: ['Settings'] },\n//   ],\n// });" (.Label | jsonify) (.Label | jsonify) -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the available profiles and their accessible names:
+// const profiles = (await tools.snapshot()).filter((item) => item.component === 'avatar');
+// console.log(profiles);
+%s
+</script>` $imports $action -}}
+{{- end -}}
+{{- if eq .Component "badge" -}}
+  {{- $adapter := resources.Get "agentic/badge/badge.ts" | js.Build (dict "target" "es2020" "format" "esm" "externals" (slice "@ui-sdk/core" "@ui-sdk/web")) -}}
+  {{- $imports := "" -}}
+  {{- $action := "" -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $imports = "import '@ui-sdk/web/button';\n" -}}
+    {{- $action = printf "\n// Press a badge link or button:\n// await tools.act({ steps: [{ ref: %s, action: 'press' }] });\n// Listen for 'action' on ui-button to connect your application behavior." (.Label | jsonify) -}}
+  {{- else if in .Markup "<flowbite-dismissible-badge" -}}
+    {{- $action = printf "\n// Remove a dismissible chip:\n// await tools.act({ steps: [{ ref: %s, action: 'dismiss' }] });" (.Label | jsonify) -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the available badges and their labels, counts, and actions:
+// const badges = await tools.snapshot();
+// console.log(badges);
+%s
+</script>` (trim $adapter.Content "\n") $imports $action -}}
+{{- end -}}
+{{- if eq .Component "banner" -}}
+  {{- $adapter := resources.Get "agentic/banner/banner.ts" | js.Build (dict "target" "es2020" "format" "esm" "externals" (slice "@ui-sdk/core" "@ui-sdk/web")) -}}
+  {{- $inputImport := "" -}}
+  {{- $action := "// Press a CTA using its accessible label and the 'press' action.\n// Listen for 'action' on ui-button to connect your application behavior." -}}
+  {{- if in .Markup "<ui-input" -}}
+    {{- $inputImport = "import '@ui-sdk/web/input';\n" -}}
+    {{- $action = "// Fill the newsletter field and press Subscribe:\n// await tools.act({ steps: [\n//   { ref: 'Email address', action: 'setValue', args: ['alex@example.com'] },\n//   { ref: 'Subscribe to newsletter', action: 'press' },\n// ] });\n// Handle the form's submit event to connect your newsletter service." -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import '@ui-sdk/web/button';
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the banner's message:
+// const banner = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(banner.text);
+
+%s
+
+// Dismiss the banner:
+// await tools.act({ steps: [{ ref: %s, action: 'dismiss' }] });
+</script>` (trim $adapter.Content "\n") $inputImport (.Label | jsonify) $action (.Label | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "bottom-navigation" -}}
+  {{- $call := "{ ref: 'Home', action: 'press' }" -}}
+  {{- if in .Markup "<ui-pagination" -}}
+    {{- $call = "{ ref: 'Document pages', action: 'next' }" -}}
+  {{- else if in .Markup "<ui-menu" -}}
+    {{- $call = "{ ref: 'Mute microphone', action: 'setPressed', args: [true] }" -}}
+  {{- else if in .Markup "<ui-toggle-group" -}}
+    {{- $call = "{ ref: 'Feed filter', action: 'setValue', args: [['following']] }" -}}
+  {{- else if in .Markup "data-bottom-navigation=\"card\"" -}}
+    {{- $call = "{ ref: 'Favorites', action: 'press' }" -}}
+  {{- else if in .Markup "data-bottom-navigation=\"video\"" -}}
+    {{- $call = "{ ref: 'Pause video', action: 'setPressed', args: [true] }" -}}
+  {{- end -}}
+
+  {{- $navigation := resources.Get "agentic/bottom-navigation/navigation.js" -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+document.querySelectorAll('[data-bottom-navigation]').forEach(initBottomNavigation);
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the available controls and use their labels in tool calls:
+// console.log(await tools.snapshot());
+// await tools.act({ steps: [%s] });
+
+// Connect ui-button 'action', ui-toggle 'pressedchange',
+// ui-toggle-group 'valuechange', ui-pagination 'pagechange', and
+// ui-menu-item 'select' events to your router, data, and media APIs.
+</script>` (trim $navigation.Content "\n") $call -}}
+{{- end -}}
+{{- if eq .Component "breadcrumb" -}}
+  {{- $adapter := resources.Get "agentic/breadcrumb/breadcrumb.js" -}}
+  {{- $imports := "" -}}
+  {{- $action := "" -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $imports = "import '@ui-sdk/web/button';\n" -}}
+    {{- $link := "Home" -}}
+    {{- if in .Markup "aria-label=\"flowbite.com\"" -}}{{- $link = "flowbite.com" -}}{{- end -}}
+    {{- $action = printf "// Press a breadcrumb link:\n// await tools.act({ steps: [{ ref: %s, action: 'press' }] });" ($link | jsonify) -}}
+  {{- end -}}
+  {{- if in .Markup "<ui-menu" -}}
+    {{- $imports = printf "%simport '@ui-sdk/web/menu';\n" $imports -}}
+    {{- $menu := "Website menu" -}}
+    {{- $item := "Flowbite AI" -}}
+    {{- if in .Markup "aria-label=\"Branch actions\"" -}}
+      {{- $menu = "Branch actions" -}}
+      {{- $item = "Rename" -}}
+    {{- else if in .Markup "aria-label=\"Project menu\"" -}}
+      {{- $menu = "Project menu" -}}
+      {{- $item = "ui.glass" -}}
+    {{- end -}}
+    {{- $action = printf "%s\n\n// Open a breadcrumb menu and select an item:\n// await tools.act({ steps: [\n//   { ref: %s, action: 'setOpen', args: [true] },\n//   { ref: %s, action: 'press', args: [%s] },\n// ] });" $action ($menu | jsonify) ($menu | jsonify) ($item | jsonify) -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the page hierarchy and current location:
+// const breadcrumb = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(breadcrumb.text);
+
+%s
+
+// Set link hrefs to your application's routes. Listen for 'action' on
+// ui-button or ui-menu to connect buttons and menu items to your router.
+</script>` (trim $adapter.Content "\n") $imports (.Label | jsonify) (trim $action "\n") -}}
+{{- end -}}
+{{- if eq .Component "card" -}}
+  {{- $adapter := resources.Get "agentic/card/card.js" -}}
+  {{- $imports := "" -}}
+  {{- range slice "button" "menu" "input" "password-input" "checkbox" "tabs" "accordion" -}}
+    {{- if in $.Markup (printf "<ui-%s" .) -}}
+      {{- $imports = printf "%simport '@ui-sdk/web/%s';\n" $imports . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $setup := "" -}}
+  {{- if in .Markup "data-card-tab-select" -}}
+    {{- $tabs := resources.Get "agentic/card/tabs.js" -}}
+    {{- $setup = printf "%s\n\ndocument.querySelectorAll('flowbite-card ui-tabs').forEach(connectCardTabs);\n" (trim $tabs.Content "\n") -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+%s
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the card's content and discover its controls:
+// const entries = await tools.snapshot();
+// const card = entries.find((item) => item.component === 'flowbite-card');
+// console.log(card.text);
+// const button = entries.find((item) => item.component === 'button' && !item.disabled && !item.pending);
+// if (button) await tools.act({ steps: [{ ref: button.ref, action: 'press' }] });
+
+// Set link destinations to your application's routes. Listen for 'action' on
+// ui-button, 'select' on ui-menu-item, and 'submit' on forms to handle actions.
+// Inputs use setValue, checkboxes use setChecked, and tabs use setValue.
+// UI SDK redacts password values in agent snapshots.
+</script>` (trim $adapter.Content "\n") $imports $setup -}}
+{{- end -}}
+{{- if or (eq .Component "buttons") (eq .Component "button-group") -}}
+  {{- $imports := "" -}}
+  {{- $actions := "" -}}
+  {{- if in .Markup "<ui-tooltip" -}}
+    {{- $imports = "import '@ui-sdk/web/tooltip';\n" -}}
+    {{- $actions = "\n// Show a control's tooltip using its accessible label:\n// const hint = (await tools.snapshot()).find((item) => item.component === 'tooltip');\n// await tools.act({ steps: [{ ref: hint.ref, action: 'setOpen', args: [true] }] });\n" -}}
+  {{- end -}}
+  {{- if in .Markup "<ui-menu" -}}
+    {{- $imports = printf "%simport '@ui-sdk/web/menu';\n" $imports -}}
+    {{- $menu := "File options" -}}
+    {{- $item := "Save as PDF" -}}
+    {{- if in .Markup "Message options" -}}
+      {{- $menu = "Message options" -}}
+      {{- $item = "Mark as read" -}}
+    {{- end -}}
+    {{- $actions = printf "%s\n// Open the menu and choose a command:\n// await tools.act({ steps: [\n//   { ref: %s, action: 'setOpen', args: [true] },\n//   { ref: %s, action: 'press', args: [%s] },\n// ] });\n// Listen for 'select' on ui-menu-item to handle the chosen command.\n" $actions ($menu | jsonify) ($menu | jsonify) ($item | jsonify) -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+import '@ui-sdk/web/button';
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the buttons and press one when it is available:
+// const buttons = (await tools.snapshot()).filter((item) => item.component === 'button');
+// const button = buttons.find((item) => item.label === %s);
+// if (button && !button.disabled && !button.pending && button.actions.includes('press')) {
+//   await tools.act({ steps: [{ ref: button.ref, action: 'press' }] });
+// }
+
+// Listen for 'action' on each ui-button to connect your application behavior.
+// The event does not bubble. Its detail.source identifies agent interactions.
+// Call event.detail.waitUntil(promise) in the listener for asynchronous work.
+%s</script>` $imports (.Label | jsonify) $actions -}}
+{{- end -}}
+{{- if eq .Component "chat-bubble" -}}
+  {{- $adapter := resources.Get "agentic/chat-bubble/chat-bubble.js" -}}
+  {{- $imports := "" -}}
+  {{- range slice "button" "menu" "toggle" "tooltip" -}}
+    {{- if in $.Markup (printf "<ui-%s" .) -}}
+      {{- $imports = printf "%simport '@ui-sdk/web/%s';\n" $imports . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $actions := "" -}}
+  {{- if in .Markup "<ui-menu" -}}
+    {{- $actions = printf "%s\n// Open the message menu and choose Reply:\n// await tools.act({ steps: [\n//   { ref: 'Message actions', action: 'setOpen', args: [true] },\n//   { ref: 'Message actions', action: 'press', args: ['Reply'] },\n// ] });\n// Listen for 'action' on ui-menu to connect commands to your application.\n" $actions -}}
+  {{- end -}}
+  {{- if in .Markup "<ui-toggle" -}}
+    {{- $actions = printf "%s\n// Pause the voice note control:\n// await tools.act({ steps: [{\n//   ref: 'Play voice note from Bonnie Green', action: 'setPressed', args: [false],\n// }] });\n// Listen for 'pressedchange' on ui-toggle and use event.detail.value to\n// start or pause your audio player. Synchronize its state when audio ends.\n" $actions -}}
+  {{- end -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $actions = printf "%s\n// Read available attachment and link controls:\n// const buttons = (await tools.snapshot()).filter((item) => item.component === 'button');\n// const button = buttons.find((item) => !item.disabled && !item.pending);\n// if (button) await tools.act({ steps: [{ ref: button.ref, action: 'press' }] });\n// Set link destinations and handle 'action' on ui-button for downloads and galleries.\n" $actions -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the sender, timestamp, message, attachments, and delivery status:
+// const message = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(message.text);
+%s
+</script>` (trim $adapter.Content "\n") $imports (.Label | jsonify) $actions -}}
+{{- end -}}
+{{- if eq .Component "clipboard" -}}
+  {{- $adapter := "" -}}
+  {{- if in .Markup "<flowbite-clipboard" -}}
+    {{- $source := resources.Get "agentic/clipboard/source.js" -}}
+    {{- $adapter = printf "%s\n\n" (trim $source.Content "\n") -}}
+  {{- end -}}
+  {{- $imports := "import '@ui-sdk/web/button';\n" -}}
+  {{- range slice "input" "tooltip" "dialog" -}}
+    {{- if in $.Markup (printf "<ui-%s" .) -}}
+      {{- $imports = printf "%simport '@ui-sdk/web/%s';\n" $imports . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $copy := resources.Get "agentic/clipboard/copy.js" -}}
+  {{- $script = printf `<script type="module">
+%s%simport { createAgent } from '@ui-sdk/web/agent';
+
+%s
+
+// Connect manual and agent actions to the browser Clipboard API.
+connectClipboards(document);
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the available sources and copy controls:
+// const entries = await tools.snapshot();
+// const copy = entries.find((item) => item.component === 'button' && item.label.startsWith('Copy '));
+// if (copy && !copy.disabled && !copy.pending) {
+//   await tools.act({ steps: [{ ref: copy.ref, action: 'press' }] });
+// }
+
+// For the modal example, open the dialog before accessing its copy button:
+// await tools.act({ steps: [{ ref: 'Share course', action: 'setOpen', args: [true] }] });
+// Connect Generate, Cancel, and Next step to your application's handlers.
+</script>` $adapter $imports (trim $copy.Content "\n") -}}
+{{- end -}}
+{{- if eq .Component "datepicker" -}}
+  {{- $adapter := resources.Get "agentic/datepicker/adapter.js" -}}
+  {{- $setup := trim $adapter.Content "\n" -}}
+  {{- $actions := "setOpen, setValue, clear, setMonth, previous, and next" -}}
+  {{- if findRE "<ui-input[[:space:]]" .Markup -}}
+    {{- $setup = "import '@ui-sdk/web/input';" -}}
+    {{- $actions = "setValue" -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+import { createAgent } from '@ui-sdk/web/agent';
+%s
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Available actions: %s.
+// Find the component using its accessible label before acting:
+// const entries = await tools.snapshot();
+// const picker = entries.find((item) => item.label === %s);
+// Dates use YYYY-MM-DD; ranges use [start, end]; the time input uses HH:mm.
+// For ranges, setOpen(true, 1) opens the end-date calendar.
+// Listen for valuechange to receive the selection and event.detail.source.
+</script>` $setup $actions (.Label | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "dropdowns" -}}
+  {{- $adapter := (resources.Get "agentic/dropdowns/adapter.js").Content -}}
+  {{- if in .Markup "<flowbite-datepicker" -}}
+    {{- $datepicker := (resources.Get "agentic/datepicker/adapter.js").Content -}}
+    {{- $datepicker = replace $datepicker "import { createChange, definePrimitive } from '@ui-sdk/core';\n" "" -}}
+    {{- $datepicker = replace $datepicker "import { createParts } from '@ui-sdk/web';\n" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $datepicker -}}
+  {{- end -}}
+  {{- $setup := "" -}}
+  {{- if in .Markup "data-dropdown-navigation-toggle" -}}
+    {{- $setup = "initDropdownNavigation();\n" -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+%sconst agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Open a dropdown using its accessible label:
+// const dropdown = (await tools.snapshot()).find(item => item.component === 'flowbite-dropdown');
+// await tools.act({ steps: [{ ref: dropdown.ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot for dropdown.items: each item has a label and a
+// value containing its control ID. dropdown.value holds field values.
+// Use labels for press and control IDs for field actions.
+// press(itemLabel) selects a link or action. setChecked(itemId, true) updates
+// a checkbox, radio, or switch. setText(itemId, text) fills a text field.
+// Nested dropdowns have their own snapshot entries and setOpen action.
+// Listen for action, openchange, and valuechange on flowbite-dropdown.
+// event.detail.source identifies people and agents; preventDefault cancels.
+// Set link destinations and connect events to your application.
+</script>` (trim $adapter "\n") $setup -}}
+{{- end -}}
+{{- if eq .Component "drawer" -}}
+  {{- $imports := "import '@ui-sdk/web/drawer';\nimport '@ui-sdk/web/button';\n" -}}
+  {{- range slice "input" "textarea" "collapsible" -}}
+    {{- if in $.Markup (printf "<ui-%s" .) -}}
+      {{- $imports = printf "%simport '@ui-sdk/web/%s';\n" $imports . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if in .Markup "<flowbite-datepicker" -}}
+    {{- $adapter := resources.Get "agentic/datepicker/adapter.js" -}}
+    {{- $imports = printf "%s\n%s\n" $imports (trim $adapter.Content "\n") -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%simport { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Find this drawer and open it. Its title provides the accessible label;
+// use that label to choose between drawers when a page contains several.
+// const [drawer] = await tools.query({ kind: 'drawer' });
+// await tools.act({ steps: [{ ref: drawer.ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot after opening to find its links, controls, and fields.
+// Close with setOpen(false). The edge example also supports
+// setSnapPoint('60px') and setSnapPoint('content').
+// Connect button actions, form submissions, and links to your application.
+// Listen for openchange, snappointchange, action, and valuechange to
+// receive changes from people and agents through event.detail.source.
+</script>` $imports -}}
+{{- end -}}
+{{- if eq .Component "sidebar" -}}
+  {{- $adapter := (resources.Get "agentic/sidebar/sidebar.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Find this sidebar by its accessible name:
+// const [sidebar] = await tools.query({ kind: 'flowbite-sidebar' });
+// sidebar.value contains open, persistent, menus, items, and notices.
+// await tools.act({ steps: [{ ref: sidebar.ref, action: 'setOpen', args: [true] }] });
+// Desktop sidebars stay visible at the persistent-at breakpoint.
+// Read a fresh snapshot after opening to find available menu IDs and items.
+// await tools.act({ steps: [{ ref: sidebar.ref, action: 'setMenuOpen', args: [menuId, true] }] });
+// await tools.act({ steps: [{ ref: sidebar.ref, action: 'activate', args: [itemValue] }] });
+// await tools.act({ steps: [{ ref: sidebar.ref, action: 'dismiss', args: [noticeId] }] });
+// Use IDs and item values from the snapshot; unavailable items are refused.
+// Set hrefs for your app and keep aria-current in sync with its route.
+// Listen for openchange, menuchange, action, and dismiss on flowbite-sidebar.
+// event.detail.source distinguishes agent interactions; preventDefault() cancels.
+// Keep the SDK attributes so native Flowbite initializers do not bind twice.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "speed-dial" -}}
+  {{- $adapter := (resources.Get "agentic/speed-dial/speed-dial.js").Content -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Find a speed dial by its accessible name and open it:
+// const [dial] = await tools.query({ kind: 'flowbite-speed-dial' });
+// await tools.act({ steps: [{ ref: dial.ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot to find available action values in dial.value.items.
+// await tools.act({ steps: [{ ref: dial.ref, action: 'activate', args: ['share'] }] });
+// await tools.act({ steps: [{ ref: dial.ref, action: 'setOpen', args: [false] }] });
+// Listen for 'action' on flowbite-speed-dial to connect commands to your app.
+// event.detail.value contains the item value and label; event.detail.source
+// distinguishes agent interactions. Call preventDefault() to cancel.
+// The openchange event is also cancelable. Keep the data-speed-dial-*
+// attributes so Flowbite's automatic initializers do not bind twice.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "qr-code" -}}
+  {{- $adapter := resources.Get "agentic/qr-code/qr-code.js" | js.Build (dict "target" "es2020" "format" "esm" "externals" (slice "@ui-sdk/core" "@ui-sdk/web" "@ui-sdk/web/button" "flowbite")) -}}
+  {{- $adapterCode := replaceRE "(?m)^// [^\n]*\n" "" $adapter.Content -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+connectQRCodes();
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+// const [code] = await tools.query({ kind: 'flowbite-qr-code' });
+// Read code.value.payload, correctionLevel, status, and description.
+// const buttons = await tools.query({ kind: 'button' });
+// await tools.act({ steps: [{ ref: buttons[0].ref, action: 'press' }] });
+// Set href destinations and listen for action on ui-button[data-qr-refresh]
+// to request a fresh code from your application. Use event.detail.waitUntil(promise)
+// for async work, and update the SVG, data-qr-value, and data-qr-status together.
+</script>` (trim $adapterCode "\n") -}}
+{{- end -}}
+{{- if eq .Component "video" -}}
+  {{- $adapter := (resources.Get "agentic/video/video.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+// const [video] = await tools.query({ kind: 'flowbite-video' });
+// Read video.value for the duration, playback position, and audio settings.
+// await tools.act({ steps: [{ ref: video.ref, action: 'play' }] });
+// await tools.act({ steps: [{ ref: video.ref, action: 'seek', args: [5] }] });
+// await tools.act({ steps: [{ ref: video.ref, action: 'setMuted', args: [true] }] });
+// await tools.act({ steps: [{ ref: video.ref, action: 'pause' }] });
+// Check the action result: browser playback policies can reject play().
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "typography" -}}
+  {{- $adapter := (resources.Get "agentic/typography/typography.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+// const [article] = await tools.query({ kind: 'flowbite-typography' });
+// Read article.value.blocks for headings, paragraphs, and list items in order.
+// Choose an enabled link from article.value.links:
+// await tools.act({ steps: [{ ref: article.ref, action: 'activate', args: ['link-1'] }] });
+// Set native href destinations. Listen for action on flowbite-typography;
+// event.detail.value contains the link and event.detail.source identifies the interaction.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "tooltips" -}}
+  {{- $adapter := (resources.Get "agentic/tooltips/tooltip.js").Content -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// const tooltips = await tools.query({ kind: 'flowbite-tooltip' });
+// Choose a tooltip by its accessible label when several are on the page.
+// await tools.act({ steps: [{ ref: tooltips[0].ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot for the text and current placement.
+// await tools.act({ steps: [{ ref: tooltips[0].ref, action: 'setOpen', args: [false] }] });
+// Listen for openchange on flowbite-tooltip. event.detail.value contains
+// the requested open state; event.detail.source identifies the interaction.
+// Call event.preventDefault() to cancel the change.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "toast" -}}
+  {{- $adapter := (resources.Get "agentic/toast/toast.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the message, progress, and available controls:
+// const [toast] = await tools.query({ kind: 'flowbite-toast' });
+// const action = toast?.value.actions.find((item) => !item.dismiss && !item.disabled);
+// if (action) {
+//   await tools.act({ steps: [{ ref: toast.ref, action: 'activate', args: [action.value] }] });
+// }
+// if (toast?.actions.includes('dismiss')) {
+//   await tools.act({ steps: [{ ref: toast.ref, action: 'dismiss' }] });
+// }
+// Only toasts with the corresponding feature expose activate or dismiss.
+// Listen for action on flowbite-toast to connect its controls to your app.
+// event.detail.value contains the action ID and label; event.detail.source
+// identifies a user or agent interaction. Use openchange to handle dismissal.
+// Keep progress text, width, and aria-valuenow in sync with your upload state.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "timeline" -}}
+  {{- $adapter := (resources.Get "agentic/timeline/timeline.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import '@ui-sdk/web/button';
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read events in their displayed order:
+// const timelines = await tools.query({ kind: 'flowbite-timeline' });
+// Each timeline's value contains event IDs, labels, date labels, datetime
+// values, descriptions, and tags. Grouped events share their group's date.
+// Relative labels such as '2 hours ago' have no datetime unless you supply one.
+// Timeline entries are read-only; query their links and buttons separately:
+// const actions = await tools.query({ kind: 'button' });
+// const action = actions.find((item) => item.label === %s);
+// await tools.act({ steps: [{ ref: action.ref, action: 'press' }] });
+// Set link destinations and handle native button clicks in your application.
+// Give repeated actions distinct accessible labels that identify their event.
+// Listen for the action event on ui-button to handle agent actions.
+// event.detail.source identifies their source; event.detail.waitUntil(promise)
+// keeps the button pending while an asynchronous operation completes.
+// Keep data-timeline-item IDs stable when updating or reordering your data.
+</script>` (trim $adapter "\n") (.Value | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "tabs" -}}
+  {{- $adapter := (resources.Get "agentic/tabs/tabs.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+document.querySelectorAll('ui-tabs').forEach(connectFlowbiteTabs);
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Select a tab by its value or accessible name:
+// const tabs = (await tools.query({ kind: 'tabs' })).find(
+//   (item) => item.label === %s
+// );
+// await tools.act({ steps: [{ ref: tabs.ref, action: 'setValue', args: [%s] }] });
+// Read the updated snapshot after selecting a panel.
+// valuechange is cancelable; event.detail includes value, reason, and source.
+// Set link destinations to your application's routes. For client-side routing,
+// handle the native link clicks and keep the tabs' value in sync with the route.
+// The data-route-tabs helper follows links for agent and mobile-select changes.
+// The helper's return value removes its listeners when the view is unmounted.
+</script>` (trim $adapter "\n") (.Label | jsonify) ((.Value | default "dashboard") | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "tables" -}}
+  {{- $adapter := (resources.Get "agentic/tables/table.js").Content -}}
+  {{- if in .Markup "<flowbite-dropdown" -}}
+    {{- $dropdown := (resources.Get "agentic/dropdowns/adapter.js").Content -}}
+    {{- $dropdown = replace $dropdown "import { createChange, definePrimitive, dispatch } from '@ui-sdk/core';" "import { createChange } from '@ui-sdk/core';" -}}
+    {{- $dropdown = replace $dropdown "import { createParts } from '@ui-sdk/web';" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $dropdown -}}
+  {{- end -}}
+  {{- if in .Markup "<flowbite-form" -}}
+    {{- $form := (resources.Get "agentic/forms/adapter.js").Content -}}
+    {{- $form = replace $form "import { definePrimitive, dispatch } from '@ui-sdk/core';" "" -}}
+    {{- $form = replace $form "import { createParts } from '@ui-sdk/web';" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $form -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// const tables = await tools.query({ kind: 'flowbite-table' });
+// Choose a table by its accessible name. value contains columns, visible rows,
+// selected row IDs, caption, footer, search text, and available control IDs.
+// Each row includes its stable value, label, selection state, and cell values.
+// Use the actions advertised by that table's snapshot:
+// setSelected(rowId, true), setAllSelected(true), setQuery('Apple'),
+// sort('price', 'ascending'), setQuantity(rowId, 2), or activate(actionId).
+// await tools.act({ steps: [{ ref: tables[0].ref, action: 'activate', args: [actionId] }] });
+// Search and sorting operate on rows currently loaded in the native table.
+// Connect row actions and pagination links to your application's data source.
+// The action event provides value.row, value.value (control ID), and value.href.
+// selectionchange, querychange, sortchange, quantitychange, action, and
+// openchange are cancelable; event.detail.source identifies agent interactions.
+// Keep data-table-row IDs stable when replacing or reordering data.
+// Call the flowbite-table element's api.sync() after programmatic field writes.
+// For menus, query kind: 'flowbite-dropdown', setOpen(true), then press(label).
+// For the editor, activate the row's Edit action, query kind: 'flowbite-form',
+// and use setValue(fieldId, value) or press('Update user'). Handle form submission
+// in your application, then call closeEditor() on the table.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "stepper" -}}
+  {{- $adapter := (resources.Get "agentic/stepper/stepper.js").Content -}}
+  {{- $formUsage := "" -}}
+  {{- if in .Markup "<flowbite-form" -}}
+    {{- $form := (resources.Get "agentic/forms/adapter.js").Content -}}
+    {{- $form = replace $form "import { definePrimitive, dispatch } from '@ui-sdk/core';\n" "import { dispatch } from '@ui-sdk/core';\n" -}}
+    {{- $form = replace $form "import { createParts } from '@ui-sdk/web';\n" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $form -}}
+    {{- $formUsage = "// Query the form separately to enter account details:\n// const [form] = await tools.query({ kind: 'flowbite-form', text: 'Account details' });\n// form.value contains field IDs, labels, validation, and values.\n// await tools.act({ steps: [\n//   { ref: form.ref, action: 'setValue', args: ['stepper-email', 'alex@example.com'] },\n//   { ref: form.ref, action: 'setValue', args: ['stepper-password', 'your-password'] },\n//   { ref: form.ref, action: 'setChecked', args: ['stepper-terms', true] },\n//   { ref: form.ref, action: 'press', args: ['Next Step: Payment Info'] },\n// ] });\n// Passwords are omitted from snapshots; native form validation still applies.\n// Handle the native submit event to save values and advance your form.\n// Update the stepper attributes and styles when your application advances.\n// Listen for valuechange and action on flowbite-form to receive agent actions;\n// event.detail.source identifies their source. preventDefault() cancels them." -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the ordered steps by the stepper's accessible name:
+// const steppers = await tools.query({ kind: 'flowbite-stepper' });
+// const current = steppers[0].value.find((step) => step.status === 'current');
+// Each step has a value, label, description, and status:
+// 'completed', 'current', or 'pending'. The step list is read-only.
+// Set aria-current="step" on the current li and remove it from the previous li.
+// Mark finished steps with data-stepper-state="completed".
+// Keep these attributes and the visual styles in sync with your application.
+%s
+</script>` (trim $adapter "\n") $formUsage -}}
+{{- end -}}
+{{- if eq .Component "spinner" -}}
+  {{- $adapter := (resources.Get "agentic/spinner/spinner.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+};
+
+// Read loading indicators by their accessible names:
+// const spinners = await tools.query({ kind: 'flowbite-spinner' });
+// console.log(spinners.map(({ label, value }) => ({ label, ...value })));
+// value contains loading: true and the current loading message.
+// Spinners are read-only; your application manages the request.
+// Keep data-spinner-message on the loading text when updating it.
+// Remove or replace the entire flowbite-spinner when loading finishes.
+// For a loading button, replace it with your ready button and clear aria-busy.
+// Removed indicators no longer appear in fresh snapshots.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "skeleton" -}}
+  {{- $adapter := (resources.Get "agentic/skeleton/skeleton.js").Content -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+};
+
+// Read loading regions by their accessible names:
+// const skeletons = await tools.query({ kind: 'flowbite-skeleton' });
+// console.log(skeletons.map(({ label, value }) => ({ label, ...value })));
+// value contains loading: true and the current loading message.
+// Skeletons are read-only; your application manages the request.
+// Keep data-skeleton-message on the screen-reader text when updating it.
+// Replace the entire flowbite-skeleton with your content when it is ready.
+// The removed skeleton will no longer appear in fresh snapshots.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "rating" -}}
+  {{- $adapter := (resources.Get "agentic/rating/rating.js").Content -}}
+  {{- $imports := trim $adapter "\n" -}}
+  {{- $usage := "// Read ratings and their details by accessible name:\n// const ratings = await tools.query({ kind: 'flowbite-rating' });\n// console.log(ratings.map(({ label, value }) => ({ label, ...value })));\n// value contains score, max, reviewCount, text, and breakdown.\n// Ratings are read-only. Keep data-rating-* attributes and displayed\n// values in sync with application data; snapshots reflect their changes." -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $imports = printf "%s\n\nimport '@ui-sdk/web/button';" $imports -}}
+    {{- $usage = printf "%s\n\n// Read the available review links and feedback controls:\n// const controls = await tools.query({ kind: 'button' });\n// Choose a control by its label, then use its ref:\n// await tools.act({ steps: [{ ref: controls[0].ref, action: 'press' }] });\n// Set hrefs for your app. Listen for 'action' on ui-button to handle\n// feedback; event.detail.source distinguishes agent interactions.\n// Call event.preventDefault() to cancel an action." $usage -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+%s
+</script>` $imports $usage -}}
+{{- end -}}
+{{- if eq .Component "progress" -}}
+  {{- $script = `<script type="module">
+import '@ui-sdk/web/progress';
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+};
+
+// Read task progress by its accessible name:
+// const progress = await tools.query({ kind: 'progress' });
+// console.log(progress);
+// Progress is read-only: the application supplies the value.
+// Update it when your upload, export, or background task reports progress:
+// const bar = document.querySelector('ui-progress');
+// bar.setAttribute('value', '75');
+// The fill, visible percentage, and accessibility attributes stay in sync.
+// bar.removeAttribute('value'); // Unknown progress (indeterminate).
+// Set min and max for a range other than 0–100.
+</script>` -}}
+{{- end -}}
+{{- if eq .Component "popover" -}}
+  {{- $adapter := (resources.Get "agentic/popover/popover.js").Content -}}
+  {{- if in .Markup "<flowbite-dropdown" -}}
+    {{- $dropdown := (resources.Get "agentic/dropdowns/adapter.js").Content -}}
+    {{- $dropdown = replace $dropdown "import { createChange, definePrimitive, dispatch } from '@ui-sdk/core';\n" "" -}}
+    {{- $dropdown = replace $dropdown "import { createParts } from '@ui-sdk/web';\n" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $dropdown -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// const popovers = await tools.query({ kind: 'flowbite-popover' });
+// Choose a popover by its accessible label when several are on the page.
+// await tools.act({ steps: [{ ref: popovers[0].ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot for its content and available item values.
+// await tools.act({ steps: [{ ref: popovers[0].ref, action: 'activate', args: [itemValue] }] });
+// Query kind: 'flowbite-dropdown' for the company profile's nested menu.
+// Open it with setOpen(true), then use press('Add to favorites').
+// Listen for openchange and action on flowbite-popover. event.detail.value
+// contains the open state or the selected item; event.detail.source identifies
+// people and agents. preventDefault() cancels the change or action.
+// Set link destinations and connect events to your application.
+</script>` (trim $adapter "\n") -}}
+{{- end -}}
+{{- if eq .Component "pagination" -}}
+  {{- $form := "" -}}
+  {{- if in .Markup "<flowbite-form" -}}
+    {{- $form = (resources.Get "agentic/forms/adapter.js").Content -}}
+  {{- end -}}
+  {{- $binding := (resources.Get "agentic/pagination/pagination.js").Content -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+document.querySelectorAll('[data-flowbite-pagination]').forEach(initPagination);
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// const pages = await tools.query({ kind: 'pagination' });
+// Choose a pagination by its accessible label when several are on the page.
+// await tools.act({ steps: [{ ref: pages[0].ref, action: 'setPage', args: [4] }] });
+// Other actions: next(), previous(), first(), last().
+// For field examples, query kind: 'flowbite-form'. Its value contains field IDs
+// and options. Use setValue(fieldId, '25') for a page size or page number,
+// and press('Go') for examples with a Go button.
+// Listen for pagechange on ui-pagination to load data or update your router.
+// event.detail.value is the requested page. preventDefault() cancels it.
+</script>` (trim $form "\n") (trim $binding "\n") -}}
+{{- end -}}
+{{- if eq .Component "navbar" -}}
+  {{- $adapter := resources.Get "agentic/navbar/navbar.js" -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// const [navbar] = await tools.query({ kind: 'flowbite-navbar' });
+// navbar.value.menus contains menu IDs, open states, and availability.
+// Open the available parent navigation before opening its nested dropdowns:
+// await tools.act({ steps: [{ ref: navbar.ref, action: 'setOpen', args: [menuId, true] }] });
+// Read a fresh snapshot after opening. navbar.value.items describes links,
+// current pages, disabled states, visibility, and unique item values.
+// await tools.act({ steps: [{ ref: navbar.ref, action: 'activate', args: [itemValue] }] });
+// Search examples expose fields in navbar.value.fields. Use a visible field ID:
+// await tools.act({ steps: [{ ref: navbar.ref, action: 'setValue', args: [fieldId, 'Flowbite'] }] });
+// Listen for action, openchange, and valuechange on flowbite-navbar.
+// event.detail.value contains the item, { id, open }, or { id, value }.
+// event.detail.source identifies people and agents. preventDefault() cancels.
+// Connect these events to routing and search in your application, and keep
+// href and aria-current in sync with its routes. Call api.sync() after
+// updating search values programmatically.
+</script>` (trim $adapter.Content "\n") -}}
+{{- end -}}
+{{- if eq .Component "modal" -}}
+  {{- $adapter := (resources.Get "agentic/modal/modal.js").Content -}}
+  {{- $formUsage := "" -}}
+  {{- if in .Markup "<flowbite-form" -}}
+    {{- $form := (resources.Get "agentic/forms/adapter.js").Content -}}
+    {{- $form = replace $form "import { definePrimitive, dispatch } from '@ui-sdk/core';\n" "" -}}
+    {{- $form = replace $form "import { createParts } from '@ui-sdk/web';\n" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $form -}}
+    {{- $formUsage = "// After opening, query kind: 'flowbite-form' for the modal's fields.\n// form.value contains control IDs, labels, values, and select options.\n// setValue(controlId, value) edits text or selects an option.\n// setChecked(controlId, true) checks a checkbox or selects a radio.\n// Password values are omitted from snapshots. Native form validation still applies.\n// Handle form submission in your application." -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Find a modal by its accessible label and open it first:
+// const modals = await tools.query({ kind: 'flowbite-modal' });
+// const modal = modals[0]; // choose the label you need if several are present
+// await tools.act({ steps: [{ ref: modal.ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot for the dialog text and available actions.
+// modal.items contains unique action values and labels; modal.value includes
+// disabled states, destinations, and whether an action closes the dialog.
+// await tools.act({ steps: [{ ref: modal.ref, action: 'activate', args: [actionValue] }] });
+// Close with setOpen(false). Connect the native buttons and links to your app.
+// Listen for action and openchange on flowbite-modal. event.detail.source
+// identifies people and agents; preventDefault() cancels the proposed action.
+// static-backdrop prevents outside clicks from closing the modal.
+// The close controls and Escape still work, and focus returns after closing.
+%s
+</script>` (trim $adapter "\n") $formUsage -}}
+{{- end -}}
+{{- if eq .Component "mega-menu" -}}
+  {{- $adapter := resources.Get "agentic/mega-menu/mega-menu.js" -}}
+  {{- $script = printf `<script type="module">
+// Requires Flowbite: npm install flowbite
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read this navigation and open its company menu:
+// const [menu] = await tools.query({ kind: 'flowbite-mega-menu' });
+// if (menu.value.mobile) {
+//   await tools.act({ steps: [{ ref: menu.ref, action: 'setNavigationOpen', args: [true] }] });
+// }
+// await tools.act({ steps: [{ ref: menu.ref, action: 'setOpen', args: [true] }] });
+// Read a fresh snapshot after opening. menu.items contains visible item IDs
+// and labels; menu.value.items includes destinations, descriptions, current
+// locations, disabled states, and visibility. Select a unique item value:
+// await tools.act({ steps: [{ ref: menu.ref, action: 'activate', args: ['library'] }] });
+// Choose a value from your example. Close with setOpen(false).
+// Set hrefs for your app and keep aria-current in sync with its route.
+// Listen for action, openchange, and navigationopenchange on flowbite-mega-menu.
+// event.detail.source identifies people and agents; preventDefault() cancels.
+// Keep the SDK attributes so native Flowbite initializers do not bind twice.
+</script>` (trim $adapter.Content "\n") -}}
+{{- end -}}
+{{- if eq .Component "list-group" -}}
+  {{- $adapter := resources.Get "agentic/list-group/list-group.js" -}}
+  {{- $imports := trim $adapter.Content "\n" -}}
+  {{- $usage := "// Read the list and its rows:\n// const [list] = await tools.query({ kind: 'flowbite-list-group' });\n// console.log(list.items); // row identifiers and labels\n// console.log(list.value); // descriptions, current, disabled, and included\n// Keep data-list-group-item values unique within the list.\n// Row text and attribute changes are reflected in subsequent snapshots.\n// The list adapter is read-only; controls expose their own actions." -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $imports = printf "%s\n\nimport '@ui-sdk/web/button';" $imports -}}
+    {{- $label := "Settings" -}}
+    {{- if in .Markup "<ui-tooltip" -}}{{- $label = "Follow Neil Sims" -}}{{- end -}}
+    {{- $usage = printf "%s\n\n// Choose a control by its accessible name:\n// const [control] = await tools.query({ kind: 'button', text: %s });\n// await tools.act({ steps: [{ ref: control.ref, action: 'press' }] });\n// Set disabled on ui-button for unavailable actions.\n// Listen for 'action' on each ui-button and read event.detail.source to\n// distinguish agent interactions. Set hrefs and handlers for your app.\n// Keep aria-current and the active item's styles in sync with your route." $usage ($label | jsonify) -}}
+  {{- end -}}
+  {{- if in .Markup "<ui-tooltip" -}}
+    {{- $imports = printf "%s\nimport '@ui-sdk/web/tooltip';" $imports -}}
+    {{- $usage = printf "%s\n\n// Open a user's tooltip:\n// const [hint] = await tools.query({ kind: 'tooltip', text: 'Remove Neil Sims' });\n// await tools.act({ steps: [{ ref: hint.ref, action: 'setOpen', args: [true] }] });\n// Close with setOpen(false). Hover and keyboard focus also show the hint.\n// Listen for openchange on ui-tooltip; preventDefault() cancels the change." $usage -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+%s
+</script>` $imports $usage -}}
+{{- end -}}
+{{- if eq .Component "kbd" -}}
+  {{- $adapter := resources.Get "agentic/kbd/kbd.js" -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the displayed keys and their shortcut descriptions:
+// const keys = await tools.query({ kind: 'flowbite-kbd' });
+// console.log(keys.map(({ label, text, row }) => ({ label, text, row })));
+// Keep flowbite-kbd-label and flowbite-kbd-description in sync with your UI.
+// These labels expose no actions. Implement actual keyboard shortcuts in
+// your application's event handlers, and connect an agent to the underlying
+// component's supported actions when it needs to perform that operation.
+</script>` (trim $adapter.Content "\n") -}}
+{{- end -}}
+{{- if eq .Component "jumbotron" -}}
+  {{- $adapter := resources.Get "agentic/jumbotron/jumbotron.js" -}}
+  {{- $imports := trim $adapter.Content "\n" -}}
+  {{- $usage := "// Read the hero's heading and descriptions:\n// const [hero] = await tools.query({ kind: 'flowbite-jumbotron' });\n// console.log(hero.label, hero.text);\n// Select a CTA by its accessible name:\n// const [button] = await tools.query({ kind: 'button' });\n// await tools.act({ steps: [{ ref: button.ref, action: 'press' }] });\n// Listen for 'action' on each ui-button and use event.detail.source to\n// identify agent interactions. Set hrefs and button handlers for your app.\n// Keep the embedded video's native player controls." -}}
+  {{- if in .Markup "<flowbite-form" -}}
+    {{- $form := resources.Get "agentic/forms/adapter.js" -}}
+    {{- $formCode := replace (trim $form.Content "\n") "import { definePrimitive, dispatch } from '@ui-sdk/core';" "import { dispatch } from '@ui-sdk/core';" -}}
+    {{- $formCode = replace $formCode "import { createParts } from '@ui-sdk/web';\n" "" -}}
+    {{- $imports = printf "%s\n\n%s" $imports $formCode -}}
+    {{- $field := "email" -}}
+    {{- $value := "alex@example.com" -}}
+    {{- if in .Markup "type=\"search\"" -}}
+      {{- $field = "search" -}}
+      {{- $value = "Flowbite components" -}}
+    {{- end -}}
+    {{- $usage = printf "%s\n\n// Read and fill a native field:\n// const [form] = await tools.query({ kind: 'flowbite-form' });\n// console.log(form.value); // field details by ID; passwords are omitted\n// await tools.act({ steps: [\n//   { ref: form.ref, action: 'setValue', args: [%s, %s] },\n// ] });\n// Use setChecked(id, boolean) for checkboxes and press(buttonLabel) for\n// form buttons. Listen for valuechange and action on flowbite-form.\n// event.detail.value contains { id, value } or { id, label };\n// event.detail.source identifies interactions from people and agents.\n// preventDefault() cancels these form events. Native validation still runs.\n// Handle the native sign-in form's submit event, or the search form's\n// action event, to connect your application. Read FormData from the form.\n// Call the adapter's sync() after changing input values directly." $usage ($field | jsonify) ($value | jsonify) -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import '@ui-sdk/web/button';
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+%s
+</script>` $imports $usage -}}
+{{- end -}}
+{{- if eq .Component "indicators" -}}
+  {{- $adapter := resources.Get "agentic/indicators/indicator.js" -}}
+  {{- $imports := trim $adapter.Content "\n" -}}
+  {{- $usage := "// Read each indicator's name and current description:\n// const indicators = await tools.query({ kind: 'flowbite-indicator' });\n// console.log(indicators.map(({ label, text }) => ({ label, text })));\n// Update the description, accessible name, and visual state together in\n// your application. Counts and status dots expose no actions themselves." -}}
+  {{- if in .Markup "<ui-button" -}}
+    {{- $imports = printf "%s\n\nimport '@ui-sdk/web/button';" $imports -}}
+    {{- $usage = printf "%s\n\n// Press the Messages button after reading its unread count:\n// const [messages] = await tools.query({ kind: 'button', text: 'Messages' });\n// await tools.act({ steps: [{ ref: messages.ref, action: 'press' }] });\n// Listen for 'action' on ui-button to connect your application's handler.\n// event.detail.source identifies interactions from people and agents." $usage -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+%s
+</script>` $imports $usage -}}
+{{- end -}}
+{{- if eq .Component "gallery" -}}
+  {{- $adapter := resources.Get "agentic/gallery/gallery.js" -}}
+  {{- $imports := trim $adapter.Content "\n" -}}
+  {{- $setup := "" -}}
+  {{- $usage := "// Read the descriptions supplied in the image labels:\n// const images = await tools.query({ kind: 'flowbite-gallery-image' });\n// console.log(images.map((image) => image.label));\n// Update aria-label and alt when replacing images. Static images have no actions." -}}
+  {{- if in .Markup "<ui-carousel" -}}
+    {{- $imports = printf "%s\n\nimport '@ui-sdk/web/carousel';" $imports -}}
+    {{- $usage = printf "%s\n\n// Pause rotation and move to the next slide:\n// const carousel = (await tools.snapshot()).find((item) => item.label === %s);\n// await tools.act({ steps: [\n//   { ref: carousel.ref, action: 'pause' },\n//   { ref: carousel.ref, action: 'next' },\n// ] });\n// Use previous, setPage(pageNumber), play, and pause for other controls.\n// Listen for pagechange and playingchange; preventDefault() cancels changes." $usage (.Label | jsonify) -}}
+  {{- end -}}
+  {{- if in .Markup "data-gallery-filters" -}}
+    {{- $filters := resources.Get "agentic/gallery/filters.js" -}}
+    {{- $imports = printf "%s\n\n%s" $imports (trim $filters.Content "\n") -}}
+    {{- $setup = "setupGalleryFilters();\n\n" -}}
+    {{- $usage = printf "%s\n\n// Select a category:\n// const [filters] = await tools.query({ kind: 'toggle', text: 'Gallery categories' });\n// await tools.act({ steps: [{ ref: filters.ref, action: 'setValue', args: [['shoes']] }] });\n// Select ['all'] to show every image. Match toggle values to data-gallery-category.\n// Listen for valuechange on ui-toggle-group to read event.detail.value and\n// event.detail.source. preventDefault() cancels the category change.\n// setupGalleryFilters() returns a cleanup function for removing its listeners." $usage -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+%sconst agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+%s
+</script>` $imports $setup $usage -}}
+{{- end -}}
+{{- if in .Markup "data-form-controls-layout" -}}
+  {{- $adapter := (resources.Get "agentic/forms/adapter.js").Content -}}
+  {{- $setup := "" -}}
+  {{- if in .Markup "data-form-enhanced" -}}
+    {{- $adapter = printf "// Requires Flowbite: npm install flowbite\n%s\n%s" $adapter (resources.Get "agentic/form-controls/connect.js").Content -}}
+    {{- $setup = "const controls = connectFormControls(document);\n// Call controls.destroy() when removing this view.\n\n" -}}
+  {{- end -}}
+  {{- if in .Markup "<flowbite-datepicker" -}}
+    {{- $datepicker := (resources.Get "agentic/datepicker/adapter.js").Content -}}
+    {{- $datepicker = replace $datepicker "import { createChange, definePrimitive } from '@ui-sdk/core';" "import { createChange } from '@ui-sdk/core';" -}}
+    {{- $datepicker = replace $datepicker "import { createParts } from '@ui-sdk/web';" "" -}}
+    {{- $adapter = printf "%s\n%s" $adapter $datepicker -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+%sconst agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the labeled fields, their values, options, constraints, and validation:
+// const form = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(form.value);
+// Use a control ID from form.value with setValue(id, text),
+// setChecked(id, checked), or focus(id). Multiple selects take an array.
+// activate(id) activates a native button or menu link by its snapshot ID.
+// The SDK press action accepts an accessible button label.
+// Open a menu or dialog using its trigger before editing the fields inside.
+// File fields expose names, sizes, and types. clearFiles(id) clears a selection;
+// choosing files uses the browser's native picker. Passwords are not exposed.
+// Listen for valuechange and action on flowbite-form. event.detail.source
+// identifies agent interactions; preventDefault() cancels the change or action.
+// Handle the native form's submit event and use FormData to save its values.
+// Call sync() after changing native fields directly from your application.
+// For calendars, query kind: 'flowbite-datepicker' and use setValue('YYYY-MM-DD').
+</script>` (trim $adapter "\n") $setup (.Label | jsonify) -}}
+{{- end -}}
+{{- if in (slice "forms" "input-field") .Component -}}
+  {{- $adapter := (resources.Get "agentic/forms/adapter.js").Content -}}
+  {{- $dropdownUsage := "" -}}
+  {{- if in .Markup "<flowbite-dropdown" -}}
+    {{- $dropdown := (resources.Get "agentic/dropdowns/adapter.js").Content -}}
+    {{- $dropdown = replace $dropdown "import { createChange, definePrimitive, dispatch } from '@ui-sdk/core';" "import { createChange } from '@ui-sdk/core';" -}}
+    {{- $dropdown = replace $dropdown "import { createParts } from '@ui-sdk/web';" "" -}}
+    {{- $adapter = printf "// Requires Flowbite: npm install flowbite\n%s\n%s" $adapter $dropdown -}}
+    {{- $dropdownUsage = "\n// Open the search categories and select an item:\n// const [categories] = await tools.query({ kind: 'flowbite-dropdown', text: 'Search categories' });\n// await tools.act({ steps: [\n//   { ref: categories.ref, action: 'setOpen', args: [true] },\n//   { ref: categories.ref, action: 'press', args: ['Shopping'] },\n// ] });\n// Handle action on flowbite-dropdown to apply the selected category.\n// Its value contains the item's ID and label; event.detail.source identifies agents.\n// Keep the category menu and the search form's handlers scoped to their roots." -}}
+  {{- end -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read this form and its labeled controls:
+// const form = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(form.value);
+// form.value maps control IDs to labels, types, currentValue, options,
+// constraints, and descriptions, including fields omitted from compact items.
+// Use a control ID with setValue(id, text),
+// setChecked(id, true), or press(buttonLabel). For selects, use an option value.
+// Disabled and read-only fields cannot be changed. File selection stays
+// with the user; snapshots include selected file metadata. Password values
+// are omitted from snapshots.
+// Listen for valuechange and action on flowbite-form. event.detail.value
+// contains { id, value } or { id, label }; event.detail.source identifies
+// people and agents. preventDefault() cancels the action or value change.
+// Native input/change events, validation, and form submission still work.
+// Handle the native form's submit event and read new FormData(event.target)
+// to connect your application. Call sync() after changing fields directly.
+%s
+</script>` (trim $adapter "\n") (.Label | jsonify) $dropdownUsage -}}
+{{- end -}}
+{{- if eq .Component "footer" -}}
+  {{- $adapter := resources.Get "agentic/footer/footer.js" -}}
+  {{- $script = printf `<script type="module">
+%s
+
+import '@ui-sdk/web/button';
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the footer's copyright notice and navigation groups:
+// const footer = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(footer.text);
+
+// Find a link by its accessible label and activate it:
+// const [link] = await tools.query({ kind: 'button', text: 'Privacy Policy' });
+// await tools.act({ steps: [{ ref: link.ref, action: 'press' }] });
+// Set hrefs to your pages and social profiles. Native links work with
+// mouse and keyboard too. Handle each link's native click event for a
+// client-side router. Listen for action on each ui-button to identify
+// agent interactions through event.detail.source.
+</script>` (trim $adapter.Content "\n") (.Label | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "device-mockups" -}}
+  {{- $adapter := resources.Get "agentic/device-mockups/device-mockups.js" -}}
+  {{- $script = printf `<script type="module">
+%s
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the device label and the screen description supplied in the markup:
+// const mockup = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(mockup.label, mockup.text);
+// Static screenshots and decorative hardware expose no actions.
+// Update the description when you replace the screenshot.
+</script>` (trim $adapter.Content "\n") (.Label | jsonify) -}}
+{{- end -}}
+{{- if eq .Component "carousel" -}}
+  {{- $script = printf `<script type="module">
+import '@ui-sdk/web/carousel';
+import { createAgent } from '@ui-sdk/web/agent';
+
+const agent = createAgent();
+
+// Connect these handlers to your agent's tools.
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+
+// Read the current page and available carousel actions:
+// const carousel = (await tools.snapshot()).find((item) => item.label === %s);
+// console.log(carousel.state);
+
+// Pause automatic playback and move to the next slide:
+// await tools.act({ steps: [
+//   { ref: carousel.ref, action: 'pause' },
+//   { ref: carousel.ref, action: 'next' },
+// ] });
+
+// Select a slide by its page number, starting at 1:
+// await tools.act({ steps: [{ ref: carousel.ref, action: 'setPage', args: [3] }] });
+// Use 'previous', 'play', and 'pause' to navigate and control rotation.
+// Listen for 'pagechange' or 'playingchange' on ui-carousel to synchronize
+// your application. Call event.preventDefault() to cancel a change.
+</script>` (.Label | jsonify) -}}
+{{- end -}}
+{{- if in (slice "wysiwyg" "charts" "datatables") .Component -}}
+  {{- $tag := index (dict "wysiwyg" "editor" "charts" "chart" "datatables" "datatable") .Component -}}
+  {{- $adapter := (resources.Get (printf "agentic/%s/%s.js" .Component $tag)).Content -}}
+  {{- $setup := (resources.Get (printf "agentic/%s.js" .Example)).Content -}}
+  {{- $dependencies := index (dict "wysiwyg" "flowbite @tiptap/core@2.6.6 @tiptap/pm@2.6.6 @tiptap/starter-kit@2.6.6 and the @tiptap extensions imported below (version 2.6.6)" "charts" "flowbite apexcharts@3.46.0" "datatables" "flowbite simple-datatables@9.0.4") .Component -}}
+  {{- $script = printf `<script type="module">
+// Also install: %s
+%s
+
+%s
+
+import { createAgent } from '@ui-sdk/web/agent';
+
+// Keep the original plugin configuration and connect its instance to UI SDK.
+const host = document.querySelector('flowbite-%s[data-plugin-example="%s"]');
+const instance = await initializeFlowbitePlugin();
+host.api.connect(instance);
+
+const agent = createAgent();
+const tools = {
+  snapshot: () => agent.snapshot(),
+  query: (options) => agent.query(options),
+  act: (request) => agent.act(request),
+};
+// const [component] = await tools.query({ kind: 'flowbite-%s' });
+// Read component.value for current content, available controls, and state.
+// Connect tools.snapshot, tools.query, and tools.act to your agent.
+// Listen for action on the host. event.detail.source identifies the interaction;
+// call event.preventDefault() to cancel a requested agent action.
+</script>` $dependencies (trim $adapter "\n") (trim $setup "\n") $tag .Example $tag -}}
+{{- end -}}
+{{- return (printf "<!-- Install: npm install @ui-sdk/web@0.1.0-beta.17 @ui-sdk/core@0.1.0-beta.17 -->\n<!-- Add @layer ui-sdk; before @import \"tailwindcss\"; in your CSS entry file. -->\n<!-- Bundle the module imports below with your JavaScript build tool. -->\n\n%s\n\n%s" (trim .Markup "\n") $script) -}}
