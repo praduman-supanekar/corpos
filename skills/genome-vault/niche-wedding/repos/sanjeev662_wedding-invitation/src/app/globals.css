@@ -1,0 +1,641 @@
+@import "tailwindcss";
+
+/* ============================================
+   AMAN & ANNU — ROYAL WEDDING INVITATION
+   Multi-card heritage design system
+   ============================================ */
+
+:root {
+  --cream: #f5e6c8;
+  --beige: #ead2a2;
+  --antique-gold: #d4af37;
+  --burnt-orange: #b06a3c;
+  --maroon: #7a3e1d;
+  --deep-umber: #8b5a2b;
+  --dark-bg: #1a0e04;
+
+  /* Improved text colors for better contrast */
+  --text-primary: #1e120a;
+  --text-secondary: #3a2010;
+  --text-muted: #5a3920;
+
+  /* Card-specific palettes */
+  --haldi-primary: #e6b422;
+  --haldi-secondary: #f5d680;
+  --haldi-bg: #fdf6e3;
+  --haldi-accent: #c99a2e;
+
+  --mehndi-primary: #2d5a27;
+  --mehndi-secondary: #6b8f5e;
+  --mehndi-bg: #f0efe2;
+  --mehndi-accent: #8b5a2b;
+
+  --wedding-primary: #8b1a1a;
+  --wedding-secondary: #c0392b;
+  --wedding-bg: #faf0e6;
+  --wedding-accent: #d4af37;
+}
+
+@theme inline {
+  --font-cinzel: var(--font-cinzel-decorative);
+  --font-playfair: var(--font-playfair-sc);
+  --font-vibes: var(--font-great-vibes);
+  --font-cormorant: var(--font-cormorant);
+}
+
+/* ---- Scrollbar — hidden, scroll via touch/wheel/button ---- */
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+/* ---- Base ---- */
+html {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body {
+  background: var(--dark-bg);
+  color: var(--text-primary);
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+/* ============================================
+   GPU ACCELERATION & PERFORMANCE
+   ============================================ */
+.gpu-layer {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.card-container {
+  contain: layout style paint;
+}
+
+/* ============================================
+   PARCHMENT & TEXTURE
+   ============================================ */
+.parchment-bg {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(245,230,200,0.98) 0%, rgba(234,210,162,0.95) 35%, rgba(200,170,120,0.90) 65%, rgba(160,120,70,0.80) 90%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,90,43,0.02) 2px, rgba(139,90,43,0.02) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(139,90,43,0.015) 3px, rgba(139,90,43,0.015) 6px);
+  background-color: #f5e6c8;
+}
+
+.parchment-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---- Card-specific parchment tints ---- */
+.parchment-haldi {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(253,246,227,0.98) 0%, rgba(245,214,128,0.18) 40%, rgba(230,180,34,0.10) 70%, transparent 100%),
+    radial-gradient(ellipse at 50% 40%, rgba(245,230,200,0.98) 0%, rgba(234,210,162,0.95) 35%, rgba(200,170,120,0.90) 65%, rgba(160,120,70,0.80) 90%);
+  background-color: #fdf6e3;
+}
+
+.parchment-mehndi {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(240,239,226,0.98) 0%, rgba(107,143,94,0.10) 40%, rgba(45,90,39,0.06) 70%, transparent 100%),
+    radial-gradient(ellipse at 50% 40%, rgba(245,230,200,0.98) 0%, rgba(234,210,162,0.95) 35%, rgba(200,170,120,0.90) 65%, rgba(160,120,70,0.80) 90%);
+  background-color: #f0efe2;
+}
+
+.parchment-wedding {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(250,240,230,0.98) 0%, rgba(139,26,26,0.08) 40%, rgba(192,57,43,0.05) 70%, transparent 100%),
+    radial-gradient(ellipse at 50% 40%, rgba(245,230,200,0.98) 0%, rgba(234,210,162,0.95) 35%, rgba(200,170,120,0.90) 65%, rgba(160,120,70,0.80) 90%);
+  background-color: #faf0e6;
+}
+
+/* ============================================
+   GOLDEN GLOW & RADIAL LIGHT
+   ============================================ */
+.golden-glow {
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(212,175,55,0.14) 0%,
+    rgba(212,175,55,0.06) 30%,
+    transparent 65%
+  );
+}
+
+/* ============================================
+   GOLD TEXT GRADIENT + SHIMMER
+   ============================================ */
+.gold-text {
+  background: linear-gradient(135deg, #b8860b 0%, #d4af37 25%, #a07718 50%, #8b6914 75%, #b8860b 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s ease-in-out infinite;
+  filter: drop-shadow(0 1px 1px rgba(40, 20, 0, 0.2));
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============================================
+   TEXT EFFECTS — Improved contrast
+   ============================================ */
+.text-embossed {
+  text-shadow:
+    0 1px 0 rgba(255,255,255,0.6),
+    0 -1px 0 rgba(0,0,0,0.2),
+    0 2px 8px rgba(100,50,10,0.3);
+}
+
+.text-shadow-gold {
+  text-shadow: 0 0 12px rgba(184,134,11,0.3), 0 1px 3px rgba(80,40,0,0.4);
+}
+
+/* Readable text with subtle backdrop */
+.text-readable {
+  text-shadow: 0 1px 2px rgba(255,255,255,0.7), 0 0 10px rgba(245,230,200,0.5);
+}
+
+/* ============================================
+   RING / MONOGRAM GLOW
+   ============================================ */
+@keyframes ringGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(212,175,55,0.4)); }
+  50% { filter: drop-shadow(0 0 24px rgba(212,175,55,0.8)); }
+}
+.ring-glow { animation: ringGlow 3s ease-in-out infinite; }
+
+/* ============================================
+   SVG LINE-DRAW ANIMATION
+   ============================================ */
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+.svg-draw {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 3s ease-in-out forwards;
+}
+
+.svg-draw-slow {
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  animation: drawLine 5s ease-in-out forwards;
+}
+
+/* ============================================
+   SPARKLE / GOLD DUST PARTICLES
+   ============================================ */
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+.sparkle-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #f5d680 0%, #d4af37 50%, transparent 70%);
+  border-radius: 50%;
+  animation: sparkle 2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ============================================
+   TURMERIC DUST (HALDI)
+   ============================================ */
+@keyframes turmericFloat {
+  0% { transform: translateY(0) translateX(0) scale(0); opacity: 0; }
+  20% { opacity: 0.7; transform: scale(1); }
+  80% { opacity: 0.5; }
+  100% { transform: translateY(-120px) translateX(40px) scale(0.3); opacity: 0; }
+}
+.turmeric-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f5d680 0%, #e6b422 60%, transparent 100%);
+  animation: turmericFloat linear infinite;
+  will-change: transform, opacity;
+}
+
+/* ============================================
+   FLOATING PETALS
+   ============================================ */
+@keyframes petalFall {
+  0% { transform: translateY(-5%) rotate(0deg) translateX(0); opacity: 0; }
+  10% { opacity: 0.7; }
+  50% { transform: translateY(50vh) rotate(180deg) translateX(30px); }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(105vh) rotate(360deg) translateX(-20px); opacity: 0; }
+}
+.petal {
+  position: absolute;
+  width: 12px;
+  height: 16px;
+  border-radius: 50% 0 50% 50%;
+  animation: petalFall ease-in-out infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ============================================
+   DIYA FLICKER
+   ============================================ */
+@keyframes diyaFlicker {
+  0%, 100% { opacity: 0.8; transform: scaleY(1) scaleX(1); }
+  25% { opacity: 1; transform: scaleY(1.1) scaleX(0.95); }
+  50% { opacity: 0.7; transform: scaleY(0.9) scaleX(1.05); }
+  75% { opacity: 1; transform: scaleY(1.05) scaleX(0.98); }
+}
+.diya-flame { animation: diyaFlicker 0.8s ease-in-out infinite; transform-origin: bottom center; }
+
+/* ============================================
+   BELL SWING
+   ============================================ */
+@keyframes bellSwing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(8deg); }
+  75% { transform: rotate(-8deg); }
+}
+.bell-swing { animation: bellSwing 2s ease-in-out infinite; transform-origin: top center; }
+
+/* ============================================
+   MANDALA ROTATION
+   ============================================ */
+@keyframes mandalaRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.mandala-rotate { animation: mandalaRotate 60s linear infinite; }
+.mandala-rotate-slow { animation: mandalaRotate 120s linear infinite; }
+
+/* ============================================
+   VINE / MEHNDI GROW
+   ============================================ */
+@keyframes vineGrow {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.vine-grow { animation: vineGrow 2s ease-out forwards; }
+
+/* ============================================
+   FADE IN UP ANIMATION
+   ============================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* ============================================
+   GENTLE FLOAT ANIMATION
+   ============================================ */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.gentle-float { animation: gentleFloat 4s ease-in-out infinite; }
+
+/* ============================================
+   CARD FRAME & SHADOWS
+   ============================================ */
+.card-frame {
+  box-shadow:
+    inset 0 0 60px rgba(139,90,43,0.12),
+    inset 0 0 120px rgba(139,90,43,0.06),
+    0 0 40px rgba(0,0,0,0.3),
+    0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* ============================================
+   ORNAMENT LINE DIVIDER
+   ============================================ */
+.ornament-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.3) 20%, #d4af37 50%, rgba(212,175,55,0.3) 80%, transparent 100%);
+}
+
+/* ============================================
+   GOLDEN BUTTON
+   ============================================ */
+.golden-btn {
+  background: linear-gradient(135deg, #d4af37, #b8860b, #d4af37);
+  background-size: 200% 200%;
+  color: #fff;
+  border: 1px solid rgba(212,175,55,0.5);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.golden-btn:hover {
+  background-position: 100% 0;
+  box-shadow: 0 4px 25px rgba(212,175,55,0.5);
+  transform: translateY(-2px);
+}
+.golden-btn:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   WAX SEAL BUTTON
+   ============================================ */
+@keyframes sealPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(212,175,55,0.3), 0 0 40px rgba(139,26,26,0.2); }
+  50% { box-shadow: 0 0 30px rgba(212,175,55,0.5), 0 0 60px rgba(139,26,26,0.3); }
+}
+.wax-seal {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #c0392b, #8b1a1a 60%, #5a1010);
+  border: 3px solid #d4af37;
+  cursor: pointer;
+  animation: sealPulse 2.5s ease-in-out infinite;
+  transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wax-seal:hover { transform: scale(1.08); }
+.wax-seal:active { transform: scale(0.95); }
+
+/* ============================================
+   EVENT CARD — Date/Venue boxes
+   ============================================ */
+.event-info-box {
+  position: relative;
+  border-radius: 4px;
+  padding: 1.5rem 2rem;
+  transition: all 0.4s ease;
+  backdrop-filter: blur(2px);
+}
+.event-info-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(212,175,55,0.15);
+}
+
+/* ============================================
+   RSVP INPUT
+   ============================================ */
+.rsvp-input {
+  background: rgba(245,230,200,0.5);
+  border: 1px solid rgba(212,175,55,0.3);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
+}
+.rsvp-input:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 2px rgba(212,175,55,0.15);
+  background: rgba(245,230,200,0.7);
+}
+.rsvp-input::placeholder {
+  color: rgba(139,90,43,0.4);
+  font-style: italic;
+}
+
+/* ============================================
+   WATERMARK
+   ============================================ */
+.watermark {
+  opacity: 0.04;
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ============================================
+   AUDIO TOGGLE
+   ============================================ */
+.audio-btn {
+  position: fixed;
+  bottom: 20px;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d4af37, #b8860b);
+  border: 2px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.audio-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 20px rgba(212,175,55,0.4);
+}
+.audio-btn:active {
+  transform: scale(0.95);
+}
+
+/* ============================================
+   SCROLL DOWN INDICATOR
+   ============================================ */
+.scroll-down-btn {
+  position: fixed;
+  bottom: 20px;
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d4af37, #b8860b);
+  border: 2px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+.scroll-down-btn:hover {
+  box-shadow: 0 4px 20px rgba(212,175,55,0.4);
+  animation-play-state: paused;
+}
+.scroll-down-btn:active {
+  transform: scale(0.95);
+  animation-play-state: paused;
+}
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ============================================
+   NAV DOTS
+   ============================================ */
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #d4af37;
+  background: transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.nav-dot:hover {
+  background: rgba(212,175,55,0.3);
+  transform: scale(1.15);
+}
+.nav-dot.active {
+  background: #d4af37;
+  box-shadow: 0 0 8px rgba(212,175,55,0.5);
+  transform: scale(1.2);
+}
+
+/* ============================================
+   DECORATIVE FLORAL BACKGROUND PATTERN
+   ============================================ */
+.floral-bg-pattern::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(212,175,55,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(212,175,55,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(212,175,55,0.02) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================
+   SECTION LABEL (Date, Venue headers)
+   ============================================ */
+.section-label {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ============================================
+   RESPONSIVE MOBILE OPTIMIZATIONS
+   ============================================ */
+@media (max-width: 640px) {
+  .card-frame {
+    box-shadow:
+      inset 0 0 30px rgba(139,90,43,0.1),
+      0 0 20px rgba(0,0,0,0.2),
+      0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .sparkle-particle {
+    width: 3px;
+    height: 3px;
+  }
+
+  /* Hide excess particles on mobile for smoother scrolling */
+  .sparkle-particle:nth-child(n+7),
+  .petal:nth-child(n+4),
+  .turmeric-particle:nth-child(n+8) {
+    display: none;
+  }
+}
+
+/* ============================================
+   PAUSE ANIMATIONS ON NON-ACTIVE CARDS
+   ============================================ */
+[data-active="false"] .sparkle-particle,
+[data-active="false"] .petal,
+[data-active="false"] .turmeric-particle,
+[data-active="false"] .mandala-rotate,
+[data-active="false"] .mandala-rotate-slow,
+[data-active="false"] .diya-flame,
+[data-active="false"] .bell-swing,
+[data-active="false"] .ring-glow,
+[data-active="false"] .gold-text,
+[data-active="false"] .vine-grow {
+  animation-play-state: paused !important;
+}
+
+/* ============================================
+   COUNTDOWN TIMER BOXES
+   ============================================ */
+.countdown-box {
+  background: linear-gradient(135deg, rgba(250,240,230,0.6) 0%, rgba(139,26,26,0.08) 50%, rgba(250,240,230,0.6) 100%);
+  border: 1px solid rgba(212,175,55,0.4);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  min-width: 3.5rem;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(139,26,26,0.06), inset 0 0 15px rgba(250,240,230,0.3);
+}
+
+/* ============================================
+   MAROON PILL BUTTON
+   ============================================ */
+.maroon-pill-btn {
+  display: inline-block;
+  background: linear-gradient(135deg, #8B1A1A, #6b1010, #8B1A1A);
+  background-size: 200% 200%;
+  color: #fff;
+  border-radius: 9999px;
+  padding: 0.625rem 2rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 15px rgba(139, 26, 26, 0.3);
+}
+.maroon-pill-btn:hover {
+  background-position: 100% 0;
+  box-shadow: 0 6px 25px rgba(139, 26, 26, 0.45);
+  transform: translateY(-2px);
+}
+.maroon-pill-btn:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   REDUCED MOTION — Accessibility
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .gold-text {
+    animation: none;
+    background-position: 0% 50%;
+  }
+
+  .mandala-rotate,
+  .mandala-rotate-slow,
+  .bell-swing,
+  .diya-flame,
+  .ring-glow {
+    animation: none;
+  }
+
+  .sparkle-particle,
+  .turmeric-particle,
+  .petal {
+    display: none;
+  }
+}
