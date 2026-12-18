@@ -1,0 +1,40 @@
+name: CorpOS Daily GitHub Skill Genome Harvester
+
+on:
+  schedule:
+    # Runs every day at 03:30 IST (22:00 UTC) — ₹0/month GitHub Actions free tier
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  harvest-skills:
+    name: Daily Skill Genome Harvest (15 Vaults, 100MB Cap)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Harvest 1+ new full GitHub skill per vault
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORPOS_MAX_VAULT_MB: "100"
+          CORPOS_PER_VAULT_DAILY: "1"
+          CORPOS_TELEGRAM_BOT_TOKEN: ${{ secrets.CORPOS_TELEGRAM_BOT_TOKEN }}
+          CORPOS_TELEGRAM_CHAT_ID: ${{ secrets.CORPOS_TELEGRAM_CHAT_ID }}
+        run: node scripts/harvest-skill-genome.mjs
+
+      - name: Commit & Push newly learned skills
+        run: |
+          git config user.name "CorpOS Skill Genome Bot"
+          git config user.email "bot@corpos-studio.pages.dev"
+          git add skills/genome-vault/
+          git diff --cached --quiet || (git commit -m "chore(genome): daily auto-harvest new GitHub skills & code patterns" && git push)
