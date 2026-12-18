@@ -161,7 +161,7 @@ export function createClientJobRecord(options: CreateClientJobOptions): ClientJo
     company: options.company,
     niche: options.niche,
     serviceCategory: options.serviceCategory,
-    city: options.city || 'Pune & Satara',
+    city: options.city || 'Maharashtra, India',
     clientEmail: options.clientEmail || null,
     clientWhatsapp: options.clientWhatsapp || null,
     services: Array.isArray(options.services) ? options.services : [],

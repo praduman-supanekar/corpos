@@ -169,30 +169,59 @@ async function generateGeminiCustomHook(cleanName, fullName, nicheInfo) {
   }
 }
 
+function resolveBestWhatsAppTiming(fullName = '') {
+  const hay = String(fullName).toLowerCase();
+  if (/clinic|dental|dentist|doctor|dr\.|hospital|physio|ayurved|medical/.test(hay)) {
+    return { windowIst: 'दुपारी 3:00 – 4:45 PM IST (किंवा रात्री 8:30 – 9:30 PM)', reason: 'OPD Break' };
+  }
+  if (/gym|fitness|yoga|crossfit|pilates|zumba/.test(hay)) {
+    return { windowIst: 'दुपारी 12:30 – 3:30 PM IST', reason: 'Between Workout Batches' };
+  }
+  if (/coach|academy|class|tuition|institute|school|college|jee|neet/.test(hay)) {
+    return { windowIst: 'दुपारी 1:00 – 3:30 PM IST', reason: 'Between Student Batches' };
+  }
+  if (/salon|spa|parlour|parlor|beauty|makeup|hair|barber/.test(hay)) {
+    return { windowIst: 'दुपारी 1:30 – 4:00 PM IST', reason: 'Quiet Post-Lunch Slot' };
+  }
+  if (/hotel|restaurant|cafe|dhaba|bakery|sweet|food|kitchen|biryani|misal/.test(hay)) {
+    return { windowIst: 'दुपारी 3:00 – 5:00 PM IST', reason: 'Between Lunch & Dinner Rush' };
+  }
+  if (/real.?estate|plot|builder|developer|infra|property|housing|villa|flat/.test(hay)) {
+    return { windowIst: 'सकाळी 10:00 – 11:30 AM IST', reason: 'Before Site Visits' };
+  }
+  if (/midc|manufactur|industrial|factory|engineering|cnc|metal|hardware|b2b/.test(hay)) {
+    return { windowIst: 'सकाळी 10:00 – 11:30 AM IST', reason: 'Morning Desk Check' };
+  }
+  if (/wedding|marriage|mandap|lawn|banquet|photo|studio|event|decor/.test(hay)) {
+    return { windowIst: 'सकाळी 10:30 AM – 12:00 PM IST', reason: 'Before Event Meetings' };
+  }
+  if (/cater|tiffin|mess|thali/.test(hay)) {
+    return { windowIst: 'सकाळी 10:30 AM – 12:00 PM IST', reason: 'Before Lunch Prep Rush' };
+  }
+  return { windowIst: 'दुपारी 2:00 – 4:30 PM IST', reason: 'Quiet Shop Hours' };
+}
+
 async function buildCustomWhatsAppMessage(cleanName, fullName) {
   const nicheInfo = detectNicheInfo(fullName);
-  const customHook = await generateGeminiCustomHook(cleanName, fullName, nicheInfo);
-
-  return [
-    `Namaskar *${cleanName}* Team,`,
-    ``,
-    `Me Praduman — Founder, *CorpOS Digital Studio* (Pune & Satara).`,
-    customHook,
-    ``,
-    `*Aamchi Services (100% Custom-Made):*`,
-    `• Tumche real photos, brand colors & modern mobile design`,
-    `• Simple Fast Build (₹999–₹1,499) | Custom Website & System (₹2,999–₹6,999)`,
-    `• Live preview phone var pahilyanantarach payment`,
-    ``,
-    `*Live Sample Demo (Example):*`,
+  const timing = resolveBestWhatsAppTiming(fullName);
+  const hay = String(fullName).toLowerCase();
+  const isDoc = /clinic|dental|dentist|doctor|dr\./.test(hay);
+  const greeting = isDoc ? 'नमस्कार डॉक्टर' : 'नमस्कार सर';
+  const variants = [
+    `${greeting}, Google वर ${cleanName} बघितलं — तुमच्या बिझनेससाठी एक छोटा फ्री मोबाईल डेमो बनवलाय, पाठवू का बघायला?`,
+    `${greeting}, ${cleanName} साठी मोबाईलवरून थेट बुकिंग/इन्क्वायरीचा एक छोटा फ्री डेमो तयार केलाय — बघायला पाठवू का?`,
+    `${greeting}, Google Maps वर ${cleanName} दिसलं — तुमच्या कामासाठी एक फ्री मोबाईल सॅम्पल बनवलाय, पाठवू का?`,
+  ];
+  let hash = 0;
+  for (let i = 0; i < cleanName.length; i++) hash = (hash * 31 + cleanName.charCodeAt(i)) >>> 0;
+  const step1 = variants[hash % variants.length];
+  const step2 = [
+    `धन्यवाद सर! हा छोटा सॅम्पल डेमो आहे (फोनवर १ मिनिटात उघडतो):`,
     nicheInfo.demoUrl,
     ``,
-    `*CorpOS Studio Main Website:*`,
-    SITE_URL,
-    ``,
-    `Aavdla tar ithech *"YES"* reply kara — tumchya sathi free custom preview pathavto.`,
-    `— *Praduman* | CorpOS Digital Studio`,
+    `मी Praduman (CorpOS Digital Studio, Maharashtra). ${cleanName} च्या नावाने, खऱ्या फोटोंनी आणि वेळेनुसार असाच 100% custom FREE preview बनवून देतो — आवडला तरच पुढे जाऊया, नाहीतर ₹0 खर्च. बनवू का?`,
   ].join('\n');
+  return { step1, step2, timing, demoUrl: nicheInfo.demoUrl };
 }
 
 async function tryExtractEmail(website) {
@@ -321,16 +350,19 @@ async function main() {
   if (waBatch.length > 0) {
     for (let i = 0; i < waBatch.length; i++) {
       const l = waBatch[i];
-      const rawMsg = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
-      const safeMsg = String(rawMsg || '').trim();
-      const waUrl = `${WA_BASE}${l.digits}?text=${encodeURIComponent(safeMsg)}`;
+      const waPack = await buildCustomWhatsAppMessage(l.cleanName, l.fullName);
+      const waStep1Url = `${WA_BASE}${l.digits}?text=${encodeURIComponent(waPack.step1)}`;
+      const waStep2Url = `${WA_BASE}${l.digits}?text=${encodeURIComponent(waPack.step2)}`;
       const cardText =
-        `📱 WhatsApp Lead ${i + 1}/${waBatch.length} (${istDate})\n` +
-        `🏢 ${l.cleanName} (+${l.digits})\n\n` +
-        `${safeMsg}\n\n` +
-        `👇 खालील बटण दाबा → WhatsApp मध्ये थेट Send करा!`;
+        `⏰ Best WhatsApp Time: ${waPack.timing.windowIst} (${waPack.timing.reason})\n` +
+        `📱 Lead ${i + 1}/${waBatch.length} (${istDate}) — ${l.cleanName} (+${l.digits})\n\n` +
+        `1️⃣ STEP 1 (आधी हा नॅचरल मेसेज पाठव — झिरो लिंक, झिरो "Founder"):\n` +
+        `${waPack.step1}\n\n` +
+        `2️⃣ STEP 2 (त्यांनी "हो / पाठवा" म्हटल्यावरच हा पाठव):\n` +
+        `${waPack.step2}`;
       const sent = await sendTelegram(cardText, [
-        [{ text: `💬 Send WhatsApp to ${l.cleanName.slice(0, 28)}`, url: waUrl }],
+        [{ text: `💬 Step 1: Opener (${l.cleanName.slice(0, 20)})`, url: waStep1Url }],
+        [{ text: `🚀 Step 2: Send Demo (After Reply)`, url: waStep2Url }],
       ]);
       if (sent?.ok) {
         waSentOkCount++;

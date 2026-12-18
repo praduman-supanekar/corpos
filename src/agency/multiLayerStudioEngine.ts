@@ -335,7 +335,7 @@ export async function buildMultiLayerWebsite(
   // =========================================================================
   const t1 = Date.now();
   const fallbackBlueprint: Layer1Blueprint = {
-    headline: `${options.company} — ${options.city || 'Pune & Satara'}`,
+    headline: `${options.company} — ${options.city || 'Maharashtra, India'}`,
     subheadline: `Bespoke ${options.niche} experience crafted with transparent pricing and instant WhatsApp assistance.`,
     sections: ['Hero', 'Interactive Studio / Tool', 'Verified Offerings', 'Trust & Process', 'WhatsApp CTA & Footer'],
     groundedOffers: services.length > 0 ? services : [`Signature ${options.niche} Package`],
@@ -348,7 +348,7 @@ export async function buildMultiLayerWebsite(
     'Return ONLY a valid JSON object (no markdown prose) with keys: headline, subheadline, sections (string[]), groundedOffers (string[]), interactiveSpec (string), primaryCta (string).',
     `Business: ${options.company}`,
     `Niche: ${options.niche} (${layer1Bundle.serviceCategory})`,
-    `City: ${options.city || 'Pune & Satara, Maharashtra, India'}`,
+    `City: ${options.city || 'Maharashtra, India'}`,
     `Services/Prices (MUST preserve verbatim): ${services.join(' | ') || 'Custom consultation'}`,
     layer1Bundle.promptDirective,
   ].join('\n\n');
