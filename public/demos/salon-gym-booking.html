@@ -3,10 +3,10 @@
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Atelier Noir &amp; IronPulse — Luxury Salon, Spa &amp; Fitness Studio</title>
+<title>Atelier Noir &amp; IronPulse — Slot Booking</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -16,53 +16,53 @@
       theme: {
         extend: {
           "colors": {
-            "primary-fixed": "#ffdea5",
-            "surface-tint": "#e8c17a",
-            "secondary-container": "#474742",
-            "surface": "#121316",
-            "background": "#121316",
-            "on-secondary-fixed": "#1c1c18",
-            "on-tertiary-fixed": "#011a41",
-            "on-primary": "#412d00",
-            "surface-dim": "#121316",
-            "on-tertiary-container": "#31456e",
-            "on-background": "#e3e2e6",
-            "surface-container-high": "#292a2d",
+            "tertiary-fixed-dim": "#b2c6f6",
+            "tertiary-container": "#a0b4e3",
+            "outline-variant": "#4e4639",
             "surface-bright": "#38393c",
-            "on-primary-fixed": "#271900",
-            "secondary": "#c9c6c0",
-            "primary": "#f2ca83",
-            "primary-container": "#d4af6a",
-            "secondary-fixed": "#e5e2db",
+            "surface-container-lowest": "#0d0e11",
+            "surface-container-low": "#1b1b1f",
+            "tertiary": "#bcd0ff",
+            "on-primary-container": "#5b4205",
+            "on-secondary-fixed": "#1c1c18",
             "secondary-fixed-dim": "#c9c6c0",
             "surface-variant": "#343538",
-            "error-container": "#93000a",
-            "surface-container": "#1f1f23",
+            "inverse-primary": "#775a1d",
+            "on-secondary-fixed-variant": "#474742",
+            "primary": "#f2ca83",
+            "primary-fixed": "#ffdea5",
+            "on-surface-variant": "#d1c5b4",
+            "surface": "#121316",
+            "on-surface": "#e3e2e6",
+            "on-primary-fixed": "#271900",
+            "primary-fixed-dim": "#e8c17a",
             "on-error-container": "#ffdad6",
             "tertiary-fixed": "#d8e2ff",
-            "tertiary": "#bcd0ff",
-            "error": "#ffb4ab",
-            "on-error": "#690005",
-            "surface-container-lowest": "#0d0e11",
-            "on-surface": "#e3e2e6",
-            "primary-fixed-dim": "#e8c17a",
-            "surface-container-highest": "#343538",
-            "tertiary-fixed-dim": "#b2c6f6",
-            "on-secondary": "#31312c",
-            "outline": "#9a8f80",
-            "surface-container-low": "#1b1b1f",
-            "on-tertiary": "#1a3057",
-            "on-secondary-fixed-variant": "#474742",
-            "outline-variant": "#4e4639",
-            "inverse-primary": "#775a1d",
-            "on-tertiary-fixed-variant": "#32466f",
-            "on-secondary-container": "#b7b5af",
-            "on-primary-container": "#5b4205",
+            "on-background": "#e3e2e6",
             "inverse-surface": "#e3e2e6",
-            "tertiary-container": "#a0b4e3",
+            "primary-container": "#d4af6a",
+            "on-secondary": "#31312c",
             "on-primary-fixed-variant": "#5c4205",
+            "surface-tint": "#e8c17a",
+            "error": "#ffb4ab",
+            "background": "#121316",
+            "on-secondary-container": "#b7b5af",
+            "on-tertiary-container": "#31456e",
+            "surface-container-high": "#292a2d",
+            "surface-dim": "#121316",
+            "on-tertiary-fixed-variant": "#32466f",
             "inverse-on-surface": "#2f3034",
-            "on-surface-variant": "#d1c5b4"
+            "on-tertiary": "#1a3057",
+            "surface-container-highest": "#343538",
+            "secondary": "#c9c6c0",
+            "on-error": "#690005",
+            "error-container": "#93000a",
+            "secondary-container": "#474742",
+            "outline": "#9a8f80",
+            "surface-container": "#1f1f23",
+            "secondary-fixed": "#e5e2db",
+            "on-tertiary-fixed": "#011a41",
+            "on-primary": "#412d00"
           },
           "borderRadius": {
             "DEFAULT": "0.125rem",
@@ -71,129 +71,126 @@
             "full": "0.75rem"
           },
           "spacing": {
-            "space-md": "1rem",
             "margin": "1.5rem",
-            "space-sm": "0.5rem",
-            "space-lg": "1.5rem",
-            "gutter": "1.5rem",
             "space-xl": "2.5rem",
-            "space-xs": "0.25rem"
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem"
           },
           "fontFamily": {
-            "headline-sm": ["Playfair Display"],
-            "display-lg": ["Playfair Display"],
-            "headline-lg": ["Playfair Display"],
-            "body-sm": ["DM Sans"],
-            "body-md": ["DM Sans"],
-            "headline-md": ["Playfair Display"],
-            "body-lg": ["DM Sans"],
             "label-lg": ["DM Sans"],
             "label-md": ["DM Sans"],
-            "display-lg-mobile": ["Playfair Display"],
-            "label-sm": ["DM Sans"]
+            "body-lg": ["DM Sans"],
+            "headline-sm": ["Playfair Display"],
+            "label-sm": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "headline-md": ["Playfair Display"],
+            "display-lg": ["Playfair Display"],
+            "body-sm": ["DM Sans"],
+            "headline-lg": ["Playfair Display"],
+            "display-lg-mobile": ["Playfair Display"]
           },
           "fontSize": {
-            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
-            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
-            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
-            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
-            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
             "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "500" }],
             "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "500" }],
-            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
-            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "500" }]
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "500" }]
           }
         }
       }
     }
   </script>
 <style>
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
     }
 
-    /* Border-Beam subtle animated glow on featured package */
-    @keyframes borderBeam {
-      0% {
-        transform: translateX(-100%);
+    @keyframes blurFadeIn {
+      from {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(10px);
       }
-      100% {
-        transform: translateX(200%);
+      to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
       }
+    }
+
+    .blur-fade {
+      animation: blurFadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-150%) skewX(-20deg); }
+      100% { transform: translateX(250%) skewX(-20deg); }
+    }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-150%) skewX(-20deg);
+      animation: shimmerSweep 3.8s infinite ease-in-out;
+      pointer-events: none;
     }
 
     .border-beam-card {
       position: relative;
-      overflow: hidden;
+      border: 1px solid rgba(212, 175, 106, 0.22);
+      transition: border-color 0.3s ease, transform 0.25s ease;
     }
 
-    .border-beam-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 50%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #f2ca83, transparent);
-      animation: borderBeam 3.5s linear infinite;
-      pointer-events: none;
-      z-index: 2;
+    .border-beam-card:hover {
+      border-color: rgba(212, 175, 106, 0.55);
+      transform: translateY(-2px);
     }
 
-    /* Shimmer CTA effect */
-    @keyframes ctaShimmer {
-      0% {
-        transform: translateX(-120%) skewX(-18deg);
-      }
-      100% {
-        transform: translateX(220%) skewX(-18deg);
-      }
+    .tactile-card {
+      border: 1px solid rgba(212, 175, 106, 0.18);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
     }
 
-    .shimmer-cta {
-      position: relative;
-      overflow: hidden;
+    .tactile-card:hover {
+      border-color: rgba(212, 175, 106, 0.45);
     }
 
-    .shimmer-cta::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-      animation: ctaShimmer 3.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    /* GPU-only Blur-Fade scroll reveal */
-    .reveal-item {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-
-    .reveal-item.is-visible {
-      opacity: 1;
-      transform: translateY(0);
+    .tactile-card.is-selected {
+      border-color: rgba(212, 175, 106, 0.85);
+      background-color: rgba(212, 175, 106, 0.08);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .border-beam-card::before,
-      .shimmer-cta::after {
-        animation: none;
+      .blur-fade,
+      .shimmer-btn::after {
+        animation: none !important;
       }
-      .reveal-item {
-        opacity: 1;
-        transform: none;
-        transition: none;
+      .border-beam-card:hover,
+      .tactile-card {
+        transform: none !important;
+        transition: none !important;
       }
     }
   </style>
+
+
 <!-- CORPOS_MOTION_ENGINE_V5 (salon) -->
 <style id="corpos-motion-engine">
   :root {
@@ -245,23 +242,9 @@
   @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
-  #corpos-particle-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none;
-  }
-  #corpos-orbit-ring {
-    position: fixed; top: 14%; right: -90px; width: 250px; height: 250px;
-    border-radius: 9999px;
-    border: 1.5px dashed var(--corpos-glow-a);
-    box-shadow: 0 0 36px var(--corpos-glow-a), inset 0 0 32px var(--corpos-glow-b);
-    z-index: 0; pointer-events: none;
-    animation: corposOrbitSpin 26s linear infinite;
-  }
-  #corpos-orbit-ring::after {
-    content: ""; position: absolute; top: 18px; left: 32px; width: 11px; height: 11px;
-    border-radius: 9999px; background: var(--corpos-accent);
-    box-shadow: 0 0 14px var(--corpos-accent);
-  }
+  #corpos-particle-canvas { display: none !important; }
+  #corpos-orbit-ring { display: none !important; }
+  
   @keyframes corposOrbitSpin {
     0% { transform: rotate(0deg) scale(1); }
     50% { transform: rotate(180deg) scale(1.06); }
@@ -326,177 +309,161 @@
 <header class="sticky top-0 z-40 w-full bg-surface-container-low dark:bg-surface-container-low">
 <div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
 <a aria-label="Back to Agency" class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200 active:scale-95 transition-transform duration-150 flex items-center justify-center p-1" href="../agency.html">
-<span class="material-symbols-outlined">arrow_back</span>
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
 </a>
-<span class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface tracking-tight font-bold">Atelier Noir &amp; IronPulse</span>
+<span class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface tracking-tight font-bold text-center">Atelier Noir &amp; IronPulse</span>
 <span aria-hidden="true" class="text-primary dark:text-primary flex items-center justify-center p-1">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="material-symbols-outlined" data-icon="diamond">diamond</span>
 </span>
 </div>
 </header>
 <!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT SLOT BOOKING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>EDITORIAL STYLING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PERSONAL TRAINING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRIORITY CHECK-IN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT SLOT BOOKING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>EDITORIAL STYLING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PERSONAL TRAINING</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRIORITY CHECK-IN</span></div></div><!-- /CORPOS_RIBBON_V5 -->
+
 <main class="flex-1 w-full">
 <!-- Hero Section -->
-<section class="relative w-full overflow-hidden bg-surface-container-lowest">
-<div class="absolute inset-0">
-<div class="absolute inset-0 bg-gradient-to-b from-surface/70 via-surface/80 to-surface"></div>
-</div>
-<div class="relative max-w-7xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
-<div class="max-w-2xl space-y-5">
-<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container/90 border border-primary-container/30 text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-primary text-sm">diamond</span><span>PRIVATE SANCTUARY &amp; PERFORMANCE STUDIO</span></div>
-<h1 class="font-display-lg-mobile text-display-lg-mobile sm:font-display-lg sm:text-display-lg text-on-surface">
-            Precision Grooming &amp; Disciplined Performance
-          </h1>
-<p class="font-body-md text-body-md sm:font-body-lg sm:text-body-lg text-on-surface-variant max-w-xl">
-            Reserve bespoke hair, botanical scalp rituals, or private strength &amp; turf coaching in one seamless dark-luxury experience.
-          </p>
-<div class="flex flex-wrap items-center gap-3 pt-2">
-<a class="shimmer-cta inline-flex items-center gap-2 bg-primary-container text-on-primary-fixed font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-primary transition-colors duration-200" href="#booking-studio">
-<span>Reserve Your Slot</span>
-<span class="material-symbols-outlined text-base">arrow_downward</span>
-</a>
-<a class="inline-flex items-center gap-2 bg-surface-container/80 border border-primary-container/40 text-on-surface font-label-lg text-label-lg px-5 py-3 rounded-lg hover:border-primary transition-colors duration-200" href="mailto:praduman.studio@gmail.com">
-<span class="material-symbols-outlined text-base text-primary">mail</span>
-<span>Concierge</span>
-</a>
-</div>
-</div>
+<section class="relative w-full min-h-[420px] sm:min-h-[480px] flex items-end overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-surface/35"></div>
+<div class="relative z-10 w-full max-w-7xl mx-auto px-6 py-10 sm:py-14 blur-fade">
+<h1 class="font-display-lg-mobile text-display-lg-mobile sm:font-display-lg sm:text-display-lg text-on-surface max-w-2xl mb-3">
+          Precision Grooming &amp; Disciplined Performance
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+          Reserve bespoke salon rituals, restorative spa therapy, or private strength &amp; turf coaching in real time.
+        </p>
 </div>
 </section>
-<!-- Dual Experience Showcase Bento -->
-<section class="max-w-7xl mx-auto px-6 py-8 sm:py-12">
+<!-- Featured Sanctuary Visual Cards -->
+<section class="w-full max-w-7xl mx-auto px-6 py-8">
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-<!-- Atelier Noir Card -->
-<article class="reveal-item group bg-surface-container border border-primary-container/20 hover:border-primary-container/45 rounded-xl overflow-hidden transition-colors duration-200">
-<div class="flex items-center justify-between px-6 pt-6 pb-2"><span class="px-3 py-1 rounded-full bg-surface/85 border border-primary-container/30 text-primary font-label-sm text-label-sm">ATELIER NOIR</span><span class="material-symbols-outlined text-primary text-xl">spa</span></div>
-<div class="p-6 space-y-2">
-<h2 class="font-headline-md text-headline-md text-on-surface">Botanical Spa &amp; Scalp Rituals</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-              Signature architectural cuts, warm-stone scalp therapy, and artisanal botanical elixirs in private suites.
+<article class="border-beam-card rounded-xl overflow-hidden bg-surface-container-low">
+<div class="p-6">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Atelier Noir</span>
+<h2 class="font-headline-md text-headline-md text-on-surface mt-1">Botanical Spa &amp; Scalp Rituals</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+              Warm basalt stone therapy, cryo-facial luminance, and precision architectural cuts in a quiet obsidian sanctuary.
             </p>
 </div>
 </article>
-<!-- IronPulse Card -->
-<article class="reveal-item group bg-surface-container border border-primary-container/20 hover:border-primary-container/45 rounded-xl overflow-hidden transition-colors duration-200">
-<div class="flex items-center justify-between px-6 pt-6 pb-2"><span class="px-3 py-1 rounded-full bg-surface/85 border border-primary-container/30 text-primary font-label-sm text-label-sm">IRONPULSE STUDIO</span><span class="material-symbols-outlined text-primary text-xl">fitness_center</span></div>
-<div class="p-6 space-y-2">
-<h2 class="font-headline-md text-headline-md text-on-surface">Strength &amp; Turf Zone</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-              1-on-1 barbell conditioning, sled turf sprints, and guided recovery protocols with certified performance coaches.
+<article class="border-beam-card rounded-xl overflow-hidden bg-surface-container-low">
+<div class="p-6">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">IronPulse Studio</span>
+<h2 class="font-headline-md text-headline-md text-on-surface mt-1">IronPulse Strength &amp; Turf Zone</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+              Calibrated Olympic lifting bays, private sled turf conditioning, and 1-on-1 metabolic performance coaching.
             </p>
 </div>
 </article>
 </div>
 </section>
-<!-- Interactive Booking Studio -->
-<section class="max-w-7xl mx-auto px-6 py-8 sm:py-12" id="booking-studio">
-<div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-<div>
-<p class="font-label-sm text-label-sm text-primary mb-1">LIVE RESERVATION DESK</p>
-<h2 class="font-headline-lg text-headline-lg text-on-surface">Curate Your Session</h2>
-</div>
-<!-- 1. Category Switcher -->
-<div aria-label="Experience Category" class="inline-flex p-1 rounded-xl bg-surface-container-low border border-primary-container/20 w-full sm:w-auto" role="tablist">
-<button aria-selected="true" class="category-tab flex-1 sm:flex-initial px-4 py-2.5 rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary-fixed transition-colors duration-200" data-category="salon" id="tab-salon" role="tab" type="button">
-            Salon &amp; Spa
-          </button>
-<button aria-selected="false" class="category-tab flex-1 sm:flex-initial px-4 py-2.5 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-category="gym" id="tab-gym" role="tab" type="button">
-            Gym &amp; Turf
-          </button>
-</div>
-</div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-<!-- Left 8 Columns: Services, Specialists, IST Slots -->
+<!-- Interactive Booking Workspace -->
+<section class="w-full max-w-7xl mx-auto px-6 pb-16 pt-2">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left 8 Columns: Interactive Selectors -->
 <div class="lg:col-span-8 space-y-8">
-<!-- 2. Service & Package Selector (Multi-select) -->
-<div class="reveal-item space-y-4">
-<div class="flex items-center justify-between">
-<h3 class="font-headline-sm text-headline-sm text-on-surface">1. Select Services &amp; Packages</h3>
+<!-- 1. Category Switcher -->
+<div class="bg-surface-container-low rounded-xl p-5 sm:p-6 border border-primary-container/20">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary">01 / EXPERIENCE</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Select Sanctuary</h2>
+</div>
+<div aria-label="Experience Category" class="inline-flex p-1 rounded-full bg-surface border border-primary-container/25 self-start sm:self-auto" role="tablist">
+<button aria-selected="true" class="px-4 py-2 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-fixed transition-colors duration-200" id="tab-salon" role="tab" type="button">
+                  Salon &amp; Spa
+                </button>
+<button aria-selected="false" class="px-4 py-2 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200" id="tab-gym" role="tab" type="button">
+                  Gym &amp; Turf
+                </button>
+</div>
+</div>
+</div>
+<!-- 2. Service & Package Selector -->
+<div>
+<div class="flex items-baseline justify-between mb-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary">02 / SERVICES &amp; PACKAGES</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Curate Your Session</h2>
+</div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Multi-select enabled</span>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="services-grid">
-<!-- Populated dynamically by JS -->
+<!-- Populated by JS -->
 </div>
 </div>
 <!-- 3. Stylist / Trainer Picker -->
-<div class="reveal-item space-y-4">
-<h3 class="font-headline-sm text-headline-sm text-on-surface">2. Choose Your Specialist</h3>
+<div>
+<div class="mb-4">
+<span class="font-label-sm text-label-sm text-primary">03 / SPECIALIST</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5" id="specialist-heading">Choose Your Stylist or Therapist</h2>
+</div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="specialists-grid">
-<!-- Populated dynamically by JS -->
+<!-- Populated by JS -->
 </div>
 </div>
-<!-- 4. IST Time-Slot Locker -->
-<div class="reveal-item space-y-4">
-<div class="flex flex-wrap items-center justify-between gap-2">
-<h3 class="font-headline-sm text-headline-sm text-on-surface">3. Lock IST Time Slot</h3>
-<div class="flex items-center gap-3 font-label-sm text-label-sm text-on-surface-variant">
-<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-container"></span>Selected</span>
-<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-surface-container-highest"></span>Booked</span>
+<!-- 4. Time-Slot Locker -->
+<div>
+<div class="flex items-baseline justify-between mb-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary">04 / TIME-SLOT LOCKER (IST)</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Lock Your Arrival Window</h2>
 </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Today • IST</span>
 </div>
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="slots-grid">
-<!-- Populated dynamically by JS -->
+<!-- Populated by JS -->
 </div>
 </div>
 </div>
-<!-- Right 4 Columns: 5. Instant Live Booking Summary Slip -->
+<!-- Right 4 Columns: Instant Live Booking Summary Slip -->
 <aside class="lg:col-span-4 lg:sticky lg:top-24">
-<div class="reveal-item bg-surface-container border border-primary-container/30 rounded-xl p-6 space-y-5">
-<div class="flex items-center justify-between pb-4 border-b border-primary-container/15">
+<div class="bg-surface-container-low rounded-xl p-6 border border-primary-container/30 space-y-5">
+<div class="flex items-center justify-between border-b border-primary-container/15 pb-4">
 <div>
-<p class="font-label-sm text-label-sm text-primary">BOOKING SUMMARY SLIP</p>
-<h3 class="font-headline-sm text-headline-sm text-on-surface" id="summary-category-label">Atelier Noir Salon &amp; Spa</h3>
+<span class="font-label-sm text-label-sm text-primary">LIVE SUMMARY SLIP</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Your Reservation</h3>
 </div>
-<span class="material-symbols-outlined text-primary">receipt_long</span>
+<span class="material-symbols-outlined text-primary" data-icon="receipt_long">receipt_long</span>
 </div>
-<!-- Selected Services List -->
-<div class="space-y-2">
-<p class="font-label-sm text-label-sm text-on-surface-variant">SELECTED SERVICES</p>
-<ul class="space-y-2 text-body-sm font-body-sm" id="summary-services-list">
-<!-- Populated dynamically -->
-</ul>
+<div class="space-y-3 text-body-sm font-body-sm">
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Experience</span>
+<span class="text-on-surface font-medium" id="summary-experience">Salon &amp; Spa</span>
 </div>
-<!-- Specialist & Slot -->
-<div class="grid grid-cols-2 gap-3 pt-3 border-t border-primary-container/15">
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">SPECIALIST</p>
-<p class="font-body-sm text-body-sm text-on-surface mt-0.5" id="summary-specialist">—</p>
-</div>
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">IST TIME SLOT</p>
-<p class="font-body-sm text-body-sm text-on-surface tabular-nums mt-0.5" id="summary-slot">—</p>
-</div>
-</div>
-<!-- Totals -->
-<div class="pt-3 border-t border-primary-container/15 space-y-2">
-<div class="flex justify-between items-center text-body-sm font-body-sm text-on-surface-variant">
-<span>Total Duration</span>
-<span class="tabular-nums text-on-surface" id="summary-duration">0 mins</span>
+<div class="flex justify-between items-start gap-4">
+<span class="text-on-surface-variant shrink-0">Services</span>
+<span class="text-on-surface text-right" id="summary-services">None selected</span>
 </div>
 <div class="flex justify-between items-center">
-<span class="font-label-lg text-label-lg text-on-surface">Estimated Total</span>
+<span class="text-on-surface-variant">Specialist</span>
+<span class="text-on-surface" id="summary-specialist">Not selected</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Locked Slot</span>
+<span class="text-primary font-medium" id="summary-slot">Not locked</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant">Total Duration</span>
+<span class="text-on-surface tabular-nums" id="summary-duration">0 mins</span>
+</div>
+</div>
+<div class="border-t border-primary-container/15 pt-4 flex justify-between items-baseline">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Estimated Total</span>
 <span class="font-headline-md text-headline-md text-primary tabular-nums" id="summary-total">₹0</span>
 </div>
-</div>
-<!-- Guest Email & Confirm -->
-<form class="space-y-3 pt-2" id="booking-form" novalidate="">
+<form class="space-y-3 pt-1" id="booking-form">
 <div>
-<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5" for="guest-email">GUEST EMAIL FOR CONFIRMATION</label>
-<input class="w-full bg-surface border border-on-surface/20 focus:border-primary-container focus:ring-0 rounded-lg px-3.5 py-2.5 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant/50" id="guest-email" placeholder="you@domain.com" required="" type="email"/>
-<p class="hidden font-label-sm text-label-sm text-error mt-1" id="email-error">Please enter a valid email address.</p>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5" for="guest-email">Guest Email for Confirmation</label>
+<input class="w-full rounded-lg bg-surface border border-on-surface/20 px-3.5 py-2.5 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary-container focus:ring-0" id="guest-email" placeholder="you@example.com" required="" type="email"/>
 </div>
-<button class="shimmer-cta w-full bg-primary-container text-on-primary-fixed font-label-lg text-label-lg py-3 px-4 rounded-lg hover:bg-primary transition-colors duration-200 flex items-center justify-center gap-2" id="confirm-booking-btn" type="submit">
-<span>Confirm Reservation</span>
-<span class="material-symbols-outlined text-base">check_circle</span>
+<button class="shimmer-btn w-full rounded-lg bg-primary-container text-on-primary-fixed font-label-lg text-label-lg py-3 px-4 flex items-center justify-center gap-2 hover:bg-primary transition-colors duration-200" id="confirm-btn" type="submit">
+<span>Confirm Booking via Email</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="mail">mail</span>
 </button>
+<p class="hidden font-body-sm text-body-sm text-primary bg-primary-container/10 border border-primary-container/30 rounded-lg p-3" id="booking-feedback"></p>
 </form>
-<!-- Confirmation State -->
-<div class="hidden p-4 rounded-lg bg-primary-container/15 border border-primary-container/40 space-y-1.5" id="booking-confirmation">
-<div class="flex items-center gap-2 text-primary font-label-lg text-label-lg">
-<span class="material-symbols-outlined text-base">verified</span>
-<span>Slot Locked</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant" id="confirmation-details"></p>
+<div class="pt-2 border-t border-primary-container/15 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Concierge Email</span>
+<a class="text-primary hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
 </div>
 </div>
 </aside>
@@ -504,15 +471,13 @@
 </section>
 </main>
 <!-- Footer (Shared Component) -->
-<footer class="w-full bg-surface-container-lowest dark:bg-surface-container-lowest mt-12">
+<footer class="w-full bg-surface-container-lowest dark:bg-surface-container-lowest mt-auto">
 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-6 py-6 max-w-7xl mx-auto">
-<div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant">© 2025 Atelier Noir &amp; IronPulse</span>
-<a class="font-label-sm text-label-sm text-primary dark:text-primary hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
-</div>
-<div class="flex flex-wrap items-center justify-center gap-6">
-<a class="font-label-sm text-label-sm text-primary dark:text-primary hover:text-on-surface transition-colors duration-200 active:opacity-80 transition-opacity duration-150" href="../agency.html?niche=salon#inquiry">Get This For Your Business</a>
-<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200 active:opacity-80 transition-opacity duration-150" href="../agency.html">Back to Agency</a>
+<p class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant">© 2025 Atelier Noir &amp; IronPulse</p>
+<div class="flex flex-wrap items-center justify-center gap-6 font-label-sm text-label-sm">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
+<a class="text-primary dark:text-primary hover:text-primary-fixed transition-colors duration-200 active:opacity-80 transition-opacity duration-150" href="../agency.html?niche=salon#inquiry">Get This For Your Business</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200 active:opacity-80 transition-opacity duration-150" href="../agency.html">Back to Agency</a>
 </div>
 </div>
 </footer>
@@ -520,289 +485,243 @@
     (function () {
       const DATA = {
         salon: {
-          label: "Atelier Noir Salon & Spa",
+          label: "Salon & Spa",
+          specialistHeading: "Choose Your Stylist or Therapist",
           services: [
-            { id: "s1", name: "Architectural Haircut & Finish", duration: 60, price: 2400, featured: true, desc: "Precision dry-cut, wash & bespoke styling." },
-            { id: "s2", name: "Botanical Scalp Ritual", duration: 45, price: 3200, featured: false, desc: "Warm eucalyptus steam & rosemary oil infusion." },
-            { id: "s3", name: "Charcoal Detox Facial", duration: 60, price: 3800, featured: false, desc: "Deep pore purification & lymphatic sculpting." },
-            { id: "s4", name: "Noir Signature Grooming Package", duration: 105, price: 5200, featured: true, desc: "Cut, scalp ritual & express facial." }
+            { id: "s1", name: "Bespoke Haircut & Scalp Ritual", price: 2800, duration: 60, tag: "Signature" },
+            { id: "s2", name: "Obsidian Deep Tissue Massage", price: 4200, duration: 75, tag: "Recovery" },
+            { id: "s3", name: "Luminous Cryo-Facial", price: 3500, duration: 50, tag: "Skin" },
+            { id: "s4", name: "Beard & Hot Towel Shave", price: 1600, duration: 35, tag: "Grooming" }
           ],
           specialists: [
             { id: "sp1", name: "Aarav Mehta", role: "Creative Director" },
-            { id: "sp2", name: "Zoya Kapoor", role: "Botanical Therapist" },
-            { id: "sp3", name: "Kabir Sen", role: "Senior Stylist" }
-          ],
-          slots: [
-            { time: "10:30 AM IST", status: "available" },
-            { time: "12:00 PM IST", status: "booked" },
-            { time: "02:30 PM IST", status: "available" },
-            { time: "04:00 PM IST", status: "available" },
-            { time: "05:30 PM IST", status: "booked" },
-            { time: "07:00 PM IST", status: "available" },
-            { time: "08:15 PM IST", status: "available" },
-            { time: "09:00 PM IST", status: "booked" }
+            { id: "sp2", name: "Kavya Rao", role: "Lead Esthetician" },
+            { id: "sp3", name: "Vikram Sen", role: "Master Therapist" }
           ]
         },
         gym: {
-          label: "IronPulse Strength & Turf",
+          label: "Gym & Turf",
+          specialistHeading: "Choose Your Performance Coach",
           services: [
-            { id: "g1", name: "1-on-1 Barbell Conditioning", duration: 60, price: 2200, featured: true, desc: "Compound lift mechanics & progressive overload." },
-            { id: "g2", name: "Turf Sled & HIIT Sprint", duration: 45, price: 1800, featured: false, desc: "Metabolic conditioning on shock-absorbent turf." },
-            { id: "g3", name: "Mobility & Fascia Recovery", duration: 45, price: 2000, featured: false, desc: "Guided decompression & percussive therapy." },
-            { id: "g4", name: "IronPulse Performance Pass", duration: 90, price: 3500, featured: true, desc: "Strength session + turf conditioning + recovery." }
+            { id: "g1", name: "1-on-1 Olympic Strength Session", price: 2500, duration: 60, tag: "Strength" },
+            { id: "g2", name: "Turf Sled & Metabolic Conditioning", price: 1800, duration: 45, tag: "Conditioning" },
+            { id: "g3", name: "Mobility & Fascia Reset", price: 2200, duration: 50, tag: "Recovery" },
+            { id: "g4", name: "Private Turf & Rack Access (90m)", price: 1500, duration: 90, tag: "Open Bay" }
           ],
           specialists: [
-            { id: "gp1", name: "Vikram Rathore", role: "Head Strength Coach" },
-            { id: "gp2", name: "Nisha Nair", role: "Turf & Conditioning" },
-            { id: "gp3", name: "Rohan Verma", role: "Recovery Specialist" }
-          ],
-          slots: [
-            { time: "06:30 AM IST", status: "booked" },
-            { time: "07:30 AM IST", status: "available" },
-            { time: "09:00 AM IST", status: "available" },
-            { time: "11:00 AM IST", status: "available" },
-            { time: "05:00 PM IST", status: "booked" },
-            { time: "06:30 PM IST", status: "available" },
-            { time: "07:30 PM IST", status: "available" },
-            { time: "08:30 PM IST", status: "available" }
+            { id: "gp1", name: "Rohan Kapoor", role: "Head Strength Coach" },
+            { id: "gp2", name: "Meera Nair", role: "Athletic Conditioning" },
+            { id: "gp3", name: "Devansh Kulkarni", role: "Mobility Specialist" }
           ]
         }
       };
 
+      const TIME_SLOTS = [
+        { time: "10:00 AM", booked: false },
+        { time: "11:30 AM", booked: true },
+        { time: "01:00 PM", booked: false },
+        { time: "02:30 PM", booked: false },
+        { time: "04:00 PM", booked: true },
+        { time: "05:30 PM", booked: false },
+        { time: "07:00 PM", booked: false },
+        { time: "08:15 PM", booked: false }
+      ];
+
       const state = {
         category: "salon",
-        selectedServices: new Set(["s1"]),
-        selectedSpecialist: "sp1",
-        selectedSlot: "02:30 PM IST"
+        selectedServiceIds: new Set(["s1"]),
+        selectedSpecialistId: "sp1",
+        selectedSlot: "01:00 PM"
       };
 
+      const tabSalon = document.getElementById("tab-salon");
+      const tabGym = document.getElementById("tab-gym");
       const servicesGrid = document.getElementById("services-grid");
       const specialistsGrid = document.getElementById("specialists-grid");
+      const specialistHeading = document.getElementById("specialist-heading");
       const slotsGrid = document.getElementById("slots-grid");
-      const summaryCategoryLabel = document.getElementById("summary-category-label");
-      const summaryServicesList = document.getElementById("summary-services-list");
+
+      const summaryExperience = document.getElementById("summary-experience");
+      const summaryServices = document.getElementById("summary-services");
       const summarySpecialist = document.getElementById("summary-specialist");
       const summarySlot = document.getElementById("summary-slot");
       const summaryDuration = document.getElementById("summary-duration");
       const summaryTotal = document.getElementById("summary-total");
       const bookingForm = document.getElementById("booking-form");
       const guestEmail = document.getElementById("guest-email");
-      const emailError = document.getElementById("email-error");
-      const bookingConfirmation = document.getElementById("booking-confirmation");
-      const confirmationDetails = document.getElementById("confirmation-details");
-      const categoryTabs = document.querySelectorAll(".category-tab");
+      const bookingFeedback = document.getElementById("booking-feedback");
 
       function formatINR(amount) {
-        return "₹" + amount.toLocaleString("en-IN");
+        return "\u20B9" + amount.toLocaleString("en-IN");
+      }
+
+      function renderTabs() {
+        const isSalon = state.category === "salon";
+        tabSalon.setAttribute("aria-selected", String(isSalon));
+        tabGym.setAttribute("aria-selected", String(!isSalon));
+
+        if (isSalon) {
+          tabSalon.className = "px-4 py-2 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-fixed transition-colors duration-200";
+          tabGym.className = "px-4 py-2 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200";
+        } else {
+          tabGym.className = "px-4 py-2 rounded-full font-label-lg text-label-lg bg-primary-container text-on-primary-fixed transition-colors duration-200";
+          tabSalon.className = "px-4 py-2 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-200";
+        }
       }
 
       function renderServices() {
         const current = DATA[state.category];
         servicesGrid.innerHTML = "";
-        current.services.forEach((srv) => {
-          const isSelected = state.selectedServices.has(srv.id);
+        current.services.forEach((service) => {
+          const isSelected = state.selectedServiceIds.has(service.id);
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.dataset.serviceId = srv.id;
-          btn.className = [
-            "text-left p-4 rounded-xl border transition-colors duration-200 flex flex-col justify-between gap-3",
-            srv.featured ? "border-beam-card" : "",
-            isSelected
-              ? "bg-primary-container/15 border-primary-container"
-              : "bg-surface-container border-primary-container/20 hover:border-primary-container/45"
-          ].join(" ");
-
+          btn.className = `tactile-card text-left rounded-xl p-5 bg-surface-container-low flex flex-col justify-between gap-3 ${isSelected ? "is-selected" : ""}`;
+          btn.setAttribute("aria-pressed", String(isSelected));
           btn.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-label-lg text-label-lg text-on-surface">${srv.name}</p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">${srv.desc}</p>
-              </div>
-              <span class="material-symbols-outlined text-lg ${isSelected ? "text-primary" : "text-on-surface-variant"}">
-                ${isSelected ? "check_box" : "check_box_outline_blank"}
-              </span>
+            <div class="flex items-start justify-between gap-2 w-full">
+              <span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-surface text-primary border border-primary-container/25">${service.tag}</span>
+              <span class="material-symbols-outlined text-[20px] ${isSelected ? "text-primary" : "text-on-surface-variant/40"}">${isSelected ? "check_circle" : "radio_button_unchecked"}</span>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-primary-container/15 tabular-nums">
-              <span class="font-label-sm text-label-sm text-on-surface-variant">${srv.duration} mins</span>
-              <span class="font-label-lg text-label-lg text-primary">${formatINR(srv.price)}</span>
+            <div>
+              <h3 class="font-body-md text-body-md font-medium text-on-surface">${service.name}</h3>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-primary-container/10">
+                <span class="font-label-sm text-label-sm text-on-surface-variant">${service.duration} mins</span>
+                <span class="font-label-lg text-label-lg text-primary tabular-nums">${formatINR(service.price)}</span>
+              </div>
             </div>
           `;
-
           btn.addEventListener("click", () => {
-            if (state.selectedServices.has(srv.id)) {
-              if (state.selectedServices.size > 1) {
-                state.selectedServices.delete(srv.id);
-              }
+            if (state.selectedServiceIds.has(service.id)) {
+              state.selectedServiceIds.delete(service.id);
             } else {
-              state.selectedServices.add(srv.id);
+              state.selectedServiceIds.add(service.id);
             }
-            bookingConfirmation.classList.add("hidden");
             renderServices();
             renderSummary();
           });
-
           servicesGrid.appendChild(btn);
         });
       }
 
       function renderSpecialists() {
         const current = DATA[state.category];
+        specialistHeading.textContent = current.specialistHeading;
         specialistsGrid.innerHTML = "";
         current.specialists.forEach((sp) => {
-          const isSelected = state.selectedSpecialist === sp.id;
+          const isSelected = state.selectedSpecialistId === sp.id;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = [
-            "text-left p-4 rounded-xl border transition-colors duration-200",
-            isSelected
-              ? "bg-primary-container/15 border-primary-container"
-              : "bg-surface-container border-primary-container/20 hover:border-primary-container/45"
-          ].join(" ");
-
+          btn.className = `tactile-card text-left rounded-xl p-4 bg-surface-container-low flex items-center justify-between gap-3 ${isSelected ? "is-selected" : ""}`;
+          btn.setAttribute("aria-pressed", String(isSelected));
           btn.innerHTML = `
-            <p class="font-label-lg text-label-lg text-on-surface">${sp.name}</p>
-            <p class="font-label-sm text-label-sm text-on-surface-variant mt-1">${sp.role}</p>
+            <div>
+              <div class="font-body-md text-body-md font-medium text-on-surface">${sp.name}</div>
+              <div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">${sp.role}</div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] ${isSelected ? "text-primary" : "text-on-surface-variant/40"}">${isSelected ? "verified" : "person"}</span>
           `;
-
           btn.addEventListener("click", () => {
-            state.selectedSpecialist = sp.id;
-            bookingConfirmation.classList.add("hidden");
+            state.selectedSpecialistId = sp.id;
             renderSpecialists();
             renderSummary();
           });
-
           specialistsGrid.appendChild(btn);
         });
       }
 
       function renderSlots() {
-        const current = DATA[state.category];
         slotsGrid.innerHTML = "";
-        current.slots.forEach((slot) => {
-          const isBooked = slot.status === "booked";
+        TIME_SLOTS.forEach((slot) => {
           const isSelected = state.selectedSlot === slot.time;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.disabled = isBooked;
-          btn.className = [
-            "px-3 py-2.5 rounded-lg border font-label-md text-label-md tabular-nums transition-colors duration-200",
-            isBooked
-              ? "bg-surface-container-highest/50 border-outline-variant/30 text-on-surface-variant/40 cursor-not-allowed line-through"
-              : isSelected
-                ? "bg-primary-container text-on-primary-fixed border-primary-container"
-                : "bg-surface-container border-primary-container/20 text-on-surface hover:border-primary-container/60"
-          ].join(" ");
+          btn.disabled = slot.booked;
+          if (slot.booked) {
+            btn.className = "rounded-lg py-2.5 px-3 bg-surface-container-lowest border border-on-surface/10 text-on-surface-variant/40 font-label-md text-label-md line-through cursor-not-allowed";
+          } else if (isSelected) {
+            btn.className = "rounded-lg py-2.5 px-3 bg-primary-container text-on-primary-fixed font-label-md text-label-md font-medium transition-colors duration-150";
+          } else {
+            btn.className = "rounded-lg py-2.5 px-3 bg-surface-container-low border border-primary-container/20 text-on-surface hover:border-primary-container/60 font-label-md text-label-md transition-colors duration-150";
+          }
           btn.textContent = slot.time;
-
-          if (!isBooked) {
+          if (!slot.booked) {
             btn.addEventListener("click", () => {
               state.selectedSlot = slot.time;
-              bookingConfirmation.classList.add("hidden");
               renderSlots();
               renderSummary();
             });
           }
-
           slotsGrid.appendChild(btn);
         });
       }
 
       function renderSummary() {
         const current = DATA[state.category];
-        summaryCategoryLabel.textContent = current.label;
+        const chosenServices = current.services.filter((s) => state.selectedServiceIds.has(s.id));
+        const chosenSpecialist = current.specialists.find((sp) => sp.id === state.selectedSpecialistId);
 
-        const chosenServices = current.services.filter((s) => state.selectedServices.has(s.id));
-        summaryServicesList.innerHTML = "";
-        let totalMins = 0;
-        let totalPrice = 0;
+        const totalAmount = chosenServices.reduce((sum, s) => sum + s.price, 0);
+        const totalDuration = chosenServices.reduce((sum, s) => sum + s.duration, 0);
 
-        chosenServices.forEach((s) => {
-          totalMins += s.duration;
-          totalPrice += s.price;
-          const li = document.createElement("li");
-          li.className = "flex justify-between items-center gap-2";
-          li.innerHTML = `
-            <span class="text-on-surface truncate">${s.name}</span>
-            <span class="text-primary tabular-nums shrink-0">${formatINR(s.price)}</span>
-          `;
-          summaryServicesList.appendChild(li);
-        });
-
-        const specialistObj = current.specialists.find((sp) => sp.id === state.selectedSpecialist);
-        summarySpecialist.textContent = specialistObj ? specialistObj.name : "—";
-        summarySlot.textContent = state.selectedSlot || "—";
-        summaryDuration.textContent = `${totalMins} mins`;
-        summaryTotal.textContent = formatINR(totalPrice);
+        summaryExperience.textContent = current.label;
+        summaryServices.textContent = chosenServices.length > 0
+          ? chosenServices.map((s) => s.name).join(", ")
+          : "None selected";
+        summarySpecialist.textContent = chosenSpecialist ? chosenSpecialist.name : "Not selected";
+        summarySlot.textContent = state.selectedSlot ? `${state.selectedSlot} IST` : "Not locked";
+        summaryDuration.textContent = `${totalDuration} mins`;
+        summaryTotal.textContent = formatINR(totalAmount);
       }
 
-      categoryTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const cat = tab.dataset.category;
-          if (cat === state.category) return;
-          state.category = cat;
-          const current = DATA[cat];
-          state.selectedServices = new Set([current.services[0].id]);
-          state.selectedSpecialist = current.specialists[0].id;
-          const firstAvailable = current.slots.find((sl) => sl.status === "available");
-          state.selectedSlot = firstAvailable ? firstAvailable.time : "";
+      tabSalon.addEventListener("click", () => {
+        if (state.category === "salon") return;
+        state.category = "salon";
+        state.selectedServiceIds = new Set(["s1"]);
+        state.selectedSpecialistId = "sp1";
+        renderTabs();
+        renderServices();
+        renderSpecialists();
+        renderSummary();
+      });
 
-          categoryTabs.forEach((t) => {
-            const active = t.dataset.category === cat;
-            t.setAttribute("aria-selected", active ? "true" : "false");
-            if (active) {
-              t.classList.add("bg-primary-container", "text-on-primary-fixed");
-              t.classList.remove("text-on-surface-variant");
-            } else {
-              t.classList.remove("bg-primary-container", "text-on-primary-fixed");
-              t.classList.add("text-on-surface-variant");
-            }
-          });
-
-          bookingConfirmation.classList.add("hidden");
-          renderServices();
-          renderSpecialists();
-          renderSlots();
-          renderSummary();
-        });
+      tabGym.addEventListener("click", () => {
+        if (state.category === "gym") return;
+        state.category = "gym";
+        state.selectedServiceIds = new Set(["g1"]);
+        state.selectedSpecialistId = "gp1";
+        renderTabs();
+        renderServices();
+        renderSpecialists();
+        renderSummary();
       });
 
       bookingForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const emailVal = guestEmail.value.trim();
-        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
-        if (!isValid) {
-          emailError.classList.remove("hidden");
-          guestEmail.focus();
+        const email = guestEmail.value.trim();
+        if (!email) return;
+
+        const current = DATA[state.category];
+        const chosenServices = current.services.filter((s) => state.selectedServiceIds.has(s.id));
+        if (chosenServices.length === 0) {
+          bookingFeedback.textContent = "Please select at least one service to confirm your slot.";
+          bookingFeedback.classList.remove("hidden");
           return;
         }
-        emailError.classList.add("hidden");
-        confirmationDetails.textContent = `Confirmation sent to ${emailVal} for ${state.selectedSlot} (${summaryTotal.textContent}).`;
-        bookingConfirmation.classList.remove("hidden");
+
+        const totalAmount = chosenServices.reduce((sum, s) => sum + s.price, 0);
+        bookingFeedback.textContent = `Reservation request prepared for ${email} (${state.selectedSlot} IST • ${formatINR(totalAmount)}). Concierge confirmation sent via praduman.studio@gmail.com.`;
+        bookingFeedback.classList.remove("hidden");
       });
 
-      // IntersectionObserver for GPU-only Blur-Fade reveals
-      const revealItems = document.querySelectorAll(".reveal-item");
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver((entries, obs) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              obs.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.1 });
-        revealItems.forEach((el) => observer.observe(el));
-      } else {
-        revealItems.forEach((el) => el.classList.add("is-visible"));
-      }
-
-      // Initial render
+      renderTabs();
       renderServices();
       renderSpecialists();
       renderSlots();
       renderSummary();
     })();
   </script>
+
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;

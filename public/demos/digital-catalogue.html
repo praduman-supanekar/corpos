@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shree Mahalaxmi Silk &amp; Saree Emporium | Satara</title>
-  <meta name="description" content="Direct lineage Paithani, Kanjivaram and Peshwai Nauvari silks from Mahalaxmi Heritage Looms, Satara. Interactive digital showroom and concierge order ledger.">
+  <title>Shree Mahalaxmi Silk &amp; Saree Emporium | Maharashtra</title>
+  <meta name="description" content="Direct lineage Paithani, Kanjivaram and Peshwai Nauvari silks from Mahalaxmi Heritage Looms, Maharashtra. Interactive digital showroom and concierge order ledger.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -2202,6 +2202,117 @@
     }
   
 </style>
+<!-- CORPOS_MOTION_ENGINE_V5 (midc) -->
+<style id="corpos-motion-engine">
+  :root {
+    --corpos-accent: #F59E0B;
+    --corpos-accent2: #38BDF8;
+    --corpos-glow-a: rgba(245, 158, 11, 0.20);
+    --corpos-glow-b: rgba(56, 189, 248, 0.18);
+  }
+  html { scroll-behavior: auto; }
+  body { position: relative; overflow-x: clip; }
+
+  #corpos-scroll-bar {
+    position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
+    background: linear-gradient(90deg, var(--corpos-accent), var(--corpos-accent2), var(--corpos-accent));
+    background-size: 200% 100%;
+    animation: corposBarFlow 3s linear infinite;
+    z-index: 9999; pointer-events: none;
+    box-shadow: 0 0 14px var(--corpos-accent);
+  }
+  @keyframes corposBarFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+  header {
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  }
+
+  #corpos-kinetic-ribbon {
+    position: relative; z-index: 20; overflow: hidden;
+    border-bottom: 1px solid rgba(120, 120, 120, 0.16);
+    background: linear-gradient(90deg, var(--corpos-glow-a), rgba(255,255,255,0.03) 50%, var(--corpos-glow-b));
+    padding: 8px 0;
+  }
+  .corpos-mq-track {
+    display: flex; width: max-content; gap: 28px;
+    animation: corposMarquee 20s linear infinite;
+    will-change: transform;
+  }
+  .corpos-mq-item {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .corpos-mq-dot {
+    width: 7px; height: 7px; border-radius: 9999px;
+    background: var(--corpos-accent);
+    box-shadow: 0 0 10px var(--corpos-accent);
+    animation: corposPulseDot 1.8s ease-in-out infinite;
+  }
+  @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+  @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+  #corpos-particle-canvas { display: none !important; }
+  #corpos-orbit-ring { display: none !important; }
+  
+  @keyframes corposOrbitSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  main, footer {
+    position: relative; z-index: 1;
+  }
+
+  /* Magic UI Spotlight Card Hover & Interactive Elevation */
+  main article, [class*="rounded-2xl"], [class*="rounded-3xl"] {
+    position: relative;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+  }
+  main article:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px -12px var(--corpos-glow-a);
+  }
+  .corpos-spotlight {
+    --mx: 50%; --my: 50%;
+    background-image: radial-gradient(320px circle at var(--mx) var(--my), var(--corpos-glow-a), transparent 72%);
+  }
+
+  /* Apple Shimmer & Magnetic Tactile Buttons */
+  button, a[class*="bg-"] {
+    position: relative; overflow: hidden;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  }
+  button.corpos-shimmer::after, a.corpos-shimmer::after {
+    content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
+    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.42) 50%, transparent 85%);
+    animation: corposSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes corposSweep { 0%, 50% { left: -120%; } 100% { left: 160%; } }
+  button:active, a:active { transform: scale(0.95) !important; }
+
+  .corpos-ripple {
+    position: absolute; border-radius: 9999px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, var(--corpos-glow-a) 60%, transparent 100%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: corposRippleOut 520ms ease-out forwards;
+  }
+  @keyframes corposRippleOut {
+    to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #corpos-particle-canvas, #corpos-orbit-ring { display: none !important; }
+  }
+</style>
+<!-- CORPOS_MOTION_CDNS_V5 -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
 <body>
 
@@ -2210,7 +2321,7 @@
     <div class="site-container header-inner">
       <a href="#hero" class="brand-mark" aria-label="Shree Mahalaxmi Silk &amp; Saree Emporium Home">
         <span class="brand-title">Shree Mahalaxmi Silk</span>
-        <span class="brand-sub">Satara &middot; Heritage Looms</span>
+        <span class="brand-sub">Maharashtra &middot; Heritage Looms</span>
       </a>
 
       <nav aria-label="Main Navigation">
@@ -2230,6 +2341,7 @@
       </div>
     </div>
   </header>
+<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>PRECISION CNC & VMC</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>ISO GRADE TOLERANCE</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE SKU SPECS & MOQ</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT BULK RFQ</span></div></div><!-- /CORPOS_RIBBON_V5 -->
 
   <!-- MAISON GALLERY HERO -->
   <section class="hero-section" id="hero">
@@ -2237,12 +2349,12 @@
       <div class="hero-grid">
         <div class="hero-content">
           <div class="hero-meta-row">
-            <span class="hero-tag">Satara Sovereign Atelier</span>
+            <span class="hero-tag">Maharashtra Sovereign Atelier</span>
             <span class="hero-tag">Direct Master Weavers</span>
           </div>
           <h1 class="hero-title">Heirloom Silk Paithani &amp; Kanjivaram for <em>Generations</em>.</h1>
           <p class="hero-lead">
-            Curated by Mahalaxmi Heritage Looms in Satara. Pure Yeola mulberry silks, authentic interlocking temple Kanjivarams, and traditional Peshwai Nauvari drapes preserved with uncompromised certified zari.
+            Curated by Mahalaxmi Heritage Looms in Maharashtra. Pure Yeola mulberry silks, authentic interlocking temple Kanjivarams, and traditional Peshwai Nauvari drapes preserved with uncompromised certified zari.
           </p>
           <div class="hero-cta-group">
             <a href="#sig-ledger" class="btn-primary">Explore Silk Ledger</a>
@@ -2258,7 +2370,7 @@
           <ul class="aside-spec-list">
             <li>
               <span>Regional Hub</span>
-              <span>Satara, Maharashtra</span>
+              <span>Maharashtra, Maharashtra</span>
             </li>
             <li>
               <span>Master Weaver Unit</span>
@@ -2290,7 +2402,7 @@
       <div class="sig-lookbook-wrap" id="sig-ledger">
         <div class="sig-lookbook-head sig-reveal">
           <div>
-            <span class="sig-eyebrow">SATARA, MAHARASHTRA · INTERACTIVE-DIGITAL-CATALOGUE</span>
+            <span class="sig-eyebrow">Maharashtra, MAHARASHTRA · INTERACTIVE-DIGITAL-CATALOGUE</span>
             <svg class="sig-hairline-svg" width="56" height="2" viewBox="0 0 56 2" fill="none" aria-hidden="true"><line x1="0" y1="1" x2="56" y2="1" stroke="currentColor" stroke-width="1" /></svg>
             <h1 class="sig-display-serif" style="font-size:clamp(34px,4.8vw,64px);margin-top:12px;">Shree Mahalaxmi Silk &amp; Saree Emporium</h1>
           </div>
@@ -2529,7 +2641,7 @@
     <div class="site-container">
       <div class="heritage-grid">
         <div>
-          <span class="kicker">Satara Master Loom Archive</span>
+          <span class="kicker">Maharashtra Master Loom Archive</span>
           <h2>The Craftsmanship Lineage Behind Every Yard</h2>
           <p style="margin-bottom: 18px;">
             At Mahalaxmi Heritage Looms, weaving is not an automated assembly; it is a slow architectural balance of warp tension and pure zari weft. From the Yeola cluster pit-looms to the master Kanjivaram draw-boys, our artisans weave heirloom textiles designed to be passed down through mother-to-daughter wedding trousseaus.
@@ -2607,7 +2719,7 @@
       var openTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-sig-open-drawer]'));
 
       var companyName = "Shree Mahalaxmi Silk & Saree Emporium";
-      var cityName = "Satara, Maharashtra";
+      var cityName = "Maharashtra, Maharashtra";
       var waNumber = "";
       var cart = [];
 
@@ -2844,6 +2956,168 @@
     })();
   
 
+</script>
+<script id="corpos-motion-runtime">
+(function () {
+  if (window.__corposMotionV5) return;
+  window.__corposMotionV5 = true;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calmMode = false;
+  const confettiOnSubmit = false;
+
+  const bar = document.createElement('div');
+  bar.id = 'corpos-scroll-bar';
+  document.body.prepend(bar);
+
+  let ring = null;
+  if (!calmMode && !reduced) {
+    ring = document.createElement('div');
+    ring.id = 'corpos-orbit-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.prepend(ring);
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'corpos-particle-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = window.innerWidth, h = window.innerHeight;
+      const resize = () => {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      const count = w < 640 ? 18 : 26;
+      const dots = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+        a: 0.22 + Math.random() * 0.38,
+      }));
+      function drawParticles() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > w) d.vx *= -1;
+          if (d.y < 0 || d.y > h) d.vy *= -1;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 158, 11, ' + d.a + ')';
+          ctx.fill();
+          for (let j = i + 1; j < dots.length; j++) {
+            const d2 = dots[j];
+            const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+            if (dist < 105) {
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y);
+              ctx.strokeStyle = 'rgba(245, 158, 11, ' + (0.12 * (1 - dist / 105)).toFixed(3) + ')';
+              ctx.lineWidth = 1; ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawParticles);
+      }
+      requestAnimationFrame(drawParticles);
+    }
+  }
+
+  // Shimmer on primary CTAs + Spotlight Card tracking
+  document.querySelectorAll('button, a').forEach((btn) => {
+    const cls = String(btn.className || '');
+    if (cls.includes('bg-[') || /bg-(primary|emerald|teal|amber|blue|stone-9|slate-9)/.test(cls)) {
+      btn.classList.add('corpos-shimmer');
+    }
+  });
+  if (!reduced) {
+    document.querySelectorAll('main article').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.classList.add('corpos-spotlight');
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+    });
+  }
+
+  // Tactile Ripple Burst on tap/click
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, a[role="button"]') : null;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'corpos-ripple';
+    const size = Math.max(rect.width, rect.height, 44);
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (e.clientX - rect.left) + 'px';
+    rip.style.top = (e.clientY - rect.top) + 'px';
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 550);
+  }, { passive: true });
+
+  // Confetti celebration on form submit (only for eligible niches)
+  if (confettiOnSubmit && !reduced) {
+    document.addEventListener('submit', () => {
+      if (typeof window.confetti === 'function') {
+        window.confetti({ particleCount: 65, spread: 68, origin: { y: 0.7 }, disableForReducedMotion: true });
+      }
+    });
+  }
+
+  // Scroll Progress + Orbital Parallax
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
+      bar.style.width = pct.toFixed(1) + '%';
+      if (ring) {
+        ring.style.transform = 'translate3d(0,' + (window.scrollY * 0.1).toFixed(1) + 'px,0) rotate(' + (window.scrollY * 0.18).toFixed(1) + 'deg)';
+      }
+      ticking = false;
+    });
+  }, { passive: true });
+
+  // GSAP v3.15 ScrollTrigger + Lenis v1.3.30 Smooth Scroll Choreography
+  window.addEventListener('load', () => {
+    if (reduced) return;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const Lenis = window.Lenis;
+    if (gsap && ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      if (Lenis && !calmMode) {
+        const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const hero = document.querySelector('main section:first-of-type');
+        if (hero) {
+          gsap.from(hero, { y: 20, opacity: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity' });
+        }
+        document.querySelectorAll('main section:not(:first-of-type)').forEach((sec) => {
+          gsap.from(sec, {
+            y: 28, opacity: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: sec, start: 'top 86%', once: true },
+          });
+        });
+        document.querySelectorAll('main article').forEach((card, idx) => {
+          gsap.from(card, {
+            y: 22, opacity: 0, duration: 0.55, delay: (idx % 3) * 0.07, ease: 'power2.out', clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: card, start: 'top 90%', once: true },
+          });
+        });
+      });
+    }
+  });
+})();
 </script>
 </body>
 </html>

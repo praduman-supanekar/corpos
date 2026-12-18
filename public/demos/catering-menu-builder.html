@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maharaja & Sons | Royal Maharashtrian Catering | Pune & Satara</title>
+  <title>Maharaja & Sons | Royal Maharashtrian Catering | Maharashtra & India</title>
   
   <!-- Typography Tokens: Gelasio (Display & Primary Serif) + Ubuntu Mono (Tabular Data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -892,6 +892,8 @@
       }
     }
   </style>
+
+
 <!-- CORPOS_MOTION_ENGINE_V5 (hotel) -->
 <style id="corpos-motion-engine">
   :root {
@@ -943,23 +945,9 @@
   @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
-  #corpos-particle-canvas {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    z-index: 0; pointer-events: none;
-  }
-  #corpos-orbit-ring {
-    position: fixed; top: 14%; right: -90px; width: 250px; height: 250px;
-    border-radius: 9999px;
-    border: 1.5px dashed var(--corpos-glow-a);
-    box-shadow: 0 0 36px var(--corpos-glow-a), inset 0 0 32px var(--corpos-glow-b);
-    z-index: 0; pointer-events: none;
-    animation: corposOrbitSpin 26s linear infinite;
-  }
-  #corpos-orbit-ring::after {
-    content: ""; position: absolute; top: 18px; left: 32px; width: 11px; height: 11px;
-    border-radius: 9999px; background: var(--corpos-accent);
-    box-shadow: 0 0 14px var(--corpos-accent);
-  }
+  #corpos-particle-canvas { display: none !important; }
+  #corpos-orbit-ring { display: none !important; }
+  
   @keyframes corposOrbitSpin {
     0% { transform: rotate(0deg) scale(1); }
     50% { transform: rotate(180deg) scale(1.06); }
@@ -1023,7 +1011,7 @@
   <!-- TOP EDITORIAL METADATA BAR -->
   <div class="top-meta-bar">
     <div class="container top-meta-inner">
-      <span>Vol. XXXVI — Pune & Satara Culinary Register</span>
+      <span>Vol. XXXVI — Maharashtra & India Culinary Register</span>
       <span>ISO 22000 Certified Satvik & Shahi Operations</span>
       <span class="tabular-num">Direct Concierge: +91 98220 18450</span>
     </div>
@@ -1051,6 +1039,7 @@
   </header>
 <!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE QR TABLE MENU</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>WOOD-FIRED TANDOOR</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>SINGLE-ESTATE BREWS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT KOT ORDER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE QR TABLE MENU</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>WOOD-FIRED TANDOOR</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>SINGLE-ESTATE BREWS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>INSTANT KOT ORDER</span></div></div><!-- /CORPOS_RIBBON_V5 -->
 
+
   <main>
     <!-- HERO: ASYMMETRIC EDITORIAL SPLIT (40/60) -->
     <section class="hero-split" id="hero">
@@ -1066,12 +1055,12 @@
           </h1>
 
           <p class="hero-copy">
-            Experience authentic Maharashtrian hospitality across Pune &amp; Satara with our bespoke interactive menu builder and instant WhatsApp quote generator.
+            Experience authentic Maharashtrian hospitality across Maharashtra & India with our bespoke interactive menu builder and instant WhatsApp quote generator.
           </p>
 
           <div class="hero-actions">
             <a href="#builder" class="btn btn-primary">Start Live Estimate</a>
-            <a href="https://wa.me/919822018450?text=Namaskar%20Maharaja%20Caterers,%20I%20would%20like%20to%20enquire%20for%20catering%20services%20in%20Pune/Satara." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+            <a href="https://wa.me/919822018450?text=Namaskar%20Maharaja%20Caterers,%20I%20would%20like%20to%20enquire%20for%20catering%20services%20in%20Pune/Maharashtra." class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
               WhatsApp Concierge
             </a>
           </div>
@@ -1179,7 +1168,7 @@
             <div class="control-card">
               <div class="control-card-title">
                 <span class="mono-label">Parameter 01 / Scale &amp; Territory</span>
-                <span class="mono-label" id="venue-status">Pune &amp; Satara Region</span>
+                <span class="mono-label" id="venue-status">Maharashtra & India Region</span>
               </div>
 
               <div class="slider-container">
@@ -1212,7 +1201,7 @@
                   <label for="event-city" class="mono-label" style="display: block; margin-bottom: 6px;">Event Location</label>
                   <select id="event-city" onchange="updateCalculations()" style="width: 100%; padding: 10px; font-family: var(--font-mono); font-size: 0.85rem; border: 1px solid var(--color-hairline-dark); background: #fff; border-radius: 0;">
                     <option value="pune">Pune Metropolitan Area</option>
-                    <option value="satara">Satara &amp; Wai Region</option>
+                    <option value="Maharashtra">Maharashtra &amp; Wai Region</option>
                     <option value="destination">Mahabaleshwar / Destination</option>
                   </select>
                 </div>
@@ -1285,7 +1274,7 @@
                   <div class="item-checkbox-wrap">
                     <input type="checkbox" class="dish-check" data-name="Special Sabudana Vada w/ Peanut Chutney" data-price="55" data-cat="starter" onchange="updateCalculations()">
                     <div>
-                      <span class="item-label-text">Special Satara Sabudana Vada</span>
+                      <span class="item-label-text">Special Maharashtra Sabudana Vada</span>
                       <span class="item-desc-text">Served with roasted peanut sweet-spicy dahi chutney.</span>
                     </div>
                   </div>
@@ -1333,7 +1322,7 @@
                   <div class="item-checkbox-wrap">
                     <input type="checkbox" class="dish-check" data-name="Traditional Bharli Vangi (Stuffed Brinjal)" data-price="75" data-cat="main" checked onchange="updateCalculations()">
                     <div>
-                      <span class="item-label-text">Satara Stuffed Bharli Vangi</span>
+                      <span class="item-label-text">Maharashtra Stuffed Bharli Vangi</span>
                       <span class="item-desc-text">Tender purple brinjals stuffed with roasted peanut, sesame &amp; dry coconut gravy.</span>
                     </div>
                   </div>
@@ -1510,7 +1499,7 @@
             <div class="receipt-header">
               <div class="receipt-id">
                 <span>ESTIMATE REGISTER #MS-2025</span>
-                <span class="tabular-num" id="receipt-date">PUNE / SATARA</span>
+                <span class="tabular-num" id="receipt-date">PUNE / Maharashtra</span>
               </div>
               <h3 class="editorial-h3" style="font-size: 1.35rem;">Banquet Tabular Receipt</h3>
               <p style="font-size: 0.8125rem; color: var(--color-muted); margin-top: 4px;">
@@ -1674,7 +1663,7 @@
             </div>
             <div class="fact-card">
               <strong style="display:block; font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 4px;">Dual Central Kitchens</strong>
-              <p style="font-size: 0.8125rem; color: var(--color-muted);">Commercial production facilities located at Shivaji Nagar (Pune) and MIDC Wai (Satara) for seamless logistics.</p>
+              <p style="font-size: 0.8125rem; color: var(--color-muted);">Commercial production facilities located at Shivaji Nagar (Pune) and MIDC Wai (Maharashtra) for seamless logistics.</p>
             </div>
             <div class="fact-card">
               <strong style="display:block; font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 4px;">Capacity to 5,000 Pax</strong>
@@ -1682,7 +1671,7 @@
             </div>
             <div class="fact-card">
               <strong style="display:block; font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 4px;">Zero Food Waste Policy</strong>
-              <p style="font-size: 0.8125rem; color: var(--color-muted);">Partnership with local Robin Hood Army chapters in Pune &amp; Satara for verified surplus distribution.</p>
+              <p style="font-size: 0.8125rem; color: var(--color-muted);">Partnership with local Robin Hood Army chapters in Maharashtra & India for verified surplus distribution.</p>
             </div>
           </div>
         </div>
@@ -1704,7 +1693,7 @@
               <span class="tabular-num" style="font-family: var(--font-mono); font-weight: 700; font-size: 1.25rem;">02</span>
               <div>
                 <strong>Complimentary Food Tasting</strong>
-                <p style="color: var(--color-muted); font-size: 0.825rem; margin-top: 2px;">Visit our tasting suite in Pune or Satara to savor your finalized menu with family elders.</p>
+                <p style="color: var(--color-muted); font-size: 0.825rem; margin-top: 2px;">Visit our tasting suite in Pune or Maharashtra to savor your finalized menu with family elders.</p>
               </div>
             </div>
 
@@ -1747,10 +1736,10 @@
           <p>
             <strong>Pune Central Kitchen:</strong><br>
             Plot 42, Senapati Bapat Road, Shivaji Nagar, Pune 411016<br><br>
-            <strong>Satara Regency Facility:</strong><br>
-            Near Powai Naka, Rajwada Road, Satara 415001<br><br>
+            <strong>Maharashtra Regency Facility:</strong><br>
+            Near Powai Naka, Rajwada Road, Maharashtra 415001<br><br>
             <strong>Service Reach:</strong><br>
-            Pune, PCMC, Satara, Wai, Mahabaleshwar, Karad, Kolhapur
+            Pune, PCMC, Maharashtra, Wai, Mahabaleshwar, Karad, Kolhapur
           </p>
         </div>
 
@@ -1940,9 +1929,9 @@
       if (state.city === 'pune') {
         logisticsFee = 0;
         logisticsLabel = 'Pune Metro (Complimentary)';
-      } else if (state.city === 'satara') {
+      } else if (state.city === 'Maharashtra') {
         logisticsFee = 3500;
-        logisticsLabel = 'Satara Base Setup';
+        logisticsLabel = 'Maharashtra Base Setup';
       } else if (state.city === 'destination') {
         logisticsFee = 9500;
         logisticsLabel = 'Ghat Transit (Destination)';
@@ -2030,6 +2019,7 @@
       applyPreset('wedding');
     });
   </script>
+
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;
