@@ -1,0 +1,21 @@
+@layer components {
+  /* Demo typography for preset previews — loaded via styles/globals.css */
+  .animator-demo-frame .text-animation-stage {
+    padding: clamp(1rem, 5cqi, 1.5rem);
+    font-size: clamp(1rem, 10cqi, 2rem);
+    perspective: 900px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .animator-demo-frame .text-animation-title,
+  .animator-demo-frame .text-animation-kinetic-word {
+    text-align: center;
+    letter-spacing: -0.025em;
+  }
+
+  .animator-demo-frame .text-animation-title {
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,39 @@
+import {
+  Codepen,
+  Facebook,
+  Github,
+  Instagram,
+  Linkedin,
+  Twitch,
+  Twitter,
+  Youtube,
+} from "lucide-react";
+import FlowerMenu from "@/animata/navigation/flower-menu";
+import type { Meta, StoryObj } from "@/types/demo";
+
+const meta = {
+  title: "Navigation/Flower Menu",
+  component: FlowerMenu,
+  argTypes: {},
+} satisfies Meta<typeof FlowerMenu>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = {
+  args: {
+    menuItems: [
+      { icon: Github, href: "https://github.com/", label: "GitHub" },
+      { icon: Twitter, href: "https://twitter.com/", label: "Twitter" },
+      { icon: Instagram, href: "https://instagram.com/", label: "Instagram" },
+      { icon: Linkedin, href: "https://www.linkedin.com/", label: "LinkedIn" },
+      { icon: Youtube, href: "https://www.youtube.com/", label: "YouTube" },
+      { icon: Twitch, href: "https://www.twitch.tv/", label: "Twitch" },
+      { icon: Facebook, href: "https://www.facebook.com/", label: "Facebook" },
+      { icon: Codepen, href: "https://www.codepen.io/", label: "Codepen" },
+    ],
+    animationDuration: 220,
+    togglerSize: 48,
+    triggerLabel: "Social links",
+  },
+};

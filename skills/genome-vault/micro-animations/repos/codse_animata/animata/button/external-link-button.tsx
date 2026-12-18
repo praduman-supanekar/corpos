@@ -1,0 +1,20 @@
+import { ArrowTopRightIcon } from "@radix-ui/react-icons";
+
+interface ButtonTitleProps {
+  /**
+   * Button title
+   */
+  text: string;
+}
+
+export default function ExternalLinkButton({ text = "Open Link" }: ButtonTitleProps) {
+  return (
+    <button
+      type="button"
+      className="group/link flex h-12 items-center justify-center gap-2 rounded-full bg-pink-600 px-6 text-sm font-semibold text-white hover:cursor-pointer hover:text-yellow-300"
+    >
+      <span>{text}</span>
+      <ArrowTopRightIcon className="size-4 opacity-75 transition-all group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-hover/link:scale-110 group-hover/link:text-yellow-300 group-hover/link:opacity-100" />
+    </button>
+  );
+}

@@ -1,0 +1,205 @@
+.ln-tools-section {
+  position: relative;
+  z-index: 4;
+}
+.ln-tools-inner {
+  max-width: 1324px;
+  margin: auto;
+  padding-inline: 24px;
+}
+.ln-tools-gallery {
+  container-type: inline-size;
+}
+.ln-tools-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  --tools-radius: 24px;
+  --tools-inset: 6px;
+}
+.ln-tools-list {
+  display: grid;
+  gap: 3px;
+  grid-auto-rows: 1fr;
+  background: var(--bg-card);
+  padding: var(--tools-inset);
+  border-radius: var(--tools-radius);
+}
+.ln-tools-card {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 17px;
+  column-gap: 13px;
+  align-items: start;
+  align-content: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--text-primary);
+  padding: clamp(10px, 1cqw, 14px) clamp(14px, 1.45cqw, 20px);
+  border-radius: calc(var(--tools-radius) - var(--tools-inset));
+  transition: background-color 0.28s ease;
+}
+.ln-tools-card[data-active],
+.ln-tools-card:focus-visible {
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-card));
+}
+.ln-tools-card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+.ln-tools-card svg {
+  margin-top: 2px;
+  color: var(--text-muted);
+  transition:
+    color 0.25s,
+    transform 0.28s var(--ease-out);
+}
+.ln-tools-card > svg:last-of-type {
+  margin-top: 3px;
+}
+.ln-tools-progress {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--text-primary);
+  opacity: 0.055;
+  transform-origin: left;
+  animation: ln-tools-countdown 5.2s linear forwards;
+}
+@keyframes ln-tools-countdown {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ln-tools-card[data-active] svg {
+  color: var(--text-primary);
+}
+.ln-tools-card:hover > svg:last-of-type {
+  transform: translate(1px, -1px);
+}
+.ln-tools-card h3 {
+  font:
+    500 17px/1.35 'Geist',
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.ln-tools-card p {
+  margin: 5px 0 0;
+  font:
+    400 14px/1.5 'Geist',
+    sans-serif;
+  color: var(--text-muted);
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+.ln-tools-tag {
+  display: none;
+}
+.ln-tools-frame {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  background: var(--bg-body);
+  padding: clamp(10px, 1.45cqw, 20px);
+  border: var(--tools-inset) solid var(--bg-card);
+  border-radius: var(--tools-radius);
+  overflow: hidden;
+}
+.ln-tools-shots {
+  position: relative;
+  aspect-ratio: 21 / 13;
+}
+.ln-tools-shots img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+.ln-tools-shots .is-active {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ln-tools-shots img {
+    transition:
+      opacity 0.32s ease,
+      transform 0.5s var(--ease-out);
+    transform: scale(0.987);
+  }
+  .ln-tools-shots img.is-active {
+    transform: none;
+  }
+}
+@container (width < 1120px) {
+  .ln-tools-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  }
+  .ln-tools-desc {
+    display: none;
+  }
+  .ln-tools-tag {
+    display: block;
+  }
+  .ln-tools-card {
+    column-gap: 10px;
+    padding: 12px 14px;
+  }
+  .ln-tools-card h3 {
+    font-size: 16px;
+  }
+  .ln-tools-card p {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+}
+@container (width < 920px) {
+  .ln-tools-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+    --tools-radius: 18px;
+    --tools-inset: 5px;
+  }
+  .ln-tools-tag {
+    display: none;
+  }
+  .ln-tools-card {
+    align-items: center;
+    padding: 10px 12px;
+  }
+  .ln-tools-card h3 {
+    font-size: 15px;
+  }
+  .ln-tools-card > svg,
+  .ln-tools-card > svg:last-of-type {
+    margin: 0;
+  }
+}
+@container (width < 770px) {
+  .ln-tools-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .ln-tools-frame {
+    grid-row: 1;
+  }
+  .ln-tools-card {
+    padding: 13px 15px;
+    column-gap: 14px;
+  }
+  .ln-tools-tag {
+    display: block;
+  }
+  .ln-tools-card h3 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .ln-tools-inner {
+    padding-inline: 16px;
+  }
+}

@@ -1,17 +1,32 @@
-# 15 Top GitHub Micro-Animations, Transitions & UI Interaction Repos (Full Extracted Source)
+# 30 Top GitHub Micro-Animations, Shaders & Trending UI Motion Repos
 
-- **IanLunn_Hover**: 240 files (411 KB) -> `repos/IanLunn_Hover/`
-- **Splidejs_splide**: 174 files (250 KB) -> `repos/Splidejs_splide/`
-- **animate-css_animate.css**: 132 files (317 KB) -> `repos/animate-css_animate.css/`
-- **argyleink_transition.css**: 69 files (31 KB) -> `repos/argyleink_transition.css/`
-- **davidjerleke_embla-carousel**: 433 files (4096 KB) -> `repos/davidjerleke_embla-carousel/`
-- **elrumordelaluz_csshake**: 19 files (69 KB) -> `repos/elrumordelaluz_csshake/`
-- **emilkowalski_sonner**: 12 files (74 KB) -> `repos/emilkowalski_sonner/`
-- **formkit_auto-animate**: 56 files (146 KB) -> `repos/formkit_auto-animate/`
-- **ibelick_motion-primitives**: 320 files (1206 KB) -> `repos/ibelick_motion-primitives/`
-- **inorganik_countUp.js**: 10 files (53 KB) -> `repos/inorganik_countUp.js/`
-- **jonsuh_hamburgers**: 43 files (58 KB) -> `repos/jonsuh_hamburgers/`
-- **mattboldt_typed.js**: 63 files (607 KB) -> `repos/mattboldt_typed.js/`
-- **nolimits4web_swiper**: 251 files (1085 KB) -> `repos/nolimits4web_swiper/`
-- **pqoqubbw_icons**: 1015 files (4096 KB) -> `repos/pqoqubbw_icons/`
-- **tobiasahlin_SpinKit**: 6 files (26 KB) -> `repos/tobiasahlin_SpinKit/`
+- **DavidHDev_react-bits** -> `repos/DavidHDev_react-bits/`
+- **IanLunn_Hover** -> `repos/IanLunn_Hover/`
+- **Splidejs_splide** -> `repos/Splidejs_splide/`
+- **animate-css_animate.css** -> `repos/animate-css_animate.css/`
+- **argyleink_transition.css** -> `repos/argyleink_transition.css/`
+- **barvian_number-flow** -> `repos/barvian_number-flow/`
+- **codse_animata** -> `repos/codse_animata/`
+- **danielpetho_fancy** -> `repos/danielpetho_fancy/`
+- **davidjerleke_embla-carousel** -> `repos/davidjerleke_embla-carousel/`
+- **elrumordelaluz_csshake** -> `repos/elrumordelaluz_csshake/`
+- **emilkowalski_sonner** -> `repos/emilkowalski_sonner/`
+- **emilkowalski_vaul** -> `repos/emilkowalski_vaul/`
+- **formkit_auto-animate** -> `repos/formkit_auto-animate/`
+- **ibelick_motion-primitives** -> `repos/ibelick_motion-primitives/`
+- **inorganik_countUp.js** -> `repos/inorganik_countUp.js/`
+- **jonsuh_hamburgers** -> `repos/jonsuh_hamburgers/`
+- **karthikmudunuri_eldoraui** -> `repos/karthikmudunuri_eldoraui/`
+- **lukeed_clsx** -> `repos/lukeed_clsx/`
+- **mattboldt_typed.js** -> `repos/mattboldt_typed.js/`
+- **nolimits4web_atropos** -> `repos/nolimits4web_atropos/`
+- **nolimits4web_swiper** -> `repos/nolimits4web_swiper/`
+- **nolly-studio_cult-ui** -> `repos/nolly-studio_cult-ui/`
+- **paper-design_shaders** -> `repos/paper-design_shaders/`
+- **pqoqubbw_icons** -> `repos/pqoqubbw_icons/`
+- **rive-app_rive-wasm** -> `repos/rive-app_rive-wasm/`
+- **rough-stuff_rough-notation** -> `repos/rough-stuff_rough-notation/`
+- **shshaw_Splitting** -> `repos/shshaw_Splitting/`
+- **tobiasahlin_SpinKit** -> `repos/tobiasahlin_SpinKit/`
+- **ui-layouts_uilayouts** -> `repos/ui-layouts_uilayouts/`
+- **wagerfield_parallax** -> `repos/wagerfield_parallax/`

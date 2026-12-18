@@ -1,0 +1,90 @@
+@layer components {
+  .card-spread {
+    --ease-throw: cubic-bezier(0.22, 1.18, 0.36, 1);
+    --ease-gather: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  /* Every card sits at the stage's bottom center; transforms alone stack or fan them. */
+  .card-spread-item {
+    /* Stacked: a loose pile with a hint of each card behind. */
+    --x: 0rem;
+    --y: 0rem;
+    --r: var(--deck-r);
+    transform: translate3d(calc(-50% + var(--x)), var(--y), 0) rotate(var(--r));
+    transition: transform 520ms var(--ease-gather);
+  }
+
+  .card-spread-item:nth-child(1) {
+    --deck-r: -4deg;
+    --fan-x: -9.5rem;
+    --fan-y: 1.25rem;
+    --fan-r: -14deg;
+    --peek-r: -7deg;
+  }
+
+  .card-spread-item:nth-child(2) {
+    --deck-r: -1.5deg;
+    --fan-x: -3.25rem;
+    --fan-y: 0rem;
+    --fan-r: -5deg;
+    --peek-r: -3deg;
+  }
+
+  .card-spread-item:nth-child(3) {
+    --deck-r: 1.5deg;
+    --fan-x: 3.25rem;
+    --fan-y: 0rem;
+    --fan-r: 5deg;
+    --peek-r: 3deg;
+  }
+
+  .card-spread-item:nth-child(4) {
+    --deck-r: 4deg;
+    --fan-x: 9.5rem;
+    --fan-y: 1.25rem;
+    --fan-r: 14deg;
+    --peek-r: 7deg;
+  }
+
+  /* Hover peek on the stacked deck: the pile loosens a little. */
+  .card-spread:not(:has(.card-spread-toggle:checked)) .card-spread-stage:hover .card-spread-item {
+    --r: var(--peek-r);
+    transition-duration: 300ms;
+  }
+
+  /* Spread: the cards throw out into a fan, outer cards farthest. */
+  .card-spread:has(.card-spread-toggle:checked) .card-spread-item {
+    --x: var(--fan-x);
+    --y: var(--fan-y);
+    --r: var(--fan-r);
+    transition: transform 480ms var(--ease-throw);
+  }
+
+  .card-spread:has(.card-spread-toggle:checked) .card-spread-item:nth-child(2),
+  .card-spread:has(.card-spread-toggle:checked) .card-spread-item:nth-child(3) {
+    transition-delay: 30ms;
+  }
+
+  .card-spread-open:has(.card-spread-toggle:focus-visible) {
+    outline: 2px solid #ffcc00;
+    outline-offset: 2px;
+  }
+
+  .card-spread-open__text--collapse {
+    display: none;
+  }
+
+  .card-spread:has(.card-spread-toggle:checked) .card-spread-open__text--expand {
+    display: none;
+  }
+
+  .card-spread:has(.card-spread-toggle:checked) .card-spread-open__text--collapse {
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-spread-item {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
