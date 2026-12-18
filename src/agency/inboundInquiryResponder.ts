@@ -453,7 +453,7 @@ async function notifyTelegramAutoReplied(env: NodeJS.ProcessEnv, draft: PendingE
     `Subject: ${draft.subject}`,
     `Client Asked: ${String(clientSnippet || '').replace(/\s+/g, ' ').slice(0, 160)}`,
     '',
-    `Meera Sent: ${String(draft.replyPlain || '').slice(0, 320)}`,
+    `Meera Sent: ${String(draft.replyPlain || '').slice(0, 2500)}`,
   ].join('\n');
   await fetch(tgUrl, {
     method: 'POST',
