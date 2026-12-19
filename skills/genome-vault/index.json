@@ -1,7 +1,7 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-18T10:22:46.034Z",
+  "updatedAt": "2026-12-19T01:07:34.274Z",
   "totalSkills": 2,
   "harvestedRepos": [
     "lordicondev/ui-components",
@@ -25,13 +25,14 @@
       "harvested": "2026-12-18"
     }
   ],
-  "sizeMb": 0.04,
+  "sizeMb": 213.1,
   "usedQueries": {
     "motion-graphics": [
       "gsap scrolltrigger website animation"
     ],
     "micro-animations": [
-      "css micro-interactions ui components"
+      "css micro-interactions ui components",
+      "spotlight card hover effect tailwind css"
     ],
     "typography-fonts": [
       "variable fonts css animation showcase"
