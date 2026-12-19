@@ -168,6 +168,28 @@ export function buildDynamicLayerSkillPack(
       : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
   // Load 17th Manager Vault (Orchestrator & Taste Brain) first so pairing & anti-slop rules govern every layer
+  // AWWWARDS_REGISTRY_WIRED_V1: Load Pre-Tested Core UI/Motion Blocks + Matching Niche Blueprint
+  const regDir = path.join(rootDir, 'skills/awwwards-registry');
+  let registryBlock = '';
+  if (fs.existsSync(regDir)) {
+    const regParts: string[] = [];
+    const nicheFile = path.join(regDir, 'niches', primaryVault + '.md');
+    if (fs.existsSync(nicheFile)) {
+      regParts.push('[PRE-TESTED NICHE BLUEPRINT — FOLLOW STRICTLY]\n' + fs.readFileSync(nicheFile, 'utf8').trim());
+    }
+    const coreDir = path.join(regDir, 'core');
+    if (fs.existsSync(coreDir)) {
+      const coreFiles = fs.readdirSync(coreDir).sort();
+      for (const cf of coreFiles) {
+        const content = fs.readFileSync(path.join(coreDir, cf), 'utf8').trim();
+        if (content) regParts.push('[PRE-TESTED CORE BLOCK: ' + cf + ']\n' + content.slice(0, 1100));
+      }
+    }
+    if (regParts.length) {
+      registryBlock = '[CORPOS PRE-TESTED AWWWARDS COMPONENT REGISTRY — COMPOSE & CUSTOMIZE THESE TESTED BLOCKS, NEVER BREAK THEM]\n' + regParts.join('\n\n');
+    }
+  }
+
   const managerDir = path.join(vaultRoot, 'skill-orchestrator-taste');
   let managerHeader = '';
   if (fs.existsSync(managerDir)) {
@@ -194,6 +216,7 @@ export function buildDynamicLayerSkillPack(
   const chunks: string[] = [
     COMMON_SENSE_TASTE_RULES,
     managerHeader,
+    registryBlock,
     (fs.existsSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md')) ? fs.readFileSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md'), 'utf8') : ''),
     buildMasterVaultIndex(vaultRoot),
     `[ACTIVE VAULT TARGET: ${primaryVault} (DEEP-PULL ENABLED) | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,

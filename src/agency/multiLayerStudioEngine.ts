@@ -802,6 +802,10 @@ export async function buildMultiLayerWebsite(
     });
   } else {
     try {
+      // ZERO_BLANK_SCREEN_GUARD_V1: Ensure gsap.from never traps cards at opacity:0 & add graceful img fallback
+      workingHtml = workingHtml
+        .replace(/gsap\.from\(([^,]+),\s*\{(?![^}]*immediateRender)/g, 'gsap.from($1, { immediateRender: false, ')
+        .replace(/<img\b(?![^>]*onerror=)/gi, '<img onerror="this.style.display=\'none\'" ');
       const enhanced = enhanceStitchHtmlWithMotion(workingHtml, options.niche);
       const motionGate = runDeterministicCodeAndIdGate(enhanced, brief);
       if (motionGate.jsSyntaxErrors.length === 0) {
