@@ -345,40 +345,56 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
     });
   }, { passive: true });
 
-  // GSAP v3.15 ScrollTrigger + Lenis v1.3.30 Smooth Scroll Choreography
+  // GSAP 3.12.5 Safe Touch-First Motion Choreography (NEVER traps cards at opacity:0!)
   window.addEventListener('load', () => {
-    if (reduced) return;
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
     const Lenis = window.Lenis;
-    if (gsap && ScrollTrigger) {
+
+    // 1. Desktop-only Lenis (never hijack Android/iOS touch scrolling)
+    if (!reduced && !isTouch && gsap && ScrollTrigger && Lenis && !calmMode) {
       gsap.registerPlugin(ScrollTrigger);
-      if (Lenis && !calmMode) {
-        const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      }
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const hero = document.querySelector('main section:first-of-type');
-        if (hero) {
-          gsap.from(hero, { y: 20, opacity: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity' });
-        }
-        document.querySelectorAll('main section:not(:first-of-type)').forEach((sec) => {
-          gsap.from(sec, {
-            y: 28, opacity: 0, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: sec, start: 'top 86%', once: true },
-          });
-        });
-        document.querySelectorAll('main article').forEach((card, idx) => {
-          gsap.from(card, {
-            y: 22, opacity: 0, duration: 0.55, delay: (idx % 3) * 0.07, ease: 'power2.out', clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: card, start: 'top 90%', once: true },
-          });
-        });
-      });
+      const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else if (gsap && ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
     }
+
+    // 2. Smooth transform-only IntersectionObserver motion (elements stay visible, zero blank screens!)
+    if (!reduced && 'IntersectionObserver' in window) {
+      const targets = document.querySelectorAll('main section, main article, [data-scene], .dish-card, .menu-card');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          if (gsap) {
+            gsap.fromTo(el, { y: 22, scale: 0.985 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+          } else {
+            el.style.opacity = '1';
+          }
+        });
+      }, { threshold: 0.04, rootMargin: '0px 0px 80px 0px' });
+      targets.forEach((el) => io.observe(el));
+    }
+
+    // 3. Ironclad Visibility Rescue Guard: rescue any Layer-2 element stuck at opacity:0 on mobile
+    const rescueInvisible = () => {
+      document.querySelectorAll('main section, main article, main [class*="card"], [data-scene]').forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        if (parseFloat(cs.opacity) < 0.15) {
+          el.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          el.style.visibility = 'visible';
+        }
+      });
+    };
+    setTimeout(rescueInvisible, 900);
+    window.addEventListener('scroll', () => setTimeout(rescueInvisible, 250), { passive: true });
   });
 })();
 </script>`;
