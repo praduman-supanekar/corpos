@@ -155,8 +155,28 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
-  #corpos-particle-canvas { display: none !important; }
-  #corpos-orbit-ring { display: none !important; }
+  #corpos-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  #corpos-orbit-ring {
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    animation: corposOrbitSpin 28s linear infinite;
+  }
   
   @keyframes corposOrbitSpin {
     0% { transform: rotate(0deg) scale(1); }

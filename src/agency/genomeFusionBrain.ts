@@ -48,9 +48,14 @@ export function buildMultiFusionGenomePrompt(
     return { seed: clientSeed, nicheVault, selectedFiles: [], promptContext: '' };
   }
 
-  const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  let index: { entries?: GenomeEntry[] } = {};
+  try {
+    index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+  } catch {
+    return { seed: clientSeed, nicheVault, selectedFiles: [], promptContext: '' };
+  }
   const entries: GenomeEntry[] = index.entries || [];
-  const byVault = (id: string) => entries.filter((e) => e.vault === id);
+  const byVault = (...ids: string[]) => entries.filter((e) => ids.includes(e.vault));
 
   const chosen: GenomeEntry[] = [
     ...pickMultiple(byVault('motion-graphics'), 2, `${clientSeed}:motion`),
@@ -168,19 +173,25 @@ export function buildDynamicLayerSkillPack(
     buildMasterVaultIndex(vaultRoot),
     `[ACTIVE VAULT TARGET: ${primaryVault} | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,
   ];
-  let used = chunks.join('\n').length;
+  // Reserve dedicated budget for actual vault skill bodies so SOP + index headers never starve Layer 1/2/5
+  const skillBudget = Math.max(2400, maxChars);
+  let used = 0;
 
   for (const folder of folders) {
+    if (used >= skillBudget) break;
     const dir = path.join(vaultRoot, folder);
     if (!fs.existsSync(dir)) continue;
     const isRelated = relatedVaults.includes(folder);
     const entries = listVaultFilesRecursive(dir, dir, 25);
     for (const file of entries) {
-      if (used >= maxChars) break;
-      const raw = fs.readFileSync(path.join(dir, file), 'utf8').trim();
-      const cap = isRelated ? 450 : 850;
-      const sliceBudget = Math.min(cap, maxChars - used);
-      if (sliceBudget < 120) break;
+      if (used >= skillBudget) break;
+      const rawFile = fs.readFileSync(path.join(dir, file), 'utf8');
+      // Strip YAML frontmatter so actual CSS/JS/motion patterns are preserved instead of metadata headers
+      const raw = rawFile.replace(/^---[\s\S]*?---\s*/m, '').replace(/\n{3,}/g, '\n\n').trim();
+      if (!raw) continue;
+      const cap = isRelated ? 750 : 1400;
+      const sliceBudget = Math.min(cap, skillBudget - used);
+      if (sliceBudget < 160) break;
       const tag = isRelated ? `CROSS-FUSION (${folder}/${file})` : `${folder}/${file}`;
       const block = `--- ${tag} ---\n${raw.slice(0, sliceBudget)}`;
       chunks.push(block);

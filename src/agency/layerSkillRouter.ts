@@ -194,14 +194,14 @@ export function synthesizeUniqueDesignRecipe(options: {
   const designMdPath = path.join(dsRoot, baseDesignSystem, 'DESIGN.md');
   const baseDesignExcerpt = readCompactSkill(designMdPath, options.maxDesignChars ?? 1600);
 
-  const promptBlock = [
-    `=== UNIQUE CLIENT DESIGN RECIPE (${recipeId}) — NO FRANKEN-UI RULE ===`,
+  let promptBlock = [
+    `=== UNIQUE CLIENT DESIGN RECIPE (${recipeId}) — COHESIVE CRAFT & MOTION ===`,
     `- Service Category: ${serviceCategory}`,
-    `- LOCKED Base Color & Typography System (ONLY 1 system allowed): "${baseDesignSystem}"`,
+    `- Brand Typography & Identity Anchor: "${baseDesignSystem}" (keep typography pairing & brand accent cohesive; for Standard Tier use 1 unified surface palette, and for Flagship/Showcase Tier smoothly shift chapter surface palettes & atmospheric mood across scroll chapters as specified in the Tier Rules)`,
     `- Unique Layout Architecture: ${layoutStructure}`,
     `- Unique Interactive Surface Pattern: ${interactivePattern}`,
-    `- Reserved Post-Code Motion Profile (apply GPU-only micro-transitions in CSS; NO custom scroll-hijack JS): ${motionProfile}`,
-    `- STRICT UNIQUENESS RULE: Do NOT clone a generic template; honor the exact layout architecture and interactive pattern above while keeping 100% cohesive colors/fonts from "${baseDesignSystem}".`,
+    `- Motion Profile (GPU-smooth CSS, GSAP ScrollTrigger, & subtle Canvas atmospheric motion; never break native mobile scrolling): ${motionProfile}`,
+    `- STRICT UNIQUENESS RULE: Do NOT clone a generic template or repeat identical flat card stacks; honor the exact layout architecture and interactive pattern above with clear visual focal points.`,
     baseDesignExcerpt ? `\n--- Base Design System Tokens (${baseDesignSystem}) ---\n${baseDesignExcerpt}` : '',
   ]
     .filter(Boolean)
@@ -220,8 +220,8 @@ export function synthesizeUniqueDesignRecipe(options: {
   const _gsapCore = readCompactSkill(path.join(root, 'skills/gsap-core/SKILL.md'), 700);
   const _gsapScroll = readCompactSkill(path.join(root, 'skills/gsap-scrolltrigger/SKILL.md'), 700);
   const _extraBrain = [_genomeDna.promptContext, _gsapCore ? '## GSAP CORE SKILL\n' + _gsapCore : '', _gsapScroll ? '## GSAP SCROLLTRIGGER SKILL\n' + _gsapScroll : ''].filter(Boolean).join('\n\n');
-  if (_extraBrain && typeof combinedPrompt === 'string') {
-    combinedPrompt = combinedPrompt + '\n\n' + _extraBrain;
+  if (_extraBrain) {
+    promptBlock = promptBlock + '\n\n' + _extraBrain;
   }
 
   return {
@@ -397,7 +397,7 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
 
   if (options.layer === 1) {
     sections.push(recipe.promptBlock);
-    const dynamicUiVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 3200);
+    const dynamicUiVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 5500);
     if (dynamicUiVault) {
       loadedSkills.push('genome-vault/layer1-ui');
       sections.push(`--- DYNAMIC VAULT (LAYER 1 UI & NICHE) ---\n${dynamicUiVault}`);
@@ -410,7 +410,7 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
     );
   } else if (options.layer === 2) {
     sections.push(recipe.promptBlock);
-    const dynamicBuildVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 2600);
+    const dynamicBuildVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer1-ui', 6000);
     if (dynamicBuildVault) {
       loadedSkills.push('genome-vault/layer2-ui-niche');
       sections.push(`--- DYNAMIC VAULT (LAYER 2 NICHE & DESIGN) ---\n${dynamicBuildVault}`);
@@ -430,7 +430,7 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
     );
   } else if (options.layer === 4) {
     sections.push(buyerRubric.promptBlock);
-    const dynamicTasteVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 2200);
+    const dynamicTasteVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 3600);
     if (dynamicTasteVault) {
       loadedSkills.push('genome-vault/layer4-taste-qa');
       sections.push(`--- DYNAMIC VAULT (COMMON-SENSE TASTE QA) ---\n${dynamicTasteVault}`);
@@ -452,7 +452,7 @@ export function loadLayerSkillBundle(options: LoadLayerSkillBundleOptions): Laye
       1000,
     );
   } else if (options.layer === 5) {
-    const dynamicMotionVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 4200);
+    const dynamicMotionVault = getDynamicVaultContext(root, options.niche || recipe.serviceCategory, 'layer2-motion', 6500);
     if (dynamicMotionVault) {
       loadedSkills.push('genome-vault/layer5-motion-3d');
       sections.push(`--- DYNAMIC VAULT (LAYER 5 3D & MOTION) ---\n${dynamicMotionVault}`);
