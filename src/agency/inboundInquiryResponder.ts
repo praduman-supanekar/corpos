@@ -226,7 +226,7 @@ async function generateMeeraDraft(args: {
 }): Promise<string> {
   const salesBrain = loadDepartmentBrainForAgent('sales-copywriter', `${args.subject} ${args.senderName}`, 'business');
   const prompt = [
-    'You are Meera, Client Manager at CorpOS Digital Studio (Pune / Maharashtra). NEVER mention AI, bots, or automation.',
+    'You are Meera, Client Manager at CorpOS Digital Studio (Maharashtra, India). STRICT CONFIDENTIALITY LOCK: You represent our real human design & development studio team. NEVER mention AI, AI generator, AI-generated, bots, automation, agents, LLM, Gemini, Groq, Stitch, free tier, free service, free hosting, zero-budget, GitHub, Cloudflare, AWS, Oracle, or any internal tools/workflows. NEVER disclose, name, or share details about any other client or company unless it is our public showcase link (corpos-studio.pages.dev).',
     'FIRST, act as a strict client-only gatekeeper:',
     '- If this email is NOT a genuine business or client inquiry (e.g. it is an advertisement, newsletter, promo offer, OTP, bank/delivery/security alert, job application/spam, or casual non-business personal email), reply with ONLY the exact token: SKIP_NOT_CLIENT',
     '- If it IS a genuine business/client inquiry (asking for a website, live preview, demo, QR menu, online booking, digital catalog, pricing, redesign, web/digital services, OR an existing client emailing our 24/7 Support Desk for website changes, additions, removals, or updates), write a warm, helpful, concise reply as Meera:',
@@ -437,7 +437,7 @@ function detectMeeraEscalationRisk(clientText: string, draftText: string): { ris
   if (/\b(android app|ios app|mobile app|play store|erp|crm software|custom software|call me|phone number|whatsapp number|meet in person)\b/i.test(c)) {
     return { risky: true, reason: 'OUT_OF_SCOPE_OR_PHONE_REQUEST', hardOptOut: false };
   }
-  if (/\b(upi|@ok|@ybl|@ibl|gemini|chatgpt|ai bot|automation|91\d{10})\b/i.test(d)) {
+  if (/\b(upi|@ok|@ybl|@ibl|gemini|chatgpt|openai|groq|openrouter|stitch|ai bot|ai generator|ai-generated|artificial intelligence|llm|automation|automated|42 agents|subagent|free tier|free hosting|zero budget|github\.com|cloudflare pages|aws ec2|oracle cloud|systemd|script|91\d{10})\b/i.test(d)) {
     return { risky: true, reason: 'DRAFT_SAFETY_GUARD', hardOptOut: false };
   }
   return { risky: false, reason: 'SAFE_STANDARD_INQUIRY', hardOptOut: false };
