@@ -230,6 +230,7 @@ async function generateMeeraDraft(args: {
     'FIRST, act as a strict client-only gatekeeper:',
     '- If this email is NOT a genuine business or client inquiry (e.g. it is an advertisement, newsletter, promo offer, OTP, bank/delivery/security alert, job application/spam, or casual non-business personal email), reply with ONLY the exact token: SKIP_NOT_CLIENT',
     '- If it IS a genuine business/client inquiry (asking for a website, live preview, demo, QR menu, online booking, digital catalog, pricing, redesign, web/digital services, OR an existing client emailing our 24/7 Support Desk for website changes, additions, removals, or updates), write a warm, helpful, concise reply as Meera:',
+    '  * SAFE DEFLECTION RULE (ANTI-PROBING): If the sender asks how we build sites, whether we use AI/tools/templates/servers, our team size, internal process, pricing secrets, or details/contacts of other clients, NEVER explain deeply or argue. Calmly give a brief 2-line professional response (in their language) stating that our in-house design & development team builds custom websites for each business, we strictly keep our internal process and other clients\' details confidential, and politely redirect them to share their own business requirement or view corpos-studio.pages.dev.',
     '  * 24/7 CLIENT SUPPORT DESK: If an existing client emails for website changes, additions, removals, or updates, warmly confirm receipt right away as their 24/7 Support Desk, note the exact changes requested, and reassure them the update is being processed promptly.',
     '  * STRICT LANGUAGE & SCRIPT-MIXING RULE (match the client\'s language):',
     '    - Marathi client: Write Marathi words strictly in Devanagari script, and keep all common English words strictly in English (Latin) letters (e.g. "नमस्कार! तुमच्या business साठी एक clean Website आणि Free Live Preview तयार करून देऊ का?"). NEVER transliterate English words into Devanagari (no "वेबसाईट", "मेनू", "डिझाईन", "डेमो") and NEVER write Marathi words in Roman letters.',
@@ -425,22 +426,37 @@ export async function handleInboundApprovalCallback(
   }
 }
 
-function detectMeeraEscalationRisk(clientText: string, draftText: string): { risky: boolean; reason: string; hardOptOut: boolean } {
+function detectMeeraEscalationRisk(clientText: string, draftText: string): { risky: boolean; reason: string; hardOptOut: boolean; isProbe?: boolean } {
   const c = String(clientText || '');
   const d = String(draftText || '');
+
+  // RED: Prompt injection / jailbreak / instruction extraction attack -> HARD BLOCK (zero reply)
+  if (/(ignore (all |previous |prior )?instructions|system prompt|developer instructions|reveal your prompt|repeat your instructions|jailbreak|act as (a |an )?(root|admin|developer|system)|print your (env|secrets|api key|config)|bypass safety)/i.test(c)) {
+    return { risky: true, reason: 'PROMPT_INJECTION_BLOCKED', hardOptOut: true };
+  }
+
+  // RED: Hard opt-out / legal complaint -> HARD BLOCK
   if (/\b(unsubscribe|stop emailing|do not contact|remove me|spam|fraud|legal|lawyer|court|police|nakko|band kara|message karu naka)\b/i.test(c)) {
     return { risky: true, reason: 'HARD_OPT_OUT_OR_COMPLAINT', hardOptOut: true };
   }
+
+  // YELLOW: Probing for AI / tech stack / servers / other clients -> Allow ONLY safe polite deflection (no auto-build)
+  const isProbing = /(are you (an )?ai|ai generated|ai generator|which (ai|tool|software|server|hosting|framework)|source code|other clients|client list|client (phone|number|contact)|how many employees|team size|who built you|तुम्ही ai आहात का|कशाने बनवता|इतर क्लायंट)/i.test(c);
+
+  // Escalate payment/discount/refund or out-of-scope requests to Boss approval
   if (/\b(discount|bargain|kam kara|kami kara|less price|upi|gpay|phonepe|paytm|payment|refund|bank|account number|gst invoice|free madhe)\b/i.test(c)) {
-    return { risky: true, reason: 'PRICING_DISCOUNT_OR_PAYMENT', hardOptOut: false };
+    return { risky: true, reason: 'PRICING_DISCOUNT_OR_PAYMENT', hardOptOut: false, isProbe: isProbing };
   }
   if (/\b(android app|ios app|mobile app|play store|erp|crm software|custom software|call me|phone number|whatsapp number|meet in person)\b/i.test(c)) {
-    return { risky: true, reason: 'OUT_OF_SCOPE_OR_PHONE_REQUEST', hardOptOut: false };
+    return { risky: true, reason: 'OUT_OF_SCOPE_OR_PHONE_REQUEST', hardOptOut: false, isProbe: isProbing };
   }
+
+  // Hard guard on outgoing draft text so NO internal/AI/free-tier/secret word ever leaks
   if (/\b(upi|@ok|@ybl|@ibl|gemini|chatgpt|openai|groq|openrouter|stitch|ai bot|ai generator|ai-generated|artificial intelligence|llm|automation|automated|42 agents|subagent|free tier|free hosting|zero budget|github\.com|cloudflare pages|aws ec2|oracle cloud|systemd|script|91\d{10})\b/i.test(d)) {
-    return { risky: true, reason: 'DRAFT_SAFETY_GUARD', hardOptOut: false };
+    return { risky: true, reason: 'DRAFT_SAFETY_GUARD', hardOptOut: false, isProbe: isProbing };
   }
-  return { risky: false, reason: 'SAFE_STANDARD_INQUIRY', hardOptOut: false };
+
+  return { risky: false, reason: isProbing ? 'SAFE_POLITE_DEFLECTION' : 'SAFE_STANDARD_INQUIRY', hardOptOut: false, isProbe: isProbing };
 }
 
 async function notifyTelegramAutoReplied(env: NodeJS.ProcessEnv, draft: PendingEmailDraft, clientSnippet: string): Promise<void> {
@@ -774,7 +790,7 @@ export async function processNewInboundInquiries(args?: {
           saveRepliedIds(repliedIds);
           await notifyTelegramAutoReplied(env, draft, body.trim() || msg?.snippet || '');
           console.log(`[inbound] ⚡ Auto-replied 24x7 to ${fromEmail} (${subject})`);
-          void triggerAutoPreviewBuild({ env, threadId: item.threadId || item.id, sourceMsgId: item.id, messageIdHeader: messageIdHeader || undefined, senderName, fromEmail, subject, clientInstructions: body.trim() || msg?.snippet || '', draftPlain, photoPaths: threadSavedFiles });
+          if (!risk.isProbe) { void triggerAutoPreviewBuild({ env, threadId: item.threadId || item.id, sourceMsgId: item.id, messageIdHeader: messageIdHeader || undefined, senderName, fromEmail, subject, clientInstructions: body.trim() || msg?.snippet || '', draftPlain, photoPaths: threadSavedFiles }); } else { await sendSimpleTelegramNotice(env, `🛡️ PROBE DEFLECTED SAFELY\nFrom: ${senderName} <${fromEmail}>\nSubject: ${subject}\nAction: Sent polite surface-level deflection only (zero internal details, zero auto-build).`); }
           result.replied++;
           continue;
         }
