@@ -25,7 +25,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowA: 'rgba(180, 76, 46, 0.22)',
     glowB: 'rgba(201, 138, 43, 0.20)',
     confettiOnSubmit: false,
-    marqueeItems: ['LIVE QR TABLE MENU', 'WOOD-FIRED TANDOOR', 'SINGLE-ESTATE BREWS', 'INSTANT KOT ORDER'],
+    marqueeItems: [],
   },
   clinic: {
     accent: '#0D6E6E',
@@ -35,7 +35,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowB: 'rgba(20, 184, 166, 0.14)',
     calmMode: true,
     confettiOnSubmit: false,
-    marqueeItems: ['LIVE DIGITAL OPD TOKEN', 'REAL-TIME QUEUE TRACKER', 'VERIFIED SPECIALISTS', 'TRANSPARENT FEES'],
+    marqueeItems: [],
   },
   salon: {
     accent: '#D4AF6A',
@@ -44,7 +44,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowA: 'rgba(212, 175, 106, 0.24)',
     glowB: 'rgba(245, 158, 11, 0.16)',
     confettiOnSubmit: true,
-    marqueeItems: ['INSTANT SLOT BOOKING', 'EDITORIAL STYLING', 'PERSONAL TRAINING', 'PRIORITY CHECK-IN'],
+    marqueeItems: [],
   },
   coaching: {
     accent: '#1D4ED8',
@@ -53,7 +53,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowA: 'rgba(29, 78, 216, 0.20)',
     glowB: 'rgba(217, 119, 6, 0.16)',
     confettiOnSubmit: true,
-    marqueeItems: ['JEE • NEET • BOARDS', 'INTERACTIVE SYLLABUS', 'SCHOLARSHIP CALCULATOR', 'FREE DEMO PASS'],
+    marqueeItems: [],
   },
   midc: {
     accent: '#F59E0B',
@@ -62,7 +62,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowA: 'rgba(245, 158, 11, 0.20)',
     glowB: 'rgba(56, 189, 248, 0.18)',
     confettiOnSubmit: false,
-    marqueeItems: ['PRECISION CNC & VMC', 'ISO GRADE TOLERANCE', 'LIVE SKU SPECS & MOQ', 'INSTANT BULK RFQ'],
+    marqueeItems: [],
   },
   realestate: {
     accent: '#059669',
@@ -71,7 +71,7 @@ const NICHE_PROFILES: Record<string, NicheMotionProfile> = {
     glowA: 'rgba(5, 150, 105, 0.20)',
     glowB: 'rgba(201, 138, 43, 0.18)',
     confettiOnSubmit: false,
-    marqueeItems: ['MAHARERA VERIFIED', '72% MIYAWAKI GREENS', '2 & 3 BHK SUITES', 'LIVE EMI CALCULATOR'],
+    marqueeItems: [],
   },
 };
 
@@ -98,7 +98,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   if (!rawHtml) return rawHtml;
   const cleaned = stripExistingCorposMotion(rawHtml);
   const niche = inferNicheFromSlug(nicheHint);
-  const GENERAL_PROFILE: NicheMotionProfile = { accent: '#0F766E', accent2: '#F59E0B', particleRgb: '15, 118, 110', glowA: 'rgba(15, 118, 110, 0.16)', glowB: 'rgba(245, 158, 11, 0.14)', confettiOnSubmit: false, marqueeItems: ['MOBILE-FIRST WEB DESIGN', 'FAST PAGESPEED', 'CUSTOM BUSINESS STUDIO'] };
+  const GENERAL_PROFILE: NicheMotionProfile = { accent: '#0F766E', accent2: '#F59E0B', particleRgb: '15, 118, 110', glowA: 'rgba(15, 118, 110, 0.16)', glowB: 'rgba(245, 158, 11, 0.14)', confettiOnSubmit: false, marqueeItems: [] };
   const p = NICHE_PROFILES[niche] || GENERAL_PROFILE;
   const marqueeHtml = [...p.marqueeItems, ...p.marqueeItems]
     .map((t) => `<span class="corpos-mq-item"><span class="corpos-mq-dot"></span>${t}</span>`)

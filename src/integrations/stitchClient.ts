@@ -1375,6 +1375,25 @@ export async function buildStitchDemos(
         };
 
         let { html, pngBuffer } = await downloadPair(artifacts);
+        try {
+          const { buildMultiLayerWebsite } = await import('../agency/multiLayerStudioEngine.ts');
+          const upgraded = await buildMultiLayerWebsite({
+            company: spec.title,
+            niche: spec.niche,
+            city: 'Maharashtra, India',
+            qualityTier: 'flagship',
+            stitchBaseHtml: spec.niche === 'wedding' ? undefined : html,
+            outPath: htmlPath,
+            workspaceRoot: rootDir,
+            env,
+          });
+          if (upgraded && upgraded.html && upgraded.html.length > 2500) {
+            html = upgraded.html;
+            console.error(`[16-Vault Engine] ✅ Analyzed & transformed ${spec.slug} into Multi-Scene Flagship (score=${upgraded.score}/100)`);
+          }
+        } catch (upErr) {
+          console.error(`[16-Vault Engine] warning for ${spec.slug}:`, upErr instanceof Error ? upErr.message : String(upErr));
+        }
         fs.writeFileSync(htmlPath, html, 'utf8');
         fs.writeFileSync(pngPath, pngBuffer);
 

@@ -58,6 +58,7 @@ export interface MultiLayerBuildOptions {
   services?: string[];
   mode?: MultiLayerMode;
   stitchBaseHtml?: string;
+  qualityTier?: 'standard' | 'flagship';
   outPath?: string;
   checkpointPath?: string;
   disableMotion?: boolean;
@@ -415,6 +416,7 @@ export async function buildMultiLayerWebsite(
 
   const l2Prompt = [
     'You are a Principal Frontend Craft Engineer. Output ONE complete, self-contained HTML5 document (`<!DOCTYPE html>...</html>`) with zero markdown fences.',
+    (options.qualityTier === 'standard' ? 'STANDARD TIER (₹999–₹1,499): 1 unified cohesive brand theme + rich smooth polish (hero entrance animation, scroll reveals, hover/tap micro-interactions, smooth tab/drawer transitions, 2–3 subtle motion graphics accents). ZERO broken <img> tags. ZERO repetitive top marquee bars.' : 'HIGH-QUALITY FLAGSHIP TIER (₹2,999–₹6,999 & SHOWCASE DEMOS): MULTI-SCENE SCROLL CHOREOGRAPHY via all 16 Skill Genome Vaults — every major scroll chapter MUST shift its own theme, color grading, typography, buttons, and dedicated 60fps CSS/Canvas motion graphics (unlimited GPU-smooth animations; Wedding = Royal Marathi Lagna Patrika with Intro -> Haldi -> Sangeet -> Muhurat -> Reception scene shifts, NEVER a generic website; Hotel = Ember Steam Intro -> Chef Special Spotlight -> Regular Menu). ZERO broken <img> tags (use crisp bespoke inline SVG/Canvas art when no client photo exists). ZERO repetitive top marquee bars.'),
     'STRICT RULES:',
     '1. Follow the Unique Client Design Recipe strictly (1 cohesive Base Design System for Color + Typography; zero Franken-UI).',
     '2. Build 100% working, bug-free vanilla JavaScript for every interactive feature (EMI calculator, Plot Map grid, Cart, Menu Builder, RSVP) showing realistic default values immediately on page load (never stuck at ₹0 or NaN).',
@@ -422,7 +424,7 @@ export async function buildMultiLayerWebsite(
     '4. NO custom scroll-hijacking, NO Lenis, and NO `opacity: 0` scroll-hide classes (Layer 5 Motion handles scroll choreography safely). Keep CSS transitions GPU-only (`transform`, `opacity`).',
     '5. Mobile-first responsive down to 390px with zero horizontal overflow (`overflow-x: hidden`), crisp architectural buttons (no 999px pill bubbles, no metallic gold gradients), and pure typographic wordmark (no circular/diamond monogram badge).',
     options.stitchBaseHtml
-      ? `--- STITCH VISUAL BASE HTML (Preserve its exact palette, typography & visual polish; inject grounded copy + working interactive JS) ---\n${options.stitchBaseHtml.slice(0, 40_000)}`
+      ? `--- STAGE 1 STITCH BASE HTML (ANALYZE & TRANSFORM VIA ALL 16 VAULTS: Keep only useful base color harmony/structure; CRITICALLY FIX generic white-card monotony, remove every broken <img> and replace with crisp bespoke SVG/Canvas visual art, remove any top marquee bar, and upgrade into full Multi-Scene Scroll Choreography with rich 60fps motion graphics & animations) ---\n${options.stitchBaseHtml.slice(0, 40_000)}`
       : '',
     `--- LAYER 1 GROUNDED BLUEPRINT ---\n${JSON.stringify(blueprint, null, 2)}`,
     layer2Bundle.promptDirective,
