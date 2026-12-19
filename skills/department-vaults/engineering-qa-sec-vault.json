@@ -11,7 +11,7 @@
     "sec-appsec",
     "academy-evaluator"
   ],
-  "updatedAt": "2026-12-16T17:21:51.857Z",
+  "updatedAt": "2026-12-19T02:01:42.790Z",
   "engineeringPatterns": [
     "Pure Node.js v24 ESM + built-in node:sqlite (zero heavy npm bloat; keep Termux RSS < 120 MB).",
     "Every website deliverable must be 1 self-contained HTML5 file with inline CSS + ES5-safe vanilla JS.",
@@ -41,24 +41,26 @@
   "githubSources": [
     {
       "repo": "obra/superpowers",
-      "syncedAt": "2026-12-16T16:56:45.689Z",
+      "syncedAt": "2026-12-19T02:01:38.042Z",
       "rules": [
-        "Update to the latest version with:",
-        "using-git-worktrees - Activates at execution start (after plan approval). Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.",
-        "requesting-code-review - Activates on whole branches, milestones, or before merging. Reviews against plan, reports issues by severity. Critical issues block progress.",
-        "finishing-a-development-branch - Activates when tasks complete. Verifies tests, prese"
+        "[How it works](#how-it-works)",
+        "[Commercial Services](#commercial-services)",
+        "[Getting Started](#installation)",
+        "[Factory Droid](#factory-droid)",
+        "[GitHub Copilot CLI](#github-copilot-cli)",
+        "[Grok Build CLI](#grok-build-cli)"
       ]
     },
     {
       "repo": "addyosmani/agent-skills",
-      "syncedAt": "2026-12-16T16:56:48.648Z",
+      "syncedAt": "2026-12-19T02:01:38.884Z",
       "rules": [
+        "Production-grade engineering skills for AI coding agents.",
         "DEFINE          PLAN           BUILD          VERIFY         REVIEW          SHIP",
+        "┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐",
         "│ Idea │ ───▶ │ Spec │ ───▶ │ Code │ ───▶ │ Test │ ───▶ │  QA  │ ───▶ │  Go  │",
         "│Refine│      │  PRD │      │ Impl │      │Debug │      │ Gate │      │ Live │",
-        "/spec          /plan          /build        /test         /review       /ship",
-        "| Prove it works | `/test` | Tests are proof |",
-        "| Review before merge | `/review` | Improve code health |"
+        "└──────┘      └──────┘      └──────┘      └──────┘      └──────┘      └──────┘"
       ]
     },
     {
@@ -83,6 +85,30 @@
         "Findings are strong leads from reading the code, not proof: the default audit runs no code. Confirm them before you act.",
         "Questions and feedback: security-ai-research@cloudflare.com",
         "To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in the skill, read [SECURITY.md](SECURITY.md)."
+      ]
+    },
+    {
+      "repo": "alisaitteke/seatmap-canvas",
+      "syncedAt": "2026-12-19T02:01:39.894Z",
+      "rules": [
+        "The maintained commercial platform (WebGL2 renderer, editor, and booking) is at [seatmap.io](https://seatmap.io/en).",
+        "[![LIVE DEMO](assets/banner_ui.png)](https://seatmap.io/demo)",
+        "[📖 Documentation](https://seatmap.io/intro) | [🎯 Live Demo](https://seatmap.io/demo)",
+        "Framework Agnostic - Core library works with vanilla JS, plus official React and Vue 3 wrappers",
+        "Dynamic Seat Selection - Interactive selection, categorization, and location of seats",
+        "Custom Background Images - Global and per-block background images with positioning control"
+      ]
+    },
+    {
+      "repo": "TheAlgo7/munna-catering-frontend",
+      "syncedAt": "2026-12-19T02:01:42.782Z",
+      "rules": [
+        "<source media=\"(max-width: 600px)\" srcset=\"docs/readme/hero-mobile.webp\">",
+        "<img src=\"docs/readme/hero.webp\" alt=\"Munna Catering Services: the website's home section on a laptop and a phone\" width=\"100%\">",
+        "<strong>A website for Munna Catering Services, a Delhi caterer for weddings, corporate events and house parties since 2010.</strong><br>",
+        "Services, a filterable menu, an instant cost estimator and a direct path to booking.",
+        "<a href=\"#what-it-looks-like\">What it looks like</a> ·",
+        "<a href=\"#what-the-site-covers\">What the site covers</a> ·"
       ]
     }
   ]

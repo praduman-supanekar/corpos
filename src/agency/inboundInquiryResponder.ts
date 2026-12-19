@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { loadDepartmentBrainForAgent } from './departmentVaultLoader.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -476,6 +476,7 @@ async function notifyTelegramAutoReplied(env: NodeJS.ProcessEnv, draft: PendingE
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(15000),
   }).catch(() => {});
 }
 
@@ -579,18 +580,32 @@ async function triggerAutoPreviewBuild(args: {
     const liveUrl = `https://corpos-studio.pages.dev/previews/${slug}.html`;
 
     let deployed = false;
+    const gitLockFile = path.resolve(process.cwd(), '.corpos/git_deploy.lock');
+    let gitLocked = false;
     try {
-      execSync(`git add "${relOut}"`, { cwd: process.cwd(), stdio: 'pipe', timeout: 15000 });
+      fs.mkdirSync(path.dirname(gitLockFile), { recursive: true });
+      if (fs.existsSync(gitLockFile) && Date.now() - fs.statSync(gitLockFile).mtimeMs > 120_000) {
+        try { fs.unlinkSync(gitLockFile); } catch {}
+      }
+      fs.writeFileSync(gitLockFile, String(process.pid), { flag: 'wx' });
+      gitLocked = true;
+      const safeSlug = String(slug || 'preview').replace(/[^a-zA-Z0-9._-]/g, '-');
+      execFileSync('git', ['add', '--', relOut], { cwd: process.cwd(), stdio: 'pipe', timeout: 15000 });
       const hasDiff = (() => {
-        try { execSync('git diff --cached --quiet', { cwd: process.cwd(), stdio: 'pipe' }); return false; } catch { return true; }
+        try { execFileSync('git', ['diff', '--cached', '--quiet'], { cwd: process.cwd(), stdio: 'pipe' }); return false; } catch { return true; }
       })();
       if (hasDiff) {
-        execSync(`git commit -m "chore(preview): auto-deploy ${slug} for client email"`, { cwd: process.cwd(), stdio: 'pipe', timeout: 20000 });
-        execSync('git pull --rebase --autostash origin main && git push origin main', { cwd: process.cwd(), stdio: 'pipe', timeout: 45000 });
+        execFileSync('git', ['commit', '-m', `chore(preview): auto-deploy ${safeSlug} for client email`], { cwd: process.cwd(), stdio: 'pipe', timeout: 20000 });
+        execFileSync('git', ['pull', '--rebase', '--autostash', 'origin', 'main'], { cwd: process.cwd(), stdio: 'pipe', timeout: 30000 });
+        execFileSync('git', ['push', 'origin', 'main'], { cwd: process.cwd(), stdio: 'pipe', timeout: 30000 });
+        deployed = true;
+      } else {
+        deployed = fs.existsSync(outPath);
       }
-      deployed = true;
     } catch (gitErr) {
       console.error('[inbound] Auto-deploy git push warning:', gitErr instanceof Error ? gitErr.message : String(gitErr));
+    } finally {
+      if (gitLocked) { try { fs.unlinkSync(gitLockFile); } catch {} }
     }
 
     let emailedClient = false;
@@ -654,18 +669,21 @@ export async function processNewInboundInquiries(args?: {
   if (!hasGmailAuthConfig(env)) {
     return result;
   }
-  const lockFile = path.resolve(process.cwd(), '.corpos/inbound_poll.lock');
-  try {
-    if (fs.existsSync(lockFile)) {
-      const ageMs = Date.now() - fs.statSync(lockFile).mtimeMs;
-      if (ageMs < 120_000) return result;
-    }
-    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
-    fs.writeFileSync(lockFile, String(process.pid));
-  } catch { /* ignore */ }
   const apiKey = env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.VITE_GEMINI_API_KEY || (env.GEMINI_API_KEYS || '').split(',')[0]?.trim() || '';
   if (!apiKey) {
     result.errors.push('Missing GEMINI_API_KEY');
+    return result;
+  }
+  const lockFile = path.resolve(process.cwd(), '.corpos/inbound_poll.lock');
+  try {
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+    if (fs.existsSync(lockFile)) {
+      const ageMs = Date.now() - fs.statSync(lockFile).mtimeMs;
+      if (ageMs < 120_000) return result;
+      try { fs.unlinkSync(lockFile); } catch {}
+    }
+    fs.writeFileSync(lockFile, String(process.pid), { flag: 'wx' });
+  } catch {
     return result;
   }
 
@@ -819,7 +837,9 @@ export async function processNewInboundInquiries(args?: {
     saveRepliedIds(repliedIds);
   } catch (err) {
     result.errors.push(err instanceof Error ? err.message : String(err));
+  } finally {
+    try { fs.unlinkSync(lockFile); } catch {}
   }
 
-  try { fs.unlinkSync(lockFile); } catch {} return result;
+  return result;
 }

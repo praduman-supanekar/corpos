@@ -11,6 +11,7 @@ function readLiveCrmSnapshot(rootDir) {
       return 'VERIFIED SQLITE CRM DATA: 0 active deals, 0 saved leads.';
     }
     const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+    db.exec('PRAGMA busy_timeout = 5000;');
     try {
       const tables = new Set(
         db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => String(r.name))

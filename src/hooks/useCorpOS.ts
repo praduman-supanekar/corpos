@@ -286,6 +286,7 @@ export function useCorpOS(): CorpOSController {
         headers: {
           Authorization: `Bearer ${bearerToken}`,
         },
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined,
       });
       if (!resp.ok) {
         const body = (await resp.json().catch(() => ({}))) as { error?: string };
@@ -435,6 +436,7 @@ export function useCorpOS(): CorpOSController {
           topicBrief:
             'बॉस, वेद लाईव्ह कॉलवर आहे — आजचे नवीन लीड्स आणि मंजुरी तपासायच्या का?',
         }),
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined,
       });
       if (resp.ok) {
         const data = (await resp.json().catch(() => ({}))) as {
@@ -538,6 +540,7 @@ export function useCorpOS(): CorpOSController {
           ...(init?.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
         body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+        signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined,
       });
       const payload = (await resp.json().catch(() => ({}))) as T & {
         error?: string;

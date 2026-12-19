@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T04:00:09.569Z",
+  "updatedAt": "2026-12-19T05:51:42.201Z",
   "projectByKey": {
     "key_f58abeefd6ac": {
       "keyLabel": "Key #1",
@@ -17,10 +17,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "9e917133d5d34e5594ef20e523d12d8c",
+      "screenId": "276914d11f494c14b6fd5042bd11f7e8",
       "status": "BUILT",
       "refinements": 0,
-      "updatedAt": "2026-12-18T18:29:02.956Z"
+      "updatedAt": "2026-12-19T05:41:33.900Z"
     },
     "clinic-token-pass": {
       "slug": "clinic-token-pass",
@@ -29,10 +29,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "08e1372d20aa47b884b6496ca86f59d7",
+      "screenId": "8409426ee16e49ecbeb01ec52e54a5ed",
       "status": "BUILT",
-      "refinements": 1,
-      "updatedAt": "2026-12-18T18:32:32.336Z"
+      "refinements": 0,
+      "updatedAt": "2026-12-19T05:47:17.651Z"
     },
     "salon-gym-booking": {
       "slug": "salon-gym-booking",
@@ -41,10 +41,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "e4ddf3feca104ce1902e7fd02fb0d938",
+      "screenId": "9be9818052be49768fca1c898ebe062c",
       "status": "BUILT",
-      "refinements": 1,
-      "updatedAt": "2026-12-18T18:37:45.143Z"
+      "refinements": 0,
+      "updatedAt": "2026-12-19T05:51:42.201Z"
     },
     "coaching-admission": {
       "slug": "coaching-admission",

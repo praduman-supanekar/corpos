@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const existing = Array.isArray(vault.githubSources) ? vault.githubSources : [];
 for (const repo of slot.repos) {
   const dest = path.join(TMP, repo.replace('/', '__'));
   try {
-    execSync(`git clone --depth 1 --quiet "${GH}${repo}.git" "${dest}"`, { stdio: 'inherit', timeout: 45000 });
+    execFileSync('git', ['clone', '--depth', '1', '--quiet', `${GH}${repo}.git`, dest], { stdio: 'inherit', timeout: 45000 });
     let txt = '';
     for (const f of ['SKILL.md', 'README.md']) {
       const fp = path.join(dest, f);
@@ -45,5 +45,7 @@ for (const repo of slot.repos) {
 fs.rmSync(TMP, { recursive: true, force: true });
 vault.githubSources = existing;
 vault.updatedAt = new Date().toISOString();
-fs.writeFileSync(vaultPath, JSON.stringify(vault, null, 2), 'utf8');
+const tmpVault = `${vaultPath}.tmp.${process.pid}`;
+fs.writeFileSync(tmpVault, JSON.stringify(vault, null, 2), 'utf8');
+fs.renameSync(tmpVault, vaultPath);
 console.log(`DAILY_730_UPGRADE_DONE: ${slot.day} (${slot.focus})`);

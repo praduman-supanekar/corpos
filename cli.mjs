@@ -558,26 +558,35 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
           const istDate = istNow.toISOString().slice(0, 10);
           const istMins = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
                     // Daily 07:05 IST Diverse 15-Field Lead Discovery (1 lead per field across Maharashtra)
+          const inFlight = (globalThis.__corposInFlightDailyJobs ||= new Set());
           const leadLockFile = path.join(process.cwd(), '.corpos', 'last_0705_lead_discovery.txt');
           const lastLeadRan = fs.existsSync(leadLockFile) ? fs.readFileSync(leadLockFile, 'utf8').trim() : '';
-          if (istMins >= 425 && lastLeadRan !== istDate && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailyLeadDiscovery0700.mjs'))) {
-            fs.mkdirSync(path.dirname(leadLockFile), { recursive: true });
-            fs.writeFileSync(leadLockFile, istDate, 'utf8');
+          if (istMins >= 425 && lastLeadRan !== istDate && !inFlight.has('lead0705') && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailyLeadDiscovery0700.mjs'))) {
+            inFlight.add('lead0705');
             const { execFile } = await import('node:child_process');
             execFile(process.execPath, ['--env-file=.env', path.join(process.cwd(), 'scripts', 'dailyLeadDiscovery0700.mjs')], { cwd: process.cwd(), timeout: 300000 }, (err, stdout) => {
-              if (err) console.error('[Daily0705LeadDiscovery] Error:', err.message);
-              else console.log(`[${new Date().toISOString()}] Daily 07:05 IST Lead Discovery: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+              inFlight.delete('lead0705');
+              if (err) console.error('[Daily0705LeadDiscovery] Error (will retry):', err.message);
+              else {
+                fs.mkdirSync(path.dirname(leadLockFile), { recursive: true });
+                fs.writeFileSync(leadLockFile, istDate, 'utf8');
+                console.log(`[${new Date().toISOString()}] Daily 07:05 IST Lead Discovery: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+              }
             });
           }
           const lockFile = path.join(process.cwd(), '.corpos', 'last_730_skill_upgrade.txt');
           const lastRan = fs.existsSync(lockFile) ? fs.readFileSync(lockFile, 'utf8').trim() : '';
-          if (istMins >= 450 && lastRan !== istDate && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs'))) {
-            fs.mkdirSync(path.dirname(lockFile), { recursive: true });
-            fs.writeFileSync(lockFile, istDate, 'utf8');
+          if (istMins >= 450 && lastRan !== istDate && !inFlight.has('skill730') && fs.existsSync(path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs'))) {
+            inFlight.add('skill730');
             const { execFile } = await import('node:child_process');
             execFile(process.execPath, [path.join(process.cwd(), 'scripts', 'dailySkillUpgrade730.mjs')], { cwd: process.cwd(), timeout: 120000 }, (err, stdout) => {
-              if (err) console.error('[Daily730SkillUpgrade] Error:', err.message);
-              else console.log(`[${new Date().toISOString()}] Daily 07:30 IST Skill Upgrade completed: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+              inFlight.delete('skill730');
+              if (err) console.error('[Daily730SkillUpgrade] Error (will retry):', err.message);
+              else {
+                fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+                fs.writeFileSync(lockFile, istDate, 'utf8');
+                console.log(`[${new Date().toISOString()}] Daily 07:30 IST Skill Upgrade completed: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+              }
             });
           }
         } catch (skillSchedErr) {
@@ -585,6 +594,7 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
         }
         // Daily 13:10 IST Auto Lead Hygiene + Batched Email/WhatsApp Digest (max 5+5/day, zero spam)
         try {
+          const inFlight2 = (globalThis.__corposInFlightDailyJobs ||= new Set());
           const istNow2 = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
           const istDate2 = istNow2.toISOString().slice(0, 10);
           const istMins2 = istNow2.getUTCHours() * 60 + istNow2.getUTCMinutes();
@@ -598,13 +608,17 @@ export async function runCli(rawArgs = process.argv.slice(2), runtimeDeps = {}) 
             for (const slot of waSlots) {
               const lf = path.join(process.cwd(), '.corpos', slot.lock);
               const prev = fs.existsSync(lf) ? fs.readFileSync(lf, 'utf8').trim() : '';
-              if (istMins2 >= slot.min && prev !== istDate2) {
-                fs.mkdirSync(path.dirname(lf), { recursive: true });
-                fs.writeFileSync(lf, istDate2, 'utf8');
+              if (istMins2 >= slot.min && istMins2 < slot.min + 90 && prev !== istDate2 && !inFlight2.has(slot.lock)) {
+                inFlight2.add(slot.lock);
                 const { execFile } = await import('node:child_process');
                 execFile(process.execPath, ['--env-file=.env', routerScript], { cwd: process.cwd(), timeout: 120000 }, (err, stdout) => {
-                  if (err) console.error(`[DailyLeadRouter ${slot.label}] Error:`, err.message);
-                  else console.log(`[${new Date().toISOString()}] Daily ${slot.label} IST Auto Lead Router: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+                  inFlight2.delete(slot.lock);
+                  if (err) console.error(`[DailyLeadRouter ${slot.label}] Error (will retry):`, err.message);
+                  else {
+                    fs.mkdirSync(path.dirname(lf), { recursive: true });
+                    fs.writeFileSync(lf, istDate2, 'utf8');
+                    console.log(`[${new Date().toISOString()}] Daily ${slot.label} IST Auto Lead Router: ${String(stdout || '').trim().split('\n').pop() || 'OK'}`);
+                  }
                 });
                 break;
               }
