@@ -85,7 +85,7 @@ export const COMMON_SENSE_TASTE_RULES = `
 [CORPOS COMMON-SENSE DESIGN, CROSS-FOLDER FUSION & MOTION RULES]
 1. FULL-SKILLS ACCESS + TARGET-FIRST: You have visibility into all 15 vaults. Lead with the primary niche vault, and creatively borrow useful interactive features (WhatsApp cart, EMI calculator, slot picker, SVG map, menu estimator) from related vaults whenever it improves the user experience.
 2. LAYER-BY-LAYER EXECUTION:
-   - Layer 1 (UI & Structure for Stitch): Combine Primary Niche + Related Niche Ideas + Layouts + Color Grading + Typography into a 100% unique layout.
+   - Layer 1 (UI & Structure for Pure 17-Vault Studio): Combine Primary Niche + Related Niche Ideas + Layouts + Color Grading + Typography into a 100% unique layout.
    - Layer 2 (Motion, 3D & Micro-UI): Apply ONLY animations that match the primary niche and stay 60fps on budget Android phones.
 3. NICHE TASTE MATRIX (COMMON SENSE):
    - Wedding: Royal 3D wax-seal envelope, gentle floating petals/gold dust, slow scroll reveal. Never neon/tech glitches.

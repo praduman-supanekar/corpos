@@ -211,8 +211,8 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
 </style>`;
 
   const cdnScripts = `<!-- CORPOS_MOTION_CDNS_V5 -->
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>${
     p.confettiOnSubmit
       ? '\n<script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>'
@@ -230,9 +230,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   const calmMode = ${Boolean(p.calmMode)};
   const confettiOnSubmit = ${Boolean(p.confettiOnSubmit)};
 
-  const bar = document.createElement('div');
-  bar.id = 'corpos-scroll-bar';
-  document.body.prepend(bar);
+  const bar = { style: {} }; // Disabled duplicate top bar (NO_DOUBLE_BAR_V1)
 
   let ring = null;
   if (!calmMode && !reduced) {

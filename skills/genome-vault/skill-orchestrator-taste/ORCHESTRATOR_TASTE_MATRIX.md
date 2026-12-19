@@ -18,4 +18,3 @@
 2. Zero dead/placeholder images, zero broken Unsplash/CDN URLs, zero overlapping text on mobile (375px).
 3. Zero repetitive/dizzying marquees or excessive bouncing icons.
 4. Subject-Swap Test: If swapping the business name makes the site look generic for any industry, strengthen the Niche Deep-Pull visual identity.
-5. Stitch Rule: Use Stitch ONLY for Stage-1 website base layout/structure (NEVER for wedding cards or print invitations).

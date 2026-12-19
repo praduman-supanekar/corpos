@@ -1,54 +1,163 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spice Courtyard Craft Cafe — Interactive Table QR Menu</title>
-    <meta name="description" content="Experience artisan Maharashtrian heritage & continental fusion dining at Table T05. Browse our live menu, filter dietary preferences, and send your order directly to the kitchen.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        terracotta: '#B44C2E',
-                        espresso: '#2A1812',
-                        alabaster: '#FBF7F0',
-                        saffron: '#C98A2B',
-                        clay: '#D47A59',
-                        warmdark: '#1a100c'
-                    },
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
-                    }
-                }
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Spice Courtyard Craft Cafe — Koregaon Park, Pune | Live Table QR Menu</title>
+  
+  <!-- Typography: Cormorant Garamond, Plus Jakarta Sans, Ubuntu Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS v3 via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            spice: {
+              terracotta: '#B44C2E',
+              espresso: '#2A1812',
+              charcoal: '#150E0C',
+              ivory: '#FBF7F0',
+              gold: '#C98A2B',
+              burgundy: '#3B1410',
+              cream: '#F4ECE1',
+              muted: '#7E6B65'
             }
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Ubuntu Mono"', 'monospace']
+          }
         }
-    </script>
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #FBF7F0;
-            color: #2A1812;
-            overflow-x: hidden;
-        }
-        h1, h2, h3, h4, .font-serif {
-            font-family: 'Playfair Display', serif;
-        }
-        /* Hide scrollbar for Chrome, Safari and Opera */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        /* Hide scrollbar for IE, Edge and Firefox */
-        .no-scrollbar {
-            -ms-overflow-style: none;  /* IE and Edge */
-            scrollbar-width: none;  /* Firefox */
-        }
-    </style>
+      }
+    }
+  </script>
+
+  <style>
+    /* CSS Variables & Fundamental Resets */
+    :root {
+      --terracotta: #B44C2E;
+      --espresso: #2A1812;
+      --ivory: #FBF7F0;
+      --gold: #C98A2B;
+      --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+      --clamp-hero-title: clamp(2.25rem, 5vw + 1rem, 4.5rem);
+      --optical-tracking: -0.022em;
+    }
+
+    /* Optical Typography Rhythm */
+    h1, h2, h3 {
+      text-wrap: balance;
+      letter-spacing: var(--optical-tracking);
+    }
+    p {
+      text-wrap: pretty;
+      line-height: 1.65;
+    }
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #150E0C;
+      color: #FBF7F0;
+      overflow-x: hidden;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Horizontal Carousel Snap Utilities */
+    .snap-carousel {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .snap-card {
+      scroll-snap-align: start;
+    }
+
+    /* Shimmer Effect for CTAs */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(
+        60deg,
+        rgba(255, 255, 255, 0) 20%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0) 80%
+      );
+      transform: rotate(25deg);
+      animation: shimmerSlide 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes shimmerSlide {
+      0% { left: -70%; }
+      40%, 100% { left: 160%; }
+    }
+
+    /* Ambient Ember Canvas Overlay */
+    #ember-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Scene Transitions & Glow Accents */
+    .scene-chapter {
+      position: relative;
+      transition: background-color 0.8s ease, color 0.8s ease;
+    }
+
+    .border-gold-glow {
+      box-shadow: 0 0 25px -6px rgba(201, 138, 43, 0.28);
+    }
+    
+    .border-terracotta-glow {
+      box-shadow: 0 0 30px -8px rgba(180, 76, 46, 0.35);
+    }
+
+    /* Tactile Micro-Press */
+    .pressable {
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1), box-shadow 0.15s ease;
+    }
+    .pressable:active {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-shimmer::after { animation: none !important; }
+      * { scroll-behavior: auto !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
 <!-- CORPOS_MOTION_ENGINE_V5 (hotel) -->
 <style id="corpos-motion-engine">
   :root {
@@ -100,8 +209,28 @@
   @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
-  #corpos-particle-canvas { display: none !important; }
-  #corpos-orbit-ring { display: none !important; }
+  #corpos-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  #corpos-orbit-ring {
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    animation: corposOrbitSpin 28s linear infinite;
+  }
   
   @keyframes corposOrbitSpin {
     0% { transform: rotate(0deg) scale(1); }
@@ -161,788 +290,1008 @@
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
 <!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
-<body class="bg-alabaster text-espresso antialiased selection:bg-terracotta selection:text-white">
 
-    <!-- Top Demo Notice Bar -->
-    <div class="bg-espresso text-alabaster px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-saffron/20 relative z-50">
-        <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-saffron animate-pulse"></span>
-            <span class="font-medium">Illustrative Demo — Replaced with your real business photos & menu</span>
+<body class="font-sans antialiased selection:bg-spice-terracotta selection:text-white">
+
+  <!-- ================= TOP FLOATING NAVIGATION ================= -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-spice-espresso/90 backdrop-blur-md border-b border-spice-gold/20 transition-all duration-300" id="top-nav">
+    <div id="scroll-progress" class="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-spice-gold to-spice-terracotta w-0 transition-all duration-150" style="transition-timing-function: var(--ease-out-strong);"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Back Link & Brand -->
+      <div class="flex items-center gap-3">
+        <a href="../agency.html" class="p-2 -ml-2 rounded-lg text-spice-ivory/80 hover:text-spice-gold hover:bg-white/5 pressable" aria-label="Back to Agency">
+          <span class="material-symbols-outlined text-[20px] align-middle">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <span class="font-display text-lg sm:text-xl font-bold tracking-wide text-spice-ivory leading-tight" id="nav-brand-title">Spice Courtyard</span>
+          <span class="font-mono text-[10px] text-spice-gold tracking-widest uppercase">Craft Cafe • Pune</span>
         </div>
-        <div class="flex items-center gap-4">
-            <a href="../agency.html" class="hover:text-saffron transition-colors underline">← Back to Agency Portfolio</a>
-            <div class="flex items-center gap-1 bg-warmdark/60 rounded px-2 py-0.5 border border-saffron/30">
-                <button id="btn-en" onclick="setLanguage('en')" class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-saffron text-espresso transition-all">EN</button>
-                <button id="btn-mr" onclick="setLanguage('mr')" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-alabaster hover:text-saffron transition-all">मराठी</button>
-            </div>
+      </div>
+
+      <!-- Live Table Verification & EN/MR Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded border border-spice-gold/40 bg-spice-charcoal/70 text-spice-gold font-mono text-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="font-bold">TABLE T05</span>
         </div>
+
+        <button id="lang-switch" type="button" class="px-2.5 py-1 rounded bg-spice-terracotta/20 border border-spice-terracotta/50 text-spice-ivory hover:border-spice-gold text-xs font-mono tracking-wider pressable">
+          <span id="lang-indicator">मराठी</span>
+        </button>
+
+        <button id="view-tray-btn-nav" type="button" class="relative p-2 rounded-lg bg-spice-terracotta text-spice-ivory hover:bg-spice-terracotta/90 pressable" aria-label="Open Cart Tray">
+          <span class="material-symbols-outlined text-[20px] align-middle">shopping_bag</span>
+          <span id="nav-badge-count" class="absolute -top-1 -right-1 bg-spice-gold text-spice-espresso font-mono text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Navigation Header -->
-    <header class="sticky top-0 z-40 bg-alabaster/90 backdrop-blur-md border-b border-espresso/10 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-full bg-terracotta text-alabaster flex items-center justify-center font-serif font-bold text-xl shadow-md group-hover:scale-105 transition-transform">
-                    SC
-                </div>
-                <div>
-                    <span id="nav-title" class="font-serif text-xl font-bold tracking-tight block text-espresso">Spice Courtyard</span>
-                    <span id="nav-subtitle" class="text-xs text-terracotta font-semibold tracking-wider uppercase">Craft Cafe • Pune</span>
-                </div>
-            </a>
 
-            <div class="flex items-center gap-4">
-                <!-- Signed Table Badge -->
-                <div class="hidden sm:flex items-center gap-2 bg-espresso/5 border border-espresso/15 rounded-full px-3.5 py-1.5 text-xs font-semibold">
-                    <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    <span>Table T05 QR</span>
-                </div>
+  <main class="w-full">
+    <!-- ================= SCENE 1: CHARCOAL & EMBER HERO ================= -->
+    <section class="scene-chapter relative min-h-[92vh] sm:min-h-screen flex items-center justify-center pt-20 pb-16 px-4 bg-spice-charcoal overflow-hidden" data-scene="ember-hero" id="hero-scene">
+      <canvas id="ember-canvas"></canvas>
+      
+      <!-- High-res Photorealistic Ambience Banner -->
+      <div class="absolute inset-0 z-0 opacity-40">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80" 
+             alt="Warm Indian Courtyard Dining & Craft Bar Ambience" 
+             class="w-full h-full object-cover object-center transform scale-105 transition-transform duration-1000 ease-out" id="hero-bg-img"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-spice-charcoal via-spice-charcoal/80 to-transparent"></div>
+        <div class="absolute inset-0 bg-radial-gradient from-transparent via-spice-espresso/60 to-spice-charcoal"></div>
+      </div>
 
-                <!-- Open Cart Button -->
-                <button onclick="toggleCartDrawer(true)" class="relative bg-terracotta text-alabaster px-4 py-2.5 rounded-full font-medium text-sm flex items-center gap-2 shadow-lg shadow-terracotta/20 hover:bg-terracotta/90 transition-all active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    <span id="nav-tray-text">KOT Tray</span>
-                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-saffron text-espresso rounded-full text-xs font-bold flex items-center justify-center shadow-md animate-bounce">0</span>
-                </button>
-            </div>
+      <div class="relative z-20 max-w-4xl mx-auto text-center flex flex-col items-center">
+        <!-- Client Brand & Verified Services Badge -->
+        <div id="client-brand-or-services" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-spice-terracotta/20 border border-spice-terracotta/40 text-spice-ivory/90 text-xs font-mono tracking-wide mb-6">
+          <span class="w-2 h-2 rounded-full bg-spice-gold"></span>
+          <span id="txt-demo-badge" class="font-semibold text-spice-gold">Spice Courtyard Craft Cafe</span>
+          <span class="text-spice-ivory/50">&bull;</span>
+          <span>Woodfired Dine-In &bull; QR Order Dispatch &bull; Koregaon Park, Pune</span>
         </div>
-    </header>
 
-
-    <!-- SCENE 1: HERO CHAPTER (Warm Charcoal & Terracotta Ember) -->
-    <section class="scene-chapter relative bg-espresso text-alabaster overflow-hidden py-20 lg:py-28" data-scene="hero">
-        <!-- Live GPU Canvas Embers -->
-        <canvas id="ember-canvas" class="absolute inset-0 pointer-events-none opacity-40"></canvas>
+        <p class="text-spice-gold font-mono text-xs sm:text-sm tracking-[0.25em] uppercase mb-3" id="txt-hero-kicker">
+          Artisanal Indian Cooking &bull; Woodfired Oven &bull; Koregaon Park
+        </p>
         
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <!-- Asymmetric 40% Left Editorial Column -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/20 border border-terracotta/40 text-saffron text-xs font-semibold tracking-wider uppercase">
-                        <span class="w-2 h-2 rounded-full bg-saffron"></span>
-                        <span id="hero-tag">Table T05 Digital Menu</span>
-                    </div>
-                    <h1 id="hero-heading" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-                        Artisan Flavors, <span class="text-saffron italic">Modern Craft.</span>
-                    </h1>
-                    <p id="hero-desc" class="text-alabaster/80 text-base sm:text-lg leading-relaxed">
-                        Welcome to Spice Courtyard Pune. Explore our hand-crafted Maharashtrian heritage dishes & continental fusion creations directly from your table.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-4 pt-2">
-                        <a href="#menu-catalog" id="hero-cta-menu" class="bg-saffron text-espresso px-6 py-3.5 rounded-full font-bold text-sm shadow-xl hover:bg-saffron/90 transition-all flex items-center gap-2">
-                            <span>Browse Menu & Order</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
-                        </a>
-                        <div class="text-xs text-alabaster/60 font-mono">
-                            Signed QR Code • Secure KOT
-                        </div>
-                    </div>
-                </div>
+        <h1 class="font-display font-bold tracking-tight text-spice-ivory leading-[1.08] mb-6 max-w-3xl" id="txt-hero-title" style="font-size: var(--clamp-hero-title); letter-spacing: var(--optical-tracking); transition-timing-function: var(--ease-out-strong);">
+          Where Slow Charcoal Meets Modern Craft
+        </h1>
+        
+        <p class="font-sans text-spice-ivory/80 text-sm sm:text-base md:text-lg max-w-xl mb-8 leading-relaxed" id="txt-hero-sub">
+          Order directly to <strong class="text-spice-gold font-semibold">Table T05</strong>. No paper delays, zero queueing—crafted fresh in our open wood-fire kitchen.
+        </p>
 
-                <!-- 60% Right Atmospheric Craft Cafe Image Banner -->
-                <div class="lg:col-span-7 relative">
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-saffron/20 aspect-[16/10] group">
-                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80" alt="Spice Courtyard Cafe Ambiance" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/20 to-transparent"></div>
-                        <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-                            <div>
-                                <span class="text-saffron text-xs font-semibold uppercase tracking-widest block mb-1">Live Ambiance</span>
-                                <span class="font-serif text-xl sm:text-2xl font-bold text-alabaster">The Courtyard Dining Room</span>
-                            </div>
-                            <div class="bg-espresso/80 backdrop-blur-md px-4 py-2 rounded-xl border border-saffron/30 text-right">
-                                <span class="text-xs text-alabaster/70 block">Active Table</span>
-                                <span class="text-saffron font-bold text-sm">Table T05 (Indoor)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+          <a href="#signature-scene" class="btn-shimmer w-full sm:w-auto px-8 py-3.5 rounded-lg bg-spice-terracotta text-white font-medium text-sm sm:text-base tracking-wide shadow-lg border border-spice-terracotta/80 hover:bg-spice-terracotta/90 pressable flex items-center justify-center gap-2">
+            <span id="txt-hero-btn">Explore Chef's Specials</span>
+            <span class="material-symbols-outlined text-[18px]">restaurant_menu</span>
+          </a>
+          <a href="#interactive-menu" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-white/5 border border-white/20 text-spice-ivory font-medium text-sm sm:text-base hover:bg-white/10 hover:border-spice-gold/50 pressable flex items-center justify-center gap-2">
+            <span id="txt-hero-btn-menu">Full QR Digital Menu</span>
+            <span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+          </a>
         </div>
+
+        <!-- Signed Table Verification Ribbon -->
+        <div class="mt-12 flex items-center gap-6 text-spice-ivory/60 text-xs font-mono border-t border-white/10 pt-6">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-spice-gold text-sm">verified</span>
+            <span>Digitally Verified Table T05</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-spice-gold text-sm">schedule</span>
+            <span>Est. Wait 14–18 Mins</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- SCENE 2: CHEF SIGNATURE SPOTLIGHT (Deep Royal Burgundy & Gold) -->
-    <section class="scene-chapter relative bg-[#341611] text-alabaster py-20 border-t border-b border-saffron/20" data-scene="spotlight">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <span id="spotlight-tag" class="text-saffron text-xs font-semibold tracking-widest uppercase block mb-2">Chef's Masterpiece</span>
-                <h2 id="spotlight-title" class="font-serif text-3xl sm:text-4xl font-bold">Signature Tandoori Platter</h2>
-                <p id="spotlight-desc" class="text-alabaster/70 text-sm mt-3">A royal assortment of paneer tikka, tandoori mushrooms, seekh kebab & stuffed malai broccoli roasted over glowing charcoal embers.</p>
+    <!-- ================= SCENE 2: ROYAL BURGUNDY / GOLD CHEF SPOTLIGHT ================= -->
+    <section class="scene-chapter py-16 sm:py-24 px-4 sm:px-6 bg-[#210D0C] text-spice-ivory border-t border-b border-spice-gold/20" data-scene="burgundy-signature" id="signature-scene">
+      <div class="max-w-6xl mx-auto">
+        <!-- Section Header with Left/Right Controls -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-spice-gold font-mono text-xs tracking-widest uppercase mb-1">
+              <span class="h-px w-6 bg-spice-gold"></span>
+              <span id="txt-sig-eyebrow">Signature Creations</span>
             </div>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-spice-ivory" id="txt-sig-title">
+              Craft Platter Showcase
+            </h2>
+            <p class="text-spice-ivory/70 text-xs sm:text-sm mt-1 max-w-lg" id="txt-sig-desc">
+              Horizontal scroll to preview signature fire-charred bites and slow-crafted desserts. Tap any plate to add to Table T05.
+            </p>
+          </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-                <div class="bg-espresso/60 p-6 rounded-2xl border border-saffron/20 text-center">
-                    <span class="text-saffron text-2xl font-serif font-bold block mb-1">48 Hrs</span>
-                    <span id="sp-1" class="text-xs text-alabaster/70 uppercase tracking-wider">Marination in Spices</span>
-                </div>
-                <div class="bg-terracotta/20 p-8 rounded-3xl border-2 border-saffron text-center relative shadow-2xl">
-                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-saffron text-espresso px-3 py-0.5 rounded-full text-xs font-bold uppercase">Bestseller</span>
-                    <span class="text-saffron text-3xl font-serif font-bold block mb-1">₹680</span>
-                    <span id="sp-2" class="font-serif text-lg font-bold block mb-3">Tandoori Platter (Non-Veg / Veg Options)</span>
-                    <button onclick="quickAdd('Tandoori Platter (₹680)', 680)" class="w-full bg-saffron text-espresso font-bold py-2.5 rounded-xl text-sm hover:bg-saffron/90 transition-all">
-                        Add to Table T05
-                    </button>
-                </div>
-                <div class="bg-espresso/60 p-6 rounded-2xl border border-saffron/20 text-center">
-                    <span class="text-saffron text-2xl font-serif font-bold block mb-1">Live Clay Oven</span>
-                    <span id="sp-3" class="text-xs text-alabaster/70 uppercase tracking-wider">Traditional Tandoor</span>
-                </div>
-            </div>
+          <!-- Carousel Arrow Controls -->
+          <div class="flex items-center gap-2 self-end md:self-auto">
+            <button id="carousel-left" type="button" class="w-10 h-10 rounded-full border border-spice-gold/40 bg-spice-espresso/80 text-spice-gold hover:bg-spice-gold hover:text-spice-espresso flex items-center justify-center pressable" aria-label="Previous Dish">
+              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <button id="carousel-right" type="button" class="w-10 h-10 rounded-full border border-spice-gold/40 bg-spice-espresso/80 text-spice-gold hover:bg-spice-gold hover:text-spice-espresso flex items-center justify-center pressable" aria-label="Next Dish">
+              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+          </div>
         </div>
+
+        <!-- HORIZONTAL SWIPEABLE CARD CAROUSEL (MANDATORY REQUIREMENT) -->
+        <div id="signature-engine-mount" class="relative w-full">
+          <div id="signature-carousel-container" class="snap-carousel flex gap-5 overflow-x-auto no-scrollbar pb-6 pt-2 px-1">
+            <!-- Injected via JavaScript with authentic photos, INR pricing, Veg/Non-Veg badges -->
+          </div>
+        </div>
+
+        <!-- Carousel Micro Indicator -->
+        <div class="flex items-center justify-between text-xs font-mono text-spice-ivory/50 mt-2 px-1">
+          <span>← Swipe horizontally to explore signatures →</span>
+          <span class="text-spice-gold">6 Chef Specialties</span>
+        </div>
+      </div>
     </section>
 
-    <!-- SCENE 3: INTERACTIVE TABLE QR MENU (Crisp Warm Ivory & Slate) -->
-    <section id="menu-catalog" class="scene-chapter relative bg-alabaster text-espresso py-20" data-scene="menu">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
-                <div>
-                    <span id="menu-tag" class="text-terracotta text-xs font-semibold tracking-widest uppercase block mb-2">Interactive QR Menu</span>
-                    <h2 id="menu-title" class="font-serif text-3xl sm:text-4xl font-bold">Choose Your Craving</h2>
-                </div>
-
-                <!-- Dietary Filter Bar (Veg / Non-Veg / All) -->
-                <div class="flex items-center gap-2 bg-espresso/5 p-1.5 rounded-2xl border border-espresso/10">
-                    <button onclick="filterDiet('all')" id="filter-all" class="px-4 py-2 rounded-xl text-xs font-semibold bg-espresso text-alabaster transition-all">All Items</button>
-                    <button onclick="filterDiet('veg')" id="filter-veg" class="px-4 py-2 rounded-xl text-xs font-semibold text-espresso hover:bg-espresso/10 transition-all flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Veg
-                    </button>
-                    <button onclick="filterDiet('non-veg')" id="filter-nonveg" class="px-4 py-2 rounded-xl text-xs font-semibold text-espresso hover:bg-espresso/10 transition-all flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Non-Veg
-                    </button>
-                </div>
-            </div>
-
-            <!-- Category Tabs -->
-            <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-6 mb-8 border-b border-espresso/10">
-                <button onclick="filterCategory('all')" id="cat-all" class="category-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-terracotta text-alabaster whitespace-nowrap shadow-md">All Categories</button>
-                <button onclick="filterCategory('starters')" id="cat-starters" class="category-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-espresso/5 text-espresso hover:bg-espresso/10 whitespace-nowrap transition-all">Starters</button>
-                <button onclick="filterCategory('mains')" id="cat-mains" class="category-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-espresso/5 text-espresso hover:bg-espresso/10 whitespace-nowrap transition-all">Main Courses</button>
-                <button onclick="filterCategory('tandoor')" id="cat-tandoor" class="category-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-espresso/5 text-espresso hover:bg-espresso/10 whitespace-nowrap transition-all">Tandoor & Breads</button>
-                <button onclick="filterCategory('beverages')" id="cat-beverages" class="category-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-espresso/5 text-espresso hover:bg-espresso/10 whitespace-nowrap transition-all">Beverages & Desserts</button>
-            </div>
-
-            <!-- HORIZONTAL SWIPEABLE CARD CAROUSEL (Mandatory Requirement) -->
-            <div class="relative mb-12">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 id="carousel-title" class="font-serif text-xl font-bold">Featured Dish Carousel</h3>
-                    <div class="flex items-center gap-2">
-                        <button onclick="scrollCarousel('left')" class="w-10 h-10 rounded-full bg-espresso/10 hover:bg-espresso text-espresso hover:text-alabaster flex items-center justify-center transition-all">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <button onclick="scrollCarousel('right')" class="w-10 h-10 rounded-full bg-espresso/10 hover:bg-espresso text-espresso hover:text-alabaster flex items-center justify-center transition-all">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Carousel Container -->
-                <div id="dish-carousel" class="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4 pt-2 px-1">
-                    
-                    <!-- Card 1: Paneer Tikka -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="starters" data-diet="veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80" alt="Paneer Tikka" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹345
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Paneer Tikka</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">Cottage cheese cubes marinated in hung curd, Kashmiri chilies & charcoal-roasted spices.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Spice: Medium</span>
-                            <button onclick="addToCart('Paneer Tikka', 345)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Tandoori Platter -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="starters" data-diet="non-veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1599487484170-7c9e6e4fea8f?auto=format&fit=crop&w=600&q=80" alt="Tandoori Platter" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Non-Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹680
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Tandoori Platter</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">Assorted chicken tikka, seekh kebab & lamb chops cooked in traditional clay oven.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Chef Special</span>
-                            <button onclick="addToCart('Tandoori Platter', 680)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Butter Chicken -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="mains" data-diet="non-veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=600&q=80" alt="Butter Chicken" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Non-Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹520
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Butter Chicken</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">Tender chicken morsels simmered in velvety tomato-butter gravy with kasuri methi.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Rich & Creamy</span>
-                            <button onclick="addToCart('Butter Chicken', 520)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 4: Truffle Garlic Naan -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="tandoor" data-diet="veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80" alt="Truffle Garlic Naan" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹190
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Truffle Garlic Naan</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">Handmade artisanal leavened bread brushed with roasted garlic butter and white truffle oil.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Artisan Bread</span>
-                            <button onclick="addToCart('Truffle Garlic Naan', 190)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 5: Mango Saffron Lassi -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="beverages" data-diet="veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=600&q=80" alt="Mango Saffron Lassi" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹220
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Mango Saffron Lassi</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">Hand-churned yogurt blended with Alphonsos mango pulp, saffron strands & crushed pistachios.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Refreshing</span>
-                            <button onclick="addToCart('Mango Saffron Lassi', 220)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 6: Filter Coffee Tiramisu -->
-                    <div class="snap-start shrink-0 w-[300px] sm:w-[340px] bg-white rounded-3xl p-4 border border-espresso/10 shadow-lg flex flex-col justify-between group hover:shadow-xl transition-all" data-category="beverages" data-diet="veg">
-                        <div>
-                            <div class="relative rounded-2xl overflow-hidden aspect-[4/3] mb-4">
-                                <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=600&q=80" alt="Filter Coffee Tiramisu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 shadow">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span> Veg
-                                </span>
-                                <span class="absolute top-3 right-3 px-3 py-1 rounded-md bg-espresso/80 backdrop-blur-md text-saffron text-xs font-bold shadow">
-                                    ₹290
-                                </span>
-                            </div>
-                            <h4 class="font-serif text-lg font-bold mb-1">Filter Coffee Tiramisu</h4>
-                            <p class="text-espresso/70 text-xs line-clamp-2">South Indian filter coffee soaked sponge layered with mascarpone cream and cocoa dusting.</p>
-                        </div>
-                        <div class="mt-4 pt-4 border-t border-espresso/10 flex items-center justify-between">
-                            <span class="text-[11px] font-mono text-espresso/60">Dessert</span>
-                            <button onclick="addToCart('Filter Coffee Tiramisu', 290)" class="bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all flex items-center gap-1">
-                                <span>+ Add</span>
-                            </button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Extended Static Menu Grid for Comprehensive Listing -->
-            <div id="full-menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Grid items mapped same as carousel for full accessibility -->
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            <h5 class="font-serif font-bold">Paneer Tikka</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Starters • Medium Spice</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹345</span>
-                        <button onclick="addToCart('Paneer Tikka', 345)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-                            <h5 class="font-serif font-bold">Tandoori Platter</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Starters • Chef Special</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹680</span>
-                        <button onclick="addToCart('Tandoori Platter', 680)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-                            <h5 class="font-serif font-bold">Butter Chicken</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Main Courses • Rich & Creamy</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹520</span>
-                        <button onclick="addToCart('Butter Chicken', 520)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            <h5 class="font-serif font-bold">Truffle Garlic Naan</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Tandoor & Breads</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹190</span>
-                        <button onclick="addToCart('Truffle Garlic Naan', 190)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            <h5 class="font-serif font-bold">Mango Saffron Lassi</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Beverages</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹220</span>
-                        <button onclick="addToCart('Mango Saffron Lassi', 220)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 border border-espresso/10 flex items-center justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                            <h5 class="font-serif font-bold">Filter Coffee Tiramisu</h5>
-                        </div>
-                        <span class="text-xs text-espresso/60 block">Beverages & Desserts</span>
-                    </div>
-                    <div class="text-right">
-                        <span class="font-bold text-terracotta block mb-2">₹290</span>
-                        <button onclick="addToCart('Filter Coffee Tiramisu', 290)" class="bg-espresso text-alabaster px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors">+ Add</button>
-                    </div>
-                </div>
-            </div>
-
+    <!-- ================= SCENE 3: WARM IVORY ALABASTER INTERACTIVE QR MENU ================= -->
+    <section class="scene-chapter py-16 sm:py-24 px-4 sm:px-6 bg-spice-ivory text-spice-espresso transition-colors duration-500" data-scene="ivory-menu" id="interactive-menu">
+      <div class="max-w-6xl mx-auto">
+        <!-- Editorial Header -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="font-mono text-xs uppercase tracking-widest text-spice-terracotta font-bold mb-2" id="txt-menu-sub">Direct Kitchen Dispatch</p>
+          <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-spice-espresso" id="txt-menu-title">
+            The Interactive Table Menu
+          </h2>
+          <p class="text-spice-muted text-sm mt-2" id="txt-menu-info">
+            Filter by diet, select spice preferences, and watch your Kitchen Order Ticket (KOT) update live in Indian Rupees (₹).
+          </p>
         </div>
+
+        <!-- Sticky Controls Bar within Menu Scene -->
+        <div class="sticky top-16 z-30 bg-spice-ivory/95 backdrop-blur-md py-4 border-b border-spice-espresso/10 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <!-- Dietary Filter Pills -->
+          <div class="flex items-center gap-2 p-1 bg-spice-cream rounded-lg border border-spice-espresso/10" id="diet-filter-group" role="group" aria-label="Dietary filter">
+            <button type="button" class="diet-btn px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-spice-espresso text-spice-ivory" data-diet="all">
+              All Dishes
+            </button>
+            <button type="button" class="diet-btn px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-spice-espresso hover:bg-white" data-diet="veg">
+              <span class="w-2 h-2 rounded-full inline-block bg-emerald-600 mr-1.5"></span>Veg Only
+            </button>
+            <button type="button" class="diet-btn px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-spice-espresso hover:bg-white" data-diet="non-veg">
+              <span class="w-2 h-2 rounded-full inline-block bg-rose-600 mr-1.5"></span>Non-Veg
+            </button>
+          </div>
+
+          <!-- Category Navigation Architectural Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-1" id="cat-tabs" role="tablist">
+            <button type="button" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-md text-xs font-mono tracking-wider font-semibold bg-spice-terracotta text-white border border-spice-terracotta" data-cat="all">
+              ALL
+            </button>
+            <button type="button" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-md text-xs font-mono tracking-wider font-medium bg-spice-cream text-spice-espresso border border-spice-espresso/10 hover:border-spice-terracotta" data-cat="Starters">
+              STARTERS
+            </button>
+            <button type="button" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-md text-xs font-mono tracking-wider font-medium bg-spice-cream text-spice-espresso border border-spice-espresso/10 hover:border-spice-terracotta" data-cat="Mains">
+              MAINS
+            </button>
+            <button type="button" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-md text-xs font-mono tracking-wider font-medium bg-spice-cream text-spice-espresso border border-spice-espresso/10 hover:border-spice-terracotta" data-cat="Tandoor & Breads">
+              TANDOOR & BREADS
+            </button>
+            <button type="button" class="cat-pill whitespace-nowrap px-3.5 py-1.5 rounded-md text-xs font-mono tracking-wider font-medium bg-spice-cream text-spice-espresso border border-spice-espresso/10 hover:border-spice-terracotta" data-cat="Beverages">
+              BEVERAGES
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Card Grid -->
+        <div id="full-menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically via JavaScript with Rich Editorial Typography -->
+        </div>
+      </div>
     </section>
 
-    <!-- SCENE 4: EVENING AMBIENCE & KITCHEN CRAFT (Deep Espresso & Copper) -->
-    <section class="scene-chapter relative bg-[#1c0f0a] text-alabaster py-20 border-t border-saffron/20" data-scene="evening">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div class="space-y-6">
-                    <span class="text-saffron text-xs font-semibold tracking-widest uppercase block">Evening Craft & Ambiance</span>
-                    <h2 class="font-serif text-3xl sm:text-4xl font-bold">Where Tradition Meets Contemporary Warmth</h2>
-                    <p class="text-alabaster/80 text-sm sm:text-base leading-relaxed">
-                        As dusk falls over Pune, Spice Courtyard transforms into an intimate candle-lit sanctuary of aroma and music. Our master chefs prepare each KOT order fresh upon arrival, pairing indigenous Maharashtrian spices with European culinary precision.
-                    </p>
-                    <div class="grid grid-cols-2 gap-4 pt-2">
-                        <div class="bg-espresso/80 p-4 rounded-xl border border-saffron/20">
-                            <span class="text-saffron font-serif font-bold text-xl block mb-1">100%</span>
-                            <span class="text-xs text-alabaster/70">Freshly Sourced Local Produce</span>
-                        </div>
-                        <div class="bg-espresso/80 p-4 rounded-xl border border-saffron/20">
-                            <span class="text-saffron font-serif font-bold text-xl block mb-1">Table T05</span>
-                            <span class="text-xs text-alabaster/70">Dedicated QR Concierge</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="relative rounded-3xl overflow-hidden aspect-[4/3] border border-saffron/30 shadow-2xl">
-                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80" alt="Cafe Evening Atmosphere" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#1c0f0a] via-transparent to-transparent"></div>
-                </div>
+    <!-- ================= SCENE 4: DEEP ESPRESSO / COPPER CRAFT AMBIENCE & STORY ================= -->
+    <section class="scene-chapter py-16 sm:py-24 px-4 sm:px-6 bg-spice-espresso text-spice-ivory border-t border-spice-gold/20" data-scene="espresso-craft" id="about-scene">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Visual Architectural Canvas / Kitchen Showcase -->
+          <div class="lg:col-span-5 relative">
+            <div class="relative rounded-2xl overflow-hidden border border-spice-gold/30 border-gold-glow">
+              <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80" 
+                   alt="Artisanal Clay Oven and Copper Pots at Spice Courtyard Pune" 
+                   class="w-full h-96 object-cover object-center"/>
+              <div class="absolute inset-0 bg-gradient-to-t from-spice-charcoal via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-4 right-4 p-4 rounded-xl bg-spice-espresso/90 backdrop-blur-md border border-spice-gold/20">
+                <p class="font-mono text-xs text-spice-gold uppercase tracking-wider mb-0.5">Wood-Fired Hearth</p>
+                <p class="font-display text-base font-semibold text-spice-ivory">Slow cooking over babul & tamarind wood coal</p>
+              </div>
             </div>
+          </div>
+
+          <!-- Editorial Copy & Table Info -->
+          <div class="lg:col-span-7 flex flex-col justify-center">
+            <span class="text-spice-gold font-mono text-xs tracking-widest uppercase mb-2" id="txt-story-eyebrow">The Courtyard Story</span>
+            <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-5 leading-tight text-spice-ivory" id="txt-story-heading">
+              Rooted in Maharashtrian Terroir, Elevated for Today
+            </h2>
+            <p class="text-spice-ivory/80 text-sm sm:text-base leading-relaxed mb-6" id="txt-story-body">
+              Spice Courtyard was designed around the communal courtyards (wadas) of Old Pune, reimagined with specialty craft coffee decoctions, tandoori firecraft, and hyper-local spice grinds. When you scan Table T05, our digital station transmits your order directly to our prep stations without paper slips.
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-white/10 pt-6">
+              <div>
+                <span class="block font-display text-2xl sm:text-3xl font-bold text-spice-gold">100%</span>
+                <span class="text-xs text-spice-ivory/70 font-mono" id="stat-1">Pure Desi Ghee & Fresh Curds</span>
+              </div>
+              <div>
+                <span class="block font-display text-2xl sm:text-3xl font-bold text-spice-gold">&lt; 15m</span>
+                <span class="text-xs text-spice-ivory/70 font-mono" id="stat-2">Average Tandoor Dispatch</span>
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <span class="block font-display text-2xl sm:text-3xl font-bold text-spice-gold">4.9 ★</span>
+                <span class="text-xs text-spice-ivory/70 font-mono" id="stat-3">Google Koregaon Park</span>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- SCENE 5: EDITORIAL FOOTER & CONTACT (Minimal Editorial) -->
-    <footer class="scene-chapter relative bg-espresso text-alabaster py-16 border-t border-saffron/20" data-scene="footer">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 border-b border-alabaster/10">
-                <div class="space-y-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-terracotta text-alabaster flex items-center justify-center font-serif font-bold text-lg">
-                            SC
-                        </div>
-                        <span class="font-serif text-xl font-bold">Spice Courtyard Craft Cafe</span>
-                    </div>
-                    <p class="text-alabaster/70 text-xs leading-relaxed">
-                        Crafting memorable culinary journeys in Pune. Experience touchless table ordering and instant KOT dispatch.
-                    </p>
-                </div>
-
-                <div class="space-y-3">
-                    <span class="text-saffron text-xs font-bold uppercase tracking-wider block">Location & Hours</span>
-                    <p class="text-alabaster/80 text-xs">FC Road / Deccan Gymkhana, Pune, Maharashtra 411004</p>
-                    <p class="text-alabaster/80 text-xs">Open Daily: 11:30 AM — 11:30 PM</p>
-                    <div class="text-xs font-mono text-saffron">Table Assigned: T05 (Main Dining Hall)</div>
-                </div>
-
-                <div class="space-y-3">
-                    <span class="text-saffron text-xs font-bold uppercase tracking-wider block">Inquiries & Management</span>
-                    <p class="text-alabaster/80 text-xs">For private bookings or corporate events, reach our studio management exclusively via email:</p>
-                    <a href="mailto:praduman.studio@gmail.com" class="text-saffron font-medium text-sm hover:underline block">praduman.studio@gmail.com</a>
-                    <div class="pt-2">
-                        <a href="../agency.html?niche=hotel#inquiry" class="inline-block bg-terracotta text-alabaster px-4 py-2 rounded-xl text-xs font-bold hover:bg-terracotta/90 transition-all">
-                            Get This For Your Business →
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-alabaster/50 gap-4">
-                <p>© Spice Courtyard Craft Cafe. All rights reserved.</p>
-                <p>Designed with High-Quality Craft & Zero-Fake Media Policy.</p>
-            </div>
+    <!-- ================= SCENE 5: MINIMAL EDITORIAL FOOTER ================= -->
+    <footer class="scene-chapter py-12 px-4 sm:px-6 bg-[#0E0908] text-spice-ivory/70 border-t border-spice-gold/15" data-scene="dark-footer" id="footer-scene">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-display text-xl font-bold text-spice-ivory">Spice Courtyard Craft Cafe</span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-spice-gold/20 text-spice-gold border border-spice-gold/30">Table T05</span>
+          </div>
+          <p class="text-xs text-spice-ivory/50">Lane 7, Koregaon Park, Pune, Maharashtra 411001</p>
+          <div class="mt-2">
+            <a href="../agency.html" class="text-xs text-spice-gold hover:underline font-mono">
+              &larr; Back to Agency Showcase Portfolio
+            </a>
+          </div>
         </div>
+
+        <!-- Strictly Email-Only Public Contact Details -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-xs font-mono">
+          <a href="mailto:praduman.studio@gmail.com" class="text-spice-ivory/80 hover:text-spice-gold transition-colors underline underline-offset-4">
+            praduman.studio@gmail.com
+          </a>
+          <a href="../agency.html?niche=hotel#inquiry" class="px-4 py-2 rounded-lg bg-spice-terracotta text-white font-medium hover:bg-spice-terracotta/90 transition-all border border-spice-terracotta/80 pressable">
+            Get This For Your Business
+          </a>
+        </div>
+      </div>
     </footer>
+  </main>
 
-    <!-- LIVE CART & KOT ORDER TRAY DRAWER (Tactile Surface Pattern) -->
-    <div id="cart-drawer-overlay" class="fixed inset-0 bg-espresso/60 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="toggleCartDrawer(false)"></div>
-    
-    <div id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[420px] bg-alabaster text-espresso z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
-        <!-- Drawer Header -->
-        <div class="p-5 bg-espresso text-alabaster flex items-center justify-between border-b border-saffron/20">
-            <div>
-                <span class="text-saffron text-[11px] font-bold uppercase tracking-widest block">Live KOT Dispatch</span>
-                <h3 class="font-serif text-xl font-bold">Table T05 Order Tray</h3>
-            </div>
-            <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-alabaster/10 hover:bg-alabaster/20 flex items-center justify-center text-alabaster transition-all">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+  <!-- ================= TACTILE STICKY BOTTOM TRAY BAR ================= -->
+  <aside class="fixed bottom-0 inset-x-0 z-40 bg-spice-espresso/95 backdrop-blur-md border-t border-spice-gold/30 px-4 py-3 shadow-2xl transition-transform duration-300" id="sticky-tray-bar">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-spice-charcoal border border-spice-gold/30 flex items-center justify-center text-spice-gold font-mono font-bold text-sm">
+          T05
         </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-spice-ivory/60 font-mono uppercase" id="tray-bar-label">Current Table Order</span>
+            <span id="tray-item-count" class="text-[11px] px-1.5 py-0.2 rounded bg-spice-gold text-spice-espresso font-mono font-bold">0 Items</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-spice-ivory tabular-nums leading-tight">
+            Subtotal: <span class="text-spice-gold" id="tray-subtotal-val">₹0</span>
+          </div>
+        </div>
+      </div>
 
-        <!-- Cart Items List -->
-        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
-            <!-- Dynamically populated or empty state -->
-            <div id="empty-cart-msg" class="text-center py-16">
-                <svg class="w-16 h-16 mx-auto text-espresso/20 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                <h4 class="font-serif font-bold text-lg mb-1">Your tray is empty</h4>
-                <p class="text-xs text-espresso/60 max-w-xs mx-auto">Select dishes from our carousel or menu grid to dispatch your order instantly to the kitchen.</p>
-            </div>
-        </div>
-
-        <!-- Drawer Footer / Summary -->
-        <div class="p-5 bg-white border-t border-espresso/10 space-y-3">
-            <div class="flex items-center justify-between text-xs text-espresso/70">
-                <span>GST (5%) & Service Charge</span>
-                <span id="cart-tax" class="font-mono">₹0</span>
-            </div>
-            <div class="flex items-center justify-between text-base font-bold">
-                <span>Total Amount</span>
-                <span id="cart-total" class="font-serif text-xl text-terracotta">₹0</span>
-            </div>
-            <button onclick="dispatchKOT()" id="dispatch-btn" class="w-full bg-terracotta text-alabaster py-3.5 rounded-2xl font-bold text-sm shadow-xl hover:bg-terracotta/90 transition-all flex items-center justify-center gap-2 opacity-50 cursor-not-allowed" disabled>
-                <span>Dispatch KOT to Kitchen</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </button>
-        </div>
+      <button id="open-tray-modal-btn" type="button" class="btn-shimmer px-5 py-2.5 rounded-lg bg-spice-terracotta text-white font-medium text-sm flex items-center gap-2 border border-spice-terracotta/80 shadow-md pressable">
+        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+        <span id="txt-view-kot-btn">Review KOT</span>
+      </button>
     </div>
+  </aside>
 
-    <!-- JavaScript Interactive Engine -->
-    <script>
-        // --- State Management ---
-        let cart = [];
-        let currentLang = 'en';
+  <!-- ================= LIVE INR (₹) CART DRAWER / KOT MODAL ================= -->
+  <div id="kot-drawer-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="kot-modal-title">
+    <!-- Backdrop -->
+    <div id="kot-drawer-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity opacity-0"></div>
 
-        // --- GPU Canvas Embers Animation ---
-        const canvas = document.getElementById('ember-canvas');
-        if (canvas) {
-            const ctx = canvas.getContext('2d');
-            let width = canvas.width = canvas.offsetWidth;
-            let height = canvas.height = canvas.offsetHeight;
+    <!-- Slide-in Drawer Container -->
+    <div class="absolute inset-x-0 bottom-0 md:inset-y-0 md:right-0 md:left-auto md:w-[480px] bg-spice-espresso text-spice-ivory flex flex-col max-h-[90vh] md:max-h-full rounded-t-2xl md:rounded-none border-t md:border-l border-spice-gold/30 shadow-2xl transform translate-y-full md:translate-y-0 md:translate-x-full transition-transform duration-300 ease-out" id="kot-drawer-panel">
+      <!-- Drawer Header -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between bg-spice-charcoal">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-spice-gold text-[22px]">restaurant</span>
+          <div>
+            <h3 class="font-display text-xl font-bold text-spice-ivory" id="kot-modal-title">Live Kitchen Order Ticket</h3>
+            <p class="font-mono text-xs text-spice-gold">Table T05 &bull; Spice Courtyard Pune</p>
+          </div>
+        </div>
+        <button id="close-kot-drawer" type="button" class="w-8 h-8 rounded-full bg-white/10 text-spice-ivory hover:bg-white/20 flex items-center justify-center pressable" aria-label="Close KOT Tray">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
 
-            window.addEventListener('resize', () => {
-                width = canvas.width = canvas.offsetWidth;
-                height = canvas.height = canvas.offsetHeight;
-            });
+      <!-- Drawer Body: Order Items -->
+      <div id="kot-items-list" class="flex-1 overflow-y-auto p-5 space-y-3.5 no-scrollbar">
+        <!-- Rendered via JS -->
+      </div>
 
-            const particles = Array.from({ length: 35 }, () => ({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2 + 1,
-                speedY: Math.random() * 0.8 + 0.3,
-                speedX: (Math.random() - 0.5) * 0.4,
-                opacity: Math.random() * 0.7 + 0.2
-            }));
+      <!-- Chef Instructions -->
+      <div class="px-5 py-2 bg-spice-charcoal/50 border-t border-white/5">
+        <label for="kot-chef-note" class="block font-mono text-[11px] text-spice-gold uppercase tracking-wider mb-1">
+          Special Kitchen Request
+        </label>
+        <input type="text" id="kot-chef-note" placeholder="e.g. Mild spice, no onions on salad, extra lemon..." class="w-full text-xs px-3 py-2 rounded bg-black/40 border border-white/15 text-spice-ivory placeholder-white/40 focus:outline-none focus:border-spice-gold"/>
+      </div>
 
-            function animateEmbers() {
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = '#C98A2B';
-                particles.forEach(p => {
-                    ctx.globalAlpha = p.opacity;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fill();
+      <!-- Drawer Calculation Summary & Primary Action -->
+      <div class="p-5 bg-spice-charcoal border-t border-white/10 space-y-2.5">
+        <div class="flex justify-between text-xs text-spice-ivory/70 tabular-nums font-mono">
+          <span>Items Subtotal</span>
+          <span id="kot-calc-subtotal">₹0</span>
+        </div>
+        <div class="flex justify-between text-xs text-spice-ivory/70 tabular-nums font-mono">
+          <span>Restaurant GST (5%)</span>
+          <span id="kot-calc-gst">₹0</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-spice-ivory tabular-nums border-t border-white/10 pt-2">
+          <span>Total Table Bill</span>
+          <span class="text-spice-gold text-lg" id="kot-calc-grandtotal">₹0</span>
+        </div>
 
-                    p.y -= p.speedY;
-                    p.x += p.speedX;
+        <!-- Success dispatch banner -->
+        <div id="kot-dispatch-banner" class="hidden p-3 rounded bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 text-xs font-mono text-center">
+          ✓ KOT #T05-248 dispatched to woodfired line! Prep started.
+        </div>
 
-                    if (p.y < 0) {
-                        p.y = height + 10;
-                        p.x = Math.random() * width;
-                    }
-                });
-                requestAnimationFrame(animateEmbers);
-            }
-            animateEmbers();
+        <button id="dispatch-kot-btn" type="button" class="btn-shimmer w-full py-3.5 rounded-lg bg-spice-terracotta text-white font-medium text-sm tracking-wide shadow-lg border border-spice-terracotta/80 hover:bg-spice-terracotta/90 transition-all pressable disabled:opacity-40 disabled:cursor-not-allowed">
+          Dispatch KOT to Kitchen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIC & REAL 60FPS GRAPHICS ================= -->
+  <script>
+    window.addEventListener("scroll", () => {
+      const bar = document.getElementById("scroll-progress");
+      if (bar) {
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = total > 0 ? (window.scrollY / total * 100) + "%" : "0%";
+      }
+    }, { passive: true });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. DATA REPOSITORY: Photorealistic signature & regular items
+      const MENU_DATA = [
+        {
+          id: "dish-1",
+          name: "Paneer Tikka Angaar",
+          mrName: "पनीर टिक्का अंगार",
+          price: 340,
+          veg: true,
+          category: "Starters",
+          spiceLevel: "Medium",
+          desc: "Creamy Malai paneer marinated in yellow mustard, Kashmiri deggi mirch, and hand-ground clove, charcoal blistered in clay oven.",
+          img: "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-2",
+          name: "Tandoori Peshawari Platter",
+          mrName: "तंदूरी पेशावरी प्लॅटर",
+          price: 580,
+          veg: false,
+          category: "Starters",
+          spiceLevel: "High",
+          desc: "Sizzling iron platter with tender chicken seekh, bhatti murg tikka, charred bell peppers, and raw mango lacquer.",
+          img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-3",
+          name: "Old Delhi Butter Chicken",
+          mrName: "बटर चिकन खास",
+          price: 460,
+          veg: false,
+          category: "Mains",
+          spiceLevel: "Mild",
+          desc: "Pulled tandoori murg simmered in sun-ripened San Marzano tomatoes, organic white butter, and honey-kasuri methi infusion.",
+          img: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-4",
+          name: "Truffle Garlic Butter Naan",
+          mrName: "ट्रफल गार्लिक नान",
+          price: 140,
+          veg: true,
+          category: "Tandoor & Breads",
+          spiceLevel: "None",
+          desc: "Woodfired blistered sourdough naan brushed with wild Himalayan black truffle butter and charred micro-garlic bits.",
+          img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-5",
+          name: "Mango Saffron Lassi",
+          mrName: "मँगो केशर लस्सी",
+          price: 195,
+          veg: true,
+          category: "Beverages",
+          spiceLevel: "None",
+          desc: "Ratnagiri Alphonso mango pulp blended with hang-curd yogurt, pure Pampore saffron strands, and roasted pistachio crumb.",
+          img: "https://images.unsplash.com/photo-1546833998-877b37c2e5c6?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-6",
+          name: "Filter Coffee Tiramisu",
+          mrName: "फिल्टर कॉफी तिरामिसू",
+          price: 280,
+          veg: true,
+          category: "Beverages",
+          spiceLevel: "None",
+          desc: "Chikmagalur first-press coffee decoction layered with light mascarpone cream, dark cocoa, and malted Parle-G crumb.",
+          img: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=700&q=80",
+          isSignature: true
+        },
+        {
+          id: "dish-7",
+          name: "Kothimbir Vadi Tempura",
+          mrName: "कोथिंबीर वडी कुरकुरीत",
+          price: 220,
+          veg: true,
+          category: "Starters",
+          spiceLevel: "Medium",
+          desc: "Steamed cilantro & chickpea wada crisped in light rice tempura, accompanied by smoked peanut & green chilli thecha dip.",
+          img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=700&q=80",
+          isSignature: false
+        },
+        {
+          id: "dish-8",
+          name: "Dal Bukhara Slow Charcoal",
+          mrName: "दाल बुखारा संथ शिजवलेली",
+          price: 360,
+          veg: true,
+          category: "Mains",
+          spiceLevel: "Mild",
+          desc: "Whole black urad lentils slow-simmered over live charcoal embers for 18 continuous hours with churned cow butter.",
+          img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=700&q=80",
+          isSignature: false
+        },
+        {
+          id: "dish-9",
+          name: "Peshawari Laccha Paratha",
+          mrName: "लच्छा पराठा",
+          price: 90,
+          veg: true,
+          category: "Tandoor & Breads",
+          spiceLevel: "None",
+          desc: "Multi-layered flaky whole wheat flatbread baked inside tandoori clay, infused with toasted carom seeds (ajwain).",
+          img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=700&q=80",
+          isSignature: false
         }
+      ];
 
-        // --- Carousel Swipe Controls ---
-        function scrollCarousel(direction) {
-            const carousel = document.getElementById('dish-carousel');
-            const scrollAmount = 340;
-            if (carousel) {
-                carousel.scrollBy({
-                    left: direction === 'left' ? -scrollAmount : scrollAmount,
-                    behavior: 'smooth'
-                });
-            }
+      // 2. STATE MANAGEMENT
+      let currentLang = "en"; // 'en' | 'mr'
+      let activeDiet = "all";  // 'all' | 'veg' | 'non-veg'
+      let activeCategory = "all";
+      let cart = [
+        { id: "dish-1", qty: 1 },
+        { id: "dish-4", qty: 2 }
+      ];
+
+      // 3. I18N DICTIONARY
+      const I18N = {
+        en: {
+          brand: "Spice Courtyard",
+          demoBadge: "Illustrative Demo — Replaced with your real business photos",
+          heroKicker: "Artisanal Indian Cooking • Woodfired Oven • Koregaon Park",
+          heroTitle: "Where Slow Charcoal Meets Modern Craft",
+          heroSub: "Order directly to Table T05. No paper delays, zero queueing—crafted fresh in our open wood-fire kitchen.",
+          heroBtn: "Explore Chef's Specials",
+          heroBtnMenu: "Full QR Digital Menu",
+          sigEyebrow: "Signature Creations",
+          sigTitle: "Craft Platter Showcase",
+          sigDesc: "Horizontal scroll to preview signature fire-charred bites and slow-crafted desserts. Tap any plate to add to Table T05.",
+          menuSub: "Direct Kitchen Dispatch",
+          menuTitle: "The Interactive Table Menu",
+          menuInfo: "Filter by diet, select spice preferences, and watch your Kitchen Order Ticket (KOT) update live in Indian Rupees (₹).",
+          addBtn: "Add to Table",
+          trayLabel: "Current Table Order",
+          reviewKOT: "Review KOT",
+          storyEyebrow: "The Courtyard Story",
+          storyHeading: "Rooted in Maharashtrian Terroir, Elevated for Today",
+          storyBody: "Spice Courtyard was designed around the communal courtyards (wadas) of Old Pune, reimagined with specialty craft coffee decoctions, tandoori firecraft, and hyper-local spice grinds. When you scan Table T05, our digital station transmits your order directly to our prep stations without paper slips.",
+          stat1: "Pure Desi Ghee & Fresh Curds",
+          stat2: "Average Tandoor Dispatch",
+          stat3: "Google Koregaon Park"
+        },
+        mr: {
+          brand: "स्पाइस कोर्टयार्ड",
+          demoBadge: "प्रात्यक्षिक डेमो — तुमच्या प्रत्यक्ष रेस्टॉरंट फोटोंसह बदलले जाईल",
+          heroKicker: "पारंपरिक भारतीय चव • लाकडी तंदूर भट्टी • कोरेगाव पार्क",
+          heroTitle: "जिथे धगधगता कोळसा आणि अस्सल स्वाद एकत्र येतात",
+          heroSub: "थेट टेबल T05 वरून ऑर्डर करा. शून्य प्रतीक्षा, कागदी बिलांची कटकट नाही—थेट खुल्या किचनमधून गरमागरम सेवा.",
+          heroBtn: "शेफचे खास पदार्थ",
+          heroBtnMenu: "डिजिटल क्यूआर मेनू",
+          sigEyebrow: "खास निवडक थाळी",
+          sigTitle: "सिग्नेचर क्राफ्ट डिशेस",
+          sigDesc: "तंदूरी स्पेशल आणि स्वादिष्ट मिष्टान्न पाहण्यासाठी डावीकडे-उजवीकडे स्वाइप करा. ऑर्डरमध्ये जोडण्यासाठी टॅप करा.",
+          menuSub: "थेट किचन ऑर्डर",
+          menuTitle: "इंटरॅक्टिव्ह टेबल मेनू",
+          menuInfo: "शाकाहारी/मांसाहारी निवडा, तिखटाचे प्रमाण ठरवा आणि थेट भारतीय रुपयात (₹) केओटी तपासा.",
+          addBtn: "टेबलवर जोडा",
+          trayLabel: "चालू टेबल ऑर्डर",
+          reviewKOT: "KOT तपासा",
+          storyEyebrow: "आमची वाडा संस्कृती",
+          storyHeading: "पुण्याच्या समृद्ध परंपरेतून आधुनिक पद्धतीकडे",
+          storyBody: "पुण्याच्या जुन्या वाड्यातील बैठक व्यवस्था, लाकडी कोळशावर तयार होणारे अस्सल मसाले आणि अस्सल फिल्टर कॉफीची जोड देऊन स्पाइस कोर्टयार्डची स्थापना केली गेली आहे.",
+          stat1: "शुद्ध साजूक तूप आणि ताजे दही",
+          stat2: "सरासरी तयार होण्याची वेळ",
+          stat3: "गुगल रेटिंग कोरेगाव पार्क"
         }
+      };
 
-        // --- Dietary Filter ---
-        function filterDiet(diet) {
-            const allBtn = document.getElementById('filter-all');
-            const vegBtn = document.getElementById('filter-veg');
-            const nonVegBtn = document.getElementById('filter-nonveg');
+      // 4. EMBERS CANVAS ENGINE (GPU-SMOOTH ATMOSPHERICS)
+      const canvas = document.getElementById("ember-canvas");
+      const ctx = canvas.getContext("2d");
+      let embers = [];
+      let width, height;
 
-            // Reset styles
-            [allBtn, vegBtn, nonVegBtn].forEach(b => {
-                b.className = "px-4 py-2 rounded-xl text-xs font-semibold text-espresso hover:bg-espresso/10 transition-all flex items-center gap-1.5";
-            });
+      function resizeCanvas() {
+        width = canvas.width = canvas.offsetWidth;
+        height = canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
 
-            if (diet === 'all') {
-                allBtn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-espresso text-alabaster transition-all";
-            } else if (diet === 'veg') {
-                vegBtn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white transition-all flex items-center gap-1.5";
-            } else if (diet === 'non-veg') {
-                nonVegBtn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white transition-all flex items-center gap-1.5";
-            }
-
-            // Filter Carousel & Grid items
-            const cards = document.querySelectorAll('#dish-carousel > div, #full-menu-grid > div');
-            cards.forEach(card => {
-                const cardDiet = card.getAttribute('data-diet');
-                if (diet === 'all' || cardDiet === diet) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
+      class EmberParticle {
+        constructor() {
+          this.reset();
         }
-
-        // --- Category Tab Filter ---
-        function filterCategory(cat) {
-            const tabs = document.querySelectorAll('.category-tab');
-            tabs.forEach(t => {
-                t.className = "category-tab px-5 py-2.5 rounded-xl text-sm font-semibold bg-espresso/5 text-espresso hover:bg-espresso/10 whitespace-nowrap transition-all";
-            });
-            const activeTab = document.getElementById(`cat-${cat}`);
-            if (activeTab) {
-                activeTab.className = "category-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-terracotta text-alabaster whitespace-nowrap shadow-md";
-            }
-
-            const cards = document.querySelectorAll('#dish-carousel > div');
-            cards.forEach(card => {
-                const cardCat = card.getAttribute('data-category');
-                if (cat === 'all' || cardCat === cat) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
+        reset() {
+          this.x = Math.random() * width;
+          this.y = height + Math.random() * 20;
+          this.size = Math.random() * 2.8 + 0.8;
+          this.speedY = Math.random() * 1.2 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.8;
+          this.opacity = Math.random() * 0.7 + 0.3;
+          this.fadeSpeed = Math.random() * 0.006 + 0.003;
+          this.hue = Math.random() > 0.4 ? 24 : 12; // Gold or Terracotta hue
         }
+        update() {
+          this.y -= this.speedY;
+          this.x += this.speedX;
+          this.opacity -= this.fadeSpeed;
+          if (this.y < -10 || this.opacity <= 0) {
+            this.reset();
+          }
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.hue === 24 
+            ? `rgba(201, 138, 43, ${this.opacity})` 
+            : `rgba(180, 76, 46, ${this.opacity})`;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = '#B44C2E';
+          ctx.fill();
+        }
+      }
 
-        // --- Cart & KOT Tray Functions ---
-        function toggleCartDrawer(open) {
-            const drawer = document.getElementById('cart-drawer');
-            const overlay = document.getElementById('cart-drawer-overlay');
-            if (open) {
-                drawer.classList.remove('translate-x-full');
-                overlay.classList.remove('opacity-0', 'pointer-events-none');
+      for (let i = 0; i < 42; i++) {
+        embers.push(new EmberParticle());
+      }
+
+      function animateEmbers() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < embers.length; i++) {
+          embers[i].update();
+          embers[i].draw();
+        }
+        requestAnimationFrame(animateEmbers);
+      }
+      requestAnimationFrame(animateEmbers);
+
+      // 5. INTERSECTION OBSERVER FOR CHAPTER PALETTE HIGHLIGHTS
+      const sceneChapters = document.querySelectorAll(".scene-chapter");
+      const topNav = document.getElementById("top-nav");
+
+      const sceneObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const sceneName = entry.target.dataset.scene;
+            if (sceneName === "ivory-menu") {
+              topNav.classList.remove("bg-spice-espresso/90", "border-spice-gold/20");
+              topNav.classList.add("bg-[#FBF7F0]/95", "border-spice-espresso/15");
+              document.getElementById("nav-brand-title").classList.replace("text-spice-ivory", "text-spice-espresso");
             } else {
-                drawer.classList.add('translate-x-full');
-                overlay.classList.add('opacity-0', 'pointer-events-none');
+              topNav.classList.add("bg-spice-espresso/90", "border-spice-gold/20");
+              topNav.classList.remove("bg-[#FBF7F0]/95", "border-spice-espresso/15");
+              document.getElementById("nav-brand-title").classList.replace("text-spice-espresso", "text-spice-ivory");
             }
-        }
+          }
+        });
+      }, { threshold: 0.35 });
 
-        function addToCart(name, price) {
-            const existing = cart.find(item => item.name === name);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                cart.push({ name, price, qty: 1 });
-            }
-            updateCartUI();
-            toggleCartDrawer(true);
-        }
+      sceneChapters.forEach(chap => sceneObserver.observe(chap));
 
-        function quickAdd(fullName, price) {
-            const name = fullName.split(' (')[0];
-            addToCart(name, price);
-        }
+      // 6. RENDER CAROUSEL (HORIZONTAL SWIPEABLE CARDS)
+      const carouselContainer = document.getElementById("signature-carousel-container");
 
-        function changeQty(name, delta) {
-            const item = cart.find(i => i.name === name);
-            if (item) {
-                item.qty += delta;
-                if (item.qty <= 0) {
-                    cart = cart.filter(i => i.name !== name);
-                }
-            }
-            updateCartUI();
-        }
+      function renderCarousel() {
+        const signatures = MENU_DATA.filter(item => item.isSignature);
+        carouselContainer.innerHTML = signatures.map((dish) => {
+          const title = currentLang === 'mr' ? dish.mrName : dish.name;
+          const cartItem = cart.find(c => c.id === dish.id);
+          const inCartCount = cartItem ? cartItem.qty : 0;
 
-        function updateCartUI() {
-            const container = document.getElementById('cart-items-container');
-            const badge = document.getElementById('cart-badge');
-            const totalEl = document.getElementById('cart-total');
-            const taxEl = document.getElementById('cart-tax');
-            const dispatchBtn = document.getElementById('dispatch-btn');
+          return `
+            <div class="snap-card flex-shrink-0 w-[285px] sm:w-[320px] rounded-xl overflow-hidden bg-spice-espresso border border-spice-gold/30 flex flex-col justify-between shadow-xl transition-all duration-300 hover:border-spice-gold">
+              <div class="relative h-44 w-full overflow-hidden">
+                <img src="${dish.img}" alt="${dish.name}" class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105" loading="lazy"/>
+                <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-mono">
+                  <span class="w-2 h-2 rounded-full ${dish.veg ? 'bg-emerald-400' : 'bg-rose-500'}"></span>
+                  <span class="text-white">${dish.veg ? 'VEG' : 'NON-VEG'}</span>
+                </div>
+                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-spice-espresso/90 border border-spice-gold/40 text-spice-gold font-mono font-bold text-xs">
+                  ₹${dish.price}
+                </div>
+              </div>
 
-            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            badge.textContent = totalQty;
+              <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-spice-ivory tracking-wide mb-1 leading-snug">${title}</h3>
+                  <p class="text-spice-ivory/70 text-xs line-clamp-2 leading-relaxed mb-4">${dish.desc}</p>
+                </div>
 
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div id="empty-cart-msg" class="text-center py-16">
-                        <svg class="w-16 h-16 mx-auto text-espresso/20 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        <h4 class="font-serif font-bold text-lg mb-1">Your tray is empty</h4>
-                        <p class="text-xs text-espresso/60 max-w-xs mx-auto">Select dishes from our carousel or menu grid to dispatch your order instantly to the kitchen.</p>
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+                  <span class="font-mono text-xs text-spice-gold/80">${dish.spiceLevel !== "None" ? '🔥 ' + dish.spiceLevel : '🌿 Pure'}</span>
+                  ${inCartCount > 0 ? `
+                    <div class="flex items-center gap-2 bg-spice-charcoal border border-spice-gold/50 rounded-lg p-1">
+                      <button type="button" class="qty-btn w-6 h-6 rounded bg-spice-espresso text-spice-gold hover:bg-spice-gold hover:text-spice-espresso text-xs font-bold" data-id="${dish.id}" data-action="minus">-</button>
+                      <span class="font-mono text-xs text-white px-1 tabular-nums">${inCartCount}</span>
+                      <button type="button" class="qty-btn w-6 h-6 rounded bg-spice-terracotta text-white hover:bg-spice-terracotta/90 text-xs font-bold" data-id="${dish.id}" data-action="plus">+</button>
                     </div>
-                `;
-                totalEl.textContent = '₹0';
-                taxEl.textContent = '₹0';
-                dispatchBtn.disabled = true;
-                dispatchBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                return;
-            }
+                  ` : `
+                    <button type="button" class="add-to-cart-btn px-3 py-1.5 rounded-lg bg-spice-terracotta text-white font-mono text-xs hover:bg-spice-terracotta/90 pressable flex items-center gap-1" data-id="${dish.id}">
+                      <span>+</span>
+                      <span>${I18N[currentLang].addBtn}</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
-            let subtotal = 0;
-            let html = '';
-            cart.forEach(item => {
-                subtotal += item.price * item.qty;
-                html += `
-                    <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-espresso/10 shadow-sm">
-                        <div>
-                            <h5 class="font-serif font-bold text-sm">${item.name}</h5>
-                            <span class="text-xs text-terracotta font-semibold">₹${item.price} each</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-2 bg-espresso/5 rounded-xl px-2 py-1">
-                                <button onclick="changeQty('${item.name}', -1)" class="w-6 h-6 rounded-lg bg-white shadow flex items-center justify-center font-bold text-xs">-</button>
-                                <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                                <button onclick="changeQty('${item.name}', 1)" class="w-6 h-6 rounded-lg bg-white shadow flex items-center justify-center font-bold text-xs">+</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
+      // Horizontal Carousel Arrow Buttons
+      document.getElementById("carousel-left").addEventListener("click", () => {
+        carouselContainer.scrollBy({ left: -310, behavior: 'smooth' });
+      });
+      document.getElementById("carousel-right").addEventListener("click", () => {
+        carouselContainer.scrollBy({ left: 310, behavior: 'smooth' });
+      });
 
-            container.innerHTML = html;
-            const tax = Math.round(subtotal * 0.05);
-            const grandTotal = subtotal + tax;
+      // 7. RENDER FULL MENU GRID (SCENE 3)
+      const menuGrid = document.getElementById("full-menu-grid");
 
-            taxEl.textContent = `₹${tax}`;
-            totalEl.textContent = `₹${grandTotal}`;
-            dispatchBtn.disabled = false;
-            dispatchBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      function renderMenuGrid() {
+        let filtered = MENU_DATA;
+
+        if (activeDiet === "veg") {
+          filtered = filtered.filter(d => d.veg);
+        } else if (activeDiet === "non-veg") {
+          filtered = filtered.filter(d => !d.veg);
         }
 
-        function dispatchKOT() {
-            if (cart.length === 0) return;
-            alert('🎉 KOT successfully dispatched to Table T05 Kitchen! Chef is preparing your order.');
+        if (activeCategory !== "all") {
+          filtered = filtered.filter(d => d.category === activeCategory);
+        }
+
+        if (filtered.length === 0) {
+          menuGrid.innerHTML = `
+            <div class="col-span-full py-12 text-center text-spice-muted font-mono text-sm">
+              No dishes found matching this filter criteria.
+            </div>
+          `;
+          return;
+        }
+
+        menuGrid.innerHTML = filtered.map((dish) => {
+          const title = currentLang === 'mr' ? dish.mrName : dish.name;
+          const cartItem = cart.find(c => c.id === dish.id);
+          const inCartCount = cartItem ? cartItem.qty : 0;
+
+          return `
+            <article class="rounded-xl p-4 bg-white border border-spice-espresso/10 hover:border-spice-terracotta transition-all duration-200 shadow-sm hover:shadow-md flex flex-col justify-between">
+              <div>
+                <div class="relative h-40 w-full rounded-lg overflow-hidden mb-3 bg-spice-cream">
+                  <img src="${dish.img}" alt="${dish.name}" class="w-full h-full object-cover" loading="lazy"/>
+                  <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-white/90 backdrop-blur-sm text-[10px] font-mono font-bold flex items-center gap-1 text-spice-espresso">
+                    <span class="w-2 h-2 rounded-full ${dish.veg ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                    <span>${dish.veg ? 'VEG' : 'NON-VEG'}</span>
+                  </div>
+                  <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-spice-espresso text-spice-ivory text-xs font-mono font-bold">
+                    ₹${dish.price}
+                  </div>
+                </div>
+
+                <div class="flex items-start justify-between gap-2 mb-1">
+                  <h3 class="font-display text-lg font-bold text-spice-espresso">${title}</h3>
+                  <span class="text-[11px] font-mono text-spice-muted uppercase">${dish.category}</span>
+                </div>
+                <p class="text-spice-muted text-xs leading-relaxed line-clamp-2 mb-4">${dish.desc}</p>
+              </div>
+
+              <div class="pt-3 border-t border-spice-espresso/5 flex items-center justify-between">
+                <span class="font-mono text-xs text-spice-muted">${dish.spiceLevel !== "None" ? 'Spice: ' + dish.spiceLevel : 'Non-Spicy'}</span>
+
+                ${inCartCount > 0 ? `
+                  <div class="flex items-center gap-2 bg-spice-cream border border-spice-espresso/20 rounded-lg p-1">
+                    <button type="button" class="qty-btn w-6 h-6 rounded bg-white text-spice-espresso hover:bg-spice-terracotta hover:text-white text-xs font-bold" data-id="${dish.id}" data-action="minus">-</button>
+                    <span class="font-mono text-xs font-bold text-spice-espresso px-1 tabular-nums">${inCartCount}</span>
+                    <button type="button" class="qty-btn w-6 h-6 rounded bg-spice-terracotta text-white hover:bg-spice-terracotta/90 text-xs font-bold" data-id="${dish.id}" data-action="plus">+</button>
+                  </div>
+                ` : `
+                  <button type="button" class="add-to-cart-btn px-3 py-1.5 rounded-lg bg-spice-terracotta text-white text-xs font-medium hover:bg-spice-terracotta/90 pressable flex items-center gap-1" data-id="${dish.id}">
+                    <span class="material-symbols-outlined text-[15px]">add</span>
+                    <span>${I18N[currentLang].addBtn}</span>
+                  </button>
+                `}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // 8. TRAY & KOT CALCULATIONS & DRAWER LOGIC
+      const stickyTrayBar = document.getElementById("sticky-tray-bar");
+      const traySubtotalVal = document.getElementById("tray-subtotal-val");
+      const trayItemCount = document.getElementById("tray-item-count");
+      const navBadgeCount = document.getElementById("nav-badge-count");
+
+      const kotDrawerModal = document.getElementById("kot-drawer-modal");
+      const kotDrawerBackdrop = document.getElementById("kot-drawer-backdrop");
+      const kotDrawerPanel = document.getElementById("kot-drawer-panel");
+      const kotItemsList = document.getElementById("kot-items-list");
+      const kotCalcSubtotal = document.getElementById("kot-calc-subtotal");
+      const kotCalcGst = document.getElementById("kot-calc-gst");
+      const kotCalcGrandTotal = document.getElementById("kot-calc-grandtotal");
+      const kotDispatchBanner = document.getElementById("kot-dispatch-banner");
+      const dispatchKotBtn = document.getElementById("dispatch-kot-btn");
+
+      function updateTrayAndKOT() {
+        let subtotal = 0;
+        let count = 0;
+
+        cart.forEach(c => {
+          const dish = MENU_DATA.find(d => d.id === c.id);
+          if (dish) {
+            subtotal += dish.price * c.qty;
+            count += c.qty;
+          }
+        });
+
+        const gst = Math.round(subtotal * 0.05);
+        const grandTotal = subtotal + gst;
+
+        traySubtotalVal.textContent = `₹${subtotal}`;
+        trayItemCount.textContent = `${count} ${count === 1 ? 'Item' : 'Items'}`;
+        navBadgeCount.textContent = count;
+
+        kotCalcSubtotal.textContent = `₹${subtotal}`;
+        kotCalcGst.textContent = `₹${gst}`;
+        kotCalcGrandTotal.textContent = `₹${grandTotal}`;
+
+        dispatchKotBtn.disabled = count === 0;
+
+        // Render items inside KOT modal
+        if (cart.length === 0) {
+          kotItemsList.innerHTML = `
+            <div class="py-12 text-center text-spice-ivory/40 font-mono text-xs">
+              Your table tray is currently empty. Add dishes from the menu to build your KOT.
+            </div>
+          `;
+        } else {
+          kotItemsList.innerHTML = cart.map(item => {
+            const dish = MENU_DATA.find(d => d.id === item.id);
+            if (!dish) return '';
+            const title = currentLang === 'mr' ? dish.mrName : dish.name;
+            const lineTotal = dish.price * item.qty;
+
+            return `
+              <div class="flex items-center justify-between p-3 rounded-lg bg-spice-charcoal/80 border border-white/10">
+                <div class="flex-1 pr-3">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${dish.veg ? 'bg-emerald-400' : 'bg-rose-500'}"></span>
+                    <h4 class="font-sans text-xs font-semibold text-spice-ivory">${title}</h4>
+                  </div>
+                  <div class="text-[11px] text-spice-gold font-mono">₹${dish.price} each</div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1.5 bg-black/50 border border-white/20 rounded p-0.5">
+                    <button type="button" class="qty-btn w-5 h-5 rounded bg-white/10 text-white hover:bg-spice-terracotta text-xs" data-id="${dish.id}" data-action="minus">-</button>
+                    <span class="font-mono text-xs text-white px-1.5 tabular-nums">${item.qty}</span>
+                    <button type="button" class="qty-btn w-5 h-5 rounded bg-spice-terracotta text-white hover:bg-spice-terracotta/90 text-xs" data-id="${dish.id}" data-action="plus">+</button>
+                  </div>
+                  <span class="font-mono text-xs font-bold text-spice-ivory w-14 text-right tabular-nums">₹${lineTotal}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function openDrawer() {
+        kotDrawerModal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+          kotDrawerBackdrop.classList.remove("opacity-0");
+          kotDrawerPanel.classList.remove("translate-y-full", "md:translate-x-full");
+        }, 10);
+      }
+
+      function closeDrawer() {
+        kotDrawerBackdrop.classList.add("opacity-0");
+        kotDrawerPanel.classList.add("translate-y-full", "md:translate-x-full");
+        setTimeout(() => {
+          kotDrawerModal.classList.add("hidden");
+          document.body.style.overflow = "";
+        }, 300);
+      }
+
+      // Event Bindings for Modal
+      document.getElementById("open-tray-modal-btn").addEventListener("click", openDrawer);
+      document.getElementById("view-tray-btn-nav").addEventListener("click", openDrawer);
+      document.getElementById("close-kot-drawer").addEventListener("click", closeDrawer);
+      kotDrawerBackdrop.addEventListener("click", closeDrawer);
+
+      // Delegated Add/Qty Events
+      document.addEventListener("click", (e) => {
+        const addBtn = e.target.closest(".add-to-cart-btn");
+        if (addBtn) {
+          const dishId = addBtn.dataset.id;
+          const exists = cart.find(c => c.id === dishId);
+          if (exists) {
+            exists.qty += 1;
+          } else {
+            cart.push({ id: dishId, qty: 1 });
+          }
+          renderCarousel();
+          renderMenuGrid();
+          updateTrayAndKOT();
+          return;
+        }
+
+        const qtyBtn = e.target.closest(".qty-btn");
+        if (qtyBtn) {
+          const dishId = qtyBtn.dataset.id;
+          const action = qtyBtn.dataset.action;
+          const item = cart.find(c => c.id === dishId);
+          if (item) {
+            if (action === "plus") {
+              item.qty += 1;
+            } else if (action === "minus") {
+              item.qty -= 1;
+              if (item.qty <= 0) {
+                cart = cart.filter(c => c.id !== dishId);
+              }
+            }
+            renderCarousel();
+            renderMenuGrid();
+            updateTrayAndKOT();
+          }
+          return;
+        }
+      });
+
+      // Dispatch KOT Simulation
+      dispatchKotBtn.addEventListener("click", () => {
+        dispatchKotBtn.disabled = true;
+        dispatchKotBtn.innerHTML = `
+          <span class="inline-block animate-spin mr-2">◌</span> Transmitting to Kitchen...
+        `;
+        
+        setTimeout(() => {
+          kotDispatchBanner.classList.remove("hidden");
+          dispatchKotBtn.innerHTML = "Order Dispatched ✓";
+          setTimeout(() => {
             cart = [];
-            updateCartUI();
-            toggleCartDrawer(false);
-        }
+            kotDispatchBanner.classList.add("hidden");
+            closeDrawer();
+            renderCarousel();
+            renderMenuGrid();
+            updateTrayAndKOT();
+            dispatchKotBtn.innerHTML = "Dispatch KOT to Kitchen";
+          }, 2400);
+        }, 1200);
+      });
 
-        // --- Language Switcher (EN / मराठी) ---
-        function setLanguage(lang) {
-            currentLang = lang;
-            const btnEn = document.getElementById('btn-en');
-            const btnMr = document.getElementById('btn-mr');
+      // 9. DIETARY AND CATEGORY FILTER LOGIC
+      const dietBtns = document.querySelectorAll(".diet-btn");
+      dietBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          dietBtns.forEach(b => {
+            b.classList.remove("bg-spice-espresso", "text-spice-ivory");
+            b.classList.add("text-spice-espresso");
+          });
+          btn.classList.add("bg-spice-espresso", "text-spice-ivory");
+          btn.classList.remove("text-spice-espresso");
+          activeDiet = btn.dataset.diet;
+          renderMenuGrid();
+        });
+      });
 
-            if (lang === 'mr') {
-                btnMr.className = "px-1.5 py-0.5 rounded text-[11px] font-semibold bg-saffron text-espresso transition-all";
-                btnEn.className = "px-1.5 py-0.5 rounded text-[11px] font-semibold text-alabaster hover:text-saffron transition-all";
+      const catPills = document.querySelectorAll(".cat-pill");
+      catPills.forEach(pill => {
+        pill.addEventListener("click", () => {
+          catPills.forEach(p => {
+            p.classList.remove("bg-spice-terracotta", "text-white", "border-spice-terracotta");
+            p.classList.add("bg-spice-cream", "text-spice-espresso", "border-spice-espresso/10");
+          });
+          pill.classList.add("bg-spice-terracotta", "text-white", "border-spice-terracotta");
+          pill.classList.remove("bg-spice-cream", "text-spice-espresso", "border-spice-espresso/10");
+          activeCategory = pill.dataset.cat;
+          renderMenuGrid();
+        });
+      });
 
-                document.getElementById('nav-title').textContent = 'स्पाइस कोर्टयार्ड क्राफ्ट कॅफे';
-                document.getElementById('nav-subtitle').textContent = 'क्राफ्ट कॅफे • पुणे';
-                document.getElementById('nav-tray-text').textContent = 'ऑर्डर ट्रे';
-                document.getElementById('hero-tag').textContent = 'टेबल टी०५ डिजिटल मेनू';
-                document.getElementById('hero-heading').innerHTML = 'आधुनिक चव, <span class="text-saffron italic">पारंपारिक अंदाज.</span>';
-                document.getElementById('hero-desc').textContent = 'स्पाइस कोर्टयार्ड पुणे मध्ये आपले स्वागत आहे. आमच्या अस्सल महाराष्ट्रीयन आणि कॉन्टिनेंटल पदार्थांचा आनंद घ्या.';
-                document.getElementById('hero-cta-menu').querySelector('span').textContent = 'मेनू पाहा आणि ऑर्डर करा';
-                document.getElementById('spotlight-tag').textContent = 'शेफची विशेषकृती';
-                document.getElementById('spotlight-title').textContent = 'सिग्नेचर तंदुरी ताट';
-                document.getElementById('spotlight-desc').textContent = 'पनीर टिक्का, तंदुरी मशरूम, सीक कबाब आणि मलाई ब्रोकोलीचे उत्तम मिश्रण.';
-                document.getElementById('menu-tag').textContent = 'परस्परसंवादी क्यूआर मेनू';
-                document.getElementById('menu-title').textContent = 'तुमची आवड निवडा';
-                document.getElementById('carousel-title').textContent = 'वैशिष्ट्यपूर्ण डिश कॅरोसेल';
-            } else {
-                btnEn.className = "px-1.5 py-0.5 rounded text-[11px] font-semibold bg-saffron text-espresso transition-all";
-                btnMr.className = "px-1.5 py-0.5 rounded text-[11px] font-semibold text-alabaster hover:text-saffron transition-all";
+      // 10. LANGUAGE TOGGLE (EN / मराठी)
+      const langSwitchBtn = document.getElementById("lang-switch");
+      const langIndicator = document.getElementById("lang-indicator");
 
-                document.getElementById('nav-title').textContent = 'Spice Courtyard';
-                document.getElementById('nav-subtitle').textContent = 'Craft Cafe • Pune';
-                document.getElementById('nav-tray-text').textContent = 'KOT Tray';
-                document.getElementById('hero-tag').textContent = 'Table T05 Digital Menu';
-                document.getElementById('hero-heading').innerHTML = 'Artisan Flavors, <span class="text-saffron italic">Modern Craft.</span>';
-                document.getElementById('hero-desc').textContent = 'Welcome to Spice Courtyard Pune. Explore our hand-crafted Maharashtrian heritage dishes & continental fusion creations directly from your table.';
-                document.getElementById('hero-cta-menu').querySelector('span').textContent = 'Browse Menu & Order';
-                document.getElementById('spotlight-tag').textContent = "Chef's Masterpiece";
-                document.getElementById('spotlight-title').textContent = 'Signature Tandoori Platter';
-                document.getElementById('spotlight-desc').textContent = 'A royal assortment of paneer tikka, tandoori mushrooms, seekh kebab & stuffed malai broccoli roasted over glowing charcoal embers.';
-                document.getElementById('menu-tag').textContent = 'Interactive QR Menu';
-                document.getElementById('menu-title').textContent = 'Choose Your Craving';
-                document.getElementById('carousel-title').textContent = 'Featured Dish Carousel';
-            }
-        }
-    </script>
+      function updateLanguage(targetLang) {
+        currentLang = targetLang;
+        langIndicator.textContent = currentLang === 'en' ? 'मराठी' : 'ENGLISH';
+        const t = I18N[currentLang];
+
+        document.getElementById("txt-demo-badge").textContent = t.demoBadge;
+        document.getElementById("txt-hero-kicker").textContent = t.heroKicker;
+        document.getElementById("txt-hero-title").textContent = t.heroTitle;
+        document.getElementById("txt-hero-sub").innerHTML = currentLang === 'en' 
+          ? `Order directly to <strong class="text-spice-gold font-semibold">Table T05</strong>. No paper delays, zero queueing—crafted fresh in our open wood-fire kitchen.`
+          : `थेट <strong class="text-spice-gold font-semibold">टेबल T05</strong> वरून ऑर्डर करा. शून्य प्रतीक्षा, कागदी बिलांची कटकट नाही—थेट खुल्या किचनमधून गरमागरम सेवा.`;
+        document.getElementById("txt-hero-btn").textContent = t.heroBtn;
+        document.getElementById("txt-hero-btn-menu").textContent = t.heroBtnMenu;
+
+        document.getElementById("txt-sig-eyebrow").textContent = t.sigEyebrow;
+        document.getElementById("txt-sig-title").textContent = t.sigTitle;
+        document.getElementById("txt-sig-desc").textContent = t.sigDesc;
+
+        document.getElementById("txt-menu-sub").textContent = t.menuSub;
+        document.getElementById("txt-menu-title").textContent = t.menuTitle;
+        document.getElementById("txt-menu-info").textContent = t.menuInfo;
+
+        document.getElementById("tray-bar-label").textContent = t.trayLabel;
+        document.getElementById("txt-view-kot-btn").textContent = t.reviewKOT;
+
+        document.getElementById("txt-story-eyebrow").textContent = t.storyEyebrow;
+        document.getElementById("txt-story-heading").textContent = t.storyHeading;
+        document.getElementById("txt-story-body").textContent = t.storyBody;
+        document.getElementById("stat-1").textContent = t.stat1;
+        document.getElementById("stat-2").textContent = t.stat2;
+        document.getElementById("stat-3").textContent = t.stat3;
+
+        renderCarousel();
+        renderMenuGrid();
+        updateTrayAndKOT();
+      }
+
+      langSwitchBtn.addEventListener("click", () => {
+        updateLanguage(currentLang === 'en' ? 'mr' : 'en');
+      });
+
+      // Initial Mount
+      renderCarousel();
+      renderMenuGrid();
+      updateTrayAndKOT();
+    });
+  </script>
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;

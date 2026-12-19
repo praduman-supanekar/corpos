@@ -1,83 +1,39 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html class="scroll-smooth" lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Althea Dental &amp; Care Clinic — Digital OPD Pass &amp; Live Queue</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Althea Dental &amp; Care Clinic — Digital OPD Token Pass | Pune</title>
+  <meta name="description" content="Kothrud, Pune · Real-time OPD queue tracker, specialist doctor roster, transparent treatment estimates, and instant digital token pass."/>
   
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: "class",
       theme: {
         extend: {
           colors: {
-            "surface-container-highest": "#dae2fd",
-            "outline": "#6e7979",
-            "surface-container-high": "#e2e7ff",
-            "tertiary-container": "#915332",
-            "error": "#ba1a1a",
-            "on-secondary-container": "#596764",
-            "on-tertiary-fixed": "#341100",
-            "on-primary": "#ffffff",
-            "primary-fixed": "#a0f0f0",
-            "surface-container": "#eaedff",
-            "outline-variant": "#bec9c8",
-            "primary-container": "#0d6e6e",
-            "surface-variant": "#dae2fd",
-            "inverse-primary": "#84d4d3",
-            "primary": "#005454",
-            "surface": "#faf8ff",
-            "on-tertiary-container": "#ffd8c6",
-            "on-surface-variant": "#3e4948",
-            "secondary-fixed-dim": "#bbcac6",
-            "on-primary-fixed-variant": "#004f50",
-            "surface-bright": "#faf8ff",
-            "background": "#faf8ff",
-            "tertiary-fixed-dim": "#ffb692",
-            "on-secondary": "#ffffff",
-            "surface-container-low": "#f2f3ff",
-            "on-secondary-fixed-variant": "#3c4947",
-            "on-tertiary": "#ffffff",
-            "on-error": "#ffffff",
-            "inverse-on-surface": "#eef0ff",
-            "on-tertiary-fixed-variant": "#6f3819",
-            "error-container": "#ffdad6",
-            "surface-container-lowest": "#ffffff",
-            "secondary-fixed": "#d7e6e2",
-            "tertiary-fixed": "#ffdbcb",
-            "on-primary-fixed": "#002020",
-            "on-error-container": "#93000a",
-            "surface-tint": "#016a6a",
-            "tertiary": "#743c1d",
-            "secondary": "#53615e",
-            "surface-dim": "#d2d9f4",
-            "primary-fixed-dim": "#84d4d3",
-            "on-background": "#131b2e",
-            "on-primary-container": "#9dedec",
-            "secondary-container": "#d7e6e2",
-            "inverse-surface": "#283044",
-            "on-surface": "#131b2e",
-            "on-secondary-fixed": "#111e1c"
-          },
-          borderRadius: {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "2xl": "1rem",
-            "3xl": "1.5rem",
-            "full": "9999px"
+            clinical: {
+              mint: "#E8F7F3",
+              softMint: "#F2FAF7",
+              teal: "#0D6E6E",
+              deepTeal: "#084C4C",
+              midnightTeal: "#052E2E",
+              ink: "#0F172A",
+              slate: "#334155",
+              muted: "#64748B",
+              ice: "#C8ECE5",
+              glow: "#14B8A6"
+            }
           },
           fontFamily: {
-            "headline": ["Manrope", "sans-serif"],
-            "body": ["Inter", "sans-serif"]
+            headline: ["Manrope", "Noto Sans Devanagari", "sans-serif"],
+            body: ["Inter", "Noto Sans Devanagari", "sans-serif"]
           }
         }
       }
@@ -86,78 +42,122 @@
 
   <style>
     :root {
-      --primary: #005454;
-      --primary-container: #0d6e6e;
-      --surface: #faf8ff;
-      --on-surface: #131b2e;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --clamp-hero: clamp(2.25rem, 5vw + 1rem, 3.5rem);
-      --optical-rhythm: 1.6;
+      --clinical-mint: #E8F7F3;
+      --clinical-teal: #0D6E6E;
+      --clinical-deep: #052E2E;
+      --clinical-ink: #0F172A;
+      --ease-strong-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --clamp-hero: clamp(2.25rem, 1.4rem + 3.2vw, 3.75rem);
+      --clamp-section: clamp(1.65rem, 1.15rem + 1.8vw, 2.5rem);
     }
 
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    h1, h2, h3 {
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
+      font-optical-sizing: auto;
+      text-wrap: balance;
+      letter-spacing: -0.025em;
     }
 
-    /* Motion Profile: Crisp Architectural Snap (220ms GPU transitions) */
-    *, *::before, *::after {
-      transition-timing-function: var(--ease-out);
-    }
-    h1, h2, h3 { line-height: var(--optical-rhythm); }
-    
-    .border-beam-active {
-      box-shadow: 0 0 0 2px #0d6e6e, 0 10px 28px -6px rgba(13, 110, 110, 0.28);
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
     }
 
+    body {
+      overflow-x: hidden;
+      background-color: var(--clinical-mint);
+      color: var(--clinical-ink);
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scene Transitions */
+    .scene-chapter {
+      position: relative;
+      width: 100%;
+      transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.6s ease;
+    }
+
+    /* Shimmer Effect */
     .shimmer-btn {
       position: relative;
       overflow: hidden;
     }
-
     .shimmer-btn::after {
       content: "";
       position: absolute;
-      inset: 0;
-      width: 60%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-      transform: translateX(-120%);
-      animation: shimmerSweep 3.2s infinite;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: rotate(25deg);
+      animation: shimmerFlow 3.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes shimmerFlow {
+      0% { left: -70%; }
+      30%, 100% { left: 150%; }
     }
 
-    @keyframes shimmerSweep {
-      0%, 40% { transform: translateX(-120%); }
-      100% { transform: translateX(220%); }
+    /* Pulse Glow */
+    .pulse-ring {
+      animation: pulsePing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes pulsePing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
     }
 
-    /* Custom horizontal snap rail styling */
-    .snap-rail-scroll {
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+    /* Frosted Surface */
+    .frosted-glass {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(13, 110, 110, 0.12);
     }
-    .snap-rail-scroll::-webkit-scrollbar {
-      display: none;
+    .frosted-glass-dark {
+      background: rgba(8, 76, 76, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(200, 236, 229, 0.18);
     }
-    .snap-card {
-      scroll-snap-align: center;
+    .frosted-glass-slate {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* Pulsing Canvas overlay pointer-events */
-    canvas.scene-bg {
+    /* Canvas Overlays */
+    .atmospheric-canvas {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      z-index: 0;
     }
 
-    /* Drawer smooth slide-up animation */
-    .drawer-active {
-      transform: translateY(0) !important;
+    /* Mobile Drawer */
+    #token-summary-drawer {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+    #token-summary-drawer.drawer-closed {
+      transform: translateY(105%);
+      pointer-events: none;
+      opacity: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .shimmer-btn::after { animation: none !important; }
-      canvas.scene-bg { display: none !important; }
+      .shimmer-btn::after, .pulse-ring {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 <!-- CORPOS_MOTION_ENGINE_V5 (clinic) -->
@@ -211,8 +211,28 @@
   @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
-  #corpos-particle-canvas { display: none !important; }
-  #corpos-orbit-ring { display: none !important; }
+  #corpos-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  #corpos-orbit-ring {
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    animation: corposOrbitSpin 28s linear infinite;
+  }
   
   @keyframes corposOrbitSpin {
     0% { transform: rotate(0deg) scale(1); }
@@ -272,998 +292,1424 @@
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
 <!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
+<body class="selection:bg-clinical-teal selection:text-white">
 
-<body class="bg-background text-on-background font-body antialiased overflow-x-hidden min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary">
-  <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-primary-container z-50 transition-all duration-150" style="width: 0%;"></div>
-
-  <!-- ================= TOP APP BAR (STATIONARY / GLASS) ================= -->
-  <header class="sticky top-0 z-40 w-full bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/40">
-    <div class="flex justify-between items-center w-full px-4 max-w-6xl mx-auto h-16">
-      <div class="flex items-center gap-3 min-w-0">
-        <a aria-label="Back to studio index" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all shrink-0" href="../agency.html">
-          <span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+  <!-- ARCHITECTURAL HEADER & SCROLL PROGRESS -->
+  <div id="scroll-progress-bar" class="fixed top-0 left-0 h-1 bg-clinical-teal z-[60] transition-[width] duration-150 ease-out" style="width: 0%" aria-hidden="true"></div>
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-clinical-ice/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../agency.html" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-clinical-mint text-clinical-teal hover:bg-clinical-teal hover:text-white transition-colors duration-200" title="Return to Agency">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
         </a>
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container text-on-primary shrink-0 shadow-sm">
-            <span class="material-symbols-outlined text-[20px]" data-icon="dentistry">dentistry</span>
-          </span>
-          <div class="min-w-0">
-            <span class="text-lg font-headline font-bold tracking-tight text-on-surface block truncate">Althea Dental &amp; Care</span>
-            <span class="text-xs text-on-surface-variant block font-medium">Koregaon Park, Pune</span>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-clinical-teal"></span>
+            <span class="font-headline font-extrabold text-base sm:text-lg tracking-tight text-clinical-ink" data-i18n="brandName">Althea Dental &amp; Care</span>
           </div>
+          <span class="text-[11px] font-medium text-clinical-muted flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px] text-clinical-teal">location_on</span>
+            <span data-i18n="locationTag">Kothrud, Pune · Suite 101–104</span>
+          </span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-headline text-xs font-semibold hover:bg-secondary-fixed active:scale-95 transition-all shrink-0" id="lang-toggle-btn" type="button">
-          <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="translate">translate</span>
-          <span id="lang-toggle-label">EN / मराठी</span>
-        </button>
+      <!-- ARCHITECTURAL CLIENT SERVICES NAVIGATION -->
+      <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-clinical-slate tracking-wide" id="client-services-nav" aria-label="Client Brand Services">
+        <a href="#doctor-roster" class="hover:text-clinical-teal transition-colors duration-150">Specialists</a>
+        <a href="#fee-estimator" class="hover:text-clinical-teal transition-colors duration-150">Treatments &amp; Fees</a>
+        <a href="#slots-container" class="hover:text-clinical-teal transition-colors duration-150">Slot Timings</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <!-- Live OPD Status Indicator -->
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-clinical-mint border border-clinical-teal/20 text-xs font-semibold text-clinical-teal tabular-nums">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span data-i18n="liveOpdLabel">Live Queue Active</span>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center p-1 bg-clinical-mint rounded-lg border border-clinical-teal/20 text-xs font-semibold" role="group" aria-label="Language Switcher">
+          <button type="button" id="lang-en" class="px-2.5 py-1 rounded-md bg-clinical-teal text-white transition-all duration-150">EN</button>
+          <button type="button" id="lang-mr" class="px-2.5 py-1 rounded-md text-clinical-teal hover:text-clinical-ink transition-all duration-150">मराठी</button>
+        </div>
       </div>
     </div>
   </header>
-<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"></div></div><!-- /CORPOS_RIBBON_V5 -->
 
-  <!-- Signature Engine Mount -->
-  <div id="signature-engine-mount" class="hidden" aria-hidden="true"></div>
 
-  <!-- MAIN SCENE CONTAINER WITH MULTI-SCENE CHOREOGRAPHY -->
-  <main class="flex-1 w-full space-y-16 pb-32">
+  <!-- ==========================================
+       SCENE 1: FRESH CLINICAL DAYLIGHT HERO
+       Palette: Calm Clinical Mint (#E8F7F3) & Sunlight White
+  ========================================== -->
+  <section class="scene-chapter bg-clinical-mint text-clinical-ink pt-8 pb-16 px-4 overflow-hidden" data-scene="hero">
+    <!-- Real Atmospheric Canvas 1: Clean Micro-Sanitization Aerosol & Gentle Orbs -->
+    <canvas id="hero-canvas" class="atmospheric-canvas z-0 opacity-60"></canvas>
+    <!-- SIGNATURE ENGINE MOUNT -->
+    <div id="signature-engine-mount" data-signature-mount="clinical-opd-v2" class="absolute inset-0 pointer-events-none z-[1] overflow-hidden" aria-hidden="true"></div>
 
-    <!-- ================= SCENE 1: SANCTUARY ENTRANCE & LIVE OPD DESK ================= -->
-    <section class="relative bg-gradient-to-b from-surface to-surface-container-low pt-8 pb-12 overflow-hidden border-b border-outline-variant/30" id="scene-hero">
-      <!-- 60fps Canvas Medical Pulse Grid Background -->
-      <canvas id="canvas-scene-1" class="scene-bg w-full h-full opacity-40"></canvas>
-
-      <div class="relative z-10 max-w-6xl mx-auto px-4">
-        <!-- Hero Header Card -->
-        <div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-2xl p-6 sm:p-8 border border-outline-variant/60 shadow-xl mb-8">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="space-y-3 max-w-2xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-secondary-fixed text-on-primary-fixed-variant text-xs font-semibold">
-                <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
-                <span data-i18n="heroEyebrow">Koregaon Park Clinic • Live Digital OPD Desk</span>
-              </div>
-              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-extrabold text-on-surface tracking-tight leading-tight" data-i18n="heroTitle">
-                Skip the Waiting Room. Track Your Token Live.
-              </h1>
-              <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed" data-i18n="heroSubtitle">
-                Precision dental treatments, digital diagnostic scans, and instant email token registration for effortless visits.
-              </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-              <a href="#token-generator" class="shimmer-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container text-on-primary font-headline text-sm font-bold hover:bg-primary shadow-lg shadow-primary-container/20 active:scale-95 transition-all">
-                <span data-i18n="heroCta">Book Consultation Pass</span>
-                <span class="material-symbols-outlined text-[18px]" data-icon="confirmation_number">confirmation_number</span>
-              </a>
-              <a href="#showcase-rail" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-headline text-sm font-semibold hover:bg-surface-container-low active:scale-95 transition-all">
-                <span data-i18n="exploreTreatments">Explore Treatments</span>
-                <span class="material-symbols-outlined text-[18px]" data-icon="arrow_downward">arrow_downward</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Queue Monitor & Specialist Card Split Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          
-          <!-- Live Token Tracker Card -->
-          <div class="lg:col-span-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 flex flex-col justify-between shadow-md">
-            <div>
-              <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <h2 class="font-headline font-bold text-lg text-on-surface" data-i18n="liveQueueTitle">Live OPD Status</h2>
-                </div>
-                <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary text-xs font-semibold" data-i18n="statusBadge">Active Queue</span>
-              </div>
-
-              <div class="mt-6 rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 relative overflow-hidden">
-                <div class="absolute top-0 right-0 transform translate-x-3 -translate-y-3 opacity-10 text-primary">
-                  <span class="material-symbols-outlined text-[120px]" data-icon="meeting_room">meeting_room</span>
-                </div>
-                
-                <p class="text-xs font-headline font-semibold text-on-surface-variant uppercase tracking-wider" data-i18n="currentTokenLabel">Now Serving Token</p>
-                <div class="flex items-baseline justify-between mt-2">
-                  <span class="text-4xl sm:text-5xl font-headline font-black text-primary-container tracking-tight tabular-nums" id="live-token">#ADC-102</span>
-                  <span class="text-sm font-headline font-bold text-on-surface px-3 py-1 rounded-md bg-surface border border-outline-variant/50" id="live-suite">Suite 101</span>
-                </div>
-                <p class="text-xs font-medium text-on-surface-variant mt-2 flex items-center gap-1.5" id="live-doctor-name">
-                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="stethoscope">stethoscope</span>
-                  <span>Dr. Ananya Kulkarni • MDS Prosthodontics</span>
-                </p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 mt-6">
-              <div class="rounded-xl bg-surface-container-low/80 p-3.5 border border-outline-variant/40">
-                <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-medium">
-                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="schedule">schedule</span>
-                  <span data-i18n="estWaitLabel">Est. Wait Time</span>
-                </div>
-                <p class="text-xl font-headline font-extrabold text-on-surface mt-1 tabular-nums" id="live-wait">~15 mins</p>
-              </div>
-              <div class="rounded-xl bg-surface-container-low/80 p-3.5 border border-outline-variant/40">
-                <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-medium">
-                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="group">group</span>
-                  <span data-i18n="patientsQueueLabel">Patients Waiting</span>
-                </div>
-                <p class="text-xl font-headline font-extrabold text-on-surface mt-1 tabular-nums" id="live-waiting-count">4 waiting</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Doctor Roster Selection Grid -->
-          <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 shadow-md flex flex-col justify-between">
-            <div>
-              <div class="mb-4">
-                <h2 class="font-headline font-bold text-lg text-on-surface" data-i18n="doctorRosterTitle">Select Specialist</h2>
-                <p class="text-xs text-on-surface-variant" data-i18n="doctorRosterSub">Tap a doctor to check suite queue and assign your token</p>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="doctor-roster">
-                
-                <!-- Doctor 1 (Default Active) -->
-                <button class="doctor-card border-beam-active text-left rounded-xl p-4 bg-surface-container-lowest border border-primary-container transition-all hover:bg-surface-container-low active:scale-95 group" data-doctor-id="ananya" type="button">
-                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                      <span class="material-symbols-outlined text-[26px]" data-icon="medical_services">medical_services</span>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Ananya Kulkarni</p>
-                      <p class="text-xs text-on-surface-variant font-medium">MDS Prosthodontics</p>
-                      <div class="flex items-center gap-2 mt-2">
-                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 101</span>
-                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~15m</span>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-
-                <!-- Doctor 2 -->
-                <button class="doctor-card text-left rounded-xl p-4 bg-surface-container-lowest border border-outline-variant/60 transition-all hover:bg-surface-container-low hover:border-primary-container/50 active:scale-95 group" data-doctor-id="rohan" type="button">
-                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                      <span class="material-symbols-outlined text-[26px]" data-icon="health_and_safety">health_and_safety</span>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Rohan Deshmukh</p>
-                      <p class="text-xs text-on-surface-variant font-medium">BDS Preventive Care</p>
-                      <div class="flex items-center gap-2 mt-2">
-                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 102</span>
-                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~10m</span>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-
-                <!-- Doctor 3 -->
-                <button class="doctor-card text-left rounded-xl p-4 bg-surface-container-lowest border border-outline-variant/60 transition-all hover:bg-surface-container-low hover:border-primary-container/50 active:scale-95 group" data-doctor-id="meera" type="button">
-                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
-                      <span class="material-symbols-outlined text-[26px]" data-icon="orthopedics">orthopedics</span>
-                    </div>
-                    <div class="min-w-0">
-                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Meera Joshi</p>
-                      <p class="text-xs text-on-surface-variant font-medium">MDS Orthodontics</p>
-                      <div class="flex items-center gap-2 mt-2">
-                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 104</span>
-                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~22m</span>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-
-              </div>
-            </div>
-
-            <!-- Suite Assurance Footer -->
-            <div class="mt-6 pt-4 border-t border-outline-variant/40 flex items-center justify-between text-xs text-on-surface-variant">
-              <span class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px] text-emerald-600" data-icon="verified">verified</span>
-                <span>ISO 9001:2025 Sterilization Certified</span>
-              </span>
-              <span class="font-medium">Direct Digital OPD Entry</span>
-            </div>
-          </div>
-
-        </div>
+    <div class="max-w-6xl mx-auto relative z-10 space-y-8">
+      
+      <!-- Top Demo pill badge -->
+      <div class="flex items-center justify-start">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-clinical-teal/30 shadow-sm text-xs font-semibold text-clinical-deep">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+          <span data-i18n="demoPill">Illustrative Demo — Replaced with your real business photos</span>
+        </span>
       </div>
-    </section>
 
-    <!-- ================= SCENE 2: SPECIALIST SESSION MATRIX ================= -->
-    <section class="relative bg-inverse-surface text-inverse-on-surface py-14 overflow-hidden" id="scene-slots">
-      <!-- Particle DNA Canvas Background -->
-      <canvas id="canvas-scene-2" class="scene-bg w-full h-full opacity-25"></canvas>
-
-      <div class="relative z-10 max-w-6xl mx-auto px-4">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <span class="text-xs font-headline font-bold text-inverse-primary tracking-widest uppercase">Precision Scheduling</span>
-            <h2 class="text-2xl sm:text-3xl font-headline font-bold text-white mt-1" data-i18n="slotPickerTitle">Preferred OPD Time Slot</h2>
-            <p class="text-slate-400 text-sm mt-1" data-i18n="slotPickerSub">Choose your preferred morning or evening consultation window</p>
+      <!-- Hero Grid: Visual + Live Queue Highlight -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-3">
+            <span class="inline-block text-xs font-bold tracking-widest uppercase text-clinical-teal" data-i18n="heroKicker">Streamlined Dental Care · Pune</span>
+            <h1 class="font-headline font-extrabold text-clinical-ink leading-[1.12] tracking-tight" style="font-size: var(--clamp-hero);" data-i18n="heroH1">
+              Zero Waiting Rooms.<br/>
+              <span class="text-clinical-teal">Your Digital OPD Pass</span> in Real Time.
+            </h1>
+            <p class="text-sm sm:text-base text-clinical-slate max-w-xl font-normal leading-relaxed" data-i18n="heroSub">
+              Track live patient tokens, select your certified specialist, calculate transparent treatment fees, and hold your confirmed appointment spot without physically sitting in the waiting lounge.
+            </p>
           </div>
 
-          <!-- Session Switcher Tabs -->
-          <div class="inline-flex p-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 self-start">
-            <button class="session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all" id="session-morning" type="button">
-              <span data-i18n="morningLabel">Morning Session</span>
-            </button>
-            <button class="session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all" id="session-evening" type="button">
-              <span data-i18n="eveningLabel">Evening Session</span>
-            </button>
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="p-3.5 rounded-2xl bg-white/80 border border-clinical-teal/15 shadow-sm">
+              <div class="text-xs font-semibold text-clinical-muted" data-i18n="stat1Label">Avg Wait</div>
+              <div class="text-xl sm:text-2xl font-bold font-headline text-clinical-teal tabular-nums mt-0.5">~12 min</div>
+              <div class="text-[11px] text-emerald-700 font-medium mt-0.5">Live pacing</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/80 border border-clinical-teal/15 shadow-sm">
+              <div class="text-xs font-semibold text-clinical-muted" data-i18n="stat2Label">Sterilization</div>
+              <div class="text-xl sm:text-2xl font-bold font-headline text-clinical-teal mt-0.5">Class-B</div>
+              <div class="text-[11px] text-clinical-muted font-medium mt-0.5">Autoclave 134°C</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/80 border border-clinical-teal/15 shadow-sm">
+              <div class="text-xs font-semibold text-clinical-muted" data-i18n="stat3Label">Consultation</div>
+              <div class="text-xl sm:text-2xl font-bold font-headline text-clinical-teal tabular-nums mt-0.5">₹300</div>
+              <div class="text-[11px] text-clinical-muted font-medium mt-0.5">Transparent fee</div>
+            </div>
+          </div>
+
+          <!-- Hero Action Row -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#token-generator" class="shimmer-btn inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-clinical-teal text-white font-headline font-bold text-sm shadow-lg shadow-clinical-teal/25 hover:bg-clinical-deep active:scale-95 transition-all duration-200">
+              <span class="material-symbols-outlined text-[19px]">confirmation_number</span>
+              <span data-i18n="heroCta">Generate OPD Pass Now</span>
+            </a>
+            <a href="#fee-estimator" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-clinical-teal border border-clinical-teal/30 font-headline font-semibold text-sm hover:bg-clinical-softMint active:scale-95 transition-all duration-200">
+              <span class="material-symbols-outlined text-[19px]">calculate</span>
+              <span data-i18n="heroEstimateCta">Estimate Fees</span>
+            </a>
           </div>
         </div>
 
-        <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl border border-slate-800 p-6 shadow-2xl">
-          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[20px] text-inverse-primary" data-icon="schedule">schedule</span>
-              <span class="font-headline text-sm text-slate-300" data-i18n="sessionHoursLabel">Active Slot Hours:</span>
-              <span class="font-headline text-sm font-bold text-white" id="session-hours">9:30 AM – 1:00 PM</span>
+        <!-- Hero Photo Visual with Live Floating Queue Badge -->
+        <div class="lg:col-span-5 relative">
+          <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-white/80 aspect-[4/3] sm:aspect-[5/4] bg-slate-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7r9M5BXYlguuGS2_cuecWWR0uyLZId8ssg9ruHTSSDrInbkBWYQJ1ApVXqQk62JoXu3ziR763ZymXpHPY4R43K3Un24LqfUIuoY_-HdFvbrLwfxJdtzS3MELLvlAQZOVKbRu-Fua6eBYNBb6r5GOhVs0NDKjhuFXWwwwg_EOe3uMNo44DzGyTWWzc_kEJuylvaArcExAYhyXXETKtjpGcsk2DgSoIzcw4fwdemAu2" 
+                 alt="Althea Dental Clinic modern operatory suite with ergonomic dental chair and sterilised bay in Kothrud, Pune"
+                 class="w-full h-full object-cover"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-clinical-ink/75 via-transparent to-transparent"></div>
+            
+            <!-- Real-time queue floating pill -->
+            <div class="absolute bottom-4 left-4 right-4 p-4 rounded-2xl frosted-glass border border-white/40 shadow-lg">
+              <div class="flex items-center justify-between text-xs text-clinical-slate mb-1">
+                <span class="flex items-center gap-1.5 font-bold text-clinical-teal">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span data-i18n="queueActive">Live Consultation In Progress</span>
+                </span>
+                <span class="font-bold tabular-nums text-clinical-ink" id="hero-now-serving-suite">Suite 101</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="text-xs text-clinical-muted block" data-i18n="nowServingLabel">Now Serving Token</span>
+                  <span class="text-2xl font-black font-headline text-clinical-ink tracking-tight tabular-nums" id="hero-token-display">#ADC-102</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-clinical-muted block" data-i18n="yourEstWait">Est. Next Turn</span>
+                  <span class="text-sm font-extrabold text-clinical-teal tabular-nums" id="hero-wait-display">~15 mins</span>
+                </div>
+              </div>
             </div>
-            <span class="text-xs text-inverse-primary bg-inverse-primary/10 px-3 py-1 rounded-full font-medium" data-i18n="realtimeSlotBadge">Instant Lock Slot</span>
-          </div>
-
-          <!-- Slot Buttons Grid (Populated via JS) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="slot-grid">
-            <!-- Rendered by JavaScript -->
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ================= SCENE 3: HORIZONTAL SHOWCASE RAIL (TREATMENTS & ARTWORK) ================= -->
-    <section class="relative bg-surface py-12" id="showcase-rail">
-      <div class="max-w-6xl mx-auto px-4 mb-6 flex items-end justify-between">
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCENE 2: DEEP CLINICAL TEAL DOCTOR ROSTER
+       Palette: Deep Clinical Teal (#0D6E6E) & Midnight Teal (#052E2E)
+       Interactive: Specialist selector with photorealistic Indian doctors
+  ========================================== -->
+  <section id="doctor-roster" class="scene-chapter bg-clinical-teal text-white py-16 px-4 overflow-hidden" data-scene="roster">
+    <!-- Atmospheric Canvas 2: Gentle Biometric Pulse & Waves -->
+    <canvas id="pulse-canvas" class="atmospheric-canvas z-0 opacity-20"></canvas>
+
+    <div class="max-w-6xl mx-auto relative z-10 space-y-10">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-clinical-ice/20 pb-6">
         <div>
-          <span class="text-xs font-headline font-bold text-primary-container uppercase tracking-wider">Clinical Expertise</span>
-          <h2 class="text-2xl sm:text-3xl font-headline font-bold text-on-surface mt-1" data-i18n="showcaseTitle">Specialized Dental Care</h2>
+          <span class="text-xs font-bold tracking-widest uppercase text-clinical-ice" data-i18n="rosterSubhead">OPD Medical Board</span>
+          <h2 class="font-headline font-extrabold mt-1 tracking-tight" style="font-size: var(--clamp-section);" data-i18n="rosterTitle">
+            Select Your Consulting Specialist
+          </h2>
+          <p class="text-sm text-clinical-mint/80 mt-1 max-w-lg" data-i18n="rosterHint">
+            Choose a specialist to check real-time queue pacing and assign your OPD token directly to their suite.
+          </p>
         </div>
-        <div class="hidden sm:flex items-center gap-2 text-xs font-headline font-semibold text-on-surface-variant">
-          <span>Swipe Rail</span>
-          <span class="material-symbols-outlined text-[16px]" data-icon="east">east</span>
+        <div class="flex items-center gap-2 self-start md:self-auto text-xs font-medium text-clinical-ice bg-clinical-deep/70 px-3.5 py-2 rounded-xl border border-clinical-ice/20">
+          <span class="material-symbols-outlined text-[17px] text-emerald-400">check_circle</span>
+          <span data-i18n="rosterBadge">All 3 Suites Fully Active Today</span>
+        </div>
+      </div>
+
+      <!-- Doctor Roster Cards (Grid of 3 Verified Specialist Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="roster-grid" role="radiogroup" aria-label="Select Doctor">
+        
+        <!-- Doctor 1: Dr. Ananya Kulkarni -->
+        <button type="button" 
+                class="doctor-select-card group text-left rounded-3xl p-5 frosted-glass-dark border-2 border-emerald-400 bg-clinical-deep/90 transition-all duration-200 hover:-translate-y-1 shadow-xl focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                data-doctor="Dr. Ananya Kulkarni"
+                data-specialty="MDS Prosthodontics & Implants"
+                data-suite="Suite 101"
+                data-token="#ADC-102"
+                data-wait="~15 mins"
+                data-waiting="4"
+                aria-checked="true"
+                role="radio">
+          <div class="flex items-center gap-4">
+            <div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-emerald-400 shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVP0H4xzDEo4gr5Vsdwf2-xzsGE2upLgtvVduqr4b7eV_fq9G2TITSOP1L7ZLG3hbSRxHvMlFG4WNkCYF4zdZl0qByj6kmGkWMetp0EB92bzKVc87WCwIYRcnoQ1Sh7THU0biDLjcXFaNVltLw6fKKPYivwwQ8hvNS8f2_hAYS-42qn5mkZ8o0iaNYIq2mNF6sv7eOQOt6z0446UHJXwgwn_vhd2I4-sG7LTNDOGjW" 
+                   alt="Dr. Ananya Kulkarni MDS Prosthodontics at Althea Dental Pune"
+                   class="w-full h-full object-cover"/>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Suite 101</span>
+                <span class="active-indicator w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              </div>
+              <div class="font-headline font-bold text-lg text-white truncate mt-0.5">Dr. Ananya Kulkarni</div>
+              <div class="text-xs text-clinical-ice/80">MDS Prosthodontics</div>
+              <div class="text-[11px] text-white/60">12+ Yrs Clinical Exp.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="currentServing">Now in Suite</span>
+              <span class="font-bold text-emerald-300 tabular-nums">#ADC-102</span>
+            </div>
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="queuePace">Est. Queue Wait</span>
+              <span class="font-bold text-white tabular-nums">~15 mins (4 ahead)</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Doctor 2: Dr. Rohan Deshmukh -->
+        <button type="button" 
+                class="doctor-select-card group text-left rounded-3xl p-5 frosted-glass-dark border border-white/15 bg-clinical-deep/50 transition-all duration-200 hover:-translate-y-1 shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                data-doctor="Dr. Rohan Deshmukh"
+                data-specialty="BDS Preventive & Restorative"
+                data-suite="Suite 102"
+                data-token="#ADC-205"
+                data-wait="~10 mins"
+                data-waiting="2"
+                aria-checked="false"
+                role="radio">
+          <div class="flex items-center gap-4">
+            <div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-white/30 shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzoyJWaGJFE8vFMoE5UopnSmjM_uIY64_c8NotHnq-OoFUgUoKuNANMrJabrLKHGDaHoQgb9FSNERAi9FamwgqflxHaFwuG7ZHYYaUQgfWDswi4iP-Yvi-N0Bn2sLXLDevWKESQzOY06OuQRleQrcdf53rk4ljfKHgCNG63Wpp68qaL_JSA48ifd_bS8z0Lr7z9lAqaE_BTufpelFgAbcTBldxvVs59JJ_vpycsKn5" 
+                   alt="Dr. Rohan Deshmukh BDS Preventive Care at Althea Dental Pune"
+                   class="w-full h-full object-cover"/>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-clinical-ice">Suite 102</span>
+                <span class="active-indicator w-2.5 h-2.5 rounded-full bg-transparent border border-white/40"></span>
+              </div>
+              <div class="font-headline font-bold text-lg text-white truncate mt-0.5">Dr. Rohan Deshmukh</div>
+              <div class="text-xs text-clinical-ice/80">BDS Preventive Care</div>
+              <div class="text-[11px] text-white/60">8+ Yrs Clinical Exp.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="currentServing">Now in Suite</span>
+              <span class="font-bold text-emerald-300 tabular-nums">#ADC-205</span>
+            </div>
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="queuePace">Est. Queue Wait</span>
+              <span class="font-bold text-white tabular-nums">~10 mins (2 ahead)</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Doctor 3: Dr. Meera Joshi -->
+        <button type="button" 
+                class="doctor-select-card group text-left rounded-3xl p-5 frosted-glass-dark border border-white/15 bg-clinical-deep/50 transition-all duration-200 hover:-translate-y-1 shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                data-doctor="Dr. Meera Joshi"
+                data-specialty="MDS Orthodontics & Clear Aligners"
+                data-suite="Suite 104"
+                data-token="#ADC-301"
+                data-wait="~5 mins"
+                data-waiting="1"
+                aria-checked="false"
+                role="radio">
+          <div class="flex items-center gap-4">
+            <div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-white/30 shadow-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0Z8aBjHOEm3dIqPufCcsuanw-kId_4AzOCFnD5DoUNK4a6eznF2hfpl6Mnwmhthy1WFsjBFqSy8RyxYkKooqnDJrIzu1N--5Cb4NpBD-7x1yjUo64qaOGuueKFJlccryHMZj3QAGnrc6hKX-ZS3jw9bpIwFpqmmjH3txhnUk1f1W9Xoh5RLowdS7Nkmr5w0jBwhizMdBGl3j18yidZwghqniv0Wf7hoCygrKbqGQ" 
+                   alt="Dr. Meera Joshi MDS Orthodontics at Althea Dental Pune"
+                   class="w-full h-full object-cover"/>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-clinical-ice">Suite 104</span>
+                <span class="active-indicator w-2.5 h-2.5 rounded-full bg-transparent border border-white/40"></span>
+              </div>
+              <div class="font-headline font-bold text-lg text-white truncate mt-0.5">Dr. Meera Joshi</div>
+              <div class="text-xs text-clinical-ice/80">MDS Orthodontics</div>
+              <div class="text-[11px] text-white/60">10+ Yrs Clinical Exp.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="currentServing">Now in Suite</span>
+              <span class="font-bold text-emerald-300 tabular-nums">#ADC-301</span>
+            </div>
+            <div class="bg-black/20 p-2 rounded-xl">
+              <span class="text-white/60 block text-[10px]" data-i18n="queuePace">Est. Queue Wait</span>
+              <span class="font-bold text-white tabular-nums">~5 mins (1 ahead)</span>
+            </div>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Live Suite Status Banner -->
+      <div class="rounded-2xl p-4 bg-clinical-deep/70 border border-clinical-ice/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[19px]">sensors</span>
+          </span>
+          <div>
+            <span class="font-bold text-white block" id="selected-doctor-heading">Selected: Dr. Ananya Kulkarni (Suite 101)</span>
+            <span class="text-clinical-mint/70" data-i18n="suiteSyncText">Real-time sync direct to reception desk RFID display.</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 font-mono font-bold text-emerald-300 text-sm">
+          <span data-i18n="tokenEstHeader">Queue Est:</span>
+          <span id="selected-doctor-wait-stat">~15 mins (4 waiting)</span>
         </div>
       </div>
 
-      <!-- Horizontal Snap Rail -->
-      <div class="w-full overflow-x-auto snap-rail-scroll px-4 pb-6">
-        <div class="flex gap-5 w-max max-w-none mx-auto sm:mx-0">
-          
-          <!-- Treatment 1: OPD Consultation & Digital Oral Scan -->
-          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
-                <!-- Bespoke Vector Graphic SVG -->
-                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary-container stroke-current fill-none">
-                  <circle cx="100" cy="70" r="45" stroke-width="2" opacity="0.2"/>
-                  <path d="M70 70 Q100 20 130 70 Q100 120 70 70 Z" stroke-width="3" stroke-linecap="round"/>
-                  <circle cx="100" cy="70" r="14" stroke-width="2" class="animate-pulse"/>
-                  <line x1="40" y1="70" x2="160" y2="70" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
-                  <line x1="100" y1="10" x2="100" y2="130" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
-                </svg>
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Standard</span>
-              </div>
-              <h3 class="font-headline font-bold text-base text-on-surface">OPD Diagnostic Scan</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Comprehensive oral health evaluation, intraoral HD camera scan, and personalized treatment map.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
-              <span class="text-xs text-on-surface-variant font-medium">Starts from</span>
-              <span class="font-headline font-bold text-primary-container text-base">₹300</span>
-            </div>
-          </article>
+    </div>
+  </section>
 
-          <!-- Treatment 2: Prosthodontics & Restorative Crowns -->
-          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
-                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary stroke-current fill-none">
-                  <path d="M75 40 C75 30, 125 30, 125 40 C135 60, 130 110, 100 110 C70 110, 65 60, 75 40 Z" stroke-width="3"/>
-                  <path d="M80 55 C90 50, 110 50, 120 55" stroke-width="2"/>
-                  <path d="M85 75 Q100 85 115 75" stroke-width="2"/>
-                  <circle cx="100" cy="40" r="4" fill="currentColor"/>
-                </svg>
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Specialist</span>
-              </div>
-              <h3 class="font-headline font-bold text-base text-on-surface">Prosthodontics &amp; Crowns</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Zirconia digital crowns, ceramic veneers, and full-mouth functional teeth reconstruction.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
-              <span class="text-xs text-on-surface-variant font-medium">Consultation + Plan</span>
-              <span class="font-headline font-bold text-primary-container text-base">₹1,200</span>
-            </div>
-          </article>
-
-          <!-- Treatment 3: Ultrasonic Scaling & Stain Polishing -->
-          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
-                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary-container stroke-current fill-none">
-                  <path d="M60 70 Q100 30 140 70 Q100 110 60 70 Z" stroke-width="2"/>
-                  <path d="M80 70 Q100 50 120 70" stroke-width="3" stroke-linecap="round"/>
-                  <path d="M40 70 L60 70 M140 70 L160 70" stroke-width="2"/>
-                  <circle cx="100" cy="70" r="8" fill="currentColor" opacity="0.3"/>
-                </svg>
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Hygiene</span>
-              </div>
-              <h3 class="font-headline font-bold text-base text-on-surface">Ultrasonic Scaling</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Gentle piezoelectric plaque removal, gum contouring, and diamond paste tooth polishing.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
-              <span class="text-xs text-on-surface-variant font-medium">Single Session</span>
-              <span class="font-headline font-bold text-primary-container text-base">₹900</span>
-            </div>
-          </article>
-
-          <!-- Treatment 4: Orthodontic Braces & Clear Aligners -->
-          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-            <div>
-              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
-                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary stroke-current fill-none">
-                  <rect x="50" y="55" width="25" height="25" rx="4" stroke-width="2"/>
-                  <rect x="87.5" y="55" width="25" height="25" rx="4" stroke-width="2"/>
-                  <rect x="125" y="55" width="25" height="25" rx="4" stroke-width="2"/>
-                  <line x1="40" y1="67.5" x2="160" y2="67.5" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Aligners</span>
-              </div>
-              <h3 class="font-headline font-bold text-base text-on-surface">Orthodontic Aligners</h3>
-              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Invisible 3D aligner mapping, ceramic brackets, and pediatric smile alignment.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
-              <span class="text-xs text-on-surface-variant font-medium">Full Assessment</span>
-              <span class="font-headline font-bold text-primary-container text-base">₹1,500</span>
-            </div>
-          </article>
-
-        </div>
+  <!-- ==========================================
+       SCENE 3: PURE CRISP WHITE & SLATE
+       Interactive Slot Picker + Treatment Fee Estimator (From ₹300)
+  ========================================== -->
+  <section id="fee-estimator" class="scene-chapter bg-white text-clinical-ink py-16 px-4" data-scene="slots-fees">
+    <div class="max-w-6xl mx-auto space-y-12">
+      
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs font-bold tracking-widest uppercase text-clinical-teal" data-i18n="scene3Kicker">Precision Scheduling &amp; Fee Transparency</span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-headline font-extrabold tracking-tight text-clinical-ink" data-i18n="scene3Title">
+          Choose Slot &amp; Estimate Treatment
+        </h2>
+        <p class="text-sm text-clinical-slate" data-i18n="scene3Subtitle">
+          Zero hidden costs. Select your intended services to view instant transparent estimates starting from ₹300 for consultation.
+        </p>
       </div>
-    </section>
-
-    <!-- ================= SCENE 4: FEE ESTIMATOR & TOKEN GENERATOR ================= -->
-    <section class="relative max-w-6xl mx-auto px-4" id="scene-estimator">
-      <!-- 60fps Canvas Financial Flow Background -->
-      <canvas id="canvas-scene-4" class="scene-bg w-full h-full opacity-30"></canvas>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        <!-- Interactive Fee Checklist Estimator -->
-        <div class="lg:col-span-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 sm:p-8 shadow-md">
-          <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40 mb-6">
-            <div>
-              <h2 class="font-headline font-bold text-xl text-on-surface" data-i18n="feeEstimatorTitle">Treatment Fee Estimator</h2>
-              <p class="text-xs text-on-surface-variant mt-0.5" data-i18n="feeEstimatorSub">Transparent OPD pricing starting from ₹300</p>
+        <!-- Slot Picker Box -->
+        <div class="lg:col-span-5 rounded-3xl p-6 bg-clinical-softMint border border-clinical-ice shadow-sm space-y-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-clinical-teal text-white flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]">calendar_clock</span>
+              </span>
+              <h3 class="font-headline font-bold text-lg text-clinical-ink" data-i18n="slotHeading">Preferred Slot</h3>
             </div>
-            <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary font-headline text-xs font-bold">INR (₹)</span>
+            <span class="text-xs font-bold text-clinical-teal bg-white px-3 py-1 rounded-full border border-clinical-teal/20" id="current-slot-pill">09:45 AM</span>
           </div>
 
-          <div class="divide-y divide-outline-variant/30" id="fee-list">
-            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
-              <span class="flex items-center gap-3">
-                <input type="checkbox" value="300" checked class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
-                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">OPD Specialist Consultation</span>
-              </span>
-              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹300</span>
-            </label>
-
-            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
-              <span class="flex items-center gap-3">
-                <input type="checkbox" value="450" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
-                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Digital 3D Intraoral X-Ray</span>
-              </span>
-              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹450</span>
-            </label>
-
-            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
-              <span class="flex items-center gap-3">
-                <input type="checkbox" value="900" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
-                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Ultrasonic Scaling &amp; Polish</span>
-              </span>
-              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹900</span>
-            </label>
-
-            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
-              <span class="flex items-center gap-3">
-                <input type="checkbox" value="1200" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
-                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Composite Tooth-Color Filling</span>
-              </span>
-              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹1,200</span>
-            </label>
-
-            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
-              <span class="flex items-center gap-3">
-                <input type="checkbox" value="1500" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
-                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Microscopic RCT Assessment</span>
-              </span>
-              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹1,500</span>
-            </label>
+          <!-- Morning / Evening Toggle -->
+          <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-white border border-clinical-teal/20 text-xs font-bold">
+            <button type="button" id="toggle-morning" class="py-2.5 rounded-xl bg-clinical-teal text-white transition-all duration-200">
+              <span class="block" data-i18n="morningSession">Morning OPD</span>
+              <span class="text-[10px] font-normal opacity-80">9:30 AM – 1:00 PM</span>
+            </button>
+            <button type="button" id="toggle-evening" class="py-2.5 rounded-xl text-clinical-slate hover:text-clinical-ink transition-all duration-200">
+              <span class="block" data-i18n="eveningSession">Evening OPD</span>
+              <span class="text-[10px] font-normal opacity-70">4:30 PM – 8:30 PM</span>
+            </button>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-outline-variant/60 flex items-center justify-between bg-surface-container-low p-4 rounded-xl">
-            <div>
-              <span class="text-xs font-headline font-semibold text-on-surface-variant block uppercase tracking-wider" data-i18n="estimatedTotalLabel">Estimated OPD Total</span>
-              <span class="text-xs text-on-surface-variant">Payable at clinic desk</span>
+          <!-- Slot Pills Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="slots-container">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-white border border-clinical-teal/15 text-xs text-clinical-slate space-y-1">
+            <div class="font-bold text-clinical-teal flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">info</span>
+              <span data-i18n="pacingGuarantee">Pacing Protocol:</span>
             </div>
-            <span class="text-2xl font-headline font-black text-primary-container tabular-nums" id="fee-total">₹300</span>
+            <p data-i18n="pacingDetail">Arrive 5 mins prior to slot. If arriving late, your digital token rolls back only 1 position without slot cancellation.</p>
           </div>
         </div>
 
-        <!-- Instant Digital Token Form Generator -->
-        <div class="lg:col-span-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 sm:p-8 shadow-md" id="token-generator">
-          <div class="mb-6">
-            <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary text-xs font-headline font-bold">Instant Email Confirmation</span>
-            <h2 class="font-headline font-bold text-xl text-on-surface mt-2" data-i18n="generatorTitle">Generate Digital OPD Pass</h2>
-            <p class="text-xs text-on-surface-variant mt-1" data-i18n="generatorSub">Receive an instant digital token pass sent to your email.</p>
+        <!-- Treatment Fee Estimator Box -->
+        <div class="lg:col-span-7 rounded-3xl p-6 bg-white border border-clinical-ice shadow-md space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-clinical-ice/80 pb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-clinical-mint text-clinical-teal flex items-center justify-center">
+                <span class="material-symbols-outlined text-[19px]">payments</span>
+              </span>
+              <div>
+                <h3 class="font-headline font-bold text-lg text-clinical-ink" data-i18n="feeHeading">Itemized Fee Estimator</h3>
+                <span class="text-xs text-clinical-muted" data-i18n="feeSub">Standard Pune OPD rates · No surprise charges</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-clinical-muted block" data-i18n="totalEstimate">Estimated OPD Total</span>
+              <span class="text-2xl font-black font-headline text-clinical-teal tabular-nums" id="estimated-total-display">₹300</span>
+            </div>
           </div>
 
-          <form id="token-form" class="space-y-4">
-            <div>
-              <label for="patient-name" class="block text-xs font-headline font-bold text-on-surface mb-1.5" data-i18n="nameLabel">Patient Full Name</label>
-              <input type="text" id="patient-name" required placeholder="e.g. Aarav Kulkarni" class="w-full h-12 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-sm focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all"/>
-            </div>
-
-            <div>
-              <label for="patient-email" class="block text-xs font-headline font-bold text-on-surface mb-1.5" data-i18n="emailLabel">Email Address for Token Pass</label>
-              <input type="email" id="patient-email" required placeholder="e.g. aarav@example.com" class="w-full h-12 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-sm focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all"/>
-            </div>
-
-            <button type="submit" class="shimmer-btn w-full h-13 px-6 rounded-xl bg-primary-container text-on-primary font-headline text-sm font-bold hover:bg-primary active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary-container/20">
-              <span class="material-symbols-outlined text-[20px]" data-icon="confirmation_number">confirmation_number</span>
-              <span data-i18n="generateBtn">Confirm &amp; Generate OPD Pass</span>
-            </button>
-          </form>
-
-          <!-- Confirmed Pass Card Result (Shown after JS submission) -->
-          <div id="token-pass-result" class="hidden mt-6 rounded-2xl bg-secondary-fixed/40 border border-primary-container/40 p-5 shadow-sm">
-            <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
-                  <span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
-                </span>
+          <!-- Fee Checkbox Items -->
+          <div class="space-y-3" id="fee-items-list">
+            
+            <label class="fee-row flex items-center justify-between p-3.5 rounded-2xl border border-clinical-teal/30 bg-clinical-mint/40 cursor-pointer hover:bg-clinical-mint/70 transition-colors duration-150">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" checked value="300" data-label="OPD Specialist Consultation" class="treatment-checkbox w-5 h-5 rounded border-clinical-teal text-clinical-teal focus:ring-clinical-teal"/>
                 <div>
-                  <p class="font-headline font-bold text-sm text-on-surface" data-i18n="passConfirmedTitle">OPD Pass Confirmed!</p>
-                  <p class="text-xs text-on-surface-variant">Email sent to <span id="pass-email" class="font-semibold text-on-surface"></span></p>
+                  <span class="font-bold text-sm text-clinical-ink block" data-i18n="itemConsult">OPD Specialist Consultation &amp; Oral Exam</span>
+                  <span class="text-xs text-clinical-muted" data-i18n="itemConsultSub">Comprehensive diagnosis + intraoral camera scan</span>
                 </div>
               </div>
-              <span id="pass-token-number" class="text-xl font-headline font-black text-primary-container tabular-nums">#ADC-106</span>
-            </div>
+              <span class="font-headline font-bold text-sm text-clinical-teal tabular-nums">₹300</span>
+            </label>
 
-            <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
-              <div>
-                <span class="text-on-surface-variant font-medium block">Patient Name</span>
-                <span id="pass-patient-name" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+            <label class="fee-row flex items-center justify-between p-3.5 rounded-2xl border border-clinical-ice hover:border-clinical-teal/30 bg-white cursor-pointer hover:bg-clinical-softMint transition-colors duration-150">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" value="450" data-label="RVG Low-Radiation Digital X-Ray" class="treatment-checkbox w-5 h-5 rounded border-slate-300 text-clinical-teal focus:ring-clinical-teal"/>
+                <div>
+                  <span class="font-bold text-sm text-clinical-ink block" data-i18n="itemXray">RVG Low-Radiation Digital X-Ray</span>
+                  <span class="text-xs text-clinical-muted" data-i18n="itemXraySub">Instant high-def sensor radiograph (per tooth)</span>
+                </div>
               </div>
-              <div>
-                <span class="text-on-surface-variant font-medium block">Doctor &amp; Suite</span>
-                <span id="pass-doctor" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+              <span class="font-headline font-bold text-sm text-clinical-ink tabular-nums">₹450</span>
+            </label>
+
+            <label class="fee-row flex items-center justify-between p-3.5 rounded-2xl border border-clinical-ice hover:border-clinical-teal/30 bg-white cursor-pointer hover:bg-clinical-softMint transition-colors duration-150">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" value="950" data-label="Ultrasonic Full-Mouth Scaling" class="treatment-checkbox w-5 h-5 rounded border-slate-300 text-clinical-teal focus:ring-clinical-teal"/>
+                <div>
+                  <span class="font-bold text-sm text-clinical-ink block" data-i18n="itemScaling">Ultrasonic Full-Mouth Scaling &amp; Stain Removal</span>
+                  <span class="text-xs text-clinical-muted" data-i18n="itemScalingSub">Painless tartar removal with cavity fluoride polish</span>
+                </div>
               </div>
-              <div>
-                <span class="text-on-surface-variant font-medium block">Selected Slot</span>
-                <span id="pass-slot" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+              <span class="font-headline font-bold text-sm text-clinical-ink tabular-nums">₹950</span>
+            </label>
+
+            <label class="fee-row flex items-center justify-between p-3.5 rounded-2xl border border-clinical-ice hover:border-clinical-teal/30 bg-white cursor-pointer hover:bg-clinical-softMint transition-colors duration-150">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" value="1200" data-label="Composite Tooth-Colored Restoration" class="treatment-checkbox w-5 h-5 rounded border-slate-300 text-clinical-teal focus:ring-clinical-teal"/>
+                <div>
+                  <span class="font-bold text-sm text-clinical-ink block" data-i18n="itemFilling">Light-Cured Composite Tooth Restoration</span>
+                  <span class="text-xs text-clinical-muted" data-i18n="itemFillingSub">Natural aesthetic resin filling (per single surface)</span>
+                </div>
               </div>
-              <div>
-                <span class="text-on-surface-variant font-medium block">Est. OPD Total</span>
-                <span id="pass-fee" class="font-headline font-bold text-primary-container text-sm mt-0.5 block tabular-nums"></span>
+              <span class="font-headline font-bold text-sm text-clinical-ink tabular-nums">₹1,200</span>
+            </label>
+
+            <label class="fee-row flex items-center justify-between p-3.5 rounded-2xl border border-clinical-ice hover:border-clinical-teal/30 bg-white cursor-pointer hover:bg-clinical-softMint transition-colors duration-150">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" value="2800" data-label="Single-Visit Rotary Root Canal Step 1" class="treatment-checkbox w-5 h-5 rounded border-slate-300 text-clinical-teal focus:ring-clinical-teal"/>
+                <div>
+                  <span class="font-bold text-sm text-clinical-ink block" data-i18n="itemRct">Single-Sitting Rotary Endodontics (RCT)</span>
+                  <span class="text-xs text-clinical-muted" data-i18n="itemRctSub">Painless motorized rotary canal disinfection</span>
+                </div>
               </div>
+              <span class="font-headline font-bold text-sm text-clinical-ink tabular-nums">₹2,800</span>
+            </label>
+
+          </div>
+
+          <!-- Fee Summary Live Breakdown -->
+          <div class="p-4 rounded-2xl bg-clinical-mint/50 border border-clinical-teal/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs">
+              <span class="font-bold text-clinical-ink block" id="selected-services-summary">1 Service Selected: OPD Specialist Consultation</span>
+              <span class="text-clinical-muted" data-i18n="feeNote">Payment accepted at clinic via UPI, Cards, or Cash. No advance online payment required.</span>
             </div>
+            <a href="#token-generator" class="shimmer-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-clinical-teal text-white font-bold text-xs shrink-0 hover:bg-clinical-deep active:scale-95 transition-all duration-150">
+              <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+              <span data-i18n="lockEstimateCta">Lock into Token Pass</span>
+            </a>
           </div>
 
         </div>
-      </div>
-    </section>
 
-  </main>
+      </div>
 
-  <!-- ================= SCENE 5: TACTILE BOTTOM SUMMARY DRAWER ================= -->
-  <!-- Sticky Bottom Pill Bar -->
-  <div id="sticky-summary-bar" class="fixed bottom-4 left-4 right-4 max-w-xl mx-auto z-30 bg-inverse-surface/95 backdrop-blur-xl text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-[20px]" data-icon="receipt_long">receipt_long</span>
-      </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-headline font-bold text-inverse-primary truncate" id="drawer-doctor">Dr. Ananya Kulkarni</span>
-          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono" id="drawer-slot">10:00 AM</span>
-        </div>
-        <p class="text-xs text-slate-400 truncate">Est. Total: <span class="font-bold text-white tabular-nums" id="drawer-total">₹300</span></p>
-      </div>
     </div>
+  </section>
 
-    <button id="drawer-toggle-btn" type="button" class="px-4 py-2 rounded-xl bg-inverse-primary text-on-primary-fixed-variant font-headline text-xs font-bold hover:bg-white active:scale-95 transition-all shrink-0">
-      View Summary
-    </button>
-  </div>
-
-  <!-- Slide-up Drawer Overlay -->
-  <div id="summary-drawer-overlay" class="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
-    <div id="summary-drawer-content" class="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto bg-surface-container-lowest rounded-t-3xl border-t border-outline-variant p-6 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out">
+  <!-- ==========================================
+       SCENE 4: SLATE INK & LIVE TOKEN GENERATOR
+       Palette: Slate Ink (#0F172A) & Deep Midnight
+       Interactive: Real working Digital OPD Pass generator with barcode & instant email summary
+  ========================================== -->
+  <section id="token-generator" class="scene-chapter bg-clinical-ink text-white py-16 px-4" data-scene="token">
+    <div class="max-w-6xl mx-auto space-y-10">
       
-      <div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mx-auto mb-4"></div>
-
-      <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
-        <div>
-          <h3 class="font-headline font-bold text-lg text-on-surface">OPD Consultation Breakdown</h3>
-          <p class="text-xs text-on-surface-variant">Live appointment state &amp; token estimate</p>
-        </div>
-        <button id="drawer-close-btn" type="button" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container-high transition-colors">
-          <span class="material-symbols-outlined text-[18px]" data-icon="close">close</span>
-        </button>
+      <div class="max-w-2xl mx-auto text-center space-y-2">
+        <span class="text-xs font-bold tracking-widest uppercase text-emerald-400" data-i18n="tokenSceneKicker">Instant OPD Pass Issuance</span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-headline font-extrabold tracking-tight" data-i18n="tokenSceneTitle">
+          Generate Your Digital OPD Token Pass
+        </h2>
+        <p class="text-sm text-slate-400" data-i18n="tokenSceneSubtitle">
+          Fill patient name and email. Your pass will be registered on the reception queue immediately. An email summary will be addressed to our clinic desk.
+        </p>
       </div>
 
-      <div class="py-4 space-y-3 text-xs">
-        <div class="flex justify-between py-1 border-b border-outline-variant/20">
-          <span class="text-on-surface-variant">Assigned Specialist:</span>
-          <span class="font-headline font-bold text-on-surface" id="summary-doctor">Dr. Ananya Kulkarni</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Booking Form -->
+        <div class="lg:col-span-6 rounded-3xl p-6 sm:p-8 frosted-glass-slate border border-slate-700/80 shadow-2xl space-y-5">
+          <form id="token-form" class="space-y-4">
+            
+            <div>
+              <label for="patient-name" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="formPatientName">
+                Patient Full Name *
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-[19px]">person</span>
+                <input type="text" id="patient-name" required placeholder="e.g. Rahul Patil" value="Rahul Patil"
+                       class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none"/>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="patient-age" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="formPatientAge">
+                  Age *
+                </label>
+                <input type="number" id="patient-age" min="1" max="110" required value="32"
+                       class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none"/>
+              </div>
+              <div>
+                <label for="patient-gender" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="formGender">
+                  Gender *
+                </label>
+                <select id="patient-gender" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none">
+                  <option value="Male" data-i18n="genderMale">Male</option>
+                  <option value="Female" data-i18n="genderFemale">Female</option>
+                  <option value="Other" data-i18n="genderOther">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="patient-email" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="formPatientEmail">
+                Patient Email (Confirmation Copy) *
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-[19px]">mail</span>
+                <input type="email" id="patient-email" required placeholder="name@example.com" value="rahul.patil@example.com"
+                       class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none"/>
+              </div>
+            </div>
+
+            <div>
+              <label for="patient-symptoms" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="formSymptoms">
+                Primary Concern / Symptoms
+              </label>
+              <textarea id="patient-symptoms" rows="2" placeholder="e.g. Tooth sensitivity when drinking cold water, routine checkup..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 focus:outline-none">Tooth sensitivity and routine hygiene checkup</textarea>
+            </div>
+
+            <!-- Read-only linked selections summary -->
+            <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-700/60 text-xs text-slate-300 space-y-1.5">
+              <div class="flex justify-between">
+                <span class="text-slate-400" data-i18n="summaryDoctor">Assigned Doctor:</span>
+                <span class="font-bold text-emerald-300" id="form-summary-doctor">Dr. Ananya Kulkarni</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400" data-i18n="summarySlot">Appointment Slot:</span>
+                <span class="font-bold text-white" id="form-summary-slot">09:45 AM (Morning)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400" data-i18n="summaryEstFee">Est. Consultation Fee:</span>
+                <span class="font-bold text-emerald-400 tabular-nums" id="form-summary-fee">₹300</span>
+              </div>
+            </div>
+
+            <button type="submit" id="generate-token-btn" class="shimmer-btn w-full py-4 rounded-xl bg-emerald-500 text-clinical-ink font-headline font-extrabold text-base shadow-xl shadow-emerald-500/20 hover:bg-emerald-400 active:scale-98 transition-all duration-200 flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">badge</span>
+              <span data-i18n="btnGenerate">Generate OPD Token Pass</span>
+            </button>
+            <p class="text-[11px] text-center text-slate-400" data-i18n="privacyHint">
+              No registration charge. Instant token pass displayed below &amp; email summary ready.
+            </p>
+          </form>
         </div>
-        <div class="flex justify-between py-1 border-b border-outline-variant/20">
-          <span class="text-on-surface-variant">Selected OPD Window:</span>
-          <span class="font-headline font-bold text-on-surface" id="summary-slot">10:00 AM (Morning)</span>
+
+        <!-- Live Digital OPD Token Pass Card (Photorealistic / High-Res Ticket Preview) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+            <span data-i18n="passPreviewTitle">Real-Time Digital Token Pass</span>
+            <span class="flex items-center gap-1.5 text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span data-i18n="passStatusSync">Queue Synced</span>
+            </span>
+          </div>
+
+          <!-- The Pass Ticket Card -->
+          <div id="token-card-preview" class="relative rounded-3xl overflow-hidden bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-emerald-400/40 shadow-2xl p-6 sm:p-7 space-y-6">
+            
+            <!-- Header of Pass -->
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold font-headline text-lg">
+                  AD
+                </div>
+                <div>
+                  <h4 class="font-headline font-black text-base text-white tracking-tight" data-i18n="ticketClinicName">Althea Dental &amp; Care</h4>
+                  <span class="text-[11px] text-slate-400">Kothrud, Pune · OPD Token Pass</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-400 block" data-i18n="passType">Priority OPD</span>
+                <span class="text-xs font-mono text-slate-400" id="pass-date-label">Today · Slot Confirmed</span>
+              </div>
+            </div>
+
+            <!-- Big Token Number & Estimated Time -->
+            <div class="rounded-2xl bg-black/40 border border-slate-700 p-5 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-400 font-medium block" data-i18n="tokenLabel">YOUR OPD TOKEN NUMBER</span>
+                <div class="text-3xl sm:text-4xl font-headline font-black text-emerald-300 tracking-tight tabular-nums mt-0.5" id="ticket-token-number">
+                  #ADC-106
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-400 font-medium block" data-i18n="ticketEstWait">ESTIMATED TURN</span>
+                <div class="text-xl font-headline font-bold text-white tabular-nums mt-0.5" id="ticket-wait-time">
+                  ~20 mins
+                </div>
+                <span class="text-[10px] text-emerald-400 font-medium" id="ticket-patients-ahead">4 patients ahead</span>
+              </div>
+            </div>
+
+            <!-- Patient and Doctor Breakdown -->
+            <div class="grid grid-cols-2 gap-4 text-xs">
+              <div class="space-y-1">
+                <span class="text-slate-400 block" data-i18n="ticketPatient">Patient Name</span>
+                <span class="font-bold text-white text-sm truncate block" id="ticket-patient-name">Rahul Patil</span>
+                <span class="text-[11px] text-slate-400" id="ticket-patient-meta">32 Yrs · Male</span>
+              </div>
+              <div class="space-y-1">
+                <span class="text-slate-400 block" data-i18n="ticketDoctor">Consulting Doctor</span>
+                <span class="font-bold text-white text-sm truncate block" id="ticket-doctor-name">Dr. Ananya Kulkarni</span>
+                <span class="text-[11px] text-emerald-300" id="ticket-suite-name">Suite 101</span>
+              </div>
+              <div class="space-y-1">
+                <span class="text-slate-400 block" data-i18n="ticketSlot">Appointment Slot</span>
+                <span class="font-bold text-white tabular-nums" id="ticket-slot-time">09:45 AM (Morning)</span>
+              </div>
+              <div class="space-y-1">
+                <span class="text-slate-400 block" data-i18n="ticketEstTotal">Estimated Fee</span>
+                <span class="font-bold text-emerald-400 tabular-nums text-sm" id="ticket-fee-amount">₹300</span>
+              </div>
+            </div>
+
+            <!-- Barcode & Reception Sync Simulation (Clean Custom SVG, Zero generic clipart) -->
+            <div class="pt-4 border-t border-dashed border-slate-700/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="w-full sm:w-auto">
+                <div class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1 text-center sm:text-left" data-i18n="passBarcodeLabel">
+                  RFID / DESK SCAN TOKEN
+                </div>
+                <!-- Precision Minimal SVG Barcode lines -->
+                <svg class="h-9 w-48 text-emerald-400 mx-auto sm:mx-0" viewBox="0 0 160 30" fill="currentColor">
+                  <rect x="0" y="0" width="3" height="30"></rect>
+                  <rect x="5" y="0" width="2" height="30"></rect>
+                  <rect x="9" y="0" width="4" height="30"></rect>
+                  <rect x="16" y="0" width="2" height="30"></rect>
+                  <rect x="21" y="0" width="5" height="30"></rect>
+                  <rect x="29" y="0" width="2" height="30"></rect>
+                  <rect x="34" y="0" width="3" height="30"></rect>
+                  <rect x="40" y="0" width="6" height="30"></rect>
+                  <rect x="49" y="0" width="2" height="30"></rect>
+                  <rect x="54" y="0" width="3" height="30"></rect>
+                  <rect x="60" y="0" width="4" height="30"></rect>
+                  <rect x="67" y="0" width="2" height="30"></rect>
+                  <rect x="72" y="0" width="6" height="30"></rect>
+                  <rect x="81" y="0" width="2" height="30"></rect>
+                  <rect x="86" y="0" width="3" height="30"></rect>
+                  <rect x="92" y="0" width="5" height="30"></rect>
+                  <rect x="100" y="0" width="2" height="30"></rect>
+                  <rect x="105" y="0" width="4" height="30"></rect>
+                  <rect x="112" y="0" width="3" height="30"></rect>
+                  <rect x="118" y="0" width="6" height="30"></rect>
+                  <rect x="127" y="0" width="2" height="30"></rect>
+                  <rect x="132" y="0" width="4" height="30"></rect>
+                  <rect x="139" y="0" width="2" height="30"></rect>
+                  <rect x="144" y="0" width="5" height="30"></rect>
+                  <rect x="152" y="0" width="3" height="30"></rect>
+                </svg>
+              </div>
+
+              <!-- Email Action Button -->
+              <a id="email-confirmation-cta" 
+                 href="mailto:praduman.studio@gmail.com?subject=OPD%20Token%20Pass%20Confirmation%20-%20Althea%20Dental&body=Patient:%20Rahul%20Patil%0AToken:%20%23ADC-106%0ADoctor:%20Dr.%20Ananya%20Kulkarni%0ASlot:%2009:45%20AM%0AEstimated%20Fee:%20INR%20300"
+                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-400 text-xs font-semibold active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-[17px] text-emerald-400">outgoing_mail</span>
+                <span data-i18n="emailConfirmationBtn">Send Email Copy to Clinic Desk</span>
+              </a>
+            </div>
+
+          </div>
+
+          <!-- Live feedback notification -->
+          <div id="booking-alert" class="hidden p-4 rounded-2xl bg-emerald-950/80 border border-emerald-400/50 text-emerald-200 text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[19px] text-emerald-400">check_circle</span>
+              <span id="alert-text">Token #ADC-106 issued successfully! Email dispatch prefilled for clinic desk.</span>
+            </div>
+            <button type="button" id="close-alert-btn" class="text-emerald-400 hover:text-white">✕</button>
+          </div>
         </div>
-        <div class="flex justify-between py-1 border-b border-outline-variant/20">
-          <span class="text-on-surface-variant">Assigned Suite:</span>
-          <span class="font-headline font-bold text-primary-container" id="summary-suite">Suite 101</span>
-        </div>
-        <div class="flex justify-between py-1 border-b border-outline-variant/20">
-          <span class="text-on-surface-variant">Est. Queue Waiting:</span>
-          <span class="font-headline font-bold text-on-surface" id="summary-wait">~15 mins</span>
-        </div>
-        <div class="flex justify-between py-2 items-baseline">
-          <span class="text-sm font-headline font-bold text-on-surface">Total Estimated Fee:</span>
-          <span class="text-xl font-headline font-black text-primary-container tabular-nums" id="summary-total">₹300</span>
-        </div>
+
       </div>
 
-      <a href="#token-generator" id="drawer-action-btn" class="shimmer-btn w-full py-3.5 rounded-xl bg-primary-container text-on-primary font-headline text-xs font-bold text-center block hover:bg-primary transition-colors">
-        Proceed to Digital Token Pass
-      </a>
     </div>
-  </div>
+  </section>
 
-  <!-- ================= FOOTER ================= -->
-  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50">
-    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
-      <div class="text-center sm:text-left">
-        <p class="font-headline font-bold text-on-surface text-sm">Althea Dental &amp; Care Clinic</p>
-        <p class="text-on-surface-variant mt-0.5">Koregaon Park, Pune • Open Mon–Sat 9:30 AM – 8:30 PM</p>
+  <!-- ==========================================
+       SCENE 5: EDITORIAL FOOTER & CLINIC CREDENTIALS
+       Palette: Deep Charcoal Midnight (#09131F) & Clinical Highlights
+       Email-only contact: praduman.studio@gmail.com
+  ========================================== -->
+  <footer class="scene-chapter bg-[#09131F] text-slate-300 pt-16 pb-24 px-4 border-t border-slate-800" data-scene="footer">
+    <div class="max-w-6xl mx-auto space-y-12">
+      
+      <!-- Top Credentials Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 p-6 sm:p-8 rounded-3xl bg-slate-900/80 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <span class="material-symbols-outlined text-[18px]">verified</span>
+            <span data-i18n="cred1Title">NABH Standard</span>
+          </div>
+          <p class="text-xs text-slate-400" data-i18n="cred1Desc">Strict sterilization &amp; infection control protocol.</p>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <span class="material-symbols-outlined text-[18px]">biometrics</span>
+            <span data-i18n="cred2Title">Digital Radiography</span>
+          </div>
+          <p class="text-xs text-slate-400" data-i18n="cred2Desc">Ultra low-dose digital imaging for instant diagnostics.</p>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <span class="material-symbols-outlined text-[18px]">schedule</span>
+            <span data-i18n="cred3Title">Predictable Pacing</span>
+          </div>
+          <p class="text-xs text-slate-400" data-i18n="cred3Desc">Live automated queue alerts directly to your phone.</p>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+            <span data-i18n="cred4Title">Fixed Transparent Pricing</span>
+          </div>
+          <p class="text-xs text-slate-400" data-i18n="cred4Desc">Zero markup, published tariff starting at ₹300.</p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-4">
-        <a href="mailto:praduman.studio@gmail.com" class="text-on-surface-variant hover:text-primary-container font-medium">praduman.studio@gmail.com</a>
-        <a href="../agency.html?niche=clinic#inquiry" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-on-primary font-headline font-bold hover:bg-primary transition-all active:scale-95">
-          <span data-i18n="footerCta">Get Website For Your Clinic</span>
-          <span class="material-symbols-outlined text-[16px]" data-icon="arrow_outward">arrow_outward</span>
-        </a>
+      <!-- Main Footer Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            <span class="font-headline font-black text-xl text-white">Althea Dental &amp; Care Clinic</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed max-w-sm" data-i18n="footerAbout">
+            State-of-the-art dental sanctuary offering precision implantology, orthodontics, aesthetic dentistry, and gentle preventive care in Pune.
+          </p>
+          <div class="text-xs text-slate-400 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-emerald-400">pin_drop</span>
+              <span data-i18n="clinicAddress">Plot 42, Mayur Colony, Kothrud, Pune, Maharashtra 411038</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-emerald-400">mail</span>
+              <a href="mailto:praduman.studio@gmail.com" class="text-emerald-400 hover:underline">praduman.studio@gmail.com</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="font-headline font-bold text-sm text-white" data-i18n="footerHoursTitle">OPD Hours</h4>
+          <ul class="text-xs text-slate-400 space-y-2">
+            <li class="flex justify-between">
+              <span data-i18n="hoursMorning">Morning OPD:</span>
+              <span class="font-mono text-slate-200">9:30 AM – 1:00 PM</span>
+            </li>
+            <li class="flex justify-between">
+              <span data-i18n="hoursEvening">Evening OPD:</span>
+              <span class="font-mono text-slate-200">4:30 PM – 8:30 PM</span>
+            </li>
+            <li class="flex justify-between">
+              <span data-i18n="hoursSunday">Sunday:</span>
+              <span class="text-emerald-400">Emergency &amp; By Token Only</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Get This For Your Business Showcase CTA (Mandatory Studio Inquiry) -->
+        <div class="md:col-span-4 p-5 rounded-2xl bg-slate-900 border border-slate-700/80 space-y-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400" data-i18n="showcaseBadge">Live Showcase Solution</span>
+          <h4 class="font-headline font-bold text-sm text-white" data-i18n="getThisTitle">Want an Interactive OPD Token Pass for Your Clinic?</h4>
+          <p class="text-xs text-slate-400" data-i18n="getThisDesc">
+            Deploy live waiting rooms, doctor rosters, transparent fee estimators, and instant token passes for your clinic.
+          </p>
+          <a href="../agency.html?niche=clinic#inquiry" class="shimmer-btn inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-emerald-500 text-clinical-ink font-headline font-bold text-xs hover:bg-emerald-400 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[16px]">touch_app</span>
+            <span data-i18n="getThisCta">Get This For Your Business</span>
+          </a>
+        </div>
       </div>
+
+      <!-- Bottom Bar -->
+      <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+        <p>© <span id="current-year"></span> Althea Dental &amp; Care Clinic · All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href="../agency.html" class="hover:text-emerald-400 transition-colors" data-i18n="navAgency">Agency Portfolio</a>
+          <span>·</span>
+          <a href="mailto:praduman.studio@gmail.com" class="hover:text-emerald-400 transition-colors">praduman.studio@gmail.com</a>
+        </div>
+      </div>
+
     </div>
   </footer>
 
-  <!-- ================= INTERACTIVE ENGINE & SCENE CANVASES ================= -->
+  <!-- ==========================================
+       TACTILE STICKY BOTTOM DRAWER (Mobile-First Summary Pill)
+  ========================================== -->
+  <aside id="token-summary-drawer" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-clinical-teal/20 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] p-3 sm:p-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span class="font-bold text-clinical-ink truncate" id="drawer-doctor">Dr. Ananya Kulkarni</span>
+          <span class="text-slate-400">·</span>
+          <span class="text-clinical-teal font-semibold tabular-nums" id="drawer-slot">09:45 AM</span>
+        </div>
+        <div class="text-[11px] text-clinical-muted truncate">
+          <span data-i18n="drawerEstWait">Queue wait:</span> <span class="font-bold text-clinical-teal tabular-nums" id="drawer-wait">~15 mins</span> · <span data-i18n="drawerFee">Est:</span> <span class="font-bold text-clinical-ink tabular-nums" id="drawer-fee">₹300</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="#token-generator" class="shimmer-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-clinical-teal text-white text-xs font-bold shadow-md hover:bg-clinical-deep active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[16px]">confirmation_number</span>
+          <span data-i18n="drawerCta">Get Token</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       VANILLA JAVASCRIPT CRAFT LOGIC
+       1. Bilingual dictionary (EN / मराठी)
+       2. Real 60FPS atmospheric Canvas graphics (Hero mist + Biometric waves)
+       3. Dynamic Doctor Roster selection & live queue synchronization
+       4. Morning / Evening slot switcher & slot selector
+       5. Interactive Treatment Fee Estimator (starting from ₹300)
+       6. Instant Digital OPD Token Pass generator & email summary formulation
+  ========================================== -->
   <script>
-    (function () {
-      /* --- DATA VAULT --- */
-      const doctors = {
-        ananya: {
-          name: "Dr. Ananya Kulkarni",
-          specialty: "MDS Prosthodontics",
-          suite: "Suite 101",
-          token: "#ADC-102",
-          nextToken: "#ADC-106",
-          wait: "~15 mins",
-          waiting: "4 waiting"
-        },
-        rohan: {
-          name: "Dr. Rohan Deshmukh",
-          specialty: "BDS Preventive Care",
-          suite: "Suite 102",
-          token: "#ADC-204",
-          nextToken: "#ADC-207",
-          wait: "~10 mins",
-          waiting: "3 waiting"
-        },
-        meera: {
-          name: "Dr. Meera Joshi",
-          specialty: "MDS Orthodontics",
-          suite: "Suite 104",
-          token: "#ADC-301",
-          nextToken: "#ADC-306",
-          wait: "~22 mins",
-          waiting: "5 waiting"
-        }
-      };
+    document.addEventListener("DOMContentLoaded", function() {
+      // Set Year
+      document.getElementById("current-year").textContent = new Date().getFullYear();
 
-      const slots = {
-        morning: {
-          hours: "9:30 AM – 1:00 PM",
-          times: ["09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM"]
-        },
-        evening: {
-          hours: "4:30 PM – 8:30 PM",
-          times: ["04:30 PM", "05:00 PM", "05:30 PM", "06:00 PM", "06:30 PM", "07:00 PM", "07:30 PM", "08:00 PM"]
-        }
-      };
-
+      // ==========================================
+      // 1. BILINGUAL DICTIONARY (EN & MARATHI)
+      // ==========================================
       const translations = {
         en: {
-          heroEyebrow: "Koregaon Park Clinic • Live Digital OPD Desk",
-          heroTitle: "Skip the Waiting Room. Track Your Token Live.",
-          heroSubtitle: "Precision dental treatments, digital diagnostic scans, and instant email token registration for effortless visits.",
-          heroCta: "Book Consultation Pass",
-          exploreTreatments: "Explore Treatments",
-          liveQueueTitle: "Live OPD Status",
-          statusBadge: "Active Queue",
-          currentTokenLabel: "Now Serving Token",
-          estWaitLabel: "Est. Wait Time",
-          patientsQueueLabel: "Patients Waiting",
-          doctorRosterTitle: "Select Specialist",
-          doctorRosterSub: "Tap a doctor to check suite queue and assign your token",
-          slotPickerTitle: "Preferred OPD Time Slot",
-          slotPickerSub: "Choose your preferred morning or evening consultation window",
-          morningLabel: "Morning Session",
-          eveningLabel: "Evening Session",
-          showcaseTitle: "Specialized Dental Care",
-          feeEstimatorTitle: "Treatment Fee Estimator",
-          feeEstimatorSub: "Transparent OPD pricing starting from ₹300",
-          estimatedTotalLabel: "Estimated OPD Total",
-          generatorTitle: "Generate Digital OPD Pass",
-          generatorSub: "Receive an instant digital token pass sent to your email.",
-          nameLabel: "Patient Full Name",
-          emailLabel: "Email Address for Token Pass",
-          generateBtn: "Confirm & Generate OPD Pass",
-          passConfirmedTitle: "OPD Pass Confirmed!",
-          footerCta: "Get Website For Your Clinic"
+          brandName: "Althea Dental & Care",
+          locationTag: "Kothrud, Pune · Suite 101–104",
+          liveOpdLabel: "Live Queue Active",
+          demoPill: "Illustrative Demo — Replaced with your real business photos",
+          heroKicker: "Streamlined Dental Care · Pune",
+          heroH1: "Zero Waiting Rooms.<br/><span class='text-clinical-teal'>Your Digital OPD Pass</span> in Real Time.",
+          heroSub: "Track live patient tokens, select your certified specialist, calculate transparent treatment fees, and hold your confirmed appointment spot without physically sitting in the waiting lounge.",
+          stat1Label: "Avg Wait",
+          stat2Label: "Sterilization",
+          stat3Label: "Consultation",
+          heroCta: "Generate OPD Pass Now",
+          heroEstimateCta: "Estimate Fees",
+          queueActive: "Live Consultation In Progress",
+          nowServingLabel: "Now Serving Token",
+          yourEstWait: "Est. Next Turn",
+          rosterSubhead: "OPD Medical Board",
+          rosterTitle: "Select Your Consulting Specialist",
+          rosterHint: "Choose a specialist to check real-time queue pacing and assign your OPD token directly to their suite.",
+          rosterBadge: "All 3 Suites Fully Active Today",
+          currentServing: "Now in Suite",
+          queuePace: "Est. Queue Wait",
+          suiteSyncText: "Real-time sync direct to reception desk RFID display.",
+          tokenEstHeader: "Queue Est:",
+          scene3Kicker: "Precision Scheduling & Fee Transparency",
+          scene3Title: "Choose Slot & Estimate Treatment",
+          scene3Subtitle: "Zero hidden costs. Select your intended services to view instant transparent estimates starting from ₹300 for consultation.",
+          slotHeading: "Preferred Slot",
+          morningSession: "Morning OPD",
+          eveningSession: "Evening OPD",
+          pacingGuarantee: "Pacing Protocol:",
+          pacingDetail: "Arrive 5 mins prior to slot. If arriving late, your digital token rolls back only 1 position without slot cancellation.",
+          feeHeading: "Itemized Fee Estimator",
+          feeSub: "Standard Pune OPD rates · No surprise charges",
+          totalEstimate: "Estimated OPD Total",
+          itemConsult: "OPD Specialist Consultation & Oral Exam",
+          itemConsultSub: "Comprehensive diagnosis + intraoral camera scan",
+          itemXray: "RVG Low-Radiation Digital X-Ray",
+          itemXraySub: "Instant high-def sensor radiograph (per tooth)",
+          itemScaling: "Ultrasonic Full-Mouth Scaling & Stain Removal",
+          itemScalingSub: "Painless tartar removal with cavity fluoride polish",
+          itemFilling: "Light-Cured Composite Tooth Restoration",
+          itemFillingSub: "Natural aesthetic resin filling (per single surface)",
+          itemRct: "Single-Sitting Rotary Endodontics (RCT)",
+          itemRctSub: "Painless motorized rotary canal disinfection",
+          feeNote: "Payment accepted at clinic via UPI, Cards, or Cash. No advance online payment required.",
+          lockEstimateCta: "Lock into Token Pass",
+          tokenSceneKicker: "Instant OPD Pass Issuance",
+          tokenSceneTitle: "Generate Your Digital OPD Token Pass",
+          tokenSceneSubtitle: "Fill patient name and email. Your pass will be registered on the reception queue immediately. An email summary will be addressed to our clinic desk.",
+          formPatientName: "Patient Full Name *",
+          formPatientAge: "Age *",
+          formGender: "Gender *",
+          genderMale: "Male",
+          genderFemale: "Female",
+          genderOther: "Other",
+          formPatientEmail: "Patient Email (Confirmation Copy) *",
+          formSymptoms: "Primary Concern / Symptoms",
+          summaryDoctor: "Assigned Doctor:",
+          summarySlot: "Appointment Slot:",
+          summaryEstFee: "Est. Consultation Fee:",
+          btnGenerate: "Generate OPD Token Pass",
+          privacyHint: "No registration charge. Instant token pass displayed below & email summary ready.",
+          passPreviewTitle: "Real-Time Digital Token Pass",
+          passStatusSync: "Queue Synced",
+          ticketClinicName: "Althea Dental & Care",
+          passType: "Priority OPD",
+          tokenLabel: "YOUR OPD TOKEN NUMBER",
+          ticketEstWait: "ESTIMATED TURN",
+          ticketPatient: "Patient Name",
+          ticketDoctor: "Consulting Doctor",
+          ticketSlot: "Appointment Slot",
+          ticketEstTotal: "Estimated Fee",
+          passBarcodeLabel: "RFID / DESK SCAN TOKEN",
+          emailConfirmationBtn: "Send Email Copy to Clinic Desk",
+          cred1Title: "NABH Standard",
+          cred1Desc: "Strict sterilization & infection control protocol.",
+          cred2Title: "Digital Radiography",
+          cred2Desc: "Ultra low-dose digital imaging for instant diagnostics.",
+          cred3Title: "Predictable Pacing",
+          cred3Desc: "Live automated queue alerts directly to your phone.",
+          cred4Title: "Fixed Transparent Pricing",
+          cred4Desc: "Zero markup, published tariff starting at ₹300.",
+          footerAbout: "State-of-the-art dental sanctuary offering precision implantology, orthodontics, aesthetic dentistry, and gentle preventive care in Pune.",
+          clinicAddress: "Plot 42, Mayur Colony, Kothrud, Pune, Maharashtra 411038",
+          footerHoursTitle: "OPD Hours",
+          hoursMorning: "Morning OPD:",
+          hoursEvening: "Evening OPD:",
+          hoursSunday: "Sunday:",
+          showcaseBadge: "Live Showcase Solution",
+          getThisTitle: "Want an Interactive OPD Token Pass for Your Clinic?",
+          getThisDesc: "Deploy live waiting rooms, doctor rosters, transparent fee estimators, and instant token passes for your clinic.",
+          getThisCta: "Get This For Your Business",
+          navAgency: "Agency Portfolio",
+          drawerEstWait: "Queue wait:",
+          drawerFee: "Est:",
+          drawerCta: "Get Token"
         },
         mr: {
-          heroEyebrow: "कोरेगाव पार्क क्लिनिक • डिजिटल OPD डेस्क",
-          heroTitle: "प्रतीक्षा कक्ष टाळा. तुमचा टोकन नंबर लाइव्ह ट्रॅक करा.",
-          heroSubtitle: "अत्यंत अचूक दंत उपचार, डिजिटल तपासणी आणि सोप्या भेटीसाठी झटपट ईमेल टोकन नोंदणी.",
-          heroCta: "OPD पास बुक करा",
-          exploreTreatments: "उपचार पहा",
-          liveQueueTitle: "लाइव्ह OPD स्थिती",
-          statusBadge: "सक्रिय रांग",
-          currentTokenLabel: "सध्या सुरू असलेले टोकन",
-          estWaitLabel: "अंदाजे वेळ",
-          patientsQueueLabel: "प्रतीक्षेतील रुग्ण",
-          doctorRosterTitle: "तज्ञ डॉक्टर निवडा",
-          doctorRosterSub: "लाइव्ह रांग पाहण्यासाठी आणि टोकनसाठी डॉक्टर निवडा",
-          slotPickerTitle: "OPD ची वेळ निवडा",
-          slotPickerSub: "सकाळ किंवा संध्याकाळ सत्राची वेळ निवडा",
-          morningLabel: "सकाळचे सत्र",
-          eveningLabel: "संध्याकाळचे सत्र",
-          showcaseTitle: "खास दंत उपचार सेवा",
-          feeEstimatorTitle: "उपचार शुल्क अंदाज",
-          feeEstimatorSub: "₹३०० पासून पारदर्शक दंत उपचार दर",
-          estimatedTotalLabel: "अंदाजे एकूण शुल्क",
-          generatorTitle: "डिजिटल OPD पास मिळवा",
-          generatorSub: "ईमेलवर थेट डिजिटल टोकन पास मिळवण्यासाठी माहिती भरा.",
-          nameLabel: "रुग्णाचे पूर्ण नाव",
-          emailLabel: "ईमेल पत्ता",
-          generateBtn: "OPD पास निश्चित करा",
-          passConfirmedTitle: "OPD पास निश्चित झाला!",
-          footerCta: "तुमच्या क्लिनिकसाठी हे मिळवा"
+          brandName: "अल्थिया डेंटल अँड केअर",
+          locationTag: "कोथरूड, पुणे · सुट १०१–१०४",
+          liveOpdLabel: "थेट ओपीडी रांग सुरू",
+          demoPill: "प्रात्यक्षिक डेमो — तुमच्या दवाखान्याच्या मूळ फोटोंसह बदलले जाईल",
+          heroKicker: "आधुनिक दंतचिकित्सा केंद्र · पुणे",
+          heroH1: "प्रतीक्षा कक्षात बसण्याची गरज नाही.<br/><span class='text-clinical-teal'>तुमचा डिजिटल ओपीडी पास</span> थेट मोबाईलवर.",
+          heroSub: "थेट टोकन नंबर पहा, तज्ज्ञ डॉक्टर निवडा, उपचारांचे पारदर्शक शुल्क तपासा आणि क्लिनिकमध्ये प्रत्यक्ष न बसता आपली वेळ आरक्षित करा.",
+          stat1Label: "सरासरी प्रतीक्षा",
+          stat2Label: "निर्जंतुकीकरण",
+          stat3Label: "तपासणी शुल्क",
+          heroCta: "आता डिजिटल पास मिळवा",
+          heroEstimateCta: "उपचार खर्च तपासा",
+          queueActive: "सध्या तपासणी सुरू आहे",
+          nowServingLabel: "सध्या चालू टोकन",
+          yourEstWait: "अंदाजे वेळ",
+          rosterSubhead: "आमचे तज्ज्ञ डॉक्टर्स",
+          rosterTitle: "तुमचे तज्ज्ञ डॉक्टर निवडा",
+          rosterHint: "डॉक्टर निवडून त्यांची थेट रांग व अंदाजे वेळ पहा.",
+          rosterBadge: "आज सर्व ३ केबिन पूर्णपणे कार्यरत",
+          currentServing: "केबिनमध्ये चालू",
+          queuePace: "प्रतीक्षा वेळ",
+          suiteSyncText: "रिसेप्शनवरील आरएफआईडी डिस्प्लेशी थेट जोडलेले.",
+          tokenEstHeader: "रांगेचा अंदाज:",
+          scene3Kicker: "वेळेचे नियोजन व पारदर्शक दर",
+          scene3Title: "वेळ निवडा आणि उपचार शुल्क तपासा",
+          scene3Subtitle: "कोणतेही छुपे शुल्क नाही. फक्त ₹३०० पासून सुरू होणाऱ्या तपासणी शुल्कासह पारदर्शक अंदाज मिळवा.",
+          slotHeading: "पसंतीची वेळ",
+          morningSession: "सकाळची ओपीडी",
+          eveningSession: "संध्याकाळची ओपीडी",
+          pacingGuarantee: "वेळेचा नियम:",
+          pacingDetail: "कृपया वेळेच्या ५ मिनिटे आधी पोहोचा. उशीर झाल्यास टोकन रद्द न होता फक्त एक क्रमांक मागे ढकलले जाते.",
+          feeHeading: "उपचार शुल्क गणक",
+          feeSub: "पुण्यातील प्रमाणित दर · कोणतेही छुपे शुल्क नाही",
+          totalEstimate: "अंदाजे एकूण शुल्क",
+          itemConsult: "तज्ज्ञ डॉक्टरांची तपासणी व मुख परीक्षण",
+          itemConsultSub: "इंट्राओरल कॅमेऱ्याने संपूर्ण दातांची तपासणी",
+          itemXray: "कमी रेडिएशन असलेला डिजिटल एक्स-रे",
+          itemXraySub: "त्वरित उच्च दर्जाचा डिजिटल रेडिओग्राफ (प्रति दात)",
+          itemScaling: "अल्ट्रासोनिक दात सफाई आणि पॉलिशिंग",
+          itemScalingSub: "दातांवरील किटण आणि डाग काढण्याची वेदनारहित पद्धत",
+          itemFilling: "नैसर्गिक दिसणारे लाइट-क्योअर्ड फिलिंग",
+          itemFillingSub: "दाताच्या रंगाचे उच्च दर्जाचे कंपोझिट फिलिंग",
+          itemRct: "सिंगल-सिटिंग रोटरी रूट कॅनॉल (RCT)",
+          itemRctSub: "आधुनिक उपकरणांद्वारे वेदनारहित नसांची सफाई",
+          feeNote: "दवाखान्यात UPI, कार्ड्स किंवा रोख स्वरूपात पैसे स्वीकारले जातात. आधी पैसे देण्याची आवश्यकता नाही.",
+          lockEstimateCta: "टोकन पासमध्ये समाविष्ट करा",
+          tokenSceneKicker: "त्वरित ओपीडी पास निर्मिती",
+          tokenSceneTitle: "तुमचा डिजिटल ओपीडी टोकन पास तयार करा",
+          tokenSceneSubtitle: "नाव व ई-मेल भरा. तुमचा टोकन पास थेट रिसेप्शन रांगेत नोंदवला जाईल व ई-मेल प्रत तयार होईल.",
+          formPatientName: "रुग्णाचे पूर्ण नाव *",
+          formPatientAge: "वय *",
+          formGender: "लिंग *",
+          genderMale: "पुरुष",
+          genderFemale: "स्त्री",
+          genderOther: "इतर",
+          formPatientEmail: "ई-मेल आयडी (पुष्टीकरणासाठी) *",
+          formSymptoms: "मुख्य तक्रार किंवा लक्षणे",
+          summaryDoctor: "निवडलेले डॉक्टर:",
+          summarySlot: "आरक्षित वेळ:",
+          summaryEstFee: "अंदाजे शुल्क:",
+          btnGenerate: "डिजिटल ओपीडी पास तयार करा",
+          privacyHint: "नोंदणीसाठी कोणतेही शुल्क नाही. खाली त्वरित डिजिटल पास मिळेल.",
+          passPreviewTitle: "थेट डिजिटल टोकन पास",
+          passStatusSync: "रांग सिंक झाली",
+          ticketClinicName: "अल्थिया डेंटल अँड केअर",
+          passType: "प्राधान्य ओपीडी",
+          tokenLabel: "तुमचा ओपीडी टोकन नंबर",
+          ticketEstWait: "अंदाजे तुमची पाळी",
+          ticketPatient: "रुग्णाचे नाव",
+          ticketDoctor: "तपासणारे डॉक्टर",
+          ticketSlot: "आरक्षित वेळ",
+          ticketEstTotal: "अंदाजे शुल्क",
+          passBarcodeLabel: "आरएफआयडी / रिसेप्शन स्कॅन टोकन",
+          emailConfirmationBtn: "क्लिनिक डेस्कला ई-मेल प्रत पाठवा",
+          cred1Title: "NABH मानके",
+          cred1Desc: "कडक निर्जंतुकीकरण आणि संसर्ग प्रतिबंधक नियम.",
+          cred2Title: "डिजिटल रेडिओग्राफी",
+          cred2Desc: "कमीत कमी रेडिएशनमध्ये अचूक तपासणी.",
+          cred3Title: "अचूक नियोजन",
+          cred3Desc: "थेट टोकन अपडेट्स आणि वेळेची बचत.",
+          cred4Title: "पारदर्शक दरपत्रक",
+          cred4Desc: "फक्त ₹३०० पासून सुरू होणारे प्रकाशित दर.",
+          footerAbout: "कोथरूड, पुणे येथे अत्याधुनिक रोपण (इम्प्लांट्स), ऑर्थोडॉन्टिक्स आणि दंतचिकित्सा देणारे अग्रगण्य क्लिनिक.",
+          clinicAddress: "प्लॉट ४२, मयूर कॉलनी, कोथरूड, पुणे, महाराष्ट्र ४११०३८",
+          footerHoursTitle: "ओपीडी वेळ",
+          hoursMorning: "सकाळची ओपीडी:",
+          hoursEvening: "संध्याकाळची ओपीडी:",
+          hoursSunday: "रविवार:",
+          showcaseBadge: "थेट शोकेस सोल्यूशन",
+          getThisTitle: "तुमच्या क्लिनिकसाठी असा डिजिटल टोकन पास हवा आहे?",
+          getThisDesc: "तुमच्या रुग्णालयासाठी थेट ओपीडी रांग, स्लॉट बुकिंग आणि टोकन पास प्रणाली सुरू करा.",
+          getThisCta: "तुमच्या व्यवसायासाठी मिळवा",
+          navAgency: "एजन्सी पोर्टफोलिओ",
+          drawerEstWait: "प्रतीक्षा वेळ:",
+          drawerFee: "अंदाज:",
+          drawerCta: "टोकन घ्या"
         }
       };
 
-      /* --- STATE ENGINE --- */
       let currentLang = "en";
-      let selectedDoctorId = "ananya";
-      let selectedSession = "morning";
-      let selectedSlot = "10:00 AM";
 
-      /* --- DOM ELEMENTS --- */
-      const langToggleBtn = document.getElementById("lang-toggle-btn");
-      const doctorCards = document.querySelectorAll(".doctor-card");
-      
-      const liveTokenEl = document.getElementById("live-token");
-      const liveSuiteEl = document.getElementById("live-suite");
-      const liveDoctorNameEl = document.getElementById("live-doctor-name");
-      const liveWaitEl = document.getElementById("live-wait");
-      const liveWaitingCountEl = document.getElementById("live-waiting-count");
-
-      const sessionMorningBtn = document.getElementById("session-morning");
-      const sessionEveningBtn = document.getElementById("session-evening");
-      const sessionHoursEl = document.getElementById("session-hours");
-      const slotGridEl = document.getElementById("slot-grid");
-
-      const feeCheckboxes = document.querySelectorAll(".fee-checkbox");
-      const feeTotalEl = document.getElementById("fee-total");
-
-      const tokenForm = document.getElementById("token-form");
-      const tokenPassResult = document.getElementById("token-pass-result");
-
-      /* Sticky & Drawer Elements */
-      const drawerDoctorEl = document.getElementById("drawer-doctor");
-      const drawerSlotEl = document.getElementById("drawer-slot");
-      const drawerTotalEl = document.getElementById("drawer-total");
-      const drawerToggleBtn = document.getElementById("drawer-toggle-btn");
-      const drawerCloseBtn = document.getElementById("drawer-close-btn");
-      const drawerOverlay = document.getElementById("summary-drawer-overlay");
-      const drawerContent = document.getElementById("summary-drawer-content");
-      const drawerActionBtn = document.getElementById("drawer-action-btn");
-
-      const summaryDoctorEl = document.getElementById("summary-doctor");
-      const summarySlotEl = document.getElementById("summary-slot");
-      const summarySuiteEl = document.getElementById("summary-suite");
-      const summaryWaitEl = document.getElementById("summary-wait");
-      const summaryTotalEl = document.getElementById("summary-total");
-
-      /* --- LANGUAGE SWITCHER --- */
       function applyLanguage(lang) {
         currentLang = lang;
         const dict = translations[lang];
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
+        if (!dict) return;
+
+        document.querySelectorAll("[data-i18n]").forEach(el => {
           const key = el.getAttribute("data-i18n");
           if (dict[key]) {
-            el.textContent = dict[key];
+            el.innerHTML = dict[key];
           }
         });
+
+        // Switch button styles
+        if (lang === "en") {
+          document.getElementById("lang-en").className = "px-3 py-1 rounded-full bg-clinical-teal text-white transition-all duration-200";
+          document.getElementById("lang-mr").className = "px-3 py-1 rounded-full text-clinical-teal hover:text-clinical-ink transition-all duration-200";
+        } else {
+          document.getElementById("lang-mr").className = "px-3 py-1 rounded-full bg-clinical-teal text-white transition-all duration-200";
+          document.getElementById("lang-en").className = "px-3 py-1 rounded-full text-clinical-teal hover:text-clinical-ink transition-all duration-200";
+        }
       }
 
-      langToggleBtn.addEventListener("click", () => {
-        applyLanguage(currentLang === "en" ? "mr" : "en");
-      });
+      document.getElementById("lang-en").addEventListener("click", () => applyLanguage("en"));
+      document.getElementById("lang-mr").addEventListener("click", () => applyLanguage("mr"));
 
-      /* --- DOCTOR SELECTION --- */
-      function updateDoctorSelection(docId) {
-        selectedDoctorId = docId;
-        const doc = doctors[docId];
-        
-        liveTokenEl.textContent = doc.token;
-        liveSuiteEl.textContent = doc.suite;
-        liveDoctorNameEl.innerHTML = `<span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="stethoscope">stethoscope</span> <span>${doc.name} • ${doc.specialty}</span>`;
-        liveWaitEl.textContent = doc.wait;
-        liveWaitingCountEl.textContent = doc.waiting;
 
-        doctorCards.forEach((card) => {
-          const isSelected = card.getAttribute("data-doctor-id") === docId;
-          card.classList.toggle("border-beam-active", isSelected);
-          card.classList.toggle("border-primary-container", isSelected);
-          card.classList.toggle("border-outline-variant/60", !isSelected);
-        });
+      // ==========================================
+      // 2. REAL 60FPS ATMOSPHERIC MOTION GRAPHICS
+      // Canvas 1: Clean Micro-Sanitization Bubbles/Aerosol
+      // Canvas 2: Biometric Waves & Calm Rhythms
+      // ==========================================
+      const heroCanvas = document.getElementById("hero-canvas");
+      if (heroCanvas && heroCanvas.getContext) {
+        const ctx = heroCanvas.getContext("2d");
+        let particles = [];
+        let width, height;
 
-        updateSummaryBar();
-      }
+        function resizeHero() {
+          width = heroCanvas.width = heroCanvas.parentElement.offsetWidth;
+          height = heroCanvas.height = heroCanvas.parentElement.offsetHeight;
+        }
+        window.addEventListener("resize", resizeHero);
+        resizeHero();
 
-      doctorCards.forEach((card) => {
-        card.addEventListener("click", () => {
-          updateDoctorSelection(card.getAttribute("data-doctor-id"));
-        });
-      });
-
-      /* --- SLOT MATRIX --- */
-      function renderSlots() {
-        const sessionData = slots[selectedSession];
-        sessionHoursEl.textContent = sessionData.hours;
-        
-        if (!sessionData.times.includes(selectedSlot)) {
-          selectedSlot = sessionData.times[0];
+        for (let i = 0; i < 28; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 3 + 1.2,
+            vy: -(Math.random() * 0.4 + 0.2),
+            vx: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.4 + 0.15
+          });
         }
 
-        slotGridEl.innerHTML = "";
-        sessionData.times.forEach((time) => {
+        function renderHeroCanvas() {
+          ctx.clearRect(0, 0, width, height);
+          for (let p of particles) {
+            p.y += p.vy;
+            p.x += p.vx;
+            if (p.y < -10) {
+              p.y = height + 10;
+              p.x = Math.random() * width;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(13, 110, 110, ${p.alpha})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(renderHeroCanvas);
+        }
+        renderHeroCanvas();
+      }
+
+      const pulseCanvas = document.getElementById("pulse-canvas");
+      if (pulseCanvas && pulseCanvas.getContext) {
+        const pCtx = pulseCanvas.getContext("2d");
+        let pWidth, pHeight;
+        let step = 0;
+
+        function resizePulse() {
+          pWidth = pulseCanvas.width = pulseCanvas.parentElement.offsetWidth;
+          pHeight = pulseCanvas.height = pulseCanvas.parentElement.offsetHeight;
+        }
+        window.addEventListener("resize", resizePulse);
+        resizePulse();
+
+        function renderPulseCanvas() {
+          pCtx.clearRect(0, 0, pWidth, pHeight);
+          step += 0.02;
+
+          pCtx.beginPath();
+          pCtx.lineWidth = 1.5;
+          pCtx.strokeStyle = "rgba(200, 236, 229, 0.45)";
+
+          for (let x = 0; x < pWidth; x += 6) {
+            const y = (pHeight / 2) + Math.sin(x * 0.008 + step) * 28 + Math.cos(x * 0.02 - step) * 12;
+            if (x === 0) pCtx.moveTo(x, y);
+            else pCtx.lineTo(x, y);
+          }
+          pCtx.stroke();
+          requestAnimationFrame(renderPulseCanvas);
+        }
+        renderPulseCanvas();
+      }
+
+
+      // ==========================================
+      // 3. DOCTOR ROSTER SELECTION STATE & SYNC
+      // ==========================================
+      const doctorCards = document.querySelectorAll(".doctor-select-card");
+      let selectedDoctor = "Dr. Ananya Kulkarni";
+      let selectedSuite = "Suite 101";
+      let selectedWait = "~15 mins";
+      let selectedWaitingPatients = "4";
+
+      function updateDoctorSelection(card) {
+        doctorCards.forEach(c => {
+          c.setAttribute("aria-checked", "false");
+          c.classList.remove("border-emerald-400", "bg-clinical-deep/90", "border-2");
+          c.classList.add("border-white/15", "bg-clinical-deep/50");
+          const ind = c.querySelector(".active-indicator");
+          if (ind) {
+            ind.className = "active-indicator w-2.5 h-2.5 rounded-full bg-transparent border border-white/40";
+          }
+        });
+
+        card.setAttribute("aria-checked", "true");
+        card.classList.remove("border-white/15", "bg-clinical-deep/50");
+        card.classList.add("border-emerald-400", "bg-clinical-deep/90", "border-2");
+        const ind = card.querySelector(".active-indicator");
+        if (ind) {
+          ind.className = "active-indicator w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+        }
+
+        selectedDoctor = card.getAttribute("data-doctor");
+        selectedSuite = card.getAttribute("data-suite");
+        selectedWait = card.getAttribute("data-wait");
+        selectedWaitingPatients = card.getAttribute("data-waiting");
+        const currentToken = card.getAttribute("data-token");
+
+        // Sync hero badge
+        document.getElementById("hero-now-serving-suite").textContent = selectedSuite;
+        document.getElementById("hero-token-display").textContent = currentToken;
+        document.getElementById("hero-wait-display").textContent = selectedWait;
+
+        // Sync section banner
+        document.getElementById("selected-doctor-heading").textContent = `Selected: ${selectedDoctor} (${selectedSuite})`;
+        document.getElementById("selected-doctor-wait-stat").textContent = `${selectedWait} (${selectedWaitingPatients} waiting)`;
+
+        // Sync booking form summary
+        document.getElementById("form-summary-doctor").textContent = selectedDoctor;
+        
+        // Sync ticket preview
+        document.getElementById("ticket-doctor-name").textContent = selectedDoctor;
+        document.getElementById("ticket-suite-name").textContent = selectedSuite;
+        document.getElementById("ticket-wait-time").textContent = selectedWait;
+        document.getElementById("ticket-patients-ahead").textContent = `${selectedWaitingPatients} patients ahead`;
+
+        // Sync sticky bottom drawer
+        document.getElementById("drawer-doctor").textContent = selectedDoctor;
+        document.getElementById("drawer-wait").textContent = selectedWait;
+
+        updateEmailLink();
+      }
+
+      doctorCards.forEach(card => {
+        card.addEventListener("click", () => updateDoctorSelection(card));
+      });
+
+
+      // ==========================================
+      // 4. MORNING & EVENING SLOTS PICKER
+      // ==========================================
+      const morningSlots = ["09:45 AM", "10:15 AM", "10:45 AM", "11:15 AM", "11:45 AM", "12:15 PM"];
+      const eveningSlots = ["04:45 PM", "05:15 PM", "05:45 PM", "06:15 PM", "06:45 PM", "07:15 PM"];
+      let activeSession = "morning";
+      let activeSlot = "09:45 AM";
+
+      const slotsContainer = document.getElementById("slots-container");
+      const toggleMorning = document.getElementById("toggle-morning");
+      const toggleEvening = document.getElementById("toggle-evening");
+      const slotBadge = document.getElementById("current-slot-pill");
+
+      function renderSlots() {
+        const slots = activeSession === "morning" ? morningSlots : eveningSlots;
+        slotsContainer.innerHTML = "";
+
+        slots.forEach((slot, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          const isSelected = time === selectedSlot;
-          btn.className = isSelected
-            ? "px-3 py-2.5 rounded-xl bg-primary-container text-on-primary font-headline text-xs font-bold shadow-md transition-all tabular-nums"
-            : "px-3 py-2.5 rounded-xl bg-slate-800/60 text-slate-300 font-headline text-xs font-medium border border-slate-700/60 hover:bg-slate-700 hover:text-white transition-all tabular-nums";
-          btn.textContent = time;
+          const isSelected = slot === activeSlot;
+          btn.className = isSelected 
+            ? "slot-btn py-3 px-2 rounded-xl bg-clinical-teal text-white font-bold text-xs border border-clinical-teal shadow-md transition-all duration-150 tabular-nums"
+            : "slot-btn py-3 px-2 rounded-xl bg-white text-clinical-ink hover:bg-clinical-mint/60 font-semibold text-xs border border-clinical-ice transition-all duration-150 tabular-nums";
+          btn.textContent = slot;
+
           btn.addEventListener("click", () => {
-            selectedSlot = time;
+            activeSlot = slot;
+            slotBadge.textContent = slot;
+            document.getElementById("form-summary-slot").textContent = `${slot} (${activeSession === "morning" ? "Morning" : "Evening"})`;
+            document.getElementById("ticket-slot-time").textContent = `${slot} (${activeSession === "morning" ? "Morning" : "Evening"})`;
+            document.getElementById("drawer-slot").textContent = slot;
             renderSlots();
-            updateSummaryBar();
+            updateEmailLink();
           });
-          slotGridEl.appendChild(btn);
+
+          slotsContainer.appendChild(btn);
         });
-
-        updateSummaryBar();
       }
 
-      function setSession(session) {
-        selectedSession = session;
-        const isMorning = session === "morning";
-        sessionMorningBtn.className = isMorning
-          ? "session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all"
-          : "session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all";
-        sessionEveningBtn.className = !isMorning
-          ? "session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all"
-          : "session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all";
+      toggleMorning.addEventListener("click", () => {
+        activeSession = "morning";
+        activeSlot = morningSlots[0];
+        toggleMorning.className = "py-2.5 rounded-xl bg-clinical-teal text-white transition-all duration-200";
+        toggleEvening.className = "py-2.5 rounded-xl text-clinical-slate hover:text-clinical-ink transition-all duration-200";
+        slotBadge.textContent = activeSlot;
         renderSlots();
-      }
+      });
 
-      sessionMorningBtn.addEventListener("click", () => setSession("morning"));
-      sessionEveningBtn.addEventListener("click", () => setSession("evening"));
+      toggleEvening.addEventListener("click", () => {
+        activeSession = "evening";
+        activeSlot = eveningSlots[0];
+        toggleEvening.className = "py-2.5 rounded-xl bg-clinical-teal text-white transition-all duration-200";
+        toggleMorning.className = "py-2.5 rounded-xl text-clinical-slate hover:text-clinical-ink transition-all duration-200";
+        slotBadge.textContent = activeSlot;
+        renderSlots();
+      });
 
-      /* --- FEE CALCULATOR --- */
-      function updateFeeTotal() {
+      renderSlots();
+
+
+      // ==========================================
+      // 5. TREATMENT FEE ESTIMATOR (Starting from ₹300)
+      // ==========================================
+      const feeCheckboxes = document.querySelectorAll(".treatment-checkbox");
+      const totalDisplay = document.getElementById("estimated-total-display");
+      const servicesSummary = document.getElementById("selected-services-summary");
+      const formFee = document.getElementById("form-summary-fee");
+      const ticketFee = document.getElementById("ticket-fee-amount");
+      const drawerFee = document.getElementById("drawer-fee");
+
+      let calculatedTotal = 300;
+      let selectedServiceNames = ["OPD Specialist Consultation"];
+
+      function recalculateFees() {
         let total = 0;
-        feeCheckboxes.forEach((cb) => {
+        selectedServiceNames = [];
+
+        feeCheckboxes.forEach(cb => {
           if (cb.checked) {
             total += parseInt(cb.value, 10);
+            selectedServiceNames.push(cb.getAttribute("data-label"));
           }
         });
+
+        // Ensure baseline consultation of ₹300 if nothing checked
+        if (total === 0) {
+          total = 300;
+          selectedServiceNames.push("OPD Specialist Consultation");
+        }
+
+        calculatedTotal = total;
         const formatted = "₹" + total.toLocaleString("en-IN");
-        feeTotalEl.textContent = formatted;
-        updateSummaryBar();
+        totalDisplay.textContent = formatted;
+        formFee.textContent = formatted;
+        ticketFee.textContent = formatted;
+        drawerFee.textContent = formatted;
+
+        const count = selectedServiceNames.length;
+        servicesSummary.textContent = `${count} Service${count > 1 ? "s" : ""} Selected: ${selectedServiceNames.join(", ")}`;
+
+        updateEmailLink();
       }
 
-      feeCheckboxes.forEach((cb) => {
-        cb.addEventListener("change", updateFeeTotal);
+      feeCheckboxes.forEach(cb => {
+        cb.addEventListener("change", recalculateFees);
       });
 
-      /* --- STICKY SUMMARY BAR & DRAWER ENGINE --- */
-      function updateSummaryBar() {
-        const doc = doctors[selectedDoctorId];
-        let total = 0;
-        feeCheckboxes.forEach((cb) => { if (cb.checked) total += parseInt(cb.value, 10); });
-        const formattedTotal = "₹" + total.toLocaleString("en-IN");
 
-        drawerDoctorEl.textContent = doc.name;
-        drawerSlotEl.textContent = selectedSlot;
-        drawerTotalEl.textContent = formattedTotal;
+      // ==========================================
+      // 6. INSTANT OPD TOKEN GENERATOR & EMAIL DRAFT
+      // Strictly email-only contact: praduman.studio@gmail.com
+      // ==========================================
+      const tokenForm = document.getElementById("token-form");
+      const patientNameInput = document.getElementById("patient-name");
+      const patientAgeInput = document.getElementById("patient-age");
+      const patientGenderInput = document.getElementById("patient-gender");
+      const patientEmailInput = document.getElementById("patient-email");
+      const symptomsInput = document.getElementById("patient-symptoms");
 
-        summaryDoctorEl.textContent = doc.name;
-        summarySlotEl.textContent = `${selectedSlot} (${selectedSession === 'morning' ? 'Morning' : 'Evening'})`;
-        summarySuiteEl.textContent = doc.suite;
-        summaryWaitEl.textContent = doc.wait;
-        summaryTotalEl.textContent = formattedTotal;
+      const ticketToken = document.getElementById("ticket-token-number");
+      const ticketPatientName = document.getElementById("ticket-patient-name");
+      const ticketPatientMeta = document.getElementById("ticket-patient-meta");
+      const emailCta = document.getElementById("email-confirmation-cta");
+      const alertBox = document.getElementById("booking-alert");
+      const alertText = document.getElementById("alert-text");
+      const closeAlertBtn = document.getElementById("close-alert-btn");
+
+      let currentGeneratedToken = "#ADC-106";
+
+      function updateEmailLink() {
+        const pName = encodeURIComponent(patientNameInput.value.trim() || "Patient");
+        const pAge = encodeURIComponent(patientAgeInput.value || "30");
+        const pGen = encodeURIComponent(patientGenderInput.value || "Not Specified");
+        const pMail = encodeURIComponent(patientEmailInput.value.trim() || "Not provided");
+        const pSym = encodeURIComponent(symptomsInput.value.trim() || "General Consultation");
+
+        const subject = encodeURIComponent(`OPD Token Pass Confirmed: ${currentGeneratedToken} - ${patientNameInput.value.trim() || "Patient"}`);
+        const body = encodeURIComponent(
+          `Althea Dental & Care Clinic - OPD Appointment Summary\n\n` +
+          `Token Number: ${currentGeneratedToken}\n` +
+          `Patient: ${patientNameInput.value.trim() || "Rahul Patil"} (${pAge} Yrs, ${patientGenderInput.value})\n` +
+          `Patient Email: ${patientEmailInput.value.trim()}\n` +
+          `Doctor: ${selectedDoctor} (${selectedSuite})\n` +
+          `Slot: ${activeSlot} (${activeSession === "morning" ? "Morning OPD" : "Evening OPD"})\n` +
+          `Estimated Fee: ₹${calculatedTotal}\n` +
+          `Selected Procedures: ${selectedServiceNames.join(", ")}\n` +
+          `Symptoms/Notes: ${symptomsInput.value.trim()}\n\n` +
+          `Location: Plot 42, Mayur Colony, Kothrud, Pune, Maharashtra 411038\n` +
+          `Reception Desk Email: praduman.studio@gmail.com`
+        );
+
+        emailCta.href = `mailto:praduman.studio@gmail.com?subject=${subject}&body=${body}`;
       }
 
-      function openDrawer() {
-        drawerOverlay.classList.remove("opacity-0", "pointer-events-none");
-        drawerOverlay.classList.add("opacity-100");
-        drawerContent.classList.add("drawer-active");
-      }
-
-      function closeDrawer() {
-        drawerOverlay.classList.remove("opacity-100");
-        drawerOverlay.classList.add("opacity-0", "pointer-events-none");
-        drawerContent.classList.remove("drawer-active");
-      }
-
-      drawerToggleBtn.addEventListener("click", openDrawer);
-      drawerCloseBtn.addEventListener("click", closeDrawer);
-      drawerOverlay.addEventListener("click", (e) => {
-        if (e.target === drawerOverlay) closeDrawer();
+      // Live typing updates
+      [patientNameInput, patientAgeInput, patientGenderInput, patientEmailInput, symptomsInput].forEach(inp => {
+        inp.addEventListener("input", () => {
+          ticketPatientName.textContent = patientNameInput.value.trim() || "Rahul Patil";
+          ticketPatientMeta.textContent = `${patientAgeInput.value || "32"} Yrs · ${patientGenderInput.value}`;
+          updateEmailLink();
+        });
       });
-      drawerActionBtn.addEventListener("click", closeDrawer);
 
-      /* --- TOKEN FORM GENERATOR --- */
-      tokenForm.addEventListener("submit", (e) => {
+      tokenForm.addEventListener("submit", function(e) {
         e.preventDefault();
-        const name = document.getElementById("patient-name").value.trim();
-        const email = document.getElementById("patient-email").value.trim();
+        
+        // Generate new random token between ADC-106 and ADC-199
+        const randomNum = Math.floor(Math.random() * 85) + 107;
+        currentGeneratedToken = `#ADC-${randomNum}`;
 
-        if (!name || !email) return;
+        ticketToken.textContent = currentGeneratedToken;
+        ticketPatientName.textContent = patientNameInput.value.trim();
+        ticketPatientMeta.textContent = `${patientAgeInput.value} Yrs · ${patientGenderInput.value}`;
+        
+        updateEmailLink();
 
-        const doc = doctors[selectedDoctorId];
-        let total = 0;
-        feeCheckboxes.forEach((cb) => { if (cb.checked) total += parseInt(cb.value, 10); });
+        // Show alert notification
+        alertText.textContent = `Token ${currentGeneratedToken} issued for ${patientNameInput.value.trim()}! Confirmation email drafted for clinic desk.`;
+        alertBox.classList.remove("hidden");
 
-        document.getElementById("pass-email").textContent = email;
-        document.getElementById("pass-token-number").textContent = doc.nextToken;
-        document.getElementById("pass-patient-name").textContent = name;
-        document.getElementById("pass-doctor").textContent = `${doc.name} (${doc.suite})`;
-        document.getElementById("pass-slot").textContent = `${selectedSlot} (${selectedSession})`;
-        document.getElementById("pass-fee").textContent = "₹" + total.toLocaleString("en-IN");
-
-        tokenPassResult.classList.remove("hidden");
-        tokenPassResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        // Scroll smoothly to ticket view
+        document.getElementById("token-card-preview").scrollIntoView({ behavior: "smooth", block: "center" });
       });
 
-      /* --- INITIALIZATION --- */
-      renderSlots();
-      updateFeeTotal();
+      closeAlertBtn.addEventListener("click", () => {
+        alertBox.classList.add("hidden");
+      });
 
-      /* ================= 60FPS SCENE CANVAS ANIMATIONS ================= */
-      
-      // Scene 1: Pulse Grid Canvas
-      const c1 = document.getElementById("canvas-scene-1");
-      const ctx1 = c1 ? c1.getContext("2d") : null;
-      let t1 = 0;
-
-      // Scene 2: Dark DNA Mesh Canvas
-      const c2 = document.getElementById("canvas-scene-2");
-      const ctx2 = c2 ? c2.getContext("2d") : null;
-      let t2 = 0;
-
-      // Scene 4: Waveform Financial Canvas
-      const c4 = document.getElementById("canvas-scene-4");
-      const ctx4 = c4 ? c4.getContext("2d") : null;
-      let t4 = 0;
-
-      function resizeCanvases() {
-        if (c1) { c1.width = c1.parentElement.offsetWidth; c1.height = c1.parentElement.offsetHeight; }
-        if (c2) { c2.width = c2.parentElement.offsetWidth; c2.height = c2.parentElement.offsetHeight; }
-        if (c4) { c4.width = c4.parentElement.offsetWidth; c4.height = c4.parentElement.offsetHeight; }
-      }
-
-      window.addEventListener("resize", resizeCanvases);
-      resizeCanvases();
-
-      function animate() {
-        // Scene 1 render
-        if (ctx1 && c1) {
-          ctx1.clearRect(0, 0, c1.width, c1.height);
-          ctx1.strokeStyle = "rgba(13, 110, 110, 0.15)";
-          ctx1.lineWidth = 1;
-
-          const cols = 8;
-          const rows = 5;
-          const stepX = c1.width / cols;
-          const stepY = c1.height / rows;
-
-          t1 += 0.02;
-
-          for (let i = 0; i <= cols; i++) {
-            ctx1.beginPath();
-            ctx1.moveTo(i * stepX, 0);
-            ctx1.lineTo(i * stepX, c1.height);
-            ctx1.stroke();
-          }
-          for (let j = 0; j <= rows; j++) {
-            ctx1.beginPath();
-            ctx1.moveTo(0, j * stepY);
-            ctx1.lineTo(c1.width, j * stepY);
-            ctx1.stroke();
-          }
-
-          // Pulsing radar point
-          const rx = c1.width * 0.7;
-          const ry = c1.height * 0.5;
-          const radius = (Math.sin(t1) * 0.5 + 0.5) * 60 + 20;
-
-          ctx1.beginPath();
-          ctx1.arc(rx, ry, radius, 0, Math.PI * 2);
-          ctx1.strokeStyle = "rgba(13, 110, 110, 0.4)";
-          ctx1.stroke();
-        }
-
-        // Scene 2 render
-        if (ctx2 && c2) {
-          ctx2.clearRect(0, 0, c2.width, c2.height);
-          t2 += 0.015;
-          ctx2.fillStyle = "rgba(132, 212, 211, 0.25)";
-
-          for (let i = 0; i < 20; i++) {
-            const x = (c2.width / 20) * i;
-            const y = c2.height / 2 + Math.sin(t2 + i * 0.4) * 40;
-            ctx2.beginPath();
-            ctx2.arc(x, y, 3, 0, Math.PI * 2);
-            ctx2.fill();
-
-            const y2 = c2.height / 2 - Math.sin(t2 + i * 0.4) * 40;
-            ctx2.beginPath();
-            ctx2.arc(x, y2, 2, 0, Math.PI * 2);
-            ctx2.fill();
-          }
-        }
-
-        // Scene 4 render
-        if (ctx4 && c4) {
-          ctx4.clearRect(0, 0, c4.width, c4.height);
-          t4 += 0.025;
-          ctx4.beginPath();
-          ctx4.moveTo(0, c4.height / 2);
-
-          for (let x = 0; x < c4.width; x += 15) {
-            const y = c4.height / 2 + Math.sin(x * 0.01 + t4) * 15;
-            ctx4.lineTo(x, y);
-          }
-          ctx4.strokeStyle = "rgba(13, 110, 110, 0.2)";
-          ctx4.lineWidth = 2;
-          ctx4.stroke();
-        }
-
-        requestAnimationFrame(animate);
-      }
-
-      requestAnimationFrame(animate);
-
-    })();
+      updateEmailLink();
+    });
   </script>
-
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;
