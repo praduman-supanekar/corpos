@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T19:15:13.405Z",
+  "updatedAt": "2026-12-19T04:00:09.569Z",
   "projectByKey": {
     "key_f58abeefd6ac": {
       "keyLabel": "Key #1",
@@ -89,10 +89,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": null,
-      "status": "FAILED",
+      "screenId": "fc6b4114b1df4a8c83af3c837ab02024",
+      "status": "BUILT",
       "refinements": 0,
-      "updatedAt": "2026-12-18T19:02:20.737Z"
+      "updatedAt": "2026-12-19T03:49:57.253Z"
     },
     "digital-catalogue": {
       "slug": "digital-catalogue",
@@ -101,10 +101,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": null,
-      "status": "FAILED",
+      "screenId": "15adfbe1a406430595fb46838fefa47a",
+      "status": "BUILT",
       "refinements": 0,
-      "updatedAt": "2026-12-18T19:09:29.620Z"
+      "updatedAt": "2026-12-19T03:52:56.402Z"
     },
     "catering-menu-builder": {
       "slug": "catering-menu-builder",
@@ -113,10 +113,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": null,
-      "status": "FAILED",
-      "refinements": 0,
-      "updatedAt": "2026-12-18T19:14:30.412Z"
+      "screenId": "70c403e685844f85b738c1084ff6cee5",
+      "status": "BUILT",
+      "refinements": 1,
+      "updatedAt": "2026-12-19T03:58:15.965Z"
     },
     "plot-availability-map": {
       "slug": "plot-availability-map",
@@ -125,10 +125,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": null,
-      "status": "FAILED",
+      "screenId": "6ded90a686304988a1ca39e1f6d50516",
+      "status": "BUILT",
       "refinements": 0,
-      "updatedAt": "2026-12-18T19:15:13.405Z"
+      "updatedAt": "2026-12-19T04:00:09.569Z"
     }
   }
 }

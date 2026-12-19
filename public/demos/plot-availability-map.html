@@ -1,977 +1,276 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sahyadri Greens | Collector Sanctioned NA Plots &amp; Villas Maharashtra & India</title>
-  <meta name="description" content="Explore verified collector sanctioned NA plots and villa spaces in Maharashtra & India. Interactive plot availability map, live EMI calculator, and instant WhatsApp booking.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --color-primary: #3B82F6;
-      --color-primary-hover: #2563EB;
-      --color-secondary: #8B5CF6;
-      --color-success: #16A34A;
-      --color-success-bg: #DCFCE7;
-      --color-warning: #D97706;
-      --color-warning-bg: #FEF3C7;
-      --color-danger: #DC2626;
-      --color-danger-bg: #FEE2E2;
-      --color-surface: #FFFFFF;
-      --color-surface-subtle: #F8FAFC;
-      --color-surface-muted: #F1F5F9;
-      --color-border: #E2E8F0;
-      --color-border-focus: #94A3B8;
-      --color-text: #111827;
-      --color-text-secondary: #475569;
-      --color-text-muted: #64748B;
-      
-      --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      
-      --radius-sm: 4px;
-      --radius-md: 6px;
-      --radius-lg: 8px;
-      
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-      
-      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sahyadri Greens — Interactive NA Plot Availability Map</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#dae2fd",
+            "secondary-fixed-dim": "#62df7d",
+            "on-surface": "#131b2e",
+            "inverse-primary": "#b0cdc3",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#007230",
+            "on-primary-container": "#77928a",
+            "surface-container-low": "#f2f3ff",
+            "primary-fixed": "#cce9df",
+            "on-tertiary-container": "#d47300",
+            "outline": "#727976",
+            "surface": "#faf8ff",
+            "tertiary-container": "#3d1d00",
+            "secondary-container": "#7cf994",
+            "inverse-on-surface": "#eef0ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e2e7ff",
+            "surface-dim": "#d2d9f4",
+            "on-surface-variant": "#424846",
+            "on-tertiary-fixed-variant": "#6e3900",
+            "on-secondary-fixed-variant": "#005320",
+            "error": "#ba1a1a",
+            "on-background": "#131b2e",
+            "surface-bright": "#faf8ff",
+            "primary": "#00140f",
+            "tertiary-fixed-dim": "#ffb77d",
+            "background": "#faf8ff",
+            "on-primary-fixed-variant": "#324c45",
+            "primary-container": "#102a24",
+            "surface-tint": "#49645c",
+            "error-container": "#ffdad6",
+            "surface-container": "#eaedff",
+            "primary-fixed-dim": "#b0cdc3",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#05201a",
+            "outline-variant": "#c1c8c4",
+            "on-tertiary-fixed": "#2f1500",
+            "tertiary": "#1e0b00",
+            "surface-container-highest": "#dae2fd",
+            "tertiary-fixed": "#ffdcc3",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#006e2d",
+            "inverse-surface": "#283044",
+            "on-secondary-fixed": "#002109",
+            "secondary-fixed": "#7ffc97",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": [
+              "Open Sans"
+            ],
+            "display-lg-mobile": [
+              "Poppins"
+            ],
+            "headline-lg-mobile": [
+              "Poppins"
+            ],
+            "label-sm": [
+              "Open Sans"
+            ],
+            "title-lg": [
+              "Poppins"
+            ],
+            "display-lg": [
+              "Poppins"
+            ],
+            "headline-sm": [
+              "Poppins"
+            ],
+            "title-md": [
+              "Poppins"
+            ],
+            "body-lg": [
+              "Open Sans"
+            ],
+            "headline-md": [
+              "Poppins"
+            ],
+            "body-md": [
+              "Open Sans"
+            ],
+            "headline-lg": [
+              "Poppins"
+            ]
+          },
+          "fontSize": {
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg-mobile": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "500"
+              }
+            ],
+            "display-lg": [
+              "48px",
+              {
+                "lineHeight": "56px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "500"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "36px",
+              {
+                "lineHeight": "44px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
     }
-
-    html {
-      scroll-behavior: smooth;
-      font-size: 16px;
-      background-color: var(--color-surface-subtle);
-      color: var(--color-text);
-      font-family: var(--font-primary);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      overflow-x: hidden;
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
+  </script>
+<style>
     .tabular-nums {
       font-variant-numeric: tabular-nums;
-      font-family: var(--font-mono);
     }
 
-    /* Container & Layout */
-    .container {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
     }
 
-    /* Header & Wordmark */
-    header {
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 4.5rem;
-    }
-
-    .brand-wordmark {
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.125rem;
-    }
-
-    .brand-title {
-      font-size: 1.125rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--color-text);
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      font-family: var(--font-mono);
-    }
-
-    .header-nav {
-      display: none;
-      align-items: center;
-      gap: 2rem;
-    }
-
-    @media (min-width: 768px) {
-      .header-nav {
-        display: flex;
-      }
-    }
-
-    .nav-link {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--color-text-secondary);
-      text-decoration: none;
-      transition: color 220ms var(--ease-snap);
-    }
-
-    .nav-link:hover {
-      color: var(--color-primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      font-family: var(--font-primary);
-      font-size: 0.875rem;
-      font-weight: 600;
-      line-height: 1;
-      padding: 0.75rem 1.25rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background-color 220ms var(--ease-snap), border-color 220ms var(--ease-snap), transform 220ms var(--ease-snap);
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background-color: var(--color-primary);
-      color: #FFFFFF;
-      border-color: var(--color-primary);
-    }
-
-    .btn-primary:hover {
-      background-color: var(--color-primary-hover);
-      border-color: var(--color-primary-hover);
-    }
-
-    .btn-outline {
-      background: var(--color-surface);
-      color: var(--color-text);
-      border-color: var(--color-border);
-    }
-
-    .btn-outline:hover {
-      background: var(--color-surface-subtle);
-      border-color: var(--color-border-focus);
-    }
-
-    .btn-whatsapp {
-      background-color: #059669;
-      color: #FFFFFF;
-      border-color: #059669;
-    }
-
-    .btn-whatsapp:hover {
-      background-color: #047857;
-      border-color: #047857;
-    }
-
-    .btn-sm {
-      padding: 0.5rem 0.875rem;
-      font-size: 0.8125rem;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    /* Hero Notice & Introduction */
-    .hero-banner {
-      padding: 3rem 0 2rem;
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .badge-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.25rem 0.625rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      font-family: var(--font-mono);
-      border-radius: var(--radius-sm);
-      background-color: var(--color-surface-muted);
-      border: 1px solid var(--color-border);
-      color: var(--color-text-secondary);
-      margin-bottom: 1rem;
-    }
-
-    .badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--color-success);
-    }
-
-    .hero-headline {
-      font-size: 2rem;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      color: var(--color-text);
-      max-width: 820px;
-      margin-bottom: 1rem;
-    }
-
-    @media (min-width: 768px) {
-      .hero-headline {
-        font-size: 2.75rem;
-      }
-    }
-
-    .hero-subheadline {
-      font-size: 1.0625rem;
-      line-height: 1.5;
-      color: var(--color-text-secondary);
-      max-width: 720px;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--color-border);
-    }
-
-    @media (min-width: 768px) {
-      .hero-metrics {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .metric-item {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .metric-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--color-text);
-    }
-
-    .metric-label {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-family: var(--font-mono);
-    }
-
-    /* Bento Command Grid Layout */
-    .bento-section {
-      padding: 3rem 0;
-    }
-
-    .bento-header {
-      margin-bottom: 1.5rem;
-    }
-
-    .bento-title {
-      font-size: 1.375rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .bento-subtitle {
-      font-size: 0.875rem;
-      color: var(--color-text-secondary);
-      margin-top: 0.25rem;
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
-
-    @media (min-width: 1024px) {
-      .bento-grid {
-        grid-template-columns: 7fr 5fr;
-      }
-    }
-
-    .bento-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card-head {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--color-border);
-      background-color: #FAFAFA;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .card-title {
-      font-size: 0.9375rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--color-text);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .card-body {
-      padding: 1.25rem;
-    }
-
-    /* Map Legend */
-    .map-legend {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
-    }
-
-    .legend-indicator {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-    }
-
-    .legend-avail { background-color: var(--color-success); }
-    .legend-hold { background-color: var(--color-warning); }
-    .legend-sold { background-color: var(--color-danger); }
-
-    /* SVG Plot Interactive Map Area */
-    .map-container {
-      background-color: #F8FAFC;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      padding: 0.75rem;
+    .shimmer-btn {
       position: relative;
-    }
-
-    .interactive-svg-wrap {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .plot-polygon {
-      cursor: pointer;
-      transition: fill 200ms var(--ease-snap), stroke 200ms var(--ease-snap), stroke-width 200ms var(--ease-snap);
-    }
-
-    .plot-polygon.state-available {
-      fill: #DCFCE7;
-      stroke: #16A34A;
-      stroke-width: 1.5;
-    }
-
-    .plot-polygon.state-available:hover {
-      fill: #BBF7D0;
-      stroke-width: 2.5;
-    }
-
-    .plot-polygon.state-hold {
-      fill: #FEF3C7;
-      stroke: #D97706;
-      stroke-width: 1.5;
-    }
-
-    .plot-polygon.state-hold:hover {
-      fill: #FDE68A;
-      stroke-width: 2.5;
-    }
-
-    .plot-polygon.state-sold {
-      fill: #FEE2E2;
-      stroke: #DC2626;
-      stroke-width: 1.5;
-      cursor: not-allowed;
-    }
-
-    .plot-polygon.is-selected {
-      fill: #BFDBFE !important;
-      stroke: #2563EB !important;
-      stroke-width: 3.5 !important;
-    }
-
-    .svg-plot-text {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      pointer-events: none;
-      user-select: none;
-      fill: #0F172A;
-      text-anchor: middle;
-      dominant-baseline: central;
-    }
-
-    .svg-road-text {
-      font-family: var(--font-primary);
-      font-size: 10px;
-      font-weight: 600;
-      fill: #94A3B8;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      text-anchor: middle;
-    }
-
-    /* Selected Plot Fast Bar */
-    .quick-inspector {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      background: #FFFFFF;
-      padding: 0.875rem 1rem;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-    }
-
-    @media (min-width: 640px) {
-      .quick-inspector {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .inspector-label {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      text-transform: uppercase;
-      font-family: var(--font-mono);
-    }
-
-    .inspector-plot-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    /* Tabular Receipt & Controls */
-    .controls-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .control-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .control-title {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--color-text);
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .control-value-display {
-      font-family: var(--font-mono);
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--color-primary);
-    }
-
-    /* Native Range Styled cleanly */
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      background: var(--color-surface-muted);
-      border-radius: 3px;
-      outline: none;
-      border: 1px solid var(--color-border);
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--color-primary);
-      cursor: pointer;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-      transition: transform 150ms var(--ease-snap);
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
-    /* Preset Selection Buttons */
-    .plot-preset-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-    }
-
-    .pill-btn {
-      background: var(--color-surface-subtle);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      padding: 0.625rem 0.5rem;
-      font-size: 0.75rem;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 0.125rem;
-      transition: all 180ms var(--ease-snap);
-    }
-
-    .pill-btn:hover {
-      background: #FFFFFF;
-      border-color: var(--color-border-focus);
-    }
-
-    .pill-btn.active {
-      background: #EFF6FF;
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 1px var(--color-primary);
-    }
-
-    .pill-title {
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    .pill-sub {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--color-text-muted);
-    }
-
-    /* Tabular Receipt Box */
-    .receipt-panel {
-      background: var(--color-surface-subtle);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-    }
-
-    .receipt-header {
-      font-size: 0.75rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--color-text-muted);
-      border-bottom: 1px dashed var(--color-border);
-      padding-bottom: 0.5rem;
-      margin-bottom: 0.75rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .receipt-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 0.625rem;
-    }
-
-    .receipt-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8125rem;
-    }
-
-    .receipt-row.is-total {
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--color-border);
-      font-weight: 700;
-      font-size: 0.9375rem;
-    }
-
-    .receipt-row.is-total .value {
-      font-size: 1.125rem;
-      color: var(--color-primary);
-    }
-
-    .receipt-label {
-      color: var(--color-text-secondary);
-    }
-
-    .receipt-value {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--color-text);
-    }
-
-    /* Offers Section */
-    .offers-section {
-      padding: 3rem 0;
-      background: var(--color-surface);
-      border-top: 1px solid var(--color-border);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .offers-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-      margin-top: 1.5rem;
-    }
-
-    @media (min-width: 640px) {
-      .offers-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .offers-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .offer-card {
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      background: var(--color-surface-subtle);
-      transition: transform 220ms var(--ease-snap), border-color 220ms var(--ease-snap);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .offer-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--color-border-focus);
-    }
-
-    .offer-badge {
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      padding: 0.2rem 0.5rem;
-      background: #FFFFFF;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      display: inline-block;
-      margin-bottom: 0.75rem;
-      align-self: flex-start;
-    }
-
-    .offer-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--color-text);
-      margin-bottom: 0.25rem;
-    }
-
-    .offer-price {
-      font-size: 1.25rem;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      color: var(--color-text);
-      margin-bottom: 0.75rem;
-    }
-
-    .offer-meta {
-      font-size: 0.8125rem;
-      color: var(--color-text-secondary);
-      line-height: 1.4;
-      margin-bottom: 1rem;
-    }
-
-    /* Verification Checklist / Trust Bento */
-    .trust-section {
-      padding: 3rem 0;
-    }
-
-    .trust-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-      margin-top: 1.5rem;
-    }
-
-    @media (min-width: 768px) {
-      .trust-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .trust-box {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-    }
-
-    .trust-icon {
-      width: 2rem;
-      height: 2rem;
-      background: #EFF6FF;
-      color: var(--color-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-sm);
-      margin-bottom: 0.75rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      font-size: 0.875rem;
-    }
-
-    .trust-heading {
-      font-size: 0.9375rem;
-      font-weight: 700;
-      color: var(--color-text);
-      margin-bottom: 0.375rem;
-    }
-
-    .trust-desc {
-      font-size: 0.8125rem;
-      color: var(--color-text-secondary);
-      line-height: 1.5;
-    }
-
-    /* Sticky Site Visit Action Bar */
-    .sticky-booking-bar {
-      position: sticky;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-top: 1px solid var(--color-border);
-      padding: 0.875rem 0;
-      z-index: 40;
-      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    .sticky-bar-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    @media (min-width: 640px) {
-      .sticky-bar-inner {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-
-    .sticky-summary {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .sticky-summary-lead {
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    .sticky-summary-sub {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .sticky-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    /* Modal for Site Visit */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.6);
-      backdrop-filter: blur(3px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-backdrop.is-open {
-      display: flex;
-    }
-
-    .modal-dialog {
-      background: var(--color-surface);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
-      width: 100%;
-      max-width: 480px;
-      box-shadow: var(--shadow-lg);
       overflow: hidden;
-      animation: modalSnap 200ms var(--ease-snap);
     }
 
-    @keyframes modalSnap {
-      from { transform: scale(0.96); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+    .shimmer-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+      animation: shimmerSweep 3.2s infinite ease-in-out;
+      pointer-events: none;
     }
 
-    .modal-header {
-      padding: 1.25rem;
-      border-bottom: 1px solid var(--color-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #FAFAFA;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      font-size: 1.25rem;
-      line-height: 1;
-      cursor: pointer;
-      color: var(--color-text-muted);
-    }
-
-    .modal-body {
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-    }
-
-    .form-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      font-family: var(--font-mono);
-      color: var(--color-text-secondary);
-    }
-
-    .form-input, .form-select {
-      font-family: var(--font-primary);
-      font-size: 0.875rem;
-      padding: 0.625rem 0.75rem;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      color: var(--color-text);
-      outline: none;
-      background: #FFFFFF;
-      transition: border-color 150ms var(--ease-snap);
-    }
-
-    .form-input:focus, .form-select:focus {
-      border-color: var(--color-primary);
-    }
-
-    /* Footer */
-    footer {
-      background: #FFFFFF;
-      border-top: 1px solid var(--color-border);
-      padding: 2.5rem 0;
-      font-size: 0.8125rem;
-      color: var(--color-text-secondary);
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    @media (min-width: 768px) {
-      .footer-grid {
-        grid-template-columns: 2fr 1fr 1fr;
+    @keyframes blurFadeIn {
+      0% {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
       }
     }
 
-    .footer-wordmark {
-      font-size: 1rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: -0.02em;
-      color: var(--color-text);
-      margin-bottom: 0.5rem;
+    .blur-fade {
+      animation: blurFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    .legal-notice {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      line-height: 1.6;
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--color-border);
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(16, 42, 36, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 42, 36, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shimmer-btn::after,
+      .blur-fade {
+        animation: none !important;
+      }
     }
   </style>
-
-
 <!-- CORPOS_MOTION_ENGINE_V5 (general) -->
 <style id="corpos-motion-engine">
   :root {
@@ -1084,712 +383,472 @@
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
 <!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
-<body>
-
-  <!-- Header -->
-  <header>
-    <div class="container">
-      <div class="nav-inner">
-        <a href="#hero" class="brand-wordmark">
-          <span class="brand-title">Sahyadri Greens</span>
-          <span class="brand-sub">Collector NA Plots &bull; Maharashtra & India</span>
-        </a>
-        <nav class="header-nav">
-          <a href="#plot-map-section" class="nav-link">Interactive Map</a>
-          <a href="#calculator-section" class="nav-link">EMI Estimator</a>
-          <a href="#offers-section" class="nav-link">Grounded Offers</a>
-          <a href="#legal-section" class="nav-link">Clear Titles</a>
-        </nav>
-        <div>
-          <button id="openBookingModalNav" class="btn btn-primary btn-sm">
-            Book Site Visit
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-primary overflow-x-hidden">
+<!-- Sticky TopAppBar -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 backdrop-blur-sm shadow-sm">
+<div class="w-full max-w-7xl mx-auto px-4 md:px-gutter h-16 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<a aria-label="Back to Agency" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-primary hover:bg-surface-container-low transition-colors duration-150" href="../agency.html">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</a>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary inline-block"></span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Sahyadri Greens</span>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" id="langToggleBtn" type="button">
+        EN / मराठी
+      </button>
+</div>
+</header>
 <!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>MOBILE-FIRST WEB DESIGN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>FAST PAGESPEED</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>CUSTOM BUSINESS STUDIO</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>MOBILE-FIRST WEB DESIGN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>FAST PAGESPEED</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>CUSTOM BUSINESS STUDIO</span></div></div><!-- /CORPOS_RIBBON_V5 -->
-
-
-  <!-- Hero Section -->
-  <section class="hero-banner" id="hero">
-    <div class="container">
-      <div class="badge-tag">
-        <span class="badge-dot"></span>
-        <span>Town Planning Approved &bull; PMRDA / Maharashtra District Boundary</span>
-      </div>
-      <h1 class="hero-headline">
-        Sahyadri Greens NA Plots &amp; Villas — Maharashtra & India Corridor
-      </h1>
-      <p class="hero-subheadline">
-        Explore our interactive plot availability map and live EMI calculator. Secure your dream plot today with verified NA titles, clear demarcations, and 40ft wide internal tar roads.
-      </p>
-
-      <div class="hero-metrics">
-        <div class="metric-item">
-          <span class="metric-value tabular-nums">100%</span>
-          <span class="metric-label">Separate 7/12 Extract</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-value tabular-nums">₹51,000</span>
-          <span class="metric-label">Booking Token</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-value tabular-nums">40 Ft.</span>
-          <span class="metric-label">Sanctioned Roads</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-value tabular-nums">150+</span>
-          <span class="metric-label">Satisfied Freeholders</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bento Command Grid: Plot Map & Live Tabular Calculator -->
-  <section class="bento-section" id="plot-map-section">
-    <div class="container">
-      <div class="bento-header">
-        <h2 class="bento-title">Master Layout &amp; Live Command Terminal</h2>
-        <p class="bento-subtitle">Select any plot on the master plan to inspect dimensions, live pricing, and monthly installment breakdowns.</p>
-      </div>
-
-      <div class="bento-grid">
-        
-        <!-- Bento Tile 1: Clickable SVG Plot Layout -->
-        <div class="bento-card">
-          <div class="card-head">
-            <span class="card-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-              Sector A Layout Grid
-            </span>
-            <div class="map-legend">
-              <span class="legend-item"><span class="legend-indicator legend-avail"></span> Available</span>
-              <span class="legend-item"><span class="legend-indicator legend-hold"></span> On Hold</span>
-              <span class="legend-item"><span class="legend-indicator legend-sold"></span> Booked</span>
-            </div>
-          </div>
-          
-          <div class="card-body">
-            <div class="map-container">
-              <!-- SVG Architectural Plot Map -->
-              <svg class="interactive-svg-wrap" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
-                <!-- Background grid lines -->
-                <defs>
-                  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
-                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#E2E8F0" stroke-width="0.5"/>
-                  </pattern>
-                </defs>
-                <rect width="600" height="380" fill="url(#grid)" />
-
-                <!-- Roadway Network -->
-                <rect x="0" y="160" width="600" height="50" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-                <text x="300" y="190" class="svg-road-text">MAIN 40-FOOT SPINE AVENUE</text>
-
-                <rect x="270" y="0" width="50" height="380" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1" />
-                <text x="295" y="80" class="svg-road-text" transform="rotate(-90 295 80)">24 FT SERVICE ROAD</text>
-                <text x="295" y="300" class="svg-road-text" transform="rotate(-90 295 300)">PARK CONNECTOR</text>
-
-                <!-- NORTH ROW PLOTS (P101 to P106) -->
-                <!-- P101 (Corner Villa) -->
-                <polygon id="plot-P101" class="plot-polygon state-available is-selected" points="20,20 130,20 130,145 20,145" />
-                <text x="75" y="82" class="svg-plot-text">P-101 (VILLA)</text>
-
-                <!-- P102 -->
-                <polygon id="plot-P102" class="plot-polygon state-sold" points="140,20 250,20 250,145 140,145" />
-                <text x="195" y="82" class="svg-plot-text">P-102 [SOLD]</text>
-
-                <!-- P103 -->
-                <polygon id="plot-P103" class="plot-polygon state-available" points="340,20 450,20 450,145 340,145" />
-                <text x="395" y="82" class="svg-plot-text">P-103</text>
-
-                <!-- P104 (Corner) -->
-                <polygon id="plot-P104" class="plot-polygon state-available" points="460,20 580,20 580,145 460,145" />
-                <text x="520" y="82" class="svg-plot-text">P-104 (CORNER)</text>
-
-                <!-- SOUTH ROW PLOTS (P105 to P108) -->
-                <!-- P105 -->
-                <polygon id="plot-P105" class="plot-polygon state-hold" points="20,225 130,225 130,355 20,355" />
-                <text x="75" y="290" class="svg-plot-text">P-105 [HOLD]</text>
-
-                <!-- P106 -->
-                <polygon id="plot-P106" class="plot-polygon state-available" points="140,225 250,225 250,355 140,355" />
-                <text x="195" y="290" class="svg-plot-text">P-106</text>
-
-                <!-- P107 -->
-                <polygon id="plot-P107" class="plot-polygon state-available" points="340,225 450,225 450,355 340,355" />
-                <text x="395" y="290" class="svg-plot-text">P-107</text>
-
-                <!-- P108 (Corner Villa) -->
-                <polygon id="plot-P108" class="plot-polygon state-available" points="460,225 580,225 580,355 460,355" />
-                <text x="520" y="290" class="svg-plot-text">P-108 (VILLA)</text>
-              </svg>
-            </div>
-
-            <!-- Fast Plot Inspector Bar -->
-            <div class="quick-inspector">
-              <div>
-                <div class="inspector-label">Currently Inspected Lot</div>
-                <div class="inspector-plot-name" id="currentPlotName">Plot P-101 &bull; 3000 sq.ft Villa Plot</div>
-              </div>
-              <div>
-                <span class="badge-tag" id="currentPlotStatusBadge" style="margin: 0; background: #DCFCE7; color: #16A34A; border-color: #BBF7D0;">
-                  ● Ready for Immediate Registry
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bento Tile 2: Live Slider & Tabular Receipt EMI Terminal -->
-        <div class="bento-card" id="calculator-section">
-          <div class="card-head">
-            <span class="card-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 6v12"/></svg>
-              Live Installment &amp; Pricing Terminal
-            </span>
-            <span class="badge-tag" style="margin:0;">Live Tabular Sync</span>
-          </div>
-
-          <div class="card-body">
-            <div class="controls-stack">
-              
-              <!-- Plot Size Category Pill Selection -->
-              <div class="control-group">
-                <div class="control-head">
-                  <span class="control-title">Standard Plot Configuration</span>
-                  <span class="control-value-display tabular-nums" id="selectedConfigLabel">3,000 SQ.FT</span>
-                </div>
-                <div class="plot-preset-pills">
-                  <button type="button" class="pill-btn" data-sqft="1500" data-price="2400000" data-name="1500 sq.ft NA Plot">
-                    <span class="pill-title">1,500 sq.ft</span>
-                    <span class="pill-sub">₹24 Lakh</span>
-                  </button>
-                  <button type="button" class="pill-btn" data-sqft="2000" data-price="3200000" data-name="2000 sq.ft Corner NA Plot">
-                    <span class="pill-title">2,000 sq.ft</span>
-                    <span class="pill-sub">₹32 Lakh (Corner)</span>
-                  </button>
-                  <button type="button" class="pill-btn active" data-sqft="3000" data-price="4800000" data-name="3000 sq.ft Villa Plot">
-                    <span class="pill-title">3,000 sq.ft</span>
-                    <span class="pill-sub">₹48 Lakh (Villa)</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Down Payment Range -->
-              <div class="control-group">
-                <div class="control-head">
-                  <span class="control-title">Down Payment</span>
-                  <span class="control-value-display tabular-nums" id="downPaymentValue">20% (₹9,60,000)</span>
-                </div>
-                <input type="range" id="downPaymentRange" min="10" max="50" step="5" value="20" aria-label="Down Payment Percentage">
-              </div>
-
-              <!-- Loan Tenure Range -->
-              <div class="control-group">
-                <div class="control-head">
-                  <span class="control-title">Loan Tenure</span>
-                  <span class="control-value-display tabular-nums" id="tenureValue">15 Years (180 Mos)</span>
-                </div>
-                <input type="range" id="tenureRange" min="5" max="25" step="1" value="15" aria-label="Loan Tenure in Years">
-              </div>
-
-              <!-- Tabular Receipt Breakdown -->
-              <div class="receipt-panel">
-                <div class="receipt-header">
-                  <span>Ledger Item</span>
-                  <span>Amount (INR)</span>
-                </div>
-                <div class="receipt-rows">
-                  <div class="receipt-row">
-                    <span class="receipt-label">Agreement Value (NA Title)</span>
-                    <span class="receipt-value tabular-nums" id="receiptAgreement">₹48,00,000</span>
-                  </div>
-                  <div class="receipt-row">
-                    <span class="receipt-label">Initial Down Payment</span>
-                    <span class="receipt-value tabular-nums" id="receiptDownPayment">- ₹9,60,000</span>
-                  </div>
-                  <div class="receipt-row">
-                    <span class="receipt-label">Eligible Bank Finance (8.5% p.a.)</span>
-                    <span class="receipt-value tabular-nums" id="receiptLoanPrincipal">₹38,40,000</span>
-                  </div>
-                  <div class="receipt-row">
-                    <span class="receipt-label">Booking Token Advance</span>
-                    <span class="receipt-value tabular-nums">₹51,000 (Adjustable)</span>
-                  </div>
-                  <div class="receipt-row is-total">
-                    <span>Estimated Monthly EMI</span>
-                    <span class="tabular-nums value" id="receiptEmiMonthly">₹37,816 / mo</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Direct WhatsApp Dispatch -->
-              <a href="#" id="directWhatsappBtn" class="btn btn-whatsapp btn-block" target="_blank" rel="noopener noreferrer">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.969.54 1.861.855 2.794.856 3.183 0 5.769-2.587 5.77-5.766.001-3.18-2.585-5.643-5.768-5.643zm3.393 8.163c-.144.405-.837.774-1.17.822-.312.043-.687.067-1.111-.069-.265-.084-.596-.192-1.034-.38-1.85-.798-3.053-2.673-3.146-2.796-.092-.124-.755-1.004-.755-1.916 0-.912.477-1.36.647-1.536.17-.175.372-.219.497-.219.124 0 .248.002.355.008.113.007.265-.043.415.318.156.375.53 1.294.577 1.389.047.094.078.204.015.328-.063.125-.094.204-.188.312-.093.11-.196.244-.28.328-.094.094-.192.196-.083.383.11.188.487.804 1.045 1.302.718.641 1.324.84 1.512.934.188.093.298.078.407-.047.11-.125.469-.547.594-.734.125-.188.25-.156.422-.094.172.062 1.094.516 1.282.609.188.094.312.14.359.219.047.078.047.453-.097.858z"/></svg>
-                Lock Inquiry via WhatsApp (1-Tap)
-              </a>
-
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Grounded Offers Section -->
-  <section class="offers-section" id="offers-section">
-    <div class="container">
-      <div class="bento-header">
-        <h2 class="bento-title">Transparent Layout Pricing &amp; Grounded Offers</h2>
-        <p class="bento-subtitle">All units include individual 7/12 extract, boundary fencing, road connectivity, and MSEB power sanctioning.</p>
-      </div>
-
-      <div class="offers-grid">
-        <!-- Offer 1 -->
-        <div class="offer-card">
-          <div>
-            <span class="offer-badge">Compact Residential</span>
-            <h3 class="offer-title">1,500 sq.ft NA Plot</h3>
-            <div class="offer-price tabular-nums">₹24,00,000</div>
-            <p class="offer-meta">Ideal for vacation bungalow or modular weekend home. Indicative EMI ₹16,500/mo.</p>
-          </div>
-          <button class="btn btn-outline btn-sm btn-block select-preset-trigger" data-sqft="1500" data-price="2400000" data-name="1500 sq.ft NA Plot">
-            Simulate in Terminal
+<main>
+<!-- Hero Banner -->
+<section class="relative w-full overflow-hidden bg-primary-container">
+<img alt="Sahyadri Greens lush hillside bungalow plots" class="absolute inset-0 w-full h-full object-cover object-center opacity-75" src="https://lh3.googleusercontent.com/aida/ALJJyrDPgLov6yRySlzq5EvgeyVXQQ6lj_Tfu-DAYsGLjmct01vV_5kpj_48dXoMKYAnOmrWeW5ljLFjTXBWgIROsYAZZJrPRXI24udvpXQICIxIBmtf9WiDAXqDC9tj0PLdX48er7sZ7agfhrXcVN2gs9PfZTuysc7Ij4y24cGA3RmkYFh8PplMuxgNW703DL_aiZ6USZAaSM08UVoh7KfM_kHsdZZDr3sGe4UBN5Pl8Ycz"/>
+<div class="absolute inset-0 bg-gradient-to-r from-primary-container/95 via-primary-container/85 to-primary-container/50"></div>
+<div class="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-gutter py-12 md:py-20">
+<div class="max-w-2xl blur-fade">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest/15 border border-surface-container-lowest/25 text-on-primary font-label-sm text-label-sm mb-5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim"></span>
+<span data-i18n="demoBadge">Illustrative Demo — Replaced with your real business photos</span>
+</div>
+<h1 class="font-headline-lg-mobile md:font-display-lg text-headline-lg-mobile md:text-display-lg text-on-primary mb-4" data-i18n="heroTitle">
+            PMRDA-Sanctioned NA Bungalow Plots on Pune-Satara Highway
+          </h1>
+<p class="font-body-lg text-body-lg text-primary-fixed mb-8 max-w-xl" data-i18n="heroSubtitle">
+            Clear-title 7/12 extract, 12m &amp; 9m internal paved roads, underground electricity, and panoramic Sahyadri valley views—ready for your custom residence.
+          </p>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+<a class="shimmer-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg hover:bg-on-secondary-container transition-colors duration-150" href="#master-map">
+<span class="material-symbols-outlined text-[20px]">map</span>
+<span data-i18n="heroCtaPrimary">Explore 24-Plot Master Map</span>
+</a>
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-primary-fixed/50 bg-primary-container/60 text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors duration-150" href="#inquiry-section">
+<span class="material-symbols-outlined text-[20px]">event</span>
+<span data-i18n="heroCtaSecondary">Book Site Visit</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Key Highlights Strip -->
+<section class="w-full bg-surface-container-lowest border-b border-outline-variant">
+<div class="w-full max-w-7xl mx-auto px-4 md:px-gutter py-5 grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">verified</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">PMRDA Sanctioned</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Individual 7/12 &amp; NA Order</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">straighten</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary tabular-nums">1,500 – 3,200 Sq.Ft</p>
+<p class="font-body-md text-body-md text-on-surface-variant">24 Demarcated Plots</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">payments</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary tabular-nums">₹2,450 / Sq.Ft</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Transparent Base Rate</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">location_on</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Pune-Satara Hwy</p>
+<p class="font-body-md text-body-md text-on-surface-variant">25 mins from Katraj</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive 24-Plot Master Map -->
+<section class="w-full max-w-7xl mx-auto px-4 md:px-gutter py-10 md:py-14" id="master-map">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Interactive Blueprint</span>
+<h2 class="font-headline-md md:font-headline-lg text-headline-md md:text-headline-lg text-primary mt-1" data-i18n="mapTitle">
+            24-Plot Township Master Plan
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1" data-i18n="mapSubtitle">
+            Tap any plot to inspect dimensions, facing, road frontage, and total INR pricing.
+          </p>
+</div>
+<!-- Status Filter Chips -->
+<div aria-label="Filter plots by status" class="flex flex-wrap items-center gap-2" id="filterBar" role="group">
+<button class="filter-chip px-3.5 py-1.5 rounded-lg border border-primary-container bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors duration-150" data-filter="All" type="button">
+            All (24)
           </button>
-        </div>
-
-        <!-- Offer 2 -->
-        <div class="offer-card" style="border-color: var(--color-primary);">
-          <div>
-            <span class="offer-badge" style="background:#EFF6FF; color:var(--color-primary); border-color:#BFDBFE;">High Demand</span>
-            <h3 class="offer-title">2,000 sq.ft Corner Plot</h3>
-            <div class="offer-price tabular-nums">₹32,00,000</div>
-            <p class="offer-meta">Dual road frontage with prime east-west orientation. Indicative EMI ₹22,000/mo.</p>
-          </div>
-          <button class="btn btn-primary btn-sm btn-block select-preset-trigger" data-sqft="2000" data-price="3200000" data-name="2000 sq.ft Corner NA Plot">
-            Simulate in Terminal
+<button class="filter-chip px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" data-filter="Available" type="button">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary mr-1.5"></span>Available (14)
           </button>
-        </div>
-
-        <!-- Offer 3 -->
-        <div class="offer-card">
-          <div>
-            <span class="offer-badge">Estate Class</span>
-            <h3 class="offer-title">3,000 sq.ft Villa Plot</h3>
-            <div class="offer-price tabular-nums">₹48,00,000</div>
-            <p class="offer-meta">Deep setback allowance, mountain skyline view, wide road. Indicative EMI ₹33,000/mo.</p>
-          </div>
-          <button class="btn btn-outline btn-sm btn-block select-preset-trigger" data-sqft="3000" data-price="4800000" data-name="3000 sq.ft Villa Plot">
-            Simulate in Terminal
+<button class="filter-chip px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" data-filter="Hold" type="button">
+<span class="inline-block w-2 h-2 rounded-full bg-on-tertiary-container mr-1.5"></span>Hold (4)
           </button>
-        </div>
-
-        <!-- Offer 4 -->
-        <div class="offer-card" style="background: #FFFFFF;">
-          <div>
-            <span class="offer-badge" style="background:var(--color-success-bg); color:var(--color-success); border-color:#BBF7D0;">Price Protection</span>
-            <h3 class="offer-title">Token Reservation</h3>
-            <div class="offer-price tabular-nums">₹51,000</div>
-            <p class="offer-meta">100% refundable within 15 days upon title legal audit verification.</p>
-          </div>
-          <button class="btn btn-outline btn-sm btn-block" id="openBookingModalOffer">
-            Reserve with Token
+<button class="filter-chip px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" data-filter="Sold" type="button">
+<span class="inline-block w-2 h-2 rounded-full bg-error mr-1.5"></span>Sold (6)
           </button>
-        </div>
-      </div>
-    </div>
-  </section>
+</div>
+</div>
+<!-- Architectural Blueprint Canvas -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 md:p-6 blueprint-grid">
+<!-- North Sector Road -->
+<div class="mb-3 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">9m Internal Paved Road — North Sector</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">North Facing</span>
+</div>
+<!-- North Plots: P-01 to P-08 -->
+<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 mb-5" id="northPlotsGrid"></div>
+<!-- Central Spine: Clubhouse + 12m Main Boulevard + Botanical Garden -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-3 mb-5">
+<div class="lg:col-span-3 rounded-lg border border-outline-variant bg-primary-fixed/40 p-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[24px]">pool</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Clubhouse &amp; Pool</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">12,000 Sq.Ft Amenity Zone</p>
+</div>
+</div>
+<div class="lg:col-span-6 rounded-lg border border-dashed border-primary-container bg-surface-container-low px-4 py-3 flex items-center justify-center gap-2 text-center">
+<span class="material-symbols-outlined text-primary text-[20px]">add_road</span>
+<span class="font-label-lg text-label-lg text-primary uppercase tracking-wider">12m Main Boulevard</span>
+</div>
+<div class="lg:col-span-3 rounded-lg border border-outline-variant bg-secondary-container/35 p-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[24px]">park</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Botanical Garden</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Native Sahyadri Flora</p>
+</div>
+</div>
+</div>
+<!-- Central Boulevard Plots: P-09 to P-16 -->
+<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 mb-5" id="centralPlotsGrid"></div>
+<!-- South Sector Road -->
+<div class="mb-3 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">9m Internal Paved Road — South Sector</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">East &amp; Corner Plots</span>
+</div>
+<!-- South Plots: P-17 to P-24 -->
+<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5" id="southPlotsGrid"></div>
+</div>
+<!-- Selected Plot Inspector Card -->
+<div class="mt-6 bg-surface-container-lowest border border-primary-container rounded-xl p-5 md:p-6" id="plotInspector">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="flex-1">
+<div class="flex flex-wrap items-center gap-3 mb-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Selected Plot</span>
+<h3 class="font-headline-md text-headline-md text-primary tabular-nums" id="inspPlotNo">P-01</h3>
+<span class="px-2.5 py-1 rounded-lg font-label-sm text-label-sm uppercase border" id="inspStatusBadge">Available</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-4 border-t border-outline-variant">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Plot Area</p>
+<p class="font-title-md text-title-md text-primary tabular-nums mt-0.5" id="inspArea">2,400 Sq.Ft</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Facing</p>
+<p class="font-title-md text-title-md text-primary mt-0.5" id="inspFacing">East</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Road Frontage</p>
+<p class="font-title-md text-title-md text-primary mt-0.5" id="inspRoad">9m Internal</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Rate / Sq.Ft</p>
+<p class="font-title-md text-title-md text-primary tabular-nums mt-0.5" id="inspRate">₹2,450</p>
+</div>
+<div class="col-span-2 sm:col-span-1">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Total Price (INR)</p>
+<p class="font-headline-sm text-headline-sm text-secondary tabular-nums mt-0.5" id="inspPrice">₹58,80,000</p>
+</div>
+</div>
+</div>
+<div class="lg:w-auto flex-shrink-0">
+<button class="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" id="reservePlotBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">bookmark_add</span>
+<span data-i18n="reserveBtn">Reserve / Inquire for This Plot</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Direct Email Inquiry Form -->
+<section class="w-full bg-surface-container-low border-t border-outline-variant py-12 md:py-16" id="inquiry-section">
+<div class="w-full max-w-3xl mx-auto px-4 md:px-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 md:p-8">
+<div class="mb-6">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Direct Email Inquiry</span>
+<h2 class="font-headline-md text-headline-md text-primary mt-1" data-i18n="inquiryTitle">
+              Request Plot Dossier &amp; Site Visit
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+              Send your inquiry directly to <a class="text-primary font-semibold underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>.
+            </p>
+</div>
+<form class="space-y-4" id="inquiryForm">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-lg text-label-lg text-primary mb-1.5" for="fullName">Full Name</label>
+<input class="w-full rounded-lg border border-outline bg-surface-container-lowest px-3.5 py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="fullName" name="fullName" placeholder="e.g. Rajesh Kulkarni" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-primary mb-1.5" for="emailAddress">Email Address</label>
+<input class="w-full rounded-lg border border-outline bg-surface-container-lowest px-3.5 py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="emailAddress" name="emailAddress" placeholder="you@example.com" required="" type="email"/>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="block font-label-lg text-label-lg text-primary mb-1.5" for="selectedPlotInput">Selected Plot</label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 py-2.5 text-primary font-label-lg text-label-lg tabular-nums" id="selectedPlotInput" name="selectedPlot" readonly="" type="text" value="P-01 (2,400 Sq.Ft — ₹58,80,000)"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-primary mb-1.5" for="visitSlot">Preferred Visit Slot</label>
+<select class="w-full rounded-lg border border-outline bg-surface-container-lowest px-3.5 py-2.5 text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="visitSlot" name="visitSlot">
+<option value="Weekend Morning (10:00 AM - 1:00 PM)">Weekend Morning (10:00 AM - 1:00 PM)</option>
+<option value="Weekend Afternoon (3:00 PM - 6:00 PM)">Weekend Afternoon (3:00 PM - 6:00 PM)</option>
+<option value="Weekday Site Visit (By Appointment)">Weekday Site Visit (By Appointment)</option>
+</select>
+</div>
+</div>
+<div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<button class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" type="submit">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+<span data-i18n="submitBtn">Send Inquiry via Email</span>
+</button>
+<span class="font-label-sm text-label-sm text-secondary hidden" id="formStatusMsg">Opening your email client with plot details...</span>
+</div>
+</form>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant">
+<div class="w-full max-w-7xl mx-auto px-4 md:px-gutter py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="text-center md:text-left">
+<p class="font-body-md text-body-md text-on-surface-variant">
+          © 2025 Sahyadri Greens NA Bungalow Plots. Pune-Satara Highway, Maharashtra.
+        </p>
+<div class="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-2">
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="../agency.html">Back to Agency</a>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-4">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="#master-map">Master Plan</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-150" href="#inquiry-section">Site Visit</a>
+<a class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" href="../agency.html?niche=plotmap#inquiry">
+          Get This For Your Business
+        </a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const RATE = 2450;
+      const plotsData = [
+        // North Sector (P-01 to P-08)
+        { id: "P-01", sector: "north", status: "Available", area: 2400, facing: "East", road: "9m Internal" },
+        { id: "P-02", sector: "north", status: "Available", area: 2100, facing: "North", road: "9m Internal" },
+        { id: "P-03", sector: "north", status: "Hold", area: 2250, facing: "North", road: "9m Internal" },
+        { id: "P-04", sector: "north", status: "Sold", area: 2000, facing: "North", road: "9m Internal" },
+        { id: "P-05", sector: "north", status: "Available", area: 1850, facing: "North", road: "9m Internal" },
+        { id: "P-06", sector: "north", status: "Available", area: 1950, facing: "North", road: "9m Internal" },
+        { id: "P-07", sector: "north", status: "Sold", area: 2150, facing: "North", road: "9m Internal" },
+        { id: "P-08", sector: "north", status: "Available", area: 2600, facing: "Corner", road: "9m Internal" },
+        // Central Boulevard (P-09 to P-16)
+        { id: "P-09", sector: "central", status: "Available", area: 3200, facing: "Corner", road: "12m Boulevard" },
+        { id: "P-10", sector: "central", status: "Sold", area: 2800, facing: "East", road: "12m Boulevard" },
+        { id: "P-11", sector: "central", status: "Available", area: 2750, facing: "East", road: "12m Boulevard" },
+        { id: "P-12", sector: "central", status: "Hold", area: 2900, facing: "North", road: "12m Boulevard" },
+        { id: "P-13", sector: "central", status: "Available", area: 2650, facing: "North", road: "12m Boulevard" },
+        { id: "P-14", sector: "central", status: "Sold", area: 2700, facing: "East", road: "12m Boulevard" },
+        { id: "P-15", sector: "central", status: "Available", area: 2850, facing: "East", road: "12m Boulevard" },
+        { id: "P-16", sector: "central", status: "Hold", area: 3100, facing: "Corner", road: "12m Boulevard" },
+        // South Sector (P-17 to P-24)
+        { id: "P-17", sector: "south", status: "Available", area: 1500, facing: "East", road: "9m Internal" },
+        { id: "P-18", sector: "south", status: "Available", area: 1650, facing: "East", road: "9m Internal" },
+        { id: "P-19", sector: "south", status: "Sold", area: 1750, facing: "North", road: "9m Internal" },
+        { id: "P-20", sector: "south", status: "Available", area: 1800, facing: "North", road: "9m Internal" },
+        { id: "P-21", sector: "south", status: "Hold", area: 1900, facing: "East", road: "9m Internal" },
+        { id: "P-22", sector: "south", status: "Sold", area: 2050, facing: "East", road: "9m Internal" },
+        { id: "P-23", sector: "south", status: "Available", area: 2150, facing: "North", road: "9m Internal" },
+        { id: "P-24", sector: "south", status: "Available", area: 2450, facing: "Corner", road: "9m Internal" }
+      ];
 
-  <!-- Legal & Clearance Bento -->
-  <section class="trust-section" id="legal-section">
-    <div class="container">
-      <div class="bento-header">
-        <h2 class="bento-title">Title Diligence &amp; Architectural Standard</h2>
-        <p class="bento-subtitle">Clean documentation ready for nationalized bank housing and plot development loans.</p>
-      </div>
+      let activeFilter = "All";
+      let selectedPlotId = "P-01";
+      let currentLang = "en";
 
-      <div class="trust-grid">
-        <div class="trust-box">
-          <div class="trust-icon">NA</div>
-          <h3 class="trust-heading">Collector NA Sanction</h3>
-          <p class="trust-desc">Town Planning order sanctioned for non-agricultural residential usage. Complete master-file available during physical inspection.</p>
-        </div>
-
-        <div class="trust-box">
-          <div class="trust-icon">7/12</div>
-          <h3 class="trust-heading">Independent Title Extract</h3>
-          <p class="trust-desc">Zero undivided co-ownership. Every plot enjoys an allotted separate sub-survey number with demarcation stone pillars.</p>
-        </div>
-
-        <div class="trust-box">
-          <div class="trust-icon">BNK</div>
-          <h3 class="trust-heading">Pre-Approved Bank Loans</h3>
-          <p class="trust-desc">Pre-vetted by State Bank of India, HDFC Bank, and ICICI Bank for up to 80% financing against standard land guidelines.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Sticky Bottom Summary Drawer -->
-  <aside class="sticky-booking-bar">
-    <div class="container">
-      <div class="sticky-bar-inner">
-        <div class="sticky-summary">
-          <div class="sticky-summary-lead" id="stickySelectionSummary">Plot P-101 (3,000 sq.ft) &bull; ₹48,00,000</div>
-          <div class="sticky-summary-sub tabular-nums" id="stickyEmiSummary">Est. EMI: ₹37,816/mo &bull; Token ₹51,000</div>
-        </div>
-        <div class="sticky-actions">
-          <button id="openBookingModalBottom" class="btn btn-outline btn-sm">
-            Schedule Cab Visit
-          </button>
-          <a href="#" id="stickyWhatsappBtn" class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer">
-            Book Site Visit via WhatsApp
-          </a>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Site Visit Booking Dialog / Modal -->
-  <div class="modal-backdrop" id="bookingModal">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div class="modal-title">Book Free Site Visit (Cab Provided)</div>
-        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label class="form-label" for="visitorName">Full Name</label>
-          <input type="text" id="visitorName" class="form-input" placeholder="e.g. Anand Kulkarni" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="visitorPhone">WhatsApp Number</label>
-          <input type="tel" id="visitorPhone" class="form-input" placeholder="e.g. 9822012345" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="preferredDate">Preferred Date</label>
-          <input type="date" id="preferredDate" class="form-input">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="pickupCity">Pickup Hub</label>
-          <select id="pickupCity" class="form-select">
-            <option value="Pune - Swargate">Pune (Swargate Pickup Point)</option>
-            <option value="Pune - Chandani Chowk">Pune (Chandani Chowk)</option>
-            <option value="Maharashtra - Powai Naka">Maharashtra (Powai Naka)</option>
-            <option value="Self Drive to Site">Self Drive directly to Sahyadri Greens</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <button type="button" id="confirmVisitBtn" class="btn btn-whatsapp btn-block" style="margin-top: 0.5rem;">
-            Confirm Visit via WhatsApp
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-wordmark">Sahyadri Greens Development Co.</div>
-          <p>Collector NA plotted development situated along the scenic Maharashtra & India expressway highway spur, minutes from NH48. High capital appreciation and weekend bungalow serenity.</p>
-        </div>
-        <div>
-          <div style="font-weight:700; margin-bottom:0.5rem; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em;">Site Location</div>
-          <p>Survey No. 84/2, Near Shirwal - Khandala belt, Maharashtra & India Road, Maharashtra 412801.</p>
-          <p style="margin-top:0.5rem;">Daily Inspections: 10:00 AM – 6:00 PM</p>
-        </div>
-        <div>
-          <div style="font-weight:700; margin-bottom:0.5rem; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em;">Direct Helpdesk</div>
-          <p class="tabular-nums">+91 91580 00000</p>
-          <p>info@sahyadrigreens.in</p>
-          <p class="tabular-nums" style="margin-top:0.5rem; color:var(--color-primary); font-weight:600;">MahaRERA: P52100098765</p>
-        </div>
-      </div>
-
-      <div class="legal-notice">
-        Disclaimer: The information provided on this portal is for indicative marketing assessment. Plot dimensions, availability statuses, and loan terms are subject to final agreement at our Pune/Maharashtra site office. Stamp duty, registration, and legal verification charges apply as per Maharashtra Government notifications.
-      </div>
-    </div>
-  </footer>
-
-  <!-- Vanilla Engine: Calculations, Map Interactivity & WhatsApp Integrations -->
-  <script>
-    // State storage
-    const state = {
-      plotId: 'P-101',
-      plotName: '3000 sq.ft Villa Plot',
-      sqft: 3000,
-      totalPrice: 4800000,
-      downPaymentPercent: 20,
-      tenureYears: 15,
-      interestRateAnnual: 8.5,
-      status: 'available'
-    };
-
-    // Plot metadata dictionary matching SVG IDs
-    const plotData = {
-      'plot-P101': { name: 'P-101 (Villa Plot)', sqft: 3000, price: 4800000, status: 'available', facing: 'East-Facing Mountain View' },
-      'plot-P102': { name: 'P-102 (Standard Plot)', sqft: 1500, price: 2400000, status: 'sold', facing: 'North-Facing Roadside' },
-      'plot-P103': { name: 'P-103 (Standard Plot)', sqft: 1500, price: 2400000, status: 'available', facing: 'North-Facing Garden' },
-      'plot-P104': { name: 'P-104 (Corner NA Plot)', sqft: 2000, price: 3200000, status: 'available', facing: 'Dual Corner 40ft/24ft' },
-      'plot-P105': { name: 'P-105 (Standard Plot)', sqft: 1500, price: 2400000, status: 'hold', facing: 'South-Facing Clubhouse' },
-      'plot-P106': { name: 'P-106 (Standard Plot)', sqft: 1500, price: 2400000, status: 'available', facing: 'South-Facing Green' },
-      'plot-P107': { name: 'P-107 (Corner Plot)', sqft: 2000, price: 3200000, status: 'available', facing: 'South-West Corner' },
-      'plot-P108': { name: 'P-108 (Villa Plot)', sqft: 3000, price: 4800000, status: 'available', facing: 'East-Facing Open Horizon' }
-    };
-
-    // Number formatter for Indian Rupee format
-    function formatINR(amount) {
-      if (isNaN(amount)) return '₹0';
-      return new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 0
-      }).format(amount);
-    }
-
-    // EMI Calculator Formula: E = P * r * (1 + r)^n / ((1 + r)^n - 1)
-    function calculateEMI(principal, annualRate, tenureYears) {
-      if (principal <= 0) return 0;
-      const monthlyRate = (annualRate / 12) / 100;
-      const totalMonths = tenureYears * 12;
-      const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
-                  (Math.pow(1 + monthlyRate, totalMonths) - 1);
-      return Math.round(emi);
-    }
-
-    // Refresh UI & Calculations
-    function refreshTerminal() {
-      const downPaymentAmount = Math.round((state.totalPrice * state.downPaymentPercent) / 100);
-      const principalLoan = state.totalPrice - downPaymentAmount;
-      const monthlyEmi = calculateEMI(principalLoan, state.interestRateAnnual, state.tenureYears);
-
-      // Sliders & Label reflections
-      const downPaymentLabel = document.getElementById('downPaymentValue');
-      const tenureLabel = document.getElementById('tenureValue');
-      const configLabel = document.getElementById('selectedConfigLabel');
-      
-      if (downPaymentLabel) {
-        downPaymentLabel.textContent = `${state.downPaymentPercent}% (${formatINR(downPaymentAmount)})`;
-      }
-      if (tenureLabel) {
-        tenureLabel.textContent = `${state.tenureYears} Years (${state.tenureYears * 12} Mos)`;
-      }
-      if (configLabel) {
-        configLabel.textContent = `${state.sqft.toLocaleString('en-IN')} SQ.FT`;
-      }
-
-      // Receipt panel values
-      const receiptAgreement = document.getElementById('receiptAgreement');
-      const receiptDownPayment = document.getElementById('receiptDownPayment');
-      const receiptLoanPrincipal = document.getElementById('receiptLoanPrincipal');
-      const receiptEmiMonthly = document.getElementById('receiptEmiMonthly');
-
-      if (receiptAgreement) receiptAgreement.textContent = formatINR(state.totalPrice);
-      if (receiptDownPayment) receiptDownPayment.textContent = `- ${formatINR(downPaymentAmount)}`;
-      if (receiptLoanPrincipal) receiptLoanPrincipal.textContent = formatINR(principalLoan);
-      if (receiptEmiMonthly) receiptEmiMonthly.textContent = `${formatINR(monthlyEmi)} / mo`;
-
-      // Sticky Bottom Drawer updates
-      const stickySummary = document.getElementById('stickySelectionSummary');
-      const stickyEmi = document.getElementById('stickyEmiSummary');
-      if (stickySummary) {
-        stickySummary.textContent = `${state.plotName} &bull; ${formatINR(state.totalPrice)}`;
-      }
-      if (stickyEmi) {
-        stickyEmi.textContent = `Est. EMI: ${formatINR(monthlyEmi)}/mo &bull; Token ₹51,000`;
-      }
-
-      // Quick Inspector bar update
-      const currentPlotName = document.getElementById('currentPlotName');
-      const currentPlotStatusBadge = document.getElementById('currentPlotStatusBadge');
-      if (currentPlotName) {
-        currentPlotName.textContent = `${state.plotId} &bull; ${state.sqft} sq.ft (${state.plotName})`;
-      }
-      if (currentPlotStatusBadge) {
-        if (state.status === 'available') {
-          currentPlotStatusBadge.textContent = '● Available for Immediate Registry';
-          currentPlotStatusBadge.style.background = '#DCFCE7';
-          currentPlotStatusBadge.style.color = '#16A34A';
-          currentPlotStatusBadge.style.borderColor = '#BBF7D0';
-        } else if (state.status === 'hold') {
-          currentPlotStatusBadge.textContent = '▲ On 48-Hour Token Hold';
-          currentPlotStatusBadge.style.background = '#FEF3C7';
-          currentPlotStatusBadge.style.color = '#D97706';
-          currentPlotStatusBadge.style.borderColor = '#FDE68A';
-        } else {
-          currentPlotStatusBadge.textContent = '✕ Already Booked by Client';
-          currentPlotStatusBadge.style.background = '#FEE2E2';
-          currentPlotStatusBadge.style.color = '#DC2626';
-          currentPlotStatusBadge.style.borderColor = '#FECACA';
+      const i18n = {
+        en: {
+          demoBadge: "Illustrative Demo — Replaced with your real business photos",
+          heroTitle: "PMRDA-Sanctioned NA Bungalow Plots on Pune-Satara Highway",
+          heroSubtitle: "Clear-title 7/12 extract, 12m & 9m internal paved roads, underground electricity, and panoramic Sahyadri valley views—ready for your custom residence.",
+          heroCtaPrimary: "Explore 24-Plot Master Map",
+          heroCtaSecondary: "Book Site Visit",
+          mapTitle: "24-Plot Township Master Plan",
+          mapSubtitle: "Tap any plot to inspect dimensions, facing, road frontage, and total INR pricing.",
+          reserveBtn: "Reserve / Inquire for This Plot",
+          inquiryTitle: "Request Plot Dossier & Site Visit",
+          submitBtn: "Send Inquiry via Email"
+        },
+        mr: {
+          demoBadge: "प्रातिनिधिक डेमो — तुमच्या वास्तविक व्यवसाय फोटोंनी बदलले जाईल",
+          heroTitle: "पुणे-सातारा महामार्गावर PMRDA-मंजूर NA बंगलो प्लॉट्स",
+          heroSubtitle: "स्वतंत्र ७/१२ उतारा, १२ मी व ९ मी अंतर्गत डांबरी रस्ते, भूमिगत वीज आणि सह्याद्रीच्या दऱ्यांचे विहंगम दृश्य.",
+          heroCtaPrimary: "२४-प्लॉट मास्टर मॅप पहा",
+          heroCtaSecondary: "साईट व्हिजिट बुक करा",
+          mapTitle: "२४-प्लॉट टाउनशिप मास्टर प्लॅन",
+          mapSubtitle: "क्षेत्रफळ, दिशा, रस्ता आणि एकूण किंमत पाहण्यासाठी कोणत्याही प्लॉटवर क्लिक करा.",
+          reserveBtn: "हा प्लॉट आरक्षित / चौकशी करा",
+          inquiryTitle: "प्लॉट माहिती व साईट व्हिजिटची विनंती करा",
+          submitBtn: "ईमेलद्वारे चौकशी पाठवा"
         }
+      };
+
+      const northGrid = document.getElementById("northPlotsGrid");
+      const centralGrid = document.getElementById("centralPlotsGrid");
+      const southGrid = document.getElementById("southPlotsGrid");
+      const filterChips = document.querySelectorAll(".filter-chip");
+      const langToggleBtn = document.getElementById("langToggleBtn");
+      const reservePlotBtn = document.getElementById("reservePlotBtn");
+      const inquiryForm = document.getElementById("inquiryForm");
+      const selectedPlotInput = document.getElementById("selectedPlotInput");
+      const formStatusMsg = document.getElementById("formStatusMsg");
+
+      function formatINR(amount) {
+        return "₹" + amount.toLocaleString("en-IN");
       }
 
-      // WhatsApp URL generation with formatted message payload
-      const whatsappMsg = encodeURIComponent(
-        `Hello Sahyadri Greens Team,\n\nI am inquiring about plot reservation:\n- Plot/Option: ${state.plotId} (${state.plotName})\n- Area: ${state.sqft} sq.ft\n- Valuation: ${formatINR(state.totalPrice)}\n- Down Payment: ${state.downPaymentPercent}% (${formatINR(downPaymentAmount)})\n- Est. EMI: ${formatINR(monthlyEmi)}/mo\n\nPlease share the 7/12 extract and schedule my site inspection cab.`
-      );
-      const whatsappBaseUrl = `https://wa.me/919158000000?text=${whatsappMsg}`;
-
-      const directWhatsappBtn = document.getElementById('directWhatsappBtn');
-      const stickyWhatsappBtn = document.getElementById('stickyWhatsappBtn');
-      if (directWhatsappBtn) directWhatsappBtn.href = whatsappBaseUrl;
-      if (stickyWhatsappBtn) stickyWhatsappBtn.href = whatsappBaseUrl;
-    }
-
-    // Set configuration from preset buttons or SVG clicks
-    function setPresetConfig(sqft, price, name, plotId = 'Custom Inquiry', status = 'available') {
-      state.sqft = Number(sqft);
-      state.totalPrice = Number(price);
-      state.plotName = name;
-      state.plotId = plotId;
-      state.status = status;
-
-      // Update active styling on configuration buttons
-      document.querySelectorAll('.pill-btn').forEach(btn => {
-        const btnSqft = Number(btn.getAttribute('data-sqft'));
-        if (btnSqft === state.sqft) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
+      function getStatusClasses(status, isSelected) {
+        const ring = isSelected ? "ring-2 ring-primary-container ring-offset-1" : "";
+        if (status === "Available") {
+          return `bg-secondary-container/25 border-secondary text-primary ${ring}`;
         }
-      });
+        if (status === "Hold") {
+          return `bg-tertiary-fixed/50 border-on-tertiary-container text-on-tertiary-fixed ${ring}`;
+        }
+        return `bg-error-container/60 border-error text-on-error-container ${ring}`;
+      }
 
-      refreshTerminal();
-    }
+      function renderPlots() {
+        northGrid.innerHTML = "";
+        centralGrid.innerHTML = "";
+        southGrid.innerHTML = "";
 
-    // Wire Interactive Map Clicks
-    function initPlotMap() {
-      const polygons = document.querySelectorAll('.plot-polygon');
-      polygons.forEach(poly => {
-        poly.addEventListener('click', () => {
-          const id = poly.id;
-          const info = plotData[id];
-          if (!info) return;
+        plotsData.forEach((plot) => {
+          const isMatch = activeFilter === "All" || plot.status === activeFilter;
+          const isSelected = plot.id === selectedPlotId;
 
-          // Visual selection ring
-          polygons.forEach(p => p.classList.remove('is-selected'));
-          poly.classList.add('is-selected');
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.plotId = plot.id;
+          btn.className = [
+            "p-2.5 rounded-lg border text-left transition-all duration-150 focus:outline-none",
+            getStatusClasses(plot.status, isSelected),
+            isMatch ? "opacity-100" : "opacity-30"
+          ].join(" ");
 
-          setPresetConfig(info.sqft, info.price, info.name, id.replace('plot-', ''), info.status);
+          btn.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-label-lg text-label-lg tabular-nums">${plot.id}</span>
+              <span class="w-2 h-2 rounded-full ${plot.status === "Available" ? "bg-secondary" : plot.status === "Hold" ? "bg-on-tertiary-container" : "bg-error"}"></span>
+            </div>
+            <p class="font-label-sm text-label-sm tabular-nums opacity-90">${plot.area.toLocaleString("en-IN")} Sq.Ft</p>
+            <p class="font-label-sm text-label-sm opacity-75">${plot.facing}</p>
+          `;
+
+          btn.addEventListener("click", () => {
+            selectedPlotId = plot.id;
+            updateInspector(plot);
+            renderPlots();
+          });
+
+          if (plot.sector === "north") northGrid.appendChild(btn);
+          else if (plot.sector === "central") centralGrid.appendChild(btn);
+          else southGrid.appendChild(btn);
+        });
+      }
+
+      function updateInspector(plot) {
+        const total = plot.area * RATE;
+        document.getElementById("inspPlotNo").textContent = plot.id;
+        document.getElementById("inspArea").textContent = `${plot.area.toLocaleString("en-IN")} Sq.Ft`;
+        document.getElementById("inspFacing").textContent = plot.facing;
+        document.getElementById("inspRoad").textContent = plot.road;
+        document.getElementById("inspRate").textContent = formatINR(RATE);
+        document.getElementById("inspPrice").textContent = formatINR(total);
+
+        const badge = document.getElementById("inspStatusBadge");
+        badge.textContent = plot.status;
+        badge.className = "px-2.5 py-1 rounded-lg font-label-sm text-label-sm uppercase border " +
+          (plot.status === "Available"
+            ? "bg-secondary-container/30 border-secondary text-secondary"
+            : plot.status === "Hold"
+            ? "bg-tertiary-fixed/60 border-on-tertiary-container text-on-tertiary-fixed-variant"
+            : "bg-error-container/70 border-error text-error");
+
+        selectedPlotInput.value = `${plot.id} (${plot.area.toLocaleString("en-IN")} Sq.Ft — ${formatINR(total)})`;
+      }
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeFilter = chip.dataset.filter;
+          filterChips.forEach((c) => {
+            const active = c.dataset.filter === activeFilter;
+            c.classList.toggle("bg-primary-container", active);
+            c.classList.toggle("text-on-primary", active);
+            c.classList.toggle("border-primary-container", active);
+            c.classList.toggle("bg-surface-container-lowest", !active);
+            c.classList.toggle("text-on-surface", !active);
+            c.classList.toggle("border-outline-variant", !active);
+          });
+          renderPlots();
         });
       });
-    }
 
-    // Wire Sliders & Event Handlers
-    function initEventListeners() {
-      // Down payment range input
-      const dpRange = document.getElementById('downPaymentRange');
-      if (dpRange) {
-        dpRange.addEventListener('input', (e) => {
-          state.downPaymentPercent = Number(e.target.value);
-          refreshTerminal();
-        });
-      }
+      reservePlotBtn.addEventListener("click", () => {
+        document.getElementById("inquiry-section").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("fullName").focus();
+      });
 
-      // Tenure range input
-      const tenureRange = document.getElementById('tenureRange');
-      if (tenureRange) {
-        tenureRange.addEventListener('input', (e) => {
-          state.tenureYears = Number(e.target.value);
-          refreshTerminal();
-        });
-      }
-
-      // Preset pills inside terminal
-      const pills = document.querySelectorAll('.pill-btn');
-      pills.forEach(pill => {
-        pill.addEventListener('click', () => {
-          const sqft = pill.getAttribute('data-sqft');
-          const price = pill.getAttribute('data-price');
-          const name = pill.getAttribute('data-name');
-          setPresetConfig(sqft, price, name, `P-${sqft} SQFT Selection`, 'available');
+      langToggleBtn.addEventListener("click", () => {
+        currentLang = currentLang === "en" ? "mr" : "en";
+        const dict = i18n[currentLang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
         });
       });
 
-      // Triggers inside Grounded Offers cards
-      const offerTriggers = document.querySelectorAll('.select-preset-trigger');
-      offerTriggers.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sqft = btn.getAttribute('data-sqft');
-          const price = btn.getAttribute('data-price');
-          const name = btn.getAttribute('data-name');
-          setPresetConfig(sqft, price, name, `Offer ${sqft}`, 'available');
+      inquiryForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("emailAddress").value.trim();
+        const plot = selectedPlotInput.value;
+        const slot = document.getElementById("visitSlot").value;
 
-          // Smooth scroll to calculator terminal
-          const calcElement = document.getElementById('calculator-section');
-          if (calcElement) {
-            calcElement.scrollIntoView({ behavior: 'smooth' });
-          }
-        });
+        const subject = encodeURIComponent(`Sahyadri Greens Plot Inquiry: ${plot}`);
+        const body = encodeURIComponent(
+          `Hello Sahyadri Greens Team,\n\n` +
+          `Name: ${name}\n` +
+          `Email: ${email}\n` +
+          `Selected Plot: ${plot}\n` +
+          `Preferred Visit Slot: ${slot}\n\n` +
+          `Please share the 7/12 extract, NA order copy, and site visit confirmation.`
+        );
+
+        formStatusMsg.classList.remove("hidden");
+        window.location.href = `mailto:praduman.studio@gmail.com?subject=${subject}&body=${body}`;
       });
 
-      // Modal management
-      const modal = document.getElementById('bookingModal');
-      const openNav = document.getElementById('openBookingModalNav');
-      const openOffer = document.getElementById('openBookingModalOffer');
-      const openBottom = document.getElementById('openBookingModalBottom');
-      const closeBtn = document.getElementById('closeModalBtn');
-      const confirmBtn = document.getElementById('confirmVisitBtn');
-
-      function openModalHandler() {
-        if (modal) modal.classList.add('is-open');
-      }
-
-      function closeModalHandler() {
-        if (modal) modal.classList.remove('is-open');
-      }
-
-      if (openNav) openNav.addEventListener('click', openModalHandler);
-      if (openOffer) openOffer.addEventListener('click', openModalHandler);
-      if (openBottom) openBottom.addEventListener('click', openModalHandler);
-      if (closeBtn) closeBtn.addEventListener('click', closeModalHandler);
-
-      if (modal) {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) closeModalHandler();
-        });
-      }
-
-      // Confirm Site Visit Action from Form
-      if (confirmBtn) {
-        confirmBtn.addEventListener('click', () => {
-          const name = document.getElementById('visitorName').value || 'Prospective Investor';
-          const phone = document.getElementById('visitorPhone').value || 'Not provided';
-          const date = document.getElementById('preferredDate').value || 'Upcoming Weekend';
-          const hub = document.getElementById('pickupCity').value;
-
-          const text = encodeURIComponent(
-            `SITE VISIT BOOKING REQUEST:\n- Name: ${name}\n- WhatsApp: ${phone}\n- Preferred Date: ${date}\n- Pickup Location: ${hub}\n- Interested In: ${state.plotId} (${state.plotName})\n- Budget/Est. EMI: ${state.downPaymentPercent}% down / ${formatINR(state.totalPrice)} total\n\nPlease confirm cab scheduling.`
-          );
-
-          window.open(`https://wa.me/919158000000?text=${text}`, '_blank');
-          closeModalHandler();
-        });
-      }
-
-      // Set default date in picker to tomorrow
-      const dateInput = document.getElementById('preferredDate');
-      if (dateInput) {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        dateInput.value = tomorrow.toISOString().split('T')[0];
-      }
-    }
-
-    // Initialize on DOM load with guaranteed non-NaN values
-    document.addEventListener('DOMContentLoaded', () => {
-      initPlotMap();
-      initEventListeners();
-      refreshTerminal();
-    });
+      renderPlots();
+      updateInspector(plotsData[0]);
+    })();
   </script>
-
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;
@@ -1952,5 +1011,4 @@
   });
 })();
 </script>
-</body>
-</html>
+</body></html>

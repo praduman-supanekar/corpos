@@ -2,10 +2,10 @@
   "ok": true,
   "mcpUrl": "https://stitch.googleapis.com/mcp",
   "force": false,
-  "builtCount": 0,
-  "skippedCount": 10,
+  "builtCount": 4,
+  "skippedCount": 6,
   "failedCount": 0,
-  "refinementCount": 0,
+  "refinementCount": 1,
   "failoverEvents": [],
   "stateFile": "output/stitch-state.json",
   "qaReportFile": "output/stitch-qa-report.json",
@@ -33,7 +33,7 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.676Z"
+      "updatedAt": "2026-12-19T03:46:49.602Z"
     },
     {
       "slug": "clinic-token-pass",
@@ -58,7 +58,7 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.686Z"
+      "updatedAt": "2026-12-19T03:46:49.612Z"
     },
     {
       "slug": "salon-gym-booking",
@@ -83,7 +83,7 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.694Z"
+      "updatedAt": "2026-12-19T03:46:49.620Z"
     },
     {
       "slug": "coaching-admission",
@@ -108,7 +108,7 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.707Z"
+      "updatedAt": "2026-12-19T03:46:49.633Z"
     },
     {
       "slug": "midc-digital-catalog",
@@ -133,7 +133,7 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.718Z"
+      "updatedAt": "2026-12-19T03:46:49.644Z"
     },
     {
       "slug": "real-estate-showcase",
@@ -158,125 +158,152 @@
       "visionScan": null,
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.729Z"
+      "updatedAt": "2026-12-19T03:46:49.655Z"
     },
     {
       "slug": "wedding-microsite",
       "file": "public/demos/wedding-microsite.html",
       "screenshot": "output/stitch-previews/wedding-microsite.png",
-      "status": "SKIPPED_EXISTING",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": null,
+      "screenId": "fc6b4114b1df4a8c83af3c837ab02024",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 96556,
-      "screenshotBytes": 0,
+      "htmlBytes": 48343,
+      "screenshotBytes": 588543,
       "policyAudit": {
-        "passed": false,
-        "zoyaScore": 85,
-        "criticalIssues": [
-          "Missing mandatory email-only contact praduman.studio@gmail.com.",
-          "Disallowed phone/WhatsApp link detected (must be strictly email-only).",
-          "Zoya QA: FIELD_LABEL_LEAK"
-        ],
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
         "warnings": []
       },
-      "visualQa": null,
-      "visionScan": null,
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.95,
+        "notes": "The uploaded image is a screenshot of an online wedding invitation demo webpage, not a business menu, visiting card, or shop photo."
+      },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.747Z"
+      "updatedAt": "2026-12-19T03:49:57.253Z"
     },
     {
       "slug": "digital-catalogue",
       "file": "public/demos/digital-catalogue.html",
       "screenshot": "output/stitch-previews/digital-catalogue.png",
-      "status": "SKIPPED_EXISTING",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": null,
+      "screenId": "15adfbe1a406430595fb46838fefa47a",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 96008,
-      "screenshotBytes": 0,
+      "htmlBytes": 49161,
+      "screenshotBytes": 358820,
       "policyAudit": {
-        "passed": false,
+        "passed": true,
         "zoyaScore": 100,
-        "criticalIssues": [
-          "Missing mandatory email-only contact praduman.studio@gmail.com.",
-          "Disallowed phone/WhatsApp link detected (must be strictly email-only)."
-        ],
+        "criticalIssues": [],
         "warnings": []
       },
-      "visualQa": null,
-      "visionScan": null,
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.88,
+        "notes": "Image appears to be a digital website or catalogue demo screenshot rather than a physical printed menu/rate card."
+      },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.764Z"
+      "updatedAt": "2026-12-19T03:52:56.402Z"
     },
     {
       "slug": "catering-menu-builder",
       "file": "public/demos/catering-menu-builder.html",
       "screenshot": "output/stitch-previews/catering-menu-builder.png",
-      "status": "SKIPPED_EXISTING",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": null,
-      "refinementTriggered": false,
-      "refinementSucceeded": false,
-      "htmlBytes": 84517,
-      "screenshotBytes": 0,
+      "screenId": "70c403e685844f85b738c1084ff6cee5",
+      "refinementTriggered": true,
+      "refinementSucceeded": true,
+      "htmlBytes": 57694,
+      "screenshotBytes": 564405,
       "policyAudit": {
-        "passed": false,
-        "zoyaScore": 85,
-        "criticalIssues": [
-          "Missing mandatory email-only contact praduman.studio@gmail.com.",
-          "Disallowed phone/WhatsApp link detected (must be strictly email-only).",
-          "Raw mobile/phone number detected (must be strictly email-only).",
-          "Inline onclick= handler detected (use addEventListener).",
-          "Zoya QA: UNESCAPED_XSS_PAYLOAD"
-        ],
+        "passed": true,
+        "zoyaScore": 100,
+        "criticalIssues": [],
         "warnings": []
       },
-      "visualQa": null,
-      "visionScan": null,
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "PAPER_MENU_OR_RATE_CARD",
+        "routingAction": "EXTRACT_DATA_ONLY",
+        "confidence": 0.95,
+        "notes": "Verified preview screenshot"
+      },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.784Z"
+      "updatedAt": "2026-12-19T03:58:15.966Z"
     },
     {
       "slug": "plot-availability-map",
       "file": "public/demos/plot-availability-map.html",
       "screenshot": "output/stitch-previews/plot-availability-map.png",
-      "status": "SKIPPED_EXISTING",
+      "status": "BUILT",
       "keyLabel": "Key #1",
       "keyFingerprint": "key_f58abeefd6ac",
       "projectId": "4654398813426892556",
-      "screenId": null,
+      "screenId": "6ded90a686304988a1ca39e1f6d50516",
       "refinementTriggered": false,
       "refinementSucceeded": false,
-      "htmlBytes": 68361,
-      "screenshotBytes": 0,
+      "htmlBytes": 48632,
+      "screenshotBytes": 733729,
       "policyAudit": {
-        "passed": false,
+        "passed": true,
         "zoyaScore": 100,
-        "criticalIssues": [
-          "Missing mandatory email-only contact praduman.studio@gmail.com.",
-          "Disallowed phone/WhatsApp link detected (must be strictly email-only).",
-          "Raw mobile/phone number detected (must be strictly email-only)."
-        ],
+        "criticalIssues": [],
         "warnings": []
       },
-      "visualQa": null,
-      "visionScan": null,
+      "visualQa": {
+        "status": "VISUAL_QA_SKIPPED",
+        "passed": true,
+        "score": null,
+        "defects": [],
+        "summary": "Visual QA skipped: Cloudflare Browser Rendering HTTP 401."
+      },
+      "visionScan": {
+        "category": "UNUSABLE_OR_IRRELEVANT",
+        "routingAction": "REJECT_POLITELY",
+        "confidence": 0.95,
+        "notes": "The uploaded image is a digital website screenshot / UI demo rather than a physical menu, visiting card, or storefront photo."
+      },
       "failovers": [],
       "error": null,
-      "updatedAt": "2026-12-19T03:45:57.796Z"
+      "updatedAt": "2026-12-19T04:00:09.570Z"
     }
   ],
-  "generatedAt": "2026-12-19T03:45:57.797Z"
+  "generatedAt": "2026-12-19T04:00:09.570Z"
 }
