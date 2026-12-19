@@ -605,7 +605,8 @@ export class SqliteStorageAdapter {
       .get();
     const ddl = String(row?.sql || '');
     if (!ddl.includes('BETWEEN 0 AND 5')) {
-      this.db.exec(`
+      try {
+        this.db.exec(`
         BEGIN IMMEDIATE;
         CREATE TABLE company_state_v4 (
           id TEXT PRIMARY KEY,
@@ -630,6 +631,10 @@ export class SqliteStorageAdapter {
         ALTER TABLE company_state_v4 RENAME TO company_state;
         COMMIT;
       `);
+      } catch (err) {
+        try { this.db.exec('ROLLBACK;'); } catch {}
+        throw err;
+      }
     }
 
     const teCols = new Set(
@@ -682,7 +687,8 @@ export class SqliteStorageAdapter {
       .get();
     const sjDdl = String(sjRow?.sql || '');
     if (sjDdl && !sjDdl.includes('MONDAY_DIGEST')) {
-      this.db.exec(`
+      try {
+        this.db.exec(`
         BEGIN IMMEDIATE;
         CREATE TABLE scheduled_jobs_v42 (
           job_id TEXT PRIMARY KEY,
@@ -706,6 +712,10 @@ export class SqliteStorageAdapter {
         CREATE INDEX IF NOT EXISTS idx_scheduled_jobs_enabled ON scheduled_jobs(enabled, job_type);
         COMMIT;
       `);
+      } catch (err) {
+        try { this.db.exec('ROLLBACK;'); } catch {}
+        throw err;
+      }
     }
 
     // Idempotent v4.3 agency_deals upgrade: expand CHECK statuses + onboarding/revision columns
@@ -721,7 +731,8 @@ export class SqliteStorageAdapter {
       const selBrief = adCols.has('client_brief_json') ? 'client_brief_json' : "'{}'";
       const selRevCount = adCols.has('revision_count') ? 'revision_count' : '0';
       const selRevNotes = adCols.has('revision_notes_json') ? 'revision_notes_json' : "'[]'";
-      this.db.exec(`
+      try {
+        this.db.exec(`
         BEGIN IMMEDIATE;
         CREATE TABLE agency_deals_v43 (
           deal_id TEXT PRIMARY KEY,
@@ -790,6 +801,10 @@ export class SqliteStorageAdapter {
         CREATE INDEX IF NOT EXISTS idx_agency_deals_followup ON agency_deals(opted_out, next_followup_at);
         COMMIT;
       `);
+      } catch (err) {
+        try { this.db.exec('ROLLBACK;'); } catch {}
+        throw err;
+      }
     } else {
       if (!adCols.has('onboarding_status')) {
         this.db.exec(

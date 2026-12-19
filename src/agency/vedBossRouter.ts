@@ -301,7 +301,12 @@ export async function executeVedBossAction(opts: {
     ].join('\n');
 
     const revisedHtml = await callGeminiHtml(prompt, 10000);
-    _fs.writeFileSync(filePath, revisedHtml, 'utf8');
+    if (!revisedHtml || revisedHtml.length < 500 || !/<!doctype\s+html/i.test(revisedHtml) || !/<\/html>/i.test(revisedHtml)) {
+      throw new Error('Revised HTML validation failed (incomplete or empty LLM response); original demo preserved.');
+    }
+    const tmpHtmlPath = `${filePath}.tmp.${process.pid}`;
+    _fs.writeFileSync(tmpHtmlPath, revisedHtml, 'utf8');
+    _fs.renameSync(tmpHtmlPath, filePath);
 
     await notifyOwnerTelegram(
       `🎨 साईट रिव्हिजन पूर्ण!\n• फाईल: public/demos/${match}\n• बदल: ${instructions.slice(0, 200)}\n• बॅकअप: ${backup ? _path.basename(backup) : 'N/A'}`,
@@ -325,7 +330,7 @@ export async function executeVedBossAction(opts: {
       args.push(String(p.target).trim());
       if (cmd === 'renew' && p.utr) args.push(String(p.utr).trim());
     }
-    const out = _execFileSync('node', args, { cwd: rootDir, encoding: 'utf8', timeout: 25_000 }).trim();
+    const out = _execFileSync(process.execPath, args, { cwd: rootDir, encoding: 'utf8', timeout: 25_000 }).trim();
     await notifyOwnerTelegram(`💼 Monthly Care (${cmd}):\n${out.slice(0, 1500)}`);
     return {
       ok: true,
@@ -340,7 +345,13 @@ export async function executeVedBossAction(opts: {
   const taskText = String(p.instruction || opts.rawCommand).trim();
   const tasksPath = _path.join(rootDir, '.corpos', 'ved-boss-orders.json');
   _fs.mkdirSync(_path.dirname(tasksPath), { recursive: true });
-  const prev = _fs.existsSync(tasksPath) ? JSON.parse(_fs.readFileSync(tasksPath, 'utf8') || '[]') : [];
+  let prev = [];
+  if (_fs.existsSync(tasksPath)) {
+    try {
+      const parsed = JSON.parse(_fs.readFileSync(tasksPath, 'utf8') || '[]');
+      prev = Array.isArray(parsed) ? parsed : [];
+    } catch { prev = []; }
+  }
   const order = {
     id: `boss_${Date.now()}`,
     department: dept,
@@ -349,7 +360,9 @@ export async function executeVedBossAction(opts: {
     createdAt: new Date().toISOString(),
   };
   prev.unshift(order);
-  _fs.writeFileSync(tasksPath, JSON.stringify(prev.slice(0, 100), null, 2), 'utf8');
+  const tmpTasksPath = `${tasksPath}.tmp.${process.pid}`;
+  _fs.writeFileSync(tmpTasksPath, JSON.stringify(prev.slice(0, 100), null, 2), 'utf8');
+  _fs.renameSync(tmpTasksPath, tasksPath);
   await notifyOwnerTelegram(`📋 Ved Boss Order (${dept}):\n${taskText}`);
 
   return {

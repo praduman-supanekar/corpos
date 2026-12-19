@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,7 +36,7 @@ for (const repo of REPOS) {
   const dest = path.join(TMP_BASE, repo.name.replace('/', '__'));
   try {
     console.log(`[Sync] Cloning ${repo.name}...`);
-    execSync(`git clone --depth 1 --quiet "${repo.url}" "${dest}"`, { stdio: 'inherit', timeout: 45000 });
+    execFileSync('git', ['clone', '--depth', '1', '--quiet', repo.url, dest], { stdio: 'inherit', timeout: 45000 });
     let combined = '';
     for (const rel of repo.files) {
       const fp = path.join(dest, rel);
@@ -53,7 +53,13 @@ for (const repo of REPOS) {
 }
 
 fs.rmSync(TMP_BASE, { recursive: true, force: true });
-vault.githubSources = syncedSources;
-vault.updatedAt = new Date().toISOString();
-fs.writeFileSync(VAULT_PATH, JSON.stringify(vault, null, 2), 'utf8');
+if (syncedSources.length > 0) {
+  vault.githubSources = syncedSources;
+  vault.updatedAt = new Date().toISOString();
+  const tmpVault = `${VAULT_PATH}.tmp.${process.pid}`;
+  fs.writeFileSync(tmpVault, JSON.stringify(vault, null, 2), 'utf8');
+  fs.renameSync(tmpVault, VAULT_PATH);
+} else {
+  console.warn('[Sync] 0 repos succeeded — preserving existing vault.githubSources to prevent data loss.');
+}
 console.log(`GITHUB_SYNC_DONE: ${syncedSources.length}/${REPOS.length} repos synced into vault.json`);

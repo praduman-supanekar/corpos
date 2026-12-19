@@ -198,9 +198,15 @@ export function updateClientJobStatus(
   >,
   workspaceRoot = process.cwd(),
 ): ClientJobRecord | null {
+  if (!jobId || !/^[a-zA-Z0-9_-]+$/.test(jobId)) return null;
   const jobFile = path.join(workspaceRoot, 'data', 'client-jobs', jobId, 'job.json');
   if (!fs.existsSync(jobFile)) return null;
-  const current = JSON.parse(fs.readFileSync(jobFile, 'utf8')) as ClientJobRecord;
+  let current: ClientJobRecord;
+  try {
+    current = JSON.parse(fs.readFileSync(jobFile, 'utf8')) as ClientJobRecord;
+  } catch {
+    return null;
+  }
   const nextStatus = patch.status || current.status;
   const updated: ClientJobRecord = {
     ...current,

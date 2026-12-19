@@ -52,11 +52,20 @@ function isTrustedLoopbackVedProxyRequest(req, pathname) {
   // Never bypass if an Authorization header was explicitly supplied (invalid tokens must 401)
   if (req.headers.authorization) return false;
 
+  // Require explicit shared proxy secret when configured; never allow unauthenticated boss-command via spoofed Origin
+  const proxySecret = String(process.env.CORPOS_INTERNAL_PROXY_SECRET || '').trim();
+  if (proxySecret) {
+    const providedProxySecret = String(req.headers['x-corpos-proxy-secret'] || '').trim();
+    return Boolean(providedProxySecret && timingSafeTokenEqual(proxySecret, providedProxySecret));
+  }
+  if (pathname === '/api/ved/tool/boss-command') {
+    return false;
+  }
   const isViteProxy = String(req.headers['x-corpos-local-proxy'] || '').trim() === '1';
   const origin = String(req.headers.origin || '').trim();
   const isLoopbackFrontendOrigin =
     /^http:\/\/(localhost|127\.0\.0\.1):(3000|4173|5173|4317)$/.test(origin);
-  return isViteProxy || isLoopbackFrontendOrigin;
+  return isViteProxy && isLoopbackFrontendOrigin;
 }
 
 function timingSafeTokenEqual(expected, provided) {

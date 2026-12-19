@@ -1,143 +1,163 @@
 <!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Althea Dental &amp; Care Clinic — Digital OPD Pass &amp; Live Queue</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Althea Dental &amp; Care Clinic — OPD Token Pass</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
     tailwind.config = {
       darkMode: "class",
       theme: {
         extend: {
-          "colors": {
-            "surface-dim": "#d2d9f4",
-            "on-secondary-container": "#596764",
+          colors: {
+            "surface-container-highest": "#dae2fd",
             "outline": "#6e7979",
-            "secondary-fixed": "#d7e6e2",
-            "on-primary-fixed": "#002020",
-            "on-error-container": "#93000a",
-            "on-background": "#131b2e",
-            "surface-tint": "#016a6a",
-            "primary": "#005454",
-            "tertiary-fixed-dim": "#ffb692",
-            "surface-container-low": "#f2f3ff",
-            "surface-variant": "#dae2fd",
-            "on-primary-fixed-variant": "#004f50",
-            "on-tertiary-container": "#ffd8c6",
-            "on-primary-container": "#9dedec",
-            "on-secondary-fixed": "#111e1c",
-            "tertiary-fixed": "#ffdbcb",
             "surface-container-high": "#e2e7ff",
             "tertiary-container": "#915332",
-            "outline-variant": "#bec9c8",
-            "background": "#faf8ff",
-            "surface-container-lowest": "#ffffff",
-            "primary-fixed-dim": "#84d4d3",
-            "on-error": "#ffffff",
-            "tertiary": "#743c1d",
-            "inverse-primary": "#84d4d3",
-            "secondary": "#53615e",
-            "on-tertiary-fixed-variant": "#6f3819",
-            "on-surface-variant": "#3e4948",
-            "on-tertiary-fixed": "#341100",
-            "on-secondary-fixed-variant": "#3c4947",
-            "inverse-on-surface": "#eef0ff",
             "error": "#ba1a1a",
-            "inverse-surface": "#283044",
-            "error-container": "#ffdad6",
-            "primary-container": "#0d6e6e",
-            "on-surface": "#131b2e",
-            "on-secondary": "#ffffff",
-            "secondary-fixed-dim": "#bbcac6",
-            "surface": "#faf8ff",
-            "secondary-container": "#d7e6e2",
-            "on-tertiary": "#ffffff",
+            "on-secondary-container": "#596764",
+            "on-tertiary-fixed": "#341100",
             "on-primary": "#ffffff",
             "primary-fixed": "#a0f0f0",
             "surface-container": "#eaedff",
+            "outline-variant": "#bec9c8",
+            "primary-container": "#0d6e6e",
+            "surface-variant": "#dae2fd",
+            "inverse-primary": "#84d4d3",
+            "primary": "#005454",
+            "surface": "#faf8ff",
+            "on-tertiary-container": "#ffd8c6",
+            "on-surface-variant": "#3e4948",
+            "secondary-fixed-dim": "#bbcac6",
+            "on-primary-fixed-variant": "#004f50",
             "surface-bright": "#faf8ff",
-            "surface-container-highest": "#dae2fd"
+            "background": "#faf8ff",
+            "tertiary-fixed-dim": "#ffb692",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "on-secondary-fixed-variant": "#3c4947",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "on-tertiary-fixed-variant": "#6f3819",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#d7e6e2",
+            "tertiary-fixed": "#ffdbcb",
+            "on-primary-fixed": "#002020",
+            "on-error-container": "#93000a",
+            "surface-tint": "#016a6a",
+            "tertiary": "#743c1d",
+            "secondary": "#53615e",
+            "surface-dim": "#d2d9f4",
+            "primary-fixed-dim": "#84d4d3",
+            "on-background": "#131b2e",
+            "on-primary-container": "#9dedec",
+            "secondary-container": "#d7e6e2",
+            "inverse-surface": "#283044",
+            "on-surface": "#131b2e",
+            "on-secondary-fixed": "#111e1c"
           },
-          "borderRadius": {
+          borderRadius: {
             "DEFAULT": "0.25rem",
             "lg": "0.5rem",
             "xl": "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
             "full": "9999px"
           },
-          "spacing": {
-            "space-xl": "2rem",
-            "margin": "1rem",
-            "gutter": "1rem",
-            "space-md": "1rem",
-            "space-sm": "0.5rem",
-            "space-lg": "1.5rem",
-            "space-xs": "0.25rem"
-          },
-          "fontFamily": {
-            "label-lg": ["Inter"],
-            "title-lg": ["Manrope"],
-            "label-md": ["Inter"],
-            "headline-lg-mobile": ["Manrope"],
-            "headline-md": ["Manrope"],
-            "body-md": ["Inter"],
-            "headline-sm": ["Manrope"],
-            "label-sm": ["Inter"],
-            "headline-lg": ["Manrope"],
-            "body-sm": ["Inter"],
-            "body-lg": ["Inter"]
-          },
-          "fontSize": {
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
-            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
-            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          fontFamily: {
+            "headline": ["Manrope", "sans-serif"],
+            "body": ["Inter", "sans-serif"]
           }
         }
       }
     }
   </script>
-<style>
-    body {
-      font-family: 'Noto Sans', 'Inter', sans-serif;
+
+  <style>
+    :root {
+      --primary: #005454;
+      --primary-container: #0d6e6e;
+      --surface: #faf8ff;
+      --on-surface: #131b2e;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --clamp-hero: clamp(2.25rem, 5vw + 1rem, 3.5rem);
+      --optical-rhythm: 1.6;
     }
-    h1, h2, h3, .font-heading {
-      font-family: 'Figtree', 'Manrope', sans-serif;
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+
+    /* Motion Profile: Crisp Architectural Snap (220ms GPU transitions) */
+    *, *::before, *::after {
+      transition-timing-function: var(--ease-out);
     }
+    h1, h2, h3 { line-height: var(--optical-rhythm); }
+    
+    .border-beam-active {
+      box-shadow: 0 0 0 2px #0d6e6e, 0 10px 28px -6px rgba(13, 110, 110, 0.28);
+    }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 60%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      transform: translateX(-120%);
+      animation: shimmerSweep 3.2s infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 40% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    /* Custom horizontal snap rail styling */
+    .snap-rail-scroll {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .snap-rail-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .snap-card {
+      scroll-snap-align: center;
+    }
+
+    /* Pulsing Canvas overlay pointer-events */
+    canvas.scene-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Drawer smooth slide-up animation */
+    .drawer-active {
+      transform: translateY(0) !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-    .fade-in-up {
-      animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      .shimmer-btn::after { animation: none !important; }
+      canvas.scene-bg { display: none !important; }
     }
   </style>
 <!-- CORPOS_MOTION_ENGINE_V5 (clinic) -->
@@ -252,474 +272,998 @@
 <script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
 <!-- /CORPOS_MOTION_CDNS_V5 -->
 </head>
-<body class="bg-background text-on-background antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
-<!-- TopAppBar -->
-<header class="sticky top-0 z-40 w-full bg-surface-container-lowest/95 backdrop-blur-md shadow-sm">
-<div class="flex justify-between items-center w-full px-4 max-w-5xl mx-auto h-14">
-<div class="flex items-center gap-2 min-w-0">
-<a aria-label="Back to agency" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform duration-150" href="../agency.html">
-<span class="material-symbols-outlined text-[20px]">arrow_back</span>
-</a>
-<span class="font-title-lg text-title-lg font-bold tracking-tight text-on-surface truncate">Althea Dental &amp; Care Clinic</span>
-</div>
-<button aria-label="Switch language between English and Marathi" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-primary font-label-md text-label-md hover:bg-primary-fixed active:scale-95 transition-all duration-150" id="lang-toggle" type="button">
-<span class="material-symbols-outlined text-[16px]">translate</span>
-<span id="lang-label">EN / मराठी</span>
-</button>
-</div>
-</header>
-<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>LIVE DIGITAL OPD TOKEN</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>REAL-TIME QUEUE TRACKER</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>VERIFIED SPECIALISTS</span><span class="corpos-mq-item"><span class="corpos-mq-dot"></span>TRANSPARENT FEES</span></div></div><!-- /CORPOS_RIBBON_V5 -->
-<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-6">
-<!-- Hero Banner -->
-<section class="relative rounded-xl overflow-hidden border border-outline-variant/40 bg-surface-container-lowest fade-in-up"><div class="p-5 sm:p-6 bg-secondary-container/40"><div class="flex items-center gap-2 mb-2"><span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-primary font-label-md text-label-md" data-i18n="heroTag">Pune OPD • Live Queue</span></div><h1 class="font-headline-lg-mobile sm:font-headline-md text-headline-lg-mobile sm:text-headline-md text-on-surface font-heading" data-i18n="heroTitle">Digital OPD Token Pass</h1><p class="font-body-sm text-body-sm text-on-surface-variant mt-1" data-i18n="heroSubtitle">Check live wait times, choose your specialist, and generate your instant clinic pass.</p></div></section>
-<!-- Bento Grid: Live Queue Status + Doctor Roster -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-<!-- 1. Live Queue Status Card -->
-<section class="lg:col-span-5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 overflow-hidden fade-in-up">
-<div class="bg-secondary-container px-5 py-3.5 flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
-<h2 class="font-title-lg text-title-lg text-primary font-heading" data-i18n="liveQueueHeading">Live Queue Status</h2>
-</div>
-<span class="px-2.5 py-0.5 rounded-full bg-surface-container-lowest text-primary font-label-md text-label-md" data-i18n="inQueueBadge">In Queue</span>
-</div>
-<div class="p-5 space-y-5">
-<div class="flex items-end justify-between border-b border-outline-variant/40 pb-4">
-<div>
-<p class="font-label-md text-label-md text-on-surface-variant" data-i18n="currentTokenLabel">Current Token</p>
-<p class="font-headline-lg-mobile sm:font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-on-surface tabular-nums font-heading mt-0.5" id="live-token">#ADC-102</p>
-</div>
-<div class="text-right">
-<p class="font-label-md text-label-md text-on-surface-variant" data-i18n="estWaitLabel">Est. Wait</p>
-<p class="font-headline-sm text-headline-sm text-primary tabular-nums font-heading mt-0.5" id="live-wait">~15 mins</p>
-</div>
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div class="rounded-lg bg-surface-container-low p-3">
-<p class="font-label-sm text-label-sm text-on-surface-variant" data-i18n="patientsQueueLabel">Patients in Queue</p>
-<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-0.5" id="live-waiting">4 waiting</p>
-</div>
-<div class="rounded-lg bg-surface-container-low p-3">
-<p class="font-label-sm text-label-sm text-on-surface-variant" data-i18n="selectedSuiteLabel">Selected Suite</p>
-<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-0.5" id="live-suite">Suite 101</p>
-</div>
-</div>
-<div class="flex items-center justify-between pt-1">
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant" data-i18n="consultingDoctorLabel">Consulting Doctor</p>
-<p class="font-label-lg text-label-lg text-on-surface mt-0.5" id="live-doctor">Dr. Ananya Kulkarni</p>
-</div>
-<span class="inline-flex items-center gap-1 text-primary font-label-md text-label-md">
-<span class="material-symbols-outlined text-[18px]">verified</span>
-<span data-i18n="activeNow">Active</span>
-</span>
-</div>
-</div>
-</section>
-<!-- 2. Doctor Roster Selector -->
-<section class="lg:col-span-7 rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-5 space-y-4 fade-in-up">
-<div class="flex items-center justify-between">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface font-heading" data-i18n="doctorRosterHeading">Select Consulting Doctor</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant" data-i18n="doctorRosterSub">Tap a specialist to update live suite &amp; queue</p>
-</div>
-</div>
-<div class="space-y-3" id="doctor-list">
-<!-- Doctor 1 -->
-<button class="doctor-card w-full text-left rounded-xl p-3.5 border-2 border-primary-container bg-secondary-container/40 flex items-center gap-3.5 transition-all duration-150 hover:bg-secondary-container/60 active:scale-[0.99]" data-doctor-id="ananya" type="button">
-<div class="w-14 h-14 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-heading font-bold text-[18px] shrink-0">AK</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<p class="font-label-lg text-label-lg text-on-surface truncate">Dr. Ananya Kulkarni</p>
-<span class="shrink-0 px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tabular-nums">Suite 101</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">MDS Prosthodontics</p>
-<p class="font-label-md text-label-md text-primary tabular-nums mt-1">4 waiting • ~15 mins</p>
-</div>
-</button>
-<!-- Doctor 2 -->
-<button class="doctor-card w-full text-left rounded-xl p-3.5 border border-outline-variant/60 bg-surface-container-lowest flex items-center gap-3.5 transition-all duration-150 hover:bg-surface-container-low active:scale-[0.99]" data-doctor-id="rohan" type="button">
-<div class="w-14 h-14 rounded-xl bg-secondary-container text-primary flex items-center justify-center font-heading font-bold text-[18px] shrink-0">RD</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<p class="font-label-lg text-label-lg text-on-surface truncate">Dr. Rohan Deshmukh</p>
-<span class="shrink-0 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm tabular-nums">Suite 102</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">BDS Preventive Care</p>
-<p class="font-label-md text-label-md text-on-surface-variant tabular-nums mt-1">2 waiting • ~10 mins</p>
-</div>
-</button>
-<!-- Doctor 3 -->
-<button class="doctor-card w-full text-left rounded-xl p-3.5 border border-outline-variant/60 bg-surface-container-lowest flex items-center gap-3.5 transition-all duration-150 hover:bg-surface-container-low active:scale-[0.99]" data-doctor-id="meera" type="button">
-<div class="w-14 h-14 rounded-xl bg-secondary-container text-primary flex items-center justify-center font-heading font-bold text-[18px] shrink-0">MJ</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<p class="font-label-lg text-label-lg text-on-surface truncate">Dr. Meera Joshi</p>
-<span class="shrink-0 px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm tabular-nums">Suite 104</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">MDS Orthodontics</p>
-<p class="font-label-md text-label-md text-on-surface-variant tabular-nums mt-1">1 waiting • ~5 mins</p>
-</div>
-</button>
-</div>
-</section>
-</div>
-<!-- Bento Grid: Slot Picker + Fee Estimator -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-<!-- 3. Morning / Evening Appointment Slot Picker -->
-<section class="lg:col-span-6 rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-5 space-y-4 fade-in-up">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface font-heading" data-i18n="slotPickerHeading">Appointment Slot Picker</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant" data-i18n="slotPickerSub">Choose your preferred OPD session</p>
-</div>
-<div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-surface-container-low">
-<button class="min-h-[44px] rounded-md bg-primary-container text-on-primary font-label-md text-label-md transition-all duration-150" id="btn-morning" type="button">
-<span data-i18n="morningLabel">Morning</span> (9:30 AM – 1:00 PM)
-          </button>
-<button class="min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all duration-150" id="btn-evening" type="button">
-<span data-i18n="eveningLabel">Evening</span> (4:30 PM – 8:30 PM)
-          </button>
-</div>
-<div class="grid grid-cols-3 gap-2.5" id="slot-grid">
-<!-- Populated by JS -->
-</div>
-</section>
-<!-- 4. Treatment Fee Estimator -->
-<section class="lg:col-span-6 rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-5 space-y-4 fade-in-up">
-<div class="flex items-center justify-between gap-2">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface font-heading" data-i18n="feeHeading">Treatment Fee Estimator</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant" data-i18n="feeSub">Transparent OPD pricing from ₹300</p>
-</div>
-<span class="px-2.5 py-1 rounded-full bg-secondary-container text-primary font-label-md text-label-md tabular-nums">₹300+</span>
-</div>
-<div class="divide-y divide-outline-variant/40" id="fee-list">
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
-<span class="flex items-center gap-3">
-<input checked="" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="OPD Consultation" type="checkbox" value="300"/>
-<span class="font-body-md text-body-md text-on-surface">OPD Consultation</span>
-</span>
-<span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹300</span>
-</label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
-<span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Digital X-Ray" type="checkbox" value="450"/>
-<span class="font-body-md text-body-md text-on-surface">Digital X-Ray</span>
-</span>
-<span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹450</span>
-</label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
-<span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Ultrasonic Scaling" type="checkbox" value="900"/>
-<span class="font-body-md text-body-md text-on-surface">Ultrasonic Scaling</span>
-</span>
-<span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹900</span>
-</label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
-<span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Composite Filling" type="checkbox" value="1200"/>
-<span class="font-body-md text-body-md text-on-surface">Composite Filling</span>
-</span>
-<span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹1,200</span>
-</label>
-<label class="flex items-center justify-between py-3 cursor-pointer gap-3">
-<span class="flex items-center gap-3">
-<input class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container" data-name="Root Canal Assessment" type="checkbox" value="1500"/>
-<span class="font-body-md text-body-md text-on-surface">Root Canal Assessment</span>
-</span>
-<span class="font-label-lg text-label-lg text-on-surface tabular-nums">₹1,500</span>
-</label>
-</div>
-<div class="rounded-lg bg-secondary-container/60 px-4 py-3 flex items-center justify-between">
-<span class="font-label-lg text-label-lg text-primary" data-i18n="estimatedTotalLabel">Estimated Total</span>
-<span class="font-headline-sm text-headline-sm text-primary tabular-nums font-heading" id="fee-total">₹300</span>
-</div>
-</section>
-</div>
-<!-- 5. Instant Digital OPD Token Pass Generator -->
-<section class="rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-5 space-y-5 fade-in-up">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface font-heading" data-i18n="generatorHeading">Instant Digital OPD Token Pass</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant" data-i18n="generatorSub">Enter your details to generate a confirmed digital pass with email summary</p>
-</div>
-<form class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="token-form">
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" data-i18n="nameLabel" for="patient-name">Patient Full Name</label>
-<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="patient-name" placeholder="e.g., Aarav Deshpande" required="" type="text"/>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1.5" data-i18n="emailLabel" for="patient-email">Email Address</label>
-<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="patient-email" placeholder="e.g., aarav@example.com" required="" type="email"/>
-</div>
-<div class="sm:col-span-2">
-<button class="w-full min-h-[48px] rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2" type="submit">
-<span class="material-symbols-outlined text-[20px]">confirmation_number</span>
-<span data-i18n="generateBtn">Generate OPD Token Pass</span>
-</button>
-</div>
-</form>
-<!-- Rendered Digital Token Pass -->
-<div class="hidden rounded-xl border border-primary-container/40 bg-secondary-container/40 p-5 space-y-4" id="generated-pass">
-<div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/50 pb-3">
-<div>
-<p class="font-label-sm text-label-sm text-primary uppercase">Althea Dental &amp; Care Clinic, Pune</p>
-<p class="font-headline-md text-headline-md text-on-surface tabular-nums font-heading" id="pass-token">#ADC-103</p>
-</div>
-<span class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-md text-label-md" data-i18n="confirmedBadge">Confirmed Pass</span>
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Patient</p>
-<p class="font-label-lg text-label-lg text-on-surface mt-0.5" id="pass-name">-</p>
-</div>
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Doctor &amp; Suite</p>
-<p class="font-label-lg text-label-lg text-on-surface mt-0.5" id="pass-doctor">-</p>
-</div>
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Selected Slot</p>
-<p class="font-label-lg text-label-lg text-on-surface tabular-nums mt-0.5" id="pass-slot">-</p>
-</div>
-<div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Est. Treatment Fee</p>
-<p class="font-label-lg text-label-lg text-primary tabular-nums mt-0.5" id="pass-fee">₹300</p>
-</div>
-</div>
-<div class="rounded-lg bg-surface-container-lowest px-3.5 py-2.5 border border-outline-variant/40 flex items-center gap-2 text-body-sm text-on-surface-variant">
-<span class="material-symbols-outlined text-[18px] text-primary">mail</span>
-<span>Email-only confirmation summary sent to <strong class="text-on-surface" id="pass-email"></strong></span>
-</div>
-</div>
-</section>
-</main>
-<!-- Footer -->
-<footer class="w-full bg-surface-container-low border-t border-outline-variant mt-8">
-<div class="flex flex-col sm:flex-row justify-between items-center gap-4 w-full px-4 py-6 max-w-5xl mx-auto">
-<div class="text-center sm:text-left space-y-1">
-<p class="font-label-lg text-label-lg text-on-surface">Althea Dental &amp; Care Clinic, Pune</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-<a class="hover:text-primary underline-offset-4 hover:underline" href="mailto:praduman.studio@gmail.com">praduman.studio@gmail.com</a>
-</p>
-</div>
-<div class="flex flex-wrap items-center justify-center gap-4">
-<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary underline-offset-4 hover:underline" href="../agency.html">Back to Agency</a>
-<a class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary active:scale-95 transition-all duration-150" href="../agency.html?niche=clinic#inquiry">Get This For Your Business</a>
-</div>
-</div>
-</footer>
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
+
+<body class="bg-background text-on-background font-body antialiased overflow-x-hidden min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary">
+  <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-primary-container z-50 transition-all duration-150" style="width: 0%;"></div>
+
+  <!-- ================= TOP APP BAR (STATIONARY / GLASS) ================= -->
+  <header class="sticky top-0 z-40 w-full bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/40">
+    <div class="flex justify-between items-center w-full px-4 max-w-6xl mx-auto h-16">
+      <div class="flex items-center gap-3 min-w-0">
+        <a aria-label="Back to studio index" class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all shrink-0" href="../agency.html">
+          <span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container text-on-primary shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" data-icon="dentistry">dentistry</span>
+          </span>
+          <div class="min-w-0">
+            <span class="text-lg font-headline font-bold tracking-tight text-on-surface block truncate">Althea Dental &amp; Care</span>
+            <span class="text-xs text-on-surface-variant block font-medium">Koregaon Park, Pune</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/60 bg-surface text-on-surface font-headline text-xs font-semibold hover:bg-secondary-fixed active:scale-95 transition-all shrink-0" id="lang-toggle-btn" type="button">
+          <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="translate">translate</span>
+          <span id="lang-toggle-label">EN / मराठी</span>
+        </button>
+      </div>
+    </div>
+  </header>
+<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track"></div></div><!-- /CORPOS_RIBBON_V5 -->
+
+  <!-- Signature Engine Mount -->
+  <div id="signature-engine-mount" class="hidden" aria-hidden="true"></div>
+
+  <!-- MAIN SCENE CONTAINER WITH MULTI-SCENE CHOREOGRAPHY -->
+  <main class="flex-1 w-full space-y-16 pb-32">
+
+    <!-- ================= SCENE 1: SANCTUARY ENTRANCE & LIVE OPD DESK ================= -->
+    <section class="relative bg-gradient-to-b from-surface to-surface-container-low pt-8 pb-12 overflow-hidden border-b border-outline-variant/30" id="scene-hero">
+      <!-- 60fps Canvas Medical Pulse Grid Background -->
+      <canvas id="canvas-scene-1" class="scene-bg w-full h-full opacity-40"></canvas>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-4">
+        <!-- Hero Header Card -->
+        <div class="bg-surface-container-lowest/90 backdrop-blur-md rounded-2xl p-6 sm:p-8 border border-outline-variant/60 shadow-xl mb-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-secondary-fixed text-on-primary-fixed-variant text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+                <span data-i18n="heroEyebrow">Koregaon Park Clinic • Live Digital OPD Desk</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-extrabold text-on-surface tracking-tight leading-tight" data-i18n="heroTitle">
+                Skip the Waiting Room. Track Your Token Live.
+              </h1>
+              <p class="text-on-surface-variant text-sm sm:text-base leading-relaxed" data-i18n="heroSubtitle">
+                Precision dental treatments, digital diagnostic scans, and instant email token registration for effortless visits.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <a href="#token-generator" class="shimmer-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container text-on-primary font-headline text-sm font-bold hover:bg-primary shadow-lg shadow-primary-container/20 active:scale-95 transition-all">
+                <span data-i18n="heroCta">Book Consultation Pass</span>
+                <span class="material-symbols-outlined text-[18px]" data-icon="confirmation_number">confirmation_number</span>
+              </a>
+              <a href="#showcase-rail" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-on-surface font-headline text-sm font-semibold hover:bg-surface-container-low active:scale-95 transition-all">
+                <span data-i18n="exploreTreatments">Explore Treatments</span>
+                <span class="material-symbols-outlined text-[18px]" data-icon="arrow_downward">arrow_downward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Queue Monitor & Specialist Card Split Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          
+          <!-- Live Token Tracker Card -->
+          <div class="lg:col-span-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 flex flex-col justify-between shadow-md">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <h2 class="font-headline font-bold text-lg text-on-surface" data-i18n="liveQueueTitle">Live OPD Status</h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary text-xs font-semibold" data-i18n="statusBadge">Active Queue</span>
+              </div>
+
+              <div class="mt-6 rounded-xl bg-surface-container-low p-5 border border-outline-variant/40 relative overflow-hidden">
+                <div class="absolute top-0 right-0 transform translate-x-3 -translate-y-3 opacity-10 text-primary">
+                  <span class="material-symbols-outlined text-[120px]" data-icon="meeting_room">meeting_room</span>
+                </div>
+                
+                <p class="text-xs font-headline font-semibold text-on-surface-variant uppercase tracking-wider" data-i18n="currentTokenLabel">Now Serving Token</p>
+                <div class="flex items-baseline justify-between mt-2">
+                  <span class="text-4xl sm:text-5xl font-headline font-black text-primary-container tracking-tight tabular-nums" id="live-token">#ADC-102</span>
+                  <span class="text-sm font-headline font-bold text-on-surface px-3 py-1 rounded-md bg-surface border border-outline-variant/50" id="live-suite">Suite 101</span>
+                </div>
+                <p class="text-xs font-medium text-on-surface-variant mt-2 flex items-center gap-1.5" id="live-doctor-name">
+                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="stethoscope">stethoscope</span>
+                  <span>Dr. Ananya Kulkarni • MDS Prosthodontics</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-6">
+              <div class="rounded-xl bg-surface-container-low/80 p-3.5 border border-outline-variant/40">
+                <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-medium">
+                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="schedule">schedule</span>
+                  <span data-i18n="estWaitLabel">Est. Wait Time</span>
+                </div>
+                <p class="text-xl font-headline font-extrabold text-on-surface mt-1 tabular-nums" id="live-wait">~15 mins</p>
+              </div>
+              <div class="rounded-xl bg-surface-container-low/80 p-3.5 border border-outline-variant/40">
+                <div class="flex items-center gap-1.5 text-on-surface-variant text-xs font-medium">
+                  <span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="group">group</span>
+                  <span data-i18n="patientsQueueLabel">Patients Waiting</span>
+                </div>
+                <p class="text-xl font-headline font-extrabold text-on-surface mt-1 tabular-nums" id="live-waiting-count">4 waiting</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor Roster Selection Grid -->
+          <div class="lg:col-span-7 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="mb-4">
+                <h2 class="font-headline font-bold text-lg text-on-surface" data-i18n="doctorRosterTitle">Select Specialist</h2>
+                <p class="text-xs text-on-surface-variant" data-i18n="doctorRosterSub">Tap a doctor to check suite queue and assign your token</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="doctor-roster">
+                
+                <!-- Doctor 1 (Default Active) -->
+                <button class="doctor-card border-beam-active text-left rounded-xl p-4 bg-surface-container-lowest border border-primary-container transition-all hover:bg-surface-container-low active:scale-95 group" data-doctor-id="ananya" type="button">
+                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+                      <span class="material-symbols-outlined text-[26px]" data-icon="medical_services">medical_services</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Ananya Kulkarni</p>
+                      <p class="text-xs text-on-surface-variant font-medium">MDS Prosthodontics</p>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 101</span>
+                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~15m</span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+                <!-- Doctor 2 -->
+                <button class="doctor-card text-left rounded-xl p-4 bg-surface-container-lowest border border-outline-variant/60 transition-all hover:bg-surface-container-low hover:border-primary-container/50 active:scale-95 group" data-doctor-id="rohan" type="button">
+                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+                      <span class="material-symbols-outlined text-[26px]" data-icon="health_and_safety">health_and_safety</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Rohan Deshmukh</p>
+                      <p class="text-xs text-on-surface-variant font-medium">BDS Preventive Care</p>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 102</span>
+                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~10m</span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+                <!-- Doctor 3 -->
+                <button class="doctor-card text-left rounded-xl p-4 bg-surface-container-lowest border border-outline-variant/60 transition-all hover:bg-surface-container-low hover:border-primary-container/50 active:scale-95 group" data-doctor-id="meera" type="button">
+                  <div class="flex sm:flex-col items-center sm:items-start gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-primary-container/10 border border-primary-container/30 flex items-center justify-center shrink-0 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+                      <span class="material-symbols-outlined text-[26px]" data-icon="orthopedics">orthopedics</span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-headline font-bold text-sm text-on-surface truncate">Dr. Meera Joshi</p>
+                      <p class="text-xs text-on-surface-variant font-medium">MDS Orthodontics</p>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class="px-2 py-0.5 rounded bg-secondary-fixed text-primary text-[11px] font-semibold">Suite 104</span>
+                        <span class="text-[11px] text-on-surface-variant font-bold tabular-nums">~22m</span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Suite Assurance Footer -->
+            <div class="mt-6 pt-4 border-t border-outline-variant/40 flex items-center justify-between text-xs text-on-surface-variant">
+              <span class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-emerald-600" data-icon="verified">verified</span>
+                <span>ISO 9001:2025 Sterilization Certified</span>
+              </span>
+              <span class="font-medium">Direct Digital OPD Entry</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 2: SPECIALIST SESSION MATRIX ================= -->
+    <section class="relative bg-inverse-surface text-inverse-on-surface py-14 overflow-hidden" id="scene-slots">
+      <!-- Particle DNA Canvas Background -->
+      <canvas id="canvas-scene-2" class="scene-bg w-full h-full opacity-25"></canvas>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-headline font-bold text-inverse-primary tracking-widest uppercase">Precision Scheduling</span>
+            <h2 class="text-2xl sm:text-3xl font-headline font-bold text-white mt-1" data-i18n="slotPickerTitle">Preferred OPD Time Slot</h2>
+            <p class="text-slate-400 text-sm mt-1" data-i18n="slotPickerSub">Choose your preferred morning or evening consultation window</p>
+          </div>
+
+          <!-- Session Switcher Tabs -->
+          <div class="inline-flex p-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 self-start">
+            <button class="session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all" id="session-morning" type="button">
+              <span data-i18n="morningLabel">Morning Session</span>
+            </button>
+            <button class="session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all" id="session-evening" type="button">
+              <span data-i18n="eveningLabel">Evening Session</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl border border-slate-800 p-6 shadow-2xl">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-inverse-primary" data-icon="schedule">schedule</span>
+              <span class="font-headline text-sm text-slate-300" data-i18n="sessionHoursLabel">Active Slot Hours:</span>
+              <span class="font-headline text-sm font-bold text-white" id="session-hours">9:30 AM – 1:00 PM</span>
+            </div>
+            <span class="text-xs text-inverse-primary bg-inverse-primary/10 px-3 py-1 rounded-full font-medium" data-i18n="realtimeSlotBadge">Instant Lock Slot</span>
+          </div>
+
+          <!-- Slot Buttons Grid (Populated via JS) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="slot-grid">
+            <!-- Rendered by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 3: HORIZONTAL SHOWCASE RAIL (TREATMENTS & ARTWORK) ================= -->
+    <section class="relative bg-surface py-12" id="showcase-rail">
+      <div class="max-w-6xl mx-auto px-4 mb-6 flex items-end justify-between">
+        <div>
+          <span class="text-xs font-headline font-bold text-primary-container uppercase tracking-wider">Clinical Expertise</span>
+          <h2 class="text-2xl sm:text-3xl font-headline font-bold text-on-surface mt-1" data-i18n="showcaseTitle">Specialized Dental Care</h2>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-xs font-headline font-semibold text-on-surface-variant">
+          <span>Swipe Rail</span>
+          <span class="material-symbols-outlined text-[16px]" data-icon="east">east</span>
+        </div>
+      </div>
+
+      <!-- Horizontal Snap Rail -->
+      <div class="w-full overflow-x-auto snap-rail-scroll px-4 pb-6">
+        <div class="flex gap-5 w-max max-w-none mx-auto sm:mx-0">
+          
+          <!-- Treatment 1: OPD Consultation & Digital Oral Scan -->
+          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
+                <!-- Bespoke Vector Graphic SVG -->
+                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary-container stroke-current fill-none">
+                  <circle cx="100" cy="70" r="45" stroke-width="2" opacity="0.2"/>
+                  <path d="M70 70 Q100 20 130 70 Q100 120 70 70 Z" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="100" cy="70" r="14" stroke-width="2" class="animate-pulse"/>
+                  <line x1="40" y1="70" x2="160" y2="70" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
+                  <line x1="100" y1="10" x2="100" y2="130" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
+                </svg>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Standard</span>
+              </div>
+              <h3 class="font-headline font-bold text-base text-on-surface">OPD Diagnostic Scan</h3>
+              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Comprehensive oral health evaluation, intraoral HD camera scan, and personalized treatment map.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <span class="text-xs text-on-surface-variant font-medium">Starts from</span>
+              <span class="font-headline font-bold text-primary-container text-base">₹300</span>
+            </div>
+          </article>
+
+          <!-- Treatment 2: Prosthodontics & Restorative Crowns -->
+          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
+                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary stroke-current fill-none">
+                  <path d="M75 40 C75 30, 125 30, 125 40 C135 60, 130 110, 100 110 C70 110, 65 60, 75 40 Z" stroke-width="3"/>
+                  <path d="M80 55 C90 50, 110 50, 120 55" stroke-width="2"/>
+                  <path d="M85 75 Q100 85 115 75" stroke-width="2"/>
+                  <circle cx="100" cy="40" r="4" fill="currentColor"/>
+                </svg>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Specialist</span>
+              </div>
+              <h3 class="font-headline font-bold text-base text-on-surface">Prosthodontics &amp; Crowns</h3>
+              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Zirconia digital crowns, ceramic veneers, and full-mouth functional teeth reconstruction.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <span class="text-xs text-on-surface-variant font-medium">Consultation + Plan</span>
+              <span class="font-headline font-bold text-primary-container text-base">₹1,200</span>
+            </div>
+          </article>
+
+          <!-- Treatment 3: Ultrasonic Scaling & Stain Polishing -->
+          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
+                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary-container stroke-current fill-none">
+                  <path d="M60 70 Q100 30 140 70 Q100 110 60 70 Z" stroke-width="2"/>
+                  <path d="M80 70 Q100 50 120 70" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M40 70 L60 70 M140 70 L160 70" stroke-width="2"/>
+                  <circle cx="100" cy="70" r="8" fill="currentColor" opacity="0.3"/>
+                </svg>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Hygiene</span>
+              </div>
+              <h3 class="font-headline font-bold text-base text-on-surface">Ultrasonic Scaling</h3>
+              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Gentle piezoelectric plaque removal, gum contouring, and diamond paste tooth polishing.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <span class="text-xs text-on-surface-variant font-medium">Single Session</span>
+              <span class="font-headline font-bold text-primary-container text-base">₹900</span>
+            </div>
+          </article>
+
+          <!-- Treatment 4: Orthodontic Braces & Clear Aligners -->
+          <article class="snap-card w-[290px] sm:w-[320px] bg-surface-container-lowest rounded-2xl border border-outline-variant/60 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-full h-44 rounded-xl bg-surface-container-low flex items-center justify-center overflow-hidden border border-outline-variant/30 mb-4 relative">
+                <svg viewBox="0 0 200 140" class="w-36 h-36 text-primary stroke-current fill-none">
+                  <rect x="50" y="55" width="25" height="25" rx="4" stroke-width="2"/>
+                  <rect x="87.5" y="55" width="25" height="25" rx="4" stroke-width="2"/>
+                  <rect x="125" y="55" width="25" height="25" rx="4" stroke-width="2"/>
+                  <line x1="40" y1="67.5" x2="160" y2="67.5" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-headline text-[11px] font-bold">Aligners</span>
+              </div>
+              <h3 class="font-headline font-bold text-base text-on-surface">Orthodontic Aligners</h3>
+              <p class="text-xs text-on-surface-variant leading-relaxed mt-1">Invisible 3D aligner mapping, ceramic brackets, and pediatric smile alignment.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <span class="text-xs text-on-surface-variant font-medium">Full Assessment</span>
+              <span class="font-headline font-bold text-primary-container text-base">₹1,500</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCENE 4: FEE ESTIMATOR & TOKEN GENERATOR ================= -->
+    <section class="relative max-w-6xl mx-auto px-4" id="scene-estimator">
+      <!-- 60fps Canvas Financial Flow Background -->
+      <canvas id="canvas-scene-4" class="scene-bg w-full h-full opacity-30"></canvas>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Interactive Fee Checklist Estimator -->
+        <div class="lg:col-span-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 sm:p-8 shadow-md">
+          <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40 mb-6">
+            <div>
+              <h2 class="font-headline font-bold text-xl text-on-surface" data-i18n="feeEstimatorTitle">Treatment Fee Estimator</h2>
+              <p class="text-xs text-on-surface-variant mt-0.5" data-i18n="feeEstimatorSub">Transparent OPD pricing starting from ₹300</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary font-headline text-xs font-bold">INR (₹)</span>
+          </div>
+
+          <div class="divide-y divide-outline-variant/30" id="fee-list">
+            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" value="300" checked class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
+                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">OPD Specialist Consultation</span>
+              </span>
+              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹300</span>
+            </label>
+
+            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" value="450" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
+                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Digital 3D Intraoral X-Ray</span>
+              </span>
+              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹450</span>
+            </label>
+
+            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" value="900" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
+                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Ultrasonic Scaling &amp; Polish</span>
+              </span>
+              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹900</span>
+            </label>
+
+            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" value="1200" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
+                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Composite Tooth-Color Filling</span>
+              </span>
+              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹1,200</span>
+            </label>
+
+            <label class="flex items-center justify-between py-3.5 cursor-pointer group">
+              <span class="flex items-center gap-3">
+                <input type="checkbox" value="1500" class="fee-checkbox w-5 h-5 rounded border-outline text-primary-container focus:ring-primary-container transition-all"/>
+                <span class="text-sm font-medium text-on-surface group-hover:text-primary-container">Microscopic RCT Assessment</span>
+              </span>
+              <span class="font-headline font-bold text-sm text-on-surface tabular-nums">₹1,500</span>
+            </label>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-outline-variant/60 flex items-center justify-between bg-surface-container-low p-4 rounded-xl">
+            <div>
+              <span class="text-xs font-headline font-semibold text-on-surface-variant block uppercase tracking-wider" data-i18n="estimatedTotalLabel">Estimated OPD Total</span>
+              <span class="text-xs text-on-surface-variant">Payable at clinic desk</span>
+            </div>
+            <span class="text-2xl font-headline font-black text-primary-container tabular-nums" id="fee-total">₹300</span>
+          </div>
+        </div>
+
+        <!-- Instant Digital Token Form Generator -->
+        <div class="lg:col-span-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/70 p-6 sm:p-8 shadow-md" id="token-generator">
+          <div class="mb-6">
+            <span class="px-3 py-1 rounded-full bg-secondary-fixed text-primary text-xs font-headline font-bold">Instant Email Confirmation</span>
+            <h2 class="font-headline font-bold text-xl text-on-surface mt-2" data-i18n="generatorTitle">Generate Digital OPD Pass</h2>
+            <p class="text-xs text-on-surface-variant mt-1" data-i18n="generatorSub">Receive an instant digital token pass sent to your email.</p>
+          </div>
+
+          <form id="token-form" class="space-y-4">
+            <div>
+              <label for="patient-name" class="block text-xs font-headline font-bold text-on-surface mb-1.5" data-i18n="nameLabel">Patient Full Name</label>
+              <input type="text" id="patient-name" required placeholder="e.g. Aarav Kulkarni" class="w-full h-12 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-sm focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all"/>
+            </div>
+
+            <div>
+              <label for="patient-email" class="block text-xs font-headline font-bold text-on-surface mb-1.5" data-i18n="emailLabel">Email Address for Token Pass</label>
+              <input type="email" id="patient-email" required placeholder="e.g. aarav@example.com" class="w-full h-12 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface text-sm focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all"/>
+            </div>
+
+            <button type="submit" class="shimmer-btn w-full h-13 px-6 rounded-xl bg-primary-container text-on-primary font-headline text-sm font-bold hover:bg-primary active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary-container/20">
+              <span class="material-symbols-outlined text-[20px]" data-icon="confirmation_number">confirmation_number</span>
+              <span data-i18n="generateBtn">Confirm &amp; Generate OPD Pass</span>
+            </button>
+          </form>
+
+          <!-- Confirmed Pass Card Result (Shown after JS submission) -->
+          <div id="token-pass-result" class="hidden mt-6 rounded-2xl bg-secondary-fixed/40 border border-primary-container/40 p-5 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+                </span>
+                <div>
+                  <p class="font-headline font-bold text-sm text-on-surface" data-i18n="passConfirmedTitle">OPD Pass Confirmed!</p>
+                  <p class="text-xs text-on-surface-variant">Email sent to <span id="pass-email" class="font-semibold text-on-surface"></span></p>
+                </div>
+              </div>
+              <span id="pass-token-number" class="text-xl font-headline font-black text-primary-container tabular-nums">#ADC-106</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+              <div>
+                <span class="text-on-surface-variant font-medium block">Patient Name</span>
+                <span id="pass-patient-name" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+              </div>
+              <div>
+                <span class="text-on-surface-variant font-medium block">Doctor &amp; Suite</span>
+                <span id="pass-doctor" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+              </div>
+              <div>
+                <span class="text-on-surface-variant font-medium block">Selected Slot</span>
+                <span id="pass-slot" class="font-headline font-bold text-on-surface text-sm mt-0.5 block"></span>
+              </div>
+              <div>
+                <span class="text-on-surface-variant font-medium block">Est. OPD Total</span>
+                <span id="pass-fee" class="font-headline font-bold text-primary-container text-sm mt-0.5 block tabular-nums"></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= SCENE 5: TACTILE BOTTOM SUMMARY DRAWER ================= -->
+  <!-- Sticky Bottom Pill Bar -->
+  <div id="sticky-summary-bar" class="fixed bottom-4 left-4 right-4 max-w-xl mx-auto z-30 bg-inverse-surface/95 backdrop-blur-xl text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[20px]" data-icon="receipt_long">receipt_long</span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-headline font-bold text-inverse-primary truncate" id="drawer-doctor">Dr. Ananya Kulkarni</span>
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono" id="drawer-slot">10:00 AM</span>
+        </div>
+        <p class="text-xs text-slate-400 truncate">Est. Total: <span class="font-bold text-white tabular-nums" id="drawer-total">₹300</span></p>
+      </div>
+    </div>
+
+    <button id="drawer-toggle-btn" type="button" class="px-4 py-2 rounded-xl bg-inverse-primary text-on-primary-fixed-variant font-headline text-xs font-bold hover:bg-white active:scale-95 transition-all shrink-0">
+      View Summary
+    </button>
+  </div>
+
+  <!-- Slide-up Drawer Overlay -->
+  <div id="summary-drawer-overlay" class="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="summary-drawer-content" class="absolute bottom-0 left-0 right-0 max-w-2xl mx-auto bg-surface-container-lowest rounded-t-3xl border-t border-outline-variant p-6 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out">
+      
+      <div class="w-12 h-1.5 rounded-full bg-outline-variant/60 mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between pb-4 border-b border-outline-variant/40">
+        <div>
+          <h3 class="font-headline font-bold text-lg text-on-surface">OPD Consultation Breakdown</h3>
+          <p class="text-xs text-on-surface-variant">Live appointment state &amp; token estimate</p>
+        </div>
+        <button id="drawer-close-btn" type="button" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined text-[18px]" data-icon="close">close</span>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-3 text-xs">
+        <div class="flex justify-between py-1 border-b border-outline-variant/20">
+          <span class="text-on-surface-variant">Assigned Specialist:</span>
+          <span class="font-headline font-bold text-on-surface" id="summary-doctor">Dr. Ananya Kulkarni</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-outline-variant/20">
+          <span class="text-on-surface-variant">Selected OPD Window:</span>
+          <span class="font-headline font-bold text-on-surface" id="summary-slot">10:00 AM (Morning)</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-outline-variant/20">
+          <span class="text-on-surface-variant">Assigned Suite:</span>
+          <span class="font-headline font-bold text-primary-container" id="summary-suite">Suite 101</span>
+        </div>
+        <div class="flex justify-between py-1 border-b border-outline-variant/20">
+          <span class="text-on-surface-variant">Est. Queue Waiting:</span>
+          <span class="font-headline font-bold text-on-surface" id="summary-wait">~15 mins</span>
+        </div>
+        <div class="flex justify-between py-2 items-baseline">
+          <span class="text-sm font-headline font-bold text-on-surface">Total Estimated Fee:</span>
+          <span class="text-xl font-headline font-black text-primary-container tabular-nums" id="summary-total">₹300</span>
+        </div>
+      </div>
+
+      <a href="#token-generator" id="drawer-action-btn" class="shimmer-btn w-full py-3.5 rounded-xl bg-primary-container text-on-primary font-headline text-xs font-bold text-center block hover:bg-primary transition-colors">
+        Proceed to Digital Token Pass
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="w-full bg-surface-container-low border-t border-outline-variant/50">
+    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+      <div class="text-center sm:text-left">
+        <p class="font-headline font-bold text-on-surface text-sm">Althea Dental &amp; Care Clinic</p>
+        <p class="text-on-surface-variant mt-0.5">Koregaon Park, Pune • Open Mon–Sat 9:30 AM – 8:30 PM</p>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <a href="mailto:praduman.studio@gmail.com" class="text-on-surface-variant hover:text-primary-container font-medium">praduman.studio@gmail.com</a>
+        <a href="../agency.html?niche=clinic#inquiry" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container text-on-primary font-headline font-bold hover:bg-primary transition-all active:scale-95">
+          <span data-i18n="footerCta">Get Website For Your Clinic</span>
+          <span class="material-symbols-outlined text-[16px]" data-icon="arrow_outward">arrow_outward</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= INTERACTIVE ENGINE & SCENE CANVASES ================= -->
+  <script>
+    (function () {
+      /* --- DATA VAULT --- */
       const doctors = {
         ananya: {
           name: "Dr. Ananya Kulkarni",
+          specialty: "MDS Prosthodontics",
           suite: "Suite 101",
-          waiting: "4 waiting",
+          token: "#ADC-102",
+          nextToken: "#ADC-106",
           wait: "~15 mins",
-          token: "#ADC-102"
+          waiting: "4 waiting"
         },
         rohan: {
           name: "Dr. Rohan Deshmukh",
+          specialty: "BDS Preventive Care",
           suite: "Suite 102",
-          waiting: "2 waiting",
+          token: "#ADC-204",
+          nextToken: "#ADC-207",
           wait: "~10 mins",
-          token: "#ADC-205"
+          waiting: "3 waiting"
         },
         meera: {
           name: "Dr. Meera Joshi",
+          specialty: "MDS Orthodontics",
           suite: "Suite 104",
-          waiting: "1 waiting",
-          wait: "~5 mins",
-          token: "#ADC-408"
+          token: "#ADC-301",
+          nextToken: "#ADC-306",
+          wait: "~22 mins",
+          waiting: "5 waiting"
         }
       };
 
       const slots = {
-        morning: ["09:45 AM", "10:15 AM", "10:45 AM", "11:15 AM", "11:45 AM", "12:15 PM"],
-        evening: ["04:45 PM", "05:15 PM", "05:45 PM", "06:30 PM", "07:15 PM", "08:00 PM"]
+        morning: {
+          hours: "9:30 AM – 1:00 PM",
+          times: ["09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM"]
+        },
+        evening: {
+          hours: "4:30 PM – 8:30 PM",
+          times: ["04:30 PM", "05:00 PM", "05:30 PM", "06:00 PM", "06:30 PM", "07:00 PM", "07:30 PM", "08:00 PM"]
+        }
       };
 
       const translations = {
         en: {
-          demoBadge: "Illustrative Demo — Replaced with your real business photos",
-          heroTag: "Pune OPD • Live Queue",
-          heroTitle: "Digital OPD Token Pass",
-          heroSubtitle: "Check live wait times, choose your specialist, and generate your instant clinic pass.",
-          liveQueueHeading: "Live Queue Status",
-          inQueueBadge: "In Queue",
-          currentTokenLabel: "Current Token",
-          estWaitLabel: "Est. Wait",
-          patientsQueueLabel: "Patients in Queue",
-          selectedSuiteLabel: "Selected Suite",
-          consultingDoctorLabel: "Consulting Doctor",
-          activeNow: "Active",
-          doctorRosterHeading: "Select Consulting Doctor",
-          doctorRosterSub: "Tap a specialist to update live suite & queue",
-          slotPickerHeading: "Appointment Slot Picker",
-          slotPickerSub: "Choose your preferred OPD session",
-          morningLabel: "Morning",
-          eveningLabel: "Evening",
-          feeHeading: "Treatment Fee Estimator",
-          feeSub: "Transparent OPD pricing from ₹300",
-          estimatedTotalLabel: "Estimated Total",
-          generatorHeading: "Instant Digital OPD Token Pass",
-          generatorSub: "Enter your details to generate a confirmed digital pass with email summary",
+          heroEyebrow: "Koregaon Park Clinic • Live Digital OPD Desk",
+          heroTitle: "Skip the Waiting Room. Track Your Token Live.",
+          heroSubtitle: "Precision dental treatments, digital diagnostic scans, and instant email token registration for effortless visits.",
+          heroCta: "Book Consultation Pass",
+          exploreTreatments: "Explore Treatments",
+          liveQueueTitle: "Live OPD Status",
+          statusBadge: "Active Queue",
+          currentTokenLabel: "Now Serving Token",
+          estWaitLabel: "Est. Wait Time",
+          patientsQueueLabel: "Patients Waiting",
+          doctorRosterTitle: "Select Specialist",
+          doctorRosterSub: "Tap a doctor to check suite queue and assign your token",
+          slotPickerTitle: "Preferred OPD Time Slot",
+          slotPickerSub: "Choose your preferred morning or evening consultation window",
+          morningLabel: "Morning Session",
+          eveningLabel: "Evening Session",
+          showcaseTitle: "Specialized Dental Care",
+          feeEstimatorTitle: "Treatment Fee Estimator",
+          feeEstimatorSub: "Transparent OPD pricing starting from ₹300",
+          estimatedTotalLabel: "Estimated OPD Total",
+          generatorTitle: "Generate Digital OPD Pass",
+          generatorSub: "Receive an instant digital token pass sent to your email.",
           nameLabel: "Patient Full Name",
-          emailLabel: "Email Address",
-          generateBtn: "Generate OPD Token Pass",
-          confirmedBadge: "Confirmed Pass"
+          emailLabel: "Email Address for Token Pass",
+          generateBtn: "Confirm & Generate OPD Pass",
+          passConfirmedTitle: "OPD Pass Confirmed!",
+          footerCta: "Get Website For Your Clinic"
         },
         mr: {
-          demoBadge: "प्रातिनिधिक डेमो — तुमच्या खऱ्या क्लिनिकच्या फोटोंसह बदलले जाईल",
-          heroTag: "पुणे ओपीडी • थेट रांग",
-          heroTitle: "डिजिटल ओपीडी टोकन पास",
-          heroSubtitle: "थेट प्रतीक्षा वेळ पहा, तज्ञ डॉक्टर निवडा आणि त्वरित क्लिनिक पास मिळवा.",
-          liveQueueHeading: "थेट रांग स्थिती",
-          inQueueBadge: "रांगेत",
-          currentTokenLabel: "सध्याचे टोकन",
-          estWaitLabel: "अंदाजे प्रतीक्षा",
-          patientsQueueLabel: "रांगेतील रुग्ण",
-          selectedSuiteLabel: "निवडलेला सूट",
-          consultingDoctorLabel: "सल्लागार डॉक्टर",
-          activeNow: "सक्रिय",
-          doctorRosterHeading: "सल्लागार डॉक्टर निवडा",
-          doctorRosterSub: "थेट सूट आणि रांग अपडेट करण्यासाठी डॉक्टर निवडा",
-          slotPickerHeading: "अपॉइंटमेंट वेळ निवडा",
-          slotPickerSub: "तुमचे सोयीचे ओपीडी सत्र निवडा",
-          morningLabel: "सकाळ",
-          eveningLabel: "संध्याकाळ",
-          feeHeading: "उपचार शुल्क अंदाजक",
-          feeSub: "₹३०० पासून पारदर्शक ओपीडी दर",
-          estimatedTotalLabel: "अंदाजे एकूण",
-          generatorHeading: "त्वरित डिजिटल ओपीडी टोकन पास",
-          generatorSub: "ईमेल सारांशासह डिजिटल पास मिळवण्यासाठी तुमची माहिती भरा",
+          heroEyebrow: "कोरेगाव पार्क क्लिनिक • डिजिटल OPD डेस्क",
+          heroTitle: "प्रतीक्षा कक्ष टाळा. तुमचा टोकन नंबर लाइव्ह ट्रॅक करा.",
+          heroSubtitle: "अत्यंत अचूक दंत उपचार, डिजिटल तपासणी आणि सोप्या भेटीसाठी झटपट ईमेल टोकन नोंदणी.",
+          heroCta: "OPD पास बुक करा",
+          exploreTreatments: "उपचार पहा",
+          liveQueueTitle: "लाइव्ह OPD स्थिती",
+          statusBadge: "सक्रिय रांग",
+          currentTokenLabel: "सध्या सुरू असलेले टोकन",
+          estWaitLabel: "अंदाजे वेळ",
+          patientsQueueLabel: "प्रतीक्षेतील रुग्ण",
+          doctorRosterTitle: "तज्ञ डॉक्टर निवडा",
+          doctorRosterSub: "लाइव्ह रांग पाहण्यासाठी आणि टोकनसाठी डॉक्टर निवडा",
+          slotPickerTitle: "OPD ची वेळ निवडा",
+          slotPickerSub: "सकाळ किंवा संध्याकाळ सत्राची वेळ निवडा",
+          morningLabel: "सकाळचे सत्र",
+          eveningLabel: "संध्याकाळचे सत्र",
+          showcaseTitle: "खास दंत उपचार सेवा",
+          feeEstimatorTitle: "उपचार शुल्क अंदाज",
+          feeEstimatorSub: "₹३०० पासून पारदर्शक दंत उपचार दर",
+          estimatedTotalLabel: "अंदाजे एकूण शुल्क",
+          generatorTitle: "डिजिटल OPD पास मिळवा",
+          generatorSub: "ईमेलवर थेट डिजिटल टोकन पास मिळवण्यासाठी माहिती भरा.",
           nameLabel: "रुग्णाचे पूर्ण नाव",
           emailLabel: "ईमेल पत्ता",
-          generateBtn: "ओपीडी टोकन पास तयार करा",
-          confirmedBadge: "निश्चित पास"
+          generateBtn: "OPD पास निश्चित करा",
+          passConfirmedTitle: "OPD पास निश्चित झाला!",
+          footerCta: "तुमच्या क्लिनिकसाठी हे मिळवा"
         }
       };
 
+      /* --- STATE ENGINE --- */
       let currentLang = "en";
-      let activeDoctorId = "ananya";
-      let activeSession = "morning";
-      let selectedSlot = slots.morning[0];
+      let selectedDoctorId = "ananya";
+      let selectedSession = "morning";
+      let selectedSlot = "10:00 AM";
 
-      // Language Switcher
-      const langToggle = document.getElementById("lang-toggle");
-      langToggle.addEventListener("click", () => {
-        currentLang = currentLang === "en" ? "mr" : "en";
-        const dict = translations[currentLang];
+      /* --- DOM ELEMENTS --- */
+      const langToggleBtn = document.getElementById("lang-toggle-btn");
+      const doctorCards = document.querySelectorAll(".doctor-card");
+      
+      const liveTokenEl = document.getElementById("live-token");
+      const liveSuiteEl = document.getElementById("live-suite");
+      const liveDoctorNameEl = document.getElementById("live-doctor-name");
+      const liveWaitEl = document.getElementById("live-wait");
+      const liveWaitingCountEl = document.getElementById("live-waiting-count");
+
+      const sessionMorningBtn = document.getElementById("session-morning");
+      const sessionEveningBtn = document.getElementById("session-evening");
+      const sessionHoursEl = document.getElementById("session-hours");
+      const slotGridEl = document.getElementById("slot-grid");
+
+      const feeCheckboxes = document.querySelectorAll(".fee-checkbox");
+      const feeTotalEl = document.getElementById("fee-total");
+
+      const tokenForm = document.getElementById("token-form");
+      const tokenPassResult = document.getElementById("token-pass-result");
+
+      /* Sticky & Drawer Elements */
+      const drawerDoctorEl = document.getElementById("drawer-doctor");
+      const drawerSlotEl = document.getElementById("drawer-slot");
+      const drawerTotalEl = document.getElementById("drawer-total");
+      const drawerToggleBtn = document.getElementById("drawer-toggle-btn");
+      const drawerCloseBtn = document.getElementById("drawer-close-btn");
+      const drawerOverlay = document.getElementById("summary-drawer-overlay");
+      const drawerContent = document.getElementById("summary-drawer-content");
+      const drawerActionBtn = document.getElementById("drawer-action-btn");
+
+      const summaryDoctorEl = document.getElementById("summary-doctor");
+      const summarySlotEl = document.getElementById("summary-slot");
+      const summarySuiteEl = document.getElementById("summary-suite");
+      const summaryWaitEl = document.getElementById("summary-wait");
+      const summaryTotalEl = document.getElementById("summary-total");
+
+      /* --- LANGUAGE SWITCHER --- */
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const dict = translations[lang];
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
-          if (dict[key]) el.textContent = dict[key];
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
         });
+      }
+
+      langToggleBtn.addEventListener("click", () => {
+        applyLanguage(currentLang === "en" ? "mr" : "en");
       });
 
-      // Doctor Roster Selector
-      const doctorCards = document.querySelectorAll(".doctor-card");
+      /* --- DOCTOR SELECTION --- */
+      function updateDoctorSelection(docId) {
+        selectedDoctorId = docId;
+        const doc = doctors[docId];
+        
+        liveTokenEl.textContent = doc.token;
+        liveSuiteEl.textContent = doc.suite;
+        liveDoctorNameEl.innerHTML = `<span class="material-symbols-outlined text-[16px] text-primary-container" data-icon="stethoscope">stethoscope</span> <span>${doc.name} • ${doc.specialty}</span>`;
+        liveWaitEl.textContent = doc.wait;
+        liveWaitingCountEl.textContent = doc.waiting;
+
+        doctorCards.forEach((card) => {
+          const isSelected = card.getAttribute("data-doctor-id") === docId;
+          card.classList.toggle("border-beam-active", isSelected);
+          card.classList.toggle("border-primary-container", isSelected);
+          card.classList.toggle("border-outline-variant/60", !isSelected);
+        });
+
+        updateSummaryBar();
+      }
+
       doctorCards.forEach((card) => {
         card.addEventListener("click", () => {
-          activeDoctorId = card.getAttribute("data-doctor-id");
-          const doc = doctors[activeDoctorId];
-
-          document.getElementById("live-token").textContent = doc.token;
-          document.getElementById("live-wait").textContent = doc.wait;
-          document.getElementById("live-waiting").textContent = doc.waiting;
-          document.getElementById("live-suite").textContent = doc.suite;
-          document.getElementById("live-doctor").textContent = doc.name;
-
-          doctorCards.forEach((c) => {
-            c.classList.remove("border-2", "border-primary-container", "bg-secondary-container/40");
-            c.classList.add("border", "border-outline-variant/60", "bg-surface-container-lowest");
-          });
-          card.classList.remove("border", "border-outline-variant/60", "bg-surface-container-lowest");
-          card.classList.add("border-2", "border-primary-container", "bg-secondary-container/40");
+          updateDoctorSelection(card.getAttribute("data-doctor-id"));
         });
       });
 
-      // Slot Picker
-      const btnMorning = document.getElementById("btn-morning");
-      const btnEvening = document.getElementById("btn-evening");
-      const slotGrid = document.getElementById("slot-grid");
-
+      /* --- SLOT MATRIX --- */
       function renderSlots() {
-        slotGrid.innerHTML = "";
-        slots[activeSession].forEach((time) => {
+        const sessionData = slots[selectedSession];
+        sessionHoursEl.textContent = sessionData.hours;
+        
+        if (!sessionData.times.includes(selectedSlot)) {
+          selectedSlot = sessionData.times[0];
+        }
+
+        slotGridEl.innerHTML = "";
+        sessionData.times.forEach((time) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.textContent = time;
           const isSelected = time === selectedSlot;
           btn.className = isSelected
-            ? "min-h-[44px] rounded-lg bg-primary-container text-on-primary font-label-md text-label-md tabular-nums transition-all duration-150"
-            : "min-h-[44px] rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-md text-label-md tabular-nums transition-all duration-150";
+            ? "px-3 py-2.5 rounded-xl bg-primary-container text-on-primary font-headline text-xs font-bold shadow-md transition-all tabular-nums"
+            : "px-3 py-2.5 rounded-xl bg-slate-800/60 text-slate-300 font-headline text-xs font-medium border border-slate-700/60 hover:bg-slate-700 hover:text-white transition-all tabular-nums";
+          btn.textContent = time;
           btn.addEventListener("click", () => {
             selectedSlot = time;
             renderSlots();
+            updateSummaryBar();
           });
-          slotGrid.appendChild(btn);
+          slotGridEl.appendChild(btn);
         });
+
+        updateSummaryBar();
       }
 
-      btnMorning.addEventListener("click", () => {
-        activeSession = "morning";
-        selectedSlot = slots.morning[0];
-        btnMorning.className = "min-h-[44px] rounded-md bg-primary-container text-on-primary font-label-md text-label-md transition-all duration-150";
-        btnEvening.className = "min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all duration-150";
+      function setSession(session) {
+        selectedSession = session;
+        const isMorning = session === "morning";
+        sessionMorningBtn.className = isMorning
+          ? "session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all"
+          : "session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all";
+        sessionEveningBtn.className = !isMorning
+          ? "session-tab px-4 py-2 rounded-lg bg-primary-container text-on-primary font-headline text-xs font-bold transition-all"
+          : "session-tab px-4 py-2 rounded-lg text-slate-300 font-headline text-xs font-bold hover:text-white transition-all";
         renderSlots();
-      });
+      }
 
-      btnEvening.addEventListener("click", () => {
-        activeSession = "evening";
-        selectedSlot = slots.evening[0];
-        btnEvening.className = "min-h-[44px] rounded-md bg-primary-container text-on-primary font-label-md text-label-md transition-all duration-150";
-        btnMorning.className = "min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all duration-150";
-        renderSlots();
-      });
+      sessionMorningBtn.addEventListener("click", () => setSession("morning"));
+      sessionEveningBtn.addEventListener("click", () => setSession("evening"));
 
-      renderSlots();
-
-      // Treatment Fee Estimator
-      const feeCheckboxes = document.querySelectorAll(".fee-checkbox");
-      const feeTotalEl = document.getElementById("fee-total");
-      let currentFeeTotal = 300;
-
+      /* --- FEE CALCULATOR --- */
       function updateFeeTotal() {
-        let sum = 0;
+        let total = 0;
         feeCheckboxes.forEach((cb) => {
-          if (cb.checked) sum += parseInt(cb.value, 10);
+          if (cb.checked) {
+            total += parseInt(cb.value, 10);
+          }
         });
-        currentFeeTotal = sum;
-        feeTotalEl.textContent = `₹${sum.toLocaleString("en-IN")}`;
+        const formatted = "₹" + total.toLocaleString("en-IN");
+        feeTotalEl.textContent = formatted;
+        updateSummaryBar();
       }
 
-      feeCheckboxes.forEach((cb) => cb.addEventListener("change", updateFeeTotal));
-      updateFeeTotal();
+      feeCheckboxes.forEach((cb) => {
+        cb.addEventListener("change", updateFeeTotal);
+      });
 
-      // Instant Digital OPD Token Pass Generator
-      const tokenForm = document.getElementById("token-form");
-      const generatedPass = document.getElementById("generated-pass");
+      /* --- STICKY SUMMARY BAR & DRAWER ENGINE --- */
+      function updateSummaryBar() {
+        const doc = doctors[selectedDoctorId];
+        let total = 0;
+        feeCheckboxes.forEach((cb) => { if (cb.checked) total += parseInt(cb.value, 10); });
+        const formattedTotal = "₹" + total.toLocaleString("en-IN");
 
+        drawerDoctorEl.textContent = doc.name;
+        drawerSlotEl.textContent = selectedSlot;
+        drawerTotalEl.textContent = formattedTotal;
+
+        summaryDoctorEl.textContent = doc.name;
+        summarySlotEl.textContent = `${selectedSlot} (${selectedSession === 'morning' ? 'Morning' : 'Evening'})`;
+        summarySuiteEl.textContent = doc.suite;
+        summaryWaitEl.textContent = doc.wait;
+        summaryTotalEl.textContent = formattedTotal;
+      }
+
+      function openDrawer() {
+        drawerOverlay.classList.remove("opacity-0", "pointer-events-none");
+        drawerOverlay.classList.add("opacity-100");
+        drawerContent.classList.add("drawer-active");
+      }
+
+      function closeDrawer() {
+        drawerOverlay.classList.remove("opacity-100");
+        drawerOverlay.classList.add("opacity-0", "pointer-events-none");
+        drawerContent.classList.remove("drawer-active");
+      }
+
+      drawerToggleBtn.addEventListener("click", openDrawer);
+      drawerCloseBtn.addEventListener("click", closeDrawer);
+      drawerOverlay.addEventListener("click", (e) => {
+        if (e.target === drawerOverlay) closeDrawer();
+      });
+      drawerActionBtn.addEventListener("click", closeDrawer);
+
+      /* --- TOKEN FORM GENERATOR --- */
       tokenForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const name = document.getElementById("patient-name").value.trim();
         const email = document.getElementById("patient-email").value.trim();
+
         if (!name || !email) return;
 
-        const doc = doctors[activeDoctorId];
-        const nextNum = Math.floor(103 + Math.random() * 890);
+        const doc = doctors[selectedDoctorId];
+        let total = 0;
+        feeCheckboxes.forEach((cb) => { if (cb.checked) total += parseInt(cb.value, 10); });
 
-        document.getElementById("pass-token").textContent = `#ADC-${nextNum}`;
-        document.getElementById("pass-name").textContent = name;
-        document.getElementById("pass-doctor").textContent = `${doc.name} (${doc.suite})`;
-        document.getElementById("pass-slot").textContent = selectedSlot;
-        document.getElementById("pass-fee").textContent = `₹${currentFeeTotal.toLocaleString("en-IN")}`;
         document.getElementById("pass-email").textContent = email;
+        document.getElementById("pass-token-number").textContent = doc.nextToken;
+        document.getElementById("pass-patient-name").textContent = name;
+        document.getElementById("pass-doctor").textContent = `${doc.name} (${doc.suite})`;
+        document.getElementById("pass-slot").textContent = `${selectedSlot} (${selectedSession})`;
+        document.getElementById("pass-fee").textContent = "₹" + total.toLocaleString("en-IN");
 
-        generatedPass.classList.remove("hidden");
-        generatedPass.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        tokenPassResult.classList.remove("hidden");
+        tokenPassResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
-    });
+
+      /* --- INITIALIZATION --- */
+      renderSlots();
+      updateFeeTotal();
+
+      /* ================= 60FPS SCENE CANVAS ANIMATIONS ================= */
+      
+      // Scene 1: Pulse Grid Canvas
+      const c1 = document.getElementById("canvas-scene-1");
+      const ctx1 = c1 ? c1.getContext("2d") : null;
+      let t1 = 0;
+
+      // Scene 2: Dark DNA Mesh Canvas
+      const c2 = document.getElementById("canvas-scene-2");
+      const ctx2 = c2 ? c2.getContext("2d") : null;
+      let t2 = 0;
+
+      // Scene 4: Waveform Financial Canvas
+      const c4 = document.getElementById("canvas-scene-4");
+      const ctx4 = c4 ? c4.getContext("2d") : null;
+      let t4 = 0;
+
+      function resizeCanvases() {
+        if (c1) { c1.width = c1.parentElement.offsetWidth; c1.height = c1.parentElement.offsetHeight; }
+        if (c2) { c2.width = c2.parentElement.offsetWidth; c2.height = c2.parentElement.offsetHeight; }
+        if (c4) { c4.width = c4.parentElement.offsetWidth; c4.height = c4.parentElement.offsetHeight; }
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      function animate() {
+        // Scene 1 render
+        if (ctx1 && c1) {
+          ctx1.clearRect(0, 0, c1.width, c1.height);
+          ctx1.strokeStyle = "rgba(13, 110, 110, 0.15)";
+          ctx1.lineWidth = 1;
+
+          const cols = 8;
+          const rows = 5;
+          const stepX = c1.width / cols;
+          const stepY = c1.height / rows;
+
+          t1 += 0.02;
+
+          for (let i = 0; i <= cols; i++) {
+            ctx1.beginPath();
+            ctx1.moveTo(i * stepX, 0);
+            ctx1.lineTo(i * stepX, c1.height);
+            ctx1.stroke();
+          }
+          for (let j = 0; j <= rows; j++) {
+            ctx1.beginPath();
+            ctx1.moveTo(0, j * stepY);
+            ctx1.lineTo(c1.width, j * stepY);
+            ctx1.stroke();
+          }
+
+          // Pulsing radar point
+          const rx = c1.width * 0.7;
+          const ry = c1.height * 0.5;
+          const radius = (Math.sin(t1) * 0.5 + 0.5) * 60 + 20;
+
+          ctx1.beginPath();
+          ctx1.arc(rx, ry, radius, 0, Math.PI * 2);
+          ctx1.strokeStyle = "rgba(13, 110, 110, 0.4)";
+          ctx1.stroke();
+        }
+
+        // Scene 2 render
+        if (ctx2 && c2) {
+          ctx2.clearRect(0, 0, c2.width, c2.height);
+          t2 += 0.015;
+          ctx2.fillStyle = "rgba(132, 212, 211, 0.25)";
+
+          for (let i = 0; i < 20; i++) {
+            const x = (c2.width / 20) * i;
+            const y = c2.height / 2 + Math.sin(t2 + i * 0.4) * 40;
+            ctx2.beginPath();
+            ctx2.arc(x, y, 3, 0, Math.PI * 2);
+            ctx2.fill();
+
+            const y2 = c2.height / 2 - Math.sin(t2 + i * 0.4) * 40;
+            ctx2.beginPath();
+            ctx2.arc(x, y2, 2, 0, Math.PI * 2);
+            ctx2.fill();
+          }
+        }
+
+        // Scene 4 render
+        if (ctx4 && c4) {
+          ctx4.clearRect(0, 0, c4.width, c4.height);
+          t4 += 0.025;
+          ctx4.beginPath();
+          ctx4.moveTo(0, c4.height / 2);
+
+          for (let x = 0; x < c4.width; x += 15) {
+            const y = c4.height / 2 + Math.sin(x * 0.01 + t4) * 15;
+            ctx4.lineTo(x, y);
+          }
+          ctx4.strokeStyle = "rgba(13, 110, 110, 0.2)";
+          ctx4.lineWidth = 2;
+          ctx4.stroke();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+
+    })();
   </script>
+
 <script id="corpos-motion-runtime">
 (function () {
   if (window.__corposMotionV5) return;
@@ -882,4 +1426,5 @@
   });
 })();
 </script>
-</body></html>
+</body>
+</html>

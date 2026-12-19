@@ -63,12 +63,13 @@ async function notifyTelegram(text) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text }),
+      signal: AbortSignal.timeout(15000),
     });
   } catch {}
 }
 
 async function ghJson(url) {
-  const res = await fetch(url, { headers: GH_HEADERS });
+  const res = await fetch(url, { headers: GH_HEADERS, signal: AbortSignal.timeout(15000) });
   if (res.status === 403 || res.status === 429) {
     const err = new Error(`GitHub rate limit (${res.status})`);
     err.rateLimited = true;
@@ -80,7 +81,7 @@ async function ghJson(url) {
 
 async function fetchRaw(owner, repo, branch, filePath) {
   const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'CorpOS-Skill-Genome-Harvester/2.0' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'CorpOS-Skill-Genome-Harvester/2.0' }, signal: AbortSignal.timeout(15000) });
   if (!res.ok) return '';
   return (await res.text()).slice(0, 12000);
 }
@@ -98,6 +99,7 @@ async function callFreeLLM(prompt) {
           temperature: 0.2,
           messages: [{ role: 'user', content: prompt }],
         }),
+        signal: AbortSignal.timeout(25000),
       });
       if (r.ok) {
         const j = await r.json();
@@ -114,6 +116,7 @@ async function callFreeLLM(prompt) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        signal: AbortSignal.timeout(25000),
       });
       if (r.ok) {
         const j = await r.json();

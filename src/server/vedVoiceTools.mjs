@@ -3,7 +3,40 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 
-function sendJson(res, status, payload) {
+function applyVedCorsHeaders(req, res) {
+  const origin = String(req?.headers?.origin || '').trim();
+  if (
+    origin &&
+    (origin === 'https://praduman-supanekar.github.io' ||
+      origin === 'https://pancham2008.github.io' ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+  ) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  }
+}
+
+function readJsonArraySafe(filePath) {
+  if (!fs.existsSync(filePath)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8') || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJsonAtomicSafe(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmp = `${filePath}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmp, filePath);
+}
+
+function sendJson(res, status, payload, req = null) {
+  if (req) applyVedCorsHeaders(req, res);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -35,6 +68,7 @@ function queryCrm(rootDir, queryText = '') {
     return { dealsTotal: 0, leadsTotal: 0, deals: [], leads: [] };
   }
   const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+  db.exec('PRAGMA busy_timeout = 5000;');
   try {
     const tables = new Set(
       db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => String(r.name))
@@ -50,12 +84,18 @@ function queryCrm(rootDir, queryText = '') {
       const parts = [`${nameCol} AS name`];
       if (stateCol) parts.push(`${stateCol} AS status`);
       if (nicheCol) parts.push(`${nicheCol} AS niche`);
-      const rows = db.prepare(`SELECT ${parts.join(', ')} FROM ${table} ORDER BY rowid DESC LIMIT 30`).all();
       const q = String(queryText || '').trim().toLowerCase();
-      const filtered = q
-        ? rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q))
-        : rows;
-      return { total, items: filtered.slice(0, 15) };
+      if (q) {
+        const likeVal = `%${q}%`;
+        const searchCols = [nameCol, stateCol, nicheCol].filter(Boolean);
+        const whereClause = searchCols.map((c) => `LOWER(COALESCE(${c}, '')) LIKE ?`).join(' OR ');
+        const rows = db
+          .prepare(`SELECT ${parts.join(', ')} FROM ${table} WHERE ${whereClause} ORDER BY rowid DESC LIMIT 15`)
+          .all(...searchCols.map(() => likeVal));
+        return { total, items: rows };
+      }
+      const rows = db.prepare(`SELECT ${parts.join(', ')} FROM ${table} ORDER BY rowid DESC LIMIT 15`).all();
+      return { total, items: rows };
     };
     const d = readTable('agency_deals');
     const l = readTable('crm_leads');
@@ -159,12 +199,36 @@ function collectRawDailyFacts(rootDir) {
   const reminders = readJsonCount('.corpos/ved-reminders.json');
   const istTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
+  let agentStatusLine = 'Agents: 42 across 12 departments';
+  let failedLine = 'Failed/DLQ Tasks: 0';
+  try {
+    const dbPath = path.join(rootDir, '.corpos', 'corpos.sqlite');
+    if (fs.existsSync(dbPath)) {
+      const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+      db.exec('PRAGMA busy_timeout = 5000;');
+      try {
+        const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => String(r.name)));
+        if (tables.has('agents')) {
+          const totalAgents = Number(db.prepare('SELECT COUNT(*) AS c FROM agents').get()?.c || 0);
+          const activeAgents = Number(db.prepare("SELECT COUNT(*) AS c FROM agents WHERE status = 'ACTIVE'").get()?.c || 0);
+          const pausedOrQ = totalAgents - activeAgents;
+          agentStatusLine = `Agents: ${activeAgents}/${totalAgents} Active${pausedOrQ > 0 ? ` (${pausedOrQ} Paused/Quarantined)` : ' (All Online)'}`;
+        }
+        if (tables.has('dead_letter_queue')) {
+          const dlqOpen = Number(db.prepare("SELECT COUNT(*) AS c FROM dead_letter_queue WHERE status != 'RESOLVED'").get()?.c || 0);
+          failedLine = dlqOpen > 0 ? `Failed/DLQ Tasks: ${dlqOpen} open item(s) need attention` : 'Failed/DLQ Tasks: 0 (healthy)';
+        }
+      } finally {
+        db.close();
+      }
+    }
+  } catch {}
   return [
     `Time (IST): ${istTime}`,
-    `Agents: 42 across 12 departments (All Online)`,
+    agentStatusLine,
     `CRM: ${crm.dealsTotal} Active Deals, ${crm.leadsTotal} Leads, ${demoCount} Live Demos`,
     `Pending Email Drafts: ${drafts.length}, Saved Reminders: ${reminders.length}`,
-    `Failed Tasks/Builds: None detected (latest build passed)`,
+    failedLine,
     `Completed Today:\n${commitsRaw}`,
   ].join('\n');
 }
@@ -181,6 +245,7 @@ async function sendOwnerTelegramMessage(text) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: chatId, text: safeText }),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok || !data.ok) {
@@ -197,7 +262,7 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
   const remote = String(req.socket?.remoteAddress || '');
   const isLoopback = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
   if (!isLoopback) {
-    sendJson(res, 403, { ok: false, error: 'Loopback only' });
+    sendJson(res, 403, { ok: false, error: 'Loopback only' }, req);
     return true;
   }
 
@@ -231,20 +296,20 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
       }
 
       const tg = await sendOwnerTelegramMessage(`🎙️ Ved (CorpOS):\n${finalMsg}`);
-      sendJson(res, tg.ok ? 200 : 500, tg);
+      sendJson(res, tg.ok ? 200 : 500, tg, req);
       return true;
     }
 
     if (pathname === '/api/ved/tool/crm') {
       const crm = queryCrm(rootDir, body.query || '');
-      sendJson(res, 200, { ok: true, ...crm });
+      sendJson(res, 200, { ok: true, ...crm }, req);
       return true;
     }
 
     if (pathname === '/api/ved/tool/email-draft') {
       const draftsPath = path.join(rootDir, '.corpos', 'ved-email-drafts.json');
       fs.mkdirSync(path.dirname(draftsPath), { recursive: true });
-      const prev = fs.existsSync(draftsPath) ? JSON.parse(fs.readFileSync(draftsPath, 'utf8') || '[]') : [];
+      const prev = readJsonArraySafe(draftsPath);
       const draft = {
         id: `draft_${Date.now()}`,
         to: String(body.to || 'praduman.studio@gmail.com'),
@@ -254,11 +319,11 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
         createdAt: new Date().toISOString(),
       };
       prev.unshift(draft);
-      fs.writeFileSync(draftsPath, JSON.stringify(prev.slice(0, 50), null, 2), 'utf8');
+      writeJsonAtomicSafe(draftsPath, prev.slice(0, 50));
       const tg = await sendOwnerTelegramMessage(
         `📧 नवीन Email Draft (Approval साठी):\nTo: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.body.slice(0, 1200)}`
       );
-      sendJson(res, 200, { ok: true, draft, telegramNotified: tg.ok });
+      sendJson(res, 200, { ok: true, draft, telegramNotified: tg.ok }, req);
       return true;
     }
 
@@ -286,14 +351,14 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
         rawCommand: String(body.instruction || body.command || body.message || ''),
         rootDir,
       });
-      sendJson(res, result.ok ? 200 : 400, result);
+      sendJson(res, result.ok ? 200 : 400, result, req);
       return true;
     }
 
     if (pathname === '/api/ved/tool/schedule') {
       const remPath = path.join(rootDir, '.corpos', 'ved-reminders.json');
       fs.mkdirSync(path.dirname(remPath), { recursive: true });
-      const prev = fs.existsSync(remPath) ? JSON.parse(fs.readFileSync(remPath, 'utf8') || '[]') : [];
+      const prev = readJsonArraySafe(remPath);
       const entry = {
         id: `rem_${Date.now()}`,
         title: String(body.title || body.note || 'Founder Reminder'),
@@ -302,15 +367,15 @@ export async function handleVedVoiceToolRequest(req, res, rootDir = process.cwd(
         createdAt: new Date().toISOString(),
       };
       prev.unshift(entry);
-      fs.writeFileSync(remPath, JSON.stringify(prev.slice(0, 50), null, 2), 'utf8');
+      writeJsonAtomicSafe(remPath, prev.slice(0, 50));
       const tg = await sendOwnerTelegramMessage(
         `⏰ रिमाइंडर सेव्ह झाला:\n${entry.title}\nकधी: ${entry.when}`
       );
-      sendJson(res, 200, { ok: true, entry, telegramNotified: tg.ok });
+      sendJson(res, 200, { ok: true, entry, telegramNotified: tg.ok }, req);
       return true;
     }
 
-    sendJson(res, 404, { ok: false, error: `Unknown Ved tool route: ${pathname}` });
+    sendJson(res, 404, { ok: false, error: `Unknown Ved tool route: ${pathname}` }, req);
     return true;
   } catch (err) {
     sendJson(res, 500, { ok: false, error: err instanceof Error ? err.message : String(err) });

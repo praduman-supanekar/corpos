@@ -40,6 +40,7 @@ export async function dispatchColdEmailApprovalCardsForLeads(options: {
 
   let rows: Array<Record<string, unknown>> = [];
   const db = new DatabaseSync(dbPath, { open: true, readOnly: true });
+  db.exec('PRAGMA busy_timeout = 5000;');
   try {
     rows = db
       .prepare(`
@@ -63,6 +64,20 @@ export async function dispatchColdEmailApprovalCardsForLeads(options: {
       for (const v of Object.values(pMap)) {
         if (v?.to && (v.status === 'pending' || v.status === 'sending' || v.status === 'sent')) {
           alreadyQueued.add(String(v.to).trim().toLowerCase());
+        }
+      }
+    }
+  } catch {}
+  const coldQueuedPath = path.join(rootDir, '.corpos', 'cold_email_queued.json');
+  const coldQueuedMap: Record<string, { queuedAt: string; company: string }> = {};
+  try {
+    if (fs.existsSync(coldQueuedPath)) {
+      const parsed = JSON.parse(fs.readFileSync(coldQueuedPath, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          const norm = k.trim().toLowerCase();
+          alreadyQueued.add(norm);
+          coldQueuedMap[norm] = v as { queuedAt: string; company: string };
         }
       }
     }
@@ -127,6 +142,14 @@ export async function dispatchColdEmailApprovalCardsForLeads(options: {
     if (res.sent) {
       sentCards += 1;
       clients.push(companyName);
+      const normEmail = email.trim().toLowerCase();
+      coldQueuedMap[normEmail] = { queuedAt: new Date().toISOString(), company: companyName };
+      try {
+        fs.mkdirSync(path.dirname(coldQueuedPath), { recursive: true });
+        const tmp = `${coldQueuedPath}.tmp.${process.pid}`;
+        fs.writeFileSync(tmp, JSON.stringify(coldQueuedMap, null, 2), 'utf8');
+        fs.renameSync(tmp, coldQueuedPath);
+      } catch {}
     } else {
       failedCards += 1;
     }

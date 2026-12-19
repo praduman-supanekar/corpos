@@ -264,6 +264,7 @@ async function sendTelegram(text, inlineKeyboard = null) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   });
   return res.json();
 }
@@ -275,6 +276,8 @@ async function main() {
   const maxWaPerBatch = Number(process.env.CORPOS_DAILY_WA_BATCH || 5);
 
   const db = new DatabaseSync(findDb());
+  db.exec('PRAGMA busy_timeout = 5000;');
+  try {
   const rows = db
     .prepare(
       `SELECT lead_id, company_name, contact_name, stage, notes, opted_out, email, whatsapp_e164, phone, website
@@ -374,7 +377,6 @@ async function main() {
     }
   }
 
-  db.close();
   console.log(
     JSON.stringify({
       status: 'AUTO_LEAD_ROUTER_GEMINI_CUSTOM_OK',
@@ -386,6 +388,9 @@ async function main() {
       waRemaining: Math.max(0, waReady.length - waBatch.length),
     }),
   );
+  } finally {
+    try { db.close(); } catch {}
+  }
 }
 
 main().catch((err) => {
