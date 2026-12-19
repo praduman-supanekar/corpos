@@ -1375,6 +1375,7 @@ export async function buildStitchDemos(
         };
 
         let { html, pngBuffer } = await downloadPair(artifacts);
+        let transformedBy16Vaults = false;
         try {
           const { buildMultiLayerWebsite } = await import('../agency/multiLayerStudioEngine.ts');
           const upgraded = await buildMultiLayerWebsite({
@@ -1388,7 +1389,10 @@ export async function buildStitchDemos(
             env,
           });
           if (upgraded && upgraded.html && upgraded.html.length > 2500) {
-            html = upgraded.html;
+            html = upgraded.html
+              .replace(/https?:\/\/wa\.me\/[0-9?=&a-zA-Z0-9_%+-]*/gi, 'mailto:praduman.studio@gmail.com')
+              .replace(/tel:[+0-9\s-]+/gi, 'mailto:praduman.studio@gmail.com');
+            transformedBy16Vaults = true;
             console.error(`[16-Vault Engine] ✅ Analyzed & transformed ${spec.slug} into Multi-Scene Flagship (score=${upgraded.score}/100)`);
           }
         } catch (upErr) {
@@ -1446,7 +1450,7 @@ export async function buildStitchDemos(
         let refinementSucceeded = false;
 
         // Trigger 1 automatic refinement pass via edit_screens on the SAME key & projectId
-        if (audit.criticalIssues.length > 0 && artifacts.screenId) {
+        if (!transformedBy16Vaults && audit.criticalIssues.length > 0 && artifacts.screenId) {
           refinementTriggered = true;
           console.error(`[Stitch] ${spec.slug} refinement triggered (${audit.criticalIssues.length} issues): ${audit.criticalIssues.join(' | ')}`);
           try {
