@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Aakaar Modular &amp; Interior Studio | Baner, Pune</title>
+  <meta name="description" content="Awwwards-level Luxury Home Interior &amp; Modular Kitchen Studio in Baner, Pune featuring an interactive 2BHK / 3BHK / Villa Live Cost Estimator, Material Finish Showcase, and bilingual English / मराठी experience.">
+
+  <!-- Typography: Syne (Display/Architectural) + Plus Jakarta Sans (Clean Modern Body) + Noto Sans Devanagari (Clean Marathi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP 3.12.5 + ScrollTrigger Core Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    /* Signature Engine Mount & Architectural Scroll Progress */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!document.getElementById('signature-engine-mount')) {
+        const mount = document.createElement('div');
+        mount.id = 'signature-engine-mount';
+        mount.className = 'signature-engine-mount signature-engine';
+        mount.setAttribute('aria-hidden', 'true');
+        mount.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;';
+        const hero = document.getElementById('scene-hero') || document.body.firstElementChild || document.body;
+        hero.appendChild(mount);
+      }
+      let prog = document.getElementById('scroll-progress');
+      if (!prog) {
+        prog = document.createElement('div');
+        prog.id = 'scroll-progress';
+        prog.className = 'scroll-progress scroll-progress-bar';
+        prog.style.cssText = 'position:absolute;bottom:0;left:0;height:2px;width:0%;background:linear-gradient(90deg,#d4a373,#e2b689,#f7d4b2);box-shadow:0 0 8px rgba(212,163,115,0.6);pointer-events:none;z-index:130;transition:width 0.05s linear;';
+        const nav = document.querySelector('.lux-nav') || document.querySelector('header') || document.body;
+        if (nav) nav.appendChild(prog);
+      }
+      const syncScroll = () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+        document.documentElement.style.setProperty('--scroll-progress', pct + '%');
+        if (prog) prog.style.width = pct + '%';
+      };
+      window.addEventListener('scroll', syncScroll, { passive: true });
+      syncScroll();
+    });
+  </script>
+
+  <style>
+    /* -------------------------------------------------------------
+       CHAPTER DESIGN TOKENS & SURFACE MORPHING SYSTEM
+       ------------------------------------------------------------- */
+    :root {
+      /* Scene 1: Obsidian Noir & Precision Copper Blueprint */
+      --s1-bg: #0d0f12;
+      --s1-surface: #14181f;
+      --s1-card: rgba(22, 28, 38, 0.72);
+      --s1-border: rgba(212, 163, 115, 0.18);
+      --s1-accent: #d4a373;
+      --s1-accent-glow: rgba(212, 163, 115, 0.35);
+      --s1-text: #f7f5f0;
+      --s1-muted: #9ba3af;
+
+      /* Scene 2: Architectural Deep Slate & Brass Specs */
+      --s2-bg: #11151c;
+      --s2-surface: #19202c;
+      --s2-card: #1d2533;
+      --s2-border: rgba(226, 182, 137, 0.16);
+      --s2-accent: #e2b689;
+      --s2-accent-glow: rgba(226, 182, 137, 0.28);
+      --s2-text: #fdfaf6;
+      --s2-muted: #a6b1c2;
+
+      /* Scene 3: Warm Alabaster Chalk & Italian Walnut Craft */
+      --s3-bg: #f5f2eb;
+      --s3-surface: #eae5da;
+      --s3-card: #ffffff;
+      --s3-border: rgba(54, 43, 38, 0.12);
+      --s3-accent: #a85d34;
+      --s3-accent-glow: rgba(168, 93, 52, 0.22);
+      --s3-text: #1f1b18;
+      --s3-muted: #6b625b;
+
+      /* Scene 4: Smoked Champagne & Brushed Quartzite Ambience */
+      --s4-bg: #141113;
+      --s4-surface: #201a1e;
+      --s4-card: #282126;
+      --s4-border: rgba(234, 194, 162, 0.18);
+      --s4-accent: #eac2a2;
+      --s4-accent-glow: rgba(234, 194, 162, 0.32);
+      --s4-text: #fcf9f6;
+      --s4-muted: #b5a8b0;
+
+      /* Scene 5: Monastic Espresso Minimal Editorial */
+      --s5-bg: #0a0909;
+      --s5-surface: #121010;
+      --s5-border: rgba(255, 255, 255, 0.08);
+      --s5-accent: #d4a373;
+      --s5-text: #eae6e1;
+      --s5-muted: #7d7571;
+
+      /* Universal Dimensions */
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-xl: 32px;
+      --radius-pill: 9999px;
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-devanagari: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      --transition-snappy: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--s1-bg);
+      color: var(--s1-text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    body.lang-mr {
+      font-family: var(--font-devanagari);
+    }
+    body.lang-mr h1, body.lang-mr h2, body.lang-mr h3 {
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    /* -------------------------------------------------------------
+       SCENE CHAPTER CONTAINER STYLES (MULTI-SCENE SCROLL CHOREOGRAPHY)
+       ------------------------------------------------------------- */
+    .scene-chapter {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      padding: 108px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background 0.8s ease, color 0.6s ease;
+      overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .scene-chapter {
+        padding: 88px 18px 84px;
+      }
+    }
+
+    .container-wide {
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Chapter 1: Obsidian Noir & Precision Copper Blueprint */
+    #scene-hero {
+      background: radial-gradient(circle at 60% 20%, rgba(212, 163, 115, 0.16), transparent 50%),
+                  radial-gradient(circle at 20% 80%, rgba(30, 41, 59, 0.4), transparent 60%),
+                  var(--s1-bg);
+      color: var(--s1-text);
+      min-height: 100svh;
+      padding-top: 130px;
+    }
+
+    /* Chapter 2: Interactive Live Cost Estimator */
+    #scene-estimator {
+      background: linear-gradient(180deg, #0d0f12 0%, var(--s2-bg) 15%, var(--s2-bg) 85%, #181519 100%);
+      color: var(--s2-text);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Chapter 3: Material Finish & Modular Kitchen Showcase */
+    #scene-materials {
+      background: var(--s3-bg);
+      color: var(--s3-text);
+      box-shadow: inset 0 20px 40px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Chapter 4: Studio Craft & Pune Project Blueprints */
+    #scene-craft {
+      background: radial-gradient(circle at 75% 30%, rgba(234, 194, 162, 0.12), transparent 55%),
+                  var(--s4-bg);
+      color: var(--s4-text);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Chapter 5: Editorial Studio Inquiries */
+    #scene-footer {
+      background: var(--s5-bg);
+      color: var(--s5-text);
+      border-top: 1px solid var(--s5-border);
+      min-height: auto;
+      padding-bottom: 140px; /* Safe 112px+ clearance for floating dock */
+    }
+
+    /* Hairline Architectural Blueprint Grid Lines */
+    .blueprint-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-size: 56px 56px;
+      background-image: 
+        linear-gradient(to right, rgba(212, 163, 115, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 163, 115, 0.04) 1px, transparent 1px);
+      z-index: 1;
+    }
+
+    /* -------------------------------------------------------------
+       LUXURY HIGH-CONTRAST NAVBAR
+       ------------------------------------------------------------- */
+    .lux-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      background: rgba(13, 15, 18, 0.82);
+      border-bottom: 1px solid rgba(212, 163, 115, 0.15);
+      padding: 14px 24px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Architectural Header Scroll Progress Indicator */
+    .lux-nav::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: var(--scroll-progress, 0%);
+      background: linear-gradient(90deg, #d4a373 0%, #e2b689 50%, #f7d4b2 100%);
+      box-shadow: 0 0 10px rgba(212, 163, 115, 0.7);
+      pointer-events: none;
+      z-index: 130;
+      transition: width 0.05s linear;
+    }
+
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #d4a373 0%, #8c5b36 100%);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      color: #0d0f12;
+      box-shadow: 0 4px 14px rgba(212, 163, 115, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--s1-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .nav-anchor {
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #c4cad4;
+      letter-spacing: 0.03em;
+      transition: color 0.2s ease;
+      position: relative;
+    }
+
+    .nav-anchor:hover {
+      color: #d4a373;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Bilingual Pill Toggle */
+    .lang-pill-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 163, 115, 0.25);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: var(--radius-pill);
+      color: #9ba3af;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #d4a373;
+      color: #0d0f12;
+      box-shadow: 0 2px 8px rgba(212, 163, 115, 0.4);
+    }
+
+    /* Primary Tactile Buttons (AWWWARDS Craft standard 48px+) */
+    .lux-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: var(--transition-snappy);
+      border: 1px solid transparent;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .lux-btn-primary {
+      background: linear-gradient(135deg, #d4a373 0%, #aa6d3c 100%);
+      color: #0e0f12;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px var(--s1-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .lux-btn-primary:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 14px 30px rgba(212, 163, 115, 0.45);
+      color: #000;
+    }
+
+    /* Tactile Active Press (Layer 3 Craft) */
+    .lux-btn:active,
+    .lux-btn-primary:active,
+    .lux-btn-ghost:active,
+    .lux-btn-white-accent:active,
+    .config-pill:active,
+    .module-chip:active,
+    .tier-btn:active,
+    .material-tab-pill:active,
+    .lang-btn:active,
+    button:active {
+      transform: scale(0.96) translateY(1px) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+      transition: transform 0.08s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .lux-btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: #f7f5f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .lux-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #d4a373;
+      transform: translateY(-2px);
+    }
+
+    .lux-btn-white-accent {
+      background: #a85d34;
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(168, 93, 52, 0.28);
+    }
+    .lux-btn-white-accent:hover {
+      background: #8e4c27;
+      transform: translateY(-2px);
+    }
+
+    /* -------------------------------------------------------------
+       SCENE 1: CINEMATIC HERO & BLUEPRINT DECK
+       ------------------------------------------------------------- */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(212, 163, 115, 0.12);
+      border: 1px solid rgba(212, 163, 115, 0.3);
+      color: #e2b689;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d4a373;
+      box-shadow: 0 0 10px #d4a373;
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5.2vw, 68px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 22px;
+    }
+
+    .hero-title span.copper {
+      background: linear-gradient(135deg, #f7d4b2 0%, #d4a373 50%, #9e6d42 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(16px, 1.8vw, 18px);
+      color: var(--s1-muted);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 34px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Live Blueprint Stage Card */
+    .blueprint-deck {
+      position: relative;
+      background: var(--s1-card);
+      border: 1px solid var(--s1-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .blueprint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(212, 163, 115, 0.2);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .blueprint-badge {
+      font-family: monospace;
+      font-size: 11px;
+      color: #d4a373;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .blueprint-coords {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--s1-muted);
+    }
+
+    .stage-svg-frame {
+      width: 100%;
+      height: 250px;
+      background: rgba(10, 13, 17, 0.8);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .blueprint-specs-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .spec-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .spec-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-lbl {
+      font-size: 10px;
+      color: var(--s1-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Ambient Hero Canvas */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+    }
+
+    /* -------------------------------------------------------------
+       SCENE 2: INTERACTIVE LIVE COST ESTIMATOR
+       ------------------------------------------------------------- */
+    .section-headline-block {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 52px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .sec-dark-eyebrow {
+      color: #e2b689;
+    }
+    .sec-light-eyebrow {
+      color: #a85d34;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 4.2vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+      margin-bottom: 16px;
+    }
+
+    .section-subtext {
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* Estimator Layout: Interactive Controller + Live Output Receipt */
+    .estimator-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .estimator-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .calc-card {
+      background: var(--s2-card);
+      border: 1px solid var(--s2-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 600px) {
+      .calc-card {
+        padding: 20px 16px;
+      }
+    }
+
+    .calc-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d8dfeb;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Step 1: Flat Configuration Pill Selectors */
+    .pill-selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .config-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition-snappy);
+      user-select: none;
+    }
+
+    .config-pill:hover {
+      border-color: rgba(226, 182, 137, 0.5);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .config-pill.active {
+      background: linear-gradient(145deg, rgba(226, 182, 137, 0.18), rgba(226, 182, 137, 0.04));
+      border-color: var(--s2-accent);
+      box-shadow: 0 0 18px rgba(226, 182, 137, 0.2);
+    }
+
+    .config-pill .type-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+      display: block;
+    }
+
+    .config-pill .type-subtitle {
+      font-size: 11px;
+      color: var(--s2-muted);
+      margin-top: 3px;
+      display: block;
+    }
+
+    /* Step 2: Room Modules Multi-Select Grid */
+    .module-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 500px) {
+      .module-chips-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .module-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition-snappy);
+      user-select: none;
+    }
+
+    .module-chip:hover {
+      border-color: rgba(226, 182, 137, 0.35);
+    }
+
+    .module-chip.selected {
+      background: rgba(226, 182, 137, 0.1);
+      border-color: var(--s2-accent);
+    }
+
+    .module-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f0f3f8;
+    }
+
+    .module-indicator {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: #0d0f12;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .module-chip.selected .module-indicator {
+      background: var(--s2-accent);
+      border-color: var(--s2-accent);
+      font-weight: 800;
+    }
+
+    /* Step 3: Finish Tier Segmented Tabs */
+    .tier-segment-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tier-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-pill);
+      color: var(--s2-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .tier-btn.active {
+      background: #e2b689;
+      color: #11151c;
+      box-shadow: 0 4px 12px rgba(226, 182, 137, 0.35);
+    }
+
+    /* Estimator Live Budget Receipt Card */
+    .receipt-panel {
+      position: sticky;
+      top: 100px;
+      background: linear-gradient(165deg, #1d2533 0%, #151a24 100%);
+      border: 1px solid var(--s2-border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .receipt-header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+    }
+
+    .receipt-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--s2-accent);
+    }
+
+    .receipt-calc-num {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 3.8vw, 44px);
+      font-weight: 800;
+      color: #ffffff;
+      margin: 8px 0 4px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-calc-sub {
+      font-size: 12px;
+      color: var(--s2-muted);
+    }
+
+    .breakdown-list {
+      list-style: none;
+      margin-bottom: 26px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+    }
+
+    .breakdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .breakdown-label {
+      color: var(--s2-muted);
+    }
+
+    .breakdown-val {
+      font-weight: 700;
+      color: #f7f9fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .warranty-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(226, 182, 137, 0.08);
+      border: 1px solid rgba(226, 182, 137, 0.2);
+      margin-bottom: 22px;
+      font-size: 12px;
+      color: #e2b689;
+    }
+
+    /* -------------------------------------------------------------
+       SCENE 3: MATERIAL FINISH & MODULAR KITCHEN SHOWCASE (LIGHT SCENE)
+       ------------------------------------------------------------- */
+    .filter-pills-wrapper {
+      max-width: 100%;
+      margin: 0 auto 36px;
+    }
+
+    .horiz-pills-rail {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 8px 4px 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+
+    .horiz-pills-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .material-tab-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      min-height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(54, 43, 38, 0.18);
+      background: #ffffff;
+      color: var(--s3-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-snappy);
+    }
+
+    .material-tab-pill:hover {
+      border-color: var(--s3-accent);
+      color: var(--s3-text);
+    }
+
+    .material-tab-pill.active {
+      background: var(--s3-text);
+      color: #ffffff;
+      border-color: var(--s3-text);
+      box-shadow: 0 6px 18px rgba(31, 27, 24, 0.2);
+    }
+
+    /* Editorial Material Spotlight Grid */
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .materials-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .materials-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .material-card {
+      background: var(--s3-card);
+      border: 1px solid var(--s3-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(54, 43, 38, 0.05);
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .material-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 42px rgba(54, 43, 38, 0.12);
+      border-color: var(--s3-accent);
+    }
+
+    .mat-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .mat-num-code {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--s3-accent);
+      letter-spacing: 0.08em;
+    }
+
+    .mat-grade-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(168, 93, 52, 0.1);
+      color: var(--s3-accent);
+    }
+
+    .mat-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--s3-text);
+      margin-bottom: 8px;
+    }
+
+    .mat-desc {
+      font-size: 13.5px;
+      color: var(--s3-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .mat-specs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(54, 43, 38, 0.12);
+    }
+
+    .mat-spec-item {
+      font-size: 11px;
+    }
+    .mat-spec-label {
+      color: #8c827a;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+    }
+    .mat-spec-val {
+      font-weight: 700;
+      color: var(--s3-text);
+      margin-top: 2px;
+    }
+
+    /* -------------------------------------------------------------
+       SCENE 4: SMOKED AMBIENCE & ARCHITECTURAL CASE STUDIES
+       ------------------------------------------------------------- */
+    .craft-layout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 960px) {
+      .craft-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .case-card {
+      background: var(--s4-card);
+      border: 1px solid var(--s4-border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition-snappy);
+    }
+
+    .case-card:hover {
+      border-color: var(--s4-accent);
+      transform: translateY(-4px);
+    }
+
+    .case-locality-tag {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--s4-accent);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .case-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .case-excerpt {
+      font-size: 13.5px;
+      color: var(--s4-muted);
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .case-stats-dock {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-single span {
+      display: block;
+    }
+    .stat-single .stat-v {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fcf9f6;
+    }
+    .stat-single .stat-l {
+      font-size: 10px;
+      color: var(--s4-muted);
+      text-transform: uppercase;
+    }
+
+    /* -------------------------------------------------------------
+       SCENE 5: EDITORIAL FOOTER & DIRECT INQUIRY
+       ------------------------------------------------------------- */
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+    }
+
+    @media (max-width: 850px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+    }
+
+    .footer-brand-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .footer-brand-desc {
+      font-size: 14.5px;
+      color: var(--s5-muted);
+      max-width: 460px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .footer-inquiry-box {
+      background: var(--s5-surface);
+      border: 1px solid var(--s5-border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+    }
+
+    .footer-box-heading {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--s5-accent);
+      margin-bottom: 12px;
+    }
+
+    .footer-mail-link {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 2.2vw, 22px);
+      color: #ffffff;
+      text-decoration: none;
+      word-break: break-all;
+      display: inline-block;
+      margin-bottom: 18px;
+      transition: color 0.2s ease;
+    }
+
+    .footer-mail-link:hover {
+      color: var(--s5-accent);
+    }
+
+    .footer-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      color: var(--s5-muted);
+    }
+
+    .footer-back-agency {
+      color: #d4a373;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s ease;
+    }
+    .footer-back-agency:hover {
+      text-decoration: underline;
+    }
+
+    /* -------------------------------------------------------------
+       FLOATING GLASSMORPHISM BOTTOM ACTION DOCK
+       (Strict: border-radius:20px; inset-inline:12px; bottom:12px)
+       ------------------------------------------------------------- */
+    .lux-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 110;
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px 10px 18px;
+      border-radius: 20px;
+      background: rgba(18, 22, 29, 0.88);
+      border: 1px solid rgba(212, 163, 115, 0.3);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6);
+      transform: translateY(0);
+      transition: var(--transition-smooth);
+    }
+
+    .dock-meta-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dock-indicator-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(212, 163, 115, 0.16);
+      border: 1px solid rgba(212, 163, 115, 0.35);
+      color: #d4a373;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .dock-text-wrap {
+      min-width: 0;
+    }
+
+    .dock-title-label {
+      font-size: 11px;
+      color: #9ba3af;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-price-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* -------------------------------------------------------------
+       INSTANT SITE VISIT & SPECIFICATION BROCHURE MODAL / DRAWER
+       ------------------------------------------------------------- */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(8, 10, 14, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-modal {
+      width: 100%;
+      max-width: 520px;
+      background: #151922;
+      border: 1px solid rgba(212, 163, 115, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+      transform: translateY(20px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .drawer-overlay.open .drawer-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .drawer-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .drawer-close-btn:hover {
+      background: rgba(212, 163, 115, 0.3);
+    }
+
+    .drawer-header {
+      margin-bottom: 24px;
+    }
+
+    .drawer-h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .drawer-p {
+      font-size: 13.5px;
+      color: var(--s1-muted);
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cdd5e0;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: #d4a373;
+    }
+
+    .drawer-actions-row {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .drawer-actions-row .lux-btn {
+      flex: 1;
+    }
+
+    /* Architectural CAD Blueprint Vector in Hero */
+    .cad-blueprint-svg {
+      width: 100%;
+      height: 100%;
+      stroke: #d4a373;
+      fill: none;
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Fallback safety for GSAP reveals */
+    .gsap-reveal {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+<!-- CORPOS_MOTION_ENGINE_V5 (general) -->
+<style id="corpos-motion-engine">
+  :root {
+    --corpos-accent: #0F766E;
+    --corpos-accent2: #F59E0B;
+    --corpos-glow-a: rgba(15, 118, 110, 0.16);
+    --corpos-glow-b: rgba(245, 158, 11, 0.14);
+  }
+  html { scroll-behavior: auto; }
+  body { position: relative; overflow-x: clip; }
+
+  #corpos-scroll-bar {
+    position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
+    background: linear-gradient(90deg, var(--corpos-accent), var(--corpos-accent2), var(--corpos-accent));
+    background-size: 200% 100%;
+    animation: corposBarFlow 3s linear infinite;
+    z-index: 9999; pointer-events: none;
+    box-shadow: 0 0 14px var(--corpos-accent);
+  }
+  @keyframes corposBarFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+  header {
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  }
+
+  /* MARQUEE_CSS_CLEANED_V1: Zero marquee ribbons + floating bottom-bar footer clearance */
+  footer { padding-bottom: 112px !important; }
+  @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+  #corpos-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  #corpos-orbit-ring {
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    animation: corposOrbitSpin 28s linear infinite;
+  }
+  
+  @keyframes corposOrbitSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  main, footer {
+    position: relative; z-index: 1;
+  }
+
+  /* Magic UI Spotlight Card Hover & Interactive Elevation */
+  main article, [class*="rounded-2xl"], [class*="rounded-3xl"] {
+    position: relative;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+  }
+  main article:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px -12px var(--corpos-glow-a);
+  }
+  .corpos-spotlight {
+    --mx: 50%; --my: 50%;
+    background-image: radial-gradient(320px circle at var(--mx) var(--my), var(--corpos-glow-a), transparent 72%);
+  }
+
+  /* Apple Shimmer & Magnetic Tactile Buttons */
+  button, a[class*="bg-"] {
+    position: relative; overflow: hidden;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  }
+  button.corpos-shimmer::after, a.corpos-shimmer::after {
+    content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
+    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.42) 50%, transparent 85%);
+    animation: corposSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes corposSweep { 0%, 50% { left: -120%; } 100% { left: 160%; } }
+  button:active, a:active { transform: scale(0.95) !important; }
+
+  .corpos-ripple {
+    position: absolute; border-radius: 9999px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, var(--corpos-glow-a) 60%, transparent 100%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: corposRippleOut 520ms ease-out forwards;
+  }
+  @keyframes corposRippleOut {
+    to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #corpos-particle-canvas, #corpos-orbit-ring { display: none !important; }
+  }
+</style>
+<!-- CORPOS_MOTION_CDNS_V5 -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<!-- /CORPOS_MOTION_CDNS_V5 -->
+</head>
+<body class="lang-en">
+
+  <!-- =============================================================
+       LUXURY HIGH-CONTRAST NAVBAR & BILINGUAL EN/MR SWITCHER
+       ============================================================= -->
+  <header class="lux-nav" id="main-nav">
+    <div class="nav-inner">
+      <a href="#scene-hero" class="brand-mark" aria-label="Aakaar Studio">
+        <div class="brand-monogram">AA</div>
+        <div>
+          <div class="brand-title" id="t-brand-title">AAKAAR STUDIO</div>
+          <div class="brand-subtitle" id="t-brand-sub">Baner • Pune | Architecture &amp; Interiors</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#scene-hero" class="nav-anchor" id="t-nav-overview">Studio Overview</a>
+        <a href="#scene-estimator" class="nav-anchor" id="t-nav-estimator">Live Cost Estimator</a>
+        <a href="#scene-materials" class="nav-anchor" id="t-nav-materials">Material Finishes</a>
+        <a href="#scene-craft" class="nav-anchor" id="t-nav-projects">Pune Blueprints</a>
+        <a href="#scene-footer" class="nav-anchor" id="t-nav-contact">Inquiries</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Bilingual English / Marathi Pill Switcher -->
+        <div class="lang-pill-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-lang-mr" onclick="setLanguage('mr')">मराठी</button>
+        </div>
+
+        <button type="button" class="lux-btn lux-btn-primary" onclick="openDrawer('consultation')" id="t-nav-cta">
+          Request Consultation
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- =============================================================
+       SCENE 1: CINEMATIC HERO & ARCHITECTURAL BLUEPRINT DECK
+       Obsidian Noir & Precision Copper Blueprint Mood
+       ============================================================= -->
+  <section class="scene-chapter" id="scene-hero" data-scene="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="blueprint-grid-overlay"></div>
+
+    <div class="container-wide">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot"></span>
+            <span id="t-hero-eyebrow">Aakaar Design Lab • Baner, Pune</span>
+          </div>
+
+          <h1 class="hero-title" id="t-hero-title">
+            Precision modular kitchens &amp; <span class="copper">architectural interiors</span> crafted for Pune.
+          </h1>
+
+          <p class="hero-desc" id="t-hero-desc">
+            Direct factory precision, German Hafele &amp; Hettich hardware ergonomics, zero-gap Italian PU finishes, and complete turn-key handover backed by an unconditional 10-year warranty.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#scene-estimator" class="lux-btn lux-btn-primary" id="t-hero-cta-est">
+              Launch Cost Estimator →
+            </a>
+            <button type="button" class="lux-btn lux-btn-ghost" onclick="openDrawer('brochure')" id="t-hero-cta-brochure">
+              Download Lookbook PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Architectural Blueprint Deck -->
+        <div class="blueprint-deck gsap-reveal">
+          <div class="blueprint-header">
+            <div>
+              <div class="blueprint-badge" id="t-blueprint-badge">CAD SPEC // AA-BNR-2025</div>
+              <div style="font-weight: 700; font-size: 14px; color: #fff; margin-top: 2px;" id="t-blueprint-project">
+                The Balmoral Riverside, Baner
+              </div>
+            </div>
+            <div class="blueprint-coords">18.5590° N, 73.7788° E</div>
+          </div>
+
+          <!-- Dynamic Vector Floorplan Blueprint -->
+          <div class="stage-svg-frame">
+            <svg class="cad-blueprint-svg" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Architectural Envelope -->
+              <rect x="25" y="25" width="450" height="250" stroke="#d4a373" stroke-width="1.8" stroke-dasharray="none" opacity="0.85"/>
+              
+              <!-- Kitchen Island and Cabinet Grid -->
+              <rect x="50" y="50" width="130" height="90" stroke="#e2b689" stroke-width="1.2" opacity="0.7"/>
+              <line x1="50" y1="80" x2="180" y2="80" stroke="#e2b689" stroke-width="0.8" stroke-dasharray="3 3"/>
+              <line x1="50" y1="110" x2="180" y2="110" stroke="#e2b689" stroke-width="0.8" stroke-dasharray="3 3"/>
+              
+              <!-- Living & Dining Blueprint Division -->
+              <line x1="210" y1="25" x2="210" y2="180" stroke="#d4a373" stroke-width="1.4"/>
+              <line x1="210" y1="180" x2="350" y2="180" stroke="#d4a373" stroke-width="1.4"/>
+              
+              <!-- Master Bedroom Wardrobe Run -->
+              <rect x="240" y="50" width="200" height="100" stroke="#d4a373" stroke-width="1" opacity="0.6"/>
+              <rect x="360" y="50" width="80" height="28" stroke="#e2b689" stroke-width="1.2" fill="rgba(212,163,115,0.08)"/>
+              
+              <!-- TV Unit Fluted Slat Marker -->
+              <line x1="240" y1="220" x2="380" y2="220" stroke="#e2b689" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="310" cy="220" r="4" fill="#d4a373"/>
+              
+              <!-- Acoustic False Ceiling Coving Accent -->
+              <rect x="40" y="175" width="140" height="85" stroke="#9ba3af" stroke-width="0.8" stroke-dasharray="4 4" opacity="0.6"/>
+              
+              <!-- Dimension Callouts -->
+              <text x="65" y="70" fill="#d4a373" font-family="monospace" font-size="10" letter-spacing="1">MODULAR KITCHEN</text>
+              <text x="255" y="70" fill="#9ba3af" font-family="monospace" font-size="10">MASTER SUITE</text>
+              <text x="65" y="215" fill="#9ba3af" font-family="monospace" font-size="9">ACOUSTIC COVE</text>
+              <text x="250" y="250" fill="#e2b689" font-family="monospace" font-size="9">CONCEALED AMBIENT LED</text>
+            </svg>
+          </div>
+
+          <div class="blueprint-specs-table">
+            <div class="spec-box">
+              <div class="spec-num">45 Days</div>
+              <div class="spec-lbl" id="t-spec-1">Handover Cycle</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-num">10 Years</div>
+              <div class="spec-lbl" id="t-spec-2">Hardware Warranty</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-num">100% PU</div>
+              <div class="spec-lbl" id="t-spec-3">Factory Finish</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SCENE 2: INTERACTIVE LIVE COST ESTIMATOR
+       Deep Architectural Slate & Brass Specs
+       ============================================================= -->
+  <section class="scene-chapter" id="scene-estimator" data-scene="estimator">
+    <div class="container-wide">
+      <div class="section-headline-block">
+        <span class="section-eyebrow sec-dark-eyebrow" id="t-est-eyebrow">Real-Time Cost Architecture</span>
+        <h2 class="section-title" id="t-est-title">Live 2BHK / 3BHK / Villa Interior Estimator</h2>
+        <p class="section-subtext" style="color: var(--s2-muted);" id="t-est-sub">
+          Select your Pune apartment configuration, tailor your room modules, and switch between material finish tiers for transparent factory pricing.
+        </p>
+      </div>
+
+      <div class="estimator-layout">
+        <!-- Controller Card -->
+        <div class="calc-card gsap-reveal">
+          <!-- Step 1: Home Type Selection -->
+          <div class="calc-group-title">
+            <span id="t-step1-lbl">1. Select Home Typology</span>
+            <span style="font-family: monospace; font-size: 11px; color: var(--s2-accent);">CONFIG.01</span>
+          </div>
+          <div class="pill-selector-row" role="radiogroup" aria-label="Home Typology">
+            <div class="config-pill active" id="opt-2bhk" onclick="setHomeType('2bhk')">
+              <span class="type-title">2 BHK</span>
+              <span class="type-subtitle" id="t-pill-2bhk-sub">Compact ~850 sq.ft</span>
+            </div>
+            <div class="config-pill" id="opt-3bhk" onclick="setHomeType('3bhk')">
+              <span class="type-title">3 BHK</span>
+              <span class="type-subtitle" id="t-pill-3bhk-sub">Standard ~1350 sq.ft</span>
+            </div>
+            <div class="config-pill" id="opt-villa" onclick="setHomeType('villa')">
+              <span class="type-title">4 BHK / Villa</span>
+              <span class="type-subtitle" id="t-pill-villa-sub">Grand ~2400+ sq.ft</span>
+            </div>
+          </div>
+
+          <!-- Step 2: Room Modules -->
+          <div class="calc-group-title">
+            <span id="t-step2-lbl">2. Select Scope &amp; Rooms</span>
+            <span style="font-family: monospace; font-size: 11px; color: var(--s2-accent);">MODULES.02</span>
+          </div>
+          <div class="module-chips-grid">
+            <div class="module-chip selected" id="mod-kitchen" onclick="toggleModule('kitchen')">
+              <div>
+                <div class="module-name" id="t-mod-kitchen">Modular Kitchen + Hafele Drawers</div>
+                <div style="font-size: 11px; color: var(--s2-muted);" id="t-mod-kitchen-sub">Waterproof Marine Ply base</div>
+              </div>
+              <div class="module-indicator">✓</div>
+            </div>
+
+            <div class="module-chip selected" id="mod-wardrobes" onclick="toggleModule('wardrobes')">
+              <div>
+                <div class="module-name" id="t-mod-wardrobes">Floor-to-Ceiling Wardrobes</div>
+                <div style="font-size: 11px; color: var(--s2-muted);" id="t-mod-wardrobes-sub">Soft-close telescopic systems</div>
+              </div>
+              <div class="module-indicator">✓</div>
+            </div>
+
+            <div class="module-chip selected" id="mod-ceiling" onclick="toggleModule('ceiling')">
+              <div>
+                <div class="module-name" id="t-mod-ceiling">Gyproc False Ceiling &amp; Warm Coving</div>
+                <div style="font-size: 11px; color: var(--s2-muted);" id="t-mod-ceiling-sub">Concealed ambient LED channels</div>
+              </div>
+              <div class="module-indicator">✓</div>
+            </div>
+
+            <div class="module-chip selected" id="mod-tv" onclick="toggleModule('tv')">
+              <div>
+                <div class="module-name" id="t-mod-tv">Acoustic TV Lounge &amp; Fluted Wall</div>
+                <div style="font-size: 11px; color: var(--s2-muted);" id="t-mod-tv-sub">Italian stone or charcoal louvers</div>
+              </div>
+              <div class="module-indicator">✓</div>
+            </div>
+          </div>
+
+          <!-- Step 3: Material Finish Tier -->
+          <div class="calc-group-title">
+            <span id="t-step3-lbl">3. Choose Material Finish Tier</span>
+            <span style="font-family: monospace; font-size: 11px; color: var(--s2-accent);">TIER.03</span>
+          </div>
+          <div class="tier-segment-bar" role="tablist">
+            <button type="button" class="tier-btn" id="tier-btn-essential" onclick="setTier('essential')">
+              <span id="t-tier-ess">Essential Finish</span>
+            </button>
+            <button type="button" class="tier-btn active" id="tier-btn-premium" onclick="setTier('premium')">
+              <span id="t-tier-prem">Premium Acrylic</span>
+            </button>
+            <button type="button" class="tier-btn" id="tier-btn-luxury" onclick="setTier('luxury')">
+              <span id="t-tier-lux">Luxury Italian PU</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Estimate Receipt -->
+        <div class="receipt-panel gsap-reveal">
+          <div class="receipt-header">
+            <span class="receipt-tag" id="t-receipt-tag">ESTIMATED INVESTMENT RANGE</span>
+            <div class="receipt-calc-num" id="live-budget-display">₹6.45L – ₹7.25L</div>
+            <div class="receipt-calc-sub" id="t-receipt-inclusive">Includes design, fabrication, delivery &amp; installation in Pune</div>
+          </div>
+
+          <ul class="breakdown-list">
+            <li class="breakdown-item">
+              <span class="breakdown-label" id="t-item-config">Home Configuration:</span>
+              <span class="breakdown-val" id="summary-hometype">2 BHK (Compact)</span>
+            </li>
+            <li class="breakdown-item">
+              <span class="breakdown-label" id="t-item-tier">Finish Tier:</span>
+              <span class="breakdown-val" id="summary-tier">Premium Acrylic &amp; Laminate</span>
+            </li>
+            <li class="breakdown-item">
+              <span class="breakdown-label" id="t-item-modules">Active Rooms:</span>
+              <span class="breakdown-val" id="summary-modules-count">4 Modules Selected</span>
+            </li>
+            <li class="breakdown-item">
+              <span class="breakdown-label" id="t-item-handover">Factory Handover:</span>
+              <span class="breakdown-val">45 Working Days</span>
+            </li>
+          </ul>
+
+          <div class="warranty-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span id="t-receipt-warranty">10-Year Comprehensive Hardware Warranty Included</span>
+          </div>
+
+          <button type="button" class="lux-btn lux-btn-primary" style="width: 100%;" onclick="openDrawer('estimate-inquiry')" id="t-receipt-cta">
+            Lock This Estimate &amp; Book Visit
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SCENE 3: MATERIAL FINISH & MODULAR KITCHEN SHOWCASE
+       Warm Alabaster Chalk & Italian Walnut Craft
+       ============================================================= -->
+  <section class="scene-chapter" id="scene-materials" data-scene="materials">
+    <div class="container-wide">
+      <div class="section-headline-block">
+        <span class="section-eyebrow sec-light-eyebrow" id="t-mat-eyebrow">Material Tactility &amp; Hardware</span>
+        <h2 class="section-title" id="t-mat-title">Direct Factory Finishes &amp; Precision Materials</h2>
+        <p class="section-subtext" style="color: var(--s3-muted);" id="t-mat-sub">
+          Inspected in our European-equipped manufacturing floor. Zero local subcontracting. Every edge-band seamlessly laser-sealed.
+        </p>
+      </div>
+
+      <!-- Category Filter Pills Bar (No Clipping / Touch Optimized) -->
+      <div class="filter-pills-wrapper">
+        <div class="horiz-pills-rail" role="tablist">
+          <button type="button" class="material-tab-pill active" onclick="filterMaterials('all', this)" id="t-pill-mat-all">All Finishes (6)</button>
+          <button type="button" class="material-tab-pill" onclick="filterMaterials('kitchen', this)" id="t-pill-mat-kitch">Modular Kitchens</button>
+          <button type="button" class="material-tab-pill" onclick="filterMaterials('wardrobe', this)" id="t-pill-mat-ward">Wardrobes &amp; Fluting</button>
+          <button type="button" class="material-tab-pill" onclick="filterMaterials('surfaces', this)" id="t-pill-mat-surf">Stone &amp; Quartz Surfaces</button>
+        </div>
+      </div>
+
+      <!-- Material Cards Spotlight Grid -->
+      <div class="materials-grid" id="materials-container">
+        <!-- Card 1 -->
+        <div class="material-card" data-cat="kitchen">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.01 / KITCHEN</span>
+              <span class="mat-grade-pill">IS:710 Marine</span>
+            </div>
+            <h3 class="mat-title" id="t-mat1-title">Anti-Fingerprint Super Matte Acrylic</h3>
+            <p class="mat-desc" id="t-mat1-desc">
+              Imported 2mm Austrian Senosan acrylic bonded with PUR waterproof glue. Scratch-resistant, thermally healed micro-scuffs.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Core Board</div>
+              <div class="mat-spec-val">Boiling Waterproof Ply</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Hardware Fit</div>
+              <div class="mat-spec-val">Hafele Matrix Box</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="material-card" data-cat="kitchen">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.02 / KITCHEN</span>
+              <span class="mat-grade-pill">Zero VOC</span>
+            </div>
+            <h3 class="mat-title" id="t-mat2-title">Italian High-Gloss Sayerlack PU</h3>
+            <p class="mat-desc" id="t-mat2-desc">
+              Multi-coat automated robotic spray finish with 95+ mirror gloss reflection, non-yellowing UV inhibitors, and chamfered J-pull grooves.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Coating Depth</div>
+              <div class="mat-spec-val">6-Coat Lacquer</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Edge Profile</div>
+              <div class="mat-spec-val">Seamless 45° Bevel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="material-card" data-cat="wardrobe">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.03 / WARDROBE</span>
+              <span class="mat-grade-pill">Fluted Aluminum</span>
+            </div>
+            <h3 class="mat-title" id="t-mat3-title">Smoked Glass &amp; Champagne Anodized Frames</h3>
+            <p class="mat-desc" id="t-mat3-desc">
+              Slim 18mm architectural aluminum profiles with concealed soft-close floor gliders and integrated 3000K warm strip sensor illumination.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Glass Type</div>
+              <div class="mat-spec-val">Toughened 5mm Tint</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Motion Slider</div>
+              <div class="mat-spec-val">Hettich TopLine XL</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="material-card" data-cat="wardrobe">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.04 / WARDROBE</span>
+              <span class="mat-grade-pill">Natural Grain</span>
+            </div>
+            <h3 class="mat-title" id="t-mat4-title">Quarter-Sawn Smoked Oak Veneer</h3>
+            <p class="mat-desc" id="t-mat4-desc">
+              Sustainably harvested real timber sheets book-matched and cold-pressed with open-pore polyurethane tactile oil sealer.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Grain Pattern</div>
+              <div class="mat-spec-val">Linear Bookmatched</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Protection</div>
+              <div class="mat-spec-val">Anti-Termite Marine</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="material-card" data-cat="surfaces">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.05 / SURFACES</span>
+              <span class="mat-grade-pill">Heat Proof 1200°C</span>
+            </div>
+            <h3 class="mat-title" id="t-mat5-title">Full-Body Sintered Quartzite Countertops</h3>
+            <p class="mat-desc" id="t-mat5-desc">
+              Ultra-compact porcelain sintered slabs resistant to turmeric stains, lemon acids, hot pans, and sharp knife scratching.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Stain Resistance</div>
+              <div class="mat-spec-val">100% Non-Porous</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Thickness</div>
+              <div class="mat-spec-val">15mm Mitred Apron</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="material-card" data-cat="surfaces">
+          <div>
+            <div class="mat-card-header">
+              <span class="mat-num-code">MAT.06 / SURFACES</span>
+              <span class="mat-grade-pill">Acoustic NRC 0.85</span>
+            </div>
+            <h3 class="mat-title" id="t-mat6-title">Charcoal Slat Acoustic Louver Panels</h3>
+            <p class="mat-desc" id="t-mat6-desc">
+              Architectural recycled felt backing paired with precision CNC-machined walnut timber slats for warm living room TV wall acoustics.
+            </p>
+          </div>
+          <div class="mat-specs-row">
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Sound Absorber</div>
+              <div class="mat-spec-val">Recycled PET Felt</div>
+            </div>
+            <div class="mat-spec-item">
+              <div class="mat-spec-label">Installation</div>
+              <div class="mat-spec-val">Hidden Z-Clips</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SCENE 4: SMOKED AMBIENCE & ARCHITECTURAL CASE STUDIES
+       Smoked Champagne & Brushed Quartzite Ambience
+       ============================================================= -->
+  <section class="scene-chapter" id="scene-craft" data-scene="craft">
+    <div class="container-wide">
+      <div class="section-headline-block">
+        <span class="section-eyebrow" style="color: var(--s4-accent);" id="t-craft-eyebrow">Executed Pune Projects</span>
+        <h2 class="section-title" id="t-craft-title">Delivered Across West Pune Gated Communities</h2>
+        <p class="section-subtext" style="color: var(--s4-muted);" id="t-craft-sub">
+          Explore recent turnkey interior transformations across Baner, Balewadi, Hinjawadi, and Wakad.
+        </p>
+      </div>
+
+      <div class="craft-layout">
+        <!-- Project 1 -->
+        <div class="case-card gsap-reveal">
+          <div>
+            <div class="case-locality-tag">BANER • THE BALMORAL RIVERSIDE</div>
+            <h3 class="case-name" id="t-case1-title">The Minimalist Walnut 3BHK</h3>
+            <p class="case-excerpt" id="t-case1-desc">
+              Open-concept layout featuring hidden pantry storage, handleless acrylic kitchen cabinetry, and custom-coved perimeter warm illumination.
+            </p>
+          </div>
+          <div class="case-stats-dock">
+            <div class="stat-single">
+              <span class="stat-v">1,420 sq.ft</span>
+              <span class="stat-l">Area</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">42 Days</span>
+              <span class="stat-l">Execution</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">₹11.8L</span>
+              <span class="stat-l">Budget</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="case-card gsap-reveal">
+          <div>
+            <div class="case-locality-tag">BALEWADI • KASTURI THE BALMORAL</div>
+            <h3 class="case-name" id="t-case2-title">Monochrome Glass &amp; Quartz 4BHK</h3>
+            <p class="case-excerpt" id="t-case2-desc">
+              Floor-to-ceiling smoked glass sliding wardrobe runs, island breakfast bar in Calacatta Gold sintered stone, and acoustic timber TV lounge.
+            </p>
+          </div>
+          <div class="case-stats-dock">
+            <div class="stat-single">
+              <span class="stat-v">2,150 sq.ft</span>
+              <span class="stat-l">Area</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">52 Days</span>
+              <span class="stat-l">Execution</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">₹18.4L</span>
+              <span class="stat-l">Budget</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="case-card gsap-reveal">
+          <div>
+            <div class="case-locality-tag">WAKAD • KOLTE PATIL WESTERN AVENUE</div>
+            <h3 class="case-name" id="t-case3-title">Urban Functional Compact 2BHK</h3>
+            <p class="case-excerpt" id="t-case3-desc">
+              Smart dual-purpose study wardrobe, parallel anti-scratch matte modular kitchen, and seamless concealed LED gypsum tray ceilings.
+            </p>
+          </div>
+          <div class="case-stats-dock">
+            <div class="stat-single">
+              <span class="stat-v">890 sq.ft</span>
+              <span class="stat-l">Area</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">38 Days</span>
+              <span class="stat-l">Execution</span>
+            </div>
+            <div class="stat-single">
+              <span class="stat-v">₹6.8L</span>
+              <span class="stat-l">Budget</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================
+       SCENE 5: EDITORIAL FOOTER & DIRECT INQUIRY
+       Monastic Espresso Minimal Editorial
+       (Strict: At least 112px bottom padding, email-only, back link)
+       ============================================================= -->
+  <footer class="scene-chapter" id="scene-footer" data-scene="footer">
+    <div class="container-wide">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-title">AAKAAR STUDIOS</div>
+          <p class="footer-brand-desc" id="t-footer-desc">
+            A boutique interior architecture and modular cabinetry firm operating in Baner, Pune. Built on zero compromises: direct CNC factory production, branded German mechanicals, and transparent, fixed-scope budgeting.
+          </p>
+          <div style="font-size: 13px; color: var(--s5-muted); line-height: 1.8;">
+            <strong>Studio Location:</strong> Survey No. 48/2, Opposite Balewadi High Street, Baner Road, Pune 411045.<br>
+            <strong>Hours:</strong> Tuesday – Sunday: 10:30 AM to 8:00 PM (Monday Closed)
+          </div>
+        </div>
+
+        <div class="footer-inquiry-box">
+          <div class="footer-box-heading" id="t-footer-inq-head">Direct Architectural Inquiry</div>
+          <a href="mailto:praduman.studio@gmail.com" class="footer-mail-link">
+            praduman.studio@gmail.com
+          </a>
+          <p style="font-size: 13px; color: var(--s5-muted); margin-bottom: 20px;" id="t-footer-inq-sub">
+            Send us your 2D CAD floorplans or architect drawings for an itemized factory bill-of-quantities within 24 business hours.
+          </p>
+          <a href="mailto:praduman.studio@gmail.com?subject=Aakaar%20Studio%20Interior%20Consultation%20Request" class="lux-btn lux-btn-primary" style="width: 100%;" id="t-footer-cta">
+            Request Custom Consultation
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div>
+          © 2025 Aakaar Modular &amp; Interior Studio. All rights reserved.
+        </div>
+        <div>
+          <a href="../agency.html" class="footer-back-agency">
+            ← Return to Studio Portfolio Directory
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =============================================================
+       FLOATING GLASSMORPHISM BOTTOM ACTION DOCK
+       (Strict: border-radius:20px; inset-inline:12px; bottom:12px)
+       ============================================================= -->
+  <aside class="lux-dock" id="floating-dock" aria-label="Quick Estimate Summary">
+    <div class="dock-meta-block">
+      <div class="dock-indicator-badge">₹</div>
+      <div class="dock-text-wrap">
+        <div class="dock-title-label" id="t-dock-label">Live Estimate (2BHK Premium)</div>
+        <div class="dock-price-val" id="dock-price-display">₹6.45L – ₹7.25L</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="lux-btn lux-btn-primary" style="min-height: 42px; padding: 0 18px; font-size: 13px;" onclick="openDrawer('estimate-inquiry')" id="t-dock-cta">
+        Book Site Visit
+      </button>
+    </div>
+  </aside>
+
+  <!-- =============================================================
+       INSTANT SITE VISIT & SPECIFICATION BROCHURE MODAL / DRAWER
+       ============================================================= -->
+  <div class="drawer-overlay" id="contact-drawer" onclick="closeDrawerOnOutside(event)">
+    <div class="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button type="button" class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close dialog">×</button>
+      
+      <div class="drawer-header">
+        <h2 class="drawer-h2" id="drawer-title">Book Studio Consultation</h2>
+        <p class="drawer-p" id="drawer-desc">
+          Schedule a personalized materials walkthrough at our Baner experience center or receive the detailed 2025 Specification Lookbook.
+        </p>
+      </div>
+
+      <form id="consultation-form" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" for="form-name" id="t-form-name">Your Full Name</label>
+          <input type="text" id="form-name" class="form-input" placeholder="e.g. Rohan Kulkarni" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="form-society" id="t-form-society">Pune Society / Locality</label>
+          <input type="text" id="form-society" class="form-input" placeholder="e.g. Balmoral Riverside, Baner" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="form-notes" id="t-form-notes">Project Configuration &amp; Scope</label>
+          <input type="text" id="form-notes" class="form-input" value="2 BHK (Premium Acrylic) - 4 Modules" required>
+        </div>
+
+        <div class="drawer-actions-row">
+          <button type="submit" class="lux-btn lux-btn-primary" id="t-form-submit">
+            Compose Direct Email →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       INTERACTIVE ENGINE (GSAP + COST ESTIMATOR + BILINGUAL)
+       ============================================================= -->
+  <script>
+    /* -------------------------------------------------------------
+       STATE MANAGEMENT FOR ESTIMATOR & BILINGUAL
+       ------------------------------------------------------------- */
+    const state = {
+      lang: 'en',
+      homeType: '2bhk', // '2bhk' | '3bhk' | 'villa'
+      tier: 'premium',  // 'essential' | 'premium' | 'luxury'
+      modules: {
+        kitchen: true,
+        wardrobes: true,
+        ceiling: true,
+        tv: true
+      }
+    };
+
+    /* Pricing Base Matrix (in INR Lakhs) calibrated for Pune market */
+    const PRICING_MATRIX = {
+      '2bhk': {
+        baseArea: '850 sq.ft',
+        rates: {
+          essential: { kitchen: 1.80, wardrobes: 1.60, ceiling: 0.65, tv: 0.55 },
+          premium:   { kitchen: 2.60, wardrobes: 2.20, ceiling: 0.90, tv: 0.75 },
+          luxury:    { kitchen: 3.80, wardrobes: 3.10, ceiling: 1.35, tv: 1.10 }
+        }
+      },
+      '3bhk': {
+        baseArea: '1350 sq.ft',
+        rates: {
+          essential: { kitchen: 2.10, wardrobes: 2.60, ceiling: 0.95, tv: 0.70 },
+          premium:   { kitchen: 2.95, wardrobes: 3.60, ceiling: 1.30, tv: 1.05 },
+          luxury:    { kitchen: 4.40, wardrobes: 5.20, ceiling: 1.85, tv: 1.60 }
+        }
+      },
+      'villa': {
+        baseArea: '2400+ sq.ft',
+        rates: {
+          essential: { kitchen: 2.80, wardrobes: 4.20, ceiling: 1.50, tv: 1.10 },
+          premium:   { kitchen: 4.20, wardrobes: 5.90, ceiling: 2.10, tv: 1.70 },
+          luxury:    { kitchen: 6.80, wardrobes: 8.80, ceiling: 3.20, tv: 2.60 }
+        }
+      }
+    };
+
+    /* -------------------------------------------------------------
+       BILINGUAL TRANSLATION DICTIONARY (100% COMPLETE MARATHI)
+       ------------------------------------------------------------- */
+    const TRANSLATIONS = {
+      en: {
+        brandTitle: "AAKAAR STUDIO",
+        brandSub: "Baner • Pune | Architecture & Interiors",
+        navOverview: "Studio Overview",
+        navEstimator: "Live Cost Estimator",
+        navMaterials: "Material Finishes",
+        navProjects: "Pune Blueprints",
+        navContact: "Inquiries",
+        navCta: "Request Consultation",
+
+        heroEyebrow: "Aakaar Design Lab • Baner, Pune",
+        heroTitle: "Precision modular kitchens & <span class=\"copper\">architectural interiors</span> crafted for Pune.",
+        heroDesc: "Direct factory precision, German Hafele & Hettich hardware ergonomics, zero-gap Italian PU finishes, and complete turn-key handover backed by an unconditional 10-year warranty.",
+        heroCtaEst: "Launch Cost Estimator →",
+        heroCtaBrochure: "Download Lookbook PDF",
+        blueprintBadge: "CAD SPEC // AA-BNR-2025",
+        blueprintProject: "The Balmoral Riverside, Baner",
+        spec1: "Handover Cycle",
+        spec2: "Hardware Warranty",
+        spec3: "Factory Finish",
+
+        estEyebrow: "Real-Time Cost Architecture",
+        estTitle: "Live 2BHK / 3BHK / Villa Interior Estimator",
+        estSub: "Select your Pune apartment configuration, tailor your room modules, and switch between material finish tiers for transparent factory pricing.",
+        step1Lbl: "1. Select Home Typology",
+        step2Lbl: "2. Select Scope & Rooms",
+        step3Lbl: "3. Choose Material Finish Tier",
+        pill2bhkSub: "Compact ~850 sq.ft",
+        pill3bhkSub: "Standard ~1350 sq.ft",
+        pillVillaSub: "Grand ~2400+ sq.ft",
+        modKitchen: "Modular Kitchen + Hafele Drawers",
+        modKitchenSub: "Waterproof Marine Ply base",
+        modWardrobes: "Floor-to-Ceiling Wardrobes",
+        modWardrobesSub: "Soft-close telescopic systems",
+        modCeiling: "Gyproc False Ceiling & Warm Coving",
+        modCeilingSub: "Concealed ambient LED channels",
+        modTv: "Acoustic TV Lounge & Fluted Wall",
+        modTvSub: "Italian stone or charcoal louvers",
+        tierEss: "Essential Finish",
+        tierPrem: "Premium Acrylic",
+        tierLux: "Luxury Italian PU",
+
+        receiptTag: "ESTIMATED INVESTMENT RANGE",
+        receiptInclusive: "Includes design, fabrication, delivery & installation in Pune",
+        itemConfig: "Home Configuration:",
+        itemTier: "Finish Tier:",
+        itemModules: "Active Rooms:",
+        itemHandover: "Factory Handover:",
+        receiptWarranty: "10-Year Comprehensive Hardware Warranty Included",
+        receiptCta: "Lock This Estimate & Book Visit",
+
+        matEyebrow: "Material Tactility & Hardware",
+        matTitle: "Direct Factory Finishes & Precision Materials",
+        matSub: "Inspected in our European-equipped manufacturing floor. Zero local subcontracting. Every edge-band seamlessly laser-sealed.",
+        pillMatAll: "All Finishes (6)",
+        pillMatKitch: "Modular Kitchens",
+        pillMatWard: "Wardrobes & Fluting",
+        pillMatSurf: "Stone & Quartz Surfaces",
+
+        mat1Title: "Anti-Fingerprint Super Matte Acrylic",
+        mat1Desc: "Imported 2mm Austrian Senosan acrylic bonded with PUR waterproof glue. Scratch-resistant, thermally healed micro-scuffs.",
+        mat2Title: "Italian High-Gloss Sayerlack PU",
+        mat2Desc: "Multi-coat automated robotic spray finish with 95+ mirror gloss reflection, non-yellowing UV inhibitors, and chamfered J-pull grooves.",
+        mat3Title: "Smoked Glass & Champagne Anodized Frames",
+        mat3Desc: "Slim 18mm architectural aluminum profiles with concealed soft-close floor gliders and integrated 3000K warm strip sensor illumination.",
+        mat4Title: "Quarter-Sawn Smoked Oak Veneer",
+        mat4Desc: "Sustainably harvested real timber sheets book-matched and cold-pressed with open-pore polyurethane tactile oil sealer.",
+        mat5Title: "Full-Body Sintered Quartzite Countertops",
+        mat5Desc: "Ultra-compact porcelain sintered slabs resistant to turmeric stains, lemon acids, hot pans, and sharp knife scratching.",
+        mat6Title: "Charcoal Slat Acoustic Louver Panels",
+        mat6Desc: "Architectural recycled felt backing paired with precision CNC-machined walnut timber slats for warm living room TV wall acoustics.",
+
+        craftEyebrow: "Executed Pune Projects",
+        craftTitle: "Delivered Across West Pune Gated Communities",
+        craftSub: "Explore recent turnkey interior transformations across Baner, Balewadi, Hinjawadi, and Wakad.",
+        case1Title: "The Minimalist Walnut 3BHK",
+        case1Desc: "Open-concept layout featuring hidden pantry storage, handleless acrylic kitchen cabinetry, and custom-coved perimeter warm illumination.",
+        case2Title: "Monochrome Glass & Quartz 4BHK",
+        case2Desc: "Floor-to-ceiling smoked glass sliding wardrobe runs, island breakfast bar in Calacatta Gold sintered stone, and acoustic timber TV lounge.",
+        case3Title: "Urban Functional Compact 2BHK",
+        case3Desc: "Smart dual-purpose study wardrobe, parallel anti-scratch matte modular kitchen, and seamless concealed LED gypsum tray ceilings.",
+
+        footerDesc: "A boutique interior architecture and modular cabinetry firm operating in Baner, Pune. Built on zero compromises: direct CNC factory production, branded German mechanicals, and transparent, fixed-scope budgeting.",
+        footerInqHead: "Direct Architectural Inquiry",
+        footerInqSub: "Send us your 2D CAD floorplans or architect drawings for an itemized factory bill-of-quantities within 24 business hours.",
+        footerCta: "Request Custom Consultation",
+
+        dockLabel: "Live Estimate",
+        dockCta: "Book Site Visit",
+
+        drawerTitle: "Book Studio Consultation",
+        drawerDesc: "Schedule a personalized materials walkthrough at our Baner experience center or receive the detailed 2025 Specification Lookbook.",
+        formName: "Your Full Name",
+        formSociety: "Pune Society / Locality",
+        formNotes: "Project Configuration & Scope",
+        formSubmit: "Compose Direct Email →"
+      },
+      mr: {
+        brandTitle: "आकार स्टुडिओ",
+        brandSub: "बाणेर • पुणे | वास्तुकला आणि इंटिरिअर डिझाईन",
+        navOverview: "स्टुडिओ परिचय",
+        navEstimator: "लाईव्ह खर्च गणक",
+        navMaterials: "मटेरियल फिनिश",
+        navProjects: "पुण्यातील प्रकल्प",
+        navContact: "थेट संपर्क",
+        navCta: "सल्लामसलत बुक करा",
+
+        heroEyebrow: "आकार डिझाईन लॅब • बाणेर, पुणे",
+        heroTitle: "पुण्यासाठी खास तयार केलेली <span class=\"copper\">अचूक मॉड्युलर किचन</span> आणि लक्झरी वास्तू रचना.",
+        heroDesc: "थेट फॅक्टरी अचूकता, जर्मन Hafele आणि Hettich हार्डवेअर एर्गोनॉमिक्स, सीमलेस इटालियन PU फिनिश आणि १० वर्षांच्या बिनशर्त वॉरंटीसह ४५ दिवसांत ताबा.",
+        heroCtaEst: "खर्च अंदाज मोजा →",
+        heroCtaBrochure: "लुकबुक PDF डाऊनलोड करा",
+        blueprintBadge: "कॅड नकाशा // AA-BNR-2025",
+        blueprintProject: "द बाल्मोरल रिव्हरसाईड, बाणेर",
+        spec1: "हस्तांतरण कालावधी",
+        spec2: "हार्डवेअर वॉरंटी",
+        spec3: "फॅक्टरी फिनिश",
+
+        estEyebrow: "पारदर्शक खर्च व्यवस्था",
+        estTitle: "२ BHK / ३ BHK / व्हिला थेट इंटिरिअर अंदाज",
+        estSub: "आपल्या फ्लॅटचा प्रकार निवडा, खोल्यांचे मॉड्युल्स जोडा आणि पारदर्शक फॅक्टरी दरांसाठी फिनिश प्रकार निवडा.",
+        step1Lbl: "१. घराचा प्रकार निवडा",
+        step2Lbl: "२. खोल्या व फर्निचर निवडा",
+        step3Lbl: "३. मटेरियल फिनिश दर्जा निवडा",
+        pill2bhkSub: "कॉम्पॅक्ट ~८५० चौ.फूट",
+        pill3bhkSub: "स्टँडर्ड ~१३५० चौ.फूट",
+        pillVillaSub: "ग्रँड ~२४००+ चौ.फूट",
+        modKitchen: "मॉड्युलर किचन + Hafele ड्रॉवर्स",
+        modKitchenSub: "वॉटरप्रूफ मरीन प्लायवुड बेस",
+        modWardrobes: "छतापर्यंत पूर्ण वॉर्डरोब",
+        modWardrobesSub: "सॉफ्ट-क्लोज टेलिस्कोपिक सिस्टीम",
+        modCeiling: "जिप्रॉक फॉल्स सीलिंग आणि कोव्हिंग",
+        modCeilingSub: "कन्सिल्ड वॉर्म LED चॅनल्स",
+        modTv: "टीव्ही लाउंज आणि ॲकौस्टिक वॉल",
+        modTvSub: "इटालियन स्टोन किंवा चारकोल पॅनेल",
+        tierEss: "एसेंशियल फिनिश",
+        tierPrem: "प्रीमियम ॲक्रेलिक",
+        tierLux: "लक्झरी इटालियन PU",
+
+        receiptTag: "अंदाजित गुंतवणूक मर्यादा",
+        receiptInclusive: "पुण्यातील डिझाईन, मॅन्युफॅक्चरिंग, वाहतूक आणि इन्स्टॉलेशनसह",
+        itemConfig: "घराची रचना:",
+        itemTier: "फिनिश दर्जा:",
+        itemModules: "निवडलेल्या खोल्या:",
+        itemHandover: "फॅक्टरी ताबा:",
+        receiptWarranty: "१० वर्षांची संपूर्ण हार्डवेअर वॉरंटी समाविष्ट",
+        receiptCta: "हा अंदाज निश्चित करा आणि भेट ठरवा",
+
+        matEyebrow: "मटेरियल आणि हार्डवेअर स्पर्श",
+        matTitle: "थेट फॅक्टरी फिनिश आणि अचूक कारागिरी",
+        matSub: "आमच्या आधुनिक जर्मन मशिनरी प्लांटमध्ये तयार. कोणतीही स्थानिक सब-कॉन्ट्रॅक्टिंग नाही. लेझर-सील एज-बँडिंग.",
+        pillMatAll: "सर्व फिनिश (६)",
+        pillMatKitch: "मॉड्युलर किचन्स",
+        pillMatWard: "वॉर्डरोब आणि फ्लूटिंग",
+        pillMatSurf: "स्टोन आणि क्वार्ट्झ",
+
+        mat1Title: "अँटी-फिंगरप्रिंट सुपर मॅट ॲक्रेलिक",
+        mat1Desc: "ऑस्ट्रियन Senosan २ मिमी ॲक्रेलिक आणि वॉटरप्रूफ PUR डिंक. ओरखडे रोधक आणि दीर्घकाळ टिकणारी चमक.",
+        mat2Title: "इटालियन हाय-ग्लॉस Sayerlack PU",
+        mat2Desc: "रोबोटिक स्प्रे कोटेड फिनिश, ९५+ मिरर ग्लॉस रिफ्लेक्शन, न पिवळे पडणारे UV कोटिंग आणि J-पुल हँडल्स.",
+        mat3Title: "स्मोक्ड ग्लास आणि शॅम्पेन ॲल्युमिनियम फ्रेम्स",
+        mat3Desc: "१८ मिमी स्लिम प्रोफाइल्स, अदृश्य सॉफ्ट-क्लोज फ्लोअर स्लायडर्स आणि इनबिल्ट ३०००K वॉर्म सेन्सर लाईट्स.",
+        mat4Title: "क्वॉर्टर-सॉन स्मोक्ड ओक व्हिनिअर",
+        mat4Desc: "नैसर्गिक लाकडाचे शीट्स, मॅच केलेले ग्रेन्स आणि ओपन-पोर पॉलीयुरेथेन ऑइल कोटिंग प्रोटेक्शन.",
+        mat5Title: "फुल-बॉडी सिंटर्ड क्वार्ट्झाईट टॉप्स",
+        mat5Desc: "हळद, लिंबू, गरम कढई आणि चाकूच्या ओरखड्यांना १००% रोखणारे कॉम्पॅक्ट पोर्सिलेन स्लॅब्स.",
+        mat6Title: "चारकोल स्लॅट ॲकौस्टिक पॅनेल्स",
+        mat6Desc: "घरातील आवाजाचा प्रतिध्वनी शोषून घेणारे इको-फ्रेंडली फेल्ट आणि सीएनसी कट लाकडी स्लॅट्स.",
+
+        craftEyebrow: "पुण्यात पूर्ण झालेले प्रकल्प",
+        craftTitle: "पश्चिम पुण्यातील नामवंत गृहप्रकल्पांमध्ये यशस्वी काम",
+        craftSub: "बाणेर, बालेवाडी, हिंजवडी आणि वाकड येथील आमच्या पूर्ण झालेल्या प्रत्यक्ष घरांची झलक.",
+        case1Title: "द मिनिमलिस्ट वॉलनट ३ BHK",
+        case1Desc: "ओपन किचन प्लॅन, लपवलेले पॅन्ट्री स्टोरेज, हँडलेस ॲक्रेलिक कॅबिनेट आणि सुंदर फॉल्स सीलिंग.",
+        case2Title: "मोनोक्रोम ग्लास व क्वार्ट्झ ४ BHK",
+        case2Desc: "छतापर्यंत काचेचे वॉर्डरोब्स, कॅलाकाटा गोल्ड सिंटर्ड स्टोन आयलंड किचन आणि टीव्ही लाउंज.",
+        case3Title: "स्मार्ट फंक्शनल कॉम्पॅक्ट २ BHK",
+        case3Desc: "स्टडी आणि वॉर्डरोब कॉम्बिनेशन, पॅरलल स्क्रॅच-प्रूफ मॉड्युलर किचन आणि सुबक जिप्सम सीलिंग.",
+
+        footerDesc: "बाणेर, पुणे येथील प्रख्यात इंटिरिअर आर्किटेक्चर आणि मॉड्युलर कॅबिनेटरी स्टुडिओ. थेट सीएनसी फॅक्टरी निर्मिती, जर्मन हार्डवेअर आणि पारदर्शक बजेट.",
+        footerInqHead: "थेट वास्तुकला चौकशी",
+        footerInqSub: "आपल्या घराचा २D कॅड नकाशा पाठवा आणि २४ तासांत फॅक्टरी कोटेशन मिळवा.",
+        footerCta: "वैयक्तिक सल्लामसलत बुक करा",
+
+        dockLabel: "थेट अंदाज",
+        dockCta: "साईट व्हिजिट बुक करा",
+
+        drawerTitle: "स्टुडिओ सल्लामसलत बुक करा",
+        drawerDesc: "बाणेर येथील आमच्या मटेरियल सेंटरमध्ये प्रत्यक्ष नमुने पाहण्यासाठी वेळ निश्चित करा किंवा २०२५ लुकबुक मिळवा.",
+        formName: "आपले पूर्ण नाव",
+        formSociety: "पुण्यातील सोसायटी / परिसर",
+        formNotes: "घराचा प्रकार व व्याप्ती",
+        formSubmit: "थेट ईमेल पाठवा →"
+      }
+    };
+
+    /* -------------------------------------------------------------
+       BILINGUAL SWITCHER FUNCTION
+       ------------------------------------------------------------- */
+    function setLanguage(lang) {
+      state.lang = lang;
+      const t = TRANSLATIONS[lang];
+
+      document.body.classList.toggle('lang-mr', lang === 'mr');
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-mr').classList.toggle('active', lang === 'mr');
+
+      // Update All Anchors & Headings
+      document.getElementById('t-brand-title').innerHTML = t.brandTitle;
+      document.getElementById('t-brand-sub').innerHTML = t.brandSub;
+      document.getElementById('t-nav-overview').innerHTML = t.navOverview;
+      document.getElementById('t-nav-estimator').innerHTML = t.navEstimator;
+      document.getElementById('t-nav-materials').innerHTML = t.navMaterials;
+      document.getElementById('t-nav-projects').innerHTML = t.navProjects;
+      document.getElementById('t-nav-contact').innerHTML = t.navContact;
+      document.getElementById('t-nav-cta').innerHTML = t.navCta;
+
+      document.getElementById('t-hero-eyebrow').innerHTML = t.heroEyebrow;
+      document.getElementById('t-hero-title').innerHTML = t.heroTitle;
+      document.getElementById('t-hero-desc').innerHTML = t.heroDesc;
+      document.getElementById('t-hero-cta-est').innerHTML = t.heroCtaEst;
+      document.getElementById('t-hero-cta-brochure').innerHTML = t.heroCtaBrochure;
+      document.getElementById('t-blueprint-badge').innerHTML = t.blueprintBadge;
+      document.getElementById('t-blueprint-project').innerHTML = t.blueprintProject;
+      document.getElementById('t-spec-1').innerHTML = t.spec1;
+      document.getElementById('t-spec-2').innerHTML = t.spec2;
+      document.getElementById('t-spec-3').innerHTML = t.spec3;
+
+      document.getElementById('t-est-eyebrow').innerHTML = t.estEyebrow;
+      document.getElementById('t-est-title').innerHTML = t.estTitle;
+      document.getElementById('t-est-sub').innerHTML = t.estSub;
+      document.getElementById('t-step1-lbl').innerHTML = t.step1Lbl;
+      document.getElementById('t-step2-lbl').innerHTML = t.step2Lbl;
+      document.getElementById('t-step3-lbl').innerHTML = t.step3Lbl;
+      document.getElementById('t-pill-2bhk-sub').innerHTML = t.pill2bhkSub;
+      document.getElementById('t-pill-3bhk-sub').innerHTML = t.pill3bhkSub;
+      document.getElementById('t-pill-villa-sub').innerHTML = t.pillVillaSub;
+      document.getElementById('t-mod-kitchen').innerHTML = t.modKitchen;
+      document.getElementById('t-mod-kitchen-sub').innerHTML = t.modKitchenSub;
+      document.getElementById('t-mod-wardrobes').innerHTML = t.modWardrobes;
+      document.getElementById('t-mod-wardrobes-sub').innerHTML = t.modWardrobesSub;
+      document.getElementById('t-mod-ceiling').innerHTML = t.modCeiling;
+      document.getElementById('t-mod-ceiling-sub').innerHTML = t.modCeilingSub;
+      document.getElementById('t-mod-tv').innerHTML = t.modTv;
+      document.getElementById('t-mod-tv-sub').innerHTML = t.modTvSub;
+      document.getElementById('t-tier-ess').innerHTML = t.tierEss;
+      document.getElementById('t-tier-prem').innerHTML = t.tierPrem;
+      document.getElementById('t-tier-lux').innerHTML = t.tierLux;
+
+      document.getElementById('t-receipt-tag').innerHTML = t.receiptTag;
+      document.getElementById('t-receipt-inclusive').innerHTML = t.receiptInclusive;
+      document.getElementById('t-item-config').innerHTML = t.itemConfig;
+      document.getElementById('t-item-tier').innerHTML = t.itemTier;
+      document.getElementById('t-item-modules').innerHTML = t.itemModules;
+      document.getElementById('t-item-handover').innerHTML = t.itemHandover;
+      document.getElementById('t-receipt-warranty').innerHTML = t.receiptWarranty;
+      document.getElementById('t-receipt-cta').innerHTML = t.receiptCta;
+
+      document.getElementById('t-mat-eyebrow').innerHTML = t.matEyebrow;
+      document.getElementById('t-mat-title').innerHTML = t.matTitle;
+      document.getElementById('t-mat-sub').innerHTML = t.matSub;
+      document.getElementById('t-pill-mat-all').innerHTML = t.pillMatAll;
+      document.getElementById('t-pill-mat-kitch').innerHTML = t.pillMatKitch;
+      document.getElementById('t-pill-mat-ward').innerHTML = t.pillMatWard;
+      document.getElementById('t-pill-mat-surf').innerHTML = t.pillMatSurf;
+
+      document.getElementById('t-mat1-title').innerHTML = t.mat1Title;
+      document.getElementById('t-mat1-desc').innerHTML = t.mat1Desc;
+      document.getElementById('t-mat2-title').innerHTML = t.mat2Title;
+      document.getElementById('t-mat2-desc').innerHTML = t.mat2Desc;
+      document.getElementById('t-mat3-title').innerHTML = t.mat3Title;
+      document.getElementById('t-mat3-desc').innerHTML = t.mat3Desc;
+      document.getElementById('t-mat4-title').innerHTML = t.mat4Title;
+      document.getElementById('t-mat4-desc').innerHTML = t.mat4Desc;
+      document.getElementById('t-mat5-title').innerHTML = t.mat5Title;
+      document.getElementById('t-mat5-desc').innerHTML = t.mat5Desc;
+      document.getElementById('t-mat6-title').innerHTML = t.mat6Title;
+      document.getElementById('t-mat6-desc').innerHTML = t.mat6Desc;
+
+      document.getElementById('t-craft-eyebrow').innerHTML = t.craftEyebrow;
+      document.getElementById('t-craft-title').innerHTML = t.craftTitle;
+      document.getElementById('t-craft-sub').innerHTML = t.craftSub;
+      document.getElementById('t-case1-title').innerHTML = t.case1Title;
+      document.getElementById('t-case1-desc').innerHTML = t.case1Desc;
+      document.getElementById('t-case2-title').innerHTML = t.case2Title;
+      document.getElementById('t-case2-desc').innerHTML = t.case2Desc;
+      document.getElementById('t-case3-title').innerHTML = t.case3Title;
+      document.getElementById('t-case3-desc').innerHTML = t.case3Desc;
+
+      document.getElementById('t-footer-desc').innerHTML = t.footerDesc;
+      document.getElementById('t-footer-inq-head').innerHTML = t.footerInqHead;
+      document.getElementById('t-footer-inq-sub').innerHTML = t.footerInqSub;
+      document.getElementById('t-footer-cta').innerHTML = t.footerCta;
+
+      document.getElementById('t-dock-cta').innerHTML = t.dockCta;
+
+      document.getElementById('drawer-title').innerHTML = t.drawerTitle;
+      document.getElementById('drawer-desc').innerHTML = t.drawerDesc;
+      document.getElementById('t-form-name').innerHTML = t.formName;
+      document.getElementById('t-form-society').innerHTML = t.formSociety;
+      document.getElementById('t-form-notes').innerHTML = t.formNotes;
+      document.getElementById('t-form-submit').innerHTML = t.formSubmit;
+
+      // Re-run estimator update to reflect localized labels
+      calculateEstimate();
+    }
+
+    /* -------------------------------------------------------------
+       INTERACTIVE COST ESTIMATOR ENGINE
+       ------------------------------------------------------------- */
+    function setHomeType(type) {
+      state.homeType = type;
+      document.getElementById('opt-2bhk').classList.toggle('active', type === '2bhk');
+      document.getElementById('opt-3bhk').classList.toggle('active', type === '3bhk');
+      document.getElementById('opt-villa').classList.toggle('active', type === 'villa');
+      calculateEstimate();
+    }
+
+    function toggleModule(modKey) {
+      state.modules[modKey] = !state.modules[modKey];
+      const el = document.getElementById('mod-' + modKey);
+      if (el) {
+        el.classList.toggle('selected', state.modules[modKey]);
+        const ind = el.querySelector('.module-indicator');
+        if (ind) {
+          ind.textContent = state.modules[modKey] ? '✓' : '+';
+        }
+      }
+      calculateEstimate();
+    }
+
+    function setTier(tier) {
+      state.tier = tier;
+      document.getElementById('tier-btn-essential').classList.toggle('active', tier === 'essential');
+      document.getElementById('tier-btn-premium').classList.toggle('active', tier === 'premium');
+      document.getElementById('tier-btn-luxury').classList.toggle('active', tier === 'luxury');
+      calculateEstimate();
+    }
+
+    function calculateEstimate() {
+      const homeRates = PRICING_MATRIX[state.homeType].rates[state.tier];
+      let lowTotal = 0;
+
+      // Sum active modules
+      for (const [key, isActive] of Object.entries(state.modules)) {
+        if (isActive) {
+          lowTotal += homeRates[key] || 0;
+        }
+      }
+
+      // Minimum threshold safeguard
+      if (lowTotal === 0) lowTotal = 0.5;
+
+      const highTotal = lowTotal * 1.14; // High band with accessories/hardware buffer
+
+      const formattedRange = `₹${lowTotal.toFixed(2)}L – ₹${highTotal.toFixed(2)}L`;
+
+      // Update Main Receipt
+      document.getElementById('live-budget-display').textContent = formattedRange;
+
+      // Update Floating Glass Dock
+      document.getElementById('dock-price-display').textContent = formattedRange;
+
+      // Update Summary Breakdown Text
+      const isMr = state.lang === 'mr';
+      const homeMap = {
+        '2bhk': isMr ? '२ BHK (कॉम्पॅक्ट)' : '2 BHK (Compact)',
+        '3bhk': isMr ? '३ BHK (स्टँडर्ड)' : '3 BHK (Standard)',
+        'villa': isMr ? 'व्हिला / ४ BHK' : '4 BHK / Villa (Grand)'
+      };
+
+      const tierMap = {
+        'essential': isMr ? 'एसेंशियल मॅट लॅमिनेट' : 'Essential Matte Laminate',
+        'premium': isMr ? 'प्रीमियम ॲक्रेलिक + सॉफ्ट क्लोज' : 'Premium Acrylic & Soft-Close',
+        'luxury': isMr ? 'लक्झरी इटालियन PU + स्मोक्ड ग्लास' : 'Luxury Italian PU & Fluted Glass'
+      };
+
+      const activeModCount = Object.values(state.modules).filter(Boolean).length;
+
+      document.getElementById('summary-hometype').textContent = homeMap[state.homeType];
+      document.getElementById('summary-tier').textContent = tierMap[state.tier];
+      document.getElementById('summary-modules-count').textContent = isMr 
+        ? `${activeModCount} मॉड्युल्स निवडले` 
+        : `${activeModCount} Modules Active`;
+
+      // Update Floating Dock Title
+      const dockTitle = isMr 
+        ? `थेट अंदाज (${state.homeType.toUpperCase()} ${state.tier})`
+        : `Live Estimate (${state.homeType.toUpperCase()} ${state.tier.charAt(0).toUpperCase() + state.tier.slice(1)})`;
+      document.getElementById('t-dock-label').textContent = dockTitle;
+
+      // Update Drawer Prefilled Notes
+      const scopeSummary = `${homeMap[state.homeType]} | ${tierMap[state.tier]} | ${activeModCount} Modules (${formattedRange})`;
+      const notesEl = document.getElementById('form-notes');
+      if (notesEl) {
+        notesEl.value = scopeSummary;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       MATERIAL SHOWCASE CATEGORY FILTER
+       ------------------------------------------------------------- */
+    function filterMaterials(category, tabBtn) {
+      // Toggle tab buttons
+      document.querySelectorAll('.material-tab-pill').forEach(btn => btn.classList.remove('active'));
+      tabBtn.classList.add('active');
+
+      const cards = document.querySelectorAll('.material-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.getAttribute('data-cat') === category) {
+          card.style.display = 'flex';
+          card.style.opacity = '1';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------
+       DRAWER & CONSULTATION INQUIRY (EMAIL-ONLY DEMO)
+       ------------------------------------------------------------- */
+    function openDrawer(mode) {
+      const drawer = document.getElementById('contact-drawer');
+      drawer.classList.add('open');
+      calculateEstimate(); // Sync latest scope into form
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('contact-drawer');
+      drawer.classList.remove('open');
+    }
+
+    function closeDrawerOnOutside(e) {
+      if (e.target.id === 'contact-drawer') {
+        closeDrawer();
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('form-name').value;
+      const society = document.getElementById('form-society').value;
+      const notes = document.getElementById('form-notes').value;
+
+      const subject = encodeURIComponent(`Consultation Inquiry: ${name} (${society})`);
+      const body = encodeURIComponent(
+        `Dear Aakaar Studio Team,\n\n` +
+        `I would like to request an interior consultation / site visit for my home.\n\n` +
+        `Name: ${name}\n` +
+        `Society / Location: ${society}, Pune\n` +
+        `Estimated Scope: ${notes}\n\n` +
+        `Please share your availability for a walkthrough.\n\n` +
+        `Best regards,\n${name}`
+      );
+
+      // Open user's email client directly to praduman.studio@gmail.com
+      window.location.href = `mailto:praduman.studio@gmail.com?subject=${subject}&body=${body}`;
+      closeDrawer();
+    }
+
+    /* -------------------------------------------------------------
+       AMBIENT 60FPS HERO CANVAS MOTION
+       (Architectural particles drifting along blueprint grid)
+       ------------------------------------------------------------- */
+    (function initHeroCanvas() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas || reducedMotion) return;
+
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = canvas.parentElement.offsetHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const nodes = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.2,
+        vy: 0.2 + Math.random() * 0.45,
+        alpha: 0.15 + Math.random() * 0.45
+      }));
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const n of nodes) {
+          n.y -= n.vy;
+          if (n.y < -10) {
+            n.y = canvas.height + 10;
+            n.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(212, 163, 115, ${n.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    /* -------------------------------------------------------------
+       GSAP 3.12.5 SCROLLTRIGGER MULTI-SCENE PALETTE CHOREOGRAPHY
+       ------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Calculate realistic defaults immediately
+      calculateEstimate();
+
+      // Check GSAP availability
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Kinetic Hero Stagger Entrance
+        gsap.from('.hero-eyebrow, .hero-title, .hero-desc, .hero-cta-group', {
+          opacity: 0,
+          y: 28,
+          stagger: 0.14,
+          duration: 1.1,
+          ease: 'power3.out'
+        });
+
+        gsap.from('.blueprint-deck', { immediateRender: false, 
+          opacity: 0,
+          y: 35,
+          duration: 1.2,
+          delay: 0.3,
+          ease: 'power3.out'
+        });
+
+        // Staggered reveals for cards across scenes
+        gsap.utils.toArray('.calc-card, .receipt-panel, .material-card, .case-card').forEach((el) => {
+          gsap.from(el, { immediateRender: false, 
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              toggleActions: 'play none none none'
+            },
+            opacity: 0,
+            y: 28,
+            duration: 0.8,
+            ease: 'power2.out'
+          });
+        });
+
+        // Hide floating dock in the hero, smoothly show once scrolled past 400px
+        ScrollTrigger.create({
+          start: 'top -300',
+          onUpdate: (self) => {
+            const dock = document.getElementById('floating-dock');
+            if (dock) {
+              dock.style.opacity = self.progress > 0 ? '1' : '0';
+              dock.style.pointerEvents = self.progress > 0 ? 'auto' : 'none';
+              dock.style.transform = self.progress > 0 ? 'translateY(0)' : 'translateY(40px)';
+            }
+          }
+        });
+      } else {
+        // Fallback: Ensure everything is visible
+        document.querySelectorAll('.gsap-reveal').forEach((el) => {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      }
+    });
+  </script>
+<script id="corpos-motion-runtime">
+(function () {
+  if (window.__corposMotionV5) return;
+  window.__corposMotionV5 = true;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calmMode = false;
+  const confettiOnSubmit = false;
+
+  const bar = { style: {} }; // Disabled duplicate top bar (NO_DOUBLE_BAR_V1)
+
+  let ring = null;
+  if (!calmMode && !reduced) {
+    ring = document.createElement('div');
+    ring.id = 'corpos-orbit-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.prepend(ring);
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'corpos-particle-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = window.innerWidth, h = window.innerHeight;
+      const resize = () => {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      const count = w < 640 ? 18 : 26;
+      const dots = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+        a: 0.22 + Math.random() * 0.38,
+      }));
+      function drawParticles() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > w) d.vx *= -1;
+          if (d.y < 0 || d.y > h) d.vy *= -1;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 118, 110, ' + d.a + ')';
+          ctx.fill();
+          for (let j = i + 1; j < dots.length; j++) {
+            const d2 = dots[j];
+            const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+            if (dist < 105) {
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y);
+              ctx.strokeStyle = 'rgba(15, 118, 110, ' + (0.12 * (1 - dist / 105)).toFixed(3) + ')';
+              ctx.lineWidth = 1; ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawParticles);
+      }
+      requestAnimationFrame(drawParticles);
+    }
+  }
+
+  // Shimmer on primary CTAs + Spotlight Card tracking
+  document.querySelectorAll('button, a').forEach((btn) => {
+    const cls = String(btn.className || '');
+    if (cls.includes('bg-[') || /bg-(primary|emerald|teal|amber|blue|stone-9|slate-9)/.test(cls)) {
+      btn.classList.add('corpos-shimmer');
+    }
+  });
+  if (!reduced) {
+    document.querySelectorAll('main article').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.classList.add('corpos-spotlight');
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+    });
+  }
+
+  // Tactile Ripple Burst on tap/click
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, a[role="button"]') : null;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'corpos-ripple';
+    const size = Math.max(rect.width, rect.height, 44);
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (e.clientX - rect.left) + 'px';
+    rip.style.top = (e.clientY - rect.top) + 'px';
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 550);
+  }, { passive: true });
+
+  // Confetti celebration on form submit (only for eligible niches)
+  if (confettiOnSubmit && !reduced) {
+    document.addEventListener('submit', () => {
+      if (typeof window.confetti === 'function') {
+        window.confetti({ particleCount: 65, spread: 68, origin: { y: 0.7 }, disableForReducedMotion: true });
+      }
+    });
+  }
+
+  // Scroll Progress + Orbital Parallax
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
+      bar.style.width = pct.toFixed(1) + '%';
+      if (ring) {
+        ring.style.transform = 'translate3d(0,' + (window.scrollY * 0.1).toFixed(1) + 'px,0) rotate(' + (window.scrollY * 0.18).toFixed(1) + 'deg)';
+      }
+      ticking = false;
+    });
+  }, { passive: true });
+
+  // GSAP 3.12.5 Safe Touch-First Motion Choreography (NEVER traps cards at opacity:0!)
+  window.addEventListener('load', () => {
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const Lenis = window.Lenis;
+
+    // 1. Desktop-only Lenis (never hijack Android/iOS touch scrolling)
+    if (!reduced && !isTouch && gsap && ScrollTrigger && Lenis && !calmMode) {
+      gsap.registerPlugin(ScrollTrigger);
+      const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else if (gsap && ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    // 2. Smooth transform-only IntersectionObserver motion (elements stay visible, zero blank screens!)
+    if (!reduced && 'IntersectionObserver' in window) {
+      const targets = document.querySelectorAll('main section, main article, [data-scene], .dish-card, .menu-card');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          if (gsap) {
+            gsap.fromTo(el, { y: 22, scale: 0.985 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+          } else {
+            el.style.opacity = '1';
+          }
+        });
+      }, { threshold: 0.04, rootMargin: '0px 0px 80px 0px' });
+      targets.forEach((el) => io.observe(el));
+    }
+
+    // 3. Ironclad Visibility Rescue Guard: rescue any Layer-2 element stuck at opacity:0 on mobile
+    const rescueInvisible = () => {
+      document.querySelectorAll('main section, main article, main [class*="card"], [data-scene]').forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        if (parseFloat(cs.opacity) < 0.15) {
+          el.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          el.style.visibility = 'visible';
+        }
+      });
+    };
+    setTimeout(rescueInvisible, 900);
+    window.addEventListener('scroll', () => setTimeout(rescueInvisible, 250), { passive: true });
+  });
+})();
+</script>
+</body>
+</html>

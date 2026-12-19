@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SuryaShakti Solar EPC — Engineering & PM Surya Ghar Subsidy in Pune</title>
+  <meta name="description" content="Precision-engineered rooftop solar EPC in Pune & Maharashtra. Interactive electricity bill calculator, PM Surya Ghar subsidy filing up to ₹78,000, and zero-reload site survey booking.">
+  
+  <!-- Typography & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- GSAP & ScrollTrigger CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0b1016;
+      --bg-slate: #131c26;
+      --bg-light: #f7f5f0;
+      --bg-card-dark: rgba(22, 31, 44, 0.75);
+      --bg-card-light: #ffffff;
+      --accent-solar: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-dark: #0f172a;
+      --text-dark-sub: #475569;
+      --border-glow: rgba(245, 158, 11, 0.25);
+      --border-light: rgba(15, 23, 42, 0.1);
+      --radius-xl: 24px;
+      --radius-pill: 9999px;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --transition-smooth: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      --strong-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .scroll-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-solar), var(--accent-cyan));
+      z-index: 101;
+      transition: width 0.1s var(--strong-ease-out);
+    }
+
+    .btn-primary:active, .agency-link:active, .lang-btn:active, .category-pill:active {
+      transform: scale(0.97) translateY(1px);
+      transition: transform 0.1s var(--strong-ease-out);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Accessibility focus styling */
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent-solar);
+      outline-offset: 3px;
+    }
+
+    /* Fixed Glass Navbar */
+    .nav-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 24px;
+      background: rgba(11, 16, 22, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .nav-header.theme-light {
+      background: rgba(247, 245, 240, 0.88);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .nav-header.theme-light .brand-logo {
+      color: var(--text-dark);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .brand-text-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nav-header.theme-light .brand-text-sub {
+      color: var(--text-dark-sub);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Agency Backlink Button */
+    .agency-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      transition: var(--transition-smooth);
+    }
+
+    .agency-link:hover {
+      color: #ffffff;
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .nav-header.theme-light .agency-link {
+      color: var(--text-dark-sub);
+      border-color: var(--border-light);
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    /* Bilingual Switcher Pill */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-header.theme-light .lang-switcher {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .nav-header.theme-light .lang-btn {
+      color: var(--text-dark-sub);
+    }
+
+    .lang-btn.active {
+      background: var(--accent-solar);
+      color: #000000;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px var(--accent-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.5);
+    }
+
+    /* SCENE CHAPTERS */
+    .scene-chapter {
+      position: relative;
+      min-height: 100vh;
+      padding: 96px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background-color 0.6s ease, color 0.6s ease;
+      overflow: hidden;
+    }
+
+    /* SCENE 1: Midnight Dark Hero */
+    #scene-hero {
+      background: radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.15) 0%, rgba(11, 16, 22, 1) 70%);
+      color: var(--text-main);
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 992px) {
+      .hero-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 5.5vw, 64px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.65;
+      color: var(--text-sub);
+      max-width: 620px;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-stat-card {
+      background: rgba(22, 31, 44, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-box {
+      border-left: 2px solid var(--accent-solar);
+      padding-left: 14px;
+    }
+
+    .stat-num {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* SCENE 2: Solar Calculator Section (Deep Photovoltaic Slate) */
+    #scene-calc {
+      background: var(--bg-slate);
+      color: var(--text-main);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 50px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-solar);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .calc-box {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: rgba(15, 23, 34, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: var(--radius-xl);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(20px);
+    }
+
+    .slider-container {
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .slider-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .slider-val {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      color: var(--accent-solar);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-slider {
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      background: #1e293b;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-solar);
+      box-shadow: 0 0 15px var(--accent-solar);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .custom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .calc-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .result-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .result-card:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .result-card.highlight {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), rgba(234, 88, 12, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .res-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .res-val {
+      font-size: clamp(22px, 2.5vw, 32px);
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-subtext {
+      font-size: 11px;
+      color: #38bdf8;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* SCENE 3: Editorial Asymmetric Rooftop Showcase (Crisp Light Luxury Ivory) */
+    #scene-projects {
+      background: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    .editorial-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    @media (min-width: 992px) {
+      .editorial-grid {
+        grid-template-columns: 0.4fr 0.6fr;
+      }
+    }
+
+    .editorial-left {
+      position: sticky;
+      top: 120px;
+      align-self: start;
+    }
+
+    .editorial-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #d97706;
+      margin-bottom: 12px;
+    }
+
+    .editorial-heading {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      color: var(--text-dark);
+    }
+
+    .editorial-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #475569;
+      border-left: 3px solid #d97706;
+      padding-left: 18px;
+      margin-bottom: 28px;
+    }
+
+    .pills-container {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+      margin-bottom: 30px;
+    }
+
+    .pills-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-pill {
+      flex: 0 0 auto;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: var(--text-dark-sub);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .category-pill.active, .category-pill:hover {
+      background: var(--text-dark);
+      color: #ffffff;
+      border-color: var(--text-dark);
+    }
+
+    .project-card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .project-card {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      transition: var(--transition-smooth);
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .project-img-wrapper {
+      position: relative;
+      height: 280px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .project-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .project-card:hover .project-img-wrapper img {
+      transform: scale(1.05);
+    }
+
+    .project-badge-tag {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .project-body {
+      padding: 28px;
+    }
+
+    .project-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-dark-sub);
+      margin-bottom: 20px;
+    }
+
+    .project-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .metric-item {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .metric-item span {
+      display: block;
+      font-size: 10px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* SCENE 4: PM Surya Ghar Subsidies & Workflow (Deep Obsidian) */
+    #scene-subsidy {
+      background: #0f172a;
+      color: var(--text-main);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .subsidy-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .subsidy-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .subsidy-card:hover {
+      border-color: var(--accent-solar);
+      transform: translateY(-4px);
+    }
+
+    .subsidy-kw {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-solar);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .subsidy-amount {
+      font-size: 40px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .subsidy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subsidy-list li {
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subsidy-list li::before {
+      content: "✓";
+      color: var(--accent-solar);
+      font-weight: 800;
+    }
+
+    /* SCENE 5: Minimal Editorial Footer */
+    #scene-footer {
+      background: #070a0e;
+      color: var(--text-main);
+      padding-bottom: 130px !important; /* Space for fixed bottom dock */
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-container {
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    .footer-brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .footer-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.65;
+      max-width: 420px;
+      margin-bottom: 24px;
+    }
+
+    .footer-heading {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-solar);
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 14px;
+      transition: var(--transition-smooth);
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 40px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* FLOATING GLASS BOTTOM ACTION DOCK */
+    .floating-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 95;
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px 10px 20px;
+      border-radius: 20px;
+      background: rgba(15, 23, 34, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      transition: var(--transition-smooth);
+    }
+
+    .dock-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dock-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-solar);
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .dock-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .dock-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* INSTANT SITE SURVEY QUOTE DRAWER */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 105;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-content {
+      position: fixed;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: #0f172a;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 110;
+      padding: 32px 24px;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .drawer-overlay.active .drawer-content {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .drawer-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #ffffff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
+    }
+
+    .form-input {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      font-family: var(--font-sans);
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-solar);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .summary-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--text-sub);
+    }
+
+    .summary-item strong {
+      color: #ffffff;
+    }
+  </style>
+<!-- CORPOS_MOTION_ENGINE_V5 (general) -->
+<style id="corpos-motion-engine">
+  :root {
+    --corpos-accent: #0F766E;
+    --corpos-accent2: #F59E0B;
+    --corpos-glow-a: rgba(15, 118, 110, 0.16);
+    --corpos-glow-b: rgba(245, 158, 11, 0.14);
+  }
+  html { scroll-behavior: auto; }
+  body { position: relative; overflow-x: clip; }
+
+  #corpos-scroll-bar {
+    position: fixed; top: 0; left: 0; height: 3.5px; width: 0%;
+    background: linear-gradient(90deg, var(--corpos-accent), var(--corpos-accent2), var(--corpos-accent));
+    background-size: 200% 100%;
+    animation: corposBarFlow 3s linear infinite;
+    z-index: 9999; pointer-events: none;
+    box-shadow: 0 0 14px var(--corpos-accent);
+  }
+  @keyframes corposBarFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+  header {
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  }
+
+  /* MARQUEE_CSS_CLEANED_V1: Zero marquee ribbons + floating bottom-bar footer clearance */
+  footer { padding-bottom: 112px !important; }
+  @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+  #corpos-particle-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+  #corpos-orbit-ring {
+    position: fixed;
+    top: -120px;
+    right: -120px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    animation: corposOrbitSpin 28s linear infinite;
+  }
+  
+  @keyframes corposOrbitSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  main, footer {
+    position: relative; z-index: 1;
+  }
+
+  /* Magic UI Spotlight Card Hover & Interactive Elevation */
+  main article, [class*="rounded-2xl"], [class*="rounded-3xl"] {
+    position: relative;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+  }
+  main article:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px -12px var(--corpos-glow-a);
+  }
+  .corpos-spotlight {
+    --mx: 50%; --my: 50%;
+    background-image: radial-gradient(320px circle at var(--mx) var(--my), var(--corpos-glow-a), transparent 72%);
+  }
+
+  /* Apple Shimmer & Magnetic Tactile Buttons */
+  button, a[class*="bg-"] {
+    position: relative; overflow: hidden;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  }
+  button.corpos-shimmer::after, a.corpos-shimmer::after {
+    content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
+    background: linear-gradient(110deg, transparent 15%, rgba(255,255,255,0.42) 50%, transparent 85%);
+    animation: corposSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes corposSweep { 0%, 50% { left: -120%; } 100% { left: 160%; } }
+  button:active, a:active { transform: scale(0.95) !important; }
+
+  .corpos-ripple {
+    position: absolute; border-radius: 9999px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, var(--corpos-glow-a) 60%, transparent 100%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: corposRippleOut 520ms ease-out forwards;
+  }
+  @keyframes corposRippleOut {
+    to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #corpos-particle-canvas, #corpos-orbit-ring { display: none !important; }
+  }
+</style>
+<!-- CORPOS_MOTION_CDNS_V5 -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<!-- /CORPOS_MOTION_CDNS_V5 -->
+</head>
+<body>
+  <div id="signature-engine-mount" data-engine="surya-signature" aria-hidden="true"></div>
+
+  <!-- HEADER NAVBAR -->
+  <header class="nav-header" id="navbar">
+    <div id="scroll-progress" class="scroll-progress-bar"></div>
+    <div class="nav-container">
+      <a href="#scene-hero" class="brand-logo" id="client-brand">
+        <div class="logo-icon">SS</div>
+        <div>
+          <div class="brand-text-title" data-en="SuryaShakti Solar" data-mr="सूर्यशक्ती सोलर">SuryaShakti Solar</div>
+          <div class="brand-text-sub" data-en="Pune & MH Solar EPC" data-mr="पुणे व महाराष्ट्र सोलर इपीसी">Pune & MH Solar EPC</div>
+        </div>
+      </a>
+      <nav class="nav-services" id="client-services" style="display:flex;gap:16px;align-items:center;">
+        <a href="#scene-calc" style="color:var(--text-sub);text-decoration:none;font-size:13px;font-weight:600;" data-en="Calculator" data-mr="कॅल्क्युलेटर">Calculator</a>
+        <a href="#scene-projects" style="color:var(--text-sub);text-decoration:none;font-size:13px;font-weight:600;" data-en="Projects" data-mr="प्रकल्प">Projects</a>
+        <a href="#scene-subsidy" style="color:var(--text-sub);text-decoration:none;font-size:13px;font-weight:600;" data-en="Subsidy" data-mr="अनुदान">Subsidy</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="../agency.html" class="agency-link" data-en="← Agency Overview" data-mr="← एजन्सी मुख्य पान">← Agency Overview</a>
+
+        <!-- Bilingual EN/MR Toggle -->
+        <div class="lang-switcher" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" id="btn-en" onclick="setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" id="btn-mr" onclick="setLanguage('mr')">मराठी</button>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="toggleDrawer(true)">
+          <span data-en="Book Site Survey" data-mr="सर्व्हे बुक करा">Book Site Survey</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- SCENE 1: Midnight Dark Hero Chapter -->
+  <section id="scene-hero" class="scene-chapter" data-scene="hero">
+    <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge" data-en="☀️ PM Surya Ghar Muft Bijli Yojana Approved" data-mr="☀️ पीएम सूर्य घर मोफत वीज योजना मान्यताप्राप्त">
+          ☀️ PM Surya Ghar Muft Bijli Yojana Approved
+        </div>
+        <h1 class="hero-title" data-en="Precision Rooftop Solar EPC in <span>Pune & Maharashtra</span>" data-mr="पुणे आणि महाराष्ट्रात उच्च दर्ज्याचे <span>रूफटॉप सोलर इंजिनिअरिंग</span>">
+          Precision Rooftop Solar EPC in <span>Pune & Maharashtra</span>
+        </h1>
+        <p class="hero-desc" data-en="Turnkey rooftop solar installations engineered for 25+ years of peak yield. Get up to ₹78,000 direct PM Surya Ghar subsidy with zero-friction net metering." data-mr="२५+ वर्षांच्या शाश्वत उत्पन्नासाठी डिझाइन केलेले रूफटॉप सोलर सिस्टिम्स. त्वरित ₹७८,००० पर्यंत सरकारी अनुदान आणि जलद नेट-मीटरिंग क्लिअरन्स.">
+          Turnkey rooftop solar installations engineered for 25+ years of peak yield. Get up to ₹78,000 direct PM Surya Ghar subsidy with zero-friction net metering.
+        </p>
+        <div class="hero-cta-group">
+          <a href="#scene-calc" class="btn-primary" style="min-height:52px; padding:0 30px; font-size:15px;">
+            <span data-en="Calculate Your Solar Savings →" data-mr="आपली सोलर बचत कॅल्क्युलेट करा →">Calculate Your Solar Savings →</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stat-card">
+        <div class="stat-box">
+          <div class="stat-num">₹78,000</div>
+          <div class="stat-label" data-en="Max Central Subsidy" data-mr="कमाल केंद्र सरकारी अनुदान">Max Central Subsidy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2.4 Yrs</div>
+          <div class="stat-label" data-en="Avg Investment Payback" data-mr="सरासरी परतावा कालावधी">Avg Investment Payback</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">450+</div>
+          <div class="stat-label" data-en="Pune Solar Sites Installed" data-mr="पुण्यात यशस्वी प्रोजेक्ट्स">Pune Solar Sites Installed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">25 Yrs</div>
+          <div class="stat-label" data-en="Linear Panel Guarantee" data-mr="२५ वर्षे वॉरंटी">Linear Panel Guarantee</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: Interactive Electricity Bill & Subsidy Calculator -->
+  <section id="scene-calc" class="scene-chapter" data-scene="calc">
+    <div class="section-header">
+      <span class="section-eyebrow" data-en="LIVE FINANCIAL ESTIMATOR" data-mr="थेट आर्थिक कॅल्क्युलेटर">LIVE FINANCIAL ESTIMATOR</span>
+      <h2 class="section-title" data-en="Monthly Electricity Bill Calculator" data-mr="मासिक वीज बिल आणि बचत कॅल्क्युलेटर">Monthly Electricity Bill Calculator</h2>
+    </div>
+
+    <div class="calc-box">
+      <div class="slider-container">
+        <div class="slider-header">
+          <div class="slider-title" data-en="Select Your Average Monthly Electricity Bill" data-mr="आपले सरासरी मासिक वीज बिल निवडा">Select Your Average Monthly Electricity Bill</div>
+          <div class="slider-val" id="bill-display">₹4,500</div>
+        </div>
+        <input type="range" min="1500" max="15000" step="250" value="4500" class="custom-slider" id="bill-slider" oninput="updateCalculator(this.value)">
+      </div>
+
+      <div class="calc-results-grid">
+        <div class="result-card">
+          <div class="res-label" data-en="Recommended Solar System" data-mr="शिफारस केलेली सिस्टिम">Recommended Solar System</div>
+          <div class="res-val" id="res-kw">3.0 kW</div>
+          <div class="res-subtext" data-en="Tier-1 Mono PERC Panels" data-mr="टियर-१ मोनो पर्क पॅनेल्स">Tier-1 Mono PERC Panels</div>
+        </div>
+
+        <div class="result-card highlight">
+          <div class="res-label" data-en="PM Surya Ghar Subsidy" data-mr="सूर्य घर सरकारी अनुदान">PM Surya Ghar Subsidy</div>
+          <div class="res-val" id="res-subsidy">₹78,000</div>
+          <div class="res-subtext" data-en="Direct Bank Transfer" data-mr="थेट बँक खात्यात जमा">Direct Bank Transfer</div>
+        </div>
+
+        <div class="result-card">
+          <div class="res-label" data-en="Estimated Net Investment" data-mr="अंदाजित निव्वळ गुंतवणूक">Estimated Net Investment</div>
+          <div class="res-val" id="res-net">₹87,000</div>
+          <div class="res-subtext" data-en="After PM Grant Deduction" data-mr="अनुदान वजा केल्यानंतर">After PM Grant Deduction</div>
+        </div>
+
+        <div class="result-card">
+          <div class="res-label" data-en="Estimated Annual Savings" data-mr="अंदाजित वार्षिक बचत">Estimated Annual Savings</div>
+          <div class="res-val" id="res-savings">₹48,600</div>
+          <div class="res-subtext" data-en="~90% Electricity Bill Reduction" data-mr="~९०% वीज बिलात कपात">~90% Electricity Bill Reduction</div>
+        </div>
+
+        <div class="result-card">
+          <div class="res-label" data-en="Payback Period" data-mr="गुंतवणूक परतावा कालावधी">Payback Period</div>
+          <div class="res-val" id="res-payback">1.8 Years</div>
+          <div class="res-subtext" data-en="Free Solar Energy Thereafter" data-mr="त्यानंतर मोफत वीज">Free Solar Energy Thereafter</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: Editorial Rooftop Showcase (Crisp Light Luxury Ivory) -->
+  <section id="scene-projects" class="scene-chapter" data-scene="projects">
+    <div class="editorial-grid">
+      <div class="editorial-left">
+        <div class="editorial-tag" data-en="PORTFOLIO & ENGINEERING CRAFT" data-mr="पोर्टफोलिओ आणि इंजिनिअरिंग">PORTFOLIO & ENGINEERING CRAFT</div>
+        <h2 class="editorial-heading" data-en="Precision Rooftop Installations in Maharashtra" data-mr="महाराष्ट्रातील विविध सोलर रूफटॉप प्रकल्प">Precision Rooftop Installations in Maharashtra</h2>
+        <p class="editorial-quote" data-en="“Custom structural engineering designed to withstand 150 km/h wind loads, integrated with seamless MSEDCL net-metering synchronization.”" data-mr="“१५० किमी/तास वाऱ्याचा वेग सहन करू शकणारे मजबूत स्ट्रक्चर आणि महावितरण नेट-मीटरिंगचे सुलभ एकत्रीकरण.”">
+          “Custom structural engineering designed to withstand 150 km/h wind loads, integrated with seamless MSEDCL net-metering synchronization.”
+        </p>
+
+        <!-- Horizontally Scrollable Pills Rail -->
+        <div class="pills-container" role="tablist">
+          <button type="button" class="category-pill active" onclick="filterProjects('all', this)" data-en="All Installations" data-mr="सर्व प्रकल्प">All Installations</button>
+          <button type="button" class="category-pill" onclick="filterProjects('residential', this)" data-en="Bungalows & Villas" data-mr="बंगलो आणि व्हिला">Bungalows & Villas</button>
+          <button type="button" class="category-pill" onclick="filterProjects('society', this)" data-en="Housing Societies" data-mr="हाऊसिंग सोसायट्या">Housing Societies</button>
+          <button type="button" class="category-pill" onclick="filterProjects('commercial', this)" data-en="MIDC Industrial" data-mr="एमआयडीसी उद्योग">MIDC Industrial</button>
+        </div>
+      </div>
+
+      <div class="editorial-right">
+        <div class="project-card-stack">
+          <!-- Project 1 -->
+          <div class="project-card" data-category="residential">
+            <div class="project-img-wrapper">
+              <img onerror="this.style.display='none'"  src="https://images.unsplash.com/photo-1508873696983-2df515122519?auto=format&fit=crop&w=1000&q=80" alt="Solar Villa Baner Pune" loading="lazy">
+              <span class="project-badge-tag" data-en="Baner, Pune" data-mr="बाणेर, पुणे">Baner, Pune</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title" data-en="5 kW On-Grid Luxury Bungalow Solar" data-mr="५ किलोवॉट ऑन-ग्रिड लक्झरी बंगलो सोलर">5 kW On-Grid Luxury Bungalow Solar</h3>
+              <p class="project-desc" data-en="Bifacial solar panels with enphase micro-inverters. Generated 680 units/month with zero grid reliance during daytime peak." data-mr="बायफेशिअल सोलर पॅनेल्स आणि मायक्रो-इन्व्हर्टर. दरमहा ६८० युनिट्स वीज निर्मिती.">Bifacial solar panels with enphase micro-inverters. Generated 680 units/month with zero grid reliance during daytime peak.</p>
+              <div class="project-metrics">
+                <div class="metric-item">5.4 kWp <span><span data-en="Capacity" data-mr="क्षमता">Capacity</span></span></div>
+                <div class="metric-item">₹78,000 <span><span data-en="Subsidy Disbursed" data-mr="अनुदान प्राप्त">Subsidy Disbursed</span></span></div>
+                <div class="metric-item">₹7,200/mo <span><span data-en="Bill Savings" data-mr="बचत">Bill Savings</span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 2 -->
+          <div class="project-card" data-category="society">
+            <div class="project-img-wrapper">
+              <img onerror="this.style.display='none'"  src="https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1000&q=80" alt="Co-op Housing Society Kothrud" loading="lazy">
+              <span class="project-badge-tag" data-en="Kothrud, Pune" data-mr="कोथरूड, पुणे">Kothrud, Pune</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title" data-en="25 kW Housing Society Common Light Solar" data-mr="२५ किलोवॉट हाऊसिंग सोसायटी कॉमन लाइट सोलर">25 kW Housing Society Common Light Solar</h3>
+              <p class="project-desc" data-en="Powers common elevators, water pumps, and podium illumination. Reduced society maintenance fees by ₹32,000/month." data-mr="सोसायटीच्या लिफ्ट्स, पाण्याचे पंप आणि लायटिंगसाठी सोलर ऊर्जा. दरमहा ₹३२,००० ची भरघोस बचत.">Powers common elevators, water pumps, and podium illumination. Reduced society maintenance fees by ₹32,000/month.</p>
+              <div class="project-metrics">
+                <div class="metric-item">25 kWp <span><span data-en="Capacity" data-mr="क्षमता">Capacity</span></span></div>
+                <div class="metric-item">3,200 Units <span><span data-en="Monthly Yield" data-mr="मासिक उत्पन्न">Monthly Yield</span></span></div>
+                <div class="metric-item">2.1 Yrs <span><span data-en="Payback" data-mr="परतावा">Payback</span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 3 -->
+          <div class="project-card" data-category="commercial">
+            <div class="project-img-wrapper">
+              <img onerror="this.style.display='none'"  src="https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=1000&q=80" alt="Chakan MIDC Industrial Roof" loading="lazy">
+              <span class="project-badge-tag" data-en="Chakan MIDC" data-mr="चाकण एमआयडीसी">Chakan MIDC</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title" data-en="100 kW High-Yield Commercial EPC Installation" data-mr="१०० किलोवॉट औद्योगिक सोलर प्रकल्प">100 kW High-Yield Commercial EPC Installation</h3>
+              <p class="project-desc" data-en="Elevated aluminum structural mounting designed for manufacturing plants with accelerated depreciation benefits." data-mr="औद्योगिक वापरासाठी ॲल्युमिनियम माउंटिंग आणि आयकर सवलतीचा फायदा.">Elevated aluminum structural mounting designed for manufacturing plants with accelerated depreciation benefits.</p>
+              <div class="project-metrics">
+                <div class="metric-item">100 kWp <span><span data-en="Capacity" data-mr="क्षमता">Capacity</span></span></div>
+                <div class="metric-item">Accelerated Dep. <span><span data-en="Tax Benefit" data-mr="कर सवलत">Tax Benefit</span></span></div>
+                <div class="metric-item">₹1.1L/mo <span><span data-en="Savings" data-mr="मासिक बचत">Savings</span></span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: PM Surya Ghar Subsidy Breakdown (Deep Obsidian) -->
+  <section id="scene-subsidy" class="scene-chapter" data-scene="subsidy">
+    <div class="section-header">
+      <span class="section-eyebrow" data-en="GOVERNMENT SCHEME GUIDELINES" data-mr="शासकीय अनुदान माहिती">GOVERNMENT SCHEME GUIDELINES</span>
+      <h2 class="section-title" data-en="PM Surya Ghar Muft Bijli Yojana Grant Structure" data-mr="पीएम सूर्य घर योजनेचे थेट अनुदान तक्ते">PM Surya Ghar Muft Bijli Yojana Grant Structure</h2>
+    </div>
+
+    <div class="subsidy-grid">
+      <div class="subsidy-card">
+        <div class="subsidy-kw">1 kW Solar System</div>
+        <div class="subsidy-amount">₹30,000</div>
+        <ul class="subsidy-list">
+          <li data-en="Direct Central Government Grant" data-mr="केंद्र सरकारचे थेट अनुदान">Direct Central Government Grant</li>
+          <li data-en="Ideal for 1-2 BHK Homes" data-mr="१-२ बीएचके घरांसाठी उपयुक्त">Ideal for 1-2 BHK Homes</li>
+          <li data-en="Generates ~120 units/month" data-mr="दरमहा ~१२० युनिट्स निर्मिती">Generates ~120 units/month</li>
+          <li data-en="Single Phase Inverter Clearance" data-mr="सिंगल फेज इन्व्हर्टर मान्य">Single Phase Inverter Clearance</li>
+        </ul>
+      </div>
+
+      <div class="subsidy-card" style="border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.06);">
+        <div class="subsidy-kw" style="color:#fbbf24;" data-en="2 kW Solar System (Most Popular)" data-mr="२ किलोवॉट (सर्वात लोकप्रिय)">2 kW Solar System (Most Popular)</div>
+        <div class="subsidy-amount">₹60,000</div>
+        <ul class="subsidy-list">
+          <li data-en="Direct Central Government Grant" data-mr="केंद्र सरकारचे थेट अनुदान">Direct Central Government Grant</li>
+          <li data-en="Ideal for 2-3 BHK Flats/Villas" data-mr="२-३ बीएचके घरांसाठी सर्वोत्तम">Ideal for 2-3 BHK Flats/Villas</li>
+          <li data-en="Generates ~240 units/month" data-mr="दरमहा ~२४० युनिट्स निर्मिती">Generates ~240 units/month</li>
+          <li data-en="Covers ACs, Refrigerator & Washing Machine" data-mr="एसी, फ्रिज व उपकरणांसाठी सक्षम">Covers ACs, Refrigerator & Washing Machine</li>
+        </ul>
+      </div>
+
+      <div class="subsidy-card">
+        <div class="subsidy-kw">3 kW to 10 kW System</div>
+        <div class="subsidy-amount">₹78,000</div>
+        <ul class="subsidy-list">
+          <li data-en="Maximum Government Subsidy Cap" data-mr="कमाल शासकीय अनुदान मर्यादा">Maximum Government Subsidy Cap</li>
+          <li data-en="Ideal for Bungalows & Commercial Roofs" data-mr="बंगलो आणि मोठ्या इमारतींसाठी उपयुक्त">Ideal for Bungalows & Commercial Roofs</li>
+          <li data-en="Generates 360+ units/month" data-mr="दरमहा ३६०+ युनिट्स वीज">Generates 360+ units/month</li>
+          <li data-en="3-Phase Bi-directional Net Metering" data-mr="३-फेज नेट-मीटरिंग क्लिअरन्स">3-Phase Bi-directional Net Metering</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: Editorial Consultation Footer -->
+  <footer id="scene-footer" class="scene-chapter" data-scene="footer">
+    <div class="footer-container">
+      <div>
+        <div class="footer-brand-title">SuryaShakti Solar EPC</div>
+        <p class="footer-desc" data-en="Class-A licensed electrical contractor and turnkey rooftop solar EPC specialist in Pune, PCMC, and Western Maharashtra. Delivering precision engineering, high-yield panels, and hassle-free MSEDCL clearances." data-mr="पुणे, पिंपरी-चिंचवड आणि पश्चिम महाराष्ट्रातील अधिकृत क्लास-ए सोलर इपीसी कंत्राटदार. दर्जेदार इंजिनिअरिंग आणि जलद महावितरणNet-metering सेवा.">
+          Class-A licensed electrical contractor and turnkey rooftop solar EPC specialist in Pune, PCMC, and Western Maharashtra. Delivering precision engineering, high-yield panels, and hassle-free MSEDCL clearances.
+        </p>
+        <button type="button" class="btn-primary" onclick="toggleDrawer(true)">
+          <span data-en="Request Free Site Survey →" data-mr="विनामूल्य साइट सर्व्हेची मागणी करा →">Request Free Site Survey →</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="footer-heading" data-en="Quick Links" data-mr="महत्वाच्या लिंक्स">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="#scene-hero" data-en="Home Overview" data-mr="मुख्य पान">Home Overview</a></li>
+          <li><a href="#scene-calc" data-en="Bill Calculator" data-mr="बचत कॅल्क्युलेटर">Bill Calculator</a></li>
+          <li><a href="#scene-projects" data-en="Solar Showcase" data-mr="सोलर प्रोजेक्ट्स">Solar Showcase</a></li>
+          <li><a href="#scene-subsidy" data-en="PM Surya Ghar Grant" data-mr="सरकारी अनुदान">PM Surya Ghar Grant</a></li>
+          <li><a href="../agency.html" data-en="Agency Overview" data-mr="एजन्सी मुख्य पान">Agency Overview</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading" data-en="Direct Consultation" data-mr="थेट संपर्क">Direct Consultation</div>
+        <ul class="footer-links">
+          <li><span data-en="Email Consultation Only:" data-mr="थेट ईमेल सल्लागार:">Email Consultation Only:</span></li>
+          <li>
+            <a href="mailto:praduman.studio@gmail.com?subject=SuryaShakti%20Solar%20Consultation%20Inquiry" style="color:var(--accent-solar); font-weight:700;">
+              praduman.studio@gmail.com
+            </a>
+          </li>
+          <li style="margin-top:10px; font-size:12px; color:var(--text-sub);" data-en="HQ: Senate Business Center, SB Road, Pune, Maharashtra 411016" data-mr="मुख्य कार्यालय: सेनापती बापट रोड, पुणे, महाराष्ट्र ४११०१६">
+            HQ: Senate Business Center, SB Road, Pune, Maharashtra 411016
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© <span id="year">2026</span> SuryaShakti Solar EPC Engineering. All rights reserved.</div>
+      <div>
+        <a href="../agency.html" style="color:var(--text-sub); text-decoration:none;" data-en="Built with Agency Standards" data-mr="एजन्सी मानकांनुसार तयार केले">Built with Agency Standards</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING GLASS BOTTOM ACTION DOCK -->
+  <div class="floating-dock">
+    <div class="dock-info">
+      <div class="dock-badge">☀️</div>
+      <div style="min-width:0;">
+        <div class="dock-label" data-en="Estimated System" data-mr="अंदाजित क्षमता">Estimated System</div>
+        <div class="dock-val" id="dock-summary-text">3.0 kW • ₹78,000 Subsidy</div>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" style="min-height:42px; padding:0 18px; font-size:13px;" onclick="toggleDrawer(true)">
+      <span data-en="Instant Quote" data-mr="कोट मिळवा">Instant Quote</span>
+    </button>
+  </div>
+
+  <!-- INSTANT FREE SITE SURVEY QUOTE DRAWER -->
+  <div class="drawer-overlay" id="survey-drawer" onclick="if(event.target === this) toggleDrawer(false)">
+    <div class="drawer-content">
+      <div>
+        <div class="drawer-header">
+          <div class="drawer-title" data-en="Instant Free Site Survey Quote" data-mr="विनामूल्य सोलर साइट सर्व्हे कोट">Instant Free Site Survey Quote</div>
+          <button type="button" class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+        </div>
+
+        <form class="drawer-form" id="survey-form" onsubmit="handleFormSubmit(event)">
+          <div class="form-group">
+            <label data-en="Full Name" data-mr="पूर्ण नाव">Full Name</label>
+            <input type="text" id="cust-name" class="form-input" placeholder="e.g. Rahul Deshmukh" required>
+          </div>
+
+          <div class="form-group">
+            <label data-en="Installation Location / City" data-mr="पत्ता / शहर">Installation Location / City</label>
+            <input type="text" id="cust-loc" class="form-input" placeholder="e.g. Kothrud, Pune" required>
+          </div>
+
+          <div class="form-group">
+            <label data-en="Estimated Roof Area (Sq. Ft.)" data-mr="छताचे अंदाजित क्षेत्रफळ (चौ. फूट)">Estimated Roof Area (Sq. Ft.)</label>
+            <input type="number" id="cust-roof" class="form-input" placeholder="e.g. 450" required>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-item">
+              <span data-en="Selected Bill:" data-mr="निवडलेले मासिक बिल:">Selected Bill:</span>
+              <strong id="drawer-bill-val">₹4,500/mo</strong>
+            </div>
+            <div class="summary-item">
+              <span data-en="Recommended kW:" data-mr="शिफारस सिस्टिम:">Recommended kW:</span>
+              <strong id="drawer-kw-val">3.0 kW</strong>
+            </div>
+            <div class="summary-item">
+              <span data-en="PM Grant Subsidy:" data-mr="शासकीय अनुदान:">PM Grant Subsidy:</span>
+              <strong id="drawer-sub-val" style="color:var(--accent-solar);">₹78,000</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%; min-height:52px; margin-top:10px;">
+            <span data-en="Send Quote Request via Email →" data-mr="ईमेलद्वारे मागणी पाठवा →">Send Quote Request via Email →</span>
+          </button>
+        </form>
+      </div>
+
+      <div style="font-size:11px; color:var(--text-sub); text-align:center; margin-top:20px;" data-en="Direct dispatch to praduman.studio@gmail.com with zero spam." data-mr="थेट praduman.studio@gmail.com वर पाठवले जाईल.">
+        Direct dispatch to praduman.studio@gmail.com with zero spam.
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // 1. Current State Variables
+    let currentLang = 'en';
+    let currentBill = 4500;
+    let computedData = {
+      kw: 3.0,
+      subsidy: 78000,
+      net: 87000,
+      savings: 48600,
+      payback: 1.8
+    };
+
+    // Initialize Document
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      updateCalculator(currentBill);
+      initCanvasHero();
+      initGSAPAnimations();
+    });
+
+    // 2. Language Switcher Logic
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-mr').classList.toggle('active', lang === 'mr');
+      
+      const translatableEls = document.querySelectorAll('[data-en]');
+      translatableEls.forEach(el => {
+        const text = el.getAttribute(`data-${lang}`);
+        if (text) {
+          if (el.tagName === 'INPUT' && el.type === 'placeholder') {
+            el.placeholder = text;
+          } else {
+            el.innerHTML = text;
+          }
+        }
+      });
+
+      // Re-trigger calculator display for language-specific number strings
+      updateCalculator(currentBill);
+    }
+
+    // 3. Calculator Logic (Live Bill Slider)
+    function updateCalculator(val) {
+      currentBill = parseInt(val, 10);
+      
+      // Calculations based on MH solar irradiance & tariff
+      // ~₹8.5 per unit tariff. 1 kW produces ~120 units/mo.
+      let estUnits = currentBill / 8.5;
+      let kwNeeded = Math.max(1, Math.round((estUnits / 115) * 10) / 10);
+      if (kwNeeded > 15) kwNeeded = 15;
+
+      // PM Surya Ghar Subsidy Rules
+      let subsidy = 0;
+      if (kwNeeded >= 3) {
+        subsidy = 78000;
+      } else if (kwNeeded >= 2) {
+        subsidy = 60000;
+      } else {
+        subsidy = 30000;
+      }
+
+      // Cost estimation: ~₹55,000 / kW EPC cost
+      let grossCost = kwNeeded * 55000;
+      let netCost = Math.max(0, grossCost - subsidy);
+      let annualSavings = Math.round(currentBill * 12 * 0.90);
+      let payback = (netCost / annualSavings).toFixed(1);
+      if (payback < 1.0) payback = 1.0;
+
+      computedData = { kw: kwNeeded, subsidy, net: netCost, savings: annualSavings, payback };
+
+      // Update DOM values
+      const formatCurr = (num) => '₹' + num.toLocaleString('en-IN');
+      
+      document.getElementById('bill-display').textContent = formatCurr(currentBill);
+      document.getElementById('res-kw').textContent = kwNeeded.toFixed(1) + ' kW';
+      document.getElementById('res-subsidy').textContent = formatCurr(subsidy);
+      document.getElementById('res-net').textContent = formatCurr(netCost);
+      document.getElementById('res-savings').textContent = formatCurr(annualSavings);
+      document.getElementById('res-payback').textContent = payback + (currentLang === 'mr' ? ' वर्षे' : ' Years');
+
+      // Update Floating Dock Summary
+      const dockText = `${kwNeeded.toFixed(1)} kW • ${formatCurr(subsidy)} ${currentLang === 'mr' ? 'अनुदान' : 'Subsidy'}`;
+      document.getElementById('dock-summary-text').textContent = dockText;
+
+      // Update Drawer Summary Values
+      document.getElementById('drawer-bill-val').textContent = formatCurr(currentBill) + '/mo';
+      document.getElementById('drawer-kw-val').textContent = kwNeeded.toFixed(1) + ' kW';
+      document.getElementById('drawer-sub-val').textContent = formatCurr(subsidy);
+    }
+
+    // 4. Project Category Filter Rail
+    function filterProjects(cat, btn) {
+      document.querySelectorAll('.category-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cards = document.querySelectorAll('.project-card');
+      cards.forEach(card => {
+        if (cat === 'all' || card.getAttribute('data-category') === cat) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // 5. Drawer Overlay Mechanics
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('survey-drawer');
+      if (open) {
+        drawer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Direct Form Submission via mailto (Email-Only Requirement)
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value;
+      const loc = document.getElementById('cust-loc').value;
+      const roof = document.getElementById('cust-roof').value;
+
+      const subject = encodeURIComponent(`SuryaShakti Solar Site Survey Request - ${name}`);
+      const body = encodeURIComponent(
+        `Hello SuryaShakti Solar Team,\n\nI would like to request an instant free site survey for rooftop solar installation.\n\n` +
+        `Customer Details:\n` +
+        `- Name: ${name}\n` +
+        `- Location: ${loc}\n` +
+        `- Roof Area: ${roof} Sq. Ft.\n\n` +
+        `Estimated Requirements:\n` +
+        `- Monthly Bill: ₹${currentBill}\n` +
+        `- Recommended Capacity: ${computedData.kw} kW\n` +
+        `- Estimated Subsidy: ₹${computedData.subsidy}\n\n` +
+        `Please contact me regarding the site survey slot.`
+      );
+
+      window.location.href = `mailto:praduman.studio@gmail.com?subject=${subject}&body=${body}`;
+      toggleDrawer(false);
+    }
+
+    // 6. Ambient Canvas Photon Particles (Hero)
+    function initCanvasHero() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const resize = () => {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const particles = Array.from({ length: 35 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.5 + Math.random() * 2.5,
+        vy: 0.3 + Math.random() * 0.6,
+        alpha: 0.2 + Math.random() * 0.5
+      }));
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let p of particles) {
+          p.y -= p.vy;
+          if (p.y < -10) {
+            p.y = canvas.height + 10;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 158, 11, ${p.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    // 7. Awwwards-Grade GSAP 3.12.5 Multi-Scene Scroll Choreography
+    function initGSAPAnimations() {
+      // Fallback reveal in case GSAP CDN is blocked
+      const fallbackTimer = setTimeout(() => {
+        document.querySelectorAll('.scene-chapter').forEach(el => el.style.opacity = '1');
+      }, 1200);
+
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      clearTimeout(fallbackTimer);
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Hero kinetic entrance
+      gsap.from('.hero-badge, .hero-title, .hero-desc, .hero-cta-group', {
+        y: 40,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.15,
+        ease: 'power3.out'
+      });
+
+      gsap.from('.hero-stat-card', { immediateRender: false, 
+        scale: 0.92,
+        opacity: 0,
+        duration: 1.1,
+        delay: 0.4,
+        ease: 'power2.out'
+      });
+
+      // Chapter ScrollTrigger Palette & Mood Shifts
+      const navHeader = document.getElementById('navbar');
+
+      // Transition to Scene 3 (Light Editorial Scene)
+      ScrollTrigger.create({
+        trigger: '#scene-projects',
+        start: 'top 40%',
+        end: 'bottom 40%',
+        onEnter: () => navHeader.classList.add('theme-light'),
+        onLeave: () => navHeader.classList.remove('theme-light'),
+        onEnterBack: () => navHeader.classList.add('theme-light'),
+        onLeaveBack: () => navHeader.classList.remove('theme-light')
+      });
+
+      // Staggered Cards Reveal in Scene 3
+      gsap.from('.project-card', { immediateRender: false, 
+        scrollTrigger: {
+          trigger: '#scene-projects',
+          start: 'top 70%'
+        },
+        y: 50,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: 'power2.out'
+      });
+
+      // Subsidy Cards Reveal in Scene 4
+      gsap.from('.subsidy-card', { immediateRender: false, 
+        scrollTrigger: {
+          trigger: '#scene-subsidy',
+          start: 'top 75%'
+        },
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.15,
+        ease: 'power3.out'
+      });
+    }
+  </script>
+<script id="corpos-motion-runtime">
+(function () {
+  if (window.__corposMotionV5) return;
+  window.__corposMotionV5 = true;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calmMode = false;
+  const confettiOnSubmit = false;
+
+  const bar = { style: {} }; // Disabled duplicate top bar (NO_DOUBLE_BAR_V1)
+
+  let ring = null;
+  if (!calmMode && !reduced) {
+    ring = document.createElement('div');
+    ring.id = 'corpos-orbit-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.prepend(ring);
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'corpos-particle-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = window.innerWidth, h = window.innerHeight;
+      const resize = () => {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      const count = w < 640 ? 18 : 26;
+      const dots = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1.8 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+        a: 0.22 + Math.random() * 0.38,
+      }));
+      function drawParticles() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > w) d.vx *= -1;
+          if (d.y < 0 || d.y > h) d.vy *= -1;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 118, 110, ' + d.a + ')';
+          ctx.fill();
+          for (let j = i + 1; j < dots.length; j++) {
+            const d2 = dots[j];
+            const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+            if (dist < 105) {
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y);
+              ctx.strokeStyle = 'rgba(15, 118, 110, ' + (0.12 * (1 - dist / 105)).toFixed(3) + ')';
+              ctx.lineWidth = 1; ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(drawParticles);
+      }
+      requestAnimationFrame(drawParticles);
+    }
+  }
+
+  // Shimmer on primary CTAs + Spotlight Card tracking
+  document.querySelectorAll('button, a').forEach((btn) => {
+    const cls = String(btn.className || '');
+    if (cls.includes('bg-[') || /bg-(primary|emerald|teal|amber|blue|stone-9|slate-9)/.test(cls)) {
+      btn.classList.add('corpos-shimmer');
+    }
+  });
+  if (!reduced) {
+    document.querySelectorAll('main article').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.classList.add('corpos-spotlight');
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+    });
+  }
+
+  // Tactile Ripple Burst on tap/click
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, a[role="button"]') : null;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'corpos-ripple';
+    const size = Math.max(rect.width, rect.height, 44);
+    rip.style.width = rip.style.height = size + 'px';
+    rip.style.left = (e.clientX - rect.left) + 'px';
+    rip.style.top = (e.clientY - rect.top) + 'px';
+    btn.appendChild(rip);
+    setTimeout(() => rip.remove(), 550);
+  }, { passive: true });
+
+  // Confetti celebration on form submit (only for eligible niches)
+  if (confettiOnSubmit && !reduced) {
+    document.addEventListener('submit', () => {
+      if (typeof window.confetti === 'function') {
+        window.confetti({ particleCount: 65, spread: 68, origin: { y: 0.7 }, disableForReducedMotion: true });
+      }
+    });
+  }
+
+  // Scroll Progress + Orbital Parallax
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
+      bar.style.width = pct.toFixed(1) + '%';
+      if (ring) {
+        ring.style.transform = 'translate3d(0,' + (window.scrollY * 0.1).toFixed(1) + 'px,0) rotate(' + (window.scrollY * 0.18).toFixed(1) + 'deg)';
+      }
+      ticking = false;
+    });
+  }, { passive: true });
+
+  // GSAP 3.12.5 Safe Touch-First Motion Choreography (NEVER traps cards at opacity:0!)
+  window.addEventListener('load', () => {
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const Lenis = window.Lenis;
+
+    // 1. Desktop-only Lenis (never hijack Android/iOS touch scrolling)
+    if (!reduced && !isTouch && gsap && ScrollTrigger && Lenis && !calmMode) {
+      gsap.registerPlugin(ScrollTrigger);
+      const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else if (gsap && ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    // 2. Smooth transform-only IntersectionObserver motion (elements stay visible, zero blank screens!)
+    if (!reduced && 'IntersectionObserver' in window) {
+      const targets = document.querySelectorAll('main section, main article, [data-scene], .dish-card, .menu-card');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          if (gsap) {
+            gsap.fromTo(el, { y: 22, scale: 0.985 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+          } else {
+            el.style.opacity = '1';
+          }
+        });
+      }, { threshold: 0.04, rootMargin: '0px 0px 80px 0px' });
+      targets.forEach((el) => io.observe(el));
+    }
+
+    // 3. Ironclad Visibility Rescue Guard: rescue any Layer-2 element stuck at opacity:0 on mobile
+    const rescueInvisible = () => {
+      document.querySelectorAll('main section, main article, main [class*="card"], [data-scene]').forEach((el) => {
+        const cs = window.getComputedStyle(el);
+        if (parseFloat(cs.opacity) < 0.15) {
+          el.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          el.style.visibility = 'visible';
+        }
+      });
+    };
+    setTimeout(rescueInvisible, 900);
+    window.addEventListener('scroll', () => setTimeout(rescueInvisible, 250), { passive: true });
+  });
+})();
+</script>
+</body>
+</html>
