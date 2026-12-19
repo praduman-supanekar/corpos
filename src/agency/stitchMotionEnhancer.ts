@@ -130,29 +130,8 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
     -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   }
 
-  #corpos-kinetic-ribbon {
-    position: relative; z-index: 20; overflow: hidden;
-    border-bottom: 1px solid rgba(120, 120, 120, 0.16);
-    background: linear-gradient(90deg, var(--corpos-glow-a), rgba(255,255,255,0.03) 50%, var(--corpos-glow-b));
-    padding: 8px 0;
-  }
-  .corpos-mq-track {
-    display: flex; width: max-content; gap: 28px;
-    animation: corposMarquee 20s linear infinite;
-    will-change: transform;
-  }
-  .corpos-mq-item {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .corpos-mq-dot {
-    width: 7px; height: 7px; border-radius: 9999px;
-    background: var(--corpos-accent);
-    box-shadow: 0 0 10px var(--corpos-accent);
-    animation: corposPulseDot 1.8s ease-in-out infinite;
-  }
-  @keyframes corposMarquee { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
+  /* MARQUEE_CSS_CLEANED_V1: Zero marquee ribbons + floating bottom-bar footer clearance */
+  footer { padding-bottom: 112px !important; }
   @keyframes corposPulseDot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
 
   #corpos-particle-canvas {
@@ -241,7 +220,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   }
 <!-- /CORPOS_MOTION_CDNS_V5 -->`;
 
-  const ribbonStatic = p.marqueeItems.length > 0 ? `<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track">${marqueeHtml}</div></div><!-- /CORPOS_RIBBON_V5 -->` : '';
+    const ribbonStatic = "";
 
   const motionScript = `<script id="corpos-motion-runtime">
 (function () {

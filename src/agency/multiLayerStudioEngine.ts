@@ -458,6 +458,7 @@ export async function buildMultiLayerWebsite(
         '2. REAL 60FPS MOTION GRAPHICS: Include at least 2 real GPU-smooth <canvas> or animated inline SVG atmospheric motion layers (particles, rising steam, subtle kinetic waves, or light beams) + smooth IntersectionObserver scene transitions + interactive micro-animations. Never leave content stuck at opacity:0.',
         '3. ZERO REPETITIVE CLIPART / ZERO IDENTICAL SVG BADGES: NEVER repeat the same circular SVG logo/placeholder across multiple menu/service cards! Instead use rich editorial typography, bold dish numbers, dietary dots, spice meters, interactive add-to-tray controls, and unique minimal line accents.',
         '4. ZERO MARQUEE BARS: NEVER generate any horizontal scrolling marquee ticker strip, ribbon, or "ZERO-FAKE MEDIA" banner anywhere on the page.',
+        '5. FULL BILINGUAL TRANSLATION: When the user clicks मराठी (Marathi), translate EVERY visible heading, button, dish/service title, AND description into natural Marathi (never leave half-English descriptions). Keep at least 112px bottom padding on <footer> so floating cart/KOT bars never overlap footer CTAs.',
         '5. ZERO INTERNAL JARGON: NEVER print internal words like "Flagship tier", "Zero-Fake Media", "16 Vaults", "Chef Praduman", or "Demo" in visible UI text. Follow clientInstructions strictly for the exact domain and contact mode (email-only when requested; NEVER invent WhatsApp buttons if email-only is requested).',
       ]
     : [
@@ -717,6 +718,76 @@ export async function buildMultiLayerWebsite(
       }
     }
   }
+
+  // =========================================================================
+  // LAYER 4.5 — VERIFIED_WIKIMEDIA_PHOTO_RESOLVER_V1 (Zero Hallucinated Unsplash Fish/Stairs!)
+  // =========================================================================
+  try {
+    const unsplashRegex = /https:\/\/images\.unsplash\.com\/photo-[A-Za-z0-9_-]+(?:\?[^"'\s<>)]*)?/g;
+    const foundUrls = Array.from(new Set(workingHtml.match(unsplashRegex) || []));
+    const cache = new Map<string, string>();
+    const cleanQuery = (raw: string, niche: string): string => {
+      const cleaned = raw
+        .replace(/\b(angaar|craft|signature|royal|special|artisan|artisanal|heritage|classic|house|chef'?s?|traditional|authentic|woodfired|slow|charcoal|tempura|truffle|peshawari|old\s+delhi|filter)\b/gi, ' ')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleaned.length >= 3) return cleaned;
+      return niche + ' india';
+    };
+    const fetchWikiPhoto = async (query: string): Promise<string | null> => {
+      const key = query.toLowerCase();
+      if (cache.has(key)) return cache.get(key) || null;
+      try {
+        const apiUrl = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+          encodeURIComponent('filetype:bitmap ' + query) +
+          '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=900&format=json';
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        const resp = await fetch(apiUrl, {
+          signal: ctrl.signal,
+          headers: { 'User-Agent': 'CorpOSStudioMediaVerifier/1.0 (https://corpos-studio.pages.dev)' },
+        });
+        clearTimeout(timer);
+        if (!resp.ok) return null;
+        const data: any = await resp.json();
+        const pages = Object.values(data?.query?.pages || {}) as any[];
+        for (const p of pages) {
+          const title = String(p?.title || '');
+          const info = p?.imageinfo?.[0];
+          const mime = String(info?.mime || '');
+          const w = Number(info?.width || 0);
+          const h = Number(info?.height || 0);
+          const url = String(info?.thumburl || info?.url || '');
+          if (!url || !/^image\/(jpeg|jpg|webp|png)$/i.test(mime)) continue;
+          if (w < 450 || h < 300) continue;
+          if (/logo|icon|map|flag|chart|diagram|sign|wiki|coat_of_arms|stair|aquarium|fish_tank/i.test(title)) continue;
+          cache.set(key, url);
+          return url;
+        }
+      } catch { /* ignore network hiccup */ }
+      cache.set(key, '');
+      return null;
+    };
+
+    for (const badUrl of foundUrls.slice(0, 18)) {
+      const idx = workingHtml.indexOf(badUrl);
+      if (idx === -1) continue;
+      const ctxWindow = workingHtml.slice(Math.max(0, idx - 320), Math.min(workingHtml.length, idx + 320));
+      const mName =
+        ctxWindow.match(/(?:name|title|label|dish|heading)\s*[:=]\s*["']([^"']{3,60})["']/i) ||
+        ctxWindow.match(/alt\s*=\s*["']([^"']{3,60})["']/i);
+      const subject = mName ? mName[1] : options.niche;
+      const q = cleanQuery(subject, options.niche);
+      let verified = await fetchWikiPhoto(q);
+      if (!verified && q !== options.niche) {
+        verified = await fetchWikiPhoto(options.niche + ' ' + (options.niche === 'hotel' ? 'indian food restaurant' : 'india'));
+      }
+      if (verified) {
+        workingHtml = workingHtml.split(badUrl).join(verified);
+      }
+    }
+  } catch { /* non-blocking media sanitizer */ }
 
   // =========================================================================
   // LAYER 5 — Post-Hydrogen Motion Graphics & Smooth Polish (0 LLM calls)
