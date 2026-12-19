@@ -1294,12 +1294,39 @@ export async function buildStitchDemos(
         const projectId = await getOrCreateProjectForKey(client);
 
         console.error(`[Stitch] ⏳ Building ${spec.slug} (${client.keyLabel})...`);
-        let screenRes = await client.generateScreenFromText({
-          projectId,
-          prompt: enrichStitchPromptWithSkills(spec.niche, spec.prompt, rootDir),
-          deviceType: spec.deviceType,
-        });
+        const callGenerateWithRetry = async (promptText: string) => {
+          let lastErr: unknown;
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+              return await client.generateScreenFromText({
+                projectId,
+                prompt: promptText,
+                deviceType: spec.deviceType,
+              });
+            } catch (err) {
+              lastErr = err;
+              const msg = err instanceof Error ? err.message : String(err);
+              if (attempt < 2 && /502|503|504|fetch failed|network|timeout/i.test(msg)) {
+                console.error(`[Stitch] ${spec.slug} transient error (${msg.slice(0, 80)}), retrying in 6s...`);
+                await new Promise((r) => setTimeout(r, 6000));
+                continue;
+              }
+              throw err;
+            }
+          }
+          throw lastErr;
+        };
+        let screenRes = await callGenerateWithRetry(
+          enrichStitchPromptWithSkills(spec.niche, spec.prompt, rootDir),
+        );
         let artifacts = extractScreenArtifacts(screenRes);
+        if (!artifacts.htmlDownloadUrl && !artifacts.inlineHtml && !artifacts.screenName && !artifacts.screenId) {
+          console.error(`[Stitch] ${spec.slug} returned designSystem-only, retrying direct screen prompt...`);
+          screenRes = await callGenerateWithRetry(
+            `Generate the complete interactive HTML screen directly now (do not return only a designSystem).\n\n${spec.prompt}`,
+          );
+          artifacts = extractScreenArtifacts(screenRes);
+        }
 
         // Poll get_screen until Stitch finishes writing HTML artifact (up to 5 min)
         const describeShape = (o: any) =>

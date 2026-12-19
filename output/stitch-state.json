@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T10:23:39.164Z",
+  "updatedAt": "2026-12-18T19:15:13.405Z",
   "projectByKey": {
     "key_f58abeefd6ac": {
       "keyLabel": "Key #1",
@@ -17,10 +17,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "9de3ea08f6b34506a5f29c1372403e27",
+      "screenId": "9e917133d5d34e5594ef20e523d12d8c",
       "status": "BUILT",
-      "refinements": 1,
-      "updatedAt": "2026-12-16T09:57:46.723Z"
+      "refinements": 0,
+      "updatedAt": "2026-12-18T18:29:02.956Z"
     },
     "clinic-token-pass": {
       "slug": "clinic-token-pass",
@@ -29,10 +29,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "90bceaa5f2e9465f8f3f733fcb6ebef6",
+      "screenId": "08e1372d20aa47b884b6496ca86f59d7",
       "status": "BUILT",
       "refinements": 1,
-      "updatedAt": "2026-12-16T10:02:56.510Z"
+      "updatedAt": "2026-12-18T18:32:32.336Z"
     },
     "salon-gym-booking": {
       "slug": "salon-gym-booking",
@@ -41,10 +41,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "2752f94580de49399eb6bcea158979ae",
+      "screenId": "e4ddf3feca104ce1902e7fd02fb0d938",
       "status": "BUILT",
       "refinements": 1,
-      "updatedAt": "2026-12-16T10:07:04.837Z"
+      "updatedAt": "2026-12-18T18:37:45.143Z"
     },
     "coaching-admission": {
       "slug": "coaching-admission",
@@ -53,10 +53,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "001349ab706a438b8c81e4a818b0037f",
+      "screenId": "db4396b9c4ba4e4eaa86b2273071d7e2",
       "status": "BUILT",
       "refinements": 1,
-      "updatedAt": "2026-12-16T10:13:37.995Z"
+      "updatedAt": "2026-12-18T18:44:04.681Z"
     },
     "midc-digital-catalog": {
       "slug": "midc-digital-catalog",
@@ -65,10 +65,10 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "7ba46c40236a4e25ae73b8cf3f70434e",
+      "screenId": "4dc54169e43e4402b72b388f285011fc",
       "status": "BUILT",
       "refinements": 1,
-      "updatedAt": "2026-12-16T10:18:58.076Z"
+      "updatedAt": "2026-12-18T18:51:39.520Z"
     },
     "real-estate-showcase": {
       "slug": "real-estate-showcase",
@@ -77,10 +77,58 @@
       "keyFingerprint": "key_f58abeefd6ac",
       "keyLabel": "Key #1",
       "projectId": "4654398813426892556",
-      "screenId": "13ca36130d98456ab81aefcc692d28a3",
+      "screenId": "3a864c5fb0f74b26bb2f9eb60676c887",
       "status": "BUILT",
       "refinements": 1,
-      "updatedAt": "2026-12-16T10:23:39.158Z"
+      "updatedAt": "2026-12-18T18:55:28.269Z"
+    },
+    "wedding-microsite": {
+      "slug": "wedding-microsite",
+      "file": "public/demos/wedding-microsite.html",
+      "screenshot": "output/stitch-previews/wedding-microsite.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": null,
+      "status": "FAILED",
+      "refinements": 0,
+      "updatedAt": "2026-12-18T19:02:20.737Z"
+    },
+    "digital-catalogue": {
+      "slug": "digital-catalogue",
+      "file": "public/demos/digital-catalogue.html",
+      "screenshot": "output/stitch-previews/digital-catalogue.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": null,
+      "status": "FAILED",
+      "refinements": 0,
+      "updatedAt": "2026-12-18T19:09:29.620Z"
+    },
+    "catering-menu-builder": {
+      "slug": "catering-menu-builder",
+      "file": "public/demos/catering-menu-builder.html",
+      "screenshot": "output/stitch-previews/catering-menu-builder.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": null,
+      "status": "FAILED",
+      "refinements": 0,
+      "updatedAt": "2026-12-18T19:14:30.412Z"
+    },
+    "plot-availability-map": {
+      "slug": "plot-availability-map",
+      "file": "public/demos/plot-availability-map.html",
+      "screenshot": "output/stitch-previews/plot-availability-map.png",
+      "keyFingerprint": "key_f58abeefd6ac",
+      "keyLabel": "Key #1",
+      "projectId": "4654398813426892556",
+      "screenId": null,
+      "status": "FAILED",
+      "refinements": 0,
+      "updatedAt": "2026-12-18T19:15:13.405Z"
     }
   }
 }
