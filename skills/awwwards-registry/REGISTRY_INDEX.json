@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "engine": "CorpOS Pre-Tested Awwwards Component Registry",
+  "version": "2.0.0",
+  "engine": "CorpOS Pre-Tested Awwwards Component Registry (6 Core + 10 Niche Blocks)",
   "coreBlocks": [
     "core/01-luxury-tokens-and-buttons.css",
     "core/02-navbar-glass-bilingual.html",
@@ -9,5 +9,16 @@
     "core/05-floating-glass-dock.html",
     "core/06-safe-awwwards-motion.js"
   ],
-  "nicheBlocks": []
+  "nicheBlocks": [
+    "niches/niche-hotel.md",
+    "niches/niche-wedding.md",
+    "niches/niche-clinic.md",
+    "niches/niche-salon-gym.md",
+    "niches/niche-coaching.md",
+    "niches/niche-midc.md",
+    "niches/niche-real-estate.md",
+    "niches/niche-digital-catalogue.md",
+    "niches/niche-catering.md",
+    "niches/niche-plot-map.md"
+  ]
 }
