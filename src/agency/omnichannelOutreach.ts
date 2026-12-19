@@ -128,6 +128,18 @@ export function buildTargetedAgencyShowcaseUrl(
   if (!raw) return baseUrl;
 
   if (
+    raw === 'solar' ||
+    /\b(?:solar|rooftop\s*solar|photovoltaic|inverter|surya)\b/.test(raw)
+  ) {
+    return `${baseUrl}?niche=solar`;
+  }
+  if (
+    raw === 'interior' ||
+    /\b(?:interior|modular\s*kitchen|architect|architecture|tiles|granite|furniture\s*studio)\b/.test(raw)
+  ) {
+    return `${baseUrl}?niche=interior`;
+  }
+  if (
     raw === 'hotel' ||
     raw === 'hotel_qr_menu' ||
     /\b(?:hotel|restaurant|cafe|café|dhaba|bistro|bakery|kitchen|dining|cloud\s*kitchen|biryani|thali|food|sweet\s*mart|hospitality)\b/.test(
@@ -703,11 +715,11 @@ function buildDualCallScript(input: {
   senderName: string;
 }): string {
   return [
-    `[30-Second Calling Script — Marathi / English]`,
-    `• Opening: "नमस्कार सर/मॅडम, मी ${input.senderName} बोलतोय. तुमच्या ${input.clientName} बद्दल फक्त ३० सेकंद बोलू शकतो का?"`,
-    `• Hook: "आम्ही महाराष्ट्रातील ${input.niche} साठी 100% custom mobile website आणि WhatsApp booking system बनवतो — साधा 1-page / QR menu build ₹999–₹1,499 मध्ये आणि पूर्ण custom interactive system ₹2,999–₹6,999 मध्ये (मराठी/इंग्रजी आणि hosting फ्री)."`,
-    `• Zero-Risk Close: "आधी तुमच्यासाठी फ्री live preview बनवून WhatsApp वर पाठवतो — आवडला तरच पुढे जाऊया, नाहीतर ₹0 खर्च. हाच तुमचा WhatsApp नंबर आहे का?"`,
-    `• Targeted Demo Link (send right after call): ${input.targetedShowcaseUrl}`,
+    `[100% Message-Only Preview-First Closer — No Calls, ₹0 Advance]`,
+    `• Opener: "नमस्कार सर/मॅडम, ${input.clientName} चं काम पाहिलं. तुमच्या ${input.niche} साठी एक फास्ट Cost Calculator + WhatsApp Inquiry प्रिव्ह्यू बनवलाय — लिंक पाठवू का?"`,
+    `• Preview-First Close: "कोणताही अ‍ॅडव्हान्स (₹0) नाही — आधी तुमची वेबसाईट कशी दिसणार ते प्रिव्ह्यू लिंकवर बघा. १००% आवडली आणि तुम्ही हो म्हटलं, तरच पेमेंट करून लगेच लाईव्ह करूया."`,
+    `• If asked for call: "सर, कॉलेज व प्रोजेक्ट्समुळे दिवसा कॉल घेता येत नाही, पण सगळे डिटेल्स WhatsApp वर पाठवले की लगेच काम सुरू करतो — सगळं लेखी रेकॉर्डमध्येही राहतं."`,
+    `• Targeted Demo Link: ${input.targetedShowcaseUrl}`,
   ].join('\n');
 }
 
@@ -726,7 +738,7 @@ function buildSocialDmText(input: {
     : ` Live ${input.niche} demo & rates: ${input.targetedShowcaseUrl} — happy to build a zero-risk custom live preview first!`;
   return (
     `Hi ${input.contactName}! Loved ${input.clientName}'s page. ` +
-    `We run an AI-powered agency for ${input.niche} businesses — fast mobile website + 1-click WhatsApp booking at Founding Client pricing (${quoteStr}, free hosting ₹0).` +
+    `We build custom mobile websites + interactive cost/booking tools for ${input.niche} businesses — ₹0 advance, pay only after you love your custom live preview.` +
     `${previewBit} Can I share a quick preview link? — ${input.senderName}`
   );
 }

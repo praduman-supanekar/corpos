@@ -62,6 +62,7 @@ export interface MultiLayerBuildOptions {
   outPath?: string;
   checkpointPath?: string;
   disableMotion?: boolean;
+  previewMode?: boolean;
   workspaceRoot?: string;
   avoidRecipeIds?: string[];
   avoidDesignSystems?: string[];
@@ -839,6 +840,12 @@ export async function buildMultiLayerWebsite(
         notes: `Motion error (${err instanceof Error ? err.message : String(err)}); kept clean pre-motion HTML`,
       });
     }
+  }
+
+  // CORPOS_PREVIEW_LOCK_BANNER_V1: Safe top preview bar when previewMode=true (removed on final live handoff)
+  if (options.previewMode && workingHtml.includes('<body')) {
+    const lockBar = '<div id="corpos-preview-lock" style="position:sticky;top:0;z-index:99999;background:#111827;color:#FDE68A;text-align:center;padding:8px 14px;font:600 12px/1.4 system-ui,sans-serif;border-bottom:1px solid rgba(253,230,138,0.28);">🔒 PREVIEW DRAFT — ही तुमची प्रिव्ह्यू वेबसाईट आहे. पसंत पडल्यावर लाईव्ह करताना ही पट्टी निघेल आणि तुमचा WhatsApp/Booking नंबर जोडला जाईल.</div>';
+    workingHtml = workingHtml.replace(/<body([^>]*)>/i, '<body$1>' + lockBar);
   }
 
   if (options.outPath) {

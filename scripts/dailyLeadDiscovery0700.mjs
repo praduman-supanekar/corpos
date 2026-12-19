@@ -21,21 +21,21 @@ const CITIES = [
 ];
 
 const CATEGORIES = [
-  'hotel restaurant',
-  'dental clinic',
-  'medical pharmacy',
-  'gym fitness',
-  'beauty salon',
-  'coaching classes',
-  'engineering workshop',
+  'solar panel installer',
+  'interior designer',
+  'modular kitchen showroom',
+  'dental implant clinic',
+  'skin hair clinic',
+  'eye hospital lasik',
+  'cnc machine shop midc',
+  'industrial manufacturer',
+  'chartered accountant ca firm',
+  'coaching classes jee neet',
   'real estate builder',
-  'catering services',
-  'wedding photographer',
-  'saree clothing store',
-  'furniture showroom',
-  'jewellery showroom',
-  'cake bakery shop',
-  'car detailing studio',
+  'tiles granite showroom',
+  'car detailing auto repair',
+  'architecture firm',
+  'wedding event planner',
 ];
 
 function countFreshUnsentLeads() {
