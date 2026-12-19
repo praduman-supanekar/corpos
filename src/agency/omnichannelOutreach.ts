@@ -414,6 +414,30 @@ function inferSalesNicheProfile(clientName: string, rawNiche: string): {
 } {
   const hay = `${clientName} ${rawNiche}`.toLowerCase();
   const base = 'https://corpos-studio.pages.dev/demos';
+  if (/(solar|rooftop\s*solar|surya|photovoltaic|inverter)/.test(hay)) {
+    return {
+      key: 'solar',
+      label: 'Solar Panel Installer',
+      demoUrl: `${base}/solar-savings-calculator.html`,
+      painPoint: 'Customers roz phone par kW size, PM Surya Ghar subsidy aur kharch puchte hain — online Solar Savings Calculator hone se sirf serious WhatsApp leads aate hain',
+    };
+  }
+  if (/(interior|modular\s*kitchen|architect|tiles|granite|furniture\s*showroom)/.test(hay)) {
+    return {
+      key: 'interior',
+      label: 'Interior & Modular Kitchen Studio',
+      demoUrl: `${base}/interior-cost-estimator.html`,
+      painPoint: 'Timepass calls ke bajay online 2BHK/3BHK Cost Estimator hone se sirf genuine budget wale clients WhatsApp par site visit book karte hain',
+    };
+  }
+  if (/(chartered\s*accountant|ca\s*firm|tax\s*consultant|gst|bookkeeping)/.test(hay)) {
+    return {
+      key: 'ca',
+      label: 'CA & Tax Consultancy',
+      demoUrl: `${base}/midc-digital-catalog.html`,
+      painPoint: 'Clients ko GST/ITR documents aur appointment booking ke liye ek clean online portal hone se phone follow-up ka samay bachta hai',
+    };
+  }
   if (/(gym|fitness|workout|crossfit|salon|spa|beauty|unisex|parlour)/.test(hay)) {
     return {
       key: 'gym',
@@ -487,6 +511,9 @@ export function resolveBestWhatsAppTiming(niche: string, clientName = ''): {
   }
   if (/salon|spa|parlour|parlor|beauty|makeup|hair|barber/.test(hay)) {
     return { windowIst: 'दुपारी 1:30 – 4:00 PM IST', batchLabel: 'Afternoon Batch', reason: 'Quiet Post-Lunch Slot' };
+  }
+  if (/solar|rooftop|interior|modular\s*kitchen|architect|tiles|granite|chartered|ca\s*firm|tax/.test(hay)) {
+    return { windowIst: 'सकाळी 10:00 – 11:30 AM IST (किंवा दुपारी 2:30 – 4:30 PM)', batchLabel: 'Morning / Afternoon Batch', reason: 'Solar / Interior Morning Check' };
   }
   if (/hotel|restaurant|cafe|dhaba|bakery|sweet|food|kitchen|biryani|misal/.test(hay)) {
     return { windowIst: 'दुपारी 3:00 – 5:00 PM IST', batchLabel: 'Afternoon Batch', reason: 'Between Lunch & Dinner Rush' };
