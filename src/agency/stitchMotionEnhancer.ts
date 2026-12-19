@@ -221,7 +221,7 @@ export function enhanceStitchHtmlWithMotion(rawHtml: string, nicheHint: string):
   }
 <!-- /CORPOS_MOTION_CDNS_V5 -->`;
 
-  const ribbonStatic = `<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track">${marqueeHtml}</div></div><!-- /CORPOS_RIBBON_V5 -->`;
+  const ribbonStatic = p.marqueeItems.length > 0 ? `<!-- CORPOS_RIBBON_V5 --><div id="corpos-kinetic-ribbon" aria-hidden="true"><div class="corpos-mq-track">${marqueeHtml}</div></div><!-- /CORPOS_RIBBON_V5 -->` : '';
 
   const motionScript = `<script id="corpos-motion-runtime">
 (function () {

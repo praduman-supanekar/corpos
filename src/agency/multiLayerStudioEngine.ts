@@ -339,8 +339,8 @@ export async function buildMultiLayerWebsite(
   const t1 = Date.now();
   const fallbackBlueprint: Layer1Blueprint = {
     headline: `${options.company} — ${options.city || 'Maharashtra, India'}`,
-    subheadline: `Bespoke ${options.niche} experience crafted with transparent pricing and instant WhatsApp assistance.`,
-    sections: ['Hero', 'Interactive Studio / Tool', 'Verified Offerings', 'Trust & Process', 'WhatsApp CTA & Footer'],
+    subheadline: `Bespoke ${options.niche} experience crafted with transparent pricing and effortless digital interaction.`,
+    sections: ['Hero', 'Signature Spotlight', 'Interactive Studio / Tool', 'Craft & Ambience', 'Contact & Footer'],
     groundedOffers: services.length > 0 ? services : [`Signature ${options.niche} Package`],
     interactiveSpec: `Build a real, working interactive widget tailored to ${layer1Bundle.serviceCategory} with realistic default values visible on load.`,
     primaryCta: options.whatsapp ? 'Book on WhatsApp' : 'Request Instant Quote',
@@ -414,20 +414,38 @@ export async function buildMultiLayerWebsite(
     avoidDesignSystems: options.avoidDesignSystems,
   });
 
+  const sanitizedL2Directive = (layer2Bundle.promptDirective || '')
+    .replace(/VELOCITY_MARQUEE_BANDS|Velocity Marquee Bands|cm-scroll-marquee/gi, 'SCROLL_SCENE_MORPH');
+
+  const isFlagship = options.qualityTier !== 'standard';
+  const tierRules = isFlagship
+    ? [
+        'HIGH-QUALITY FLAGSHIP TIER (₹2,999–₹6,999 & SHOWCASE DEMOS) — TRUE MULTI-SCENE SCROLL CHOREOGRAPHY:',
+        '1. MULTI-SCENE CHAPTER SHIFTS (MANDATORY): Build 4 to 5 distinct full-bleed <section class="scene-chapter" data-scene="..."> chapters where EACH scroll chapter genuinely shifts its background palette, surface contrast, accent glow, typography rhythm, and motion mood (NEVER put the whole page in one flat beige/white background!). Example for Hotel/Cafe QR Menu: Scene 1 Dark Charcoal/Ember Hero with live animated <canvas> embers/steam -> Scene 2 Deep Royal Burgundy/Gold Chef Signature Spotlight -> Scene 3 Crisp Warm Ivory/Slate Interactive Table QR Menu + Veg/Non-Veg filter + Spice Selector + Live Order Tray -> Scene 4 Deep Espresso/Copper Evening Craft & Kitchen Ambience -> Scene 5 Minimal Editorial Footer. Example for Wedding: Royal Marathi Lagna Patrika (Intro Crimson -> Haldi Marigold Yellow -> Sangeet Midnight Indigo -> Muhurat Sacred Red -> Reception Emerald).',
+        '2. REAL 60FPS MOTION GRAPHICS: Include at least 2 real GPU-smooth <canvas> or animated inline SVG atmospheric motion layers (particles, rising steam, subtle kinetic waves, or light beams) + smooth IntersectionObserver scene transitions + interactive micro-animations. Never leave content stuck at opacity:0.',
+        '3. ZERO REPETITIVE CLIPART / ZERO IDENTICAL SVG BADGES: NEVER repeat the same circular SVG logo/placeholder across multiple menu/service cards! Instead use rich editorial typography, bold dish numbers, dietary dots, spice meters, interactive add-to-tray controls, and unique minimal line accents.',
+        '4. ZERO MARQUEE BARS: NEVER generate any horizontal scrolling marquee ticker strip, ribbon, or "ZERO-FAKE MEDIA" banner anywhere on the page.',
+        '5. ZERO INTERNAL JARGON: NEVER print internal words like "Flagship tier", "Zero-Fake Media", "16 Vaults", "Chef Praduman", or "Demo" in visible UI text. Follow clientInstructions strictly for the exact domain and contact mode (email-only when requested; NEVER invent WhatsApp buttons if email-only is requested).',
+      ]
+    : [
+        'STANDARD TIER (₹999–₹1,499):',
+        '1. 1 unified cohesive brand theme + rich smooth polish (hero entrance animation, smooth scroll reveals, crisp hover/tap micro-interactions, smooth tab/drawer transitions, 2-3 subtle CSS/SVG motion graphics accents).',
+        '2. ZERO broken <img> tags, ZERO repetitive top marquee bars, ZERO repeated identical clipart SVGs, and ZERO internal jargon.',
+      ];
+
   const l2Prompt = [
-    'You are a Principal Frontend Craft Engineer. Output ONE complete, self-contained HTML5 document (`<!DOCTYPE html>...</html>`) with zero markdown fences.',
-    (options.qualityTier === 'standard' ? 'STANDARD TIER (₹999–₹1,499): 1 unified cohesive brand theme + rich smooth polish (hero entrance animation, scroll reveals, hover/tap micro-interactions, smooth tab/drawer transitions, 2–3 subtle motion graphics accents). ZERO broken <img> tags. ZERO repetitive top marquee bars.' : 'HIGH-QUALITY FLAGSHIP TIER (₹2,999–₹6,999 & SHOWCASE DEMOS): MULTI-SCENE SCROLL CHOREOGRAPHY via all 16 Skill Genome Vaults — every major scroll chapter MUST shift its own theme, color grading, typography, buttons, and dedicated 60fps CSS/Canvas motion graphics (unlimited GPU-smooth animations; Wedding = Royal Marathi Lagna Patrika with Intro -> Haldi -> Sangeet -> Muhurat -> Reception scene shifts, NEVER a generic website; Hotel = Ember Steam Intro -> Chef Special Spotlight -> Regular Menu). ZERO broken <img> tags (use crisp bespoke inline SVG/Canvas art when no client photo exists). ZERO repetitive top marquee bars.'),
-    'STRICT RULES:',
-    '1. Follow the Unique Client Design Recipe strictly (1 cohesive Base Design System for Color + Typography; zero Franken-UI).',
-    '2. Build 100% working, bug-free vanilla JavaScript for every interactive feature (EMI calculator, Plot Map grid, Cart, Menu Builder, RSVP) showing realistic default values immediately on page load (never stuck at ₹0 or NaN).',
-    '3. Every `getElementById("...")` in `<script>` MUST match an exact `id="..."` in HTML. Every `href="#..."` MUST match an existing `id="..."`.',
-    '4. NO custom scroll-hijacking, NO Lenis, and NO `opacity: 0` scroll-hide classes (Layer 5 Motion handles scroll choreography safely). Keep CSS transitions GPU-only (`transform`, `opacity`).',
-    '5. Mobile-first responsive down to 390px with zero horizontal overflow (`overflow-x: hidden`), crisp architectural buttons (no 999px pill bubbles, no metallic gold gradients), and pure typographic wordmark (no circular/diamond monogram badge).',
+    'You are a World-Class Principal Creative Technologist & Frontend Craft Engineer. Output ONE complete, self-contained HTML5 document (`<!DOCTYPE html>...</html>`) with zero markdown fences.',
+    ...tierRules,
+    'TECHNICAL ENGINEERING RULES:',
+    '- Build 100% working, bug-free vanilla JavaScript for every interactive feature (QR Menu Cart/Order Tray, Veg/Non-Veg filters, EMI calculator, Plot Map grid, RSVP, EN/मराठी toggle) with realistic default values visible immediately on load (never stuck at ₹0 or NaN).',
+    '- Every `getElementById("...")` in `<script>` MUST match an exact `id="..."` in HTML. Every `href="#..."` MUST match an existing `id="..."`.',
+    '- Mobile-first responsive down to 390px with zero horizontal overflow (`overflow-x: hidden`). Keep animations GPU-only (`transform`, `opacity`, `<canvas>`).',
+    ...(options.clientInstructions ? [`--- MANDATORY CLIENT / DEMO INSTRUCTIONS (HIGHEST PRIORITY — OBEY EVERY DETAIL) ---\n${options.clientInstructions.slice(0, 4000)}`] : []),
     options.stitchBaseHtml
-      ? `--- STAGE 1 STITCH BASE HTML (ANALYZE & TRANSFORM VIA ALL 16 VAULTS: Keep only useful base color harmony/structure; CRITICALLY FIX generic white-card monotony, remove every broken <img> and replace with crisp bespoke SVG/Canvas visual art, remove any top marquee bar, and upgrade into full Multi-Scene Scroll Choreography with rich 60fps motion graphics & animations) ---\n${options.stitchBaseHtml.slice(0, 40_000)}`
+      ? `--- STAGE 1 STITCH BASE COLOR/STRUCTURE REFERENCE ONLY (DO NOT COPY ITS BORING WHITE CARDS OR MARQUEE; COMPLETELY UPGRADE INTO MULTI-SCENE SCROLL CHOREOGRAPHY WITH RICH MOTION GRAPHICS) ---\n${options.stitchBaseHtml.slice(0, 28_000)}`
       : '',
     `--- LAYER 1 GROUNDED BLUEPRINT ---\n${JSON.stringify(blueprint, null, 2)}`,
-    layer2Bundle.promptDirective,
+    sanitizedL2Directive,
   ]
     .filter(Boolean)
     .join('\n\n');

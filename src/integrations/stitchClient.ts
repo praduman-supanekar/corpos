@@ -1383,6 +1383,7 @@ export async function buildStitchDemos(
             niche: spec.niche,
             city: 'Maharashtra, India',
             qualityTier: 'flagship',
+            clientInstructions: `${spec.prompt || spec.title}\n\nSTRICT PUBLIC SHOWCASE RULES:\n- Build authentically for "${spec.title}" (slug: ${spec.slug}, niche: ${spec.niche}) — match its exact purpose (e.g., hotel-qr-menu MUST be a Table QR Menu + Live Order Tray, NEVER a Catering Estimator).\n- EMAIL-ONLY PUBLIC DEMO: Never add WhatsApp buttons, wa.me links, or phone numbers; use interactive in-page Order/Booking drawer and mailto:praduman.studio@gmail.com.\n- NEVER display internal labels ("Flagship tier", "Zero-Fake Media", "16 Vaults", "Chef Praduman").\n- ZERO marquee strips and ZERO repeated identical SVG circle placeholders across cards.`,
             stitchBaseHtml: spec.niche === 'wedding' ? undefined : html,
             outPath: htmlPath,
             workspaceRoot: rootDir,
@@ -1393,12 +1394,13 @@ export async function buildStitchDemos(
               .replace(/https?:\/\/wa\.me\/[0-9?=&a-zA-Z0-9_%+-]*/gi, 'mailto:praduman.studio@gmail.com')
               .replace(/tel:[+0-9\s-]+/gi, 'mailto:praduman.studio@gmail.com');
             transformedBy16Vaults = true;
-            console.error(`[16-Vault Engine] ✅ Analyzed & transformed ${spec.slug} into Multi-Scene Flagship (score=${upgraded.score}/100)`);
+            console.error(`[16-Vault Engine] ✅ Analyzed & transformed ${spec.slug} into Multi-Scene Flagship (score=${upgraded.finalGate?.score ?? "ok"}/100)`);
           }
         } catch (upErr) {
           console.error(`[16-Vault Engine] warning for ${spec.slug}:`, upErr instanceof Error ? upErr.message : String(upErr));
         }
         fs.writeFileSync(htmlPath, html, 'utf8');
+          try { fs.unlinkSync(`${htmlPath}.layer2.checkpoint.html`); } catch {}
         fs.writeFileSync(pngPath, pngBuffer);
 
         // Closed-loop QA Audit: policy/Zoya + studio visual-qa + vision scan
