@@ -526,7 +526,6 @@ async function triggerAutoPreviewBuild(args: {
 
   const builtMap = loadAutoBuiltThreads() as Record<string, { builtAt: string; outPath: string; photoCount: number; lastMsgId?: string }>;
   const prev = builtMap[args.threadId];
-  // Skip duplicate build for the exact same messageId; allow rebuild on any NEW client message (photo or text change)
   if (prev && args.sourceMsgId && prev.lastMsgId === args.sourceMsgId) return;
   if (prev && !args.sourceMsgId && args.photoPaths.length <= prev.photoCount) return;
 
@@ -562,7 +561,6 @@ async function triggerAutoPreviewBuild(args: {
     const relOut = `public/previews/${slug}.html`;
     const liveUrl = `https://corpos-studio.pages.dev/previews/${slug}.html`;
 
-    // Auto-deploy single preview file to GitHub -> Cloudflare Pages
     let deployed = false;
     try {
       execSync(`git add "${relOut}"`, { cwd: process.cwd(), stdio: 'pipe', timeout: 15000 });
@@ -578,7 +576,6 @@ async function triggerAutoPreviewBuild(args: {
       console.error('[inbound] Auto-deploy git push warning:', gitErr instanceof Error ? gitErr.message : String(gitErr));
     }
 
-    // Wait 45s for Cloudflare Pages build to go live, then email live link to client in the same thread
     let emailedClient = false;
     if (deployed) {
       await new Promise((r) => setTimeout(r, 45000));
@@ -620,55 +617,6 @@ async function triggerAutoPreviewBuild(args: {
     await sendSimpleTelegramNotice(
       args.env,
       `🚀 ${deployed ? 'AUTO-DEPLOYED LIVE' : 'BUILT (PUSH CHECK NEEDED)'}\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nQA Passed: ${res?.passed ? 'YES' : 'CHECK'} | Photos: ${args.photoPaths.length}\nClient Emailed Live Link: ${emailedClient ? 'YES ✅' : 'NO'}\nLive URL: ${liveUrl}`
-    );
-  } catch (err) {
-    await sendSimpleTelegramNotice(
-      args.env,
-      `⚠️ AUTO-BUILD NEEDS ATTENTION (${company}): ${err instanceof Error ? err.message : String(err)}`
-    );
-  }
-}): Promise<void> {
-  const combined = `${args.subject}\n${args.clientInstructions}\n${args.draftPlain}`;
-  const wantsPreview = /preview|प्रिव्ह्यू|website|micro.?site|तयार करत आहोत|build a free/i.test(combined);
-  if (!wantsPreview) return;
-
-  const builtMap = loadAutoBuiltThreads();
-  const prev = builtMap[args.threadId];
-  // Skip duplicate build unless client sent NEW photos
-  if (prev && args.photoPaths.length <= prev.photoCount) return;
-
-  const niche = inferClientNicheFromEmail(combined);
-  const company = (args.subject.replace(/^(re:|fwd:)s*/gi, '').replace(/free live preview requests*[—:-]?s*/i, '').trim() || args.senderName || 'Client Preview').slice(0, 60);
-  const slug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'client-preview';
-  const outPath = path.resolve(process.cwd(), 'public', 'previews', `${slug}.html`);
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-
-  builtMap[args.threadId] = { builtAt: new Date().toISOString(), outPath, photoCount: args.photoPaths.length };
-  saveAutoBuiltThreads(builtMap);
-
-  await sendSimpleTelegramNotice(
-    args.env,
-    `🔨 AUTO-BUILD STARTED\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nPhotos Attached: ${args.photoPaths.length}\nInstructions Passed: YES (full email + thread context)\nOutput: public/previews/${slug}.html`
-  );
-
-  try {
-    const { buildMultiLayerWebsite } = await import('./multiLayerStudioEngine.ts');
-    const res = await buildMultiLayerWebsite({
-      company,
-      niche,
-      city: 'Maharashtra, India',
-      owner: args.senderName,
-      clientEmail: args.fromEmail,
-      trackClientJob: true,
-      clientInstructions: args.clientInstructions.slice(0, 3500),
-      clientPhotoPaths: args.photoPaths,
-      outPath,
-      env: args.env as NodeJS.ProcessEnv,
-    });
-    const relOut = `public/previews/${slug}.html`;
-    await sendSimpleTelegramNotice(
-      args.env,
-      `✅ AUTO-PREVIEW BUILT & READY!\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nFile: ${relOut}\nQA Passed: ${res?.passed ? 'YES' : 'CHECK'}\nPhotos Used: ${args.photoPaths.length}\nReview locally or push public/previews/ to share live URL: https://corpos-studio.pages.dev/previews/${slug}.html`
     );
   } catch (err) {
     await sendSimpleTelegramNotice(
