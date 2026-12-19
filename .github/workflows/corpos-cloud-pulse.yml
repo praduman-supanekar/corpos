@@ -1,9 +1,7 @@
 name: CorpOS 24x7 Cloud Pulse
 
 on:
-  schedule:
-    # Runs every 30 minutes (₹0/month GitHub Actions free tier)
-    - cron: '*/30 * * * *'
+  # Scheduled cron disabled: CorpOS now runs 24/7 on AWS Mumbai (corpos-daemon systemd)
   workflow_dispatch:
 
 concurrency:
