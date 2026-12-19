@@ -101,7 +101,7 @@ export function classifyStudioServiceCategory(niche: string): StudioServiceCateg
   if (/(catalog|catalogue|saree|silk|jewel|boutique|shop|store|emporium|garment|furniture)/i.test(n)) {
     return 'catalog';
   }
-  if (/(cater|thali|buffet|menu[-_\s]?builder|banquet|halwai|feast|restaurant|cafe|hotel)/i.test(n)) {
+  if (/(cater|thali|buffet|menu[-_\s]?builder|banquet|halwai|feast)/i.test(n)) {
     return 'catering';
   }
   if (/(plot|builder|villa|flat|rera|real[-_\s]?estate|property|township|developer|emi)/i.test(n)) {

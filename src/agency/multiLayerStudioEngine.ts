@@ -275,9 +275,42 @@ export function runDeterministicCodeAndIdGate(
     defects.push(`JS references missing HTML id(s): ${missingDomIds.join(', ')}`);
   }
 
+  // Ironclad Visual & Copy Quality Gates (Blocks marquee, internal jargon, repeated SVG clipart, broken placeholders)
+  if (/corpos-kinetic-ribbon|cm-scroll-marquee|ZERO-FAKE MEDIA GUARANTEE|ISO GRADE TOLERANCE|MOBILE-FIRST WEB DESIGN/i.test(source)) {
+    hardFails.push('FORBIDDEN_MARQUEE_BANNER');
+    defects.push('Remove forbidden horizontal marquee / ZERO-FAKE MEDIA banner completely.');
+  }
+  if (/Flagship tier Demo|Chef Praduman|16 Skill Genome|Zero-Fake Media/i.test(source)) {
+    hardFails.push('INTERNAL_JARGON_LEAK');
+    defects.push('Remove leaked internal jargon (Flagship tier Demo / Zero-Fake Media / Chef Praduman) from visible UI copy.');
+  }
+  const svgBlocks = (source.match(/<svg[\s\S]*?<\/svg>/gi) || []).map((s) => s.replace(/\s+/g, ' ').trim()).filter((s) => s.length > 80);
+  const svgCounts = new Map();
+  let maxSvgRepeat = 0;
+  for (const s of svgBlocks) {
+    const n = (svgCounts.get(s) || 0) + 1;
+    svgCounts.set(s, n);
+    if (n > maxSvgRepeat) maxSvgRepeat = n;
+  }
+  if (maxSvgRepeat >= 4) {
+    hardFails.push('REPEATED_IDENTICAL_SVG_CLIPART');
+    defects.push(`Identical decorative <svg> placeholder repeated ${maxSvgRepeat} times across cards; replace with unique editorial typography/badges or distinct per-item icons.`);
+  }
+  if (/<img\b[^>]*src=["'](?:https?:\/\/(?:via\.placeholder|placehold\.co|picsum\.photos|source\.unsplash)|\/assets\/missing)/i.test(source)) {
+    hardFails.push('BROKEN_PLACEHOLDER_IMG');
+    defects.push('Remove broken/placeholder external <img> tag and replace with crisp bespoke inline SVG/Canvas art.');
+  }
+  if (!/data-scene|scene-chapter/i.test(source) && !/<canvas/i.test(source)) {
+    defects.push('Enrich visual depth with Multi-Scene scroll chapters (data-scene) and a GPU-smooth <canvas> motion backdrop.');
+  }
+
   let score = audit.score;
   if (jsSyntaxErrors.length > 0) score = Math.min(score, 55);
   if (missingDomIds.length > 0) score = Math.min(score, 72);
+  if (hardFails.includes('FORBIDDEN_MARQUEE_BANNER')) score = Math.min(score, 68);
+  if (hardFails.includes('REPEATED_IDENTICAL_SVG_CLIPART')) score = Math.min(score, 70);
+  if (hardFails.includes('INTERNAL_JARGON_LEAK')) score = Math.min(score, 74);
+  if (hardFails.includes('BROKEN_PLACEHOLDER_IMG')) score = Math.min(score, 70);
 
   return {
     passed: hardFails.length === 0 && score >= 85,

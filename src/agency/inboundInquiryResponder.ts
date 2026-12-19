@@ -566,6 +566,7 @@ async function triggerAutoPreviewBuild(args: {
       company,
       niche,
       city: 'Maharashtra, India',
+      qualityTier: /\b(999|1,?499|standard|basic)\b/i.test(args.clientInstructions || '') ? 'standard' : 'flagship',
       owner: args.senderName,
       clientEmail: args.fromEmail,
       trackClientJob: true,
