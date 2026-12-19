@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { loadDepartmentBrainForAgent } from './departmentVaultLoader.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -257,7 +258,7 @@ async function generateMeeraDraft(args: {
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(args.apiKey)}`,
         {
           method: 'POST',
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(20000),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -510,12 +511,122 @@ async function sendSimpleTelegramNotice(env: Record<string, string | undefined>,
 async function triggerAutoPreviewBuild(args: {
   env: Record<string, string | undefined>;
   threadId: string;
+  sourceMsgId?: string;
+  messageIdHeader?: string;
   senderName: string;
   fromEmail: string;
   subject: string;
   clientInstructions: string;
   draftPlain: string;
   photoPaths: string[];
+}): Promise<void> {
+  const combined = `${args.subject}\n${args.clientInstructions}\n${args.draftPlain}`;
+  const wantsBuildOrUpdate = /preview|प्रिव्ह्यू|website|micro.?site|तयार करत आहोत|build a free|change|update|add|remove|replace|edit|photo|image|logo|menu|price|deploy|बदल|फोटो|ॲड|काढा/i.test(combined);
+  if (!wantsBuildOrUpdate) return;
+
+  const builtMap = loadAutoBuiltThreads() as Record<string, { builtAt: string; outPath: string; photoCount: number; lastMsgId?: string }>;
+  const prev = builtMap[args.threadId];
+  // Skip duplicate build for the exact same messageId; allow rebuild on any NEW client message (photo or text change)
+  if (prev && args.sourceMsgId && prev.lastMsgId === args.sourceMsgId) return;
+  if (prev && !args.sourceMsgId && args.photoPaths.length <= prev.photoCount) return;
+
+  const niche = inferClientNicheFromEmail(combined);
+  const company = (args.subject.replace(/^(re:|fwd:)\s*/gi, '').replace(/free live preview request\s*[—:-]?\s*/i, '').trim() || args.senderName || 'Client Preview').slice(0, 60);
+  const slug = company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'client-preview';
+  const outPath = path.resolve(process.cwd(), 'public', 'previews', `${slug}.html`);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+
+  builtMap[args.threadId] = { builtAt: new Date().toISOString(), outPath, photoCount: args.photoPaths.length, lastMsgId: args.sourceMsgId };
+  saveAutoBuiltThreads(builtMap);
+
+  const isUpdate = Boolean(prev);
+  await sendSimpleTelegramNotice(
+    args.env,
+    `🔨 ${isUpdate ? 'AUTO-UPDATE' : 'AUTO-BUILD'} STARTED\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nPhotos Attached: ${args.photoPaths.length}\nOutput: public/previews/${slug}.html`
+  );
+
+  try {
+    const { buildMultiLayerWebsite } = await import('./multiLayerStudioEngine.ts');
+    const res = await buildMultiLayerWebsite({
+      company,
+      niche,
+      city: 'Maharashtra, India',
+      owner: args.senderName,
+      clientEmail: args.fromEmail,
+      trackClientJob: true,
+      clientInstructions: args.clientInstructions.slice(0, 8000),
+      clientPhotoPaths: args.photoPaths,
+      outPath,
+      env: args.env as NodeJS.ProcessEnv,
+    });
+    const relOut = `public/previews/${slug}.html`;
+    const liveUrl = `https://corpos-studio.pages.dev/previews/${slug}.html`;
+
+    // Auto-deploy single preview file to GitHub -> Cloudflare Pages
+    let deployed = false;
+    try {
+      execSync(`git add "${relOut}"`, { cwd: process.cwd(), stdio: 'pipe', timeout: 15000 });
+      const hasDiff = (() => {
+        try { execSync('git diff --cached --quiet', { cwd: process.cwd(), stdio: 'pipe' }); return false; } catch { return true; }
+      })();
+      if (hasDiff) {
+        execSync(`git commit -m "chore(preview): auto-deploy ${slug} for client email"`, { cwd: process.cwd(), stdio: 'pipe', timeout: 20000 });
+        execSync('git pull --rebase --autostash origin main && git push origin main', { cwd: process.cwd(), stdio: 'pipe', timeout: 45000 });
+      }
+      deployed = true;
+    } catch (gitErr) {
+      console.error('[inbound] Auto-deploy git push warning:', gitErr instanceof Error ? gitErr.message : String(gitErr));
+    }
+
+    // Wait 45s for Cloudflare Pages build to go live, then email live link to client in the same thread
+    let emailedClient = false;
+    if (deployed) {
+      await new Promise((r) => setTimeout(r, 45000));
+      try {
+        const replySubj = /^re:/i.test(args.subject) ? args.subject : `Re: ${args.subject}`;
+        const liveBody = [
+          `Hello ${args.senderName || 'there'},`,
+          '',
+          isUpdate
+            ? `We have applied your requested updates and deployed your latest live preview for ${company}:`
+            : `Your custom Free Live Preview for ${company} is now ready and live:`,
+          '',
+          liveUrl,
+          '',
+          'Please take a look on your phone or laptop and reply to this email with any edits, photo swaps, or text changes you would like — our 24/7 Support Desk will update it promptly.',
+          '',
+          'Warm regards,',
+          'Meera',
+          'Client Manager, CorpOS Digital Studio',
+        ].join('\n');
+        const raw = buildRfc2822Base64Url({
+          to: args.fromEmail,
+          subject: replySubj,
+          body: liveBody,
+          inReplyTo: args.messageIdHeader,
+          references: args.messageIdHeader,
+        });
+        const payload: Record<string, string> = { raw };
+        if (args.threadId) payload.threadId = args.threadId;
+        const sendRes = await gmailRawFetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        emailedClient = sendRes.ok;
+      } catch { /* fallback to Telegram notice */ }
+    }
+
+    await sendSimpleTelegramNotice(
+      args.env,
+      `🚀 ${deployed ? 'AUTO-DEPLOYED LIVE' : 'BUILT (PUSH CHECK NEEDED)'}\nClient: ${args.senderName} <${args.fromEmail}>\nProject: ${company} (${niche})\nQA Passed: ${res?.passed ? 'YES' : 'CHECK'} | Photos: ${args.photoPaths.length}\nClient Emailed Live Link: ${emailedClient ? 'YES ✅' : 'NO'}\nLive URL: ${liveUrl}`
+    );
+  } catch (err) {
+    await sendSimpleTelegramNotice(
+      args.env,
+      `⚠️ AUTO-BUILD NEEDS ATTENTION (${company}): ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
 }): Promise<void> {
   const combined = `${args.subject}\n${args.clientInstructions}\n${args.draftPlain}`;
   const wantsPreview = /preview|प्रिव्ह्यू|website|micro.?site|तयार करत आहोत|build a free/i.test(combined);
@@ -578,6 +689,15 @@ export async function processNewInboundInquiries(args?: {
   if (!hasGmailAuthConfig(env)) {
     return result;
   }
+  const lockFile = path.resolve(process.cwd(), '.corpos/inbound_poll.lock');
+  try {
+    if (fs.existsSync(lockFile)) {
+      const ageMs = Date.now() - fs.statSync(lockFile).mtimeMs;
+      if (ageMs < 120_000) return result;
+    }
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+    fs.writeFileSync(lockFile, String(process.pid));
+  } catch { /* ignore */ }
   const apiKey = env.CORPOS_GEMINI_KEY || env.CORPOS_GEMINI_API_KEY || env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.VITE_GEMINI_API_KEY || (env.GEMINI_API_KEYS || '').split(',')[0]?.trim() || '';
   if (!apiKey) {
     result.errors.push('Missing GEMINI_API_KEY');
@@ -706,7 +826,7 @@ export async function processNewInboundInquiries(args?: {
           saveRepliedIds(repliedIds);
           await notifyTelegramAutoReplied(env, draft, body.trim() || msg?.snippet || '');
           console.log(`[inbound] ⚡ Auto-replied 24x7 to ${fromEmail} (${subject})`);
-          void triggerAutoPreviewBuild({ env, threadId: item.threadId || item.id, senderName, fromEmail, subject, clientInstructions: body.trim() || msg?.snippet || '', draftPlain, photoPaths: threadSavedFiles });
+          void triggerAutoPreviewBuild({ env, threadId: item.threadId || item.id, sourceMsgId: item.id, messageIdHeader: messageIdHeader || undefined, senderName, fromEmail, subject, clientInstructions: body.trim() || msg?.snippet || '', draftPlain, photoPaths: threadSavedFiles });
           result.replied++;
           continue;
         }
@@ -736,5 +856,5 @@ export async function processNewInboundInquiries(args?: {
     result.errors.push(err instanceof Error ? err.message : String(err));
   }
 
-  return result;
+  try { fs.unlinkSync(lockFile); } catch {} return result;
 }
