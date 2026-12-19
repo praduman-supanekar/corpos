@@ -1,0 +1,96 @@
+/* SOURCE: genome-vault/micro-animations/repos/DavidHDev_react-bits/index.html */
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script id="rb-boot-script">
+      (() => {
+        const root = document.documentElement;
+        let theme = 'dark';
+        try {
+          if (localStorage.getItem('react-bits-theme') === 'light') theme = 'light';
+        } catch {}
+        root.setAttribute('data-theme', theme);
+        root.setAttribute('data-rb-boot', '');
+        if (window.location?.pathname === '/') root.setAttribute('data-rb-home', '');
+
+        const finish = () => {
+          clearTimeout(deadline);
+          root.removeAttribute('data-rb-boot');
+          root.removeAttribute('data-rb-home');
+          window.removeEventListener('pageshow', onPageShow);
+          delete window.__RB_FINISH_BOOT__;
+        };
+        const onPageShow = event => {
+          if (event.persisted) finish();
+        };
+        const deadline = setTimeout(finish, 10000);
+        window.__RB_FINISH_BOOT__ = finish;
+        window.addEventListener('pageshow', onPageShow);
+      })();
+    </script>
+    <style id="rb-boot-style">
+      :root {
+        --rb-boot-bg: #0b0b0c;
+        background: var(--rb-boot-bg);
+      }
+      :root[data-theme='light'] {
+        --rb-boot-bg: #fff;
+      }
+      html[data-rb-boot] #root > .rb-static,
+      html[data-rb-boot]:not([data-rb-home]) #root > .rb-intro {
+        display: none;
+      }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1GF5NXTV27"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-1GF5NXTV27', {
+        // Keeps the session intact when users cross over to the Pro app.
+        linker: { domains: ['reactbits.dev', 'pro.reactbits.dev'] }
+      });
+    </script>
+    <script src="/center-stage.js" async fetchpriority="low"></script>
+
+    <!-- Basic Meta Tags -->
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="author" content="David Haz" />
+    <meta
+      name="description"
+      content="Free, open source React components for animated text, backgrounds, interactive cards and micro interactions. Explore live demos and copy the source."
+    />
+
+    <!-- Font -->
+    <link
+      rel="preload"
+      href="/src/assets/fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&amp;family=Gochi+Hand&amp;family=Press+Start+2P&amp;family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&amp;display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&amp;family=Gochi+Hand&amp;family=Press+Start+2P&amp;family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&amp;display=swap"
+      />
+    </noscript>
+
+    <!-- Icons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="shortcut icon" hr

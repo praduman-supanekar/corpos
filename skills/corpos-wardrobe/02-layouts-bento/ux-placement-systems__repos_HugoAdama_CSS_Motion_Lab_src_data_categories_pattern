@@ -1,0 +1,71 @@
+/* SOURCE: genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/patterns.js */
+// Catálogo de animaciones: Patrones UI (10 ejemplos)
+
+export const patternsAnimations = [
+  {
+    id: "staggered-reveal",
+    name: "Staggered reveal",
+    category: "Patrones UI",
+    defaultDuration: 0.5,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-out","ease-in-out","linear"],
+    properties: "opacity, transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Cada elemento anima su propia opacidad y desplazamiento usando una variable de retraso escalonado (--stagger-delay).",
+    description: "Aparición secuencial y ordenada de elementos de una lista o menú para guiar el flujo visual del usuario.",
+    targetSelector: ".stagger-list",
+    previewClass: "shape--stagger",
+    defaultStaggerDelay: 0.1,
+    hasStaggerControl: true,
+    htmlSnippet: "<ul class=\"stagger-list\">\n  <li class=\"stagger-item\" style=\"--stagger-index: 0;\">\n    <span class=\"stagger-bullet\">1</span>\n    <span class=\"stagger-text\">Primer elemento cargado</span>\n  </li>\n  <li class=\"stagger-item\" style=\"--stagger-index: 1;\">\n    <span class=\"stagger-bullet\">2</span>\n    <span class=\"stagger-text\">Segundo elemento cargado</span>\n  </li>\n  <li class=\"stagger-item\" style=\"--stagger-index: 2;\">\n    <span class=\"stagger-bullet\">3</span>\n    <span class=\"stagger-text\">Tercer elemento cargado</span>\n  </li>\n</ul>",
+    previewHtml: "<ul class=\"stagger-list is-playing\" data-motion-target>\n  <li class=\"stagger-item\" style=\"--stagger-index: 0;\">\n    <span class=\"stagger-bullet\">1</span>\n    <span class=\"stagger-text\">Primer elemento cargado</span>\n  </li>\n  <li class=\"stagger-item\" style=\"--stagger-index: 1;\">\n    <span class=\"stagger-bullet\">2</span>\n    <span class=\"stagger-text\">Segundo elemento cargado</span>\n  </li>\n  <li class=\"stagger-item\" style=\"--stagger-index: 2;\">\n    <span class=\"stagger-bullet\">3</span>\n    <span class=\"stagger-text\">Tercer elemento cargado</span>\n  </li>\n</ul>",
+    generateCss: (dur, timing, stagger = 0.1) => `.stagger-list {
+  --stagger-delay: ${stagger}s;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stagger-item {
+  animation: staggerFadeIn ${dur}s ${timing} both;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-delay, 0.1s));
+}
+
+@keyframes staggerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}`
+  },
+  {
+    id: "toast-lifecycle",
+    name: "Toast entrada y salida",
+    category: "Patrones UI",
+    defaultDuration: 3.5,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-in-out","ease-out"],
+    properties: "opacity, transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Ciclo completo de vida de una notificación flotante: entrada suave, pausa de lectura y salida hacia el margen.",
+    description: "Notificación temporal completa con transición coordinada de entrada, permanencia y salida automática.",
+    targetSelector: ".toast-banner",
+    previewClass: "shape--toast-lifecycle",
+    htmlSnippet: "<div class=\"toast-lifecycle\">\n  <div class=\"toast-banner\">\n    <span class=\"toast-badge\">Info</span>\n    <div clas

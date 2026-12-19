@@ -1,0 +1,86 @@
+/* SOURCE: genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/emphasis.js */
+// Catálogo de animaciones: Énfasis (10 ejemplos)
+
+export const emphasisAnimations = [
+  {
+    id: "bounce",
+    name: "Bounce",
+    category: "Énfasis",
+    defaultDuration: 0.85,
+    defaultTiming: "cubic-bezier(0.28, 0.84, 0.42, 1)",
+    timingOptions: ["cubic-bezier(0.28, 0.84, 0.42, 1)","ease-out","ease-in-out","linear"],
+    properties: "transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Anima translateY y scaleY sobre el compositor sin alterar la posición de los elementos adyacentes en el DOM.",
+    description: "Rebote elástico en el eje vertical para capturar la atención en alertas o notificaciones.",
+    targetSelector: ".bell-badge",
+    previewClass: "shape--bounce",
+    htmlSnippet: "<div class=\"bell-badge\">\n  <div class=\"bell-icon\">Aviso</div>\n  <span class=\"bell-count\">3</span>\n</div>",
+    previewHtml: "<div class=\"bell-badge is-playing\" data-motion-target>\n  <div class=\"bell-icon\">\n    <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9\"></path><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"></path></svg>\n  </div>\n  <span class=\"bell-count\">3</span>\n</div>",
+    generateCss: (dur, timing) => `.bell-badge {
+  display: inline-flex;
+  animation: bounce ${dur}s ${timing} both;
+  transform-origin: center bottom;
+}
+
+@keyframes bounce {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-22px) scaleY(1.05); }
+  50% { transform: translateY(0) scaleY(0.95); }
+  75% { transform: translateY(-9px) scaleY(1.02); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-badge {
+    animation: none !important;
+    transform: none !important;
+  }
+}`
+  },
+  {
+    id: "pulse",
+    name: "Pulse",
+    category: "Énfasis",
+    defaultDuration: 1.6,
+    defaultTiming: "ease-in-out",
+    timingOptions: ["ease-in-out","ease-out","linear","cubic-bezier(0.16, 1, 0.3, 1)"],
+    properties: "transform, box-shadow",
+    renderCost: "Composición y Repintado",
+    renderCostType: "paint",
+    costExplanation: "transform escala el núcleo de forma económica, pero animar el radio de box-shadow requiere rasterizado adicional (paint) en cada ciclo.",
+    description: "Efecto de latido continuo con onda expansiva para estados activos o transmisiones en directo.",
+    targetSelector: ".status-beacon",
+    previewClass: "shape--pulse",
+    htmlSnippet: "<div class=\"status-beacon\">\n  <span class=\"beacon-ring\"></span>\n  <span class=\"beacon-dot\"></span>\n  <span class=\"beacon-label\">SISTEMA ONLINE</span>\n</div>",
+    previewHtml: "<div class=\"status-beacon is-playing\" data-motion-target>\n  <span class=\"beacon-ring\"></span>\n  <span class=\"beacon-dot\"></span>\n  <span class=\"beacon-label\">SISTEMA ONLINE</span>\n</div>",
+    generateCss: (dur, timing) => `.status-beacon {
+  animation: pulse ${dur}s ${timing} infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(123, 110, 246, 0.4);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 14px rgba(123, 110, 246, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-beacon {
+    animation: none !important;
+    transform: none !important;
+    box-shadow: 0 0 0 2px rgba(123, 110, 246, 0.5) !important;
+  }
+}`
+  },
+  {
+    id: "shake",
+    name: "Shake",
+    category: "Énfasis",
+    defaultDuration: 0.5,
+    defaultTiming: "ease-in-out"

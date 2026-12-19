@@ -1,0 +1,90 @@
+/* SOURCE: genome-vault/niche-catering/repos/EloraPeter_peachstar-catering/index.html */
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peachstar – Your Budget, Our Creativity</title>
+    <meta name="description"
+        content="Peachstar is a premium culinary and event planning brand based in Nigeria. No matter your budget, we create something beautiful." />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍑</text></svg>" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ─── SCROLL PROGRESS BAR ─── -->
+    <div id="scroll-progress" class="scroll-progress">
+        <div class="scroll-progress-bar"></div>
+    </div>
+
+    <!-- ─── TOAST ─── -->
+    <div id="toast" class="toast"></div>
+
+    <!-- ─── WHATSAPP FLOAT ─── -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/2348039268436?text=Hello%20Peachstar!%20I%27d%20like%20to%20make%20an%20enquiry."
+            class="wa-btn" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <span class="wa-label">Chat</span>
+    </div>
+
+    <!-- ─── NAV ─── -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">Peach<span>star</span><span class="logo-tag">culinary</span></a>
+            <nav id="desktop-nav">
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#showcase" class="nav-link">Showcase</a>
+                <a href="#order" class="nav-link">Order</a>
+                <a href="#book" class="nav-cta">Book Now</a>
+            </nav>
+            <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ─── MOBILE NAV ─── -->
+    <div id="mobile-nav">
+        <button id="menu-close" class="menu-close" aria-label="Close menu">✕</button>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#order">Order</a>
+        <a href="#book" class="mobile-cta">Book Now</a>
+    </div>
+
+    <!-- ─── CINEMATIC HERO ─── -->
+    <section id="hero" class="snap-section">
+        <div class="hero-reveal-overlay"></div>
+        <div class="hero-vignette"></d

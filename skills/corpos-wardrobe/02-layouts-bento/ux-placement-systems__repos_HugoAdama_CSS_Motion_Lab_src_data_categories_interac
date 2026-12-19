@@ -1,0 +1,56 @@
+/* SOURCE: genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/interaction.js */
+// Catálogo de animaciones: Interacción (10 ejemplos)
+
+export const interactionAnimations = [
+  {
+    id: "hover-lift",
+    name: "Hover lift",
+    category: "Interacción",
+    defaultDuration: 0.24,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-out","ease-in-out","linear"],
+    properties: "transform, box-shadow",
+    renderCost: "Composición y Repintado",
+    renderCostType: "paint",
+    costExplanation: "Se activa solo ante interacción (hover o focus-visible), combinando elevación por transform y proyección de sombra.",
+    description: "Elevación tridimensional con proyección de sombra acentuada ante el puntero o navegación por teclado.",
+    targetSelector: ".card-interactive",
+    previewClass: "shape--hover-lift",
+    htmlSnippet: "<div class=\"card-interactive\" tabindex=\"0\">\n  <strong>Pasa el cursor</strong>\n  <small>o presiona Tab</small>\n</div>",
+    previewHtml: "<div class=\"card-interactive is-playing\" tabindex=\"0\" data-motion-target>\n  <div class=\"card-glow\"></div>\n  <span class=\"card-icon\">\n    <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"></polygon></svg>\n  </span>\n  <strong>Pasa el cursor</strong>\n  <small>o presiona Tab</small>\n</div>",
+    generateCss: (dur, timing) => `.card-interactive {
+  transition:
+    transform ${dur}s ${timing},
+    box-shadow ${dur}s ${timing};
+}
+
+.card-interactive:hover,
+.card-interactive:focus-visible {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 35px -8px rgba(123, 110, 246, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-interactive {
+    transition: none !important;
+    transform: none !important;
+    outline: 2px solid #7b6ef6 !important;
+  }
+}`
+  },
+  {
+    id: "flip-card",
+    name: "Tarjeta 3D Flip",
+    category: "Interacción",
+    defaultDuration: 0.6,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-out","ease-in-out"],
+    properties: "transform (rotateY)",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Utiliza perspective: 1000px y rotateY(180deg) con transform-style: preserve-3d para realizar una rotación espacial fluida.",
+    description: "Giro tridimensional que revela información adicional en el reverso al pasar el cursor, presionar Tab o hacer clic.",
+    targetSelector: ".flip-inner",
+    previewClass: "shape--flip-card",
+    htmlSnippet: "<div class=\"flip-wrapper\" tabindex=\"0\">\n  <div class=\"flip-inner\">\n    <div class=\"flip-face flip-front\">\n      <span class=\"flip-tag\">Frente</span>\n      <strong>Pase Digital</strong>\n      <small>Pasa el cursor o presiona Tab</small>\n    </div>\n    <div class=\"flip-face flip-back\">\n      <span class=\"flip-tag flip-tag--alt\">Reverso</span>\n      <strong>Código de Acceso</strong>\n      <code class=\"flip-code\">#CSS-8902</code>\n    </div>\n  </div>\n</div>",
+    previewHtml: "<div class=\"flip-wrapper\" tabindex=\"0\" data-motion-target data-flip-card-widget>\n  <div class=\"flip-inner is-playing\">\n    <div class=\"flip-face flip-front\">\n      <span class=\"flip-tag\">Frente</span>\n      <strong>Pase Digital</strong>\n      <small>Pasa el cursor o presiona Tab</small>\n    </div>\n    <div class=\"flip-face flip-back\">\n      <span

@@ -1,0 +1,33 @@
+/* SOURCE: genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/README.md */
+# Fluid Type Scale Calculator
+
+> Generate font size variables for a fluid type scale with CSS clamp.
+
+## Overview
+
+Customize everything, grab the output CSS, and drop it into any design system. Share the URL with your team members or use it to document your CSS.
+
+![](./static/images/thumbnail.png)
+
+### Features
+
+- Fully customizable parameters for everything:
+  - Baseline min/max font size, screen width, type scale.
+  - The names of the steps in your type scale.
+  - The prefix to use for the variable names.
+  - The max number of decimal places in the output.
+  - Whether to show output in rems or pixels.
+  - The resolved pixel value of 1rem.
+- Output CSS variables for fluid font sizing.
+- Live preview table. Pick a font and enter some sample text to fine-tune the results.
+- Link sharing.
+
+### Link Sharing
+
+The `/calculate` route accepts the following query parameters and types. All parameters except boolean flags are required. Booleans that are not specified in the URL are treated as unchecked (`false`).
+
+| Param               | Description                                                                                                                                                                                                                                                                 | Type                     | Constraints                                                                                                                                 | Default                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `minFontSize`       | The minimum font size for the base step                                                                                                                                                                                                                                     | `number`                 | `> 0 && < maxFontSize`                                                                                                                      | `16`                                               |
+| `minWidth`          | The viewport or container width corresponding to the minimum font size                                                                                                                                                                                                      | `number`                 | `> 0 && < maxWidth`                                                                                                                         | `400`                                              |
+| `minRatio`          | The type scale ratio for the minimum font size of each step                                                                                                                                                                                                                 | `number`                 | `> 0 && < maxRatio`                                                                                                                         | `1.25`                                             |

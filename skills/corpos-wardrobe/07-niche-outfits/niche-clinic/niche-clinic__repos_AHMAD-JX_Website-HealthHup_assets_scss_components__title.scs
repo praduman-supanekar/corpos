@@ -1,0 +1,225 @@
+/* SOURCE: genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_title.scss */
+/*----------------------------------------*/
+/*  08. TITLE CSS START
+/*----------------------------------------*/
+
+// Section Title
+.sec {
+  &-title {
+    font-weight: 500;
+    font-size: 60px;
+    line-height: 1;
+    color: var(--black-2);
+
+    @media #{$xl} {
+      font-size: 50px;
+    }
+
+    @media #{$lg} {
+      font-size: 45px;
+    }
+
+    @media #{$md} {
+      font-size: 36px;
+    }
+
+    @media #{$sm} {
+      font-size: 32px;
+    }
+
+    &-2 {
+      font-weight: 500;
+      font-size: 120px;
+      line-height: 0.9;
+      color: var(--black-2);
+
+      @media #{$xxl} {
+        font-size: 100px;
+      }
+
+      @media #{$xl} {
+        font-size: 90px;
+      }
+
+      @media #{$lg} {
+        font-size: 72px;
+      }
+
+      @media #{$md} {
+        font-size: 60px;
+      }
+
+      @media #{$sm} {
+        font-size: 45px;
+      }
+    }
+
+    &-3 {
+      font-weight: 500;
+      font-size: 130px;
+      line-height: 1;
+      color: var(--black-2);
+
+      @media #{$xxl} {
+        font-size: 100px;
+      }
+
+      @media #{$xl} {
+        font-size: 100px;
+      }
+
+      @media #{$lg} {
+        font-size: 80px;
+      }
+
+      @media #{$md} {
+        font-size: 60px;
+      }
+
+      @media #{$sm} {
+        font-size: 48px;
+      }
+    }
+
+    &-4 {
+      font-size: 150px;
+      line-height: 1;
+      color: var(--black-2);
+      text-transform: uppercase;
+
+      @media #{$xl} {
+        font-size: 120px;
+      }
+
+      @media #{$lg} {
+        font-size: 100px;
+      }
+
+      @media #{$md} {
+        font-size: 80px;
+      }
+
+      @media #{$sm} {
+        font-size: 48px;
+      }
+
+      span {
+        font-family: $font_newyork;
+        padding-left: 298px;
+        display: block;
+
+        @media #{$sm} {
+          padding-left: 0;
+        }
+      }
+
+      img {
+        margin-top: -30px;
+        animation: wcSpinner 3s infinite linear;
+
+        @media #{$md} {
+          max-width: 90px;
+        }
+
+        @media #{$sm} {
+          display: none;
+        }
+      }
+    }
+
+    &-5 {
+      padding-left: 98px;
+
+      @media #{$sm} {
+        padding-left: 0;
+      }
+
+      @media #{$lg} {
+        font-size: 120px;
+        line-height: 8.3rem;
+      }
+    }
+
+    &-7 {
+      padding-left: 185px;
+    }
+
+    &-8 {
+      font-size: 130px;
+      line-height: 1;
+      font-weight: 500;
+      color: var(--black-2);
+      text-transform: uppercase;
+
+      @media #{$lg} {
+        font-size: 100px;
+      }
+
+      @media #{$md} {
+        font-size: 72px;
+      }
+
+      @media #{$sm} {
+        font-size: 60px;
+      }
+
+      a {
+        font-family: $font_newyork;
+        text-transform: capitalize;
+      }
+    }
+
+    &-16 {
+      font-weight: 500;
+      font-size: 120px;
+      line-height: 0.9;
+      color: var(--black-2);
+      text-indent: 120px;
+
+      @media #{$xl} {
+        font-size: 100px;
+        text-indent: 90px;
+      }
+
+      @media #{$lg} {
+        font-size: 90px;
+        text-indent: 60px;
+      }
+
+      @media #{$md} {
+        text-indent: 60px;
+        font-size: 72px;
+      }
+
+      @media #{$sm} {
+        text-indent: 20px;
+        font-size: 48px;
+      }
+
+      span {
+        color: var(--black-2);
+        font-family: $font_newyork;
+        position: relative;
+
+        &::after {
+          position: absolute;
+          content: "";
+          width: 100%;
+          height: 2px;
+          bottom: 10px;
+          left: 0;
+          background-color: var(--black-2);
+
+          @media #{$sm} {
+            bottom: 0;
+          }
+        }
+      }
+    }
+  }
+
+  &-sub-title {
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--bla

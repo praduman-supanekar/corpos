@@ -168,6 +168,39 @@ export function buildDynamicLayerSkillPack(
       : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
   // Load 17th Manager Vault (Orchestrator & Taste Brain) first so pairing & anti-slop rules govern every layer
+  // WARDROBE_8_DRAWER_PICKER_V1: Pick 1 ready-to-use item per drawer (Shirt+Pant+Colors+Fonts+Motion+Buttons+Niche Outfit+Mirror QA)
+  const wardrobeRoot = path.join(rootDir, 'skills/corpos-wardrobe');
+  let wardrobeOutfit = '';
+  if (fs.existsSync(wardrobeRoot)) {
+    const seed = Array.from(String(nicheHint || primaryVault)).reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const pickFromDrawer = (drawer: string, maxCharsPerItem = 1100, subDir = '') => {
+      const dPath = subDir ? path.join(wardrobeRoot, drawer, subDir) : path.join(wardrobeRoot, drawer);
+      if (!fs.existsSync(dPath)) return '';
+      const files = fs.readdirSync(dPath).filter((x) => !x.startsWith('.') && fs.statSync(path.join(dPath, x)).isFile()).sort();
+      if (!files.length) return '';
+      const tested = files.find((x) => x.startsWith('00_TESTED_'));
+      const rotated = files[seed % files.length];
+      const chosen = Array.from(new Set([tested, rotated].filter(Boolean) as string[])).slice(0, 2);
+      return chosen.map((cf) => {
+        const txt = fs.readFileSync(path.join(dPath, cf), 'utf8').trim().slice(0, maxCharsPerItem);
+        return '[WARDROBE ' + drawer + '/' + (subDir ? subDir + '/' : '') + cf + ']\n' + txt;
+      }).join('\n\n');
+    };
+    const picked = [
+      pickFromDrawer('07-niche-outfits', 1600, primaryVault),
+      pickFromDrawer('01-heroes', 1000),
+      pickFromDrawer('02-layouts-bento', 900),
+      pickFromDrawer('03-color-palettes', 700),
+      pickFromDrawer('04-typography', 700),
+      pickFromDrawer('05-motion-3d', 1000),
+      pickFromDrawer('06-micro-interactions', 1000),
+      pickFromDrawer('08-mirror-qa', 800),
+    ].filter(Boolean);
+    if (picked.length) {
+      wardrobeOutfit = '[CORPOS 8-DRAWER WARDROBE — READY-TO-USE OUTFIT PICKED FOR THIS BUILD]\n' + picked.join('\n\n');
+    }
+  }
+
   // AWWWARDS_REGISTRY_WIRED_V1: Load Pre-Tested Core UI/Motion Blocks + Matching Niche Blueprint
   const regDir = path.join(rootDir, 'skills/awwwards-registry');
   let registryBlock = '';
@@ -216,6 +249,7 @@ export function buildDynamicLayerSkillPack(
   const chunks: string[] = [
     COMMON_SENSE_TASTE_RULES,
     managerHeader,
+    wardrobeOutfit,
     registryBlock,
     (fs.existsSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md')) ? fs.readFileSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md'), 'utf8') : ''),
     buildMasterVaultIndex(vaultRoot),

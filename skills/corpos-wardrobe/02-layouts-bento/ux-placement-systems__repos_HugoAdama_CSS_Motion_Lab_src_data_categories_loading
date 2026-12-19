@@ -1,0 +1,76 @@
+/* SOURCE: genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/loading.js */
+// Catálogo de animaciones: Carga (10 ejemplos)
+
+export const loadingAnimations = [
+  {
+    id: "spinner",
+    name: "Spinner",
+    category: "Carga",
+    defaultDuration: 0.9,
+    defaultTiming: "linear",
+    timingOptions: ["linear","ease-in-out","cubic-bezier(0.5, 0, 0.5, 1)"],
+    properties: "transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Giro continuo de 360 grados mediante rotate() que el hilo compositor puede refrescar eficientemente.",
+    description: "Rotación continua sobre un anillo con borde acentuado para indicar estados de espera.",
+    targetSelector: ".spinner-ring",
+    previewClass: "shape--spinner",
+    htmlSnippet: "<div class=\"spinner-ring\" role=\"status\" aria-label=\"Cargando\"></div>",
+    previewHtml: "<div class=\"spinner-stage\" data-motion-target>\n  <div class=\"spinner-ring is-playing\" role=\"status\" aria-label=\"Cargando\"></div>\n</div>",
+    generateCss: (dur, timing) => `.spinner-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid rgba(123, 110, 246, 0.18);
+  border-top-color: #695cf5;
+  animation: spin ${dur}s ${timing} infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner-ring {
+    animation: none !important;
+    opacity: 0.6 !important;
+  }
+}`
+  },
+  {
+    id: "progress-ring",
+    name: "Anillo de Progreso SVG",
+    category: "Carga",
+    defaultDuration: 1.5,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-out","ease-in-out","linear"],
+    properties: "stroke-dashoffset",
+    renderCost: "Repintado / Paint (SVG)",
+    renderCostType: "paint",
+    costExplanation: "Actualiza el desfase del trazo perimétrico en el espacio vectorial SVG. Ideal para indicadores de carga cuantificables.",
+    description: "Círculo de progreso animado que se llena fluidamente hasta el 80% con indicador de porcentaje central.",
+    targetSelector: ".ring-progress-circle",
+    previewClass: "shape--progress-ring",
+    htmlSnippet: "<div class=\"progress-ring-card\">\n  <div class=\"ring-wrapper\">\n    <svg class=\"ring-svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">\n      <circle class=\"ring-bg\" cx=\"32\" cy=\"32\" r=\"26\"></circle>\n      <circle class=\"ring-progress-circle\" cx=\"32\" cy=\"32\" r=\"26\"></circle>\n    </svg>\n    <span class=\"ring-percent\">80%</span>\n  </div>\n  <div class=\"ring-info\">\n    <strong>Sincronizando</strong>\n    <p>Descargando paquetes...</p>\n  </div>\n</div>",
+    previewHtml: "<div class=\"progress-ring-card is-playing\" data-motion-target>\n  <div class=\"ring-wrapper\">\n    <svg class=\"ring-svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" aria-hidden=\"true\">\n      <circle class=\"ring-bg\" cx=\"32\" cy=\"32\" r=\"26\"></circle>\n      <circle class=\"ring-progress-circle\" cx=\"32\" cy=\"32\" r=\"26\"></circle>\n    </svg>\n    <span class=\"ring-percent\">80%</span>\n  </div>\n  <div class=\"ring-info\">\n    <strong>Sincronizando</strong>\n    <p>Descargando paquetes...</p>\n  </div>\n</div>",
+    generateCss: (dur, timing) => `.ring-progress-circle {
+  fill: none;
+  stroke: #7b6ef6;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 163.36;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  animation: fillRing ${dur}s ${timing} both;
+}
+
+@keyframes fillRing {
+  from { stroke-dashoffset: 163.36; }
+  to { stroke-dashoffset: 32.67; }
+}
+
+@media (prefers-reduced-motion: r

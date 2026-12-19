@@ -1,0 +1,7 @@
+/* SOURCE: genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/main.scss */
+@import './fontFace';
+@import './reset';
+@import './variables';
+@import './utils';
+@import './global';
+@import './components';

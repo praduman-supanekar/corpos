@@ -1,0 +1,213 @@
+/* SOURCE: genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_menu.scss */
+/*----------------------------------------*/
+/*  09. MENU CSS START
+/*----------------------------------------*/
+
+.main-menu {
+  >li {
+    display: inline-block;
+    margin: 0 38px;
+
+    @media #{$lg} {
+      margin: 0 19px;
+    }
+
+    &.has-megamenu {
+      position: static;
+    }
+
+    &:hover {
+      .main-dropdown {
+        top: 75px;
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .mega-menu {
+        top: 75px;
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+
+    >a {
+      display: block;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 16px;
+      color: var(--white);
+      padding: 29px 0;
+      outline: none;
+      text-transform: capitalize;
+      transform: translateY(var(--y)) translateZ(0);
+      transition: transform .4s ease, box-shadow .4s ease;
+
+      @include menu_anim(var(--white));
+    }
+  }
+
+  &-3 {
+    text-align: center;
+
+    @media #{$sm} {
+      display: none;
+    }
+
+    >li {
+      display: inline-block;
+      padding: 0 40px;
+      margin: 0;
+
+      @media #{$lg} {
+        padding: 25px 0;
+      }
+
+      &.has-megamenu {
+        position: static;
+      }
+
+      &:hover {
+        .main-dropdown {
+          top: 80px;
+          opacity: 1;
+          visibility: visible;
+        }
+
+        .mega-menu {
+          top: 80px;
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+
+      >a {
+        display: block;
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 16px;
+        color: var(--black-2);
+        padding: 27px 0;
+        outline: none;
+        text-transform: capitalize;
+        transform: translateY(var(--y)) translateZ(0);
+        transition: transform .4s ease, box-shadow .4s ease;
+
+        @include menu_anim(var(--black-2));
+      }
+    }
+  }
+
+  &-4 {
+    @extend .main-menu;
+
+    >li {
+      >a {
+        color: var(--black-2);
+        @include menu_anim(var(--black-2));
+      }
+    }
+  }
+
+  .mega-menu {
+    li a {
+      color: var(--white);
+    }
+  }
+}
+
+// Dropdown Menu
+.main-dropdown {
+  position: absolute;
+  width: 300px;
+  left: 0;
+  top: 85px;
+  z-index: 9;
+  background-color: var(--black-2);
+  text-align: left;
+  padding: 15px 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+
+  .sub-dropdown {
+    position: absolute;
+    width: 300px;
+    left: 100%;
+    top: 0;
+    z-index: 9;
+    background-color: var(--black-2);
+    text-align: left;
+    padding: 15px 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+  }
+
+  li {
+    display: block;
+    margin: 0;
+    padding: 0;
+
+    &:hover .sub-dropdown {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    a {
+      color: var(--white);
+      display: block;
+      padding: 10px 20px;
+      text-transform: capitalize;
+
+      .menu-text {
+        text-shadow: 0 16px 0 var(--white);
+      }
+
+      &:hover {
+        letter-spacing: 1px;
+      }
+    }
+  }
+}
+
+// Megamenu
+.mega-menu {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 90px;
+  z-index: 9;
+  background-color: var(--black-2);
+  text-align: left;
+  padding: 40px 200px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-gap: 30px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s;
+
+  @media #{$xl} {
+    padding: 40px 100px;
+  }
+
+  li {
+    padding: 0;
+    margin: 0;
+
+    a {
+      color: var(--white);
+      font-size: 20px;
+      font-weight: 500;
+      padding: 10px;
+      margin-bottom: 10px;
+      text-transform: capitalize;
+
+      .menu-text {
+        text-shadow: 0 16px 0 var(--white);
+      }
+
+      &:hover {
+        letter-spacing: 1px;
+      }
+ 

@@ -1,0 +1,90 @@
+/* SOURCE: genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/entrances.js */
+// Catálogo de animaciones: Entrada (10 ejemplos)
+
+export const entrancesAnimations = [
+  {
+    id: "fade-in",
+    name: "Fade in",
+    category: "Entrada",
+    defaultDuration: 0.7,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["ease-out","ease-in-out","linear","cubic-bezier(0.16, 1, 0.3, 1)"],
+    properties: "opacity, transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Propiedades como transform y opacity suelen delegarse al hilo compositor sin recalcular la geometría.",
+    description: "Aparición suave con incremento de opacidad y desplazamiento vertical leve.",
+    targetSelector: ".toast-card",
+    previewClass: "shape--fade-in",
+    htmlSnippet: "<div class=\"toast-card\">\n  <span class=\"toast-icon\">OK</span>\n  <div class=\"toast-info\">\n    <strong>Guardado con éxito</strong>\n    <p>Tus cambios han sido sincronizados.</p>\n  </div>\n</div>",
+    previewHtml: "<div class=\"toast-card is-playing\" data-motion-target>\n  <span class=\"toast-icon\">\n    <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg>\n  </span>\n  <div class=\"toast-info\">\n    <strong>Guardado con éxito</strong>\n    <span>Tus cambios han sido sincronizados</span>\n  </div>\n</div>",
+    generateCss: (dur, timing) => `.toast-card {
+  animation: fadeIn ${dur}s ${timing} both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}`
+  },
+  {
+    id: "slide-in",
+    name: "Slide in",
+    category: "Entrada",
+    defaultDuration: 0.65,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["ease-out","ease-in-out","linear","cubic-bezier(0.16, 1, 0.3, 1)"],
+    properties: "opacity, transform",
+    renderCost: "Favorables para composición",
+    renderCostType: "composite",
+    costExplanation: "Usa transform en lugar de left o margin-left para evitar disparar la fase de layout en cada cuadro.",
+    description: "Desplazamiento lateral desde el margen con aceleración natural y desaceleración suave.",
+    targetSelector: ".nav-chip",
+    previewClass: "shape--slide-in",
+    htmlSnippet: "<div class=\"nav-chip\">\n  <span class=\"chip-dot\"></span>\n  <span class=\"chip-text\">Panel lateral activo</span>\n  <span class=\"chip-arrow\">&rarr;</span>\n</div>",
+    previewHtml: "<div class=\"nav-chip is-playing\" data-motion-target>\n  <span class=\"chip-dot\"></span>\n  <span class=\"chip-text\">Panel lateral activo</span>\n  <span class=\"chip-arrow\">&rarr;</span>\n</div>",
+    generateCss: (dur, timing) => `.nav-chip {
+  animation: slideIn ${dur}s ${timing} both;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-chip {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}`
+  },
+  {
+    id: "scale-up",
+    name: "Scale Up / Pop In",
+    category: "Entrada",
+    defaultDuration: 0.45,
+    defaultTiming: "cubic-bezier(0.16, 1, 0.3, 1)",
+    timingOptions: ["cubic-bezier(0.16, 1, 0.3, 1)","ease-out","ease-in-out"],
+    properties: "opacity, transform",

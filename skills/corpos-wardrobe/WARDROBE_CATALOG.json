@@ -1,0 +1,1772 @@
+{
+  "builtAt": "2026-12-19T10:54:16.933Z",
+  "totalItems": 350,
+  "drawers": {
+    "01-heroes": [
+      {
+        "file": "01-heroes/00_TESTED_03-hero-cinematic-canvas.html",
+        "source": "awwwards-registry/03-hero-cinematic-canvas.html",
+        "chars": 1383
+      },
+      {
+        "file": "01-heroes/motion-graphics__THREEJS_3D_SHADER_RECIPES.md",
+        "source": "genome-vault/motion-graphics/THREEJS_3D_SHADER_RECIPES.md",
+        "chars": 668
+      }
+    ],
+    "02-layouts-bento": [
+      {
+        "file": "02-layouts-bento/00_TESTED_02-navbar-glass-bilingual.html",
+        "source": "awwwards-registry/02-navbar-glass-bilingual.html",
+        "chars": 1667
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__2026-12-18-ahmedabbas52233-a11y-forwardsols.md",
+        "source": "genome-vault/layouts-architecture/2026-12-18-ahmedabbas52233-a11y-forwardsols.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__REPOS_LAYOUT_INDEX.md",
+        "source": "genome-vault/layouts-architecture/REPOS_LAYOUT_INDEX.md",
+        "chars": 1408
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__UNIQUE_ANTI_CLONE_LAYOUTS.md",
+        "source": "genome-vault/layouts-architecture/UNIQUE_ANTI_CLONE_LAYOUTS.md",
+        "chars": 564
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_AGENTS.md",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/AGENTS.md",
+        "chars": 432
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_CLAUDE.md",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/CLAUDE.md",
+        "chars": 432
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_GLOSSARY.md",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/GLOSSARY.md",
+        "chars": 3006
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_README.md",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_README.md",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/README.md",
+        "chars": 1943
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_content_get-started_th",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/content/get-started/themes/tailgrids-v3.0-compat.css",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_content_get-started_th",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/content/get-started/themes/tailgrids.css",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_open-next.config.ts",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/open-next.config.ts",
+        "chars": 318
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_public_migrate_agent-p",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/public/migrate/agent-prompt.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_source.config.ts",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/source.config.ts",
+        "chars": 651
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app__docs____...sl",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/(docs)/[[...slug]]/page.tsx",
+        "chars": 2314
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app__docs__layout.",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/(docs)/layout.tsx",
+        "chars": 1167
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app_api_docs_md__.",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/api/docs/md/[...slug]/route.ts",
+        "chars": 1128
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app_api_search_rou",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/api/search/route.ts",
+        "chars": 241
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app_global.css",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/global.css",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_app_layout.tsx",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/app/layout.tsx",
+        "chars": 1792
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_components_Contain",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/components/ContainerGrid.tsx",
+        "chars": 2129
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_components_Footer_",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/components/Footer/FooterAbout.tsx",
+        "chars": 1161
+      },
+      {
+        "file": "02-layouts-bento/layouts-architecture__repos_TailGrids_tailgrids_apps_docs_src_components_Footer_",
+        "source": "genome-vault/layouts-architecture/repos/TailGrids_tailgrids/apps/docs/src/components/Footer/FooterBottom.tsx",
+        "chars": 816
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__REPOS_UX_PLACEMENT_INDEX.md",
+        "source": "genome-vault/ux-placement-systems/REPOS_UX_PLACEMENT_INDEX.md",
+        "chars": 1138
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_README.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/README.md",
+        "chars": 1272
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_ANIMATIONS_GUIDE.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/ANIMATIONS_GUIDE.md",
+        "chars": 3576
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_ARCHITECTURE.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/ARCHITECTURE.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_LEARNINGS.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/LEARNINGS.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_MAINTENANCE.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/MAINTENANCE.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_QUALITY_AUDIT.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/QUALITY_AUDIT.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_README.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/README.md",
+        "chars": 1610
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_docs_ROADMAP_V2.md",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/docs/ROADMAP_V2.md",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_animations.js",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/animations.js",
+        "chars": 798
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_emphasi",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/emphasis.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_entranc",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/entrances.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_interac",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/interaction.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_loading",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/loading.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_pattern",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/patterns.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_data_categories_text.js",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/data/categories/text.js",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_bundle.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/bundle.ts",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_events.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/events.ts",
+        "chars": 1168
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_filters.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/filters.ts",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_i18n.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/i18n.ts",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_interactions.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/interactions.ts",
+        "chars": 3600
+      },
+      {
+        "file": "02-layouts-bento/ux-placement-systems__repos_HugoAdama_CSS_Motion_Lab_src_scripts_main.ts",
+        "source": "genome-vault/ux-placement-systems/repos/HugoAdama_CSS_Motion_Lab/src/scripts/main.ts",
+        "chars": 1021
+      }
+    ],
+    "03-color-palettes": [
+      {
+        "file": "03-color-palettes/color-grading__INDIAN_NICHE_LUXURY_PALETTES.md",
+        "source": "genome-vault/color-grading/INDIAN_NICHE_LUXURY_PALETTES.md",
+        "chars": 876
+      },
+      {
+        "file": "03-color-palettes/color-grading__REPOS_COLOR_INDEX.md",
+        "source": "genome-vault/color-grading/REPOS_COLOR_INDEX.md",
+        "chars": 1370
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_Experience-Monks_nice-color-palettes_README.md",
+        "source": "genome-vault/color-grading/repos/Experience-Monks_nice-color-palettes/README.md",
+        "chars": 1894
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_Experience-Monks_nice-color-palettes_bin_fetch.js",
+        "source": "genome-vault/color-grading/repos/Experience-Monks_nice-color-palettes/bin/fetch.js",
+        "chars": 1963
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_Experience-Monks_nice-color-palettes_bin_index.js",
+        "source": "genome-vault/color-grading/repos/Experience-Monks_nice-color-palettes/bin/index.js",
+        "chars": 318
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_Experience-Monks_nice-color-palettes_bin_update-common.js",
+        "source": "genome-vault/color-grading/repos/Experience-Monks_nice-color-palettes/bin/update-common.js",
+        "chars": 510
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_Experience-Monks_nice-color-palettes_visualize_colors.js",
+        "source": "genome-vault/color-grading/repos/Experience-Monks_nice-color-palettes/visualize/colors.js",
+        "chars": 1359
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_README.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_assets_social_role_icons_README.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/assets/social/role_icons/README.md",
+        "chars": 672
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_docs_README.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/docs/README.md",
+        "chars": 1648
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_docs_port-creation.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/docs/port-creation.md",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_docs_specs.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/docs/specs.md",
+        "chars": 1090
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_docs_style-guide.md",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/docs/style-guide.md",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_generate_data.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/generate/data.ts",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_generate_main.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/generate/main.ts",
+        "chars": 466
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_generate_porcelain.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/generate/porcelain.ts",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_generate_readme.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/generate/readme.ts",
+        "chars": 3145
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_generate_schema.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/generate/schema.ts",
+        "chars": 777
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_types_categories.schema.d.t",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/types/categories.schema.d.ts",
+        "chars": 1492
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_types_mod.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/types/mod.ts",
+        "chars": 289
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_types_ports.porcelain.schem",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/types/ports.porcelain.schema.d.ts",
+        "chars": 3600
+      },
+      {
+        "file": "03-color-palettes/color-grading__repos_catppuccin_catppuccin_resources_types_ports.schema.d.ts",
+        "source": "genome-vault/color-grading/repos/catppuccin_catppuccin/resources/types/ports.schema.d.ts",
+        "chars": 3600
+      }
+    ],
+    "04-typography": [
+      {
+        "file": "04-typography/typography-fonts__DEVANAGARI_AND_DISPLAY_PAIRINGS.md",
+        "source": "genome-vault/typography-fonts/DEVANAGARI_AND_DISPLAY_PAIRINGS.md",
+        "chars": 523
+      },
+      {
+        "file": "04-typography/typography-fonts__REPOS_TYPOGRAPHY_INDEX.md",
+        "source": "genome-vault/typography-fonts/REPOS_TYPOGRAPHY_INDEX.md",
+        "chars": 1446
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_README",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_prebui",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/prebuild.js",
+        "chars": 1111
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_ap",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/app.d.ts",
+        "chars": 268
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_ap",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/app.html",
+        "chars": 878
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/components/App/Form/index.ts",
+        "chars": 585
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/components/Select.types.ts",
+        "chars": 573
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/constants.ts",
+        "chars": 490
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/index.ts",
+        "chars": 538
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/schema/schema.ts",
+        "chars": 3600
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/schema/schema.utils.ts",
+        "chars": 3393
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_breakpoints.scss",
+        "chars": 125
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_components.scss",
+        "chars": 374
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_fontFace.scss",
+        "chars": 1523
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_functions.scss",
+        "chars": 788
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_global.scss",
+        "chars": 1014
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_mixins.scss",
+        "chars": 645
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_reset.scss",
+        "chars": 369
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_utils.scss",
+        "chars": 516
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/_variables.scss",
+        "chars": 1347
+      },
+      {
+        "file": "04-typography/typography-fonts__repos_AleksandrHovhannisyan_fluid-type-scale-calculator_src_li",
+        "source": "genome-vault/typography-fonts/repos/AleksandrHovhannisyan_fluid-type-scale-calculator/src/lib/styles/main.scss",
+        "chars": 126
+      }
+    ],
+    "05-motion-3d": [
+      {
+        "file": "05-motion-3d/00_TESTED_06-safe-awwwards-motion.js",
+        "source": "awwwards-registry/06-safe-awwwards-motion.js",
+        "chars": 1689
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__GSAP_LENIS_CHOREOGRAPHY_RECIPES.md",
+        "source": "genome-vault/motion-graphics/GSAP_LENIS_CHOREOGRAPHY_RECIPES.md",
+        "chars": 547
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__REPOS_MOTION_INDEX.md",
+        "source": "genome-vault/motion-graphics/REPOS_MOTION_INDEX.md",
+        "chars": 1618
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_README.md",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_demo_css_style.css",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/demo/css/style.css",
+        "chars": 2581
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_demo_index.html",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/demo/index.html",
+        "chars": 1448
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_demo_js_app.js",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/demo/js/app.js",
+        "chars": 2821
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_demo_js_lib_stats.js",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/demo/js/lib/stats.js",
+        "chars": 3560
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_VincentGarreau_particles.js_particles.js",
+        "source": "genome-vault/motion-graphics/repos/VincentGarreau_particles.js/particles.js",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_History.md",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/History.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_README.md",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_adrock_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/adrock/index.html",
+        "chars": 382
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_banner_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/banner/index.html",
+        "chars": 228
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_bodymovin_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/bodymovin/index.html",
+        "chars": 606
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_catrim_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/catrim/index.html",
+        "chars": 200
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_gatin_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/gatin/index.html",
+        "chars": 651
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_grunt_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/grunt/index.html",
+        "chars": 707
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_happy2016_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/happy2016/index.html",
+        "chars": 606
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_demo_navidad_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/demo/navidad/index.html",
+        "chars": 668
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_index.d.ts",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/index.d.ts",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_player_index.html",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/player/index.html",
+        "chars": 3067
+      },
+      {
+        "file": "05-motion-3d/motion-graphics__repos_airbnb_lottie-web_player_js_3rd_party_BezierEaser.js",
+        "source": "genome-vault/motion-graphics/repos/airbnb_lottie-web/player/js/3rd_party/BezierEaser.js",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-performance_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-performance_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-plugins_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-plugins_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-react_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-react_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-scrolltrigger_SKILL.m",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-scrolltrigger_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-timeline_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-timeline_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "05-motion-3d/skill-orchestrator-taste__gsap-official-skills_skills_gsap-utils_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/gsap-official-skills/skills_gsap-utils_SKILL.md",
+        "chars": 3600
+      }
+    ],
+    "06-micro-interactions": [
+      {
+        "file": "06-micro-interactions/00_TESTED_01-luxury-tokens-and-buttons.css",
+        "source": "awwwards-registry/01-luxury-tokens-and-buttons.css",
+        "chars": 1711
+      },
+      {
+        "file": "06-micro-interactions/00_TESTED_04-swipe-pills-bar.html",
+        "source": "awwwards-registry/04-swipe-pills-bar.html",
+        "chars": 757
+      },
+      {
+        "file": "06-micro-interactions/00_TESTED_05-floating-glass-dock.html",
+        "source": "awwwards-registry/05-floating-glass-dock.html",
+        "chars": 1168
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__2026-12-18-lordicondev-ui-components.md",
+        "source": "genome-vault/micro-animations/2026-12-18-lordicondev-ui-components.md",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__CSS_3D_ENVELOPE_AND_MICRO_UI.md",
+        "source": "genome-vault/micro-animations/CSS_3D_ENVELOPE_AND_MICRO_UI.md",
+        "chars": 655
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__REPOS_MICRO_INDEX.md",
+        "source": "genome-vault/micro-animations/REPOS_MICRO_INDEX.md",
+        "chars": 1819
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_README.md",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_index.html",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/index.html",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_jsrepo.config.ts",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/jsrepo.config.ts",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_checkPropDocs.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/checkPropDocs.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateComponent.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateComponent.js",
+        "chars": 1911
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateLlmsText.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateLlmsText.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateOgImages.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateOgImages.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateProSummary.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateProSummary.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateRouteMeta.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateRouteMeta.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateRss.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateRss.js",
+        "chars": 2482
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateShapeMagicSwatches.",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateShapeMagicSwatches.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateShapeMagicThumbs.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateShapeMagicThumbs.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateSitemap.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateSitemap.js",
+        "chars": 1505
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateSounds.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateSounds.js",
+        "chars": 3543
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_generateStudioThumbs.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/generateStudioThumbs.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_prerenderContent.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/prerenderContent.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_previews_README.md",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/previews/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_previews_page.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/previews/page.js",
+        "chars": 3600
+      },
+      {
+        "file": "06-micro-interactions/micro-animations__repos_DavidHDev_react-bits_scripts_recordPreviews.js",
+        "source": "genome-vault/micro-animations/repos/DavidHDev_react-bits/scripts/recordPreviews.js",
+        "chars": 3600
+      }
+    ],
+    "07-niche-outfits": [
+      {
+        "file": "07-niche-outfits/niche-catering/00_TESTED_niche-catering.md",
+        "source": "awwwards-registry/niches/niche-catering.md",
+        "chars": 516
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/00_TESTED_niche-clinic.md",
+        "source": "awwwards-registry/niches/niche-clinic.md",
+        "chars": 566
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/00_TESTED_niche-coaching.md",
+        "source": "awwwards-registry/niches/niche-coaching.md",
+        "chars": 472
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/00_TESTED_niche-digital-catalogue.md",
+        "source": "awwwards-registry/niches/niche-digital-catalogue.md",
+        "chars": 437
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/00_TESTED_niche-hotel.md",
+        "source": "awwwards-registry/niches/niche-hotel.md",
+        "chars": 957
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/00_TESTED_niche-midc.md",
+        "source": "awwwards-registry/niches/niche-midc.md",
+        "chars": 470
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/00_TESTED_niche-plot-map.md",
+        "source": "awwwards-registry/niches/niche-plot-map.md",
+        "chars": 553
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/00_TESTED_niche-real-estate.md",
+        "source": "awwwards-registry/niches/niche-real-estate.md",
+        "chars": 542
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/00_TESTED_niche-salon-gym.md",
+        "source": "awwwards-registry/niches/niche-salon-gym.md",
+        "chars": 457
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/00_TESTED_niche-wedding.md",
+        "source": "awwwards-registry/niches/niche-wedding.md",
+        "chars": 930
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__CATERING_MENU_BUILDER_BLUEPRINT.md",
+        "source": "genome-vault/niche-catering/CATERING_MENU_BUILDER_BLUEPRINT.md",
+        "chars": 427
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__REPOS_CATERING_BANQUET_INDEX.md",
+        "source": "genome-vault/niche-catering/REPOS_CATERING_BANQUET_INDEX.md",
+        "chars": 1049
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_EloraPeter_peachstar-catering_README.md",
+        "source": "genome-vault/niche-catering/repos/EloraPeter_peachstar-catering/README.md",
+        "chars": 2054
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_EloraPeter_peachstar-catering_index.html",
+        "source": "genome-vault/niche-catering/repos/EloraPeter_peachstar-catering/index.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_EloraPeter_peachstar-catering_script.js",
+        "source": "genome-vault/niche-catering/repos/EloraPeter_peachstar-catering/script.js",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_EloraPeter_peachstar-catering_style.css",
+        "source": "genome-vault/niche-catering/repos/EloraPeter_peachstar-catering/style.css",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_README.md",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_eslint.config.js",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/eslint.config.js",
+        "chars": 738
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_index.html",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/index.html",
+        "chars": 837
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_App.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/App.tsx",
+        "chars": 2836
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_Footer.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/Footer.tsx",
+        "chars": 2694
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_Navbar.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/Navbar.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_admin_Sidebar.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/admin/Sidebar.tsx",
+        "chars": 2161
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_auth_LoginForm.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/auth/LoginForm.tsx",
+        "chars": 2330
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_auth_ProtectedRoute.t",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/auth/ProtectedRoute.tsx",
+        "chars": 924
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_auth_SignUpForm.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/auth/SignUpForm.tsx",
+        "chars": 3449
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_layout_Footer.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/layout/Footer.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-catering/niche-catering__repos_LinkanMajumder_mithai_src_components_layout_Header.tsx",
+        "source": "genome-vault/niche-catering/repos/LinkanMajumder_mithai/src/components/layout/Header.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__CLINIC_TOKEN_BOOKING_BLUEPRINT.md",
+        "source": "genome-vault/niche-clinic/CLINIC_TOKEN_BOOKING_BLUEPRINT.md",
+        "chars": 379
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__REPOS_CLINIC_DENTAL_INDEX.md",
+        "source": "genome-vault/niche-clinic/REPOS_CLINIC_DENTAL_INDEX.md",
+        "chars": 1151
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_README.md",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/README.md",
+        "chars": 2369
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_about.html",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/about.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_application.html",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/application.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_css_plugins_intro.css",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/css/plugins_intro.css",
+        "chars": 751
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_css_progressbar.css",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/css/progressbar.css",
+        "chars": 2425
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_js_counter.js",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/js/counter.js",
+        "chars": 3588
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_js_main.js",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/js/main.js",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_js_scripts.js",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/js/scripts.js",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_js_vanilla-tilt.js",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/js/vanilla-tilt.js",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__button.sc",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_button.scss",
+        "chars": 3321
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__cursor.sc",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_cursor.scss",
+        "chars": 2191
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__menu.scss",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_menu.scss",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__modal.scs",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_modal.scss",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__preloader",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_preloader.scss",
+        "chars": 1140
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__switcher.",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_switcher.scss",
+        "chars": 2103
+      },
+      {
+        "file": "07-niche-outfits/niche-clinic/niche-clinic__repos_AHMAD-JX_Website-HealthHup_assets_scss_components__title.scs",
+        "source": "genome-vault/niche-clinic/repos/AHMAD-JX_Website-HealthHup/assets/scss/components/_title.scss",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__COACHING_ADMISSION_BLUEPRINT.md",
+        "source": "genome-vault/niche-coaching/COACHING_ADMISSION_BLUEPRINT.md",
+        "chars": 367
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__REPOS_COACHING_ACADEMY_INDEX.md",
+        "source": "genome-vault/niche-coaching/REPOS_COACHING_ACADEMY_INDEX.md",
+        "chars": 729
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_README.md",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_StructuredData.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/StructuredData.tsx",
+        "chars": 769
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_about_page.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/about/page.tsx",
+        "chars": 1201
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_contact_page.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/contact/page.tsx",
+        "chars": 1873
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_gallery_page.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/gallery/page.tsx",
+        "chars": 450
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_globals.css",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/globals.css",
+        "chars": 300
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_layout.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/layout.tsx",
+        "chars": 1321
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_opengraph-image.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/opengraph-image.tsx",
+        "chars": 1718
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_page.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/page.tsx",
+        "chars": 3323
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_programs_page.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/programs/page.tsx",
+        "chars": 913
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_robots.ts",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/robots.ts",
+        "chars": 281
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_app_sitemap.ts",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/app/sitemap.ts",
+        "chars": 567
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_components_Animated.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/components/Animated.tsx",
+        "chars": 204
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_components_Container.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/components/Container.tsx",
+        "chars": 193
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_components_Navbar.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/components/Navbar.tsx",
+        "chars": 2650
+      },
+      {
+        "file": "07-niche-outfits/niche-coaching/niche-coaching__repos_Josh-Fynly_school-website_components_Section.tsx",
+        "source": "genome-vault/niche-coaching/repos/Josh-Fynly_school-website/components/Section.tsx",
+        "chars": 230
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__DIGITAL_CATALOGUE_BLUEPRINT.md",
+        "source": "genome-vault/niche-digital-catalogue/DIGITAL_CATALOGUE_BLUEPRINT.md",
+        "chars": 364
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__REPOS_DIGITAL_CATALOGUE_INDEX.md",
+        "source": "genome-vault/niche-digital-catalogue/REPOS_DIGITAL_CATALOGUE_INDEX.md",
+        "chars": 1163
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_AGENTS.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/AGENTS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_CREDITS.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/CREDITS.md",
+        "chars": 2388
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_README.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_index.gsap.html",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/index.gsap.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_index.html",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/index.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_AGENTS.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/AGENTS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_CREDITS.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/CREDITS.md",
+        "chars": 2388
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_README.md",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/README.md",
+        "chars": 3405
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_app_global",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/app/globals.css",
+        "chars": 1627
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_app_layout",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/app/layout.tsx",
+        "chars": 1600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_app_page.t",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/app/page.tsx",
+        "chars": 967
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_components",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/components/Motion.tsx",
+        "chars": 592
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_components",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/components/sections/Bench.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_components",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/components/sections/Care.tsx",
+        "chars": 2084
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_components",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/components/sections/Contact.tsx",
+        "chars": 2939
+      },
+      {
+        "file": "07-niche-outfits/niche-digital-catalogue/niche-digital-catalogue__repos_8bsite_jewelry-website-template_nextjs_components",
+        "source": "genome-vault/niche-digital-catalogue/repos/8bsite_jewelry-website-template/nextjs/components/sections/Faq.tsx",
+        "chars": 2281
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__HOTEL_QR_MENU_BLUEPRINT.md",
+        "source": "genome-vault/niche-hotel/HOTEL_QR_MENU_BLUEPRINT.md",
+        "chars": 532
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__REPOS_HOTEL_MENU_INDEX.md",
+        "source": "genome-vault/niche-hotel/REPOS_HOTEL_MENU_INDEX.md",
+        "chars": 1264
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_README.md",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/README.md",
+        "chars": 381
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_all_orders.h",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/all_orders.html",
+        "chars": 1069
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_base.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/base.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_bills.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/bills.html",
+        "chars": 1292
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_cart.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/cart.html",
+        "chars": 3128
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_generate_bil",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/generate_bill.html",
+        "chars": 1522
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_home.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/home.html",
+        "chars": 1477
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_login.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/login.html",
+        "chars": 2706
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_manage_menu.",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/manage_menu.html",
+        "chars": 3214
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_menu.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/menu.html",
+        "chars": 3422
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_my_orders.ht",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/my_orders.html",
+        "chars": 972
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_offers.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/offers.html",
+        "chars": 141
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_profile.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/profile.html",
+        "chars": 1667
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_reviews.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/reviews.html",
+        "chars": 1135
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Kaushik-Dhoot_Order-food-using-QR_code_templates_signup.html",
+        "source": "genome-vault/niche-hotel/repos/Kaushik-Dhoot_Order-food-using-QR_code/templates/signup.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-hotel/niche-hotel__repos_Saimcode_gericht-restaurent-website_README.md",
+        "source": "genome-vault/niche-hotel/repos/Saimcode_gericht-restaurent-website/README.md",
+        "chars": 2044
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__MIDC_INDUSTRIAL_CATALOG_BLUEPRINT.md",
+        "source": "genome-vault/niche-midc/MIDC_INDUSTRIAL_CATALOG_BLUEPRINT.md",
+        "chars": 395
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__REPOS_MIDC_B2B_INDEX.md",
+        "source": "genome-vault/niche-midc/REPOS_MIDC_B2B_INDEX.md",
+        "chars": 1112
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_AGENTS.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/AGENTS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_CREDITS.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/CREDITS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_README.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_index.gsap.html",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/index.gsap.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_index.html",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/index.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_AGENTS.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/AGENTS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_CREDITS.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/CREDITS.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_README.md",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/README.md",
+        "chars": 3369
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_app_global",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/app/globals.css",
+        "chars": 1798
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_app_layout",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/app/layout.tsx",
+        "chars": 1805
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_app_page.t",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/app/page.tsx",
+        "chars": 1068
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_components",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/components/Motion.tsx",
+        "chars": 519
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_components",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/components/sections/Contact.tsx",
+        "chars": 2150
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_components",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/components/sections/Crew.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_components",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/components/sections/Faq.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-midc/niche-midc__repos_8bsite_construction-company-website-template_nextjs_components",
+        "source": "genome-vault/niche-midc/repos/8bsite_construction-company-website-template/nextjs/components/sections/Footer.tsx",
+        "chars": 2370
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__PLOT_AVAILABILITY_MAP_BLUEPRINT.md",
+        "source": "genome-vault/niche-plot-map/PLOT_AVAILABILITY_MAP_BLUEPRINT.md",
+        "chars": 458
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__REPOS_PLOT_MAP_INDEX.md",
+        "source": "genome-vault/niche-plot-map/REPOS_PLOT_MAP_INDEX.md",
+        "chars": 978
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_CLAUDE.md",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/CLAUDE.md",
+        "chars": 1825
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_Code_of_Conduct.md",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/Code_of_Conduct.md",
+        "chars": 3362
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_README.md",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_adr_0001-wheel-zoom-",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/adr/0001-wheel-zoom-while-panning.md",
+        "chars": 1371
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_adr_0002-stylesheet-",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/adr/0002-stylesheet-delivery.md",
+        "chars": 1972
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_adr_0003-click-after",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/adr/0003-click-after-pan-suppressed.md",
+        "chars": 1544
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_adr_0004-double-clic",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/adr/0004-double-click-toggle.md",
+        "chars": 1237
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_112-chrome-fit-",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/112-chrome-fit-content-css.md",
+        "chars": 1107
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_168-magic-mouse",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/168-magic-mouse-pan-direction.md",
+        "chars": 1069
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_241-double-clic",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/241-double-click-zoom-out.md",
+        "chars": 885
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_250-min-max-pos",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/250-min-max-position-props-ignored.md",
+        "chars": 979
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_280-mobile-virt",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/280-mobile-virtual-keyboard-overlap.md",
+        "chars": 1714
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_283-zoom-to-ele",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/283-zoom-to-element-buggy.md",
+        "chars": 1107
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_286-reset-trans",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/286-reset-transform-initial-position.md",
+        "chars": 1030
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_290-portal-wind",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/290-portal-window-broken.md",
+        "chars": 1933
+      },
+      {
+        "file": "07-niche-outfits/niche-plot-map/niche-plot-map__repos_BetterTyped_react-zoom-pan-pinch_docs_bugs_313-css-zoom-du",
+        "source": "genome-vault/niche-plot-map/repos/BetterTyped_react-zoom-pan-pinch/docs/bugs/313-css-zoom-duplicate-tab.md",
+        "chars": 894
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__REAL_ESTATE_SHOWCASE_BLUEPRINT.md",
+        "source": "genome-vault/niche-real-estate/REAL_ESTATE_SHOWCASE_BLUEPRINT.md",
+        "chars": 414
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__REPOS_REAL_ESTATE_INDEX.md",
+        "source": "genome-vault/niche-real-estate/REPOS_REAL_ESTATE_INDEX.md",
+        "chars": 1031
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_README.md",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/README.md",
+        "chars": 970
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_api_auth_success_route.ts",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/api/auth/success/route.ts",
+        "chars": 1102
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_Appbar.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/Appbar.tsx",
+        "chars": 1622
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_ImagesSlider.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/ImagesSlider.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_MapComponent.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/MapComponent.tsx",
+        "chars": 893
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_PaginationContain",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/PaginationContainer.tsx",
+        "chars": 598
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_PropertyCard.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/PropertyCard.tsx",
+        "chars": 1525
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_PropertyContainer",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/PropertyContainer.tsx",
+        "chars": 727
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_Search.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/Search.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_SubmitButton.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/SubmitButton.tsx",
+        "chars": 377
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_Title.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/Title.tsx",
+        "chars": 405
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_UserProfilePanel.",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/UserProfilePanel.tsx",
+        "chars": 1532
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_blockTitle.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/blockTitle.tsx",
+        "chars": 452
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_fileUpload.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/fileUpload.tsx",
+        "chars": 2569
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_pageTitle.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/pageTitle.tsx",
+        "chars": 617
+      },
+      {
+        "file": "07-niche-outfits/niche-real-estate/niche-real-estate__repos_12Aleks_apartments_src_app_components_providers.tsx",
+        "source": "genome-vault/niche-real-estate/repos/12Aleks_apartments/src/app/components/providers.tsx",
+        "chars": 229
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__REPOS_SALON_GYM_INDEX.md",
+        "source": "genome-vault/niche-salon-gym/REPOS_SALON_GYM_INDEX.md",
+        "chars": 1101
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__SALON_GYM_BOOKING_BLUEPRINT.md",
+        "source": "genome-vault/niche-salon-gym/SALON_GYM_BOOKING_BLUEPRINT.md",
+        "chars": 370
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_README.md",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/README.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_index.html",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/index.html",
+        "chars": 847
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_playwright.config.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/playwright.config.ts",
+        "chars": 573
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_public_index.html",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/public/index.html",
+        "chars": 517
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_App.tsx",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/App.tsx",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_admin.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/admin.ts",
+        "chars": 1785
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_auth.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/auth.ts",
+        "chars": 1357
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_bookings.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/bookings.ts",
+        "chars": 1802
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_businessAdmin.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/businessAdmin.ts",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_businesses.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/businesses.ts",
+        "chars": 2064
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_client.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/client.ts",
+        "chars": 770
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_platform.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/platform.ts",
+        "chars": 1581
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_reviews.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/reviews.ts",
+        "chars": 313
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_services.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/services.ts",
+        "chars": 1712
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_api_stylists.ts",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/api/stylists.ts",
+        "chars": 1156
+      },
+      {
+        "file": "07-niche-outfits/niche-salon-gym/niche-salon-gym__repos_2118476_hair-salon-frontend_src_components_admin_RecentAc",
+        "source": "genome-vault/niche-salon-gym/repos/2118476_hair-salon-frontend/src/components/admin/RecentActivity.tsx",
+        "chars": 1929
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__CINEMA_WEDDING_BLUEPRINT.md",
+        "source": "genome-vault/niche-wedding/CINEMA_WEDDING_BLUEPRINT.md",
+        "chars": 1490
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__REFERENCE_ANIMATION_CODE.html",
+        "source": "genome-vault/niche-wedding/REFERENCE_ANIMATION_CODE.html",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__REPOS_WEDDING_INDEX.md",
+        "source": "genome-vault/niche-wedding/REPOS_WEDDING_INDEX.md",
+        "chars": 1735
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__cinematic-gsap-lenis-motion-system.md",
+        "source": "genome-vault/niche-wedding/cinematic-gsap-lenis-motion-system.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__ref-darkroom-lenis-scroll.md",
+        "source": "genome-vault/niche-wedding/ref-darkroom-lenis-scroll.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__ref-nicopangilinan-wedding-rsvp.md",
+        "source": "genome-vault/niche-wedding/ref-nicopangilinan-wedding-rsvp.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__ref-sanjeev662-wedding-invitation.md",
+        "source": "genome-vault/niche-wedding/ref-sanjeev662-wedding-invitation.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__ref-thesurajdev-wedding-invite.md",
+        "source": "genome-vault/niche-wedding/ref-thesurajdev-wedding-invite.md",
+        "chars": 3600
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_README.md",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/README.md",
+        "chars": 2709
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_next-env.d.ts",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/next-env.d.ts",
+        "chars": 200
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_next.config.js",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/next.config.js",
+        "chars": 202
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_gifts_claim.",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/gifts/claim.tsx",
+        "chars": 1042
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_gifts_gift.t",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/gifts/gift.tsx",
+        "chars": 1468
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_gifts_hero.t",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/gifts/hero.tsx",
+        "chars": 3367
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_home_date_co",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/home/date/countdown.tsx",
+        "chars": 2860
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_home_date_da",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/home/date/date.tsx",
+        "chars": 1252
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_home_downArr",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/home/downArrow.tsx",
+        "chars": 1124
+      },
+      {
+        "file": "07-niche-outfits/niche-wedding/niche-wedding__repos_MattiasHenders_wedding-template_src_components_home_faq.tsx",
+        "source": "genome-vault/niche-wedding/repos/MattiasHenders_wedding-template/src/components/home/faq.tsx",
+        "chars": 1364
+      }
+    ],
+    "08-mirror-qa": [
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__ORCHESTRATOR_TASTE_MATRIX.md",
+        "source": "genome-vault/skill-orchestrator-taste/ORCHESTRATOR_TASTE_MATRIX.md",
+        "chars": 1940
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_skills_project-development_SKILL.m",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/skills_project-development_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_skills_self-improvement-loops_SKIL",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/skills_self-improvement-loops_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_skills_self-improvement-loops_refe",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/skills_self-improvement-loops_references_loop-design-evidence.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_skills_self-managed-context_SKILL.",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/skills_self-managed-context_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_skills_tool-design_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/skills_tool-design_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__context-engineering_template_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/context-engineering/template_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_vitest_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_vitest_SKILL.md",
+        "chars": 1853
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_website-bootstrap_SKILL.",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_website-bootstrap_SKILL.md",
+        "chars": 2401
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_wrap-up_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_wrap-up_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_writing-editor_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_writing-editor_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_yeet_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_yeet_SKILL.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__frontend-art-direction_skills_yeet_references_context.",
+        "source": "genome-vault/skill-orchestrator-taste/frontend-art-direction/skills_yeet_references_context.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__impeccable-taste_demos_landing-demo_DESIGN.md",
+        "source": "genome-vault/skill-orchestrator-taste/impeccable-taste/demos_landing-demo_DESIGN.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__impeccable-taste_plugin_agents_impeccable-motion-revie",
+        "source": "genome-vault/skill-orchestrator-taste/impeccable-taste/plugin_agents_impeccable-motion-reviewer.md",
+        "chars": 3600
+      },
+      {
+        "file": "08-mirror-qa/skill-orchestrator-taste__impeccable-taste_plugin_skills_impeccable_SKILL.md",
+        "source": "genome-vault/skill-orchestrator-taste/impeccable-taste/plugin_skills_impeccable_SKILL.md",
+        "chars": 3600
+      }
+    ]
+  }
+}
