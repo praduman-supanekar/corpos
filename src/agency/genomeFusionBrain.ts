@@ -131,7 +131,7 @@ function listVaultFilesRecursive(dir: string, baseDir = dir, limit = 40): string
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...listVaultFilesRecursive(full, baseDir, limit - out.length));
-    } else if (/\.(md|txt|html|css|scss|tsx|jsx|astro)$/i.test(entry.name)) {
+    } else if (/\.(md|txt|html|css|scss|js|ts|tsx|jsx|astro)$/i.test(entry.name)) {
       out.push(path.relative(baseDir, full));
     }
   }
@@ -144,11 +144,11 @@ function buildMasterVaultIndex(vaultRoot: string): string {
     .map((d) => d.name)
     .sort();
   const lines = dirs.map((name) => {
-    const files = fs.readdirSync(path.join(vaultRoot, name))
-      .filter((f) => /\.(md|txt|html|css)$/i.test(f));
+    const dirPath = path.join(vaultRoot, name);
+    const files = listVaultFilesRecursive(dirPath, dirPath, 200);
     return `- ${name} (${files.length} files)`;
   });
-  return `[ALL 16 SKILL VAULTS AVAILABLE]\n${lines.join('\n')}`;
+  return `[ALL ${dirs.length} SKILL VAULTS AVAILABLE | MANAGER_VAULT_WIRED_V1]\n${lines.join('\n')}`;
 }
 
 export function buildDynamicLayerSkillPack(
@@ -167,32 +167,64 @@ export function buildDynamicLayerSkillPack(
       ? [primaryVault, 'ux-placement-systems', 'layouts-architecture', 'color-grading', 'typography-fonts', ...relatedVaults]
       : ['motion-graphics', 'micro-animations', primaryVault, ...relatedVaults.slice(0, 1)];
 
+  // Load 17th Manager Vault (Orchestrator & Taste Brain) first so pairing & anti-slop rules govern every layer
+  const managerDir = path.join(vaultRoot, 'skill-orchestrator-taste');
+  let managerHeader = '';
+  if (fs.existsSync(managerDir)) {
+    const matrixPath = path.join(managerDir, 'ORCHESTRATOR_TASTE_MATRIX.md');
+    const parts: string[] = [];
+    if (fs.existsSync(matrixPath)) {
+      parts.push(fs.readFileSync(matrixPath, 'utf8').slice(0, 3200));
+    }
+    const extraManagerFiles = listVaultFilesRecursive(managerDir, managerDir, 12)
+      .filter((f) => f !== 'ORCHESTRATOR_TASTE_MATRIX.md')
+      .slice(0, 4);
+    for (const mf of extraManagerFiles) {
+      const mRaw = fs.readFileSync(path.join(managerDir, mf), 'utf8')
+        .replace(/^---[\s\S]*?---\s*/m, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+      if (mRaw) parts.push(`[MANAGER RULE: ${mf}]\n${mRaw.slice(0, 650)}`);
+    }
+    if (parts.length) {
+      managerHeader = `[17TH MANAGER VAULT: SKILL ORCHESTRATOR & TASTE BRAIN]\n${parts.join('\n\n')}`;
+    }
+  }
+
   const chunks: string[] = [
     COMMON_SENSE_TASTE_RULES,
+    managerHeader,
     (fs.existsSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md')) ? fs.readFileSync(path.join(vaultRoot, 'PRODUCTION_PIPELINE_SOP.md'), 'utf8') : ''),
     buildMasterVaultIndex(vaultRoot),
-    `[ACTIVE VAULT TARGET: ${primaryVault} | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,
-  ];
-  // Reserve dedicated budget for actual vault skill bodies so SOP + index headers never starve Layer 1/2/5
-  const skillBudget = Math.max(2400, maxChars);
+    `[ACTIVE VAULT TARGET: ${primaryVault} (DEEP-PULL ENABLED) | CROSS-FUSION VAULTS: ${relatedVaults.join(', ') || 'none'} | LAYER: ${layer}]`,
+  ].filter(Boolean);
+  // Reserve dedicated budget for actual vault skill bodies so Manager + SOP + index headers never starve Layer 1/2/5
+  const skillBudget = Math.max(3200, maxChars);
   let used = 0;
 
   for (const folder of folders) {
     if (used >= skillBudget) break;
     const dir = path.join(vaultRoot, folder);
     if (!fs.existsSync(dir)) continue;
+    const isPrimary = folder === primaryVault;
     const isRelated = relatedVaults.includes(folder);
-    const entries = listVaultFilesRecursive(dir, dir, 25);
+    // Niche Deep-Pull: prioritize real HTML/CSS/JS/TSX templates & SKILL playbooks inside primary niche vault
+    const entries = listVaultFilesRecursive(dir, dir, isPrimary ? 40 : 25).sort((a, b) => {
+      if (!isPrimary) return 0;
+      const score = (f: string) =>
+        /\.(html|css|js|tsx|jsx)$/i.test(f) ? 0 : /(skill|playbook|pattern|component|section|template)/i.test(f) ? 1 : 2;
+      return score(a) - score(b);
+    });
     for (const file of entries) {
       if (used >= skillBudget) break;
       const rawFile = fs.readFileSync(path.join(dir, file), 'utf8');
       // Strip YAML frontmatter so actual CSS/JS/motion patterns are preserved instead of metadata headers
       const raw = rawFile.replace(/^---[\s\S]*?---\s*/m, '').replace(/\n{3,}/g, '\n\n').trim();
       if (!raw) continue;
-      const cap = isRelated ? 750 : 1400;
+      const cap = isPrimary ? 2200 : isRelated ? 750 : 1400;
       const sliceBudget = Math.min(cap, skillBudget - used);
       if (sliceBudget < 160) break;
-      const tag = isRelated ? `CROSS-FUSION (${folder}/${file})` : `${folder}/${file}`;
+      const tag = isPrimary ? `NICHE DEEP-PULL (${folder}/${file})` : isRelated ? `CROSS-FUSION (${folder}/${file})` : `${folder}/${file}`;
       const block = `--- ${tag} ---\n${raw.slice(0, sliceBudget)}`;
       chunks.push(block);
       used += block.length + 2;
