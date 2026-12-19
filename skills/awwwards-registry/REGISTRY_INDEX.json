@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "engine": "CorpOS Pre-Tested Awwwards Component Registry",
+  "coreBlocks": [
+    "core/01-luxury-tokens-and-buttons.css",
+    "core/02-navbar-glass-bilingual.html",
+    "core/03-hero-cinematic-canvas.html",
+    "core/04-swipe-pills-bar.html",
+    "core/05-floating-glass-dock.html",
+    "core/06-safe-awwwards-motion.js"
+  ],
+  "nicheBlocks": []
+}

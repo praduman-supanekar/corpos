@@ -1,0 +1,15 @@
+<style>
+.aw-pills-rail {
+  display: flex; gap: 10px; overflow-x: auto; padding: 6px 4px 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+}
+.aw-pills-rail::-webkit-scrollbar { display: none; }
+.aw-pill {
+  flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap;
+  min-height: 40px; padding: 0 18px; border-radius: 9999px;
+  border: 1px solid rgba(27,19,15,0.14); background: #fff; color: var(--text-dark);
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+}
+.aw-pill.is-active { background: var(--text-dark); color: #fff; border-color: var(--text-dark); box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+</style>
+<div class="aw-pills-rail" role="tablist">{{CATEGORY_PILLS}}</div>
