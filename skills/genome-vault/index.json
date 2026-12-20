@@ -1,7 +1,7 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-19T01:07:34.274Z",
+  "updatedAt": "2026-12-20T00:39:53.259Z",
   "totalSkills": 2,
   "harvestedRepos": [
     "lordicondev/ui-components",
@@ -25,7 +25,7 @@
       "harvested": "2026-12-18"
     }
   ],
-  "sizeMb": 213.1,
+  "sizeMb": 213.24,
   "usedQueries": {
     "motion-graphics": [
       "gsap scrolltrigger website animation"
@@ -35,7 +35,8 @@
       "spotlight card hover effect tailwind css"
     ],
     "typography-fonts": [
-      "variable fonts css animation showcase"
+      "variable fonts css animation showcase",
+      "modern font pairing tailwind css"
     ],
     "color-grading": [
       "dark mode luxury theme css variables"
