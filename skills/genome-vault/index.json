@@ -1,11 +1,17 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-20T00:39:53.259Z",
-  "totalSkills": 2,
+  "updatedAt": "2026-12-21T01:02:50.352Z",
+  "totalSkills": 8,
   "harvestedRepos": [
     "lordicondev/ui-components",
-    "ahmedabbas52233-a11y/Forwardsols"
+    "ahmedabbas52233-a11y/Forwardsols",
+    "incluud/color-contrast-checker",
+    "workleap/ov-igloo-tokens",
+    "rsamwilson2323-cloud/chromaforge",
+    "kylesnav/delightful-design-system",
+    "michelnavarra/resonant-os-design-system",
+    "WebmonsterC/pimentCSS"
   ],
   "entries": [
     {
@@ -23,9 +29,57 @@
       "stars": 5,
       "aiScore": 8,
       "harvested": "2026-12-18"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-incluud-color-contrast-checker.md",
+      "repo": "incluud/color-contrast-checker",
+      "stars": 28,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-workleap-ov-igloo-tokens.md",
+      "repo": "workleap/ov-igloo-tokens",
+      "stars": 7,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-rsamwilson2323-cloud-chromaforge.md",
+      "repo": "rsamwilson2323-cloud/chromaforge",
+      "stars": 6,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-kylesnav-delightful-design-system.md",
+      "repo": "kylesnav/delightful-design-system",
+      "stars": 5,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-michelnavarra-resonant-os-design-system.md",
+      "repo": "michelnavarra/resonant-os-design-system",
+      "stars": 3,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
+    },
+    {
+      "vault": "color-grading",
+      "file": "color-grading/2026-12-21-webmonsterc-pimentcss.md",
+      "repo": "WebmonsterC/pimentCSS",
+      "stars": 3,
+      "aiScore": 8,
+      "harvested": "2026-12-21"
     }
   ],
-  "sizeMb": 213.24,
+  "sizeMb": 213.34,
   "usedQueries": {
     "motion-graphics": [
       "gsap scrolltrigger website animation"
@@ -39,7 +93,8 @@
       "modern font pairing tailwind css"
     ],
     "color-grading": [
-      "dark mode luxury theme css variables"
+      "dark mode luxury theme css variables",
+      "css design tokens color system"
     ],
     "layouts-architecture": [
       "modern agency landing page html css"
