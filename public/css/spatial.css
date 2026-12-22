@@ -5240,3 +5240,269 @@ html[lang="hi"] .footer-email-copy-badge {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   V26.5 DESKTOP-ONLY FLAGSHIP POLISH (@media (min-width: 769px))
+   - Strictly leaves all mobile styles (<= 768px) untouched
+   ========================================================================== */
+@media (min-width: 769px) {
+  /* 1. Header */
+  .top-chrome {
+    height: 64px;
+  }
+
+  .chrome-wordmark {
+    font-size: 18px;
+  }
+
+  .lang-link {
+    font-size: 13px;
+    padding: 6px 12px;
+    min-height: 32px;
+  }
+
+  .nav-cta-btn {
+    height: auto;
+    min-height: 38px;
+    font-size: 13.5px;
+    padding: 10px 20px;
+    line-height: 1.2;
+  }
+
+  /* 2. Hero Intro Typography & Chapter Captions */
+  .hero-editorial {
+    max-width: 760px;
+  }
+
+  .hero-title {
+    font-size: clamp(38px, 4.2vw, 54px);
+    line-height: 1.08;
+    max-width: 760px;
+  }
+
+  .hero-value-line {
+    font-size: 17px;
+    max-width: 560px;
+  }
+
+  .glass-cta-btn {
+    font-size: 15px;
+    padding: 13px 26px;
+  }
+
+  .story-beat-editorial {
+    max-width: 640px;
+  }
+
+  .beat-title {
+    font-size: 24px;
+  }
+
+  .beat-desc {
+    font-size: 15px;
+    max-width: 640px;
+  }
+
+  /* 3. Below-Fold Centered Flagship Proportions */
+  #statement .telemetry-metrics,
+  #statement .contrast-monolith {
+    max-width: 820px;
+  }
+
+  #statement .contrast-list li {
+    font-size: 15px;
+  }
+
+  /* Live Lab (#demos / #phone-stage) */
+  #demos .section-header {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+
+  #demos .section-header::before {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #demos .section-title,
+  #demos-heading {
+    font-size: clamp(32px, 3.4vw, 44px);
+  }
+
+  #demos .section-subtitle {
+    font-size: 16px;
+  }
+
+  /* Pricing Section (#pricing) */
+  #pricing .section-header--centered,
+  #pricing .pricing-console,
+  #pricing .pricing-trust-bar {
+    max-width: 760px;
+  }
+
+  #pricing .pricing-tab {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  #pricing .pricing-tab-title {
+    font-size: 14px;
+  }
+
+  #pricing .pricing-tab-price {
+    font-size: 12px;
+  }
+
+  #pricing .pricing-console-card {
+    padding: 32px 34px;
+  }
+
+  #pricing .pricing-amount {
+    font-size: 36px;
+  }
+
+  #pricing .pricing-list li {
+    font-size: 15px;
+  }
+
+  /* Contact Console (#contact / STUDIO BRIEF CONSOLE) */
+  #contact .section-header--centered,
+  #contact .contact-card.vault-console {
+    max-width: 760px;
+  }
+
+  #contact .contact-card.vault-console {
+    padding: 24px 26px;
+  }
+
+  #contact .contact-tier-pill {
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+    font-size: 14px;
+    gap: 2px;
+  }
+
+  #contact .contact-tier-name {
+    font-size: 14px;
+  }
+
+  #contact .contact-tier-price {
+    font-size: 11.5px;
+  }
+
+  #contact .contact-input,
+  #contact .contact-textarea,
+  #contact .contact-notes-input {
+    height: 46px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 14.5px;
+  }
+
+  #contact .brief-chip {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  #contact #slide-to-send {
+    height: 54px;
+  }
+
+  #contact #slide-to-send-label {
+    font-size: 15px;
+  }
+
+  #contact #slide-to-send-thumb {
+    width: 44px;
+    height: 44px;
+    top: 4px;
+    left: 4px;
+    font-size: 16px;
+  }
+
+  #contact .contact-utility-row {
+    height: 42px;
+  }
+
+  #contact .contact-btn-utility {
+    height: 42px;
+    min-height: 42px;
+    font-size: 13.5px;
+  }
+
+  /* Process Rail & FAQ (#faq) */
+  #faq .section-header--centered,
+  #faq .faq-shell {
+    max-width: 780px;
+  }
+
+  #faq .wf-step {
+    padding: 16px 20px;
+    font-size: 16px;
+  }
+
+  #faq .process-text {
+    font-size: 16px;
+  }
+
+  #faq .faq-item,
+  #faq .faq-item--policies {
+    padding: 16px 0;
+  }
+
+  #faq .faq-trigger {
+    font-size: 16.5px;
+  }
+
+  #faq .faq-answer {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  /* Footer Studio Plaque (#footer-studio-plaque) */
+  .studio-footer .footer-outer {
+    max-width: 760px;
+    padding: 28px 20px calc(42px + var(--safe-bottom));
+  }
+
+  #footer-studio-plaque {
+    padding: 28px 30px;
+  }
+
+  #footer-studio-plaque .footer-plaque-title {
+    font-size: 24px;
+  }
+
+  #footer-studio-plaque .footer-plaque-subtitle {
+    font-size: 14px;
+  }
+
+  #footer-email-pill {
+    padding: 13px 18px;
+    font-size: 14px;
+  }
+
+  #footer-email-pill .footer-email-addr {
+    font-size: 14px;
+  }
+
+  #footer-email-pill .footer-email-copy-badge {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+
+  #footer-studio-plaque .footer-hw-btn {
+    height: 44px;
+    font-size: 13.5px;
+  }
+
+  .studio-footer .footer-bottom-tagline {
+    font-size: 12px;
+  }
+}

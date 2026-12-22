@@ -26,6 +26,16 @@
   const SPARK_HOLD_MS = 160;
   const IRIS_DURATION_MS = 1350;
   const SPARK_FADE_MS = 450;
+  const AMBIENT_PROGRESS_CUTOFF = 0.035;
+  const BULB_UV = { u: 0.514, v: 0.254 };
+  const CHAI_GLASS_UV = { u: 0.408, v: 0.542 };
+  const STEAM_OFFSETS_U = [-0.0045, 0, 0.0045];
+  const MARIGOLD_PETALS = [
+    { u0: 0.382, vStart: 0.18, vSpan: 0.44, speed: 0.030, phase: 0.12, swayAmp: 0.011, swayFreq: 1.15, size: 3.5, color: '#f59e0b' },
+    { u0: 0.472, vStart: 0.22, vSpan: 0.46, speed: 0.025, phase: 0.46, swayAmp: 0.013, swayFreq: 0.95, size: 4.2, color: '#ea580c' },
+    { u0: 0.592, vStart: 0.28, vSpan: 0.42, speed: 0.028, phase: 0.74, swayAmp: 0.010, swayFreq: 1.25, size: 3.8, color: '#f59e0b' },
+    { u0: 0.538, vStart: 0.15, vSpan: 0.48, speed: 0.023, phase: 0.91, swayAmp: 0.012, swayFreq: 1.05, size: 4.6, color: '#ea580c' }
+  ];
 
   const DEFAULT_MANIFEST = {
     totalFrames: 320,
@@ -407,11 +417,6 @@
 
     const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     let prefersReduced = Boolean(motionQuery && motionQuery.matches);
-    if (motionQuery && motionQuery.addEventListener) {
-      motionQuery.addEventListener('change', (ev) => {
-        prefersReduced = ev.matches;
-      });
-    }
 
     let lenis = null;
     let scrollLocked = true;
@@ -443,6 +448,20 @@
     let lastUiProgress = -1;
     let lastUiFrame = -1;
     let forceUiSync = true;
+    let lastAmbientActive = false;
+
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', (ev) => {
+        prefersReduced = ev.matches;
+        forceUiSync = true;
+        if (prefersReduced && lastAmbientActive) {
+          const frameIdx = Math.max(0, Math.min(MAX_FRAME_INDEX, Math.round(currentFrame)));
+          const drawn = drawFrame(frameIdx, performance.now(), 0);
+          if (drawn !== -1) lastDrawnFrame = drawn;
+          lastAmbientActive = false;
+        }
+      });
+    }
 
     let lastW = Math.max(1, window.innerWidth || canvas.clientWidth || 1);
     let lastH = Math.max(1, window.innerHeight || canvas.clientHeight || 1);
@@ -512,7 +531,99 @@
       ctx.fillRect(0, botStart - 1, vw, featherH + 2);
     }
 
-    function drawFrame(idx) {
+    function computeIdleAlpha(dp) {
+      if (prefersReduced || document.visibilityState !== 'visible' || dp >= AMBIENT_PROGRESS_CUTOFF) {
+        return 0;
+      }
+      return Math.max(0, 1 - dp / AMBIENT_PROGRESS_CUTOFF);
+    }
+
+    /** Draw subtle Frame-0 ambient steam, marigold petals, and bulb pulse aligned to image bounds. */
+    function drawFrame0Ambient(dx, dy, drawW, drawH, nowMs, idleAlpha) {
+      if (idleAlpha <= 0.001 || prefersReduced || document.visibilityState !== 'visible') return;
+      const t = (Number.isFinite(nowMs) ? nowMs : performance.now()) * 0.001;
+      const unitScale = drawH / 720;
+
+      ctx.save();
+
+      // 1. Warm Bulb Breathing Glow centered on hanging shop bulb
+      const bulbX = dx + BULB_UV.u * drawW;
+      const bulbY = dy + BULB_UV.v * drawH;
+      const glowRadius = Math.max(52, Math.min(130, drawH * 0.14));
+      const glowAlpha = (0.08 + 0.04 * Math.sin(t * 1.8)) * idleAlpha;
+      if (glowAlpha > 0.002) {
+        const bulbGrad = ctx.createRadialGradient(bulbX, bulbY, 0, bulbX, bulbY, glowRadius);
+        bulbGrad.addColorStop(0, 'rgba(251, 191, 36, ' + glowAlpha.toFixed(4) + ')');
+        bulbGrad.addColorStop(0.45, 'rgba(251, 191, 36, ' + (glowAlpha * 0.42).toFixed(4) + ')');
+        bulbGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = bulbGrad;
+        ctx.beginPath();
+        ctx.arc(bulbX, bulbY, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Gentle Chai Steam: 3 rising sine-wave wisps above the counter tea glass
+      const glassX = dx + CHAI_GLASS_UV.u * drawW;
+      const glassY = dy + CHAI_GLASS_UV.v * drawH;
+      const riseDist = 42 * unitScale;
+      const wispH = 22 * unitScale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(1, 1.45 * unitScale);
+
+      for (let i = 0; i < STEAM_OFFSETS_U.length; i++) {
+        const cycle = (t * 0.22 + i * 0.333) % 1;
+        const envelope = Math.sin(Math.PI * cycle);
+        const wispAlpha = 0.14 * idleAlpha * envelope;
+        if (wispAlpha <= 0.002) continue;
+
+        const startX = glassX + STEAM_OFFSETS_U[i] * drawW;
+        const baseY = glassY - cycle * riseDist;
+
+        ctx.beginPath();
+        const steps = 8;
+        for (let s = 0; s <= steps; s++) {
+          const frac = s / steps;
+          const sy = baseY - frac * wispH;
+          const sway = Math.sin(frac * 5.2 - t * 2.4 + i * 2.1) * (2.6 * unitScale * (0.35 + frac * 0.85));
+          const drift = Math.sin(t * 0.9 + i * 1.7) * (1.2 * unitScale * frac);
+          const sx = startX + sway + drift;
+          if (s === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = 'rgba(255, 248, 235, ' + wispAlpha.toFixed(4) + ')';
+        ctx.stroke();
+      }
+
+      // 3. Drifting Marigold Petals: 4 pixel-crisp petals (3px-5px) swaying slowly downward
+      for (let i = 0; i < MARIGOLD_PETALS.length; i++) {
+        const p = MARIGOLD_PETALS[i];
+        const cycle = (p.phase + t * p.speed) % 1;
+        const edgeFade = Math.min(1, cycle / 0.12) * Math.min(1, (1 - cycle) / 0.15);
+        const petalAlpha = 0.65 * idleAlpha * edgeFade;
+        if (petalAlpha <= 0.01) continue;
+
+        const u = p.u0 + Math.sin(t * p.swayFreq + p.phase * Math.PI * 2) * p.swayAmp;
+        const v = p.vStart + cycle * p.vSpan;
+        const px = Math.round(dx + u * drawW);
+        const py = Math.round(dy + v * drawH);
+        const pw = Math.max(3, Math.min(5, Math.round(p.size)));
+        const ph = Math.max(2, Math.round(pw * 0.62));
+        const rot = Math.sin(t * 1.1 + p.phase * Math.PI * 2) * 0.45;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.globalAlpha = petalAlpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-pw * 0.5, -ph * 0.5, pw, ph);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFrame(idx, nowMs, ambientAlpha) {
       const actualIdx = findNearestLoaded(idx);
       if (actualIdx === -1) return -1;
       const bmp = bitmaps[actualIdx];
@@ -527,6 +638,7 @@
       const vw = Math.max(1, viewW || canvas.clientWidth || window.innerWidth);
       const vh = Math.max(1, viewH || canvas.clientHeight || window.innerHeight);
       const aspect = vw / vh;
+      const alpha = typeof ambientAlpha === 'number' ? ambientAlpha : 0;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#08090a';
@@ -544,6 +656,9 @@
         ctx.imageSmoothingEnabled = drawW < iw * dpr;
         if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(source, dx, dy, drawW, drawH);
+        if (alpha > 0.001) {
+          drawFrame0Ambient(dx, dy, drawW, drawH, nowMs, alpha);
+        }
         ctx.restore();
       } else {
         // Mobile Portrait (< 0.85: 76% band) & Tablet (0.85..1.15: 88% band), locked 50% X, 42% Y bias
@@ -564,6 +679,9 @@
         ctx.imageSmoothingEnabled = drawW < iw * dpr;
         if (ctx.imageSmoothingEnabled) ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(source, dx, dy, drawW, drawH);
+        if (alpha > 0.001) {
+          drawFrame0Ambient(dx, dy, drawW, drawH, nowMs, alpha);
+        }
         ctx.restore();
 
         const imgTop = Math.max(bandTop, dy);
@@ -879,7 +997,7 @@
 
     function tickLoop(now) {
       requestAnimationFrame(tickLoop);
-      if (document.hidden) return;
+      if (document.hidden || document.visibilityState !== 'visible') return;
 
       if (lenis && (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined')) {
         lenis.raf(now);
@@ -888,9 +1006,11 @@
       if (isReplaying) {
         currentFrame = 0;
         canvas.style.opacity = '1';
-        if (lastDrawnFrame !== 0) {
-          const drawn = drawFrame(0);
+        const replayAlpha = computeIdleAlpha(0);
+        if (replayAlpha > 0 || lastDrawnFrame !== 0 || lastAmbientActive) {
+          const drawn = drawFrame(0, now, replayAlpha);
           if (drawn !== -1) lastDrawnFrame = drawn;
+          lastAmbientActive = replayAlpha > 0;
         }
         updateBeatUI(0, 0, 0);
         return;
@@ -913,19 +1033,28 @@
         }
       }
 
+      const displayProgress = clamp01(currentFrame / Math.max(1, TOTAL_FRAMES - 1));
+      const idleAlpha = computeIdleAlpha(displayProgress);
+      const ambientVisible = idleAlpha > 0;
+
       const roundedFrame = Math.max(0, Math.min(MAX_FRAME_INDEX, Math.round(currentFrame)));
-      if (roundedFrame !== lastDrawnFrame) {
-        if (!loadedFlags[roundedFrame]) {
-          ensureFrameLoaded(roundedFrame);
-        }
-        const actualIdx = findNearestLoaded(roundedFrame);
-        if (actualIdx !== -1 && actualIdx !== lastDrawnFrame) {
-          const drawn = drawFrame(actualIdx);
+      if (roundedFrame !== lastDrawnFrame && !loadedFlags[roundedFrame]) {
+        ensureFrameLoaded(roundedFrame);
+      }
+      const actualIdx = findNearestLoaded(roundedFrame);
+
+      if (ambientVisible) {
+        if (actualIdx !== -1) {
+          const drawn = drawFrame(actualIdx, now, idleAlpha);
           if (drawn !== -1) lastDrawnFrame = drawn;
         }
+        lastAmbientActive = true;
+      } else if (actualIdx !== -1 && (actualIdx !== lastDrawnFrame || lastAmbientActive)) {
+        const drawn = drawFrame(actualIdx, now, 0);
+        if (drawn !== -1) lastDrawnFrame = drawn;
+        lastAmbientActive = false;
       }
 
-      const displayProgress = clamp01(currentFrame / Math.max(1, TOTAL_FRAMES - 1));
       updateBeatUI(rawProgress, currentFrame, displayProgress);
     }
 
@@ -1084,8 +1213,11 @@
       resizeRaf = requestAnimationFrame(() => {
         resizeCanvas();
         const frameIdx = Math.max(0, Math.min(MAX_FRAME_INDEX, Math.round(currentFrame)));
-        const drawn = drawFrame(frameIdx);
+        const dp = clamp01(currentFrame / Math.max(1, TOTAL_FRAMES - 1));
+        const alpha = computeIdleAlpha(dp);
+        const drawn = drawFrame(frameIdx, performance.now(), alpha);
         if (drawn !== -1) lastDrawnFrame = drawn;
+        lastAmbientActive = alpha > 0;
         updateGlobalScrollUI();
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
       });
@@ -1150,8 +1282,11 @@
 
       resizeCanvas();
       const readyIdx = Math.max(0, Math.min(MAX_FRAME_INDEX, Math.round(currentFrame)));
-      const readyDrawn = drawFrame(readyIdx);
+      const readyDp = clamp01(currentFrame / Math.max(1, TOTAL_FRAMES - 1));
+      const readyAmbientAlpha = computeIdleAlpha(readyDp);
+      const readyDrawn = drawFrame(readyIdx, performance.now(), readyAmbientAlpha);
       if (readyDrawn !== -1) lastDrawnFrame = readyDrawn;
+      lastAmbientActive = readyAmbientAlpha > 0;
       forceUiSync = true;
       updateBeatUI(computeRawScrollProgress(), currentFrame);
 
