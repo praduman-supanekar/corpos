@@ -1,8 +1,8 @@
 /* ==========================================================================
    CORPOS DIGITAL STUDIO — PART 1: BULB IRIS REVEAL & LINEAR 266-FRAME CINEMA
    - Loader dismissal -> 160ms #bulb-filament-spark -> 1350ms WAAPI clip-path iris
-   - Strictly linear 266-frame scroll mapping (0.0 -> 1.0, zero dead zone)
-   - 60fps damped lerp render loop (0.16 factor, snap < 0.05, draw on frame change)
+   - 266-frame scroll mapping across rawProgress 0.00 -> 0.90 (hold 0.90 -> 1.00)
+   - 60fps crisp lerp render loop (0.38 factor, 0.65 fast-swipe/edge snap, snap < 0.05)
    - Clean centered 50% X, 42% Y bias framing with zero mid-scroll horizontal jump
    ========================================================================== */
 (function () {
@@ -11,8 +11,18 @@
   const TOTAL_FRAMES = 266;
   const MAX_FRAME_INDEX = TOTAL_FRAMES - 1;
   const BG_BITMAP_BATCH = 4;
-  const LERP_FACTOR = 0.16;
+  const LERP_FACTOR = 0.38;
+  const FAST_SNAP_LERP = 0.65;
+  const FAST_SWIPE_FRAME_DELTA = 55;
+  const FRAME_SCROLL_END = 0.90;
   const SNAP_THRESHOLD = 0.05;
+  const CHAPTER_FADE_SPAN = 0.02;
+  const CHAPTER_WINDOWS = [
+    { beat: 1, start: 0.09, end: 0.28, inclusiveEnd: false },
+    { beat: 2, start: 0.31, end: 0.52, inclusiveEnd: false },
+    { beat: 3, start: 0.55, end: 0.75, inclusiveEnd: false },
+    { beat: 4, start: 0.78, end: 0.98, inclusiveEnd: true }
+  ];
   const SPARK_HOLD_MS = 160;
   const IRIS_DURATION_MS = 1350;
   const SPARK_FADE_MS = 450;
@@ -32,6 +42,25 @@
     const n = Number(v);
     if (!Number.isFinite(n)) return 0;
     return Math.max(0, Math.min(1, n));
+  }
+
+  /** Map raw hero scroll progress [0..0.90] to target frame index [0..265]. */
+  function rawProgressToTargetFrame(rawProgress) {
+    const frameProgress = Math.min(1, Math.max(0, rawProgress / FRAME_SCROLL_END));
+    return frameProgress * (TOTAL_FRAMES - 1);
+  }
+
+  /** Return the active chapter window for a shared displayProgress, or null in dead gaps. */
+  function getActiveChapter(displayProgress) {
+    if (displayProgress < 0.09) return null;
+    for (let i = 0; i < CHAPTER_WINDOWS.length; i++) {
+      const w = CHAPTER_WINDOWS[i];
+      const inEnd = w.inclusiveEnd ? displayProgress <= w.end : displayProgress < w.end;
+      if (displayProgress >= w.start && inEnd) {
+        return w;
+      }
+    }
+    return null;
   }
 
   function minDelay(ms) {
@@ -547,16 +576,18 @@
       return actualIdx;
     }
 
-    function updateBeatUI(rawProgress, frameFloat) {
+    function updateBeatUI(rawProgress, frameFloat, sharedDisplayProgress) {
       const i18n = window.CORPOS_I18N;
       const p = clamp01(rawProgress);
       const f = Math.max(0, Math.min(MAX_FRAME_INDEX, Number(frameFloat) || 0));
-      const frameProg = f / Math.max(1, totalActiveFrames - 1);
+      const dp = typeof sharedDisplayProgress === 'number'
+        ? clamp01(sharedDisplayProgress)
+        : clamp01(f / Math.max(1, TOTAL_FRAMES - 1));
 
       if (
         !forceUiSync &&
         Math.abs(p - lastUiProgress) < 0.0001 &&
-        Math.abs(f - lastUiFrame) < 0.001
+        Math.abs(f - lastUiFrame) < 0.0001
       ) {
         return;
       }
@@ -564,12 +595,9 @@
       lastUiFrame = f;
       forceUiSync = false;
 
-      // Bind Beat 01..04 strictly to currentFrame
-      let nextBeat = 1;
-      if (f >= 215 && f <= 265) nextBeat = 4;
-      else if (f >= 165 && f < 215) nextBeat = 3;
-      else if (f >= 95 && f < 165) nextBeat = 2;
-      else if (f >= 30 && f < 95) nextBeat = 1;
+      // Drive BOTH hero headline and chapter 01..04 captions from ONE shared displayProgress
+      const chapter = dp < 0.09 ? null : getActiveChapter(dp);
+      const nextBeat = chapter ? chapter.beat : activeBeat;
 
       if (nextBeat !== activeBeat || (beatTitle && !beatTitle.dataset.bound)) {
         activeBeat = nextBeat;
@@ -587,39 +615,54 @@
         });
       }
 
-      // Fade out initial hero headline cleanly between rawProgress 0.02 and 0.10
-      const heroOp = prefersReduced
-        ? (p < 0.10 ? 1 : 0)
-        : clamp01(1 - (p - 0.02) / 0.08);
+      // Hero intro headline: 1 at dp <= 0.02, linear fade to 0 by dp = 0.06, strictly 0 & inert for dp >= 0.06
+      let heroOp = 0;
+      if (dp >= 0.06) {
+        heroOp = 0;
+      } else if (prefersReduced || dp <= 0.02) {
+        heroOp = 1;
+      } else {
+        heroOp = clamp01(1 - (dp - 0.02) / 0.04);
+      }
 
       if (heroOverlay) {
-        heroOverlay.style.opacity = heroOp.toFixed(3);
+        const isHeroInert = !irisRevealDone || dp >= 0.06 || heroOp <= 0.005;
+        heroOverlay.style.opacity = heroOp <= 0 ? '0' : heroOp.toFixed(3);
         heroOverlay.style.visibility = heroOp > 0.01 ? 'visible' : 'hidden';
-        const isHeroInert = !irisRevealDone || p >= 0.10 || heroOp <= 0.005;
         heroOverlay.style.pointerEvents = isHeroInert ? 'none' : 'auto';
         heroOverlay.classList.toggle('is-inert', isHeroInert);
         heroOverlay.setAttribute('aria-hidden', isHeroInert ? 'true' : 'false');
       }
 
-      // Beat HUD visible ONLY for currentFrame >= 30 && currentFrame < 265,
-      // fading Beat 04/04 cleanly across currentFrame 256 -> 265 right into #statement
+      // Hard dead-gap 0.06..0.09 & inter-chapter dead-gaps; strictly opacity 0 whenever dp < 0.09
       let beatOp = 0;
-      if (f >= 30 && f < 265 && p < 0.995) {
-        const fadeIn = prefersReduced ? 1 : clamp01((f - 29) / 7);
-        const fadeOut = f >= 256 ? clamp01((265 - f) / 9) : 1;
-        beatOp = fadeIn * fadeOut;
+      if (dp >= 0.09 && chapter) {
+        if (prefersReduced) {
+          beatOp = 1;
+        } else {
+          const fadeIn = clamp01((dp - chapter.start) / CHAPTER_FADE_SPAN);
+          const fadeOut = clamp01((chapter.end - dp) / CHAPTER_FADE_SPAN);
+          beatOp = fadeIn * fadeOut;
+        }
       }
 
       if (beatHud) {
-        beatHud.style.opacity = beatOp.toFixed(3);
-        beatHud.style.visibility = beatOp > 0.02 ? 'visible' : 'hidden';
-        beatHud.setAttribute('aria-hidden', beatOp <= 0.05 ? 'true' : 'false');
-        beatHud.classList.toggle('is-active', beatOp > 0.25);
+        if (dp < 0.09 || beatOp <= 0) {
+          beatHud.style.opacity = '0';
+          beatHud.style.visibility = 'hidden';
+          beatHud.setAttribute('aria-hidden', 'true');
+          beatHud.classList.remove('is-active');
+        } else {
+          beatHud.style.opacity = beatOp.toFixed(3);
+          beatHud.style.visibility = beatOp > 0.01 ? 'visible' : 'hidden';
+          beatHud.setAttribute('aria-hidden', beatOp <= 0.05 ? 'true' : 'false');
+          beatHud.classList.toggle('is-active', beatOp > 0.25);
+        }
       }
 
       if (scrollCueMin) {
-        if (irisRevealDone) {
-          scrollCueMin.style.opacity = heroOp.toFixed(3);
+        if (irisRevealDone && dp < 0.06) {
+          scrollCueMin.style.opacity = heroOp <= 0 ? '0' : heroOp.toFixed(3);
           scrollCueMin.style.visibility = heroOp > 0.01 ? 'visible' : 'hidden';
         } else {
           scrollCueMin.style.opacity = '0';
@@ -627,10 +670,9 @@
         }
       }
 
-      // Keep Beat 04 final core artwork visible through scroll end into .story-bottom-fade (zero black void)
-      if (frameProg >= 0.98 || p >= 0.98) {
-        const endProg = Math.max(frameProg, p);
-        const fadeT = clamp01((endProg - 0.98) / 0.02);
+      // Keep Beat 04 final core artwork crisp through 0.90..0.98 hold, then ease gently into .story-bottom-fade
+      if (p >= 0.98) {
+        const fadeT = clamp01((p - 0.98) / 0.02);
         canvas.style.opacity = String((1 - fadeT * 0.22).toFixed(3));
       } else {
         canvas.style.opacity = '1';
@@ -850,17 +892,22 @@
           const drawn = drawFrame(0);
           if (drawn !== -1) lastDrawnFrame = drawn;
         }
-        updateBeatUI(0, 0);
+        updateBeatUI(0, 0, 0);
         return;
       }
 
       const rawProgress = computeRawScrollProgress();
-      const targetFrame = rawProgress * (TOTAL_FRAMES - 1);
+      const targetFrame = rawProgressToTargetFrame(rawProgress);
 
       if (prefersReduced || bypassVelocityCap) {
         currentFrame = targetFrame;
       } else {
-        currentFrame += (targetFrame - currentFrame) * LERP_FACTOR;
+        const isFastSwipeOrEdge =
+          Math.abs(targetFrame - currentFrame) > FAST_SWIPE_FRAME_DELTA ||
+          rawProgress <= 0.015 ||
+          rawProgress >= 0.94;
+        const factor = isFastSwipeOrEdge ? FAST_SNAP_LERP : LERP_FACTOR;
+        currentFrame += (targetFrame - currentFrame) * factor;
         if (Math.abs(targetFrame - currentFrame) < SNAP_THRESHOLD) {
           currentFrame = targetFrame;
         }
@@ -878,7 +925,8 @@
         }
       }
 
-      updateBeatUI(rawProgress, currentFrame);
+      const displayProgress = clamp01(currentFrame / Math.max(1, TOTAL_FRAMES - 1));
+      updateBeatUI(rawProgress, currentFrame, displayProgress);
     }
 
     function smoothScrollTo(targetOrY) {
@@ -1055,7 +1103,7 @@
       const bootedBelowHero = heroRect.bottom <= 0;
 
       const rawProgress = computeRawScrollProgress();
-      currentFrame = rawProgress * (TOTAL_FRAMES - 1);
+      currentFrame = rawProgressToTargetFrame(rawProgress);
       forceUiSync = true;
 
       if (bootedBelowHero || isReducedMotionActive()) {

@@ -692,15 +692,15 @@ select {
 }
 
 /* ==========================================================================
-   SECTION 3 — 266-FRAME LINEAR SCROLL CINEMA (480VH MOBILE / 540VH DESKTOP)
+   SECTION 3 — 266-FRAME LINEAR SCROLL CINEMA (720VH MOBILE / 780VH DESKTOP)
    ========================================================================== */
 #hero,
 .act1-scroll-track,
 #story-stage {
   position: relative;
   z-index: 1;
-  min-height: 540vh;
-  height: 540vh;
+  min-height: 780vh;
+  height: 780vh;
   background: #08090a;
   touch-action: pan-y;
 }
@@ -709,8 +709,8 @@ select {
   #hero,
   .act1-scroll-track,
   #story-stage {
-    min-height: 480vh;
-    height: 480vh;
+    min-height: 720vh;
+    height: 720vh;
   }
 }
 
