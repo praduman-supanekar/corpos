@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Slot Booking — CorpOS Live Pod 03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 03 // HEALTHCARE · TIER 2</span>
+    </div>
+    <h1 class="demo-hero-title">Dental &amp; Skin Clinic Slot Picker</h1>
+    <p class="demo-sub">Calm, trustworthy appointment selector with treatment overview and structured email slot requests.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label"><span>SELECT TREATMENT</span></div>
+        <div class="pill-row" id="treats">
+          <button type="button" class="pill active" data-t="Dental Checkup & Scaling">Dental Checkup</button>
+          <button type="button" class="pill" data-t="Skin & Laser Consultation">Skin Consultation</button>
+          <button type="button" class="pill" data-t="Aligners / Root Canal">Aligners / RCT</button>
+        </div>
+        <div class="field-label" style="margin-top:18px;"><span>PREFERRED TIME SLOT</span></div>
+        <div class="pill-row" id="slots">
+          <button type="button" class="pill active" data-s="10:30 AM">10:30 AM</button>
+          <button type="button" class="pill" data-s="12:15 PM">12:15 PM</button>
+          <button type="button" class="pill" data-s="04:30 PM">04:30 PM</button>
+          <button type="button" class="pill" data-s="06:45 PM">06:45 PM</button>
+        </div>
+      </section>
+
+      <section class="card card-accent">
+        <span class="demo-badge">APPOINTMENT PREVIEW</span>
+        <div class="metric-big" id="treat-out" style="font-size:1.25rem;">Dental Checkup &amp; Scaling</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>TIME SLOT</span><strong id="slot-out">10:30 AM</strong></div>
+          <div class="metric-box"><span>ROUTING</span><strong>Email Request</strong></div>
+        </div>
+        <button type="button" class="cta-btn" id="test-btn">Simulate Slot Confirmation →</button>
+        <p id="msg" style="margin:10px 0 0;font-family:var(--font-mono);font-size:0.75rem;color:var(--cyan);"></p>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    let t = 'Dental Checkup & Scaling', s = '10:30 AM';
+    document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+      t = b.dataset.t;
+      document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('treat-out').textContent = t;
+    }));
+    document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+      s = b.dataset.s;
+      document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('slot-out').textContent = s;
+    }));
+    document.getElementById('test-btn').addEventListener('click', () => {
+      document.getElementById('msg').textContent = 'Slot Draft Ready: ' + t + ' @ ' + s + ' (100% Email-Routed)';
+    });
+  </script>
+</body>
+</html>

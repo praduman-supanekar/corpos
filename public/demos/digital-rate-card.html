@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Catalogue &amp; Rate Card — CorpOS Live Pod 05</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 05 // RETAIL &amp; SERVICES · TIER 1 / 2</span>
+    </div>
+    <h1 class="demo-hero-title">Digital Catalogue &amp; QR Rate Card</h1>
+    <p class="demo-sub">Fast filterable rate card for wholesalers, service centres, and retail counters. Ready for counter QR standees.</p>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="field-label"><span>FILTER CATEGORY</span></div>
+      <div class="pill-row">
+        <button type="button" class="pill active" data-cat="all">All Services</button>
+        <button type="button" class="pill" data-cat="hardware">Hardware</button>
+        <button type="button" class="pill" data-cat="print">Print &amp; QR</button>
+        <button type="button" class="pill" data-cat="install">Installation</button>
+      </div>
+    </div>
+
+    <div class="panel-grid" id="cat-list"></div>
+
+    <div style="margin-top: 16px;">
+      <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Digital%20Rate%20Card%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const ITEMS = [
+      { cat: 'hardware', name: 'Heavy Brass Padlock Set', price: '₹420', note: 'Retail & bulk supply' },
+      { cat: 'print', name: 'Counter Acrylic QR Standee', price: '₹350', note: 'Custom branded UV print' },
+      { cat: 'install', name: 'RO Purifier Annual Service', price: '₹1,250', note: 'Filter kit + visit' },
+      { cat: 'hardware', name: 'LED Warm Tungsten Pack (4x)', price: '₹580', note: '2-year warranty' },
+      { cat: 'print', name: 'Google Review QR Desk Card', price: '₹290', note: 'Instant scan link' },
+      { cat: 'install', name: 'Inverter Battery Checkup', price: '₹499', note: 'Home & shop visit' }
+    ];
+    const list = document.getElementById('cat-list');
+    function render(filter) {
+      list.innerHTML = ITEMS.filter(i => filter === 'all' || i.cat === filter).map(i => `
+        <div class="card card-accent">
+          <span class="demo-badge">${i.cat.toUpperCase()}</span>
+          <h3 style="margin:6px 0 4px;font-size:0.95rem;">${i.name}</h3>
+          <p style="margin:0 0 8px;color:var(--muted);font-size:0.84rem;">${i.note}</p>
+          <strong style="font-family:var(--font-display);color:var(--emerald);">${i.price}</strong>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('active', x === b));
+      render(b.dataset.cat);
+    }));
+    render('all');
+  </script>
+</body>
+</html>

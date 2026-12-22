@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Digital Menu &amp; Table Tray — CorpOS Live Pod 07</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 07 // HOSPITALITY · TIER 1 / 2</span>
+    </div>
+    <h1 class="demo-hero-title">QR Digital Menu &amp; Table Order Tray</h1>
+    <p class="demo-sub">Instant zero-app QR menu for cafes, thali houses, and cloud kitchens with live tray calculation.</p>
+
+    <div class="panel-grid">
+      <section class="card" id="menu-items"></section>
+      <section class="card card-accent">
+        <span class="demo-badge">TABLE TRAY ESTIMATE</span>
+        <div class="metric-big" id="tray-total">₹0</div>
+        <p id="tray-count" style="color:var(--muted);font-size:0.86rem;">Tap + Add on dishes to test instant table totals.</p>
+        <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20QR%20Menu%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const DISHES = [
+      { name: 'Special Misal Pav', price: 110 },
+      { name: 'Pithla Bhakri Thali', price: 180 },
+      { name: 'Filter Kapi / Masala Chai', price: 40 },
+      { name: 'Kothimbir Vadi Plate', price: 90 }
+    ];
+    let total = 0, items = 0;
+    const wrap = document.getElementById('menu-items');
+    DISHES.forEach(d => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08)';
+      row.innerHTML = `<div><strong>${d.name}</strong><div style="font-size:0.8rem;color:var(--amber)">₹${d.price}</div></div>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill active';
+      btn.textContent = '+ Add';
+      btn.addEventListener('click', () => {
+        total += d.price;
+        items += 1;
+        document.getElementById('tray-total').textContent = '₹' + total.toLocaleString('en-IN');
+        document.getElementById('tray-count').textContent = items + ' item(s) added to table tray.';
+      });
+      row.appendChild(btn);
+      wrap.appendChild(row);
+    });
+  </script>
+</body>
+</html>

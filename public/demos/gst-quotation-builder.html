@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instant B2B Quotation Builder — CorpOS Live Pod 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 10 // B2B &amp; TRADE · TIER 2</span>
+    </div>
+    <h1 class="demo-hero-title">Instant B2B Quotation &amp; GST Estimator</h1>
+    <p class="demo-sub">For manufacturers, suppliers, and fabricators — let buyers calculate unit pricing, GST, and bulk quote totals live.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label">
+          <label for="qty">ORDER QUANTITY (UNITS)</label>
+          <strong id="qty-val">50 Units</strong>
+        </div>
+        <input type="range" id="qty" min="10" max="500" step="10" value="50" />
+        <div class="field-label" style="margin-top: 16px;"><span>GST SLAB</span></div>
+        <div class="pill-row">
+          <button type="button" class="pill" data-gst="5">5%</button>
+          <button type="button" class="pill" data-gst="12">12%</button>
+          <button type="button" class="pill active" data-gst="18">18%</button>
+        </div>
+      </section>
+      <section class="card card-accent">
+        <span class="demo-badge">QUOTATION ESTIMATE</span>
+        <div class="metric-big" id="q-total">₹29,500</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>UNIT RATE</span><strong id="q-rate">₹500 / unit</strong></div>
+          <div class="metric-box"><span>TAX AMOUNT</span><strong id="q-tax">₹4,500</strong></div>
+        </div>
+        <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20B2B%20Quotation%20Tool%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const qtyEl = document.getElementById('qty');
+    let gst = 18;
+    function render() {
+      const q = Number(qtyEl.value);
+      const rate = q >= 200 ? 440 : q >= 100 ? 470 : 500;
+      const sub = q * rate;
+      const tax = Math.round(sub * (gst / 100));
+      document.getElementById('qty-val').textContent = q + ' Units';
+      document.getElementById('q-rate').textContent = '₹' + rate + ' / unit';
+      document.getElementById('q-tax').textContent = '₹' + tax.toLocaleString('en-IN');
+      document.getElementById('q-total').textContent = '₹' + (sub + tax).toLocaleString('en-IN');
+    }
+    qtyEl.addEventListener('input', render);
+    document.querySelectorAll('[data-gst]').forEach(b => b.addEventListener('click', () => {
+      gst = Number(b.dataset.gst);
+      document.querySelectorAll('[data-gst]').forEach(x => x.classList.toggle('active', x === b));
+      render();
+    }));
+    render();
+  </script>
+</body>
+</html>

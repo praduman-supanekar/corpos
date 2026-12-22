@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon &amp; Wellness Menu — CorpOS Live Pod 09</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 09 // BEAUTY &amp; WELLNESS · TIER 1 / 2</span>
+    </div>
+    <h1 class="demo-hero-title">Salon &amp; Wellness Package Selector</h1>
+    <p class="demo-sub">Transparent service pricing with combo builder and chair-slot request preview.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label"><span>TOGGLE SERVICES</span></div>
+        <div class="pill-row">
+          <button type="button" class="pill active" data-price="450">Haircut &amp; Styling (₹450)</button>
+          <button type="button" class="pill" data-price="950">De-Tan Facial (₹950)</button>
+          <button type="button" class="pill" data-price="1400">Keratin Spa (₹1,400)</button>
+        </div>
+      </section>
+      <section class="card card-accent">
+        <span class="demo-badge">PACKAGE ESTIMATE</span>
+        <div class="metric-big" id="sal-total">₹450</div>
+        <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Salon%20Menu%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const pills = document.querySelectorAll('[data-price]');
+    function calc() {
+      let sum = 0;
+      pills.forEach(p => { if (p.classList.contains('active')) sum += Number(p.dataset.price); });
+      document.getElementById('sal-total').textContent = '₹' + sum.toLocaleString('en-IN');
+    }
+    pills.forEach(p => p.addEventListener('click', () => { p.classList.toggle('active'); calc(); }));
+    calc();
+  </script>
+</body>
+</html>

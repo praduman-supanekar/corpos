@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interior &amp; Modular Kitchen Estimator — CorpOS Live Pod 02</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 02 // INTERIORS · TIER 2</span>
+    </div>
+    <h1 class="demo-hero-title">Interior &amp; Modular Kitchen Estimator</h1>
+    <p class="demo-sub">Qualify homeowners before site visits with instant carpet area, surface finish, and timeline estimates.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label">
+          <label for="sqft">CARPET AREA (SQ.FT.)</label>
+          <strong id="sqft-val">950 sq.ft.</strong>
+        </div>
+        <input type="range" id="sqft" min="400" max="2600" step="50" value="950" />
+        <div style="margin-top: 18px;">
+          <div class="field-label"><span>SURFACE FINISH</span></div>
+          <div class="pill-row">
+            <button type="button" class="pill active" data-fin="laminate">Laminate</button>
+            <button type="button" class="pill" data-fin="acrylic">Acrylic</button>
+            <button type="button" class="pill" data-fin="pu">PU Matte / Gloss</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-accent">
+        <span class="demo-badge">ESTIMATED BUDGET RANGE</span>
+        <div class="metric-big" id="budget-out">₹10.5L – ₹12.4L</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>RATE / SQ.FT.</span><strong id="rate-out">₹1,100–₹1,300</strong></div>
+          <div class="metric-box"><span>DELIVERY WINDOW</span><strong id="time-out">6 – 8 Weeks</strong></div>
+        </div>
+        <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Interior%20Estimator%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const RATES = {
+      laminate: { min: 1100, max: 1300, time: '6 – 8 Weeks' },
+      acrylic: { min: 1450, max: 1750, time: '7 – 9 Weeks' },
+      pu: { min: 1850, max: 2250, time: '8 – 11 Weeks' }
+    };
+    const sqftEl = document.getElementById('sqft');
+    const pills = document.querySelectorAll('[data-fin]');
+    let fin = 'laminate';
+    function render() {
+      const s = Number(sqftEl.value);
+      const r = RATES[fin];
+      document.getElementById('sqft-val').textContent = s.toLocaleString('en-IN') + ' sq.ft.';
+      document.getElementById('budget-out').textContent = '₹' + ((s * r.min) / 100000).toFixed(1) + 'L – ₹' + ((s * r.max) / 100000).toFixed(1) + 'L';
+      document.getElementById('rate-out').textContent = '₹' + r.min.toLocaleString('en-IN') + '–₹' + r.max.toLocaleString('en-IN');
+      document.getElementById('time-out').textContent = r.time;
+    }
+    sqftEl.addEventListener('input', render);
+    pills.forEach(p => p.addEventListener('click', () => {
+      fin = p.dataset.fin;
+      pills.forEach(x => x.classList.toggle('active', x === p));
+      render();
+    }));
+    render();
+  </script>
+</body>
+</html>

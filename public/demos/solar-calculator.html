@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Savings Calculator — CorpOS Live Pod 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 01 // CLEAN ENERGY · TIER 2</span>
+    </div>
+
+    <h1 class="demo-hero-title">Solar Bill-to-Subsidy Calculator</h1>
+    <p class="demo-sub">Interactive rooftop estimator for solar EPCs across Maharashtra &amp; India. Customers see instant kW sizing, roof area, and PM Surya Ghar subsidy guidance.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label">
+          <label for="bill">MONTHLY ELECTRICITY BILL</label>
+          <strong id="bill-val">₹4,500</strong>
+        </div>
+        <input type="range" id="bill" min="1500" max="20000" step="500" value="4500" />
+
+        <div style="margin-top: 18px;">
+          <div class="field-label"><span>PROPERTY TYPE</span></div>
+          <div class="pill-row">
+            <button type="button" class="pill active" data-type="residential">Residential (Subsidy)</button>
+            <button type="button" class="pill" data-type="commercial">Commercial</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-accent">
+        <span class="demo-badge">RECOMMENDED SYSTEM</span>
+        <div class="metric-big" id="kw-out">4.0 kW</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>ROOF AREA</span><strong id="area-out">400 sq.ft.</strong></div>
+          <div class="metric-box"><span>EST. SUBSIDY</span><strong id="sub-out">₹78,000</strong></div>
+          <div class="metric-box"><span>ANNUAL SAVINGS</span><strong id="save-out">₹48,600 / yr</strong></div>
+          <div class="metric-box"><span>PAYBACK EST.</span><strong id="payback-out">3.4 Years</strong></div>
+        </div>
+        <a id="mail-cta" class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Solar%20Calculator%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const billEl = document.getElementById('bill');
+    const pills = document.querySelectorAll('[data-type]');
+    let propType = 'residential';
+    function render() {
+      const bill = Number(billEl.value);
+      const kw = Math.max(1, Math.round((bill / 1100) * 2) / 2);
+      const area = Math.round(kw * 100);
+      let sub = 0;
+      if (propType === 'residential') {
+        sub = kw <= 2 ? kw * 30000 : kw < 3 ? 60000 + (kw - 2) * 18000 : 78000;
+      }
+      const annual = Math.round(bill * 12 * 0.9);
+      document.getElementById('bill-val').textContent = '₹' + bill.toLocaleString('en-IN');
+      document.getElementById('kw-out').textContent = kw.toFixed(1) + ' kW';
+      document.getElementById('area-out').textContent = area + ' sq.ft.';
+      document.getElementById('sub-out').textContent = propType === 'residential' ? '₹' + sub.toLocaleString('en-IN') : 'Tax Depreciation';
+      document.getElementById('save-out').textContent = '₹' + annual.toLocaleString('en-IN') + ' / yr';
+      document.getElementById('payback-out').textContent = propType === 'residential' ? '3.4 Years' : '2.8 Years';
+    }
+    billEl.addEventListener('input', render);
+    pills.forEach(p => p.addEventListener('click', () => {
+      propType = p.dataset.type;
+      pills.forEach(x => x.classList.toggle('active', x === p));
+      render();
+    }));
+    render();
+  </script>
+</body>
+</html>

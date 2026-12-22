@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate Plot &amp; Layout Map — CorpOS Live Pod 04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <style>
+    .plot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .plot-cell {
+      padding: 12px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16);
+      text-align: center; font-family: var(--font-mono); font-size: 0.78rem; cursor: pointer;
+      background: rgba(16,185,129,0.14); color: #f5f3ee;
+    }
+    .plot-cell.reserved { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); }
+    .plot-cell.sold { background: rgba(148,163,184,0.12); color: #64748b; }
+    .plot-cell.selected { outline: 2px solid var(--cyan); }
+  </style>
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 04 // REAL ESTATE · TIER 2</span>
+    </div>
+    <h1 class="demo-hero-title">Interactive NA Plot &amp; Layout Explorer</h1>
+    <p class="demo-sub">Tap any plot to inspect sq.ft., facing, road width, and availability status before inquiring.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label"><span>TAP PLOT NO.</span><strong>GREEN=OPEN · AMBER=HOLD</strong></div>
+        <div class="plot-grid" id="plot-grid"></div>
+      </section>
+
+      <section class="card card-accent">
+        <span class="demo-badge">SELECTED PLOT</span>
+        <div class="metric-big" id="p-id">PLOT #101</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>AREA</span><strong id="p-area">1,800 sq.ft.</strong></div>
+          <div class="metric-box"><span>FACING</span><strong id="p-face">East Corner</strong></div>
+          <div class="metric-box"><span>ROAD WIDTH</span><strong id="p-road">12m Wide</strong></div>
+          <div class="metric-box"><span>STATUS</span><strong id="p-status">AVAILABLE</strong></div>
+        </div>
+        <a id="p-cta" class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Plot%20Map%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const PLOTS = [
+      { id: '101', area: '1,800 sq.ft.', face: 'East Corner', road: '12m Wide', status: 'AVAILABLE' },
+      { id: '102', area: '1,500 sq.ft.', face: 'East', road: '12m Wide', status: 'AVAILABLE' },
+      { id: '103', area: '1,500 sq.ft.', face: 'North', road: '9m Road', status: 'RESERVED' },
+      { id: '104', area: '2,100 sq.ft.', face: 'North-East', road: '12m Wide', status: 'SOLD' },
+      { id: '105', area: '1,650 sq.ft.', face: 'West', road: '9m Road', status: 'AVAILABLE' },
+      { id: '106', area: '1,500 sq.ft.', face: 'East', road: '9m Road', status: 'AVAILABLE' },
+      { id: '107', area: '1,900 sq.ft.', face: 'Park Facing', road: '12m Wide', status: 'RESERVED' },
+      { id: '108', area: '2,400 sq.ft.', face: 'Corner Commercial', road: '15m Main', status: 'AVAILABLE' }
+    ];
+    const grid = document.getElementById('plot-grid');
+    PLOTS.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'plot-cell ' + p.status.toLowerCase() + (i === 0 ? ' selected' : '');
+      b.textContent = '#' + p.id;
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.plot-cell').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        document.getElementById('p-id').textContent = 'PLOT #' + p.id;
+        document.getElementById('p-area').textContent = p.area;
+        document.getElementById('p-face').textContent = p.face;
+        document.getElementById('p-road').textContent = p.road;
+        document.getElementById('p-status').textContent = p.status;
+      });
+      grid.appendChild(b);
+    });
+  </script>
+</body>
+</html>

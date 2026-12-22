@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coaching &amp; Academy Batch Portal — CorpOS Live Pod 08</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="demo-shared.css?v=33" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('in-iframe');
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          var h = (el.getAttribute('href') || '').toLowerCase();
+          if (t.indexOf('back to') !== -1 || h.indexOf('index.html') !== -1) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <main class="demo-shell">
+    <div class="demo-topbar">
+      <a href="../index.html#demos" class="back-link">← Back to CorpOS Studio</a>
+      <span class="demo-badge">LIVE POD 08 // EDUCATION · TIER 2</span>
+    </div>
+    <h1 class="demo-hero-title">Coaching &amp; Academy Batch Finder</h1>
+    <p class="demo-sub">Help students and parents filter batches, schedules, and transparent fee structures in seconds.</p>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="field-label"><span>SELECT STREAM</span></div>
+        <div class="pill-row">
+          <button type="button" class="pill active" data-b="foundation">8th–10th Foundation</button>
+          <button type="button" class="pill" data-b="jee">MHT-CET / JEE</button>
+          <button type="button" class="pill" data-b="skills">Coding &amp; Tally</button>
+        </div>
+      </section>
+      <section class="card card-accent">
+        <span class="demo-badge">BATCH SCHEDULE</span>
+        <div class="metric-big" id="b-name" style="font-size:1.25rem;">Morning &amp; Evening Batches</div>
+        <div class="metric-grid">
+          <div class="metric-box"><span>TIMING</span><strong id="b-time">07:30 AM / 04:30 PM</strong></div>
+          <div class="metric-box"><span>BATCH CAP</span><strong id="b-cap">25 Students</strong></div>
+        </div>
+        <a class="cta-btn" href="mailto:praduman.studio@gmail.com?subject=Build%20Coaching%20Portal%20Preview%20(%E2%82%B90%20Advance)">Request ₹0 Advance Preview →</a>
+      </section>
+    </div>
+
+    <footer class="demo-foot">
+      <span>CORPOS DIGITAL STUDIO · EMAIL: praduman.studio@gmail.com</span>
+      <span>STARTING ₹999 BUILD · ₹499/MO CARE · ₹0 ADVANCE</span>
+    </footer>
+  </main>
+  <script>
+    const DATA = {
+      foundation: { name: '8th–10th State & CBSE Batch', time: '07:30 AM / 04:30 PM', cap: '25 Students' },
+      jee: { name: 'MHT-CET & JEE Crash Track', time: '08:00 AM – 12:30 PM', cap: '30 Students' },
+      skills: { name: 'Practical Web & Accounting Lab', time: 'Flexible 2hr Lab', cap: '15 Seats' }
+    };
+    document.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('active', x === b));
+      const d = DATA[b.dataset.b];
+      document.getElementById('b-name').textContent = d.name;
+      document.getElementById('b-time').textContent = d.time;
+      document.getElementById('b-cap').textContent = d.cap;
+    }));
+  </script>
+</body>
+</html>
