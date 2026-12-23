@@ -1,7 +1,7 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-22T03:12:48.060Z",
+  "updatedAt": "2026-12-23T02:04:16.707Z",
   "totalSkills": 8,
   "harvestedRepos": [
     "lordicondev/ui-components",
@@ -101,7 +101,8 @@
       "modern agency landing page html css"
     ],
     "niche-wedding": [
-      "wedding rsvp microsite template html"
+      "wedding rsvp microsite template html",
+      "animated wedding card web html css"
     ],
     "niche-hotel": [
       "qr code food menu web app html css"
