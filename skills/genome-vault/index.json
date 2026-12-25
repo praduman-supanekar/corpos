@@ -1,7 +1,7 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-24T02:21:14.365Z",
+  "updatedAt": "2026-12-25T02:19:48.998Z",
   "totalSkills": 8,
   "harvestedRepos": [
     "lordicondev/ui-components",
@@ -109,7 +109,8 @@
       "fine dining restaurant landing page html css"
     ],
     "niche-clinic": [
-      "doctor appointment booking ui html css js"
+      "doctor appointment booking ui html css js",
+      "medical clinic website template html css"
     ],
     "niche-salon-gym": [
       "gym fitness landing page html css js"
