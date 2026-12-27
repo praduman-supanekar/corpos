@@ -1,8 +1,8 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-26T02:09:45.214Z",
-  "totalSkills": 8,
+  "updatedAt": "2026-12-27T01:19:53.282Z",
+  "totalSkills": 9,
   "harvestedRepos": [
     "lordicondev/ui-components",
     "ahmedabbas52233-a11y/Forwardsols",
@@ -11,7 +11,8 @@
     "rsamwilson2323-cloud/chromaforge",
     "kylesnav/delightful-design-system",
     "michelnavarra/resonant-os-design-system",
-    "WebmonsterC/pimentCSS"
+    "WebmonsterC/pimentCSS",
+    "M-Mikran-Sandhu/Alpha-Academy"
   ],
   "entries": [
     {
@@ -77,9 +78,17 @@
       "stars": 3,
       "aiScore": 8,
       "harvested": "2026-12-21"
+    },
+    {
+      "vault": "niche-coaching",
+      "file": "niche-coaching/2026-12-27-m-mikran-sandhu-alpha-academy.md",
+      "repo": "M-Mikran-Sandhu/Alpha-Academy",
+      "stars": 4,
+      "aiScore": 8,
+      "harvested": "2026-12-27"
     }
   ],
-  "sizeMb": 213.35,
+  "sizeMb": 213.37,
   "usedQueries": {
     "motion-graphics": [
       "gsap scrolltrigger website animation"
@@ -117,7 +126,8 @@
       "gym fitness landing page html css js"
     ],
     "niche-coaching": [
-      "online course landing page html css js"
+      "online course landing page html css js",
+      "education academy website tailwind html"
     ],
     "niche-midc": [
       "b2b product catalog html css js"
