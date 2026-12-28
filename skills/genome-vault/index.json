@@ -1,7 +1,7 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2026-12-27T01:19:53.282Z",
+  "updatedAt": "2026-12-28T01:59:46.700Z",
   "totalSkills": 9,
   "harvestedRepos": [
     "lordicondev/ui-components",
@@ -130,7 +130,8 @@
       "education academy website tailwind html"
     ],
     "niche-midc": [
-      "b2b product catalog html css js"
+      "b2b product catalog html css js",
+      "technical spec table filter ui html js"
     ]
   }
 }
