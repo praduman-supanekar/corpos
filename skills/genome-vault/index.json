@@ -1,8 +1,8 @@
 {
   "version": 1,
   "maxVaultMb": 100,
-  "updatedAt": "2027-01-01T02:34:27.622Z",
-  "totalSkills": 9,
+  "updatedAt": "2027-01-02T02:33:23.807Z",
+  "totalSkills": 24,
   "harvestedRepos": [
     "lordicondev/ui-components",
     "ahmedabbas52233-a11y/Forwardsols",
@@ -12,7 +12,22 @@
     "kylesnav/delightful-design-system",
     "michelnavarra/resonant-os-design-system",
     "WebmonsterC/pimentCSS",
-    "M-Mikran-Sandhu/Alpha-Academy"
+    "M-Mikran-Sandhu/Alpha-Academy",
+    "codebucks27/The-Weirdos-NFT-Website-Starter-Code",
+    "codebucks27/3D-Landing-page-for-Apple-iPhone",
+    "ShowravKormokar/capsule",
+    "codebucks27/Apple-iphone-3d-landing-page-starter-Code",
+    "hossensumon071/react-immorial",
+    "WebDevPie/Smooth-Scrolling-For-Your-Website---Lenis-GSAP-Animation-ScrollTrigger",
+    "Relaxkartikey/prior-gsap-animation-portfolio-website-template",
+    "qualixar/brief2motion",
+    "AHMAD-JX/DesignEnd-Website-Template",
+    "jaydickinson/free-gsap-effects",
+    "icodeayush/SpaceDonutThreeJSAnimation",
+    "mraxays/rayban-concept-web",
+    "8bsite/design-studio-website-template",
+    "tafsirulislamapon/Gta6GASP",
+    "Thakuma07/lando-Norris-BlockText-Animation"
   ],
   "entries": [
     {
@@ -86,11 +101,132 @@
       "stars": 4,
       "aiScore": 8,
       "harvested": "2026-12-27"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-codebucks27-the-weirdos-nft-website-starter-code.md",
+      "repo": "codebucks27/The-Weirdos-NFT-Website-Starter-Code",
+      "stars": 424,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-codebucks27-3d-landing-page-for-apple-iphone.md",
+      "repo": "codebucks27/3D-Landing-page-for-Apple-iPhone",
+      "stars": 112,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-showravkormokar-capsule.md",
+      "repo": "ShowravKormokar/capsule",
+      "stars": 112,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-codebucks27-apple-iphone-3d-landing-page-starter-code.md",
+      "repo": "codebucks27/Apple-iphone-3d-landing-page-starter-Code",
+      "stars": 54,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-hossensumon071-react-immorial.md",
+      "repo": "hossensumon071/react-immorial",
+      "stars": 33,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-webdevpie-smooth-scrolling-for-your-website-lenis-gsap-anima.md",
+      "repo": "WebDevPie/Smooth-Scrolling-For-Your-Website---Lenis-GSAP-Animation-ScrollTrigger",
+      "stars": 25,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-relaxkartikey-prior-gsap-animation-portfolio-website-templat.md",
+      "repo": "Relaxkartikey/prior-gsap-animation-portfolio-website-template",
+      "stars": 23,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-qualixar-brief2motion.md",
+      "repo": "qualixar/brief2motion",
+      "stars": 17,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-ahmad-jx-designend-website-template.md",
+      "repo": "AHMAD-JX/DesignEnd-Website-Template",
+      "stars": 16,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-jaydickinson-free-gsap-effects.md",
+      "repo": "jaydickinson/free-gsap-effects",
+      "stars": 15,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-icodeayush-spacedonutthreejsanimation.md",
+      "repo": "icodeayush/SpaceDonutThreeJSAnimation",
+      "stars": 12,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-mraxays-rayban-concept-web.md",
+      "repo": "mraxays/rayban-concept-web",
+      "stars": 9,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-8bsite-design-studio-website-template.md",
+      "repo": "8bsite/design-studio-website-template",
+      "stars": 8,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-tafsirulislamapon-gta6gasp.md",
+      "repo": "tafsirulislamapon/Gta6GASP",
+      "stars": 7,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
+    },
+    {
+      "vault": "motion-graphics",
+      "file": "motion-graphics/2027-01-02-thakuma07-lando-norris-blocktext-animation.md",
+      "repo": "Thakuma07/lando-Norris-BlockText-Animation",
+      "stars": 6,
+      "aiScore": 8,
+      "harvested": "2027-01-02"
     }
   ],
-  "sizeMb": 213.37,
+  "sizeMb": 213.58,
   "usedQueries": {
     "motion-graphics": [
+      "gsap scrolltrigger website animation",
       "gsap scrolltrigger website animation"
     ],
     "micro-animations": [
